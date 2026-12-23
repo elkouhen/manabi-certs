@@ -29,11 +29,11 @@ export function Profile({ email }: { email: string }) {
         </form>
       )}
       {status && <p className={status.ok ? 'good' : 'error'} role="status">{status.text}</p>}
-      <section className="tile plain">
+      <section className="tile">
         <h2>Installer l'app</h2>
         <p>Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p>
       </section>
-      <section className="tile plain">
+      <section className="tile">
         <h2>À propos des questions</h2>
         <p>Elles sont originales et suivent le guide officiel SAP-C03, sans lien avec AWS. Tu repères une erreur ? Signale-la sous la correction.</p>
       </section>

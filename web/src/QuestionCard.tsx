@@ -44,7 +44,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
         })}
       </fieldset>
       {revealed && (
-        <section className="takeaway tile lilac">
+        <section className="takeaway tile">
           <h2>À retenir</h2>
           <p>{q.takeaway}</p>
           <a href={q.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>

@@ -57,6 +57,17 @@ pub fn streak(days: &[NaiveDate], today: NaiveDate) -> u32 {
     past.iter().enumerate().take_while(|(i, d)| (first - ***d).num_days() == *i as i64).count() as u32
 }
 
+/// Révisions prévues sur sept jours. Le premier compte aussi les retards.
+pub fn forecast(reviews: &[Review], today: NaiveDate) -> [u32; 7] {
+    let mut days = [0; 7];
+    for r in reviews.iter().filter(|r| bank::get(&r.question_id).is_some()) {
+        if let Some(slot) = days.get_mut((r.due_on - today).num_days().max(0) as usize) {
+            *slot += 1;
+        }
+    }
+    days
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct DomainScore {
     pub domain: u8,
@@ -107,6 +118,24 @@ mod tests {
             })
             .collect();
         assert_eq!(grade_exam(&ids, &all).0, 1000);
+    }
+
+    #[test]
+    fn forecast_covers_a_week_and_gathers_late_reviews() {
+        let due = ["2026-12-20", "2026-12-23", "2026-12-24", "2026-12-29", "2026-12-30"];
+        let reviews: Vec<_> = due
+            .iter()
+            .zip(bank::BANK.iter())
+            .map(|(day, q)| Review {
+                question_id: q.id.clone(),
+                level: 1,
+                due_on: day.parse().unwrap(),
+                seen: 1,
+                correct: 1,
+                last_correct: true,
+            })
+            .collect();
+        assert_eq!(forecast(&reviews, "2026-12-23".parse().unwrap()), [2, 1, 0, 0, 0, 0, 1]);
     }
 
     #[test]

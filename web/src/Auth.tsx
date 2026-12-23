@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from './api'
+import { Sky } from './Sky'
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Email ou mot de passe incorrect.',
@@ -28,14 +29,12 @@ export function Auth() {
 
   return (
     <main className="auth">
-      <header className="auth-tiles">
-        <div className="tile lilac">
-          <h1>Éclaircie</h1>
-          <p>La certification AWS Solutions Architect Professional, dix questions par jour.</p>
-        </div>
-        <i className="tile lime" /><i className="tile coral" /><i className="tile sky" />
+      <Sky clear={62} />
+      <header>
+        <h1>Éclaircie</h1>
+        <p>La certification AWS Solutions Architect Professional, dix questions par jour.</p>
       </header>
-      <form className="page" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)) }}>
+      <form className="tile" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)) }}>
         <h2>{creating ? 'Créer un compte' : 'Se connecter'}</h2>
         <label className="field">Email
           <input name="email" type="email" autoComplete="email" required />

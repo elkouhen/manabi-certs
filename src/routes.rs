@@ -117,6 +117,7 @@ async fn dashboard(user: User) -> Result<Json<Value>> {
         "domains": domains,
         "streak": score::streak(&dates, user.today),
         "due": reviews.iter().filter(|r| r.due_on <= user.today).count(),
+        "forecast": score::forecast(&reviews, user.today),
         "today": {
             "answers": today.map_or(0, |d| d.answers),
             "correct": today.map_or(0, |d| d.correct),

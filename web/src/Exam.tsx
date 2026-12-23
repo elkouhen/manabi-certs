@@ -5,6 +5,7 @@ import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { isRight } from './Session'
+import { Sky } from './Sky'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -27,14 +28,14 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       <p className="lead">75 questions en 3 heures, réparties comme à l'examen SAP-C03. Les corrections arrivent à la fin.</p>
       {data && (open
         ? <>
-            <button className="tile coral session" onClick={() => go(`examen/${open.id}`)}>
+            <button className="tile session" onClick={() => go(`examen/${open.id}`)}>
               <span className="tile-title">Reprendre<br />l'examen</span>
               <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
             </button>
             <p className="hint">{plural(open.answered, 'réponse')} sur {open.total}. Le temps continue de s'écouler.</p>
           </>
         : <>
-            <button className="tile coral session" disabled={busy} onClick={start}>
+            <button className="tile session" disabled={busy} onClick={start}>
               <span className="tile-title">Commencer<br />l'examen blanc</span>
               <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
             </button>
@@ -207,7 +208,8 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
     .filter((item) => !onlyMissed || !item.ok)
   return (
     <main className="page">
-      <div className={`tile result ${exam.passed ? 'lime' : 'coral'}`}>
+      <div className="hero">
+        <Sky clear={((exam.score ?? 100) - 100) / 9} />
         <h1>{exam.passed ? 'Au-dessus du seuil' : 'Pas encore au seuil'}</h1>
         <p><b className="figure">{exam.score}</b> sur 1000, pour 750 requis</p>
       </div>
@@ -216,7 +218,7 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
         <h2>Par domaine</h2>
         <ul className="stack">
           {exam.by_domain?.map((d) => (
-            <li key={d.domain} className={`tile domain d${d.domain}`}>
+            <li key={d.domain} className="tile domain">
               <strong>{DOMAINS[d.domain]!.name}</strong>
               <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * d.correct) / d.total}%` }} /></span>
               <span>{d.correct} sur {d.total}</span>

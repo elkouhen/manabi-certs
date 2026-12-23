@@ -4,6 +4,7 @@ import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
+import { Sky } from './Sky'
 
 export const isRight = (q: Question, selected: string[]) => {
   const right = q.options.filter((o) => o.ok).map((o) => o.id)
@@ -59,7 +60,7 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
           ))}
         </div>
       </div>
-      <p className={`chip d${q.domain}`}>{DOMAINS[q.domain]!.name}</p>
+      <p className="chip">{DOMAINS[q.domain]!.name}</p>
       <QuestionCard question={q} selected={selected} onSelect={setSelected} revealed={revealed} />
       <div className={`dock ${revealed ? (ok ? 'right' : 'wrong') : ''}`}>
         {revealed && (
@@ -82,21 +83,22 @@ function Done({ questions, results, again, go }: {
   }, [])
   const score = results.filter(Boolean).length
   const missed = questions.filter((_, i) => results[i] === false)
-  const title = score === questions.length ? 'Sans faute' : score >= 8 ? 'Très belle session' : score >= 5 ? 'Ça progresse' : 'On retient, on recommence'
+  const title = score === questions.length ? 'Grand soleil' : score >= 8 ? 'Belles éclaircies' : score >= 5 ? 'Ça se dégage' : 'Le vent va tourner'
   return (
     <main className="page">
-      <div className="tile lilac result">
+      <div className="hero">
+        <Sky clear={(100 * score) / questions.length} />
         <h1>{title}</h1>
         <p><b className="figure">{score}</b> sur {questions.length}</p>
       </div>
-      <p className="lead">{plural(score, 'bonne réponse', 'bonnes réponses')} sur {questions.length}.
+      <p className="lead">{score ? plural(score, 'bonne réponse', 'bonnes réponses') : 'Aucune bonne réponse'} sur {questions.length}.
         {missed.length > 0 && ' Les questions ratées reviendront dès demain.'}</p>
       {waiting > 0 && <p className="error" role="status">Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.</p>}
       {missed.length > 0 && (
         <section>
           <h2>À revoir</h2>
           <ul className="review-list">
-            {missed.map((q) => <li key={q.id} className="tile plain"><strong>{q.topic}</strong><p>{q.takeaway}</p></li>)}
+            {missed.map((q) => <li key={q.id} className="tile"><strong>{q.topic}</strong><p>{q.takeaway}</p></li>)}
           </ul>
         </section>
       )}

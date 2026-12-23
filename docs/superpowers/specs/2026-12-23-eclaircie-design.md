@@ -41,5 +41,5 @@ Mode hors ligne, notifications, génération de questions par IA, dumps d'examen
 
 ## Identité
 La préparation est une météo : le ciel de l'accueil se dégage avec la maîtrise.
-Clair : ciel de jour. Sombre : ciel de nuit. Titres Bricolage Grotesque, lecture
-Atkinson Hyperlegible. Le ciel est le seul élément spectaculaire, le reste est calme.
+Clair : ciel de jour. Sombre : ciel de nuit. Ciel animé en WebGL, tuiles translucides,
+icônes de prévision par domaine, police Onest. Le ciel est le seul élément spectaculaire, le reste est calme.
