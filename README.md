@@ -3,7 +3,7 @@
 **En ligne : <https://eclaircie-kappa.vercel.app>**
 
 Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)**.
-Chaque domaine de l'examen est un nuage : plus tu le maîtrises, plus le ciel se dégage.
+Une mosaïque de tuiles, dix questions par jour, une progression visible par domaine.
 
 - Session du jour de 10 questions, corrigée option par option
 - Révision espacée, calée sur la date de l'examen

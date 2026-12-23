@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, type Question } from './api'
+import { Icon } from './Icon'
 
 type Props = {
   question: Question
@@ -36,12 +37,14 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
                   </span>
                 )}
               </span>
+              {state === 'right' && <Icon name="check" />}
+              {state === 'wrong' && <Icon name="close" />}
             </label>
           )
         })}
       </fieldset>
       {revealed && (
-        <section className="takeaway">
+        <section className="takeaway tile lilac">
           <h2>À retenir</h2>
           <p>{q.takeaway}</p>
           <a href={q.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>

@@ -29,13 +29,13 @@ export function Profile({ email }: { email: string }) {
         </form>
       )}
       {status && <p className={status.ok ? 'good' : 'error'} role="status">{status.text}</p>}
-      <section>
+      <section className="tile plain">
         <h2>Installer l'app</h2>
         <p>Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p>
       </section>
-      <section>
+      <section className="tile plain">
         <h2>À propos des questions</h2>
-        <p>Elles sont originales et suivent le guide officiel SAP-C03, sans lien avec AWS. Une erreur t'a échappé ? Signale-la sous la correction.</p>
+        <p>Elles sont originales et suivent le guide officiel SAP-C03, sans lien avec AWS. Tu repères une erreur ? Signale-la sous la correction.</p>
       </section>
       <button className="secondary" onClick={() => void flushAnswers().finally(() => supabase.auth.signOut({ scope: 'local' }))}>Se déconnecter</button>
     </main>

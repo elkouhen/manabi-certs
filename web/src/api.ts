@@ -5,12 +5,12 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
 
-export const DOMAINS: Record<number, { short: string; name: string }> = {
-  1: { short: 'Architecture', name: 'Architecture conçue pour le cloud' },
-  2: { short: 'Sécurité', name: 'Sécurité, conformité et gouvernance' },
-  3: { short: 'Coûts', name: 'Optimisation des coûts' },
-  4: { short: 'Résilience', name: 'Résilience, migration et continuité' },
-  5: { short: 'Opérations', name: 'Excellence opérationnelle et automatisation' },
+export const DOMAINS: Record<number, { tiny: string; name: string }> = {
+  1: { tiny: 'Archi', name: 'Architecture conçue pour le cloud' },
+  2: { tiny: 'Sécu', name: 'Sécurité, conformité et gouvernance' },
+  3: { tiny: 'Coûts', name: 'Optimisation des coûts' },
+  4: { tiny: 'Résil.', name: 'Résilience, migration et continuité' },
+  5: { tiny: 'Ops', name: 'Excellence opérationnelle et automatisation' },
 }
 
 export type Domain = { domain: number; weight: number; total: number; seen: number; mastery: number }

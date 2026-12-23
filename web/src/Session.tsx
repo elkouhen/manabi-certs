@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DOMAINS, flushAnswers, pendingCount, recordAnswer, type Question } from './api'
 import { plural, useLoad } from './hooks'
+import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 
@@ -50,7 +51,7 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
     <main className="page focus-page">
       <div className="player-top" ref={top} tabIndex={-1} aria-label={`Question ${index + 1} sur ${data.questions.length}`}>
         <button className="close" onClick={() => go('')} aria-label="Quitter la session">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+          <Icon name="close" />
         </button>
         <div className="dots" aria-hidden="true">
           {data.questions.map((item, i) => (
@@ -58,14 +59,14 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
           ))}
         </div>
       </div>
-      <p className="domain-name">{DOMAINS[q.domain]!.name}</p>
+      <p className={`chip d${q.domain}`}>{DOMAINS[q.domain]!.name}</p>
       <QuestionCard question={q} selected={selected} onSelect={setSelected} revealed={revealed} />
       <div className={`dock ${revealed ? (ok ? 'right' : 'wrong') : ''}`}>
         {revealed && (
           <p role="status">{ok ? 'Exact.' : 'Pas cette fois. La question reviendra demain.'}</p>
         )}
         {revealed
-          ? <button className="primary" onClick={next}>{index + 1 < data.questions.length ? 'Question suivante' : 'Voir le bilan'}</button>
+          ? <button className="primary" onClick={next}>{index + 1 < data.questions.length ? 'Question suivante' : 'Voir le bilan'}<Icon name="arrow" /></button>
           : <button className="primary" disabled={selected.length !== q.pick} onClick={check}>Valider</button>}
       </div>
     </main>
@@ -81,10 +82,13 @@ function Done({ questions, results, again, go }: {
   }, [])
   const score = results.filter(Boolean).length
   const missed = questions.filter((_, i) => results[i] === false)
-  const title = score === questions.length ? 'Sans faute' : score >= 8 ? 'Très belle session' : score >= 5 ? 'Ça se dégage' : 'Le vent va tourner'
+  const title = score === questions.length ? 'Sans faute' : score >= 8 ? 'Très belle session' : score >= 5 ? 'Ça progresse' : 'On retient, on recommence'
   return (
     <main className="page">
-      <h1>{title}</h1>
+      <div className="tile lilac result">
+        <h1>{title}</h1>
+        <p><b className="figure">{score}</b> sur {questions.length}</p>
+      </div>
       <p className="lead">{plural(score, 'bonne réponse', 'bonnes réponses')} sur {questions.length}.
         {missed.length > 0 && ' Les questions ratées reviendront dès demain.'}</p>
       {waiting > 0 && <p className="error" role="status">Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.</p>}
@@ -92,7 +96,7 @@ function Done({ questions, results, again, go }: {
         <section>
           <h2>À revoir</h2>
           <ul className="review-list">
-            {missed.map((q) => <li key={q.id}><strong>{q.topic}</strong><p>{q.takeaway}</p></li>)}
+            {missed.map((q) => <li key={q.id} className="tile plain"><strong>{q.topic}</strong><p>{q.takeaway}</p></li>)}
           </ul>
         </section>
       )}

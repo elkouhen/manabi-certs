@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, DOMAINS, type Exam, type ExamSummary } from './api'
 import { plural, useLoad } from './hooks'
+import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { isRight } from './Session'
@@ -26,11 +27,17 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       <p className="lead">75 questions en 3 heures, réparties comme à l'examen SAP-C03. Les corrections arrivent à la fin.</p>
       {data && (open
         ? <>
-            <button className="primary big" onClick={() => go(`examen/${open.id}`)}>Reprendre l'examen</button>
+            <button className="tile coral session" onClick={() => go(`examen/${open.id}`)}>
+              <span className="tile-title">Reprendre<br />l'examen</span>
+              <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
+            </button>
             <p className="hint">{plural(open.answered, 'réponse')} sur {open.total}. Le temps continue de s'écouler.</p>
           </>
         : <>
-            <button className="primary big" disabled={busy} onClick={start}>Commencer l'examen blanc</button>
+            <button className="tile coral session" disabled={busy} onClick={start}>
+              <span className="tile-title">Commencer<br />l'examen blanc</span>
+              <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
+            </button>
             <p className="hint">Le chronomètre part tout de suite. Tu peux fermer l'app et reprendre, il ne s'arrête pas.</p>
           </>)}
       {problem && <p className="error" role="alert">{problem}</p>}
@@ -153,14 +160,14 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
     <main className="page focus-page">
       <div className="player-top">
         <button className="close" onClick={() => { void save(); go('examen') }} aria-label="Quitter, le temps continue">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+          <Icon name="close" />
         </button>
         <button className="counter" onClick={() => grid.current?.showModal()}>Question {index + 1} sur {exam.questions.length}</button>
         <span className={`clock ${left < 600 ? 'bad' : ''}`} role="timer">{clock}</span>
       </div>
-      <button className="link flag" aria-pressed={isFlagged}
+      <button className="flag" aria-pressed={isFlagged}
         onClick={() => change(answers, isFlagged ? flagged.filter((f) => f !== q.id) : [...flagged, q.id])}>
-        {isFlagged ? 'Marquée à revoir, retirer' : 'Marquer à revoir'}
+        <Icon name="flag" />{isFlagged ? 'Marquée à revoir, retirer' : 'Marquer à revoir'}
       </button>
       <QuestionCard question={q} selected={answers[q.id] ?? []} revealed={false} onSelect={(ids) => {
         const { [q.id]: _, ...rest } = answers
@@ -200,17 +207,19 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
     .filter((item) => !onlyMissed || !item.ok)
   return (
     <main className="page">
-      <h1>{exam.passed ? 'Au-dessus du seuil' : 'Pas encore au seuil'}</h1>
-      <p className="lead"><strong className={exam.passed ? 'good' : 'bad'}>{exam.score}</strong> sur 1000, pour 750 requis.</p>
+      <div className={`tile result ${exam.passed ? 'lime' : 'coral'}`}>
+        <h1>{exam.passed ? 'Au-dessus du seuil' : 'Pas encore au seuil'}</h1>
+        <p><b className="figure">{exam.score}</b> sur 1000, pour 750 requis</p>
+      </div>
       <p className="hint">C'est une estimation : AWS ne publie pas son barème exact.</p>
       <section>
         <h2>Par domaine</h2>
-        <ul className="rows">
+        <ul className="stack">
           {exam.by_domain?.map((d) => (
-            <li key={d.domain} className="row">
+            <li key={d.domain} className={`tile domain d${d.domain}`}>
               <strong>{DOMAINS[d.domain]!.name}</strong>
               <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * d.correct) / d.total}%` }} /></span>
-              <span className="row-meta"><span>{d.correct} sur {d.total}</span></span>
+              <span>{d.correct} sur {d.total}</span>
             </li>
           ))}
         </ul>

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { supabase } from './api'
-import { Sky } from './Sky'
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Email ou mot de passe incorrect.',
@@ -10,7 +9,6 @@ const MESSAGES: Record<string, string> = {
   signup_disabled: 'La création de compte est fermée.',
   signup_not_allowed: 'Les inscriptions sont réservées aux adresses autorisées.',
 }
-const preview = [50, 80, 30, 65, 40].map((mastery, i) => ({ domain: i + 1, weight: 20, total: 0, seen: 0, mastery }))
 
 export function Auth() {
   const [creating, setCreating] = useState(false)
@@ -30,12 +28,12 @@ export function Auth() {
 
   return (
     <main className="auth">
-      <header className="hero">
-        <Sky domains={preview} readiness={55} />
-        <div className="hero-text">
+      <header className="auth-tiles">
+        <div className="tile lilac">
           <h1>Éclaircie</h1>
           <p>La certification AWS Solutions Architect Professional, dix questions par jour.</p>
         </div>
+        <i className="tile lime" /><i className="tile coral" /><i className="tile sky" />
       </header>
       <form className="page" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)) }}>
         <h2>{creating ? 'Créer un compte' : 'Se connecter'}</h2>
