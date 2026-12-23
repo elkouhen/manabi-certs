@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "d5-01",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "StackSets",
+    "stem": "A company must deploy the same IAM roles and AWS Config rules to every account in an organizational unit, in 3 Regions. Accounts that join the OU later must receive them automatically. Which solution requires the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A nested stack in the management account that references the resources of the other accounts",
+        "why": "Une pile imbriquée reste dans un seul compte et une seule Région."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An AWS CDK application that each account owner deploys from a laptop as soon as the account is created",
+        "why": "Rien n'assure que chacun le fasse, ni avec la bonne version."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS CloudFormation StackSets with self-managed permissions and a list of the account IDs",
+        "why": "Il faut créer les rôles dans chaque compte et tenir la liste à jour."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS CloudFormation StackSets with service-managed permissions and automatic deployment for the OU",
+        "why": "L'intégration à Organizations crée les rôles nécessaires et déploie dans tout nouveau compte de l'OU."
+      }
+    ],
+    "takeaway": "Déployer partout, y compris dans les futurs comptes : StackSets « service-managed » + déploiement automatique.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html"
+  },
+  {
+    "id": "d5-02",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "CloudFormation Hooks",
+    "stem": "A security team wants to block AWS CloudFormation deployments that would create unencrypted Amazon RDS databases, BEFORE the resources are created, in all pipelines. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Config rules that detect unencrypted databases and notify the owner of each resource",
+        "why": "Contrôle détectif : la base existe déjà."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "CloudFormation Hooks that evaluate the resource properties and fail noncompliant operations",
+        "why": "Le Hook s'exécute avant création, mise à jour ou suppression, quel que soit le pipeline, et peut bloquer l'opération."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A peer review checklist that includes encryption for every change to the templates",
+        "why": "Humain, donc faillible, et contournable."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "CloudFormation drift detection that is scheduled to run every hour on all of the stacks",
+        "why": "La dérive compare le réel au modèle. Un modèle non chiffré n'a pas de dérive."
+      }
+    ],
+    "takeaway": "Proactif : Hooks. Préventif : SCP. Détectif : Config. Un bon dispositif combine les trois.",
+    "doc": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html"
+  },
+  {
+    "id": "d5-03",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Change sets et protection",
+    "stem": "A CloudFormation update unexpectedly replaced a production database. The company wants to see replacements before an update runs, and to keep the data if a database is ever removed from a template. Which TWO practices should be adopted? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Create and review a change set before each stack update",
+        "why": "Le change set liste les actions prévues et signale les remplacements avant exécution."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Disable the automatic rollback of the stack when an update fails",
+        "why": "On garderait une pile à moitié mise à jour, sans protéger la base."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Set the DeletionPolicy and UpdateReplacePolicy attributes to Snapshot or Retain on the database",
+        "why": "L'un couvre la suppression, l'autre le remplacement : les données survivent dans les deux cas."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Deploy the template in a second Region before the production update",
+        "why": "Une base neuve ailleurs ne révèle pas un remplacement sur l'existant."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Increase the backup window of the database to twelve hours each day",
+        "why": "La fenêtre de sauvegarde n'empêche pas un remplacement."
+      }
+    ],
+    "takeaway": "Avant : change set. Au pire : DeletionPolicy ET UpdateReplacePolicy. On oublie souvent la seconde.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
+  },
+  {
+    "id": "d5-04",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "CDK Aspects",
+    "stem": "A platform team maintains 40 AWS CDK applications. It wants every S3 bucket in every stack to be checked for encryption and tagged at synthesis time, without editing each construct. Which CDK feature should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Assets, packaged and uploaded during the deployment process",
+        "why": "Les assets sont des fichiers ou images à publier."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Context values, stored in the cdk.json file of each application",
+        "why": "Le contexte fournit des paramètres, il ne parcourt pas les ressources."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Aspects, applied to the scope of each application",
+        "why": "Un Aspect visite tous les constructs de l'arbre avant la synthèse : il peut valider, modifier ou signaler une erreur."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Stack outputs, exported and imported by the other applications",
+        "why": "Ils partagent des valeurs entre piles."
+      }
+    ],
+    "takeaway": "Règle transverse dans le CDK : Aspects, aussi utilisés par cdk-nag.",
+    "doc": "https://docs.aws.amazon.com/cdk/v2/guide/aspects.html"
+  },
+  {
+    "id": "d5-05",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Secrets",
+    "stem": "A CloudFormation template contains a database password as a plain parameter. The company wants the password generated automatically, never visible in the template, and rotated every 30 days for an Amazon RDS database. Which solution requires the LEAST custom code?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Set the NoEcho property on the parameter, and update the stack by hand every 30 days",
+        "why": "NoEcho masque l'affichage, mais quelqu'un doit fournir et changer la valeur."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Encrypt the password with AWS KMS, and commit the ciphertext to the template repository",
+        "why": "Un secret, même chiffré, n'a pas sa place dans le dépôt, et rien ne le fait tourner."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Let Amazon RDS manage the master password in AWS Secrets Manager, with a rotation schedule of 30 days",
+        "why": "RDS crée et fait tourner le secret sans fonction Lambda à écrire, et le modèle ne contient aucun mot de passe."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Store the password in a Systems Manager Parameter Store standard parameter of the String type",
+        "why": "Le type String n'est pas chiffré, et Parameter Store n'a pas de rotation intégrée."
+      }
+    ],
+    "takeaway": "Rotation automatique : Secrets Manager. Configuration simple ou SecureString sans rotation : Parameter Store.",
+    "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_managed.html"
+  },
+  {
+    "id": "d5-06",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Dérive",
+    "stem": "Operators sometimes change security groups in the console, although AWS CloudFormation manages them. The company wants to detect such differences regularly and be alerted. Which solution meets the requirement with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A CloudFormation stack policy that denies updates to the security groups of all the production stacks in the account",
+        "why": "Une stack policy limite les mises à jour de la pile, pas les changements dans la console."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS CloudTrail Insights, with an analysis of the write management events of the entire account",
+        "why": "Insights signale des volumes inhabituels, pas un écart avec un modèle."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "The AWS Config managed rule for CloudFormation drift detection, with notifications through Amazon EventBridge",
+        "why": "La règle cloudformation-stack-drift-detection-check lance la détection périodiquement et signale les piles en écart."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A nightly job that deletes and recreates every stack from the templates in the source repository",
+        "why": "Destructeur, et source d'interruptions."
+      }
+    ],
+    "takeaway": "Dérive = réel différent du modèle. Détecte avec Config, préviens en limitant les droits en console.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+  },
+  {
+    "id": "d5-07",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Pipeline multi-comptes",
+    "stem": "A pipeline in AWS CodePipeline runs in a tools account and deploys to a production account. Artifacts are stored in Amazon S3. The deployment fails with access denied when the production role reads the artifacts. What is required? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Make the artifact bucket public, and restrict it with a prefix that is hard to guess",
+        "why": "Exposition publique d'artefacts de production."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Copy the production account's access keys to the environment variables of the pipeline",
+        "why": "Clés de longue durée à proscrire : on assume un rôle."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Allow the production account's role in the policy of the artifact bucket",
+        "why": "L'accès entre comptes exige aussi l'accord de la ressource, ici le bucket."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Encrypt the artifacts with a customer managed KMS key whose key policy allows the production account",
+        "why": "La politique de la clé gérée par AWS n'est pas modifiable : seule une clé gérée par le client se partage."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Create the same pipeline in each account, and start them manually in the right order",
+        "why": "On perd la promotion d'un même artefact et l'automatisation."
+      }
+    ],
+    "takeaway": "Pipeline entre comptes : rôle dans la cible + politique du bucket + clé KMS gérée par le client.",
+    "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
+  },
+  {
+    "id": "d5-08",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Déploiement canary Lambda",
+    "stem": "A company wants to release new versions of an AWS Lambda function to 10% of the traffic for 5 minutes, and roll back automatically if errors increase. Which solution should be used with the LEAST custom code?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Direct updates of the $LATEST version, with an operator who watches the logs for 5 minutes",
+        "why": "100 % du trafic est exposé d'emblée."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "AWS CodeDeploy with a canary configuration on a Lambda alias, and an Amazon CloudWatch alarm for rollback",
+        "why": "CodeDeploy déplace le trafic de l'alias, surveille l'alarme et revient en arrière tout seul."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A second function, with an Amazon Route 53 weighted record set and a TTL of 5 minutes",
+        "why": "Le DNS ne répartit pas finement le trafic, et le cache retarde le retour arrière."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Two API Gateway stages, with clients that select one of the stages randomly for each of their requests",
+        "why": "La répartition reposerait sur les clients, sans retour automatique."
+      }
+    ],
+    "takeaway": "Canary = un petit pourcentage puis tout. Linear = par paliers égaux. All-at-once = tout d'un coup.",
+    "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+  },
+  {
+    "id": "d5-09",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Bleu/vert pour RDS",
+    "stem": "A company must upgrade the major version of an Amazon RDS for MySQL database. It wants to test the new version with production data, switch over typically in under a minute, and avoid changing the application endpoint. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An Amazon RDS Blue/Green Deployment",
+        "why": "L'environnement vert réplique la production, se teste à part, puis la bascule reprend les mêmes noms de point d'accès."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A snapshot that is restored to a new instance with the new version",
+        "why": "Les écritures faites depuis le snapshot seraient perdues, et le point d'accès change."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An in-place upgrade during a maintenance window",
+        "why": "Arrêt plus long, sans test préalable sur l'environnement réel."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Multi-AZ deployment in which the standby is upgraded first",
+        "why": "Pour une version majeure, RDS met à niveau les deux instances ensemble."
+      }
+    ],
+    "takeaway": "Mise à niveau majeure à faible risque : RDS Blue/Green, avec les mêmes points d'accès après bascule.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments.html"
+  },
+  {
+    "id": "d5-10",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Analyse des images",
+    "stem": "A company stores container images in Amazon ECR. It must detect vulnerabilities in operating system and language packages, including new vulnerabilities published AFTER an image was pushed, and block risky images from deployment. Which TWO steps should be taken? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Enable ECR enhanced scanning with Amazon Inspector in continuous mode",
+        "why": "Inspector réanalyse les images à chaque nouvelle vulnérabilité et couvre aussi les paquets de langages."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Enable ECR basic scanning with a scan only when an image is pushed",
+        "why": "Il ne voit pas les vulnérabilités publiées ensuite, et se limite au système d'exploitation."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Enable an ECR lifecycle policy that keeps only the 10 most recent images",
+        "why": "Cela range le dépôt, sans évaluer de risque."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Add a pipeline stage that fails when an image has critical findings",
+        "why": "La détection seule ne bloque rien : le pipeline doit refuser l'image."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Enable Amazon Macie on the S3 buckets that hold the application logs",
+        "why": "Macie cherche des données personnelles dans S3."
+      }
+    ],
+    "takeaway": "Basic = OS, à l'envoi. Enhanced = OS + langages, en continu. Et un pipeline qui sait dire non.",
+    "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html"
+  },
+  {
+    "id": "d5-11",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Signature",
+    "stem": "A company must ensure that only AWS Lambda code packages produced by its own pipeline can be deployed, and that modified packages are rejected. Which solution meets this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Lambda function URLs with IAM authentication that is limited to the role of the deployment pipeline",
+        "why": "Cela protège l'appel de la fonction, pas l'origine du code."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS KMS encryption of the environment variables with a key that is owned by the pipeline",
+        "why": "Les variables sont protégées, pas le code."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An S3 bucket policy that allows only the pipeline role to read the deployment packages",
+        "why": "Un paquet peut être déposé par un autre chemin, sans contrôle d'intégrité."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS Signer signing profiles with a Lambda code signing configuration that enforces validation",
+        "why": "Le pipeline signe, et Lambda refuse tout paquet non signé, modifié ou issu d'un profil non approuvé."
+      }
+    ],
+    "takeaway": "Provenance et intégrité du code : signature, avec un refus en cas d'échec et non un simple avertissement.",
+    "doc": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html"
+  },
+  {
+    "id": "d5-12",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Évaluer l'IA avant livraison",
+    "stem": "A team changes the prompt and the foundation model of a customer assistant every two weeks. Quality regressions reached production twice. The team wants to detect them automatically before a release. Which approach should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Set the temperature of the model to zero so that the quality remains the same after each change",
+        "why": "Moins de variation, mais un nouveau modèle ou prompt change quand même les réponses."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Run Amazon Bedrock Evaluations on a curated dataset in the pipeline, with minimum scores as a release gate",
+        "why": "Un jeu de référence et des seuils transforment la qualité en test de non-régression automatique."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Ask two developers to try a few questions of their choice before each of the releases",
+        "why": "Subjectif, non reproductible et peu couvrant."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Monitor the latency and the error rate of the model endpoint during the first full day after each new release",
+        "why": "Une réponse fausse peut être rapide et sans erreur, et le client l'a déjà vue."
+      }
+    ],
+    "takeaway": "Traite prompts et modèles comme du code : version, jeu de tests, seuil, puis livraison.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+  },
+  {
+    "id": "d5-13",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Déploiement ECS",
+    "stem": "An Amazon ECS service uses rolling updates. Last week, a new task definition with a wrong environment variable caused tasks to start and stop in a loop for an hour. Which change makes the service return to the previous version automatically with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run the service on Amazon EC2 instances instead of AWS Fargate",
+        "why": "Le mode de lancement n'est pas en cause."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Set the minimum healthy percent to 0 so that old tasks stop faster",
+        "why": "Le service pourrait se retrouver sans aucune tâche saine."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Enable the deployment circuit breaker with rollback on the service",
+        "why": "ECS détecte que les tâches n'atteignent pas un état stable et revient à la dernière version qui fonctionnait."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the health check grace period of the service to 60 minutes",
+        "why": "On masquerait le problème plus longtemps."
+      }
+    ],
+    "takeaway": "ECS rolling : active le circuit breaker avec rollback, et complète avec des alarmes CloudWatch.",
+    "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
+  },
+  {
+    "id": "d5-14",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Terraform, CDK et immuabilité",
+    "stem": "Instances in an Auto Scaling group take 12 minutes to become ready because user data scripts install packages at launch. Scaling is too slow, and instances differ over time. Which solution fixes both problems?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Use larger instance types so that the user data scripts complete in less time at each launch",
+        "why": "Plus cher, et sans effet sur les différences entre instances."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Build hardened AMIs in an EC2 Image Builder pipeline, and update the launch template through an instance refresh",
+        "why": "Tout est préinstallé, donc le démarrage est rapide et chaque instance est identique : l'approche « immuable »."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Run a nightly Systems Manager command that installs the latest packages on all running instances",
+        "why": "Les nouvelles instances restent lentes, et les écarts persistent."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the health check grace period, and add more retries to the installation commands in user data",
+        "why": "Toujours aussi lent, et les versions installées varient encore."
+      }
+    ],
+    "takeaway": "Démarrage lent = trop de travail au lancement. Déplace-le dans l'image (AMI « golden »).",
+    "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+  },
+  {
+    "id": "d5-15",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Traces distribuées",
+    "stem": "Requests to an application cross Amazon API Gateway, six AWS Lambda functions, and Amazon DynamoDB. Some requests take 8 seconds, and nobody knows which component is responsible. The company wants vendor-neutral instrumentation. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Increase the memory of the six functions, and compare the average duration before and after",
+        "why": "On tâtonne sans savoir où est le problème."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a CloudWatch dashboard with the average duration of each of the functions in the account",
+        "why": "Des moyennes par fonction ne reconstituent pas le parcours d'une requête lente."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Enable VPC Flow Logs, and look for the network connections that lasted longer than 8 seconds",
+        "why": "Les flux réseau ne montrent pas les appels applicatifs."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Instrument the functions with AWS Distro for OpenTelemetry, and analyze the traces in AWS X-Ray",
+        "why": "OpenTelemetry est un standard ouvert, et la trace montre la durée passée dans chaque segment."
+      }
+    ],
+    "takeaway": "Métriques : quoi. Logs : pourquoi. Traces : où, dans une architecture distribuée.",
+    "doc": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+  },
+  {
+    "id": "d5-16",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Observabilité multi-comptes",
+    "stem": "A central operations team troubleshoots applications across 35 accounts. It wants to search logs, metrics, and traces of all accounts from one monitoring account in the same Region, without copying the data. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An IAM role in each account that the operators assume one after the other during an incident to search the data",
+        "why": "35 consoles à ouvrir : aucune recherche globale."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "CloudWatch cross-account observability, with a sink in the monitoring account and links from the source accounts",
+        "why": "Les données restent à la source et sont consultables depuis le compte de supervision, traces comprises."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "CloudWatch Logs subscriptions from every account to one Amazon OpenSearch Service domain",
+        "why": "Cela copie les logs, sans métriques ni traces, et ajoute un domaine à exploiter."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon CloudWatch metric streams from every account to an Amazon S3 bucket",
+        "why": "Cela ne couvre que les métriques, et les copie."
+      }
+    ],
+    "takeaway": "Voir sans copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+  },
+  {
+    "id": "d5-17",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Archivage des logs",
+    "stem": "Application logs in Amazon CloudWatch Logs from 50 accounts must be delivered in near real time to a central Amazon S3 bucket, compressed and retained for 3 years at low cost. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A longer retention period of 3 years in CloudWatch Logs for each of the log groups",
+        "why": "Les logs ne sont pas centralisés, et le stockage coûte plus cher que S3."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An AWS Lambda function in each account that reads the new logs every hour and sends them by email",
+        "why": "Pas un archivage, et une heure de délai."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Subscription filters to a central Amazon Data Firehose stream, delivering to S3 with a lifecycle policy",
+        "why": "Les abonnements entre comptes livrent en quasi temps réel, Firehose compresse, et le cycle de vie abaisse le coût."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A daily export task from each log group to S3, started by an operator in each of the accounts",
+        "why": "Ni en temps réel, ni automatique."
+      }
+    ],
+    "takeaway": "Subscription filter = temps réel. Export task = ponctuel et différé.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"
+  },
+  {
+    "id": "d5-18",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "SLO",
+    "stem": "A team receives 200 alerts a week on CPU and memory, but still learns about real outages from customers. It wants to alert on the reliability that users experience. Which approach should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Lower the thresholds of the CPU and memory alarms so that all of the problems are detected earlier",
+        "why": "Encore plus de bruit, sans lien avec l'expérience client."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Disable all of the alarms, and ask the support team to report the outages to the developers",
+        "why": "On officialise le problème."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Define SLOs on latency and availability in CloudWatch Application Signals, and alert on the burn rate",
+        "why": "On mesure ce que vit l'utilisateur, et l'alerte part quand le budget d'erreur se consomme trop vite."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Send the existing alarms to more people by adding subscribers to the Amazon SNS topic",
+        "why": "Plus de destinataires pour les mêmes mauvais signaux."
+      }
+    ],
+    "takeaway": "Alerte sur les symptômes (SLO, burn rate), garde les causes (CPU, mémoire) pour le diagnostic.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html"
+  },
+  {
+    "id": "d5-19",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Synthetics et RUM",
+    "stem": "The checkout page of a store failed at 03:00, when there was no traffic, and the failure was found at 08:00. The company also wants to measure real page performance by browser and country. Which TWO features should be used? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "CloudWatch RUM in the web pages to collect performance data from real sessions",
+        "why": "RUM mesure l'expérience réelle par navigateur, appareil et pays."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "CloudWatch Contributor Insights on the access logs of the load balancer",
+        "why": "Il classe les plus gros contributeurs, et rien ne se passe sans trafic."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "CloudWatch Logs anomaly detection on the log group of the payment service",
+        "why": "Sans trafic à 3 h, il n'y a pas de logs à analyser."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "CloudWatch Container Insights with enhanced observability on the web cluster",
+        "why": "Métriques de conteneurs, pas de parcours utilisateur."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "CloudWatch Synthetics canaries that run the checkout flow every few minutes",
+        "why": "Un parcours simulé détecte la panne même sans visiteur."
+      }
+    ],
+    "takeaway": "Synthetics = robot qui teste en continu. RUM = mesure des vrais visiteurs. Les deux se complètent.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+  },
+  {
+    "id": "d5-20",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Container Insights",
+    "stem": "An operations team needs CPU, memory, and restart metrics at the cluster, node, pod, and container level for several Amazon EKS clusters, with ready-made dashboards. It does not want to operate a monitoring stack. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS CloudTrail data events for all of the clusters in the Region",
+        "why": "Un journal d'audit d'API, pas des métriques."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Prometheus and Grafana, installed and maintained on dedicated nodes in each of the clusters",
+        "why": "Très capable, mais c'est une pile à exploiter."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Basic monitoring of the EC2 worker nodes in Amazon CloudWatch",
+        "why": "Il s'arrête à l'instance, sans pods ni conteneurs, ni mémoire."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "CloudWatch Container Insights, installed through the CloudWatch Observability EKS add-on",
+        "why": "Métriques à tous les niveaux et tableaux de bord prêts à l'emploi, avec un simple module complémentaire."
+      }
+    ],
+    "takeaway": "EKS ou ECS sans pile à gérer : Container Insights. Écosystème Prometheus géré : AMP + Managed Grafana.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+  },
+  {
+    "id": "d5-21",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Dérive de modèle",
+    "stem": "A credit scoring model on an Amazon SageMaker AI endpoint was accurate at launch. After six months its predictions are less reliable, although latency and error rates are normal. How should the company detect this problem earlier?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a CloudWatch alarm on the invocation errors and the latency of the endpoint",
+        "why": "L'énoncé précise que ces métriques sont normales."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Capture the endpoint data, and use SageMaker Model Monitor to compare it with a baseline on a schedule",
+        "why": "Model Monitor signale quand les données ou la qualité s'écartent de la référence : c'est la dérive."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add more instances to the endpoint so that the predictions are computed more quickly",
+        "why": "Prédire plus vite ne rend pas plus juste."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Enable AWS X-Ray tracing for all of the applications that call the model endpoint",
+        "why": "On verrait le chemin des appels, pas la qualité des prédictions."
+      }
+    ],
+    "takeaway": "Un modèle peut être en parfaite santé technique et se tromper. Surveille données, qualité, biais et explicabilité.",
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html"
+  },
+  {
+    "id": "d5-22",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Suivre un agent IA",
+    "stem": "A support agent hosted on Amazon Bedrock AgentCore sometimes calls the wrong tool or loops between tools, which raises cost. Developers need to see each step, tool call, and token count of a session. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AgentCore Observability, with OpenTelemetry traces and dashboards in Amazon CloudWatch",
+        "why": "Chaque session est découpée en étapes, avec appels d'outils, durées et jetons."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Cost Explorer, with a filter on the Amazon Bedrock service and a daily granularity",
+        "why": "On voit la dépense par jour, pas la cause."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS CloudTrail Lake, with a query on the management events of the Amazon Bedrock service",
+        "why": "Qui a appelé quelle API, sans le raisonnement de l'agent."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Inspector, with a continuous scan of the container image that runs the agent",
+        "why": "Il cherche des vulnérabilités."
+      }
+    ],
+    "takeaway": "Pour un agent, trace les étapes : outils appelés, boucles, jetons, latence. Une métrique globale ne suffit pas.",
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html"
+  },
+  {
+    "id": "d5-23",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Alarmes composites",
+    "stem": "During each incident, an on-call engineer receives 30 notifications from related alarms. The team wants one notification only when the error rate AND the latency alarms are active together, except during planned maintenance. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A longer evaluation period of 24 hours for each of the alarms that are related to the application",
+        "why": "Les vrais incidents seraient détectés un jour plus tard."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Amazon SNS message filter that delivers only the first message of each hour to the engineer",
+        "why": "SNS filtre sur des attributs, il ne compte pas et ne corrèle pas."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon SQS queue that stores all of the notifications until the engineer reads them",
+        "why": "30 messages dans une file restent 30 messages."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "A CloudWatch composite alarm with a rule that combines the alarms, and an action suppressor for maintenance",
+        "why": "Une alarme composite applique une logique ET/OU et un suppresseur coupe les notifications pendant la maintenance."
+      }
+    ],
+    "takeaway": "Fatigue d'alerte : alarmes composites pour corréler, suppresseur pour la maintenance.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html"
+  },
+  {
+    "id": "d5-24",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Retry et backoff",
+    "stem": "After a 2-minute outage of a payment API, thousands of clients retried immediately and at the same time, and the API failed again. Which TWO client-side changes prevent this? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Retry every 100 milliseconds until the API returns a successful response",
+        "why": "C'est la cause du problème."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use exponential backoff with jitter, and a maximum number of retries",
+        "why": "Les délais croissants et aléatoires étalent les tentatives, et la limite évite l'acharnement."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Synchronize the clocks of the clients so that they retry at the same time",
+        "why": "On créerait justement le pic à éviter."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Use a circuit breaker that stops the calls while the failure rate is high",
+        "why": "Le disjoncteur laisse le service se rétablir, puis teste prudemment avant de reprendre."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Increase the number of parallel connections that each client opens",
+        "why": "Encore plus de charge sur un service affaibli."
+      }
+    ],
+    "takeaway": "Backoff + jitter + limite + disjoncteur. Et des opérations idempotentes, sinon réessayer est dangereux.",
+    "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html"
+  },
+  {
+    "id": "d5-25",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Mise à l'échelle prédictive",
+    "stem": "An application on Amazon EC2 has the same traffic peak every weekday morning. Instances need 8 minutes to initialize, and target tracking always reacts too late. Traffic also has occasional unplanned spikes. Which configuration should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A fixed number of instances that is sized for the highest traffic of the last year",
+        "why": "Cela marche, mais on paie le pic en permanence."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Simple scaling with a cooldown period of 30 minutes after each of the scaling activities",
+        "why": "Encore plus lent à réagir."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Predictive scaling to prepare the daily peak, together with target tracking for the unplanned spikes",
+        "why": "La prédiction lance les instances avant le pic récurrent, et le suivi de cible traite l'imprévu."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Target tracking only, with a lower target value and a shorter health check grace period",
+        "why": "Toujours réactif : 8 minutes d'initialisation resteraient 8 minutes de retard."
+      }
+    ],
+    "takeaway": "Récurrent : prédictif ou planifié. Imprévu : target tracking. Les deux peuvent coexister.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html"
+  },
+  {
+    "id": "d5-26",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Automation sécurisée",
+    "stem": "A nightly runbook restarts unhealthy application servers in a fleet of 400 instances. Last month, a bug restarted all of them at once. Which configuration limits the impact of such an error?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A cron job on each instance that restarts the application at a random time every night",
+        "why": "Des redémarrages sans contrôle ni arrêt d'urgence, même sur des serveurs sains."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Systems Manager Run Command on all of the instances, with a longer execution timeout",
+        "why": "Les 400 serveurs seraient touchés en même temps."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Systems Manager Automation with rate control: a maximum concurrency and an error threshold",
+        "why": "On avance par petits groupes et on s'arrête dès que trop d'échecs surviennent."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An SSH script that an engineer runs from a laptop on every instance in the fleet, one after the other",
+        "why": "Manuel, sans traçabilité ni critère d'arrêt."
+      }
+    ],
+    "takeaway": "Toute automatisation a besoin de garde-fous : simultanéité limitée, seuil d'erreur, et approbation si besoin.",
+    "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
+  },
+  {
+    "id": "d5-27",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Quotas",
+    "stem": "During a marketing campaign, new instances could not launch because the account had reached a vCPU quota. The company wants to be warned before a quota is reached, and to request the increase with little manual work. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A larger maximum size of the Auto Scaling group, so that more instances can be launched",
+        "why": "Le quota du compte bloque quand même."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An On-Demand Capacity Reservation that is created on the day of the marketing campaign",
+        "why": "Une réservation compte aussi dans le quota."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Service Quotas usage metrics with CloudWatch alarms at 80%, and an automated quota increase request",
+        "why": "Les métriques d'utilisation existent déjà, l'alarme prévient à temps, et l'API Service Quotas permet la demande."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Budgets alerts at 80% of the monthly budget for the Amazon EC2 service in the marketing account",
+        "why": "Un budget mesure des euros, pas un quota."
+      }
+    ],
+    "takeaway": "Avant un gros événement ou une reprise d'activité : vérifie les quotas, dans la bonne Région et le bon compte.",
+    "doc": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html"
+  },
+  {
+    "id": "d5-28",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Destination d'échec Lambda",
+    "stem": "Amazon S3 events invoke an AWS Lambda function asynchronously. Some invocations fail even after the automatic retries, and the events are lost. The company must keep the failed events with the error details for later reprocessing. Which solution should be used with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Increase the function timeout to 15 minutes so that every one of the invocations succeeds",
+        "why": "Toutes les erreurs ne sont pas des dépassements de délai."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Search the CloudWatch logs of the function each week, and upload the failed files again",
+        "why": "Manuel, et un journal ne contient pas forcément l'événement."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Set the maximum retry attempts for asynchronous invocations to zero on the function",
+        "why": "Les événements seraient perdus encore plus vite."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Configure an on-failure destination for the function, such as an Amazon SQS queue",
+        "why": "La destination reçoit l'événement d'origine et le détail de l'erreur, plus que ce que transmet une DLQ."
+      }
+    ],
+    "takeaway": "Invocation asynchrone : 2 nouvelles tentatives, puis destination d'échec. Sans destination, l'événement disparaît.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
+  },
+  {
+    "id": "d5-29",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Réponse automatique",
+    "stem": "When Amazon GuardDuty reports that an EC2 instance is compromised, the security team wants it isolated within a minute while its disks are preserved for analysis. Which automated response should be implemented?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Amazon SNS email to the security team, which then follows a document that describes the isolation steps for an instance",
+        "why": "Une minute, c'est trop court pour une réponse humaine."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "An EventBridge rule that starts a Systems Manager Automation runbook to snapshot the volumes and apply an isolation security group",
+        "why": "La règle réagit au résultat, le runbook conserve les preuves et coupe le réseau, avec une trace de chaque étape."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An EventBridge rule that starts an AWS Lambda function to terminate the instance and to launch a replacement in the same subnet",
+        "why": "La mémoire et souvent les disques seraient perdus : plus d'analyse possible."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An SCP that denies all of the Amazon EC2 actions in the account until the investigation of the incident is complete",
+        "why": "Toutes les charges du compte seraient paralysées, sans isoler l'instance."
+      }
+    ],
+    "takeaway": "Isoler, préserver, puis enquêter. Ne jamais supprimer l'instance compromise en premier.",
+    "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html"
+  },
+  {
+    "id": "d5-30",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Cloisonnement",
+    "stem": "In one AWS account, a reporting function in AWS Lambda sometimes scales so much that a critical payment function is throttled. The reporting function can wait. Which change isolates the payment function from this problem at no additional charge?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Set provisioned concurrency on the reporting function, with a high value during the day",
+        "why": "Payant, et cela renforce la fonction qui gêne."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Place both of the functions in the same VPC, and give the payment function a larger subnet",
+        "why": "Le réseau n'est pas la ressource disputée."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the memory of the payment function so that it finishes before reporting starts",
+        "why": "Plus rapide peut-être, mais le quota partagé reste épuisé."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Set reserved concurrency on both functions, with a low limit for reporting",
+        "why": "La concurrence réservée est gratuite : elle garantit une part à la fonction critique et plafonne l'autre. C'est le modèle « bulkhead »."
+      }
+    ],
+    "takeaway": "Bulkhead : on cloisonne les ressources pour qu'un voisin bruyant ne coule pas tout le navire.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+  }
+]

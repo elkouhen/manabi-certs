@@ -1,0 +1,132 @@
+import { createClient } from '@supabase/supabase-js'
+
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+)
+
+export const DOMAINS: Record<number, { short: string; name: string }> = {
+  1: { short: 'Architecture', name: 'Architecture conçue pour le cloud' },
+  2: { short: 'Sécurité', name: 'Sécurité, conformité et gouvernance' },
+  3: { short: 'Coûts', name: 'Optimisation des coûts' },
+  4: { short: 'Résilience', name: 'Résilience, migration et continuité' },
+  5: { short: 'Opérations', name: 'Excellence opérationnelle et automatisation' },
+}
+
+export type Domain = { domain: number; weight: number; total: number; seen: number; mastery: number }
+export type Dashboard = {
+  readiness: number
+  domains: Domain[]
+  streak: number
+  due: number
+  today: { answers: number; correct: number }
+  exam_date: string | null
+}
+export type Option = { id: string; text: string; ok?: boolean; why?: string }
+export type Question = {
+  id: string
+  domain: number
+  stem: string
+  options: Option[]
+  pick: number
+  topic?: string
+  takeaway?: string
+  doc?: string
+}
+export type ExamSummary = {
+  id: string
+  started_at: string
+  deadline: string
+  submitted_at: string | null
+  answered: number
+  total: number
+  score: number | null
+  passed: boolean | null
+  by_domain: { domain: number; correct: number; total: number }[] | null
+}
+export type Exam = ExamSummary & {
+  answers: Record<string, string[]>
+  flagged: string[]
+  seconds_left: number
+  questions: Question[]
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+  }
+}
+
+export function localDay(date = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
+export async function api<T>(path: string, method = 'GET', body?: unknown, day = localDay()): Promise<T> {
+  const { data } = await supabase.auth.getSession()
+  let response: Response
+  try {
+    response = await fetch(`/api/${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${data.session?.access_token ?? ''}`,
+        'x-today': day,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError('Pas de connexion. Vérifie ton réseau, puis réessaie.', 0)
+  }
+  const json = await response.json().catch(() => null)
+  if (response.status === 401) await supabase.auth.signOut({ scope: 'local' })
+  if (!response.ok) throw new ApiError(json?.error ?? 'Le serveur ne répond pas. Réessaie dans un instant.', response.status)
+  return json as T
+}
+
+// Réponses en attente : gardées sur l'appareil jusqu'à confirmation du serveur.
+// L'identifiant est créé ici, donc un renvoi n'est jamais compté deux fois.
+type Pending = { user: string; day: string; id: string; question_id: string; selected: string[]; mode: string }
+const KEY = 'eclaircie.pending'
+const readPending = (): Pending[] => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+const writePending = (list: Pending[]) => localStorage.setItem(KEY, JSON.stringify(list))
+
+let flushing: Promise<void> | null = null
+export function flushAnswers(): Promise<void> {
+  flushing ??= (async () => {
+    const { data } = await supabase.auth.getSession()
+    const user = data.session?.user.id
+    for (;;) {
+      const next = readPending().find((p) => p.user === user)
+      if (!next) return
+      const { user: _, day, ...body } = next
+      try {
+        await api('answers', 'POST', body, day)
+      } catch (e) {
+        // Refus définitif : inutile d'insister. Sinon, on réessaiera plus tard.
+        if (!(e instanceof ApiError) || ![400, 404, 422].includes(e.status)) return
+      }
+      writePending(readPending().filter((p) => p.id !== next.id))
+    }
+  })().finally(() => (flushing = null))
+  return flushing
+}
+
+export async function recordAnswer(question_id: string, selected: string[], mode: string) {
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) return
+  const entry = { user: data.session.user.id, day: localDay(), id: crypto.randomUUID(), question_id, selected, mode }
+  writePending([...readPending(), entry])
+  await flushAnswers()
+  if (readPending().some((p) => p.id === entry.id)) await flushAnswers()
+}
+export const pendingCount = () => readPending().length

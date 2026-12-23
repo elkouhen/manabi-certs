@@ -1,0 +1,159 @@
+//! Choix des questions : session du jour, domaine, examen blanc.
+use crate::{
+    bank::{self, BANK, DOMAINS, Question},
+    score::domain_states,
+    store::Review,
+};
+use chrono::NaiveDate;
+use fastrand::Rng;
+use std::collections::{HashMap, HashSet};
+
+/// 75 questions réparties selon les poids officiels.
+pub const EXAM_MIX: [usize; 5] = [19, 19, 11, 11, 15];
+
+/// Les révisions dues d'abord (70 % au plus s'il reste du neuf), puis des questions
+/// nouvelles tirées surtout dans les domaines faibles, puis le reste.
+pub fn session(
+    reviews: &[Review],
+    today: NaiveDate,
+    domain: Option<u8>,
+    size: usize,
+    rng: &mut Rng,
+) -> Vec<&'static Question> {
+    let in_scope = |q: &Question| domain.is_none_or(|d| q.domain == d);
+    let mut known: Vec<(&Review, &'static Question)> = reviews
+        .iter()
+        .filter_map(|r| bank::get(&r.question_id).map(|q| (r, q)))
+        .filter(|(_, q)| in_scope(q))
+        .collect();
+    rng.shuffle(&mut known);
+    known.sort_by_key(|(r, _)| (r.due_on, r.level));
+    let (due, later): (Vec<_>, Vec<_>) = known.into_iter().partition(|(r, _)| r.due_on <= today);
+
+    let seen: HashSet<&str> = reviews.iter().map(|r| r.question_id.as_str()).collect();
+    let mut fresh: Vec<_> =
+        BANK.iter().filter(|q| in_scope(q) && !seen.contains(q.id.as_str())).collect();
+    rng.shuffle(&mut fresh);
+
+    let mut due = due.into_iter().map(|(_, q)| q);
+    let mut picked: Vec<_> = due.by_ref().take((size * 7).div_ceil(10)).collect();
+
+    let need: HashMap<u8, f64> = domain_states(reviews)
+        .iter()
+        .map(|s| (s.domain, s.weight as f64 * (1.05 - s.mastery as f64 / 100.0)))
+        .collect();
+    while picked.len() < size && !fresh.is_empty() {
+        let open: Vec<u8> =
+            DOMAINS.into_iter().filter(|d| fresh.iter().any(|q| q.domain == *d)).collect();
+        let mut roll = rng.f64() * open.iter().map(|d| need[d]).sum::<f64>();
+        let chosen = open
+            .iter()
+            .copied()
+            .find(|d| {
+                roll -= need[d];
+                roll <= 0.0
+            })
+            .unwrap_or(open[0]);
+        let at = fresh.iter().position(|q| q.domain == chosen).unwrap();
+        picked.push(fresh.swap_remove(at));
+    }
+    let rest = due.chain(later.into_iter().map(|(_, q)| q));
+    let missing = size.saturating_sub(picked.len());
+    picked.extend(rest.take(missing));
+    rng.shuffle(&mut picked);
+    picked
+}
+
+pub fn exam(rng: &mut Rng) -> Vec<&'static Question> {
+    let mut out = Vec::with_capacity(75);
+    for (domain, count) in DOMAINS.into_iter().zip(EXAM_MIX) {
+        let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain).collect();
+        rng.shuffle(&mut pool);
+        out.extend(pool.into_iter().take(count));
+    }
+    rng.shuffle(&mut out);
+    out
+}
+
+/// Ordre des options stable pour une même graine (reprise d'un examen).
+pub fn option_order(q: &Question, seed: &str) -> Vec<usize> {
+    let hash = seed
+        .bytes()
+        .chain(q.id.bytes())
+        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
+    let mut order: Vec<usize> = (0..q.options.len()).collect();
+    Rng::with_seed(hash).shuffle(&mut order);
+    order
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn review(q: &Question, level: u8, due: &str) -> Review {
+        Review {
+            question_id: q.id.clone(),
+            level,
+            due_on: due.parse().unwrap(),
+            seen: 1,
+            correct: 0,
+            last_correct: false,
+        }
+    }
+
+    fn unique(list: &[&Question]) -> usize {
+        list.iter().map(|q| &q.id).collect::<HashSet<_>>().len()
+    }
+
+    #[test]
+    fn exam_follows_official_weights() {
+        let e = exam(&mut Rng::with_seed(1));
+        assert_eq!((e.len(), unique(&e)), (75, 75));
+        for (d, n) in DOMAINS.into_iter().zip(EXAM_MIX) {
+            assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
+        }
+    }
+
+    #[test]
+    fn session_brings_back_due_questions_and_keeps_room_for_new_ones() {
+        let today = "2026-12-23".parse().unwrap();
+        let reviews: Vec<_> = BANK.iter().take(20).map(|q| review(q, 0, "2026-12-22")).collect();
+        let s = session(&reviews, today, None, 10, &mut Rng::with_seed(2));
+        let old = s.iter().filter(|q| reviews.iter().any(|r| r.question_id == q.id)).count();
+        assert_eq!((s.len(), unique(&s), old), (10, 10, 7));
+    }
+
+    #[test]
+    fn session_is_full_even_when_everything_was_seen() {
+        let today = "2026-12-23".parse().unwrap();
+        let reviews: Vec<_> = BANK.iter().map(|q| review(q, 3, "2027-01-15")).collect();
+        let s = session(&reviews, today, None, 10, &mut Rng::with_seed(3));
+        assert_eq!((s.len(), unique(&s)), (10, 10));
+        let s = session(&[], today, Some(3), 10, &mut Rng::with_seed(3));
+        assert!(s.len() == 10 && s.iter().all(|q| q.domain == 3));
+    }
+
+    #[test]
+    fn weak_domains_come_up_more_often() {
+        let today = "2026-12-23".parse().unwrap();
+        // Moitié du domaine 1 acquise : le domaine 2, de même poids, doit dominer.
+        let d1: Vec<_> = BANK.iter().filter(|q| q.domain == 1).collect();
+        let strong: Vec<_> =
+            d1.iter().take(d1.len() * 3 / 4).map(|q| review(q, 5, "2027-01-15")).collect();
+        let (mut one, mut two) = (0, 0);
+        for seed in 0..200 {
+            for q in session(&strong, today, None, 10, &mut Rng::with_seed(seed)) {
+                one += (q.domain == 1) as u32;
+                two += (q.domain == 2) as u32;
+            }
+        }
+        assert!(two > one * 2, "d1={one} d2={two}");
+    }
+
+    #[test]
+    fn option_order_is_stable_per_exam() {
+        let q = &BANK[0];
+        assert_eq!(option_order(q, "a"), option_order(q, "a"));
+        assert!((0..20).any(|i| option_order(q, &i.to_string()) != option_order(q, "a")));
+    }
+}

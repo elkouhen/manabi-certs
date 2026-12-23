@@ -1,0 +1,784 @@
+[
+  {
+    "id": "d4-01",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Vagues de migration",
+    "stem": "A company plans to migrate 900 servers. Nobody knows the dependencies between the applications, and a previous attempt failed because related servers moved separately. What should the solutions architect do FIRST?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Migrate the 50 smallest servers immediately, and discover the dependencies when an application fails",
+        "why": "On reproduirait l'échec précédent."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Collect utilization and network dependency data with discovery tooling, then group the applications into waves",
+        "why": "Les dépendances réelles déterminent les groupes à déplacer ensemble. C'est la base d'un plan par vagues."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Order an AWS Direct Connect connection, and replicate all of the 900 servers in a single weekend",
+        "why": "Un « big bang » sans connaissance des dépendances."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Refactor all of the applications to serverless so that the dependencies between servers disappear",
+        "why": "Énorme projet, et les dépendances fonctionnelles demeurent."
+      }
+    ],
+    "takeaway": "Évaluer, mobiliser, migrer. On découvre d'abord, on regroupe par dépendances, on commence par une vague simple.",
+    "doc": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html"
+  },
+  {
+    "id": "d4-02",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Rehost avec MGN",
+    "stem": "A company must move 200 physical and virtual servers to Amazon EC2 in three months, without application changes. Cutover downtime must be measured in minutes, and tests must not affect the source servers. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Application Migration Service (AWS Transform MGN), with continuous replication and test launches",
+        "why": "Réplication continue par blocs, instances de test isolées, puis bascule en quelques minutes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Elastic Beanstalk, with a new environment for each of the applications to migrate",
+        "why": "Il faudrait reconditionner chaque application."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "VM Import/Export, with an image export of each of the servers during the cutover weekend",
+        "why": "L'export hors ligne impose des heures d'arrêt."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS DataSync, with a scheduled task that copies the system disks to Amazon S3 buckets",
+        "why": "DataSync copie des fichiers, il ne crée pas de serveur démarrable."
+      }
+    ],
+    "takeaway": "Rehost de serveurs entiers : MGN. Fichiers : DataSync. Bases de données : DMS.",
+    "doc": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
+  },
+  {
+    "id": "d4-03",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Base hétérogène",
+    "stem": "A company migrates a 6 TB Oracle database with many PL/SQL procedures to Amazon Aurora PostgreSQL. Downtime must be under 30 minutes. Which TWO steps should be part of the plan? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create an Aurora read replica of the on-premises Oracle database, and promote it at the cutover",
+        "why": "Aurora PostgreSQL ne peut pas répliquer une base Oracle."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use AWS DMS for a full load followed by change data capture until the cutover",
+        "why": "La copie initiale tourne pendant que la source vit, puis la CDC réduit l'arrêt à la bascule finale."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Export all of the tables to CSV files on the cutover day, and load them with a parallel job",
+        "why": "Exporter et charger 6 To ne tient pas en 30 minutes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Restore an Oracle RMAN backup directly to the Aurora PostgreSQL cluster during the cutover",
+        "why": "Un format de sauvegarde Oracle n'est pas lisible par PostgreSQL."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Convert the schema and the procedures with the AWS schema conversion tooling, and fix the remaining objects manually",
+        "why": "Les moteurs diffèrent : schéma et code doivent être convertis, et une partie reste toujours à la main."
+      }
+    ],
+    "takeaway": "Migration hétérogène : convertir le schéma d'abord, puis DMS full load + CDC pour un arrêt minimal.",
+    "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html"
+  },
+  {
+    "id": "d4-04",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Lien trop lent",
+    "stem": "A company must move 400 TB of archives to Amazon S3 within 6 weeks. Its internet link offers 200 Mbps of usable bandwidth, and new connectivity takes 3 months to install. How should the architect determine the approach?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable S3 Transfer Acceleration, which removes the bandwidth limit of the local internet link",
+        "why": "Il optimise le trajet, pas la capacité de ton lien."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Estimate the transfer time, about 185 days on this link, and select an offline or physical transfer option",
+        "why": "400 To à 200 Mbit/s = 3,2 x 10^15 bits / 2 x 10^8, soit environ 185 jours. Il faut un transfert physique."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Start an AWS DataSync task on the current link, because compression will reduce the time to 6 weeks",
+        "why": "Il faudrait diviser le volume par plus de quatre : illusoire pour des archives."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Order a Direct Connect connection, and start the copy as soon as the connection is available",
+        "why": "Trois mois d'attente dépassent déjà l'échéance."
+      }
+    ],
+    "takeaway": "Fais toujours le calcul : temps = volume en bits / débit réel. Retiens 100 To à 1 Gbit/s, environ 9 à 10 jours.",
+    "doc": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+  },
+  {
+    "id": "d4-05",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Strangler fig",
+    "stem": "A company wants to replace a large monolithic application with microservices over 18 months. Business features must keep shipping, and each change must be reversible. Which approach should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Copy the monolith into 12 containers, and give each container the name of a microservice",
+        "why": "Même code couplé, multiplié par douze."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Put a routing layer in front of the monolith, and move one capability at a time to new services",
+        "why": "C'est le « strangler fig » : on détourne le trafic fonction par fonction, avec un retour arrière simple."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Freeze the features for 18 months, rewrite the whole application, and switch over in one night",
+        "why": "Gel des fonctionnalités et bascule risquée : exactement à éviter."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Split the database first into 12 databases, and let the monolith use distributed transactions",
+        "why": "On commence par le plus risqué, sans valeur livrée."
+      }
+    ],
+    "takeaway": "Moderniser sans tout arrêter : façade de routage + extraction progressive + retour arrière.",
+    "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+  },
+  {
+    "id": "d4-06",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Choisir la stratégie",
+    "stem": "During a portfolio review, a company finds an internal HR application on aging servers. It is customized very little, its license expires in 6 months, and a leading SaaS product offers the same features. Which migration strategy is the MOST appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Repurchase",
+        "why": "On remplace par un produit SaaS équivalent (« drop and shop ») : ni serveur ni licence à renouveler."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Retain",
+        "why": "Garder l'existant laisse entiers le vieux matériel et la licence."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Refactor",
+        "why": "Réécrire une application RH standard n'apporte aucun avantage."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Rehost",
+        "why": "L'application serait déplacée telle quelle, avec une licence à renouveler."
+      }
+    ],
+    "takeaway": "Les 7 R : retire, retain, rehost, relocate, repurchase, replatform, refactor.",
+    "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+  },
+  {
+    "id": "d4-07",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Replatform",
+    "stem": "A company migrates a web application that uses a self-managed MySQL database on virtual machines. The team spends hours each week on backups, patches, and failover tests. It wants to reduce this work without rewriting the application. Which target should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Redshift Serverless with a scheduled query",
+        "why": "Un entrepôt analytique, inadapté au transactionnel."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon RDS for MySQL in a Multi-AZ deployment",
+        "why": "Même moteur : on ne change que la chaîne de connexion. Sauvegardes, correctifs et bascule sont gérés."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "MySQL on Amazon EC2 instances in two Availability Zones",
+        "why": "Toute l'exploitation reste à ta charge."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon DynamoDB with global tables in two Regions",
+        "why": "Il faudrait réécrire l'accès aux données."
+      }
+    ],
+    "takeaway": "Replatform = « lift, tinker and shift » : un service géré compatible, presque aucun changement de code.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+  },
+  {
+    "id": "d4-08",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Mainframe",
+    "stem": "An insurance company wants to modernize a COBOL mainframe application. The original developers have retired, and little documentation exists. The company wants to accelerate code analysis, documentation, and transformation to Java. Which AWS offering is designed for this?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Application Migration Service",
+        "why": "Il réplique des serveurs x86, pas des mainframes."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "AWS Transform for mainframe",
+        "why": "Ses agents analysent le code, produisent la documentation, découpent en domaines et transforment le COBOL en Java."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Database Migration Service",
+        "why": "Il déplace des données, sans toucher au code COBOL."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon AppStream with a terminal emulator",
+        "why": "On modernise l'accès à l'écran, pas l'application."
+      }
+    ],
+    "takeaway": "AWS Transform : mainframe, VMware et .NET, avec l'aide d'agents IA.",
+    "doc": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html"
+  },
+  {
+    "id": "d4-09",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Stratégies de reprise",
+    "stem": "A company needs a disaster recovery plan in a second Region with an RTO of 15 minutes and an RPO of 1 minute. Costs must be as low as possible, but a reduced copy of the workload may run at all times. Which strategy fits BEST?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Pilot light without automation",
+        "why": "Les serveurs sont éteints ou à créer : 15 minutes sans automatisation, c'est trop risqué."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Backup and restore",
+        "why": "Peu coûteux, mais la reprise se compte en heures."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Multi-site active/active",
+        "why": "RTO proche de zéro, mais le coût est maximal, plus que nécessaire."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Warm standby",
+        "why": "Une version réduite mais fonctionnelle tourne en permanence : il suffit d'augmenter la capacité et de basculer, en quelques minutes."
+      }
+    ],
+    "takeaway": "Du moins cher au plus rapide : backup and restore, pilot light, warm standby, active/active.",
+    "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+  },
+  {
+    "id": "d4-10",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Elastic Disaster Recovery",
+    "stem": "A company runs 150 servers on premises, some with legacy databases. It wants to use AWS as a recovery site with an RPO of seconds and an RTO of minutes, without paying for full-size standby servers. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon EC2 instances of the same size that run at all times behind a Network Load Balancer",
+        "why": "Il faut payer 150 serveurs en permanence."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Backup with a daily backup plan and a copy to a vault in the recovery Region",
+        "why": "Un RPO d'un jour, et une restauration en heures."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Storage Gateway with a Tape Gateway that stores the server images on virtual tapes",
+        "why": "Restaurer des images depuis des bandes prend des heures."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS Elastic Disaster Recovery with continuous replication to a low-cost staging area",
+        "why": "Réplication par blocs vers une zone d'attente légère. Les instances complètes ne démarrent qu'en test ou en sinistre."
+      }
+    ],
+    "takeaway": "RPO en secondes, RTO en minutes, coût d'attente minimal, serveurs entiers : AWS Elastic Disaster Recovery.",
+    "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+  },
+  {
+    "id": "d4-11",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Bascule contrôlée",
+    "stem": "A trading application runs in two Regions. During an impairment, operators need to shift traffic with a highly reliable manual switch, with safety rules that prevent turning off both Regions. The switch must not depend on the control plane of the impaired Region. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Route 53 weighted records that operators edit in the console during the event",
+        "why": "On dépendrait du plan de contrôle, sans garde-fou contre une erreur."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon Application Recovery Controller routing controls with safety rules",
+        "why": "Des interrupteurs hébergés sur un plan de données réparti sur cinq Régions, avec des règles qui interdisent l'état dangereux."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Auto Scaling group in each Region with a scheduled action that starts at midnight",
+        "why": "Sans rapport avec un aiguillage du trafic."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An AWS Lambda function in the primary Region that updates the DNS records on demand",
+        "why": "Elle est dans la Région en panne."
+      }
+    ],
+    "takeaway": "En crise, appuie-toi sur le plan de données, jamais sur le plan de contrôle.",
+    "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html"
+  },
+  {
+    "id": "d4-12",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Bascule DNS",
+    "stem": "A website runs in a primary Region behind an Application Load Balancer. A static maintenance page is hosted in Amazon S3. Users must be sent to the static page automatically if the primary endpoint is unhealthy. Which configuration should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Route 53 weighted records, with equal weights and no health check on either of the records",
+        "why": "La moitié des visiteurs verrait la page de maintenance en temps normal."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Application Load Balancer listener rule that forwards to the S3 bucket when targets fail",
+        "why": "Un ALB n'a pas S3 comme cible, et il serait lui aussi touché par la panne régionale."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Route 53 failover records, with a health check on the primary record and the static site as the secondary",
+        "why": "Quand le contrôle de santé échoue, Route 53 répond avec l'enregistrement secondaire."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Route 53 geolocation records, with a default record that points to the primary load balancer",
+        "why": "Le routage selon la position ignore la santé, sauf contrôle associé."
+      }
+    ],
+    "takeaway": "Actif/passif : failover + health check. N'oublie pas un TTL court.",
+    "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
+  },
+  {
+    "id": "d4-13",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Évaluer la résilience",
+    "stem": "A company defined RTO and RPO targets for 25 applications on AWS. It wants to assess whether each architecture can meet its targets, receive recommendations, and detect when a change degrades the resilience. Which service should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Resilience Hub, with a resiliency policy for each application",
+        "why": "Il compare l'architecture aux objectifs RTO/RPO, propose alarmes, procédures et tests, et signale les dérives."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Inspector, with continuous scans of all instances and container images",
+        "why": "Il cherche des vulnérabilités."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Trusted Advisor, with the fault tolerance checks enabled for each account",
+        "why": "Des vérifications utiles, mais sans lien avec tes objectifs par application."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Well-Architected Tool, with a review of each workload every two years",
+        "why": "Questionnaire déclaratif, sans évaluation continue."
+      }
+    ],
+    "takeaway": "Resilience Hub évalue par rapport à RTO/RPO. Fault Injection Service prouve par l'expérience.",
+    "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+  },
+  {
+    "id": "d4-14",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "EKS multi-clusters",
+    "stem": "A payment platform on Amazon EKS must survive the loss of a Region and also a failed cluster upgrade. Workloads are stateless, and the data is in Amazon Aurora Global Database. Which design meets the requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run two node groups in one cluster, and upgrade the control plane of each of the groups separately",
+        "why": "Le plan de contrôle est commun à tout le cluster."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Run one cluster in three Availability Zones, and take a daily backup of the control plane",
+        "why": "Protège d'une panne d'AZ, pas de la perte d'une Région, et AWS gère le plan de contrôle."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Run one cluster whose worker nodes are distributed across subnets in two different Regions",
+        "why": "Un cluster EKS est régional : ses nœuds ne peuvent pas s'étendre à deux Régions ainsi."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Run a cluster in each of two Regions, deploy to both with GitOps, and shift traffic with health checks",
+        "why": "Deux clusters indépendants limitent l'impact d'une panne ou d'une mise à jour, et GitOps les garde identiques."
+      }
+    ],
+    "takeaway": "Le cluster est un domaine de panne : pour survivre à une Région ou à une mise à jour, il en faut plusieurs.",
+    "doc": "https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html"
+  },
+  {
+    "id": "d4-15",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Tester la reprise",
+    "stem": "A company has a documented disaster recovery plan that has never been executed. Management wants evidence that the RTO of 1 hour can be met. What is the MOST reliable way to provide this evidence?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Run regular recovery drills in the recovery Region, measure the actual times, and fix the gaps found",
+        "why": "Seul un exercice réel mesure le RTO et révèle quotas, droits ou étapes oubliés."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Verify that the backup jobs of the last 12 months are reported as successful in the console",
+        "why": "Une sauvegarde réussie n'est pas une restauration réussie."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Ask each application owner to review the plan and to sign it at the beginning of every year",
+        "why": "Une signature ne prouve pas que la reprise fonctionne."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Compute the RTO from the published restore throughput of the AWS services that are used",
+        "why": "Une théorie qui ignore les étapes humaines et les dépendances."
+      }
+    ],
+    "takeaway": "Un plan jamais testé n'est qu'une hypothèse. Teste, mesure, corrige, recommence.",
+    "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html"
+  },
+  {
+    "id": "d4-16",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Sauvegardes centralisées",
+    "stem": "A company must apply the same backup policy to databases, file systems, and volumes in 60 accounts. Copies must be stored in an isolated account so that a compromised workload account cannot delete them. Which solution meets these requirements with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A cron job on an instance in each account that creates snapshots and shares them with the other accounts",
+        "why": "60 scripts à maintenir, et des snapshots partagés restent supprimables par leur propriétaire."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "S3 Cross-Region Replication from the application buckets to one bucket in the management account",
+        "why": "Cela ne couvre que S3, et le compte de gestion doit rester vide."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS Backup policies in AWS Organizations, with cross-account copies to a vault in a dedicated account",
+        "why": "Une politique unique s'applique à tous les comptes, et la copie isolée survit à la compromission d'un compte."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Data Lifecycle Manager in each account, with policies for the EBS volumes and EFS file systems",
+        "why": "DLM gère les snapshots EBS et les AMI, pas EFS ni les bases de données."
+      }
+    ],
+    "takeaway": "AWS Backup + Organizations + compte de coffre isolé : le trio de la sauvegarde d'entreprise.",
+    "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/manage-cross-account.html"
+  },
+  {
+    "id": "d4-17",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Rançongiciel",
+    "stem": "After a ransomware incident at a competitor, a company wants backups that nobody can delete or shorten for 90 days, including an administrator with root access. Which solution meets this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Backup Vault Lock in compliance mode with a minimum retention of 90 days",
+        "why": "Passé le délai de réflexion, le verrou est définitif : ni l'administrateur, ni le root, ni AWS ne peuvent supprimer avant terme."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A vault access policy that denies the deletion of recovery points to all principals",
+        "why": "Un administrateur peut modifier cette politique."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Backup Vault Lock in governance mode with a minimum retention of 90 days",
+        "why": "Un utilisateur disposant des droits nécessaires peut retirer ce verrou."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS KMS encryption of the vault with a key that is deleted after the backup is done",
+        "why": "Les sauvegardes deviendraient illisibles pour tout le monde."
+      }
+    ],
+    "takeaway": "Compliance = irrévocable. Governance = contournable avec les bons droits. Pareil pour S3 Object Lock.",
+    "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+  },
+  {
+    "id": "d4-18",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Chaos engineering",
+    "stem": "A team wants to verify that its application stays available when one Availability Zone loses power. The experiment must stop automatically if customers are affected. Which approach should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An AWS Fault Injection Service experiment with the AZ scenario and a CloudWatch alarm as a stop condition",
+        "why": "FIS fournit le scénario de perte d'AZ, et l'alarme interrompt l'expérience si l'état stable n'est plus respecté."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A script that terminates random instances in all of the zones until a customer reports a problem",
+        "why": "Ni hypothèse, ni limite, ni arrêt automatique."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A tabletop exercise in which the team describes what it would do after the loss of a zone",
+        "why": "Utile pour les procédures, mais ne prouve rien techniquement."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A load test that sends ten times the usual traffic to the application during a night",
+        "why": "On teste la charge, pas la perte d'une zone."
+      }
+    ],
+    "takeaway": "Expérience : état stable, hypothèse, injection limitée, condition d'arrêt, enseignements.",
+    "doc": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+  },
+  {
+    "id": "d4-19",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Haute disponibilité SQL",
+    "stem": "An Amazon RDS for PostgreSQL database needs automatic failover, typically in under 35 seconds, and additional read capacity. The company wants to remain on Amazon RDS and minimize the number of instances. Which option should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A Single-AZ DB instance with automated backups and point-in-time recovery",
+        "why": "Une restauration crée une nouvelle instance, en bien plus longtemps."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A Multi-AZ DB instance with one standby instance in another Availability Zone",
+        "why": "L'instance de secours n'est pas lisible, et la bascule prend plutôt 60 à 120 secondes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "A Multi-AZ DB cluster with one writer and two readable standby instances",
+        "why": "Deux instances de secours lisibles dans deux autres AZ, avec une bascule en général sous 35 secondes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Single-AZ DB instance with two read replicas in other Availability Zones",
+        "why": "Promouvoir un réplica est manuel, avec une perte de données possible."
+      }
+    ],
+    "takeaway": "Multi-AZ instance = secours non lisible. Multi-AZ cluster = deux secours lisibles et bascule plus rapide.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html"
+  },
+  {
+    "id": "d4-20",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Stabilité statique",
+    "stem": "An application needs 6 instances to serve its peak load and must keep serving it during the loss of one Availability Zone, without launching new instances. The Region has three Availability Zones in use. How many instances should run, at a minimum?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "6 instances, with 2 in each zone",
+        "why": "Il n'en resterait que 4."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "8 instances, with 3, 3, and 2 in the zones",
+        "why": "Dans le pire cas, il en reste 5."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "12 instances, with 4 in each zone",
+        "why": "Cela tient, mais avec 3 instances de trop."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "9 instances, with 3 in each zone",
+        "why": "Si une zone tombe, il en reste 6 : la charge tient sans rien lancer. C'est la stabilité statique."
+      }
+    ],
+    "takeaway": "Avec N zones, répartis pour que N-1 zones portent le pic : besoin / (N-1) par zone. Ici 6 / 2 = 3.",
+    "doc": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html"
+  },
+  {
+    "id": "d4-21",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Découplage",
+    "stem": "An order API calls a warehouse system synchronously. When the warehouse system is down, orders are lost. Some malformed orders also crash the consumer repeatedly. Which TWO changes improve the resilience? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Increase the timeout of the API to 5 minutes so that the warehouse system has time to recover",
+        "why": "Les clients attendent, et les commandes se perdent toujours si la panne dure."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Place an Amazon SQS queue between the API and the component that calls the warehouse system",
+        "why": "Les commandes attendent dans la file pendant la panne au lieu d'être perdues."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Run the API and the warehouse connector on the same instance to avoid any network failure",
+        "why": "On aggrave le couplage."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Reduce the message retention period of the queue to 60 seconds to avoid a large backlog",
+        "why": "Les commandes seraient effacées pendant la panne."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Configure a dead-letter queue with a maximum receive count on the source queue",
+        "why": "Les messages empoisonnés sont mis de côté après N échecs, sans bloquer le reste."
+      }
+    ],
+    "takeaway": "File = amortisseur. DLQ = mise à l'écart des messages empoisonnés. Pense à l'alarme sur la DLQ.",
+    "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+  },
+  {
+    "id": "d4-22",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Suppression accidentelle",
+    "stem": "An operator accidentally deleted thousands of objects from an Amazon S3 bucket. The company wants to recover from such mistakes quickly in the same bucket, at a controlled cost. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable S3 server access logging, and rebuild the deleted objects from the log records",
+        "why": "Les journaux ne contiennent pas les données."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Enable S3 Versioning, with a lifecycle rule that expires noncurrent versions after 30 days",
+        "why": "Une suppression ajoute un simple marqueur : on le retire pour restaurer. La règle limite le coût des anciennes versions."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Enable S3 Transfer Acceleration, and upload the objects again from the original source",
+        "why": "Cela suppose de posséder encore les originaux."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Enable S3 Cross-Region Replication, with delete marker replication, to a bucket with no versioning",
+        "why": "La réplication exige le versioning des deux côtés."
+      }
+    ],
+    "takeaway": "Versioning = filet de sécurité contre l'erreur. Object Lock = protection contre la malveillance.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+  }
+]

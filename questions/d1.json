@@ -1,0 +1,1350 @@
+[
+  {
+    "id": "d1-01",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "SQS FIFO et ordre par client",
+    "stem": "A brokerage platform publishes trade events to an Amazon SQS standard queue. AWS Lambda consumers occasionally process events for the same account out of order and sometimes twice. The company must preserve order for each account while processing thousands of accounts in parallel. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Publish to an SNS standard topic with one subscription filter policy for each account, delivering to one standard queue",
+        "why": "SNS standard ne garantit pas l'ordre, et tout finit dans la même file standard."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Use an SQS FIFO queue with a single static message group ID, and increase the Lambda batch size to raise the throughput of the consumer",
+        "why": "Un groupe unique impose un ordre global : tout est traité en série, sans parallélisme entre comptes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Use an SQS FIFO queue in high throughput mode, with the account ID as the message group ID and the trade ID as the deduplication ID",
+        "why": "Le message group ID garantit l'ordre au sein d'un compte, et des groupes différents sont traités en parallèle. Le deduplication ID écarte les doublons d'envoi."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Keep the standard queue, add a sequence number to each message, and set the Lambda reserved concurrency to 1",
+        "why": "Une file standard ne garantit ni l'ordre ni l'unicité, et une concurrence de 1 supprime le parallélisme."
+      }
+    ],
+    "takeaway": "FIFO : l'ordre vaut par message group ID. Choisis comme groupe l'entité métier à ordonner, pas une constante.",
+    "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+  },
+  {
+    "id": "d1-02",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "EventBridge entre comptes",
+    "stem": "A company has 40 workload accounts in AWS Organizations. A security team needs specific events from every account delivered to a central account, and new accounts must be able to send events without changes to the central account. Which solution requires the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Create a custom event bus in the central account with a resource policy that allows the organization ID, and deploy rules that target it by using CloudFormation StackSets",
+        "why": "La condition aws:PrincipalOrgID couvre tout compte présent ou futur, et les StackSets déploient la règle automatiquement dans les nouveaux comptes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Enable VPC peering between each workload account and the central account, and send the events to a private API endpoint",
+        "why": "Le peering relie des réseaux, pas des bus d'événements. C'est lourd et ça ne route rien."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create an SNS topic in the central account and add the ID of every workload account to the topic policy when the account is created",
+        "why": "Cela impose de modifier le compte central à chaque création de compte."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an SQS queue in each workload account and run a central AWS Lambda function that assumes a role in each account to poll the queues",
+        "why": "Il faut ajouter chaque nouveau compte à la fonction centrale, et gérer 40 files et rôles."
+      }
+    ],
+    "takeaway": "Un bus EventBridge central + une politique sur aws:PrincipalOrgID + des StackSets : le trio classique du multi-compte.",
+    "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html"
+  },
+  {
+    "id": "d1-03",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Step Functions Standard ou Express",
+    "stem": "An insurance company orchestrates claims that wait up to 20 days for a customer document. Each step must run exactly once, and auditors need to inspect each execution's history. Which solution should a solutions architect recommend?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Amazon SQS queue with a 20-day delay on each message, and an AWS Lambda function that processes the delayed messages",
+        "why": "Le délai SQS plafonne à 15 minutes et la rétention à 14 jours."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Step Functions Express Workflows that poll an Amazon S3 bucket every minute until the document arrives",
+        "why": "Express est limité à 5 minutes et suit un modèle « au moins une fois »."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A single AWS Lambda function with the maximum timeout that sleeps until the customer uploads the document to Amazon S3",
+        "why": "Une invocation Lambda classique est limitée à 15 minutes, et l'attente serait facturée."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS Step Functions Standard Workflows that use a callback task token to wait for the document",
+        "why": "Standard dure jusqu'à un an, exécute chaque étape une seule fois et conserve l'historique. Le task token met l'exécution en pause sans calcul facturé."
+      }
+    ],
+    "takeaway": "Longue durée, exactement une fois, auditable : Standard. Très gros volume, courte durée, idempotent : Express.",
+    "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
+  },
+  {
+    "id": "d1-04",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Session externalisée",
+    "stem": "A web application stores shopping sessions in memory on Amazon EC2 instances behind an Application Load Balancer. Sticky sessions are enabled. When the Auto Scaling group scales in, customers lose their carts. The application needs sub-millisecond session reads. Which change resolves the problem?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Move the sessions to Amazon S3 objects, and read the object on every page request from each instance",
+        "why": "L'état est bien externalisé, mais la latence de S3 se compte en millisecondes, pas en dessous."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Store the sessions on an Amazon EBS volume that is attached to each instance, and take hourly snapshots of the volumes",
+        "why": "Un volume reste lié à son instance, les autres instances ne voient pas la session."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the deregistration delay of the target group to 3,600 seconds, and keep sticky sessions enabled",
+        "why": "Cela ne fait que retarder la perte : la session disparaît toujours avec l'instance."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Store the sessions in Amazon ElastiCache with Multi-AZ replication, and disable sticky sessions",
+        "why": "L'état sort des instances : n'importe laquelle peut servir n'importe quel client, avec une latence inférieure à la milliseconde."
+      }
+    ],
+    "takeaway": "Une application élastique doit être sans état. L'affinité de session masque le problème, elle ne le règle pas.",
+    "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+  },
+  {
+    "id": "d1-05",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Idempotence avec Lambda",
+    "stem": "An order function in AWS Lambda is invoked by an Amazon SQS standard queue. Customers are sometimes charged twice because a message is delivered more than once. Which solution prevents duplicate charges MOST reliably?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable a dead-letter queue with a maximum receive count of 1 so that messages are never retried by the function",
+        "why": "Les échecs légitimes ne seraient plus rejoués, et les doublons de livraison restent possibles."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Keep a list of processed order IDs in a global variable of the Lambda function and check it before charging",
+        "why": "Chaque environnement d'exécution a sa propre mémoire, et elle est perdue au recyclage."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Write the order ID to Amazon DynamoDB with a conditional put before charging, and skip the charge when the record already exists",
+        "why": "L'écriture conditionnelle est atomique : une seule invocation gagne, même si deux arrivent en même temps. Le traitement devient idempotent."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the queue's visibility timeout to 12 hours so that a second consumer cannot receive the same message during processing",
+        "why": "Cela réduit les relivraisons, mais une file standard peut livrer deux fois quoi qu'il arrive."
+      }
+    ],
+    "takeaway": "« Au moins une fois » implique un consommateur idempotent. L'écriture conditionnelle DynamoDB est l'outil de référence.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-event-driven-architectures.html"
+  },
+  {
+    "id": "d1-06",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "VPC Lattice",
+    "stem": "A company runs microservices on Amazon EKS, Amazon ECS, and AWS Lambda across 12 VPCs in 5 accounts. Several VPCs have overlapping CIDR ranges. Services must call each other with IAM-based authorization and without sidecar proxies. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Connect all of the VPCs to an AWS Transit Gateway, and use security group referencing to authorize the calls",
+        "why": "Transit Gateway route au niveau IP : les CIDR qui se chevauchent posent problème, et il n'y a pas d'autorisation IAM."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Use Amazon ECS Service Connect with one shared namespace to connect all of the services in the five accounts",
+        "why": "Service Connect concerne les services ECS (et ajoute un proxy géré), pas EKS ni Lambda."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create a full mesh of VPC peering connections, and use network ACLs to control which services can communicate",
+        "why": "Le peering est impossible entre des CIDR qui se chevauchent."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Associate the VPCs with an Amazon VPC Lattice service network, share it with AWS RAM, and apply auth policies",
+        "why": "Lattice opère au niveau applicatif, accepte les CIDR qui se chevauchent, fonctionne entre comptes et autorise via IAM, sans sidecar."
+      }
+    ],
+    "takeaway": "Services hétérogènes, multi-VPC, multi-compte, CIDR en conflit, autorisation IAM : pense VPC Lattice.",
+    "doc": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
+  },
+  {
+    "id": "d1-07",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "EKS et élasticité",
+    "stem": "An Amazon EKS cluster runs a web API on managed node groups. During traffic peaks, new pods stay in the Pending state for lack of CPU capacity, although the pod count target is reached. Which TWO components together scale both the pods and the compute capacity? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "The Vertical Pod Autoscaler, configured to lower the memory limits of the running pods",
+        "why": "Le VPA ajuste les ressources par pod, il n'ajoute ni pods ni nœuds."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Application Load Balancer slow start period on the target group of the web API",
+        "why": "Le slow start lisse la montée du trafic, il ne crée aucune capacité."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A Kubernetes PodDisruptionBudget that requires all of the replicas to be available",
+        "why": "Un PDB protège lors des interruptions volontaires, il ne met rien à l'échelle."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "The Horizontal Pod Autoscaler, using a CPU utilization target for the deployment",
+        "why": "Le HPA ajuste le nombre de pods selon une métrique : c'est la mise à l'échelle applicative."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "The Cluster Autoscaler or Karpenter, configured to react to pods that cannot be scheduled",
+        "why": "Ces composants ajoutent des nœuds quand des pods restent Pending : c'est exactement le symptôme."
+      }
+    ],
+    "takeaway": "Pending = manque de nœuds (Karpenter / Cluster Autoscaler). Trop peu de réplicas = HPA. Il faut les deux étages.",
+    "doc": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+  },
+  {
+    "id": "d1-08",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Concurrence Lambda",
+    "stem": "A payment API uses Amazon API Gateway and a Java function in AWS Lambda. Every weekday at 09:00 traffic jumps from almost zero to 800 concurrent requests, and customers see several seconds of latency for the first minutes. Which solution MOST directly removes the latency at the peak?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Put an Amazon SQS queue between API Gateway and the function, and return the result of the payment asynchronously",
+        "why": "Cela change le contrat de l'API et ne supprime pas les démarrages à froid."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Configure provisioned concurrency on a function alias, and schedule it with Application Auto Scaling before 09:00",
+        "why": "Les environnements sont initialisés à l'avance : plus de démarrage à froid. La planification évite de payer hors du pic."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the API Gateway integration timeout, and enable throttling with a burst limit of 800 requests",
+        "why": "Un délai plus long tolère la lenteur sans la supprimer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Configure reserved concurrency of 800 on the function, so that the capacity is always available to it at 09:00",
+        "why": "La concurrence réservée garantit (et plafonne) un quota, mais n'initialise aucun environnement."
+      }
+    ],
+    "takeaway": "Réservée = quota. Provisionnée = environnements préchauffés. Pic prévisible = provisionnée et planifiée.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
+  },
+  {
+    "id": "d1-09",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "CloudFront Functions ou Lambda@Edge",
+    "stem": "A media site on Amazon CloudFront serves millions of requests per second. It must normalize the query string and add a header on every viewer request, with minimal latency and cost. No network calls or request body access are needed. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An AWS WAF rule with a custom response on the distribution",
+        "why": "WAF filtre et peut insérer des en-têtes, mais ne normalise pas la query string."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "A CloudFront function associated with the viewer request event",
+        "why": "Conçues pour des transformations très courtes à très grande échelle, les CloudFront Functions s'exécutent aux edge locations, à moindre coût."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A Lambda@Edge function associated with the viewer request event",
+        "why": "Cela fonctionnerait, mais plus cher et plus lent pour une simple normalisation."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Lambda@Edge function associated with the origin request event",
+        "why": "L'événement origin request ne survient qu'en cas de cache miss, donc pas à chaque requête."
+      }
+    ],
+    "takeaway": "Transformation légère à chaque requête : CloudFront Functions. Réseau, corps de requête ou calcul plus long : Lambda@Edge.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
+  },
+  {
+    "id": "d1-10",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "WebSocket temps réel",
+    "stem": "A logistics company wants its browser dashboard to receive delivery updates within a second. Today, 50,000 browsers poll a REST API every 2 seconds. The company wants a serverless solution that pushes updates only when data changes. Which design should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An API Gateway WebSocket API that stores connection IDs in DynamoDB, and a Lambda function that posts updates to the connections",
+        "why": "La connexion reste ouverte et le serveur pousse via l'API @connections. DynamoDB garde la liste des connexions, sans serveur à gérer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Amazon SQS queue for each browser, with long polling performed directly from the browser by using temporary credentials",
+        "why": "50 000 files et des identifiants côté navigateur : complexe, et toujours à l'initiative du client."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Application Load Balancer that sends a redirect to each browser whenever a new delivery update is available",
+        "why": "Un ALB ne peut pas initier un envoi vers un navigateur."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An API Gateway REST API with caching enabled for 2 seconds, with the browsers continuing to call the API every 2 seconds",
+        "why": "Le cache allège le backend, mais c'est toujours du polling."
+      }
+    ],
+    "takeaway": "Pousser vers des navigateurs en serverless : API Gateway WebSocket (ou AppSync), avec un registre des connexions.",
+    "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api-overview.html"
+  },
+  {
+    "id": "d1-11",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Isolation multi-tenant",
+    "stem": "A SaaS provider stores data for 5,000 small tenants in one Amazon DynamoDB table whose partition key is the tenant ID. A security review requires that a bug in application code cannot expose another tenant's items. The provider wants to keep the pooled model. Which solution meets the requirement?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a separate table and a separate IAM role for each tenant, and route the requests in the application code",
+        "why": "C'est un modèle en silo, écarté par l'énoncé et lourd à 5 000 tenants."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Assume an IAM role with session tags for the tenant, and use a policy condition on dynamodb:LeadingKeys that matches the tag",
+        "why": "IAM refuse toute clé de partition différente du tenant de la session, même si le code se trompe. La table reste partagée."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a filter expression with the tenant ID to every query, and enforce its use through code reviews",
+        "why": "L'isolation reposerait encore sur le code applicatif, justement ce qu'il faut éviter."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Encrypt every item with the same customer managed key, and record all of the decrypt calls in AWS CloudTrail",
+        "why": "Une clé commune n'isole pas les tenants, et tracer n'empêche rien."
+      }
+    ],
+    "takeaway": "Modèle « pool » bien isolé : session tags + dynamodb:LeadingKeys. L'isolation vient d'IAM, pas du code.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html"
+  },
+  {
+    "id": "d1-12",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Pipeline Kinesis",
+    "stem": "Five independent applications read the same Amazon Kinesis data stream. As consumers were added, read latency rose and the consumers began to receive ReadProvisionedThroughputExceeded errors. Which change resolves the problem with the LEAST redesign?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Write each record with a random partition key instead of the current key",
+        "why": "Cela répartit les écritures, mais les 5 lecteurs se partagent toujours 2 Mo/s par shard, et l'ordre est perdu."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the retention period of the stream to 7 days for all of the applications",
+        "why": "La rétention prolonge la relecture, sans effet sur le débit de lecture."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Replace the stream with five SQS queues, and make the producers write to each of them",
+        "why": "C'est une refonte complète des producteurs."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Register the applications as enhanced fan-out consumers of the stream",
+        "why": "Chaque consommateur reçoit 2 Mo/s dédiés par shard, en push. Ils ne se partagent plus le débit."
+      }
+    ],
+    "takeaway": "Lecture classique : 2 Mo/s par shard partagés entre tous. Enhanced fan-out : 2 Mo/s par shard et par consommateur.",
+    "doc": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+  },
+  {
+    "id": "d1-13",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "RAG géré",
+    "stem": "A company wants employees to ask questions about 200,000 internal PDF files in Amazon S3. Answers must cite the sources and reflect new documents within a day. The team has no machine learning expertise and wants a managed solution. Which approach should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Index the file names in Amazon DynamoDB, and have a Lambda function return the file with the closest name",
+        "why": "On chercherait dans les noms, pas dans le contenu, et sans réponse rédigée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Fine-tune a foundation model on the documents every night, and deploy the new version of the model each morning",
+        "why": "Le fine-tuning ajuste un comportement, il ne garantit ni l'exactitude ni les citations, et il coûte cher chaque nuit."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Put the text of all the documents into the system prompt of a model that has a large context window",
+        "why": "200 000 PDF dépassent de très loin toute fenêtre de contexte."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create an Amazon Bedrock knowledge base on the S3 bucket, schedule its data source sync, and query it with RetrieveAndGenerate",
+        "why": "La base de connaissances gère découpage, embeddings, stockage vectoriel et citations. La synchronisation intègre les nouveaux fichiers."
+      }
+    ],
+    "takeaway": "Connaissances privées qui changent + citations = RAG. Le fine-tuning sert au style ou au format, pas à la fraîcheur.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+  },
+  {
+    "id": "d1-14",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Agents et outils",
+    "stem": "A company is building an AI agent with an open source framework. The agent must call 30 existing internal REST APIs and Lambda functions as tools, through one endpoint that handles tool discovery and authorization. Which solution involves the LEAST custom development?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Expose the APIs and functions as tools through Amazon Bedrock AgentCore Gateway",
+        "why": "Gateway transforme des API (OpenAPI) et des fonctions Lambda en outils compatibles MCP, derrière un point d'entrée unique avec contrôle d'accès."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Copy the response of every API into an Amazon Bedrock knowledge base once each hour",
+        "why": "Une base de connaissances sert à lire des documents, pas à exécuter des actions."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Write an MCP server for each of the APIs, and host the 30 servers on Amazon ECS",
+        "why": "Cela marche, mais demande 30 serveurs à développer et à exploiter."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Include the API credentials and the documentation of all the APIs in the agent prompt",
+        "why": "Mettre des secrets dans un prompt est une faille, et l'agent n'aurait toujours pas d'outil d'appel."
+      }
+    ],
+    "takeaway": "AgentCore : Runtime (héberger), Gateway (outils), Identity (accès), Memory (mémoire), Observability (suivi).",
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"
+  },
+  {
+    "id": "d1-15",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Inférence SageMaker",
+    "stem": "A company runs a model that analyzes 700 MB video files. Each inference takes about 12 minutes on a GPU. Requests arrive irregularly, with no traffic at night, and results can be returned later. Which Amazon SageMaker AI inference option is MOST cost-effective?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A multi-model endpoint that hosts several copies of the same model",
+        "why": "Elle mutualise plusieurs modèles, sans lever les limites du temps réel."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Serverless inference with the maximum memory configuration",
+        "why": "Pas de GPU, requêtes limitées à quelques Mo et à 60 secondes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Asynchronous inference with auto scaling that allows zero instances",
+        "why": "Prévue pour de gros volumes (jusqu'à 1 Go) et de longs traitements (jusqu'à 1 h), avec file interne et réduction à zéro la nuit."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Real-time inference with a fixed fleet of two GPU instances",
+        "why": "Le temps réel limite la taille et la durée des requêtes, et les GPU tourneraient la nuit pour rien."
+      }
+    ],
+    "takeaway": "Gros fichiers, longs traitements, trafic irrégulier : asynchrone. Jeu complet déjà constitué : batch transform.",
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html"
+  },
+  {
+    "id": "d1-16",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Bedrock multi-comptes",
+    "stem": "A company gives 25 application teams, each in its own AWS account, access to generative AI. The company wants central network egress, consistent model restrictions, and usage visibility by team. Traffic must not cross the public internet. Which TWO actions should be taken? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Ask each team to sign a policy that lists the approved models and the budget",
+        "why": "Une règle papier n'applique rien techniquement."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Share one IAM user's access keys among the 25 teams from a central account",
+        "why": "Clés de longue durée partagées : aucune traçabilité par équipe, et mauvaise pratique."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Route the calls through a NAT gateway in each account to the public endpoints",
+        "why": "Le trafic viserait un point d'accès public, sans centralisation."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Apply service control policies that deny invoking any model outside an approved list",
+        "why": "Une SCP impose la même liste de modèles à tous les comptes, quoi que permettent leurs politiques locales."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Access Amazon Bedrock through interface VPC endpoints with endpoint policies",
+        "why": "PrivateLink garde le trafic hors d'internet, et la politique du point d'accès limite ce qui peut être appelé."
+      }
+    ],
+    "takeaway": "Gouverner l'IA générative à l'échelle : SCP pour les modèles autorisés, PrivateLink pour le réseau, un compte par équipe pour la visibilité.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
+  },
+  {
+    "id": "d1-17",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Choix du stockage vectoriel",
+    "stem": "A company stores 2 billion embeddings for an archive search feature. Queries are infrequent, and a latency of several hundred milliseconds is acceptable. Storage cost is the main concern, and the company does not want to manage clusters. Which vector store is the BEST fit?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Amazon S3 Vectors",
+        "why": "Stockage vectoriel natif de S3, payé à l'usage et sans cluster : fait pour de gros volumes peu interrogés avec une latence tolérante."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon ElastiCache",
+        "why": "Excellente latence, mais garder 2 milliards de vecteurs en mémoire coûterait très cher."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon OpenSearch Service managed cluster",
+        "why": "Puissant et rapide, mais il faut payer et gérer un cluster en continu."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon DynamoDB with a global secondary index",
+        "why": "Un index secondaire sert des recherches par clé, pas par similarité."
+      }
+    ],
+    "takeaway": "Vecteurs : S3 Vectors pour le coût, OpenSearch pour le débit et la recherche hybride, Aurora pgvector quand les données sont déjà relationnelles.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
+  },
+  {
+    "id": "d1-18",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Direct Connect résilient",
+    "stem": "A bank connects its data center to AWS with one 10 Gbps AWS Direct Connect connection. The bank requires consistent bandwidth and must survive the failure of an entire Direct Connect location. Which solution provides the HIGHEST resiliency?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Order a second connection at the same location, and combine the two connections in a link aggregation group",
+        "why": "Un LAG se termine sur le même équipement du même site : la panne du site coupe tout."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add an AWS Site-to-Site VPN connection over the internet as the backup path for the current connection",
+        "why": "Bon secours économique, mais le débit n'est ni constant ni équivalent à 10 Gbit/s."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create additional private virtual interfaces on the existing connection, one for each Availability Zone",
+        "why": "Des interfaces virtuelles de plus sur le même lien physique n'ajoutent aucune redondance."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Order Direct Connect connections at two separate locations, with two connections terminating on separate devices at each location",
+        "why": "C'est le modèle « résilience maximale » : il survit à la perte d'un équipement et à celle d'un site entier."
+      }
+    ],
+    "takeaway": "Un LAG apporte du débit, pas de la résilience de site. Résilience maximale = 2 sites x 2 équipements.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+  },
+  {
+    "id": "d1-19",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "DNS hybride",
+    "stem": "On-premises servers must resolve records in an Amazon Route 53 private hosted zone. Amazon EC2 instances must resolve names in the on-premises domain corp.example.com. A Direct Connect connection is in place. Which TWO steps are required? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Create a Route 53 Resolver outbound endpoint with a forwarding rule for corp.example.com",
+        "why": "L'outbound avec sa règle transfère les requêtes du VPC vers le DNS local : sens AWS vers local."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Configure the on-premises DNS servers to forward requests to the VPC base address plus two",
+        "why": "Le résolveur « .2 » n'est joignable que depuis le VPC."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create a DHCP options set that lists only the on-premises DNS servers for the VPC",
+        "why": "Les instances ne résoudraient plus directement la zone privée ni les noms AWS."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Convert the private hosted zone to a public hosted zone with restricted record names",
+        "why": "Cela exposerait des noms internes sur internet, sans utilité."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Create a Route 53 Resolver inbound endpoint, and configure the on-premises DNS servers to forward the AWS zone to it",
+        "why": "Le point d'accès inbound donne des IP privées que le DNS local peut interroger : sens local vers AWS."
+      }
+    ],
+    "takeaway": "Inbound = les requêtes entrent dans AWS. Outbound = elles en sortent, selon des règles de transfert.",
+    "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+  },
+  {
+    "id": "d1-20",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Storage Gateway",
+    "stem": "A design studio keeps 300 TB of files on premises and is running out of space. Users need low-latency SMB access to recent files, and the files must also be available as native objects in Amazon S3 for analytics. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Deploy a Tape Gateway, and archive the files that are older than 30 days to virtual tapes",
+        "why": "La bande virtuelle sert à la sauvegarde, pas à un partage SMB."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Deploy an Amazon S3 File Gateway on premises, and publish SMB file shares backed by an S3 bucket",
+        "why": "Les fichiers deviennent des objets S3 un pour un, et le cache local sert les plus récents avec une faible latence."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Deploy a Volume Gateway in cached mode, and format the iSCSI volumes with a Windows file system",
+        "why": "Les volumes sont stockés comme blocs : les fichiers ne sont pas lisibles comme objets S3."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Copy the files with AWS DataSync each night, and ask the users to download the files from S3",
+        "why": "Pas d'accès SMB à faible latence, et le stockage local reste saturé."
+      }
+    ],
+    "takeaway": "File Gateway = fichiers en objets S3. Volume Gateway = blocs iSCSI. Tape Gateway = sauvegardes.",
+    "doc": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+  },
+  {
+    "id": "d1-21",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Transfert de données",
+    "stem": "A company must copy 80 TB from an on-premises NFS server to Amazon EFS, then synchronize daily changes for two months. A 5 Gbps Direct Connect connection is available. Integrity must be verified, and bandwidth use must be limited during office hours. Which service should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Storage Gateway with a Volume Gateway in stored mode",
+        "why": "Le mode stored sauvegarde des volumes blocs en snapshots, il n'alimente pas EFS."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Transfer Family with an SFTP endpoint for the NFS server",
+        "why": "Transfer Family sert à recevoir des fichiers de partenaires par SFTP/FTPS, sans synchroniser un NFS."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Snowball Edge devices with a daily shipment of changes",
+        "why": "Inadapté à une synchronisation quotidienne, et le lien suffit largement."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS DataSync with an on-premises agent and a scheduled task",
+        "why": "Copie incrémentale, vérification d'intégrité, limitation de bande passante et planification sont intégrées, avec EFS comme destination."
+      }
+    ],
+    "takeaway": "Migration ou synchro de fichiers en ligne : DataSync. Accès hybride permanent : Storage Gateway. Partenaires en SFTP : Transfer Family.",
+    "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+  },
+  {
+    "id": "d1-22",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Moderniser la messagerie",
+    "stem": "A legacy Java application uses JMS with an on-premises ActiveMQ broker. The company wants to move the application to AWS within weeks, without changing the messaging code, and reduce broker administration. Which target should be chosen?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Apache ActiveMQ on Amazon EC2 in an Auto Scaling group",
+        "why": "Pas de changement de code, mais l'administration du broker reste à ta charge."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon MQ for ActiveMQ with an active/standby deployment",
+        "why": "Mêmes protocoles et API (JMS, OpenWire, AMQP) : le code ne change pas, et AWS gère le broker sur deux AZ."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon SQS and Amazon SNS with the AWS SDK for Java",
+        "why": "Excellents en natif cloud, mais il faudrait réécrire la partie messagerie."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon MSK with a JMS-compatible topic for each queue",
+        "why": "Kafka n'est pas un broker JMS : le code devrait changer."
+      }
+    ],
+    "takeaway": "Protocoles standard (JMS, AMQP, MQTT, STOMP) sans réécriture : Amazon MQ. Application neuve : SQS, SNS ou EventBridge.",
+    "doc": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
+  },
+  {
+    "id": "d1-23",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Calcul au plus près",
+    "stem": "A factory runs a control system that needs single-digit millisecond latency to on-premises machines. Regulations require the data to stay in the factory. The company wants the same AWS APIs and tooling as in its Region, on AWS-managed hardware. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon EKS Anywhere on servers owned by the company",
+        "why": "Les données restent sur place, mais le matériel est à gérer soi-même et seul EKS est couvert."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "AWS Outposts racks installed in the factory",
+        "why": "Du matériel géré par AWS, installé sur site, avec les mêmes API. La latence et la résidence des données sont respectées."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon CloudFront with an origin in the factory",
+        "why": "Un CDN met du contenu en cache, il n'héberge pas un système de contrôle."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An AWS Local Zone in the nearest metropolitan area",
+        "why": "Proche, mais hors de l'usine : les données quitteraient le site."
+      }
+    ],
+    "takeaway": "Sur site avec matériel AWS : Outposts. Sur site avec ton matériel : EKS/ECS Anywhere. Près d'une grande ville : Local Zones.",
+    "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+  },
+  {
+    "id": "d1-24",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Transit Gateway et segmentation",
+    "stem": "A company has 60 VPCs connected to one AWS Transit Gateway. Production VPCs must not communicate with development VPCs, but both must reach a shared services VPC. Which solution meets these requirements with the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Remove the transit gateway, and create VPC peering connections only between the VPCs that need to communicate",
+        "why": "Des dizaines de peerings à gérer, un vrai pas en arrière."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Use one transit gateway route table, and add deny rules to the network ACLs in every subnet of the 60 VPCs",
+        "why": "Cela fonctionne en théorie, mais impose des centaines de règles à maintenir."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Deploy a second transit gateway in the same Region for development, and peer both of them with full route propagation",
+        "why": "Coût supplémentaire, et le routage entre les deux rouvrirait la communication."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Use separate transit gateway route tables for production and development, and propagate the shared services routes to both",
+        "why": "Chaque table ne connaît que les routes utiles : prod et dev s'ignorent, les services partagés restent joignables."
+      }
+    ],
+    "takeaway": "Segmentation à grande échelle : plusieurs tables de routage Transit Gateway, avec associations et propagations distinctes.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html"
+  },
+  {
+    "id": "d1-25",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Inspection centralisée",
+    "stem": "A company inspects traffic between VPCs with stateful firewall appliances in a central VPC attached to AWS Transit Gateway. The appliances run in two Availability Zones, and some connections drop intermittently. What is the MOST likely fix?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Enable appliance mode on the transit gateway attachment of the inspection VPC",
+        "why": "Sans ce mode, l'aller et le retour peuvent passer par des AZ différentes, et le pare-feu à états rejette le flux."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Replace the security groups of the appliances with network ACLs in both subnets",
+        "why": "Les ACL sont sans état et ne corrigent pas l'asymétrie du routage."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the MTU of the appliance interfaces to support jumbo frames of 9,001 bytes",
+        "why": "La taille des trames n'explique pas des pertes liées à l'état des connexions."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Enable equal-cost multipath routing on the attachments of the workload VPCs",
+        "why": "ECMP concerne les liens VPN/Connect et ne garantit pas la symétrie dans le VPC d'inspection."
+      }
+    ],
+    "takeaway": "Pare-feu à états derrière un Transit Gateway et coupures aléatoires : pense « appliance mode ».",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+  },
+  {
+    "id": "d1-26",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "PrivateLink ou peering",
+    "stem": "A software vendor offers an API in its own VPC to 200 customers that have their own AWS accounts. Customer CIDR ranges overlap, traffic must stay on the AWS network, and customers must reach only the API. Which solution should the vendor use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An internet-facing Application Load Balancer with an IP allow list",
+        "why": "Le point d'accès serait public : l'exigence n'est pas tenue."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "A VPC endpoint service (AWS PrivateLink) in front of a Network Load Balancer",
+        "why": "Chaque client crée un point d'accès dans son VPC : accès à sens unique, limité au service, insensible aux CIDR en conflit."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A VPC peering connection with each customer, restricted by security groups",
+        "why": "Impossible avec des CIDR qui se chevauchent, et 200 peerings à gérer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An AWS Transit Gateway shared with each customer through AWS RAM",
+        "why": "Le routage IP bute sur les CIDR en conflit et expose bien plus que l'API."
+      }
+    ],
+    "takeaway": "Exposer UN service à de nombreux VPC tiers : PrivateLink. Relier des réseaux entiers : peering ou Transit Gateway.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+  },
+  {
+    "id": "d1-27",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "IPAM",
+    "stem": "A company keeps VPC CIDR allocations for 150 accounts in a spreadsheet. Overlapping ranges have broken two integration projects. The company wants automatic, non-overlapping allocations by Region and environment, plus overlap monitoring. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Resource Access Manager with one /8 VPC that is shared with all of the accounts",
+        "why": "Un VPC est limité à un /16 par bloc CIDR, et tout partager supprime l'isolation."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Config with a managed rule that checks whether VPC Flow Logs are enabled in every account",
+        "why": "Cette règle vérifie les journaux de flux, pas les plages d'adresses."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon DynamoDB table with a Lambda function that approves each new VPC request by email",
+        "why": "Faisable, mais c'est réinventer IPAM, sans supervision continue."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon VPC IP Address Manager with hierarchical pools shared across the organization",
+        "why": "IPAM alloue automatiquement depuis des pools par Région et environnement, et signale les chevauchements dans toute l'organisation."
+      }
+    ],
+    "takeaway": "Plan d'adressage multi-comptes : VPC IPAM et ses pools hiérarchiques, partagés via RAM.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/ipam/what-it-is-ipam.html"
+  },
+  {
+    "id": "d1-28",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "IPv6 sortant",
+    "stem": "A company adds IPv6 to its VPCs. Instances in private subnets must open outbound IPv6 connections to the internet, but hosts on the internet must not be able to open connections to them. Which component is required?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An egress-only internet gateway with a ::/0 route",
+        "why": "C'est l'équivalent IPv6 d'une sortie seule : à états, elle bloque les connexions initiées de l'extérieur."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An internet gateway with a ::/0 route in the private subnets",
+        "why": "Les adresses IPv6 sont publiques : les instances deviendraient joignables, sauf filtrage."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A NAT gateway with an Elastic IP address and a ::/0 route",
+        "why": "Une NAT gateway traduit l'IPv4 (et l'IPv6 vers IPv4 via NAT64), pas l'IPv6 natif vers internet."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A virtual private gateway with a static route for IPv6 traffic",
+        "why": "Elle sert au VPN et à Direct Connect, pas à l'accès internet."
+      }
+    ],
+    "takeaway": "IPv6 n'a pas de NAT classique : pour « sortir sans entrer », egress-only internet gateway.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
+  },
+  {
+    "id": "d1-29",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Trafic mondial",
+    "stem": "A gaming company runs a UDP service behind Network Load Balancers in three Regions. Players need two static IP addresses for firewall rules, the lowest latency, and failover in under a minute that does not depend on DNS caching. Which service should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Application Load Balancer with cross-zone load balancing",
+        "why": "Un ALB est régional et ne gère pas UDP."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon CloudFront with the load balancers in an origin group",
+        "why": "CloudFront sert du HTTP(S), pas un protocole de jeu en UDP."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS Global Accelerator with an endpoint group in each Region",
+        "why": "Deux IP anycast statiques, support UDP, entrée au plus proche du joueur et bascule rapide sans dépendre du DNS."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Route 53 latency-based routing with health checks",
+        "why": "Les clients gardent les réponses DNS en cache, et les IP ne sont pas uniques et fixes."
+      }
+    ],
+    "takeaway": "IP fixes, TCP/UDP non HTTP, bascule sans cache DNS : Global Accelerator. Contenu HTTP cacheable : CloudFront.",
+    "doc": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+  },
+  {
+    "id": "d1-30",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Gateway Load Balancer",
+    "stem": "A company must inspect all internet-bound traffic with a third-party virtual firewall from AWS Marketplace. The firewall fleet must scale automatically and stay transparent to the applications. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Place the appliances behind an Application Load Balancer, and set it as the default route of the subnets",
+        "why": "Un ALB est un proxy HTTP(S) et ne peut pas être la cible d'une route."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Place the appliances behind a Gateway Load Balancer, and route traffic through Gateway Load Balancer endpoints",
+        "why": "GWLB répartit le trafic IP de façon transparente (GENEVE) et garde chaque flux sur le même équipement, avec mise à l'échelle."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Use AWS Network Firewall, and import the configuration of the third-party firewall into its rule groups",
+        "why": "Service géré intéressant, mais ce n'est pas le pare-feu tiers exigé."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Install the firewall agent on every EC2 instance, and disable the source/destination check on each of them",
+        "why": "Ce n'est ni centralisé ni transparent pour les applications."
+      }
+    ],
+    "takeaway": "Équipement réseau tiers, transparent et extensible : Gateway Load Balancer + endpoints dans les tables de routage.",
+    "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
+  },
+  {
+    "id": "d1-31",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Droits fins sur un data lake",
+    "stem": "A company has a data lake on Amazon S3 with tables in the AWS Glue Data Catalog. Analysts in 8 accounts query it with Amazon Athena. Some teams must not see the salary column or rows from other countries. Which solution requires the LEAST administrative effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Load the data into one Amazon RDS database, and create database views for each of the teams",
+        "why": "Cela abandonne le data lake et impose une base dimensionnée pour l'analytique."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Produce a filtered copy of the dataset for each team every night with AWS Glue jobs",
+        "why": "Autant de copies à produire, stocker et maintenir que d'équipes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Grant AWS Lake Formation permissions with data filters, and share the tables across the accounts",
+        "why": "Lake Formation gère les droits par colonne et par ligne, entre comptes, sans dupliquer les données."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Write one S3 bucket policy for each team that denies access to the restricted columns and rows",
+        "why": "S3 autorise par objet : il ignore les colonnes et les lignes."
+      }
+    ],
+    "takeaway": "Droits par ligne, colonne ou cellule sur S3 + Glue : Lake Formation, avec LF-Tags à grande échelle.",
+    "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+  },
+  {
+    "id": "d1-32",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Apache Iceberg",
+    "stem": "A retailer stores order history as Parquet files in Amazon S3. It now needs row-level updates and deletes for privacy requests, queries on past versions of a table, and access from both Amazon Athena and Amazon EMR. Which approach meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Convert the Parquet files to compressed CSV files, and partition the data by customer and by order date",
+        "why": "Le CSV perd le format colonne et n'offre aucune mise à jour par ligne."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Store the data in Apache Iceberg tables that are registered in the AWS Glue Data Catalog",
+        "why": "Iceberg apporte transactions ACID, modifications par ligne et time travel, lisibles par Athena, EMR, Redshift et Glue."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Enable S3 Versioning on the bucket, and rewrite the Parquet files with a Lambda function on each request",
+        "why": "Le versioning porte sur des objets, pas sur des tables : ni transactions, ni requête sur un état passé."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Load the orders into Amazon DynamoDB, and query the table with Athena through a federated connector",
+        "why": "DynamoDB ne convient pas aux grandes analyses et n'a pas de time travel SQL."
+      }
+    ],
+    "takeaway": "Besoin de UPDATE/DELETE, de transactions ou de time travel sur un data lake : format de table ouvert, Iceberg en tête.",
+    "doc": "https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html"
+  },
+  {
+    "id": "d1-33",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "DynamoDB global tables",
+    "stem": "A mobile game needs a key-value profile store with single-digit millisecond reads and writes for players in Europe, the United States, and Asia. Players travel, and each Region must keep accepting writes if another Region fails. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Amazon DynamoDB global tables in the three Regions",
+        "why": "Réplication multi-active : lecture et écriture locales partout, et chaque Région continue seule en cas de panne."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Aurora Global Database with write forwarding",
+        "why": "Une seule Région écrit réellement : l'écriture transférée subit la latence et dépend du primaire."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon DynamoDB in one Region with DAX clusters in the others",
+        "why": "DAX se place dans le VPC de la Région de la table et n'aide pas les écritures distantes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon ElastiCache Global Datastore with three Regions",
+        "why": "Un seul cluster primaire accepte les écritures."
+      }
+    ],
+    "takeaway": "Multi-actif en écriture : DynamoDB global tables. Aurora Global Database : un primaire, lectures mondiales et reprise rapide.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+  },
+  {
+    "id": "d1-34",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Aurora Global Database",
+    "stem": "A financial application on Amazon Aurora PostgreSQL must recover from the loss of an entire Region with an RPO of about 1 second and an RTO of a few minutes. Users in a second Region also need low-latency reads. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An AWS DMS task that replicates to a cluster in the second Region",
+        "why": "Possible, mais avec un retard variable et plus d'exploitation, sans bascule gérée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Automated snapshots copied to the second Region every 5 minutes",
+        "why": "Un RPO de plusieurs minutes et une restauration lente."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Aurora Multi-AZ with two replicas in different Availability Zones",
+        "why": "Protège d'une panne d'AZ, pas de la perte d'une Région."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Aurora Global Database with a secondary cluster in the second Region",
+        "why": "Réplication au niveau du stockage, en général sous la seconde, lectures locales et promotion en quelques minutes."
+      }
+    ],
+    "takeaway": "RPO d'environ 1 s et RTO de quelques minutes entre Régions, en relationnel : Aurora Global Database.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+  },
+  {
+    "id": "d1-35",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "FSx",
+    "stem": "A company migrates a Windows application to a fleet of Amazon EC2 instances in two Availability Zones. The instances must share files over SMB, with Active Directory permissions and automatic failover between Availability Zones. Which storage solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon FSx for Lustre linked to an Amazon S3 bucket",
+        "why": "Lustre vise le calcul haute performance sous Linux, sans SMB."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon EFS with mount targets in both Availability Zones",
+        "why": "EFS parle NFS et n'est pas pris en charge par les instances Windows."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon EBS Multi-Attach volumes that are shared by the instances",
+        "why": "Multi-Attach est limité à une AZ et demande un système de fichiers en cluster."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon FSx for Windows File Server in a Multi-AZ deployment",
+        "why": "SMB natif, ACL Windows intégrées à Active Directory et bascule automatique entre deux AZ."
+      }
+    ],
+    "takeaway": "SMB + AD : FSx for Windows. NFS Linux : EFS. HPC : Lustre. Multi-protocole et snapshots NetApp : ONTAP.",
+    "doc": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
+  },
+  {
+    "id": "d1-36",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Cache DynamoDB",
+    "stem": "An auction site reads the same few Amazon DynamoDB items millions of times per minute. The company wants microsecond latency for eventually consistent reads, with minimal code changes. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Switch the table to on-demand capacity mode, and use strongly consistent reads for the items",
+        "why": "La capacité s'ajuste, mais la latence reste en millisecondes."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a DynamoDB Accelerator (DAX) cluster, and point the application to it with the DAX client",
+        "why": "DAX est compatible avec l'API DynamoDB : on change de client, pas de logique, et les lectures passent en microsecondes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add an Amazon ElastiCache cluster, and implement cache-aside logic for each read in the application",
+        "why": "Rapide aussi, mais il faut écrire lecture, écriture et invalidation du cache."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a global secondary index on the most frequently read attributes of the table",
+        "why": "Un index offre un autre accès, avec une latence en millisecondes."
+      }
+    ],
+    "takeaway": "DAX : microsecondes, lectures à cohérence éventuelle, quasi sans changer le code. ElastiCache : cache généraliste.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+  },
+  {
+    "id": "d1-37",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Partage sans copie",
+    "stem": "A retailer and an advertising company want to measure how many of their customers overlap. Neither company may see the other's raw records, and both have data in Amazon S3. Which service is designed for this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Data Exchange, with a private data product for each company",
+        "why": "Data Exchange livre un accès aux données : l'autre partie les verrait."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "AWS Clean Rooms, with analysis rules on each configured table",
+        "why": "Chaque partie garde ses données et n'autorise que des requêtes conformes à ses règles, par exemple agrégées avec un seuil minimal."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Glue DataBrew, with a masking recipe on the two datasets",
+        "why": "Il masque des colonnes, mais il faudrait quand même réunir les données chez l'un des deux."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Redshift data sharing, with a consumer cluster for each company",
+        "why": "Le partage donne accès aux enregistrements eux-mêmes."
+      }
+    ],
+    "takeaway": "Analyser à plusieurs sans révéler les données brutes : AWS Clean Rooms.",
+    "doc": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html"
+  },
+  {
+    "id": "d1-38",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Streaming vers S3",
+    "stem": "A company must load clickstream events into Amazon S3 as Parquet files partitioned by customer, with a delay of a few minutes. The company does not want to manage servers or write consumer code. Which solution meets these requirements with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Kinesis Data Streams with a consumer on EC2 instances that writes the files",
+        "why": "Il faut écrire et exploiter le consommateur."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon Data Firehose with record format conversion and dynamic partitioning",
+        "why": "Service entièrement géré : tampon, conversion en Parquet et partitionnement dynamique sont de simples réglages."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon MSK with a Kafka Connect cluster and a custom S3 connector",
+        "why": "Puissant, mais un cluster et des connecteurs sont à exploiter."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An hourly AWS Glue job that reads the events from an Amazon SQS queue",
+        "why": "Le délai dépasse quelques minutes, et le code de lecture reste à écrire."
+      }
+    ],
+    "takeaway": "« Livrer un flux vers S3, Redshift ou OpenSearch sans code » : Data Firehose. Rejouer et avoir plusieurs consommateurs : Data Streams.",
+    "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+  }
+]

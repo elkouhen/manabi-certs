@@ -1,0 +1,128 @@
+//! Préparation par domaine, série de jours et note d'examen.
+use crate::{
+    bank::{self, DOMAINS, WEIGHTS},
+    srs,
+    store::Review,
+};
+use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+pub const PASS: u32 = 750;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DomainState {
+    pub domain: u8,
+    pub weight: u32,
+    pub total: usize,
+    pub seen: usize,
+    /// 0 à 100 : part du contenu du domaine maîtrisée.
+    pub mastery: u32,
+}
+
+pub fn domain_states(reviews: &[Review]) -> Vec<DomainState> {
+    DOMAINS
+        .iter()
+        .zip(WEIGHTS)
+        .map(|(&domain, weight)| {
+            let total = bank::domain_size(domain);
+            let mine: Vec<_> = reviews
+                .iter()
+                .filter(|r| bank::get(&r.question_id).is_some_and(|q| q.domain == domain))
+                .collect();
+            let sum: f64 = mine.iter().map(|r| srs::mastery(r.level)).sum();
+            DomainState {
+                domain,
+                weight,
+                total,
+                seen: mine.len(),
+                mastery: (100.0 * sum / total.max(1) as f64).round() as u32,
+            }
+        })
+        .collect()
+}
+
+pub fn overall(states: &[DomainState]) -> u32 {
+    states.iter().map(|s| s.mastery * s.weight).sum::<u32>().div_ceil(100).min(100)
+}
+
+/// Jours consécutifs jusqu'à aujourd'hui, ou hier si rien n'est encore fait.
+/// `days` est trié du plus récent au plus ancien.
+pub fn streak(days: &[NaiveDate], today: NaiveDate) -> u32 {
+    let past: Vec<_> = days.iter().filter(|d| **d <= today).collect();
+    let Some(&&first) = past.first() else { return 0 };
+    if (today - first).num_days() > 1 {
+        return 0;
+    }
+    past.iter().enumerate().take_while(|(i, d)| (first - ***d).num_days() == *i as i64).count() as u32
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct DomainScore {
+    pub domain: u8,
+    pub correct: u32,
+    pub total: u32,
+}
+
+/// Note estimée sur 100–1000 : AWS ne publie pas son barème, on interpole.
+pub fn grade_exam(ids: &[String], answers: &HashMap<String, Vec<String>>) -> (u32, Vec<DomainScore>) {
+    let mut by: Vec<_> =
+        DOMAINS.iter().map(|&domain| DomainScore { domain, correct: 0, total: 0 }).collect();
+    for q in ids.iter().filter_map(|id| bank::get(id)) {
+        let slot = &mut by[q.domain as usize - 1];
+        slot.total += 1;
+        slot.correct += answers.get(&q.id).is_some_and(|a| q.grade(a)) as u32;
+    }
+    let (ok, all) = by.iter().fold((0, 0), |(c, t), d| (c + d.correct, t + d.total));
+    (100 + 900 * ok / all.max(1), by)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn days(list: &[&str]) -> Vec<NaiveDate> {
+        list.iter().map(|d| d.parse().unwrap()).collect()
+    }
+
+    #[test]
+    fn streak_survives_until_end_of_day() {
+        let today = "2026-12-23".parse().unwrap();
+        assert_eq!(streak(&days(&["2026-12-23", "2026-12-22", "2026-12-21"]), today), 3);
+        assert_eq!(streak(&days(&["2026-12-22", "2026-12-21"]), today), 2);
+        assert_eq!(streak(&days(&["2026-12-21"]), today), 0);
+        assert_eq!(streak(&days(&["2026-12-23", "2026-12-21"]), today), 1);
+        assert_eq!(streak(&[], today), 0);
+    }
+
+    #[test]
+    fn exam_score_spans_the_official_scale() {
+        let ids: Vec<String> = bank::BANK.iter().take(10).map(|q| q.id.clone()).collect();
+        assert_eq!(grade_exam(&ids, &HashMap::new()).0, 100);
+        let all: HashMap<_, _> = ids
+            .iter()
+            .map(|id| {
+                let right = bank::get(id).unwrap().correct_ids();
+                (id.clone(), right.iter().map(|s| s.to_string()).collect())
+            })
+            .collect();
+        assert_eq!(grade_exam(&ids, &all).0, 1000);
+    }
+
+    #[test]
+    fn mastery_is_zero_without_work_and_full_at_top_box() {
+        assert_eq!(overall(&domain_states(&[])), 0);
+        let all: Vec<_> = bank::BANK
+            .iter()
+            .map(|q| Review {
+                question_id: q.id.clone(),
+                level: 5,
+                due_on: "2026-12-23".parse().unwrap(),
+                seen: 5,
+                correct: 5,
+                last_correct: true,
+            })
+            .collect();
+        assert_eq!(overall(&domain_states(&all)), 100);
+    }
+}

@@ -1,0 +1,42 @@
+# Éclaircie
+
+Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)**.
+Chaque domaine de l'examen est un nuage : plus tu le maîtrises, plus le ciel se dégage.
+
+- Session du jour de 10 questions, corrigée option par option
+- Révision espacée, calée sur la date de l'examen
+- Examen blanc : 75 questions, 180 minutes, répartition officielle
+- 150 questions originales, sans lien avec AWS
+
+## Organisation
+
+| Dossier | Rôle |
+|---|---|
+| `web/` | Interface React + TypeScript (Vite) |
+| `src/`, `api/axum.rs` | API Rust (axum), une fonction Vercel |
+| `questions/` | Banque de questions, embarquée dans le binaire Rust |
+| `supabase/` | Schéma, sécurité par ligne (RLS), réglages d'authentification |
+
+L'API appelle Supabase avec le jeton de l'utilisateur : la RLS décide de ce qui est visible.
+
+## En local
+
+```bash
+cp .env.example .env.local        # puis remplir les valeurs
+npm ci --prefix web
+set -a; . ./.env.local; set +a
+cargo run --bin dev               # API sur :3001
+npm run dev --prefix web          # interface sur :5173
+```
+
+## Corriger ou ajouter une question
+
+Modifier `questions/dN.json`, lancer `cargo test` (format, répartition, longueur des réponses),
+puis pousser sur `main` : Vercel redéploie. Les signalements sont dans la table `reports`.
+
+## Base de données
+
+```bash
+supabase db push --remote=<ref>
+supabase config push --remote=<ref>
+```
