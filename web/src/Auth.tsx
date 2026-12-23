@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   weak_password: 'Choisis un mot de passe d’au moins 8 caractères.',
   email_address_invalid: 'Cette adresse email n’est pas valide.',
   signup_disabled: 'La création de compte est fermée.',
+  signup_not_allowed: 'Les inscriptions sont réservées aux adresses autorisées.',
 }
 const preview = [50, 80, 30, 65, 40].map((mastery, i) => ({ domain: i + 1, weight: 20, total: 0, seen: 0, mastery }))
 
@@ -24,7 +25,7 @@ export function Auth() {
       ? await supabase.auth.signUp(credentials)
       : await supabase.auth.signInWithPassword(credentials)
     setBusy(false)
-    if (error) setError(MESSAGES[error.code ?? ''] ?? 'Connexion impossible. Vérifie ton réseau, puis réessaie.')
+    if (error) setError(MESSAGES[error.message] ?? MESSAGES[error.code ?? ''] ?? 'Connexion impossible. Vérifie ton réseau, puis réessaie.')
   }
 
   return (

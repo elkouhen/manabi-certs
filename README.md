@@ -42,3 +42,11 @@ puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalemen
 supabase db push --remote=<ref>
 supabase config push --remote=<ref>
 ```
+
+## Autoriser une adresse à s'inscrire
+
+Les inscriptions sont limitées à la table `allowed_emails` (adresse en minuscules) :
+
+```bash
+supabase db query --remote=<ref> --yes "insert into public.allowed_emails values ('adresse@exemple.fr')"
+```

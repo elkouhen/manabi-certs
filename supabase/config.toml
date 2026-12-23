@@ -8,3 +8,7 @@ minimum_password_length = 8
 [auth.email]
 # Le service d'envoi intégré à Supabase est trop limité pour confirmer les adresses.
 enable_confirmations = false
+
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/restrict_signup"
