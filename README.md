@@ -34,7 +34,7 @@ npm run dev --prefix web          # interface sur :5173
 ## Corriger ou ajouter une question
 
 Modifier `questions/dN.json`, lancer `cargo test` (format, répartition, longueur des réponses),
-puis pousser sur `main` : Vercel redéploie. Les signalements sont dans la table `reports`.
+puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements sont dans la table `reports`.
 
 ## Base de données
 
