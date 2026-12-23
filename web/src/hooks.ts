@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from './api'
+import { api, flushAnswers } from './api'
 
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     setError(null)
-    api<T>(path).then(setData, (e: Error) => setError(e.message))
+    // Les réponses en cours d'envoi d'abord, pour des chiffres à jour (4 s au plus).
+    const sent = Promise.race([flushAnswers(), new Promise((r) => setTimeout(r, 4000))])
+    sent.then(() => api<T>(path)).then(setData, (e: Error) => setError(e.message))
   }, [path])
   useEffect(load, [load])
   return { data, error, reload: load }
