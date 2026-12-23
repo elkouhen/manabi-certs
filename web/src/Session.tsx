@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DOMAINS, flushAnswers, pendingCount, recordAnswer, type Question } from './api'
-import { useLoad } from './hooks'
+import { plural, useLoad } from './hooks'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 
@@ -75,7 +75,7 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
 function Done({ questions, results, again, go }: {
   questions: Question[]; results: boolean[]; again: () => void; go: (to: string) => void
 }) {
-  const [waiting, setWaiting] = useState(pendingCount())
+  const [waiting, setWaiting] = useState(0)
   useEffect(() => {
     void flushAnswers().then(() => setWaiting(pendingCount()))
   }, [])
@@ -85,7 +85,7 @@ function Done({ questions, results, again, go }: {
   return (
     <main className="page">
       <h1>{title}</h1>
-      <p className="lead">{score} bonnes réponses sur {questions.length}.
+      <p className="lead">{plural(score, 'bonne réponse', 'bonnes réponses')} sur {questions.length}.
         {missed.length > 0 && ' Les questions ratées reviendront dès demain.'}</p>
       {waiting > 0 && <p className="error" role="status">Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.</p>}
       {missed.length > 0 && (

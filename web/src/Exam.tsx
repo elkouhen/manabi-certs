@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, DOMAINS, type Exam, type ExamSummary } from './api'
-import { useLoad } from './hooks'
+import { plural, useLoad } from './hooks'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { isRight } from './Session'
@@ -27,7 +27,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       {data && (open
         ? <>
             <button className="primary big" onClick={() => go(`examen/${open.id}`)}>Reprendre l'examen</button>
-            <p className="hint">{open.answered} réponses sur {open.total}. Le temps continue de s'écouler.</p>
+            <p className="hint">{plural(open.answered, 'réponse')} sur {open.total}. Le temps continue de s'écouler.</p>
           </>
         : <>
             <button className="primary big" disabled={busy} onClick={start}>Commencer l'examen blanc</button>
@@ -173,7 +173,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
           : <button className="primary" onClick={() => grid.current?.showModal()}>Terminer</button>}
       </div>
       <dialog ref={grid} className="sheet" aria-label="Toutes les questions">
-        <h2>{count} réponses sur {exam.questions.length}</h2>
+        <h2>{plural(count, 'réponse')} sur {exam.questions.length}</h2>
         <p className="hint">{saved ? 'Tout est enregistré.' : 'Enregistrement en cours…'}{flagged.length > 0 && ` À revoir : ${flagged.length}.`}</p>
         <div className="grid">
           {exam.questions.map((item, i) => (
