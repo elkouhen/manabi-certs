@@ -222,7 +222,7 @@ mod tests {
         for t in TOPICS.iter() {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
             assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
-            assert!(faq.items.len() >= 10, "{} : FAQ trop courte", t.id);
+            assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             let names: HashSet<_> = faq.objects.iter().map(|o| &o.name).collect();
             assert_eq!(names.len(), faq.objects.len(), "{} : objet en double", t.id);
