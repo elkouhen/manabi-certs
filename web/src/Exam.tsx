@@ -4,7 +4,7 @@ import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
-import { isRight } from './Session'
+import { Corrections, isRight } from './Session'
 import { Sky } from './Sky'
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -13,6 +13,8 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<ExamSummary[]>('exams')
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [short, setShort] = useState(false)
+  const ready = useRef<HTMLDialogElement>(null)
   if (error) return <Retry message={error} retry={reload} />
   const open = data?.find((e) => !e.submitted_at)
   const past = data?.filter((e) => e.submitted_at) ?? []
@@ -20,28 +22,39 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   function start() {
     setBusy(true)
     setProblem(null)
-    api<Exam>('exams', 'POST').then((e) => go(`examen/${e.id}`), (e: Error) => { setProblem(e.message); setBusy(false) })
+    api<Exam>(`exams?short=${short}`, 'POST').then((e) => go(`examen/${e.id}`), (e: Error) => { setProblem(e.message); setBusy(false) })
   }
   return (
     <main className="page" aria-busy={!data}>
       <h1>Examen blanc</h1>
-      <p className="lead">75 questions en 3 heures, réparties comme à l'examen SAP-C03. Les corrections arrivent à la fin.</p>
+      <p className="lead">Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.</p>
       {data && (open
         ? <>
             <button className="tile session" onClick={() => go(`examen/${open.id}`)}>
               <span className="tile-title">Reprendre<br />l'examen</span>
-              <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
+              <span className="session-foot"><span>{open.total} questions<br />{minutes(open)}</span><span className="round"><Icon name="arrow" /></span></span>
             </button>
             <p className="hint">{plural(open.answered, 'réponse')} sur {open.total}. Le temps continue de s'écouler.</p>
           </>
         : <>
-            <button className="tile session" disabled={busy} onClick={start}>
-              <span className="tile-title">Commencer<br />l'examen blanc</span>
-              <span className="session-foot"><span>75 questions<br />3 heures</span><span className="round"><Icon name="arrow" /></span></span>
-            </button>
-            <p className="hint">Le chronomètre part tout de suite. Tu peux fermer l'app et reprendre, il ne s'arrête pas.</p>
+            {[false, true].map((s) => (
+              <button key={String(s)} className={`tile session ${s ? 'compact' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
+                <span className="tile-title">{s ? 'Format court' : <>Examen<br />complet</>}</span>
+                <span className="session-foot"><span>{s ? '25 questions' : '75 questions'}<br />{s ? '1 heure' : '3 heures'}</span><span className="round"><Icon name="arrow" /></span></span>
+              </button>
+            ))}
+            <dialog ref={ready} className="sheet" aria-label="Avant de commencer">
+              <h2>{short ? '25 questions en 1 heure' : '75 questions en 3 heures'}</h2>
+              <ul className="plain">
+                <li>Le chronomètre ne s'arrête pas, même si tu fermes l'app.</li>
+                <li>Tu peux marquer une question et y revenir.</li>
+                <li>Une question sans réponse compte comme fausse.</li>
+              </ul>
+              {problem && <p className="error" role="alert">{problem}</p>}
+              <button className="primary" disabled={busy} onClick={start}>Lancer le chronomètre</button>
+              <button className="link" onClick={() => ready.current?.close()}>Pas maintenant</button>
+            </dialog>
           </>)}
-      {problem && <p className="error" role="alert">{problem}</p>}
       {past.length > 0 && (
         <section>
           <h2>Tes résultats</h2>
@@ -49,7 +62,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             {past.map((e) => (
               <li key={e.id}>
                 <button className="row row-line" onClick={() => go(`examen/${e.id}`)}>
-                  <strong>{dateFormat.format(new Date(e.started_at))}</strong>
+                  <strong>{dateFormat.format(new Date(e.started_at))}{e.total < 75 && ', court'}</strong>
                   <span className={e.passed ? 'good' : 'bad'}>{e.score}, {e.passed ? 'réussi' : 'sous le seuil'}</span>
                 </button>
               </li>
@@ -60,6 +73,8 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
     </main>
   )
 }
+
+const minutes = (e: ExamSummary) => ((Date.parse(e.deadline) - Date.parse(e.started_at)) / 60_000 > 90 ? '3 heures' : '1 heure')
 
 export function ExamView({ id, go }: { id: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Exam>(`exams/${id}`)
@@ -82,6 +97,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
   const [saved, setSaved] = useState(true)
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const grid = useRef<HTMLDialogElement>(null)
   const latest = useRef({ answers, flagged })
   const dirty = useRef(false)
@@ -180,7 +196,18 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
           ? <button className="primary" onClick={() => setIndex(index + 1)}>Suivante</button>
           : <button className="primary" onClick={() => grid.current?.showModal()}>Terminer</button>}
       </div>
-      <dialog ref={grid} className="sheet" aria-label="Toutes les questions">
+      <dialog ref={grid} className="sheet" aria-label={confirm ? "Rendre l'examen" : 'Toutes les questions'} onClose={() => setConfirm(false)}>
+        {confirm ? <>
+          <h2>Rendre l'examen ?</h2>
+          <ul className="plain">
+            <li>{count === exam.questions.length ? 'Toutes les questions ont une réponse.' : `${plural(exam.questions.length - count, 'question sans réponse, comptée fausse', 'questions sans réponse, comptées fausses')}.`}</li>
+            {flagged.length > 0 && <li>{plural(flagged.length, 'question marquée', 'questions marquées')} à revoir.</li>}
+            <li>Il te reste {left >= 3600 && `${Math.floor(left / 3600)} h `}{Math.floor(left / 60) % 60} min. Tu ne pourras plus changer tes réponses.</li>
+          </ul>
+          {problem && <p className="error" role="alert">{problem}</p>}
+          <button className="primary" onClick={() => setConfirm(false)}>Revoir mes réponses</button>
+          <button className="secondary" disabled={busy} onClick={() => submit(false)}>Rendre l'examen</button>
+        </> : <>
         <h2>{plural(count, 'réponse')} sur {exam.questions.length}</h2>
         <p className="hint">{saved ? 'Tout est enregistré.' : 'Enregistrement en cours…'}{flagged.length > 0 && ` À revoir : ${flagged.length}.`}</p>
         <div className="grid">
@@ -191,10 +218,9 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
               onClick={() => { setIndex(i); grid.current?.close() }}>{i + 1}</button>
           ))}
         </div>
-        {problem && <p className="error" role="alert">{problem}</p>}
-        {count < exam.questions.length && <p className="hint">Une question sans réponse compte comme fausse.</p>}
-        <button className="primary" disabled={busy} onClick={() => submit(false)}>Rendre l'examen</button>
-        <button className="link" onClick={() => grid.current?.close()}>Continuer l'examen</button>
+        <button className="primary" onClick={() => grid.current?.close()}>Continuer l'examen</button>
+        <button className="link" onClick={() => setConfirm(true)}>Rendre l'examen</button>
+        </>}
       </dialog>
     </main>
   )
@@ -202,10 +228,14 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
 
 function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   const [onlyMissed, setOnlyMissed] = useState(true)
-  const [shown, setShown] = useState<string | null>(null)
-  const list = exam.questions
-    .map((q, i) => ({ q, n: i + 1, ok: isRight(q, exam.answers[q.id] ?? []) }))
-    .filter((item) => !onlyMissed || !item.ok)
+  const all = exam.questions.map((q, i) => {
+    const selected = exam.answers[q.id] ?? []
+    const ok = isRight(q, selected)
+    return { q, selected, ok, label: `${i + 1}. ${q.topic}`, note: ok ? 'Juste' : selected.length ? 'Faux' : 'Vide' }
+  })
+  const missed = all.filter((item) => !item.ok)
+  // Domaine où il reste le plus de points à gagner.
+  const weak = [...(exam.by_domain ?? [])].sort((a, b) => b.total - b.correct - (a.total - a.correct))[0]
   return (
     <main className="page">
       <div className="hero">
@@ -214,6 +244,14 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
         <p><b className="figure">{exam.score}</b> sur 1000, pour 750 requis</p>
       </div>
       <p className="hint">C'est une estimation : AWS ne publie pas son barème exact.</p>
+      {weak && weak.correct < weak.total && (
+        <section>
+          <h2>Et maintenant ?</h2>
+          <p className="lead">{DOMAINS[weak.domain]!.name} : {weak.total - weak.correct} erreurs sur {missed.length}. C'est là que tu as le plus à gagner.</p>
+          <button className="primary" onClick={() => go(`session/${weak.domain}/examen/${exam.id}`)}>Travailler ce domaine<Icon name="arrow" /></button>
+          <button className="secondary" onClick={() => go(`session/refaire/${missed.slice(0, 10).map((m) => m.q.id).join(',')}/examen/${exam.id}`)}>Refaire {missed.length > 10 ? '10 erreurs' : plural(missed.length, 'erreur')}</button>
+        </section>
+      )}
       <section>
         <h2>Par domaine</h2>
         <ul className="stack">
@@ -232,17 +270,7 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
           <input type="checkbox" checked={onlyMissed} onChange={(e) => setOnlyMissed(e.target.checked)} />
           Seulement les erreurs et les questions sans réponse
         </label>
-        <ul className="rows">
-          {list.map(({ q, n, ok }) => (
-            <li key={q.id}>
-              <button className="row row-line" aria-expanded={shown === q.id} onClick={() => setShown(shown === q.id ? null : q.id)}>
-                <strong>{n}. {q.topic}</strong>
-                <span className={ok ? 'good' : 'bad'}>{ok ? 'Juste' : exam.answers[q.id] ? 'Faux' : 'Vide'}</span>
-              </button>
-              {shown === q.id && <QuestionCard question={q} selected={exam.answers[q.id] ?? []} onSelect={() => {}} revealed />}
-            </li>
-          ))}
-        </ul>
+        <Corrections items={onlyMissed ? missed : all} />
       </section>
       <button className="primary" onClick={() => go('')}>Revenir à l'accueil</button>
     </main>

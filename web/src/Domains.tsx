@@ -13,7 +13,7 @@ export function Domains({ go }: { go: (to: string) => void }) {
       <p className="lead">Choisis un domaine : dix questions, tes erreurs en priorité.</p>
       <div className="stack">
         {data?.domains.map((d) => (
-          <button key={d.domain} className="tile domain" onClick={() => go(`session/${d.domain}`)}>
+          <button key={d.domain} className="tile domain" onClick={() => go(`session/${d.domain}/domaines`)}>
             <span className="domain-head">
               <WeatherIcon mastery={d.mastery} />
               <span><strong>{DOMAINS[d.domain]!.name}</strong>{weather(d.mastery)}</span>

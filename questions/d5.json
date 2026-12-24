@@ -31,7 +31,11 @@
         "why": "L'intégration à Organizations crée les rôles nécessaires et déploie dans tout nouveau compte de l'OU."
       }
     ],
+    "clues": [
+      "Accounts that join the OU later must receive them automatically"
+    ],
     "takeaway": "Déployer partout, y compris dans les futurs comptes : StackSets « service-managed » + déploiement automatique.",
+    "twist": "Et si les comptes cibles n'étaient pas dans une organisation ? Il faudrait les permissions self-managed.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html"
   },
   {
@@ -66,7 +70,11 @@
         "why": "La dérive compare le réel au modèle. Un modèle non chiffré n'a pas de dérive."
       }
     ],
+    "clues": [
+      "BEFORE the resources are created"
+    ],
     "takeaway": "Proactif : Hooks. Préventif : SCP. Détectif : Config. Un bon dispositif combine les trois.",
+    "twist": "Et si la base était créée à la main dans la console ? Le Hook ne verrait rien : une SCP ou une règle Config compléterait.",
     "doc": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html"
   },
   {
@@ -107,7 +115,12 @@
         "why": "La fenêtre de sauvegarde n'empêche pas un remplacement."
       }
     ],
+    "clues": [
+      "see replacements before an update runs",
+      "keep the data"
+    ],
     "takeaway": "Avant : change set. Au pire : DeletionPolicy ET UpdateReplacePolicy. On oublie souvent la seconde.",
+    "twist": "Et si le changement avait été fait dans la console, hors de la pile ? La détection de dérive le révélerait.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
   },
   {
@@ -121,7 +134,7 @@
         "id": "a",
         "ok": false,
         "text": "Assets, packaged and uploaded during the deployment process",
-        "why": "Les assets sont des fichiers ou images à publier."
+        "why": "Les assets sont des fichiers ou des images à publier avec l'application. Ils ne contrôlent aucune ressource."
       },
       {
         "id": "b",
@@ -139,10 +152,14 @@
         "id": "d",
         "ok": false,
         "text": "Stack outputs, exported and imported by the other applications",
-        "why": "Ils partagent des valeurs entre piles."
+        "why": "Ils partagent des valeurs entre piles, sans parcourir ni vérifier les buckets."
       }
     ],
+    "clues": [
+      "at synthesis time, without editing each construct"
+    ],
     "takeaway": "Règle transverse dans le CDK : Aspects, aussi utilisés par cdk-nag.",
+    "twist": "Et si les équipes utilisaient aussi des modèles CloudFormation écrits à la main ? Les Hooks couvriraient les deux.",
     "doc": "https://docs.aws.amazon.com/cdk/v2/guide/aspects.html"
   },
   {
@@ -177,7 +194,12 @@
         "why": "Le type String n'est pas chiffré, et Parameter Store n'a pas de rotation intégrée."
       }
     ],
+    "clues": [
+      "generated automatically",
+      "rotated every 30 days"
+    ],
     "takeaway": "Rotation automatique : Secrets Manager. Configuration simple ou SecureString sans rotation : Parameter Store.",
+    "twist": "Et pour un simple réglage non secret, comme une URL ? Parameter Store suffirait, gratuitement.",
     "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_managed.html"
   },
   {
@@ -212,7 +234,12 @@
         "why": "Destructeur, et source d'interruptions."
       }
     ],
+    "clues": [
+      "change security groups in the console",
+      "detect such differences regularly"
+    ],
     "takeaway": "Dérive = réel différent du modèle. Détecte avec Config, préviens en limitant les droits en console.",
+    "twist": "Et si l'on voulait savoir qui a fait le changement ? CloudTrail donnerait le nom.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
   },
   {
@@ -253,7 +280,12 @@
         "why": "On perd la promotion d'un même artefact et l'automatisation."
       }
     ],
+    "clues": [
+      "tools account and deploys to a production account",
+      "when the production role reads the artifacts"
+    ],
     "takeaway": "Pipeline entre comptes : rôle dans la cible + politique du bucket + clé KMS gérée par le client.",
+    "twist": "Et si le pipeline et la cible étaient dans le même compte ? La clé gérée par AWS suffirait.",
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
   },
   {
@@ -288,7 +320,12 @@
         "why": "La répartition reposerait sur les clients, sans retour automatique."
       }
     ],
+    "clues": [
+      "10% of the traffic for 5 minutes",
+      "roll back automatically"
+    ],
     "takeaway": "Canary = un petit pourcentage puis tout. Linear = par paliers égaux. All-at-once = tout d'un coup.",
+    "twist": "Et s'il fallait monter de 10 % toutes les minutes ? Ce serait une configuration linear.",
     "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
   },
   {
@@ -323,7 +360,13 @@
         "why": "Pour une version majeure, RDS met à niveau les deux instances ensemble."
       }
     ],
+    "clues": [
+      "major version",
+      "test the new version with production data",
+      "avoid changing the application endpoint"
+    ],
     "takeaway": "Mise à niveau majeure à faible risque : RDS Blue/Green, avec les mêmes points d'accès après bascule.",
+    "twist": "Et pour une mise à jour mineure avec une courte coupure tolérée ? Une mise à niveau sur place suffirait.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments.html"
   },
   {
@@ -361,10 +404,15 @@
         "id": "e",
         "ok": false,
         "text": "Enable Amazon Macie on the S3 buckets that hold the application logs",
-        "why": "Macie cherche des données personnelles dans S3."
+        "why": "Macie cherche des données personnelles dans S3. Il n'analyse ni images ni paquets."
       }
     ],
+    "clues": [
+      "published AFTER an image was pushed",
+      "block risky images"
+    ],
     "takeaway": "Basic = OS, à l'envoi. Enhanced = OS + langages, en continu. Et un pipeline qui sait dire non.",
+    "twist": "Et si seuls les paquets du système comptaient, au moment de l'envoi ? L'analyse de base suffirait, sans surcoût.",
     "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html"
   },
   {
@@ -399,7 +447,12 @@
         "why": "Le pipeline signe, et Lambda refuse tout paquet non signé, modifié ou issu d'un profil non approuvé."
       }
     ],
+    "clues": [
+      "only AWS Lambda code packages produced by its own pipeline",
+      "modified packages are rejected"
+    ],
     "takeaway": "Provenance et intégrité du code : signature, avec un refus en cas d'échec et non un simple avertissement.",
+    "twist": "Et pour des images de conteneurs ? On signerait les images dans ECR, avec AWS Signer aussi.",
     "doc": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html"
   },
   {
@@ -434,7 +487,12 @@
         "why": "Une réponse fausse peut être rapide et sans erreur, et le client l'a déjà vue."
       }
     ],
+    "clues": [
+      "Quality regressions",
+      "automatically before a release"
+    ],
     "takeaway": "Traite prompts et modèles comme du code : version, jeu de tests, seuil, puis livraison.",
+    "twist": "Et si l'on voulait noter les conversations réelles après la livraison ? Il faudrait une évaluation continue en production.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
   },
   {
@@ -448,7 +506,7 @@
         "id": "a",
         "ok": false,
         "text": "Run the service on Amazon EC2 instances instead of AWS Fargate",
-        "why": "Le mode de lancement n'est pas en cause."
+        "why": "Le mode de lancement n'est pas en cause : la mauvaise variable ferait aussi échouer les tâches sur EC2."
       },
       {
         "id": "b",
@@ -469,7 +527,12 @@
         "why": "On masquerait le problème plus longtemps."
       }
     ],
+    "clues": [
+      "start and stop in a loop",
+      "return to the previous version automatically"
+    ],
     "takeaway": "ECS rolling : active le circuit breaker avec rollback, et complète avec des alarmes CloudWatch.",
+    "twist": "Et si les tâches démarraient bien, mais renvoyaient des erreurs ? Il faudrait une alarme CloudWatch liée au déploiement.",
     "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
   },
   {
@@ -504,7 +567,12 @@
         "why": "Toujours aussi lent, et les versions installées varient encore."
       }
     ],
+    "clues": [
+      "install packages at launch",
+      "instances differ over time"
+    ],
     "takeaway": "Démarrage lent = trop de travail au lancement. Déplace-le dans l'image (AMI « golden »).",
+    "twist": "Et si l'initialisation restait longue malgré l'AMI ? Un warm pool garderait des instances prêtes.",
     "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
   },
   {
@@ -539,7 +607,12 @@
         "why": "OpenTelemetry est un standard ouvert, et la trace montre la durée passée dans chaque segment."
       }
     ],
+    "clues": [
+      "nobody knows which component is responsible",
+      "vendor-neutral"
+    ],
     "takeaway": "Métriques : quoi. Logs : pourquoi. Traces : où, dans une architecture distribuée.",
+    "twist": "Et si l'on savait déjà quelle fonction est lente ? Ses logs et ses métriques suffiraient.",
     "doc": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
   },
   {
@@ -574,7 +647,12 @@
         "why": "Cela ne couvre que les métriques, et les copie."
       }
     ],
+    "clues": [
+      "logs, metrics, and traces of all accounts",
+      "without copying the data"
+    ],
     "takeaway": "Voir sans copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3.",
+    "twist": "Et s'il fallait garder les logs 7 ans dans un compte central ? Des abonnements vers Firehose et S3 conviendraient.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
   },
   {
@@ -609,7 +687,11 @@
         "why": "Ni en temps réel, ni automatique."
       }
     ],
+    "clues": [
+      "near real time to a central Amazon S3 bucket"
+    ],
     "takeaway": "Subscription filter = temps réel. Export task = ponctuel et différé.",
+    "twist": "Et pour récupérer une seule fois les logs du mois dernier ? Une tâche d'export suffirait.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"
   },
   {
@@ -644,7 +726,11 @@
         "why": "Plus de destinataires pour les mêmes mauvais signaux."
       }
     ],
+    "clues": [
+      "the reliability that users experience"
+    ],
     "takeaway": "Alerte sur les symptômes (SLO, burn rate), garde les causes (CPU, mémoire) pour le diagnostic.",
+    "twist": "Et si l'on cherchait la cause d'un incident déjà connu ? Le CPU et la mémoire redeviendraient utiles.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html"
   },
   {
@@ -685,7 +771,12 @@
         "why": "Un parcours simulé détecte la panne même sans visiteur."
       }
     ],
+    "clues": [
+      "when there was no traffic",
+      "real page performance by browser and country"
+    ],
     "takeaway": "Synthetics = robot qui teste en continu. RUM = mesure des vrais visiteurs. Les deux se complètent.",
+    "twist": "Et si le site n'avait que des API, sans page web ? Synthetics les testerait, RUM n'aurait plus d'objet.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
   },
   {
@@ -720,7 +811,12 @@
         "why": "Métriques à tous les niveaux et tableaux de bord prêts à l'emploi, avec un simple module complémentaire."
       }
     ],
+    "clues": [
+      "cluster, node, pod, and container level",
+      "does not want to operate a monitoring stack"
+    ],
     "takeaway": "EKS ou ECS sans pile à gérer : Container Insights. Écosystème Prometheus géré : AMP + Managed Grafana.",
+    "twist": "Et si l'équipe tenait à ses requêtes et tableaux Prometheus ? Le service géré Amazon Managed Service for Prometheus serait indiqué.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
   },
   {
@@ -755,7 +851,11 @@
         "why": "On verrait le chemin des appels, pas la qualité des prédictions."
       }
     ],
+    "clues": [
+      "predictions are less reliable, although latency and error rates are normal"
+    ],
     "takeaway": "Un modèle peut être en parfaite santé technique et se tromper. SageMaker Model Monitor est fermé aux nouveaux clients : AWS oriente vers ses solutions open source (MLflow, Evidently), QuickSight et CloudWatch.",
+    "twist": "Et si la latence montait en même temps ? On regarderait d'abord la capacité de l'endpoint.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html"
   },
   {
@@ -787,10 +887,14 @@
         "id": "d",
         "ok": false,
         "text": "Amazon Inspector, with a continuous scan of the container image that runs the agent",
-        "why": "Il cherche des vulnérabilités."
+        "why": "Il cherche des vulnérabilités dans l'image, pas ce que l'agent décide à chaque étape."
       }
     ],
+    "clues": [
+      "each step, tool call, and token count of a session"
+    ],
     "takeaway": "Pour un agent, trace les étapes : outils appelés, boucles, jetons, latence. Une métrique globale ne suffit pas.",
+    "twist": "Et si l'on voulait empêcher l'appel du mauvais outil, pas seulement le voir ? AgentCore Policy interviendrait.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html"
   },
   {
@@ -825,7 +929,11 @@
         "why": "Une alarme composite applique une logique ET/OU et un suppresseur coupe les notifications pendant la maintenance."
       }
     ],
+    "clues": [
+      "only when the error rate AND the latency alarms are active together"
+    ],
     "takeaway": "Fatigue d'alerte : alarmes composites pour corréler, suppresseur pour la maintenance.",
+    "twist": "Et si chaque alarme concernait une équipe différente ? Des alarmes séparées, avec un topic par équipe, suffiraient.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html"
   },
   {
@@ -839,7 +947,7 @@
         "id": "a",
         "ok": false,
         "text": "Retry every 100 milliseconds until the API returns a successful response",
-        "why": "C'est la cause du problème."
+        "why": "C'est la cause du problème : des milliers de clients qui insistent ensemble empêchent l'API de se relever."
       },
       {
         "id": "b",
@@ -866,7 +974,12 @@
         "why": "Encore plus de charge sur un service affaibli."
       }
     ],
+    "clues": [
+      "retried immediately and at the same time",
+      "client-side changes"
+    ],
     "takeaway": "Backoff + jitter + limite + disjoncteur. Et des opérations idempotentes, sinon réessayer est dangereux.",
+    "twist": "Et côté serveur, que faire en plus ? Limiter le débit, par exemple avec le throttling d'API Gateway.",
     "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html"
   },
   {
@@ -901,7 +1014,12 @@
         "why": "Toujours réactif : 8 minutes d'initialisation resteraient 8 minutes de retard."
       }
     ],
+    "clues": [
+      "same traffic peak every weekday morning",
+      "occasional unplanned spikes"
+    ],
     "takeaway": "Récurrent : prédictif ou planifié. Imprévu : target tracking. Les deux peuvent coexister.",
+    "twist": "Et si le pic était unique, comme une vente connue à l'avance ? Une action planifiée suffirait.",
     "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html"
   },
   {
@@ -936,7 +1054,12 @@
         "why": "Manuel, sans traçabilité ni critère d'arrêt."
       }
     ],
+    "clues": [
+      "a bug restarted all of them at once",
+      "limits the impact"
+    ],
     "takeaway": "Toute automatisation a besoin de garde-fous : simultanéité limitée, seuil d'erreur, et approbation si besoin.",
+    "twist": "Et si un humain devait valider avant chaque lot ? On ajouterait une étape d'approbation au runbook.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
   },
   {
@@ -971,7 +1094,12 @@
         "why": "Un budget mesure des euros, pas un quota."
       }
     ],
+    "clues": [
+      "vCPU quota",
+      "warned before a quota is reached"
+    ],
     "takeaway": "Avant un gros événement ou une reprise d'activité : vérifie les quotas, dans la bonne Région et le bon compte.",
+    "twist": "Et si le quota était suffisant, mais que l'AZ manquait d'instances ? Une Capacity Reservation garantirait la place.",
     "doc": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html"
   },
   {
@@ -1006,7 +1134,12 @@
         "why": "La destination reçoit l'événement d'origine et le détail de l'erreur, plus que ce que transmet une DLQ."
       }
     ],
+    "clues": [
+      "asynchronously",
+      "keep the failed events with the error details"
+    ],
     "takeaway": "Invocation asynchrone : 2 nouvelles tentatives, puis destination d'échec. Sans destination, l'événement disparaît.",
+    "twist": "Et si la fonction lisait une file SQS ? La DLQ se configurerait sur la file, pas sur la fonction.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
   },
   {
@@ -1041,7 +1174,12 @@
         "why": "Toutes les charges du compte seraient paralysées, sans isoler l'instance."
       }
     ],
+    "clues": [
+      "isolated within a minute",
+      "disks are preserved"
+    ],
     "takeaway": "Isoler, préserver, puis enquêter. Ne jamais supprimer l'instance compromise en premier.",
+    "twist": "Et si l'instance était saine mais simplement mal configurée ? Une règle Config avec remédiation suffirait.",
     "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html"
   },
   {
@@ -1076,7 +1214,12 @@
         "why": "La concurrence réservée est gratuite : elle garantit une part à la fonction critique et plafonne l'autre. C'est le modèle « bulkhead »."
       }
     ],
+    "clues": [
+      "critical payment function is throttled",
+      "no additional charge"
+    ],
     "takeaway": "Bulkhead : on cloisonne les ressources pour qu'un voisin bruyant ne coule pas tout le navire.",
+    "twist": "Et si le problème était la lenteur du premier appel ? Il faudrait la concurrence provisionnée, payante.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
   },
   {
@@ -1111,7 +1254,11 @@
         "why": "Une comparaison ponctuelle de modèles ne note pas les sessions réelles de l'agent."
       }
     ],
+    "clues": [
+      "score the quality of live sessions continuously"
+    ],
     "takeaway": "Avant livraison : évaluation sur un jeu de test. En production : évaluation continue des traces. Latence et erreurs ne disent rien de la qualité.",
+    "twist": "Et avant la mise en production ? On évaluerait l'agent sur un jeu de test fixe, dans le pipeline.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html"
   },
   {
@@ -1146,7 +1293,12 @@
         "why": "Ajoute des instances, sans remplacer celle en panne."
       }
     ],
+    "clues": [
+      "application process crashes while the instance keeps running",
+      "never replaced"
+    ],
     "takeaway": "Auto Scaling derrière un load balancer : active les contrôles de santé ELB.",
+    "twist": "Et si c'était l'instance elle-même qui tombait ? Le contrôle EC2 par défaut suffirait.",
     "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
   },
   {
@@ -1181,7 +1333,12 @@
         "why": "Pas d'approbation entre deux étapes, ni de suivi des versions."
       }
     ],
+    "clues": [
+      "compiled and tested",
+      "must approve before production"
+    ],
     "takeaway": "CodePipeline orchestre, CodeBuild construit, CodeDeploy déploie. Accord humain : manual approval.",
+    "twist": "Et s'il ne fallait que déployer un paquet déjà construit ? CodeDeploy seul suffirait.",
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html"
   },
   {
@@ -1216,7 +1373,12 @@
         "why": "StackSets déploie des modèles existants, il n'en écrit pas."
       }
     ],
+    "clues": [
+      "without recreating them",
+      "least manual work"
+    ],
     "takeaway": "Ressources créées à la main : IaC generator, puis import dans une pile ou un projet CDK.",
+    "twist": "Et si les ressources étaient déjà dans une pile, mais modifiées à la main ? Ce serait la détection de dérive.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/generate-IaC.html"
   }
 ]

@@ -31,7 +31,12 @@
         "why": "Énorme projet, et les dépendances fonctionnelles demeurent."
       }
     ],
+    "clues": [
+      "Nobody knows the dependencies",
+      "do FIRST"
+    ],
     "takeaway": "Évaluer, mobiliser, migrer. On découvre d'abord, on regroupe par dépendances, on commence par une vague simple. Application Discovery Service est fermé aux nouveaux clients depuis novembre 2025 : AWS Transform prend le relais.",
+    "twist": "Et si les dépendances étaient déjà documentées ? On passerait directement à une première vague, petite et simple.",
     "doc": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-vmware.html"
   },
   {
@@ -66,7 +71,12 @@
         "why": "DataSync copie des fichiers, il ne crée pas de serveur démarrable."
       }
     ],
+    "clues": [
+      "without application changes",
+      "Cutover downtime must be measured in minutes"
+    ],
     "takeaway": "Rehost de serveurs entiers : MGN. Fichiers : DataSync. Bases de données : DMS.",
+    "twist": "Et s'il s'agissait d'une seule machine virtuelle, avec un week-end d'arrêt possible ? VM Import/Export suffirait.",
     "doc": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
   },
   {
@@ -107,7 +117,12 @@
         "why": "Les moteurs diffèrent : schéma et code doivent être convertis, et une partie reste toujours à la main."
       }
     ],
+    "clues": [
+      "Oracle database with many PL/SQL procedures",
+      "Downtime must be under 30 minutes"
+    ],
     "takeaway": "Migration hétérogène : convertir le schéma d'abord, puis DMS full load + CDC pour un arrêt minimal.",
+    "twist": "Et si la cible était aussi Oracle ? Aucune conversion de schéma : les outils natifs ou DMS suffiraient.",
     "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html"
   },
   {
@@ -142,7 +157,13 @@
         "why": "Trois mois d'attente dépassent déjà l'échéance."
       }
     ],
+    "clues": [
+      "400 TB",
+      "within 6 weeks",
+      "200 Mbps"
+    ],
     "takeaway": "Fais toujours le calcul : temps = volume en bits / débit réel. Retiens 100 To à 1 Gbit/s, environ 9 à 10 jours. Snowball Edge est fermé aux nouveaux clients : pense Data Transfer Terminal ou partenaires.",
+    "twist": "Et avec un lien de 10 Gbit/s ? Environ 4 jours au débit maximal : DataSync en ligne suffirait.",
     "doc": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
   },
   {
@@ -177,7 +198,12 @@
         "why": "On commence par le plus risqué, sans valeur livrée."
       }
     ],
+    "clues": [
+      "must keep shipping",
+      "each change must be reversible"
+    ],
     "takeaway": "Moderniser sans tout arrêter : façade de routage + extraction progressive + retour arrière.",
+    "twist": "Et pour une petite application que deux personnes réécrivent en un mois ? Une bascule unique serait raisonnable.",
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
   },
   {
@@ -212,7 +238,12 @@
         "why": "L'application serait déplacée telle quelle, avec une licence à renouveler."
       }
     ],
+    "clues": [
+      "customized very little",
+      "leading SaaS product offers the same features"
+    ],
     "takeaway": "Les 7 R : retire, retain, rehost, relocate, repurchase, replatform, refactor.",
+    "twist": "Et si plus personne n'utilisait l'application ? Ce serait Retire : on l'arrête.",
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
   },
   {
@@ -247,7 +278,12 @@
         "why": "Il faudrait réécrire l'accès aux données."
       }
     ],
+    "clues": [
+      "backups, patches, and failover tests",
+      "without rewriting the application"
+    ],
     "takeaway": "Replatform = « lift, tinker and shift » : un service géré compatible, presque aucun changement de code.",
+    "twist": "Et si l'équipe avait besoin d'un accès au système d'exploitation ? MySQL sur EC2 redeviendrait nécessaire.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
   },
   {
@@ -282,7 +318,12 @@
         "why": "On modernise l'accès à l'écran, pas l'application."
       }
     ],
+    "clues": [
+      "COBOL mainframe application",
+      "transformation to Java"
+    ],
     "takeaway": "AWS Transform : mainframe, VMware et .NET, avec l'aide d'agents IA.",
+    "twist": "Et s'il s'agissait de serveurs x86 à déplacer tels quels ? Ce serait AWS Transform MGN.",
     "doc": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html"
   },
   {
@@ -302,7 +343,7 @@
         "id": "b",
         "ok": false,
         "text": "Backup and restore",
-        "why": "Peu coûteux, mais la reprise se compte en heures."
+        "why": "Peu coûteux, mais recréer l'infrastructure et restaurer les données prend des heures, pas 15 minutes."
       },
       {
         "id": "c",
@@ -317,7 +358,12 @@
         "why": "Une version réduite mais fonctionnelle tourne en permanence : il suffit d'augmenter la capacité et de basculer, en quelques minutes."
       }
     ],
+    "clues": [
+      "RTO of 15 minutes",
+      "a reduced copy of the workload may run at all times"
+    ],
     "takeaway": "Du moins cher au plus rapide : backup and restore, pilot light, warm standby, active/active.",
+    "twist": "Et avec un RTO de 8 heures ? Sauvegarde et restauration suffiraient, pour bien moins cher.",
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
   },
   {
@@ -352,7 +398,12 @@
         "why": "Réplication par blocs vers une zone d'attente légère. Les instances complètes ne démarrent qu'en test ou en sinistre."
       }
     ],
+    "clues": [
+      "RPO of seconds",
+      "without paying for full-size standby servers"
+    ],
     "takeaway": "RPO en secondes, RTO en minutes, coût d'attente minimal, serveurs entiers : AWS Elastic Disaster Recovery.",
+    "twist": "Et si une perte d'un jour de données était acceptée ? AWS Backup coûterait moins.",
     "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
   },
   {
@@ -387,7 +438,12 @@
         "why": "Elle est dans la Région en panne."
       }
     ],
+    "clues": [
+      "must not depend on the control plane of the impaired Region",
+      "safety rules"
+    ],
     "takeaway": "En crise, appuie-toi sur le plan de données, jamais sur le plan de contrôle.",
+    "twist": "Et si une bascule automatique sur panne franche suffisait ? Des enregistrements failover Route 53 feraient l'affaire.",
     "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html"
   },
   {
@@ -422,7 +478,11 @@
         "why": "Le routage selon la position ignore la santé, sauf contrôle associé."
       }
     ],
+    "clues": [
+      "automatically if the primary endpoint is unhealthy"
+    ],
     "takeaway": "Actif/passif : failover + health check. N'oublie pas un TTL court.",
+    "twist": "Et si les deux sites devaient servir du trafic en même temps ? Un routage pondéré ou par latence, avec contrôles de santé.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
   },
   {
@@ -442,7 +502,7 @@
         "id": "b",
         "ok": false,
         "text": "Amazon Inspector, with continuous scans of all instances and container images",
-        "why": "Il cherche des vulnérabilités."
+        "why": "Il cherche des vulnérabilités logicielles, sans notion de RTO ni de RPO."
       },
       {
         "id": "c",
@@ -457,7 +517,12 @@
         "why": "Questionnaire déclaratif, sans évaluation continue."
       }
     ],
+    "clues": [
+      "assess whether each architecture can meet its targets",
+      "detect when a change degrades"
+    ],
     "takeaway": "Resilience Hub évalue par rapport à RTO/RPO. Fault Injection Service prouve par l'expérience.",
+    "twist": "Et s'il fallait prouver la reprise par une vraie panne provoquée ? Ce serait Fault Injection Service.",
     "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
   },
   {
@@ -492,7 +557,11 @@
         "why": "Deux clusters indépendants limitent l'impact d'une panne ou d'une mise à jour, et GitOps les garde identiques."
       }
     ],
+    "clues": [
+      "loss of a Region and also a failed cluster upgrade"
+    ],
     "takeaway": "Le cluster est un domaine de panne : pour survivre à une Région ou à une mise à jour, il en faut plusieurs.",
+    "twist": "Et si seule la perte d'une AZ était à craindre ? Un cluster réparti sur trois zones suffirait.",
     "doc": "https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html"
   },
   {
@@ -527,7 +596,12 @@
         "why": "Une théorie qui ignore les étapes humaines et les dépendances."
       }
     ],
+    "clues": [
+      "has never been executed",
+      "MOST reliable way"
+    ],
     "takeaway": "Un plan jamais testé n'est qu'une hypothèse. Teste, mesure, corrige, recommence.",
+    "twist": "Et si l'équipe découvrait à peine le plan ? Un exercice sur table serait une bonne première étape, pas une preuve.",
     "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html"
   },
   {
@@ -562,7 +636,12 @@
         "why": "DLM gère les snapshots EBS et les AMI, pas EFS ni les bases de données."
       }
     ],
+    "clues": [
+      "60 accounts",
+      "a compromised workload account cannot delete them"
+    ],
     "takeaway": "AWS Backup + Organizations + compte de coffre isolé : le trio de la sauvegarde d'entreprise.",
+    "twist": "Et pour des snapshots EBS dans un seul compte ? Data Lifecycle Manager suffirait.",
     "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/manage-cross-account.html"
   },
   {
@@ -597,7 +676,12 @@
         "why": "Les sauvegardes deviendraient illisibles pour tout le monde."
       }
     ],
+    "clues": [
+      "nobody can delete or shorten",
+      "including an administrator with root access"
+    ],
     "takeaway": "Compliance = irrévocable. Governance = contournable avec les bons droits. Pareil pour S3 Object Lock.",
+    "twist": "Et si l'on voulait garder une porte de sortie pour quelques administrateurs ? Le mode governance conviendrait.",
     "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
   },
   {
@@ -632,7 +716,12 @@
         "why": "On teste la charge, pas la perte d'une zone."
       }
     ],
+    "clues": [
+      "one Availability Zone loses power",
+      "stop automatically"
+    ],
     "takeaway": "Expérience : état stable, hypothèse, injection limitée, condition d'arrêt, enseignements.",
+    "twist": "Et si l'on doutait plutôt de tenir un pic de trafic ? Il faudrait un test de charge.",
     "doc": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
   },
   {
@@ -667,7 +756,12 @@
         "why": "Promouvoir un réplica est manuel, avec une perte de données possible."
       }
     ],
+    "clues": [
+      "in under 35 seconds",
+      "additional read capacity"
+    ],
     "takeaway": "Multi-AZ instance = secours non lisible. Multi-AZ cluster = deux secours lisibles et bascule plus rapide.",
+    "twist": "Et si aucune lecture supplémentaire n'était utile et que 2 minutes convenaient ? Une instance Multi-AZ classique suffirait.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html"
   },
   {
@@ -681,13 +775,13 @@
         "id": "a",
         "ok": false,
         "text": "6 instances, with 2 in each zone",
-        "why": "Il n'en resterait que 4."
+        "why": "Si une zone tombe, il n'en reste que 4 sur les 6 nécessaires."
       },
       {
         "id": "b",
         "ok": false,
         "text": "8 instances, with 3, 3, and 2 in the zones",
-        "why": "Dans le pire cas, il en reste 5."
+        "why": "Si l'une des zones à 3 instances tombe, il en reste 5 : une de moins que le besoin."
       },
       {
         "id": "c",
@@ -702,7 +796,12 @@
         "why": "Si une zone tombe, il en reste 6 : la charge tient sans rien lancer. C'est la stabilité statique."
       }
     ],
+    "clues": [
+      "6 instances to serve its peak load",
+      "without launching new instances"
+    ],
     "takeaway": "Avec N zones, répartis pour que N-1 zones portent le pic : besoin / (N-1) par zone. Ici 6 / 2 = 3.",
+    "twist": "Et avec deux zones seulement ? Il faudrait 6 instances par zone, donc 12 au total.",
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html"
   },
   {
@@ -728,7 +827,7 @@
         "id": "c",
         "ok": false,
         "text": "Run the API and the warehouse connector on the same instance to avoid any network failure",
-        "why": "On aggrave le couplage."
+        "why": "Le couplage empire : si l'instance ou l'entrepôt tombe, tout s'arrête et les commandes se perdent encore."
       },
       {
         "id": "d",
@@ -743,7 +842,12 @@
         "why": "Les messages empoisonnés sont mis de côté après N échecs, sans bloquer le reste."
       }
     ],
+    "clues": [
+      "orders are lost",
+      "malformed orders also crash the consumer repeatedly"
+    ],
     "takeaway": "File = amortisseur. DLQ = mise à l'écart des messages empoisonnés. Pense à l'alarme sur la DLQ.",
+    "twist": "Et si le client devait connaître tout de suite la réponse de l'entrepôt ? L'appel resterait synchrone, avec un disjoncteur.",
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
   },
   {
@@ -778,7 +882,12 @@
         "why": "La réplication exige le versioning des deux côtés."
       }
     ],
+    "clues": [
+      "accidentally deleted",
+      "in the same bucket"
+    ],
     "takeaway": "Versioning = filet de sécurité contre l'erreur. Object Lock = protection contre la malveillance.",
+    "twist": "Et si la suppression pouvait être volontaire et malveillante ? Il faudrait ajouter Object Lock.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
   },
   {
@@ -813,7 +922,12 @@
         "why": "Le retard d'un réplica ne dit rien du délai de bascule."
       }
     ],
+    "clues": [
+      "recover from the loss of the primary instance",
+      "repeatable and controlled test"
+    ],
     "takeaway": "Un RTO se mesure par un vrai test : bascule forcée avec FIS ou un redémarrage avec failover.",
+    "twist": "Et s'il fallait mesurer la récupération après une corruption de données ? On testerait une restauration, pas une bascule.",
     "doc": "https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html"
   },
   {
@@ -848,7 +962,12 @@
         "why": "Tu fournis le code, Beanstalk crée et gère l'environnement, instances accessibles."
       }
     ],
+    "clues": [
+      "upload its code",
+      "keeping access to the underlying EC2 instances"
+    ],
     "takeaway": "« Déposer le code », « garder la main sur les instances » : Elastic Beanstalk.",
+    "twist": "Et si l'équipe livrait des conteneurs sans vouloir d'instances ? ECS avec Fargate conviendrait mieux.",
     "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html"
   }
 ]

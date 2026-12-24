@@ -41,8 +41,11 @@ export type Question = {
   topic?: string
   takeaway?: string
   doc?: string
+  clues?: string[]
+  twist?: string
+  topics?: { id: string; name: string }[]
 }
-export type Topic = { id: string; name: string; group: string; total: number; right: number; missed: number }
+export type Topic = { id: string; name: string; group: string; keywords: string; total: number; right: number; missed: number }
 export type TopicDetail = {
   id: string
   name: string
@@ -146,3 +149,21 @@ export async function recordAnswer(question_id: string, selected: string[], mode
   if (readPending().some((p) => p.id === entry.id)) await flushAnswers()
 }
 export const pendingCount = () => readPending().length
+
+// Session en cours, gardée sur l'appareil pour la reprendre dans la journée.
+export type Saved = { user: string; day: string; query: string; back: string; questions: Question[]; answers: string[][] }
+const SAVED = 'eclaircie.session'
+export function savedSession(user: string): Saved | null {
+  try {
+    const s: Saved | null = JSON.parse(localStorage.getItem(SAVED) ?? 'null')
+    return s && s.user === user && s.day === localDay() ? s : null
+  } catch {
+    return null
+  }
+}
+export function saveSession(s: Omit<Saved, 'day'> | null) {
+  try {
+    if (s) localStorage.setItem(SAVED, JSON.stringify({ ...s, day: localDay() }))
+    else localStorage.removeItem(SAVED)
+  } catch { /* stockage plein : la reprise est un confort, pas une nécessité */ }
+}

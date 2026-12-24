@@ -10,6 +10,10 @@ use std::collections::{HashMap, HashSet};
 
 /// 75 questions réparties selon les poids officiels.
 pub const EXAM_MIX: [usize; 5] = [19, 19, 11, 11, 15];
+/// Format court : 25 questions, mêmes poids.
+pub const SHORT_MIX: [usize; 5] = [6, 6, 4, 4, 5];
+/// Test de niveau : deux questions par domaine.
+pub const LEVEL_MIX: [usize; 5] = [2; 5];
 
 /// Les révisions dues d'abord (70 % au plus s'il reste du neuf), puis des questions
 /// nouvelles tirées surtout dans les domaines faibles, puis le reste.
@@ -63,9 +67,9 @@ pub fn session(
     picked
 }
 
-pub fn exam(rng: &mut Rng) -> Vec<&'static Question> {
-    let mut out = Vec::with_capacity(75);
-    for (domain, count) in DOMAINS.into_iter().zip(EXAM_MIX) {
+pub fn mixed(mix: [usize; 5], rng: &mut Rng) -> Vec<&'static Question> {
+    let mut out = Vec::with_capacity(mix.iter().sum());
+    for (domain, count) in DOMAINS.into_iter().zip(mix) {
         let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain).collect();
         rng.shuffle(&mut pool);
         out.extend(pool.into_iter().take(count));
@@ -106,10 +110,12 @@ mod tests {
 
     #[test]
     fn exam_follows_official_weights() {
-        let e = exam(&mut Rng::with_seed(1));
-        assert_eq!((e.len(), unique(&e)), (75, 75));
-        for (d, n) in DOMAINS.into_iter().zip(EXAM_MIX) {
-            assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
+        for (mix, size) in [(EXAM_MIX, 75), (SHORT_MIX, 25), (LEVEL_MIX, 10)] {
+            let e = mixed(mix, &mut Rng::with_seed(1));
+            assert_eq!((e.len(), unique(&e)), (size, size));
+            for (d, n) in DOMAINS.into_iter().zip(mix) {
+                assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
+            }
         }
     }
 

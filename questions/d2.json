@@ -31,7 +31,12 @@
         "why": "Des utilisateurs IAM de longue durée partout, et jusqu'à un jour de retard."
       }
     ],
+    "clues": [
+      "by group membership",
+      "an employee who leaves must lose access automatically"
+    ],
     "takeaway": "Personnel vers comptes AWS : IAM Identity Center. Clients vers application : Amazon Cognito.",
+    "twist": "Et s'il s'agissait des clients d'une application mobile ? Ce serait Amazon Cognito.",
     "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html"
   },
   {
@@ -66,7 +71,12 @@
         "why": "C'est la parade au « confused deputy » : le fournisseur transmet l'identifiant propre à chaque client, impossible à détourner."
       }
     ],
+    "clues": [
+      "serves many customers from one AWS account",
+      "tricking it"
+    ],
     "takeaway": "Tiers qui assume un rôle chez toi : toujours un external ID, contre le « confused deputy ».",
+    "twist": "Et si l'autre compte appartenait à ta propre organisation ? Une condition sur aws:PrincipalOrgID suffirait.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
   },
   {
@@ -101,7 +111,12 @@
         "why": "Détection après coup : le rôle trop puissant a existé."
       }
     ],
+    "clues": [
+      "developers to create IAM roles",
+      "more permissions than a defined maximum"
+    ],
     "takeaway": "Déléguer la création de rôles sans escalade : permissions boundary obligatoire via une condition.",
+    "twist": "Et si le plafond devait valoir pour un compte entier ? Ce serait une SCP.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
   },
   {
@@ -136,7 +151,12 @@
         "why": "Une seule politique ABAC couvre tous les projets présents et futurs : il suffit d'étiqueter."
       }
     ],
+    "clues": [
+      "adds new projects every week",
+      "do not want to update IAM policies"
+    ],
     "takeaway": "ABAC passe à l'échelle par les étiquettes. Pense à protéger aussi le droit de modifier ces étiquettes.",
+    "twist": "Et avec trois équipes stables et bien séparées ? Un compte par équipe isolerait encore mieux.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
   },
   {
@@ -171,7 +191,11 @@
         "why": "Le rôle fait confiance au service pods.eks.amazonaws.com : il est réutilisable partout, sans fournisseur OIDC par cluster."
       }
     ],
+    "clues": [
+      "reuse the same IAM roles in all clusters without an OIDC provider"
+    ],
     "takeaway": "Droits par pod : EKS Pod Identity (simple, réutilisable entre clusters) ou IRSA (OIDC).",
+    "twist": "Et si les pods tournaient sur Fargate ? Pod Identity n'y fonctionne pas : il faudrait IRSA.",
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
   },
   {
@@ -206,7 +230,12 @@
         "why": "Il bloque l'exposition publique de tes buckets, rien d'autre."
       }
     ],
+    "clues": [
+      "only Amazon S3 buckets owned by its organization",
+      "even with credentials from an external account"
+    ],
     "takeaway": "Périmètre de données = identités de confiance (RCP), ressources de confiance (SCP / endpoint), réseaux attendus.",
+    "twist": "Et si le risque venait d'inconnus qui lisent tes buckets ? Il faudrait une RCP sur aws:PrincipalOrgID.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_data-perimeters.html"
   },
   {
@@ -241,7 +270,12 @@
         "why": "Les clés existent toujours, et il faut des identifiants AWS pour les lire."
       }
     ],
+    "clues": [
+      "its own public key infrastructure",
+      "eliminate the access keys"
+    ],
     "takeaway": "Charge de travail hors AWS + certificats : IAM Roles Anywhere. Fini les clés de longue durée.",
+    "twist": "Et si ces scripts tournaient sur EC2 ? Un simple rôle d'instance suffirait.",
     "doc": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
   },
   {
@@ -276,7 +310,12 @@
         "why": "Une adresse IP n'est ni une identité ni un état d'appareil."
       }
     ],
+    "clues": [
+      "remove the VPN",
+      "device posture on every request"
+    ],
     "takeaway": "« Sans VPN », « identité et posture de l'appareil à chaque requête » : AWS Verified Access.",
+    "twist": "Et s'il fallait ouvrir tout le réseau privé, pas une seule application web ? Client VPN garderait son intérêt.",
     "doc": "https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html"
   },
   {
@@ -317,7 +356,12 @@
         "why": "Réservé au personnel, pas aux clients d'une application."
       }
     ],
+    "clues": [
+      "sign in with email or social accounts",
+      "directly to their own prefix in Amazon S3"
+    ],
     "takeaway": "User pool = qui es-tu (jetons). Identity pool = à quoi as-tu droit dans AWS (identifiants temporaires).",
+    "twist": "Et si les photos passaient par ton API ? Le user pool seul suffirait à vérifier l'identité.",
     "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html"
   },
   {
@@ -358,7 +402,12 @@
         "why": "La politique d'une clé gérée par AWS n'est pas modifiable : le partage entre comptes serait impossible."
       }
     ],
+    "clues": [
+      "in account B",
+      "customer managed AWS KMS key in account A"
+    ],
     "takeaway": "KMS entre comptes : politique de clé ET politique IAM. Et une clé gérée par le client, jamais aws/service.",
+    "twist": "Et si tout était dans le même compte ? La politique de clé par défaut et une politique IAM suffiraient.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html"
   },
   {
@@ -393,7 +442,11 @@
         "why": "Une clé gérée par AWS reste régionale."
       }
     ],
+    "clues": [
+      "decrypt the data without calling eu-west-1"
+    ],
     "takeaway": "Chiffrement côté client + multi-Région actif/passif : clés KMS multi-Régions.",
+    "twist": "Et si S3 répliquait et rechiffrait lui-même les objets ? Une clé différente par Région conviendrait.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"
   },
   {
@@ -425,10 +478,15 @@
         "id": "d",
         "ok": false,
         "text": "AWS Secrets Manager with a customer managed key for each secret",
-        "why": "Il stocke des secrets, ce n'est pas un HSM."
+        "why": "Il stocke des secrets comme des mots de passe. Ce n'est ni un HSM, ni une interface PKCS #11."
       }
     ],
+    "clues": [
+      "single-tenant hardware security modules",
+      "PKCS #11"
+    ],
     "takeaway": "« Locataire unique », « contrôle exclusif », PKCS #11 / JCE : CloudHSM. Sinon, KMS suffit presque toujours.",
+    "twist": "Et si l'on demandait seulement de contrôler et de tracer l'usage des clés ? KMS suffirait.",
     "doc": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"
   },
   {
@@ -463,7 +521,12 @@
         "why": "ACM ne renouvelle pas les certificats importés."
       }
     ],
+    "clues": [
+      "expired TLS certificates",
+      "manages its DNS in Amazon Route 53"
+    ],
     "takeaway": "ACM + validation DNS = renouvellement automatique. Pour CloudFront, le certificat doit être en us-east-1.",
+    "twist": "Et si les certificats étaient importés d'une autorité tierce ? Il faudrait surveiller leur expiration et les réimporter soi-même.",
     "doc": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
   },
   {
@@ -498,7 +561,12 @@
         "why": "Une paire de clés n'est pas un certificat, et il manque toute la gestion associée."
       }
     ],
+    "clues": [
+      "private domain names",
+      "company-controlled root"
+    ],
     "takeaway": "Noms internes, racine maîtrisée, émission massive : AWS Private CA.",
+    "twist": "Et pour un site public ? Un certificat public ACM, gratuit et reconnu par les navigateurs, conviendrait.",
     "doc": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html"
   },
   {
@@ -533,7 +601,12 @@
         "why": "RSA est justement vulnérable au quantique, alors qu'AES-256 est jugé résistant."
       }
     ],
+    "clues": [
+      "captured today could be decrypted",
+      "TLS connections"
+    ],
     "takeaway": "ML-KEM = échange de clés (confidentialité). ML-DSA = signature (authenticité). AES-256 reste solide.",
+    "twist": "Et si l'on craignait une fausse signature de logiciel ? Il faudrait ML-DSA.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html"
   },
   {
@@ -568,7 +641,13 @@
         "why": "Zone d'accueil, comptes d'audit et de journaux, contrôles et création standardisée sont fournis d'emblée."
       }
     ],
+    "clues": [
+      "landing zone",
+      "self-service account creation",
+      "LEAST custom work"
+    ],
     "takeaway": "Démarrer ou industrialiser un environnement multi-compte : Control Tower + Account Factory.",
+    "twist": "Et avec trois comptes sans croissance prévue ? Organizations et quelques SCP suffiraient.",
     "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html"
   },
   {
@@ -603,7 +682,12 @@
         "why": "Les SCP ne s'appliquent jamais au compte de gestion. D'où la règle : n'y héberger aucune charge."
       }
     ],
+    "clues": [
+      "attached an SCP",
+      "Users in one account can still launch"
+    ],
     "takeaway": "Une SCP n'accorde rien, elle plafonne. Elle épargne le compte de gestion et les rôles liés à un service.",
+    "twist": "Et si l'action refusée était faite par un rôle lié à un service AWS ? Là non plus, la SCP ne s'appliquerait pas.",
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
   },
   {
@@ -638,7 +722,12 @@
         "why": "Détection seulement : l'accès a lieu."
       }
     ],
+    "clues": [
+      "by identities from outside the organization",
+      "even if a developer writes a permissive bucket policy"
+    ],
     "takeaway": "SCP = ce que TES identités peuvent faire. RCP = qui peut toucher TES ressources.",
+    "twist": "Et s'il fallait empêcher tes propres utilisateurs de supprimer un bucket ? Une SCP serait l'outil.",
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
   },
   {
@@ -679,7 +768,12 @@
         "why": "L'historique d'événements est fixé à 90 jours, sans réglage."
       }
     ],
+    "clues": [
+      "current and future accounts",
+      "must not be able to stop the logging or delete the logs"
+    ],
     "takeaway": "Preuve d'audit inaltérable : trail d'organisation + compte de logs dédié + Object Lock en mode compliance.",
+    "twist": "Et si un administrateur devait pouvoir lever le verrou en cas d'erreur ? Object Lock en mode governance le permettrait.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
   },
   {
@@ -714,7 +808,12 @@
         "why": "L'agrégateur d'organisation réunit comptes et Régions, et la délégation évite le compte de gestion."
       }
     ],
+    "clues": [
+      "configuration and rule compliance",
+      "must not use the management account"
+    ],
     "takeaway": "Services de sécurité : délègue l'administration à un compte d'audit, garde le compte de gestion vide.",
+    "twist": "Et si la question était « qui a modifié cette ressource ? » ? Ce serait CloudTrail.",
     "doc": "https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html"
   },
   {
@@ -749,7 +848,12 @@
         "why": "Les comptes participants lancent leurs ressources dans les sous-réseaux partagés, et le propriétaire garde routage et ACL."
       }
     ],
+    "clues": [
+      "centrally managed subnets",
+      "without creating a VPC in each account"
+    ],
     "takeaway": "Partage de VPC via RAM : moins de VPC, réseau centralisé, facturation et droits par compte.",
+    "twist": "Et si chaque équipe devait gérer son propre réseau ? Un VPC par compte, relié à un Transit Gateway, conviendrait.",
     "doc": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
   },
   {
@@ -775,7 +879,7 @@
         "id": "c",
         "ok": false,
         "text": "Amazon Macie with an automated discovery job for all of the S3 buckets of the organization",
-        "why": "Macie trouve des données sensibles dans S3."
+        "why": "Macie trouve des données sensibles dans S3, pas des identifiants volés ni du minage."
       },
       {
         "id": "d",
@@ -784,7 +888,13 @@
         "why": "Config évalue des configurations, pas des menaces actives."
       }
     ],
+    "clues": [
+      "compromised credentials",
+      "crypto mining",
+      "without deploying agents"
+    ],
     "takeaway": "GuardDuty = menaces. Inspector = vulnérabilités. Macie = données sensibles. Detective = enquête. Security Hub = vue d'ensemble.",
+    "twist": "Et s'il fallait trouver les logiciels non corrigés ? Ce serait Inspector.",
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html"
   },
   {
@@ -819,7 +929,12 @@
         "why": "Detective sert à l'investigation, pas de source normalisée pour un SIEM."
       }
     ],
+    "clues": [
+      "existing SIEM",
+      "normalized schema and ownership of the data"
+    ],
     "takeaway": "« Schéma normalisé », OCSF, « SIEM », « tes propres données » : Amazon Security Lake.",
+    "twist": "Et si l'on voulait seulement un score de conformité ? Security Hub CSPM suffirait.",
     "doc": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html"
   },
   {
@@ -854,7 +969,12 @@
         "why": "Bonne pratique pour l'immuable, mais inapplicable aux serveurs locaux, et sans décalage test/production."
       }
     ],
+    "clues": [
+      "on-premises servers",
+      "Production must be patched 7 days after test"
+    ],
     "takeaway": "Patch Manager : baseline (quoi), patch group (qui), maintenance window (quand), compliance (preuve).",
+    "twist": "Et si toute la flotte était immuable et sur EC2 ? On remplacerait les AMI au lieu de corriger les serveurs.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html"
   },
   {
@@ -889,7 +1009,12 @@
         "why": "Ni automatique, ni en quelques minutes."
       }
     ],
+    "clues": [
+      "fixed automatically within minutes",
+      "compliance history"
+    ],
     "takeaway": "Détecter + corriger + historiser une configuration : règle AWS Config + remédiation SSM Automation.",
+    "twist": "Et si la création non conforme devait être impossible ? Il faudrait un contrôle préventif : SCP ou CloudFormation Hook.",
     "doc": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html"
   },
   {
@@ -924,7 +1049,12 @@
         "why": "Cela oriente les utilisateurs, sans empêcher de créer une ressource ailleurs."
       }
     ],
+    "clues": [
+      "only in EU Regions across 50 accounts",
+      "enforces this requirement preventively"
+    ],
     "takeaway": "Résidence préventive : SCP sur aws:RequestedRegion (ou le contrôle « Region deny » de Control Tower), avec les services globaux exemptés.",
+    "twist": "Et s'il suffisait d'être averti ? Une règle AWS Config conviendrait.",
     "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/region-deny.html"
   },
   {
@@ -959,7 +1089,12 @@
         "why": "Storage Lens mesure l'usage et l'activité, pas le contenu."
       }
     ],
+    "clues": [
+      "which ones contain personal data",
+      "continuously"
+    ],
     "takeaway": "« Où sont mes données personnelles dans S3 ? » : Macie.",
+    "twist": "Et si la question était « quels buckets sont publics ? » ? IAM Access Analyzer y répondrait.",
     "doc": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
   },
   {
@@ -985,13 +1120,13 @@
         "id": "c",
         "ok": false,
         "text": "AWS License Manager, to record the approval of each control by the compliance officer",
-        "why": "Il suit des licences logicielles."
+        "why": "Il suit l'usage de licences logicielles, pas des contrôles de conformité."
       },
       {
         "id": "d",
         "ok": false,
         "text": "Amazon Detective, to generate the list of the security controls that the auditors request",
-        "why": "Detective enquête sur des incidents."
+        "why": "Detective aide à enquêter sur un incident. Il ne connaît pas les contrôles PCI DSS."
       },
       {
         "id": "e",
@@ -1000,7 +1135,12 @@
         "why": "Un conformance pack regroupe des règles Config, évalue les ressources en continu dans tous les comptes et garde l'historique de conformité, utilisable comme preuve."
       }
     ],
+    "clues": [
+      "evaluated continuously against PCI DSS",
+      "AWS's own compliance reports"
+    ],
     "takeaway": "Artifact = les preuves d'AWS. Conformance packs AWS Config = la conformité de tes ressources. Audit Manager, qui collectait ces preuves, est fermé aux nouveaux clients depuis le 30 avril 2026.",
+    "twist": "Et si l'auditeur demandait seulement la preuve qu'AWS est certifié ? Artifact seul suffirait.",
     "doc": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
   },
   {
@@ -1014,7 +1154,7 @@
         "id": "a",
         "ok": false,
         "text": "Server-side encryption with S3 managed keys, and a deny statement in every bucket policy",
-        "why": "Les clés sont entièrement gérées par AWS."
+        "why": "Avec SSE-S3, AWS crée, garde et utilise les clés : l'agence ne contrôle rien."
       },
       {
         "id": "b",
@@ -1035,7 +1175,12 @@
         "why": "Le matériel importé réside et sert dans KMS, donc chez AWS."
       }
     ],
+    "clues": [
+      "only in its own HSM outside AWS",
+      "disconnecting the HSM"
+    ],
     "takeaway": "Clés hors d'AWS : external key store. À mettre en balance avec la latence et la disponibilité, désormais à ta charge.",
+    "twist": "Et si un HSM dédié mais hébergé chez AWS était accepté ? CloudHSM serait plus simple et plus disponible.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/keystore-external.html"
   },
   {
@@ -1070,7 +1215,11 @@
         "why": "Insights repère des anomalies de volume d'appels, sans enregistrer les prompts."
       }
     ],
+    "clues": [
+      "full prompts and responses"
+    ],
     "takeaway": "CloudTrail = qui a appelé quoi. Model invocation logging = ce qui a été dit.",
+    "twist": "Et s'il suffisait de savoir quel rôle a appelé quel modèle ? CloudTrail le dit déjà.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
   },
   {
@@ -1105,7 +1254,12 @@
         "why": "Il signale rôles, clés et droits inutilisés, et génère une politique à partir de l'activité réelle."
       }
     ],
+    "clues": [
+      "based on actual use",
+      "find unused access"
+    ],
     "takeaway": "Access Analyzer : accès externes, accès inutilisés, validation et génération de politiques.",
+    "twist": "Et s'il fallait plafonner les droits futurs plutôt que nettoyer l'existant ? Ce serait une permissions boundary ou une SCP.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
   },
   {
@@ -1146,7 +1300,12 @@
         "why": "Il détecte, il ne bloque pas les requêtes."
       }
     ],
+    "clues": [
+      "application-layer floods and SQL injection",
+      "expert help during attacks"
+    ],
     "takeaway": "WAF = couche 7. Shield Standard = gratuit, couches 3 et 4. Shield Advanced = équipe d'experts et protection des coûts.",
+    "twist": "Et contre une simple attaque réseau de couche 3 ou 4 ? Shield Standard, gratuit et déjà actif, suffirait.",
     "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html"
   },
   {
@@ -1181,7 +1340,12 @@
         "why": "On identifie acteurs, flux, menaces et parades dès la conception, quand corriger coûte le moins, puis on fait vivre le document."
       }
     ],
+    "clues": [
+      "before development starts",
+      "come FIRST"
+    ],
     "takeaway": "Les risques de conception se traitent à la conception : threat modeling d'abord, outils ensuite.",
+    "twist": "Et si la plateforme était déjà en production ? Un test d'intrusion et GuardDuty prendraient tout leur sens.",
     "doc": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_securely_operate_threat_model.html"
   },
   {
@@ -1216,7 +1380,12 @@
         "why": "WAF inspecte des requêtes HTTP, sans comprendre un sujet ni vérifier une réponse."
       }
     ],
+    "clues": [
+      "refuse to give investment advice, mask account numbers",
+      "not supported by the source documents"
+    ],
     "takeaway": "Guardrails : sujets interdits, filtres de contenu, données sensibles, mots, ancrage contextuel.",
+    "twist": "Et s'il fallait bloquer des injections SQL vers l'API du chatbot ? Ce serait WAF.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
   },
   {
@@ -1251,7 +1420,12 @@
         "why": "L'utilisateur donne son consentement, et AgentCore Identity obtient et conserve les jetons dans un coffre, limités à cet usage."
       }
     ],
+    "clues": [
+      "on behalf of that user",
+      "must not see the user's password"
+    ],
     "takeaway": "Un agent agit avec des droits délégués, limités et traçables. Jamais avec un compte partagé.",
+    "twist": "Et si l'agent agissait en son propre nom, sans utilisateur ? AgentCore Identity gère aussi l'accès de machine à machine.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
   },
   {
@@ -1286,7 +1460,12 @@
         "why": "Un prompt ne garantit pas l'application d'une règle métier."
       }
     ],
+    "clues": [
+      "approved by a manager, who may respond hours later",
+      "auditable"
+    ],
     "takeaway": "Humain dans la boucle : le contrôle se place dans l'orchestration (Step Functions + task token), pas dans le prompt.",
+    "twist": "Et si la décision suivait une règle fixe, sans jugement humain ? AgentCore Policy pourrait trancher seul.",
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
   },
   {
@@ -1321,7 +1500,12 @@
         "why": "Les clés de longue durée restent, et rien ne limite la branche."
       }
     ],
+    "clues": [
+      "remove long-term credentials",
+      "main branch of one repository"
+    ],
     "takeaway": "Pipeline externe : fédération OIDC + rôle, avec une condition stricte sur le « subject » du jeton.",
+    "twist": "Et si le pipeline tournait dans CodeBuild ? Un rôle de service suffirait, sans OIDC.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
   },
   {
@@ -1362,7 +1546,12 @@
         "why": "Par défaut, S3 chiffre avec SSE-S3, pas avec ta clé KMS."
       }
     ],
+    "clues": [
+      "encryption in transit",
+      "one specific customer managed KMS key"
+    ],
     "takeaway": "Transit : refuser aws:SecureTransport = false. Repos : chiffrement par défaut + refus des autres clés.",
+    "twist": "Et si n'importe quel chiffrement au repos convenait ? Il n'y aurait rien à faire : SSE-S3 est actif par défaut.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
   },
   {
@@ -1397,7 +1586,11 @@
         "why": "Un composant critique à exploiter, et des expressions régulières ne remplacent pas des filtres de contenu."
       }
     ],
+    "clues": [
+      "even when a developer does not specify a guardrail"
+    ],
     "takeaway": "Un guardrail par application, c'est un choix du développeur. Une politique Bedrock dans Organizations, c'est une obligation. Le guardrail est régional : prévois-en un par Région utilisée.",
+    "twist": "Et si chaque application avait besoin de filtres différents ? Un guardrail par application, choisi dans le code, conviendrait.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html"
   },
   {
@@ -1432,7 +1625,12 @@
         "why": "Chaque appel d'outil est intercepté à la passerelle et évalué de façon déterministe, hors du code et du prompt de l'agent."
       }
     ],
+    "clues": [
+      "only for amounts under 200 EUR",
+      "even if a prompt injection manipulates the agent"
+    ],
     "takeaway": "Guardrails = ce que le modèle peut dire. AgentCore Policy = ce que l'agent peut faire. AgentCore Identity = au nom de qui il agit.",
+    "twist": "Et s'il fallait empêcher l'agent d'aborder un sujet ? Un guardrail avec un sujet interdit suffirait.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"
   },
   {
@@ -1467,7 +1665,12 @@
         "why": "L'utilisateur pourrait choisir n'importe quel service : le filtre doit venir de son identité vérifiée."
       }
     ],
+    "clues": [
+      "only on documents that their department is allowed to read",
+      "single knowledge base"
+    ],
     "takeaway": "En RAG, le contrôle d'accès se fait à la recherche, pas dans le prompt. Ce que le modèle n'a pas reçu, il ne peut pas le divulguer.",
+    "twist": "Et si la loi imposait une séparation physique des données ? Une base de connaissances par service serait plus sûre.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
   },
   {
@@ -1502,7 +1705,12 @@
         "why": "Un groupe par document ne tient pas à l'échelle et n'exprime pas les règles."
       }
     ],
+    "clues": [
+      "\"editors can update documents in their own team\"",
+      "outside of the code"
+    ],
     "takeaway": "Qui es-tu ? Cognito. Qu'as-tu le droit de faire dans l'application ? Verified Permissions.",
+    "twist": "Et si la règle portait sur l'accès des équipes à un bucket S3 ? Ce serait le rôle d'IAM.",
     "doc": "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html"
   },
   {
@@ -1537,7 +1745,12 @@
         "why": "Ne fournit ni domaine Windows, ni stratégies de groupe."
       }
     ],
+    "clues": [
+      "domain join and group policies",
+      "keep working if the link to the data center is down"
+    ],
     "takeaway": "AD Connector relaie. Managed Microsoft AD héberge un vrai domaine et accepte les approbations.",
+    "twist": "Et s'il suffisait de relayer les connexions vers l'annuaire local, lien toujours actif ? AD Connector serait plus léger.",
     "doc": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html"
   },
   {
@@ -1572,7 +1785,12 @@
         "why": "Même identifiant de clé. KMS garde l'ancien matériel pour déchiffrer les données existantes."
       }
     ],
+    "clues": [
+      "rotated every 180 days",
+      "no re-encryption"
+    ],
     "takeaway": "Rotation automatique : même clé, ancien matériel conservé, rien à rechiffrer. Période réglable, un an par défaut.",
+    "twist": "Et si la clé elle-même avait été compromise ? La rotation ne suffirait pas : il faudrait une nouvelle clé et rechiffrer les données.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
   },
   {
@@ -1607,7 +1825,12 @@
         "why": "Dit qui a fait quoi, sans norme ni score."
       }
     ],
+    "clues": [
+      "one dashboard with a security score",
+      "CIS and AWS Foundational Security Best Practices"
+    ],
     "takeaway": "Score, normes CIS ou FSBP, résultats centralisés : Security Hub CSPM.",
+    "twist": "Et s'il fallait comprendre le déroulé d'une attaque précise ? Ce serait Detective.",
     "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
   },
   {
@@ -1642,7 +1865,12 @@
         "why": "Vérifie une configuration, pas les vulnérabilités des logiciels."
       }
     ],
+    "clues": [
+      "software vulnerabilities",
+      "New accounts must be covered automatically"
+    ],
     "takeaway": "Vulnérabilités (CVE) : Inspector trouve, Patch Manager corrige.",
+    "twist": "Et s'il fallait aussi installer les correctifs ? Patch Manager prendrait le relais.",
     "doc": "https://docs.aws.amazon.com/inspector/latest/user/managing-multiple-accounts.html"
   }
 ]

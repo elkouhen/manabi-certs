@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, flushAnswers, localDay, supabase, type Dashboard } from './api'
+import { api, flushAnswers, localDay, saveSession, supabase, type Dashboard } from './api'
 import { useLoad } from './hooks'
 import { Retry } from './Retry'
 
@@ -37,7 +37,7 @@ export function Profile({ email }: { email: string }) {
         <h2>À propos des questions</h2>
         <p>Elles sont originales et suivent le guide officiel SAP-C03, sans lien avec AWS. Tu repères une erreur ? Signale-la sous la correction.</p>
       </section>
-      <button className="secondary" onClick={() => void flushAnswers().finally(() => supabase.auth.signOut({ scope: 'local' }))}>Se déconnecter</button>
+      <button className="secondary" onClick={() => void flushAnswers().finally(() => saveSession(null)).finally(() => supabase.auth.signOut({ scope: 'local' }))}>Se déconnecter</button>
     </main>
   )
 }

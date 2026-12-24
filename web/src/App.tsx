@@ -8,7 +8,7 @@ import { Home } from './Home'
 import { useRoute } from './hooks'
 import { Icon } from './Icon'
 import { Profile } from './Profile'
-import { Session, type Scope } from './Session'
+import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
 
 const TABS = [
@@ -38,13 +38,9 @@ export function App() {
   if (auth === undefined) return null
   if (!auth) return <Auth />
 
-  const [page, arg, id, from] = route.split('/')
+  const [page, arg, id, ...rest] = route.split('/')
   if (page === 'session') {
-    const scope: Scope = arg === 'sujet' && id ? { query: `?topic=${encodeURIComponent(id)}`, back: `sujets/${id}` }
-      : arg === 'question' && id ? { query: `?question=${encodeURIComponent(id)}`, back: from ? `sujets/${from}` : 'sujets', single: true }
-      : arg ? { query: `?domain=${Number(arg)}`, back: '' }
-      : { query: '', back: '' }
-    return <Session key={route} scope={scope} go={go} />
+    return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
   if (page === 'examen' && arg) return <ExamView key={arg} id={arg} go={go} />
 
@@ -54,11 +50,11 @@ export function App() {
         : page === 'domaines' ? <Domains go={go} />
         : page === 'examen' ? <ExamHome go={go} />
         : page === 'profil' ? <Profile email={auth.user.email ?? ''} />
-        : <Home go={go} />}
+        : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" aria-label="Navigation principale">
         {TABS.map((tab) => (
-          <a key={tab.to} href={`#/${tab.to}`} aria-label={tab.label} aria-current={(page === 'domaines' ? 'sujets' : page ?? '') === tab.to ? 'page' : undefined}>
-            <Icon name={tab.icon} />
+          <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page ?? '') === tab.to ? 'page' : undefined}>
+            <Icon name={tab.icon} />{tab.label}
           </a>
         ))}
       </nav>

@@ -28,10 +28,15 @@
         "id": "d",
         "ok": false,
         "text": "Standard Reserved Instances",
-        "why": "Liées à une configuration EC2 précise."
+        "why": "Elles visent EC2 seul, pour une famille et une Région données : le projet de changement les rendrait inutiles."
       }
     ],
+    "clues": [
+      "Amazon EC2, AWS Fargate, and AWS Lambda",
+      "change instance families and move workloads between Regions"
+    ],
     "takeaway": "Flexibilité maximale : Compute Savings Plans. Remise maximale sur un usage figé : EC2 Instance Savings Plans.",
+    "twist": "Et si tout restait sur une seule famille, dans une seule Région ? EC2 Instance Savings Plans ferait gagner plus.",
     "doc": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
   },
   {
@@ -66,7 +71,12 @@
         "why": "Un seul pool : si la capacité manque, tout s'arrête."
       }
     ],
+    "clues": [
+      "can be interrupted and resumed",
+      "must not stall when one type of capacity becomes scarce"
+    ],
     "takeaway": "Interruptible = Spot. Le secret d'un bon Spot : diversifier types et AZ, et savoir reprendre.",
+    "twist": "Et si le rendu ne pouvait pas être repris après une coupure ? Il faudrait des instances à la demande.",
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
   },
   {
@@ -101,7 +111,13 @@
         "why": "Compute Optimizer s'appuie sur les métriques réelles et estime aussi l'effort de migration vers Graviton."
       }
     ],
+    "clues": [
+      "data-driven recommendations",
+      "different processor architecture",
+      "do FIRST"
+    ],
     "takeaway": "Ordre à respecter : mesurer, ajuster la taille, moderniser (Graviton), et seulement ensuite s'engager.",
+    "twist": "Et si la taille était déjà ajustée et l'usage stable ? Ce serait le moment d'acheter des Savings Plans.",
     "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/view-ec2-recommendations.html"
   },
   {
@@ -136,7 +152,12 @@
         "why": "Les Savings Plans ne couvrent pas Step Functions."
       }
     ],
+    "clues": [
+      "400 million events per month",
+      "lasts 3 seconds, and is idempotent"
+    ],
     "takeaway": "Step Functions Standard = prix par transition. Express = prix par exécution et durée, 5 minutes maximum.",
+    "twist": "Et si chaque étape devait s'exécuter une seule fois, sans être rejouable ? Il faudrait garder Standard.",
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
   },
   {
@@ -171,7 +192,12 @@
         "why": "Rien ne garantit alors une capacité minimale."
       }
     ],
+    "clues": [
+      "can be retried",
+      "always keep a minimum processing capacity"
+    ],
     "takeaway": "base + weight : socle garanti sur FARGATE, élasticité sur FARGATE_SPOT.",
+    "twist": "Et si l'arrêt complet du traitement était acceptable quelques heures ? FARGATE_SPOT seul coûterait encore moins.",
     "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html"
   },
   {
@@ -206,7 +232,12 @@
         "why": "Il faut dimensionner et exploiter des GPU, et valider la qualité."
       }
     ],
+    "clues": [
+      "within a few days",
+      "LEAST effort"
+    ],
     "takeaway": "IA et coûts : différé = batch, interactif mais tolérant = niveau Flex, préfixe répété = prompt caching, tâche simple = modèle plus petit, débit constant = capacité réservée.",
+    "twist": "Et si un utilisateur attendait chaque résumé à l'écran ? Le batch serait exclu : modèle plus petit, ou niveau Flex.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
   },
   {
@@ -241,7 +272,11 @@
         "why": "Le préfixe identique est relu depuis le cache à prix réduit, et n'est pas retraité à chaque appel."
       }
     ],
+    "clues": [
+      "same 20,000-token policy document at the start of every request"
+    ],
     "takeaway": "Le cache porte sur le préfixe : contenu stable d'abord, contenu variable à la fin.",
+    "twist": "Et si chaque requête portait sur un document différent ? Le cache ne servirait à rien : un RAG réduirait l'entrée.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
   },
   {
@@ -276,7 +311,11 @@
         "why": "Le point d'accès de type gateway pour S3 est gratuit et contourne la NAT."
       }
     ],
+    "clues": [
+      "from Amazon S3 in the same Region through a NAT gateway"
+    ],
     "takeaway": "S3 et DynamoDB ont un endpoint gateway gratuit. Premier réflexe face à une grosse facture NAT.",
+    "twist": "Et si l'accès à S3 devait aussi venir du site local, par Direct Connect ? Il faudrait un interface endpoint.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
   },
   {
@@ -311,7 +350,12 @@
         "why": "La clé de cache éclaterait et le taux de cache s'effondrerait."
       }
     ],
+    "clues": [
+      "Many Regions request the same new articles",
+      "duplicate requests"
+    ],
     "takeaway": "Améliorer le taux de cache : clé de cache minimale, TTL adapté, puis Origin Shield.",
+    "twist": "Et si le problème était une panne de l'origine ? Un origin group avec bascule serait la réponse.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html"
   },
   {
@@ -346,7 +390,12 @@
         "why": "Le trafic reste dans l'AZ d'origine quand elle a la capacité, et l'architecture reste répartie sur trois zones."
       }
     ],
+    "clues": [
+      "enough healthy capacity for its own traffic",
+      "keeping the Multi-AZ design"
+    ],
     "takeaway": "Entre AZ, chaque Go se paie dans les deux sens. Garde le trafic local quand chaque zone a la capacité suffisante.",
+    "twist": "Et si une zone manquait souvent de capacité ? Garder l'équilibrage entre zones éviterait de la saturer.",
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
   },
   {
@@ -381,7 +430,12 @@
         "why": "Les mêmes frais de traitement s'appliqueraient."
       }
     ],
+    "clues": [
+      "exchange 500 TB each month",
+      "without changing the rest of the network"
+    ],
     "takeaway": "Transit Gateway pour la simplicité, peering ciblé pour les très gros flux entre deux VPC.",
+    "twist": "Et si le flux était de quelques Go par mois ? Le peering ne vaudrait pas la complexité ajoutée.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html"
   },
   {
@@ -416,7 +470,12 @@
         "why": "On paie moins de transfert inter-Régions et un stockage adapté à des données rarement lues."
       }
     ],
+    "clues": [
+      "Only the objects under the prefix contracts/",
+      "rarely read"
+    ],
     "takeaway": "Réplique ce dont tu as besoin, dans la classe adaptée à la fréquence de lecture.",
+    "twist": "Et si un délai de réplication de 15 minutes devait être garanti ? Il faudrait ajouter Replication Time Control.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
   },
   {
@@ -451,7 +510,12 @@
         "why": "Bon débit et environ 10 % moins cher, mais les données pourraient être traitées hors de l'UE."
       }
     ],
+    "clues": [
+      "without a capacity commitment",
+      "anywhere in the EU"
+    ],
     "takeaway": "Profils d'inférence : géographiques si la résidence des données compte, globaux si seuls le débit et le prix comptent (environ 10 % d'économie).",
+    "twist": "Et si les données pouvaient être traitées partout dans le monde ? Le profil global serait moins cher.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
   },
   {
@@ -492,7 +556,12 @@
         "why": "La tag policy ne bloque pas une création sans étiquette, sauf contrôle dédié à l'infrastructure as code. C'est la SCP avec aws:RequestTag qui refuse l'appel, quel que soit l'outil."
       }
     ],
+    "clues": [
+      "lack a CostCenter tag or use inconsistent values",
+      "must be prevented"
+    ],
     "takeaway": "Tag policy = valeurs correctes. SCP = présence obligatoire. Et pense à activer l'étiquette de répartition des coûts.",
+    "twist": "Et si l'on voulait corriger les ressources existantes ? Une règle Config avec remédiation, ou Tag Editor, serait utile.",
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html"
   },
   {
@@ -527,7 +596,12 @@
         "why": "Les Cost Categories combinent comptes et étiquettes, et les règles de partage répartissent les coûts communs au prorata."
       }
     ],
+    "clues": [
+      "mix of whole accounts and tagged resources",
+      "split among units in proportion"
+    ],
     "takeaway": "Showback ou chargeback : Cost Categories + split charge. Détail par conteneur : split cost allocation data.",
+    "twist": "Et si les unités partageaient un cluster EKS ? Il faudrait ajouter split cost allocation data.",
     "doc": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html"
   },
   {
@@ -562,7 +636,12 @@
         "why": "Une facture n'a ni détail horaire ni ressources."
       }
     ],
+    "clues": [
+      "hourly, resource-level",
+      "with SQL"
+    ],
     "takeaway": "Exploration visuelle : Cost Explorer. Analyse SQL fine et jointures : CUR / Data Exports + Athena.",
+    "twist": "Et pour un graphique par service sur 12 mois ? Cost Explorer suffirait.",
     "doc": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
   },
   {
@@ -576,7 +655,7 @@
         "id": "a",
         "ok": false,
         "text": "AWS Cost Explorer reports that are opened by the finance team at the end of the month",
-        "why": "C'est exactement la situation actuelle."
+        "why": "C'est la situation actuelle : on découvre l'écart en fin de mois, après la dépense."
       },
       {
         "id": "b",
@@ -597,7 +676,11 @@
         "why": "Un modèle apprend le profil de dépense normal et alerte sur les écarts, sans seuil par service."
       }
     ],
+    "clues": [
+      "cannot define a fixed threshold"
+    ],
     "takeaway": "Seuil connu : Budgets. Comportement inhabituel : Cost Anomaly Detection.",
+    "twist": "Et si le plafond mensuel était connu et ferme ? AWS Budgets serait plus direct.",
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/getting-started-ad.html"
   },
   {
@@ -632,7 +715,13 @@
         "why": "Récupération en minutes, pas en millisecondes."
       }
     ],
+    "clues": [
+      "Access patterns are unknown",
+      "millisecond access",
+      "retrieval charges"
+    ],
     "takeaway": "Accès inconnu ou changeant : Intelligent-Tiering. Accès connu et décroissant : règles de cycle de vie.",
+    "twist": "Et si l'on savait que rien n'est lu après 90 jours ? Une règle de cycle de vie vers Glacier coûterait moins.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
   },
   {
@@ -667,7 +756,12 @@
         "why": "Interruption de service et exploitation lourde."
       }
     ],
+    "clues": [
+      "about 3,000 IOPS and 125 MB/s",
+      "without downtime"
+    ],
     "takeaway": "gp3 dissocie taille, IOPS et débit. Passer de gp2 à gp3 est souvent le gain le plus facile.",
+    "twist": "Et avec 100 000 IOPS et une latence très stable exigées ? io2 Block Express se justifierait.",
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
   },
   {
@@ -702,7 +796,11 @@
         "why": "Le surdimensionnement mangerait l'économie."
       }
     ],
+    "clues": [
+      "steady, predictable traffic"
+    ],
     "takeaway": "À la demande : trafic imprévisible ou nouveau. Provisionné + réservé : trafic stable et connu.",
+    "twist": "Et si le trafic pouvait passer de zéro à un pic sans prévenir ? Le mode à la demande serait le bon.",
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
   },
   {
@@ -716,7 +814,7 @@
         "id": "a",
         "ok": false,
         "text": "Take manual snapshots more often, and shorten the backup retention period",
-        "why": "Aucun effet sur les E/S."
+        "why": "Les sauvegardes n'agissent pas sur les E/S facturées par les requêtes de l'application."
       },
       {
         "id": "b",
@@ -737,7 +835,11 @@
         "why": "Les réplicas ne reçoivent pas d'écritures, et coûtent en plus."
       }
     ],
+    "clues": [
+      "I/O request charges account for 45%"
+    ],
     "takeaway": "Règle pratique : E/S au-dessus de 25 % de la facture Aurora, étudie I/O-Optimized.",
+    "twist": "Et si les E/S pesaient 10 % de la facture ? La configuration Standard resterait moins chère.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.Aurora_Fea_Regions_DB-eng.Feature.storage-type.html"
   },
   {
@@ -774,11 +876,16 @@
       {
         "id": "e",
         "ok": true,
-        "text": "Send the debug logs to log groups that use the Infrequent Access log class, with a short retention",
+        "text": "Send the debug logs to log groups that use the Essentials (formerly Infrequent Access) log class, with a short retention",
         "why": "L'ingestion y coûte environ moitié moins, et une rétention courte limite le stockage."
       }
     ],
+    "clues": [
+      "Debug logs are rarely read",
+      "kept for 5 years"
+    ],
     "takeaway": "Logs : filtrer à la source, choisir la classe, fixer une rétention, archiver dans S3.",
+    "twist": "Et si une alarme s'appuyait sur les logs de debug ? La classe Standard serait nécessaire : Essentials (ex-Infrequent Access) n'accepte pas les filtres de métriques.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html"
   },
   {
@@ -813,7 +920,13 @@
         "why": "Le batch est asynchrone : il ne convient pas à un agent qui attend chaque réponse."
       }
     ],
+    "clues": [
+      "must stay fast during peaks",
+      "does not justify a capacity reservation",
+      "synchronous calls"
+    ],
     "takeaway": "Bedrock : Reserved (capacité engagée), Priority (rapide, plus cher), Standard (défaut), Flex (plus lent, moins cher). Le batch est à part : asynchrone, par fichiers.",
+    "twist": "Et si le trafic était massif et constant, avec une capacité à garantir ? Reserved deviendrait rentable.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html"
   },
   {
@@ -848,7 +961,12 @@
         "why": "Un budget surveille un total, il ne répartit pas le coût entre applications."
       }
     ],
+    "clues": [
+      "model cost of each application",
+      "LEAST development"
+    ],
     "takeaway": "Coût Bedrock par application : profils d'inférence applicatifs étiquetés. Les étiquettes ne sont pas rétroactives : active-les dès le départ.",
+    "twist": "Et si chaque application avait son propre compte AWS ? Le coût serait déjà séparé, sans profil.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html"
   },
   {
@@ -883,7 +1001,12 @@
         "why": "L'engagement horaire suit l'usage entre moteurs, familles, Régions et services de bases de données, DynamoDB compris."
       }
     ],
+    "clues": [
+      "change instance families, move one database to another Region",
+      "migrate part of the data to Amazon DynamoDB"
+    ],
     "takeaway": "Base figée : instances réservées. Base qui évolue : Database Savings Plans, jusqu'à 35 % sur les générations récentes et le serverless.",
+    "twist": "Et si rien ne devait bouger pendant trois ans ? Des instances réservées offriraient une remise plus forte.",
     "doc": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
   },
   {
@@ -918,7 +1041,12 @@
         "why": "Plus de points de restauration à conserver, sans baisse du coût."
       }
     ],
+    "clues": [
+      "monthly backups",
+      "very rare and can take hours"
+    ],
     "takeaway": "AWS Backup : passage au froid + expiration dans la même règle. Au moins 90 jours au froid, et vérifie que le service sauvegardé le permet.",
+    "twist": "Et si les sauvegardes n'étaient gardées que 60 jours ? Le froid serait exclu : il impose au moins 90 jours.",
     "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
   },
   {
@@ -953,7 +1081,12 @@
         "why": "Un budget alerte sur des coûts déjà attribués, il ne les répartit pas."
       }
     ],
+    "clues": [
+      "charge back the cluster cost by namespace",
+      "include unused capacity"
+    ],
     "takeaway": "Conteneurs partagés : split cost allocation data dans le CUR.",
+    "twist": "Et si chaque équipe avait son propre compte ? Le coût se lirait directement par compte.",
     "doc": "https://docs.aws.amazon.com/cur/latest/userguide/split-cost-allocation-data.html"
   },
   {
@@ -988,7 +1121,12 @@
         "why": "Création et suppression automatiques selon l'étiquette. Seul le stockage est facturé."
       }
     ],
+    "clues": [
+      "snapshots of tagged volumes",
+      "without custom code"
+    ],
     "takeaway": "Snapshots et AMI EBS seuls : Data Lifecycle Manager. Plusieurs services ou comptes : AWS Backup.",
+    "twist": "Et s'il fallait aussi sauvegarder RDS et EFS, dans plusieurs comptes ? Ce serait AWS Backup.",
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
   },
   {
@@ -1023,7 +1161,11 @@
         "why": "Limite le nombre d'instances, pas la dépense."
       }
     ],
+    "clues": [
+      "must be stopped automatically"
+    ],
     "takeaway": "Budgets alerte et peut agir : politique IAM, SCP, arrêt d'instances EC2 ou RDS.",
+    "twist": "Et si le seuil était inconnu, car l'usage varie sans cesse ? Cost Anomaly Detection serait plus adapté, mais il alerte sans agir.",
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
   },
   {
@@ -1058,7 +1200,12 @@
         "why": "Perd le partage et duplique les données."
       }
     ],
+    "clues": [
+      "accessible through the same path",
+      "no application change"
+    ],
     "takeaway": "EFS a aussi ses classes froides : Infrequent Access et Archive, par politique de cycle de vie.",
+    "twist": "Et si les fichiers froids n'étaient plus jamais lus par l'application ? Les archiver dans S3 Glacier coûterait encore moins.",
     "doc": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
   }
 ]

@@ -10,6 +10,7 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Examen blanc : 75 questions, 180 minutes, répartition officielle
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ courte pour chaque sujet
+- Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - 196 questions originales, sans lien avec AWS
 
 ## Organisation

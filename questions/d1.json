@@ -31,7 +31,12 @@
         "why": "Une file standard ne garantit ni l'ordre ni l'unicité, et une concurrence de 1 supprime le parallélisme."
       }
     ],
+    "clues": [
+      "preserve order for each account",
+      "in parallel"
+    ],
     "takeaway": "FIFO : l'ordre vaut par message group ID. Choisis comme groupe l'entité métier à ordonner, pas une constante.",
+    "twist": "Et si l'ordre n'avait aucune importance ? Une file standard et un consommateur idempotent suffiraient.",
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
   },
   {
@@ -66,7 +71,11 @@
         "why": "Il faut ajouter chaque nouveau compte à la fonction centrale, et gérer 40 files et rôles."
       }
     ],
+    "clues": [
+      "new accounts must be able to send events without changes to the central account"
+    ],
     "takeaway": "Un bus EventBridge central + une politique sur aws:PrincipalOrgID + des StackSets : le trio classique du multi-compte.",
+    "twist": "Et si l'on voulait seulement alerter quelques abonnés, sans routage par règle ? Un topic SNS ouvert à toute l'organisation conviendrait.",
     "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html"
   },
   {
@@ -101,7 +110,13 @@
         "why": "Standard dure jusqu'à un an, exécute chaque étape une seule fois et conserve l'historique. Le task token met l'exécution en pause sans calcul facturé."
       }
     ],
+    "clues": [
+      "wait up to 20 days",
+      "exactly once",
+      "inspect each execution's history"
+    ],
     "takeaway": "Longue durée, exactement une fois, auditable : Standard. Très gros volume, courte durée, idempotent : Express.",
+    "twist": "Et si chaque traitement durait 10 secondes, des millions de fois par jour, sans risque à être rejoué ? Express serait bien moins cher.",
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
   },
   {
@@ -136,7 +151,12 @@
         "why": "L'état sort des instances : n'importe laquelle peut servir n'importe quel client, avec une latence inférieure à la milliseconde."
       }
     ],
+    "clues": [
+      "scales in, customers lose their carts",
+      "sub-millisecond"
+    ],
     "takeaway": "Une application élastique doit être sans état. L'affinité de session masque le problème, elle ne le règle pas.",
+    "twist": "Et si quelques millisecondes suffisaient et que le panier devait durer des mois ? DynamoDB serait un bon choix.",
     "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
   },
   {
@@ -171,7 +191,12 @@
         "why": "Cela réduit les relivraisons, mais une file standard peut livrer deux fois quoi qu'il arrive."
       }
     ],
+    "clues": [
+      "delivered more than once",
+      "MOST reliably"
+    ],
     "takeaway": "« Au moins une fois » implique un consommateur idempotent. L'écriture conditionnelle DynamoDB est l'outil de référence.",
+    "twist": "Et si le doublon venait de l'émetteur, qui envoie deux fois en moins de 5 minutes ? La déduplication d'une file FIFO l'écarterait.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-event-driven-architectures.html"
   },
   {
@@ -206,7 +231,13 @@
         "why": "Lattice opère au niveau applicatif, accepte les CIDR qui se chevauchent, fonctionne entre comptes et autorise via IAM, sans sidecar."
       }
     ],
+    "clues": [
+      "Amazon EKS, Amazon ECS, and AWS Lambda",
+      "overlapping CIDR ranges",
+      "IAM-based authorization"
+    ],
     "takeaway": "Services hétérogènes, multi-VPC, multi-compte, CIDR en conflit, autorisation IAM : pense VPC Lattice.",
+    "twist": "Et si tous les services étaient sur ECS, dans des VPC déjà reliés ? ECS Service Connect suffirait.",
     "doc": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
   },
   {
@@ -247,7 +278,12 @@
         "why": "Ces composants ajoutent des nœuds quand des pods restent Pending : c'est exactement le symptôme."
       }
     ],
+    "clues": [
+      "Pending state for lack of CPU capacity",
+      "both the pods and the compute capacity"
+    ],
     "takeaway": "Pending = manque de nœuds (Karpenter / Cluster Autoscaler). Trop peu de réplicas = HPA. Il faut les deux étages.",
+    "twist": "Et si les pods tournaient sur Fargate ? Plus de nœuds à ajouter : le HPA seul suffirait.",
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
   },
   {
@@ -282,7 +318,12 @@
         "why": "La concurrence réservée garantit (et plafonne) un quota, mais n'initialise aucun environnement."
       }
     ],
+    "clues": [
+      "Every weekday at 09:00",
+      "several seconds of latency for the first minutes"
+    ],
     "takeaway": "Réservée = quota. Provisionnée = environnements préchauffés. Pic prévisible = provisionnée et planifiée.",
+    "twist": "Et si une autre fonction épuisait le quota du compte ? La concurrence réservée serait la bonne réponse.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
   },
   {
@@ -317,7 +358,12 @@
         "why": "L'événement origin request ne survient qu'en cas de cache miss, donc pas à chaque requête."
       }
     ],
+    "clues": [
+      "on every viewer request",
+      "No network calls or request body access"
+    ],
     "takeaway": "Transformation légère à chaque requête : CloudFront Functions. Réseau, corps de requête ou calcul plus long : Lambda@Edge.",
+    "twist": "Et s'il fallait appeler une API externe ou lire le corps de la requête ? Il faudrait Lambda@Edge.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
   },
   {
@@ -352,7 +398,12 @@
         "why": "Le cache allège le backend, mais c'est toujours du polling."
       }
     ],
+    "clues": [
+      "pushes updates only when data changes",
+      "serverless"
+    ],
     "takeaway": "Pousser vers des navigateurs en serverless : API Gateway WebSocket (ou AppSync), avec un registre des connexions.",
+    "twist": "Et si une mise à jour toutes les 30 secondes suffisait ? Une API REST avec cache resterait plus simple.",
     "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api-overview.html"
   },
   {
@@ -387,7 +438,12 @@
         "why": "Une clé commune n'isole pas les tenants, et tracer n'empêche rien."
       }
     ],
+    "clues": [
+      "a bug in application code cannot expose another tenant's items",
+      "pooled model"
+    ],
     "takeaway": "Modèle « pool » bien isolé : session tags + dynamodb:LeadingKeys. L'isolation vient d'IAM, pas du code.",
+    "twist": "Et avec dix gros clients qui exigent une séparation stricte ? Une table, voire un compte, par client serait justifié.",
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html"
   },
   {
@@ -422,7 +478,12 @@
         "why": "Chaque consommateur reçoit 2 Mo/s dédiés par shard, en push. Ils ne se partagent plus le débit."
       }
     ],
+    "clues": [
+      "read latency rose",
+      "LEAST redesign"
+    ],
     "takeaway": "Lecture classique : 2 Mo/s par shard partagés entre tous. Enhanced fan-out : 2 Mo/s par shard et par consommateur.",
+    "twist": "Et si c'étaient les écritures qui étaient refusées ? Il faudrait plus de shards, ou le mode à la demande.",
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
   },
   {
@@ -457,7 +518,12 @@
         "why": "La base de connaissances gère découpage, embeddings, stockage vectoriel et citations. La synchronisation intègre les nouveaux fichiers."
       }
     ],
+    "clues": [
+      "must cite the sources",
+      "reflect new documents within a day"
+    ],
     "takeaway": "Connaissances privées qui changent + citations = RAG. Le fine-tuning sert au style ou au format, pas à la fraîcheur.",
+    "twist": "Et si l'on voulait imposer un ton ou un format de réponse, sans nouvelles connaissances ? Le fine-tuning deviendrait pertinent.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
   },
   {
@@ -492,7 +558,12 @@
         "why": "Mettre des secrets dans un prompt est une faille, et l'agent n'aurait toujours pas d'outil d'appel."
       }
     ],
+    "clues": [
+      "as tools, through one endpoint",
+      "LEAST custom development"
+    ],
     "takeaway": "AgentCore : Runtime (héberger), Gateway (outils), Identity (accès), Memory (mémoire), Observability (suivi).",
+    "twist": "Et si l'agent devait seulement lire de la documentation ? Une base de connaissances suffirait.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"
   },
   {
@@ -527,7 +598,13 @@
         "why": "Le temps réel limite la taille et la durée des requêtes, et les GPU tourneraient la nuit pour rien."
       }
     ],
+    "clues": [
+      "700 MB video files",
+      "about 12 minutes on a GPU",
+      "no traffic at night"
+    ],
     "takeaway": "Gros fichiers, longs traitements, trafic irrégulier : asynchrone. Jeu complet déjà constitué : batch transform.",
+    "twist": "Et si toutes les vidéos étaient déjà réunies dans S3 pour un traitement unique ? Batch transform conviendrait mieux.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html"
   },
   {
@@ -568,7 +645,12 @@
         "why": "PrivateLink garde le trafic hors d'internet, le VPC réseau partagé centralise la sortie, et la politique du point d'accès limite ce qui peut être appelé."
       }
     ],
+    "clues": [
+      "consistent model restrictions",
+      "must not cross the public internet"
+    ],
     "takeaway": "Gouverner l'IA générative à l'échelle : SCP pour les modèles autorisés, PrivateLink pour le réseau, un compte par équipe pour la visibilité.",
+    "twist": "Et si la consigne était de filtrer les réponses plutôt que les modèles ? Il faudrait des Guardrails, imposés par Organizations.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
   },
   {
@@ -603,7 +685,12 @@
         "why": "Un index secondaire sert des recherches par clé, pas par similarité."
       }
     ],
+    "clues": [
+      "Queries are infrequent",
+      "Storage cost is the main concern"
+    ],
     "takeaway": "Vecteurs : S3 Vectors pour le coût et les requêtes peu fréquentes, OpenSearch pour la faible latence, le fort débit et la recherche avancée, Aurora pgvector quand les données sont déjà relationnelles.",
+    "twist": "Et si la recherche devait répondre en moins de 20 ms, des milliers de fois par seconde ? OpenSearch prendrait l'avantage.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
   },
   {
@@ -638,7 +725,12 @@
         "why": "C'est le modèle « résilience maximale » : il survit à la perte d'un équipement et à celle d'un site entier."
       }
     ],
+    "clues": [
+      "consistent bandwidth",
+      "failure of an entire Direct Connect location"
+    ],
     "takeaway": "Un LAG apporte du débit, pas de la résilience de site. Résilience maximale = 2 sites x 2 équipements.",
+    "twist": "Et si le budget primait et qu'un débit réduit était accepté pendant la panne ? Un VPN de secours suffirait.",
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
   },
   {
@@ -679,7 +771,12 @@
         "why": "Le point d'accès inbound donne des IP privées que le DNS local peut interroger : sens local vers AWS."
       }
     ],
+    "clues": [
+      "On-premises servers must resolve records in an Amazon Route 53",
+      "Amazon EC2 instances must resolve names in the on-premises domain"
+    ],
     "takeaway": "Inbound = les requêtes entrent dans AWS. Outbound = elles en sortent, selon des règles de transfert.",
+    "twist": "Et si seules les instances EC2 devaient résoudre des noms locaux ? L'outbound seul suffirait.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
   },
   {
@@ -714,7 +811,12 @@
         "why": "Pas d'accès SMB à faible latence, et le stockage local reste saturé."
       }
     ],
+    "clues": [
+      "low-latency SMB access to recent files",
+      "native objects in Amazon S3"
+    ],
     "takeaway": "File Gateway = fichiers en objets S3. Volume Gateway = blocs iSCSI. Tape Gateway = sauvegardes.",
+    "twist": "Et si l'application réclamait un disque iSCSI ? Ce serait une Volume Gateway.",
     "doc": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
   },
   {
@@ -749,7 +851,12 @@
         "why": "Copie incrémentale, vérification d'intégrité, limitation de bande passante et planification sont intégrées, avec EFS comme destination."
       }
     ],
+    "clues": [
+      "synchronize daily changes",
+      "Integrity must be verified"
+    ],
     "takeaway": "Migration ou synchro de fichiers en ligne : DataSync. Accès hybride permanent : Storage Gateway. Partenaires en SFTP : Transfer Family.",
+    "twist": "Et si les utilisateurs sur site devaient garder un accès permanent aux fichiers ? Storage Gateway serait la réponse.",
     "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
   },
   {
@@ -784,7 +891,12 @@
         "why": "Kafka n'est pas un broker JMS : le code devrait changer."
       }
     ],
+    "clues": [
+      "uses JMS",
+      "without changing the messaging code"
+    ],
     "takeaway": "Protocoles standard (JMS, AMQP, MQTT, STOMP) sans réécriture : Amazon MQ. Application neuve : SQS, SNS ou EventBridge.",
+    "twist": "Et si l'application était réécrite ? SQS et SNS éviteraient tout broker à dimensionner.",
     "doc": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
   },
   {
@@ -819,7 +931,12 @@
         "why": "Proche, mais hors de l'usine : les données quitteraient le site."
       }
     ],
+    "clues": [
+      "data to stay in the factory",
+      "AWS-managed hardware"
+    ],
     "takeaway": "Sur site avec matériel AWS : Outposts. Sur site avec ton matériel : EKS/ECS Anywhere. Près d'une grande ville : Local Zones.",
+    "twist": "Et si l'usine voulait réutiliser ses propres serveurs pour Kubernetes ? EKS Anywhere conviendrait.",
     "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
   },
   {
@@ -854,7 +971,12 @@
         "why": "Chaque table ne connaît que les routes utiles : prod et dev s'ignorent, les services partagés restent joignables."
       }
     ],
+    "clues": [
+      "Production VPCs must not communicate with development VPCs",
+      "both must reach a shared services VPC"
+    ],
     "takeaway": "Segmentation à grande échelle : plusieurs tables de routage Transit Gateway, avec associations et propagations distinctes.",
+    "twist": "Et avec trois VPC seulement ? Deux peerings vers le VPC partagé suffiraient, car le peering n'est pas transitif.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html"
   },
   {
@@ -889,7 +1011,13 @@
         "why": "ECMP concerne les liens VPN/Connect et ne garantit pas la symétrie dans le VPC d'inspection."
       }
     ],
+    "clues": [
+      "stateful firewall appliances",
+      "two Availability Zones",
+      "drop intermittently"
+    ],
     "takeaway": "Pare-feu à états derrière un Transit Gateway et coupures aléatoires : pense « appliance mode ».",
+    "twist": "Et si toutes les connexions échouaient, sans exception ? Ce serait plutôt une route manquante ou une règle bloquante.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
   },
   {
@@ -924,7 +1052,12 @@
         "why": "Le routage IP bute sur les CIDR en conflit et expose bien plus que l'API."
       }
     ],
+    "clues": [
+      "CIDR ranges overlap",
+      "must reach only the API"
+    ],
     "takeaway": "Exposer UN service à de nombreux VPC tiers : PrivateLink. Relier des réseaux entiers : peering ou Transit Gateway.",
+    "twist": "Et si deux VPC sans chevauchement devaient échanger librement ? Le peering serait plus simple.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
   },
   {
@@ -959,7 +1092,12 @@
         "why": "IPAM alloue automatiquement depuis des pools par Région et environnement, et signale les chevauchements dans toute l'organisation."
       }
     ],
+    "clues": [
+      "automatic, non-overlapping allocations",
+      "overlap monitoring"
+    ],
     "takeaway": "Plan d'adressage multi-comptes : VPC IPAM et ses pools hiérarchiques, partagés via RAM.",
+    "twist": "Et si l'on voulait seulement partager quelques sous-réseaux entre comptes ? AWS RAM suffirait.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/ipam/what-it-is-ipam.html"
   },
   {
@@ -994,7 +1132,12 @@
         "why": "Elle sert au VPN et à Direct Connect, pas à l'accès internet."
       }
     ],
+    "clues": [
+      "outbound IPv6 connections",
+      "must not be able to open connections to them"
+    ],
     "takeaway": "IPv6 n'a pas de NAT classique : pour « sortir sans entrer », egress-only internet gateway.",
+    "twist": "Et si ces instances IPv6 devaient joindre un serveur IPv4 ? Il faudrait DNS64 et une NAT gateway.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
   },
   {
@@ -1029,7 +1172,13 @@
         "why": "Les clients gardent les réponses DNS en cache, et les IP ne sont pas uniques et fixes."
       }
     ],
+    "clues": [
+      "UDP service",
+      "two static IP addresses",
+      "does not depend on DNS caching"
+    ],
     "takeaway": "IP fixes, TCP/UDP non HTTP, bascule sans cache DNS : Global Accelerator. Contenu HTTP cacheable : CloudFront.",
+    "twist": "Et pour un site web avec des images à mettre en cache ? CloudFront serait le bon choix.",
     "doc": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
   },
   {
@@ -1064,7 +1213,12 @@
         "why": "Ce n'est ni centralisé ni transparent pour les applications."
       }
     ],
+    "clues": [
+      "third-party virtual firewall",
+      "transparent to the applications"
+    ],
     "takeaway": "Équipement réseau tiers, transparent et extensible : Gateway Load Balancer + endpoints dans les tables de routage.",
+    "twist": "Et si aucun produit tiers n'était imposé ? AWS Network Firewall éviterait de gérer des équipements.",
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
   },
   {
@@ -1099,7 +1253,12 @@
         "why": "S3 autorise par objet : il ignore les colonnes et les lignes."
       }
     ],
+    "clues": [
+      "must not see the salary column or rows from other countries",
+      "LEAST administrative effort"
+    ],
     "takeaway": "Droits par ligne, colonne ou cellule sur S3 + Glue : Lake Formation, avec LF-Tags à grande échelle.",
+    "twist": "Et si les droits portaient sur des dossiers entiers ? Des politiques S3 ou des access points suffiraient.",
     "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
   },
   {
@@ -1134,7 +1293,12 @@
         "why": "DynamoDB ne convient pas aux grandes analyses et n'a pas de time travel SQL."
       }
     ],
+    "clues": [
+      "row-level updates and deletes",
+      "queries on past versions of a table"
+    ],
     "takeaway": "Besoin de UPDATE/DELETE, de transactions ou de time travel sur un data lake : format de table ouvert, Iceberg en tête.",
+    "twist": "Et si les données étaient seulement ajoutées, jamais modifiées ? Du Parquet partitionné suffirait.",
     "doc": "https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html"
   },
   {
@@ -1169,7 +1333,12 @@
         "why": "Un seul cluster primaire accepte les écritures."
       }
     ],
+    "clues": [
+      "key-value",
+      "each Region must keep accepting writes"
+    ],
     "takeaway": "Multi-actif en écriture : DynamoDB global tables. Aurora Global Database : un primaire, lectures mondiales et reprise rapide.",
+    "twist": "Et s'il fallait des jointures SQL, avec une seule Région en écriture ? Aurora Global Database conviendrait.",
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
   },
   {
@@ -1204,7 +1373,13 @@
         "why": "Réplication au niveau du stockage, en général sous la seconde, lectures locales et promotion en quelques minutes."
       }
     ],
+    "clues": [
+      "loss of an entire Region",
+      "RPO of about 1 second",
+      "PostgreSQL"
+    ],
     "takeaway": "RPO d'environ 1 s et RTO de quelques minutes entre Régions, en relationnel : Aurora Global Database.",
+    "twist": "Et si seule la perte d'une AZ était à couvrir ? Aurora avec des réplicas dans d'autres AZ suffirait.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
   },
   {
@@ -1239,7 +1414,12 @@
         "why": "SMB natif, ACL Windows intégrées à Active Directory et bascule automatique entre deux AZ."
       }
     ],
+    "clues": [
+      "over SMB, with Active Directory permissions",
+      "automatic failover between Availability Zones"
+    ],
     "takeaway": "SMB + AD : FSx for Windows. NFS Linux : EFS. HPC : Lustre. Multi-protocole et snapshots NetApp : ONTAP.",
+    "twist": "Et si les instances étaient sous Linux, en NFS ? Ce serait EFS.",
     "doc": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
   },
   {
@@ -1274,7 +1454,12 @@
         "why": "Un index offre un autre accès, avec une latence en millisecondes."
       }
     ],
+    "clues": [
+      "microsecond latency for eventually consistent reads",
+      "minimal code changes"
+    ],
     "takeaway": "DAX : microsecondes, lectures à cohérence éventuelle, quasi sans changer le code. ElastiCache : cache généraliste.",
+    "twist": "Et si le cache devait aussi stocker des sessions et des classements ? ElastiCache serait plus adapté.",
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
   },
   {
@@ -1309,7 +1494,11 @@
         "why": "Le partage donne accès aux enregistrements eux-mêmes."
       }
     ],
+    "clues": [
+      "Neither company may see the other's raw records"
+    ],
     "takeaway": "Analyser à plusieurs sans révéler les données brutes : AWS Clean Rooms.",
+    "twist": "Et si le détaillant acceptait de livrer ses données à l'autre ? Data Exchange ou le partage Redshift conviendrait.",
     "doc": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html"
   },
   {
@@ -1344,7 +1533,12 @@
         "why": "Le délai dépasse quelques minutes, et le code de lecture reste à écrire."
       }
     ],
+    "clues": [
+      "as Parquet files partitioned by customer",
+      "does not want to manage servers or write consumer code"
+    ],
     "takeaway": "« Livrer un flux vers S3, Redshift ou OpenSearch sans code » : Data Firehose. Rejouer et avoir plusieurs consommateurs : Data Streams.",
+    "twist": "Et si plusieurs applications devaient relire le flux des jours précédents ? Il faudrait Kinesis Data Streams.",
     "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
   },
   {
@@ -1379,7 +1573,12 @@
         "why": "Par défaut, le disque de la session est éphémère : il disparaît avec la microVM."
       }
     ],
+    "clues": [
+      "run in isolation from the other sessions",
+      "remember user preferences in later sessions"
+    ],
     "takeaway": "AgentCore Runtime = exécution isolée par session, éphémère par défaut. AgentCore Memory = ce qui dure : court terme dans la session, long terme entre les sessions.",
+    "twist": "Et si rien ne devait survivre à la session ? Runtime seul suffirait, sans Memory.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html"
   },
   {
@@ -1414,7 +1613,12 @@
         "why": "La température change la variété des réponses, pas les passages retrouvés."
       }
     ],
+    "clues": [
+      "answers miss the surrounding conditions",
+      "search often returns the wrong passage"
+    ],
     "takeaway": "Petit morceau = recherche précise. Grand morceau = contexte riche. Le découpage hiérarchique combine les deux. Il est déconseillé avec S3 Vectors, à cause de la limite de métadonnées.",
+    "twist": "Et si les documents étaient de courtes fiches indépendantes ? Le découpage par défaut, ou aucun, suffirait.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
   },
   {
@@ -1455,7 +1659,12 @@
         "why": "Sans index, il n'y a plus de recherche du tout."
       }
     ],
+    "clues": [
+      "exact part numbers",
+      "ranked too low"
+    ],
     "takeaway": "Mauvaise réponse RAG : regarde d'abord les passages retrouvés. Codes et noms propres = recherche hybride. Bon passage mal classé = reranking.",
+    "twist": "Et si le bon passage n'était jamais indexé ? Ni l'un ni l'autre n'aiderait : il faudrait revoir l'ingestion.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
   },
   {
@@ -1490,7 +1699,12 @@
         "why": "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an."
       }
     ],
+    "clues": [
+      "keep the workflow in its own code",
+      "no charge for compute during the wait"
+    ],
     "takeaway": "Workflow dans le code, collé à la logique métier : durable functions. Orchestration visuelle de nombreux services AWS : Step Functions.",
+    "twist": "Et si le processus enchaînait une dizaine de services AWS, suivi par des non-développeurs ? Step Functions Standard serait plus lisible.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
   },
   {
@@ -1525,7 +1739,12 @@
         "why": "40 API à créer et à relier au réseau privé : bien plus de travail."
       }
     ],
+    "clues": [
+      "one platform team",
+      "a different URL path for each service"
+    ],
     "takeaway": "Kubernetes sur AWS : Ingress = ALB (HTTP, chemins, hôtes), Service de type LoadBalancer = NLB (TCP/UDP). Un IngressGroup mutualise l'ALB, entre équipes de confiance seulement.",
+    "twist": "Et si les services parlaient TCP et non HTTP ? Il faudrait un Network Load Balancer.",
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html"
   },
   {
@@ -1560,7 +1779,12 @@
         "why": "Pas de véritable orchestrateur : déploiements, santé et découverte sont à construire."
       }
     ],
+    "clues": [
+      "no Kubernetes experience",
+      "does not want to patch or scale servers"
+    ],
     "takeaway": "Pas de besoin Kubernetes : ECS + Fargate. Écosystème ou portabilité Kubernetes : EKS, avec Auto Mode pour réduire l'exploitation.",
+    "twist": "Et si l'équipe avait déjà ses déploiements Kubernetes ? EKS éviterait de tout réécrire.",
     "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
   },
   {
@@ -1601,7 +1825,13 @@
         "why": "AppFlow relie des SaaS à AWS sans code, à la demande ou selon une planification."
       }
     ],
+    "clues": [
+      "within seconds to minutes",
+      "from Salesforce",
+      "does not want to write or operate ETL code"
+    ],
     "takeaway": "Aurora vers Redshift : zero-ETL. SaaS vers AWS : AppFlow. Spark à grande échelle : EMR ou Glue. Flux Kafka : MSK.",
+    "twist": "Et s'il fallait nettoyer et croiser les données avant le chargement ? AWS Glue deviendrait utile.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
   },
   {
@@ -1636,7 +1866,12 @@
         "why": "Une DLQ ne reçoit que les livraisons en échec."
       }
     ],
+    "clues": [
+      "filtered subset of these events",
+      "no servers or custom code"
+    ],
     "takeaway": "Événements entre Régions ou comptes : une règle dont la cible est un autre bus.",
+    "twist": "Et si l'on voulait rejouer les événements d'hier après une panne ? Ce serait le rôle d'une archive EventBridge.",
     "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-region.html"
   },
   {
@@ -1671,7 +1906,12 @@
         "why": "La politique combine des règles par nombre et par âge, sans code."
       }
     ],
+    "clues": [
+      "only the 20 most recent release images",
+      "LEAST operational overhead"
+    ],
     "takeaway": "Ménage des images : politique de cycle de vie ECR. Les images expirent dans les 24 heures.",
+    "twist": "Et si l'on voulait empêcher qu'une version déjà publiée soit écrasée ? Il faudrait l'immuabilité des étiquettes.",
     "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html"
   },
   {
@@ -1706,7 +1946,12 @@
         "why": "Clé-valeur : chaque niveau demanderait de nouvelles requêtes dans l'application."
       }
     ],
+    "clues": [
+      "exploring relationships",
+      "five or more levels"
+    ],
     "takeaway": "Fraude, recommandations, réseaux sociaux, « relations » : pense graphe, donc Neptune.",
+    "twist": "Et pour additionner des montants par mois sur des milliards de lignes ? Redshift serait fait pour cela.",
     "doc": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html"
   },
   {
@@ -1747,7 +1992,13 @@
         "why": "Compatible avec Valkey et Redis OSS, pas avec Cassandra."
       }
     ],
+    "clues": [
+      "MongoDB database",
+      "Apache Cassandra cluster",
+      "keep the existing drivers"
+    ],
     "takeaway": "MongoDB → DocumentDB. Cassandra → Keyspaces. Redis ou Valkey durable → MemoryDB.",
+    "twist": "Et si l'entreprise acceptait de réécrire l'accès aux données ? DynamoDB pourrait servir les deux usages.",
     "doc": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html"
   },
   {
@@ -1782,7 +2033,12 @@
         "why": "Durable, mais ni microsecondes ni API Redis."
       }
     ],
+    "clues": [
+      "as its primary database",
+      "no acknowledged write may be lost"
+    ],
     "takeaway": "Cache devant une base : ElastiCache. Base principale en mémoire et durable : MemoryDB.",
+    "twist": "Et si Redis servait seulement de cache devant une autre base ? ElastiCache suffirait, pour moins cher.",
     "doc": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html"
   },
   {
@@ -1817,7 +2073,13 @@
         "why": "API Kafka conservée, capacité gérée par AWS, connecteurs repris par MSK Connect."
       }
     ],
+    "clues": [
+      "runs Apache Kafka",
+      "without changing the application code",
+      "without managing or scaling the cluster"
+    ],
     "takeaway": "« Kafka » et « sans changer le code » : Amazon MSK. Sans gérer la capacité : MSK Serverless.",
+    "twist": "Et pour une application neuve, bien intégrée à AWS ? Kinesis Data Streams serait à étudier.",
     "doc": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
   },
   {
@@ -1852,7 +2114,12 @@
         "why": "SQL sans serveur : pas de réglage de cluster ni de travaux Hive existants."
       }
     ],
+    "clues": [
+      "Apache Spark and Hive",
+      "run for 3 hours, tolerate the loss of some nodes"
+    ],
     "takeaway": "Traitement par lots Spark ou Hive : cluster EMR éphémère, données dans S3, nœuds de tâche en Spot.",
+    "twist": "Et si une simple transformation suffisait, sans réglage de cluster ? AWS Glue serait plus léger.",
     "doc": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html"
   },
   {
@@ -1887,7 +2154,12 @@
         "why": "Données éphémères et versions divergentes entre deux synchronisations."
       }
     ],
+    "clues": [
+      "across three Availability Zones",
+      "POSIX permissions"
+    ],
     "takeaway": "Linux, partage entre AZ, POSIX, taille élastique : EFS.",
+    "twist": "Et avec un seul serveur qui a besoin d'un disque très rapide ? Ce serait EBS.",
     "doc": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
   },
   {
@@ -1922,7 +2194,12 @@
         "why": "Les adresses changent, et plusieurs sites peuvent partager la même."
       }
     ],
+    "clues": [
+      "approved internet domains",
+      "must not be decrypted"
+    ],
     "takeaway": "Filtrer la sortie par nom de domaine : Network Firewall. WAF filtre les requêtes web entrantes.",
+    "twist": "Et s'il fallait bloquer des injections SQL vers un site public ? Ce serait WAF.",
     "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
   },
   {
@@ -1957,7 +2234,12 @@
         "why": "DNS64 fabrique une adresse IPv6 pour l'hôte IPv4, et la NAT gateway traduit (NAT64)."
       }
     ],
+    "clues": [
+      "IPv6-only subnets",
+      "supports only IPv4"
+    ],
     "takeaway": "IPv6 seul vers IPv4 seul : DNS64 + NAT64 sur la NAT gateway.",
+    "twist": "Et si l'API du partenaire acceptait l'IPv6 ? Un egress-only internet gateway suffirait.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html"
   },
   {
@@ -1992,7 +2274,12 @@
         "why": "Un transit gateway est régional : les autres Régions ne peuvent pas s'y rattacher directement."
       }
     ],
+    "clues": [
+      "in 8 Regions",
+      "central policy, with isolated segments"
+    ],
     "takeaway": "Réseau mondial, segments, politique centrale : Cloud WAN. Une Région ou quelques-unes : Transit Gateway.",
+    "twist": "Et avec 20 VPC dans une seule Région ? Un Transit Gateway et ses tables de routage suffiraient.",
     "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
   },
   {
@@ -2027,7 +2314,12 @@
         "why": "Les variantes servent à répartir le trafic entre versions, et restent toutes chargées."
       }
     ],
+    "clues": [
+      "the same framework",
+      "an occasional cold start is acceptable"
+    ],
     "takeaway": "Beaucoup de modèles peu sollicités, même framework : endpoint multi-modèles.",
+    "twist": "Et si un client exigeait une réponse toujours immédiate ? Son modèle mériterait un endpoint dédié.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/multi-model-endpoints.html"
   },
   {
@@ -2062,7 +2354,12 @@
         "why": "Impose un changement de client et de processus."
       }
     ],
+    "clues": [
+      "over SFTP",
+      "cannot change their client software"
+    ],
     "takeaway": "SFTP, FTPS ou AS2 avec des tiers : Transfer Family.",
+    "twist": "Et si l'on déplaçait une seule fois le serveur de fichiers interne ? DataSync serait plus adapté.",
     "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
   },
   {
@@ -2097,7 +2394,12 @@
         "why": "InfluxDB géré : le code et les outils existants continuent de fonctionner."
       }
     ],
+    "clues": [
+      "new to AWS",
+      "keep its InfluxDB code and tools"
+    ],
     "takeaway": "Séries temporelles et InfluxDB : Timestream for InfluxDB.",
+    "twist": "Et si les mesures étaient relues par identifiant de capteur seulement ? DynamoDB pourrait suffire.",
     "doc": "https://docs.aws.amazon.com/timestream/latest/developerguide/timestream-for-influxdb.html"
   },
   {
@@ -2132,7 +2434,12 @@
         "why": "Même lien physique : il tombe en même temps."
       }
     ],
+    "clues": [
+      "at the lowest cost",
+      "accepts lower performance during a failure"
+    ],
     "takeaway": "Secours économique de Direct Connect : VPN avec BGP. Résilience maximale : plusieurs liens sur plusieurs sites.",
+    "twist": "Et si le débit devait rester constant pendant la panne ? Il faudrait une seconde connexion, sur un autre site.",
     "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
   },
   {
@@ -2164,10 +2471,15 @@
         "id": "d",
         "ok": false,
         "text": "Amazon S3 Glacier Deep Archive, with Amazon QuickSight on top",
-        "why": "Archive lisible après plusieurs heures."
+        "why": "Une archive Deep Archive met des heures à être lue : impossible de chercher en quelques secondes."
       }
     ],
+    "clues": [
+      "full-text search",
+      "within seconds of their creation"
+    ],
     "takeaway": "Recherche plein texte et logs en temps quasi réel : OpenSearch Service.",
+    "twist": "Et pour une recherche par mois, en SQL, dans des logs archivés ? Athena sur S3 coûterait bien moins.",
     "doc": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
   },
   {
@@ -2202,7 +2514,13 @@
         "why": "Chaque service a sa file et son rythme, et le filtre trie pour la livraison."
       }
     ],
+    "clues": [
+      "processed independently",
+      "no order may be lost",
+      "only physical goods"
+    ],
     "takeaway": "Un événement, plusieurs traitements : SNS vers une file SQS par consommateur (fan-out).",
+    "twist": "Et si les événements venaient de services AWS et de SaaS, avec des règles riches ? EventBridge serait préférable.",
     "doc": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
   }
 ]

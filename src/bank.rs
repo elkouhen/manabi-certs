@@ -23,8 +23,13 @@ pub struct Question {
     pub topic: String,
     pub stem: String,
     pub options: Vec<Opt>,
+    /// Passages exacts de l'énoncé qui désignent la bonne réponse.
+    #[serde(default)]
+    pub clues: Vec<String>,
     /// L'idée à retenir (français).
     pub takeaway: String,
+    /// « Et si… » : ce qui, dans l'énoncé, changerait la réponse (français).
+    pub twist: String,
     pub doc: String,
 }
 
@@ -63,6 +68,8 @@ pub struct Topic {
     pub id: String,
     pub name: String,
     pub group: String,
+    /// Autres mots de recherche : services et notions proches.
+    pub keywords: String,
     pub questions: Vec<String>,
 }
 
@@ -117,6 +124,11 @@ mod tests {
             assert!(q.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", q.id);
             assert!(q.stem.len() > 80 && !q.takeaway.is_empty(), "{}", q.id);
             assert!(q.options.iter().all(|o| !o.text.is_empty() && !o.why.is_empty()), "{}", q.id);
+            assert!((1..=3).contains(&q.clues.len()), "{} : indices", q.id);
+            for clue in &q.clues {
+                assert!(q.stem.contains(clue.as_str()), "{} : indice absent de l'énoncé : {clue}", q.id);
+            }
+            assert!(q.twist.starts_with("Et ") && q.twist.contains(" ? "), "{} : variante", q.id);
             let option_ids: HashSet<_> = q.options.iter().map(|o| &o.id).collect();
             assert_eq!(option_ids.len(), q.options.len(), "{}", q.id);
             // Format officiel : 1 parmi 4, ou au moins 2 parmi 5 et plus.

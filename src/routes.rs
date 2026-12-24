@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 
 const EXAM_MINUTES: i64 = 180;
+const SHORT_EXAM_MINUTES: i64 = 60;
 /// Tolérance réseau pour la dernière sauvegarde.
 const GRACE_SECONDS: i64 = 20;
 
@@ -149,6 +150,13 @@ fn present(q: &Question, seed: &str, reveal: bool) -> Value {
         out["topic"] = json!(q.topic);
         out["takeaway"] = json!(q.takeaway);
         out["doc"] = json!(q.doc);
+        out["twist"] = json!(q.twist);
+        out["clues"] = json!(q.clues);
+        out["topics"] = bank::TOPICS
+            .iter()
+            .filter(|t| t.questions.contains(&q.id))
+            .map(|t| json!({ "id": t.id, "name": t.name }))
+            .collect();
     }
     out
 }
@@ -158,6 +166,11 @@ struct SessionQuery {
     domain: Option<u8>,
     topic: Option<String>,
     question: Option<String>,
+    /// Liste précise, séparée par des virgules : refaire ses erreurs.
+    ids: Option<String>,
+    /// Test de niveau.
+    #[serde(default)]
+    level: bool,
 }
 
 async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<Value>> {
@@ -170,8 +183,14 @@ async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<V
     };
     let mut rng = fastrand::Rng::new();
     let seed = rng.u64(..).to_string();
-    let picked = match &query.question {
-        Some(id) => vec![bank::get(id).ok_or(ApiError::NotFound)?],
+    let wanted = query.ids.as_ref().or(query.question.as_ref());
+    let picked = match wanted {
+        Some(ids) => ids
+            .split(',')
+            .take(75)
+            .map(|id| bank::get(id).ok_or(ApiError::NotFound))
+            .collect::<Result<Vec<_>>>()?,
+        None if query.level => select::mixed(select::LEVEL_MIX, &mut rng),
         None => {
             let in_scope = |q: &Question| {
                 query.domain.is_none_or(|d| q.domain == d)
@@ -201,7 +220,7 @@ async fn topics(user: User) -> Result<Json<Value>> {
     let list = bank::TOPICS.iter().map(|t| {
         let count = |s| t.questions.iter().filter(|id| state(&reviews, id) == s).count();
         json!({
-            "id": t.id, "name": t.name, "group": t.group,
+            "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
             "total": t.questions.len(), "right": count("right"), "missed": count("missed"),
         })
     });
@@ -367,14 +386,26 @@ async fn list_exams(user: User) -> Result<Json<Value>> {
     Ok(Json(rows.iter().map(Exam::summary).collect()))
 }
 
-async fn start_exam(user: User) -> Result<Json<Value>> {
+#[derive(Deserialize)]
+struct StartQuery {
+    #[serde(default)]
+    short: bool,
+}
+
+async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<Value>> {
     let open: Vec<Exam> = user.db.select("exams?submitted_at=is.null").await?;
     if let Some(exam) = open.first() {
         return Ok(Json(exam.detail()));
     }
-    let ids: Vec<_> =
-        select::exam(&mut fastrand::Rng::new()).into_iter().map(|q| q.id.as_str()).collect();
-    let deadline = Utc::now() + TimeDelta::minutes(EXAM_MINUTES);
+    let (mix, minutes) = match query.short {
+        true => (select::SHORT_MIX, SHORT_EXAM_MINUTES),
+        false => (select::EXAM_MIX, EXAM_MINUTES),
+    };
+    let ids: Vec<_> = select::mixed(mix, &mut fastrand::Rng::new())
+        .into_iter()
+        .map(|q| q.id.as_str())
+        .collect();
+    let deadline = Utc::now() + TimeDelta::minutes(minutes);
     let body = json!({ "question_ids": ids, "deadline": deadline });
     let rows: Vec<Exam> = user.db.insert("exams", &body, "merge-duplicates").await?;
     rows.first().map(|e| Json(e.detail())).ok_or(ApiError::NotFound)
@@ -509,7 +540,7 @@ mod tests {
     #[test]
     fn answers_are_hidden_until_submission() {
         let running = exam(false).detail().to_string();
-        for secret in ["\"ok\"", "\"why\"", "\"takeaway\"", "\"doc\"", "\"topic\""] {
+        for secret in ["\"ok\"", "\"why\"", "\"takeaway\"", "\"doc\"", "\"topic\"", "\"clues\"", "\"twist\"", "\"topics\""] {
             assert!(!running.contains(secret), "{secret} visible pendant l'examen");
             assert!(exam(true).detail().to_string().contains(secret));
         }
