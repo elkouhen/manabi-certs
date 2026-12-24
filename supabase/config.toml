@@ -6,8 +6,14 @@ additional_redirect_urls = ["http://localhost:5173"]
 minimum_password_length = 8
 
 [auth.email]
-# Le service d'envoi intégré à Supabase est trop limité pour confirmer les adresses.
+# L'interface ne propose que Google. À passer à false une fois cette connexion validée.
+enabled = true
 enable_confirmations = false
+
+[auth.external.google]
+enabled = true
+client_id = "1060779728004-d1hau09vmdtgno1o8st0ao3nf0p4c5bp.apps.googleusercontent.com"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
 
 [auth.hook.before_user_created]
 enabled = true

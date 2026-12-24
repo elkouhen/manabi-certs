@@ -1,5 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 
+// Google revient avec l'erreur dans l'adresse : on la lit, puis on nettoie l'adresse.
+const returned = new URLSearchParams(location.hash.slice(1) || location.search)
+export const authError = returned.has('error')
+  ? `${returned.get('error')} ${returned.get('error_description') ?? ''}`
+  : null
+if (authError) history.replaceState(null, '', location.pathname)
+
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
