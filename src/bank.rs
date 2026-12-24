@@ -212,7 +212,7 @@ mod tests {
         for t in TOPICS.iter() {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
             assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
-            assert!(faq.items.len() >= 4, "{} : FAQ trop courte", t.id);
+            assert!(faq.items.len() >= 10, "{} : FAQ trop courte", t.id);
             for item in &faq.items {
                 assert!(item.q.ends_with(" ?"), "{} : {}", t.id, item.q);
                 let length = item.a.chars().count();

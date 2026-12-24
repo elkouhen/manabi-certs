@@ -1,752 +1,1352 @@
 {
- "ec2": {
-  "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
-  "items": [
-   {
-    "q": "Spot, à la demande ou Savings Plans ?",
-    "a": "Savings Plans pour la charge stable, à la demande pour l'imprévu, Spot pour ce qui supporte une interruption."
-   },
-   {
-    "q": "Combien de temps avant une interruption Spot ?",
-    "a": "Deux minutes de préavis. Avec l'hibernation, elle commence tout de suite, sans ce délai."
-   },
-   {
-    "q": "À quoi sert un placement group ?",
-    "a": "Cluster : latence minimale dans une AZ. Spread : chaque instance sur un matériel distinct. Partition : grands systèmes distribués comme Kafka ou HDFS."
-   },
-   {
-    "q": "Quelle politique de mise à l'échelle choisir ?",
-    "a": "Target tracking par défaut, planifiée pour un horaire connu, prédictive pour un cycle régulier avec un démarrage lent."
-   },
-   {
-    "q": "Comment garantir de la capacité dans une AZ ?",
-    "a": "Avec une On-Demand Capacity Reservation. Elle est facturée même inutilisée, et se combine avec un Savings Plan pour la remise."
-   }
-  ]
- },
- "lambda": {
-  "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-  "items": [
-   {
-    "q": "Quelle est la durée maximale d'une fonction ?",
-    "a": "30 minutes pour une fonction classique. Longtemps limitée à 15 : des supports d'étude citent encore l'ancienne valeur. Les durable functions vont jusqu'à un an."
-   },
-   {
-    "q": "Concurrence réservée ou provisionnée ?",
-    "a": "Réservée : garantit et plafonne une part du quota, gratuitement. Provisionnée : garde des environnements prêts pour éviter les démarrages à froid, contre paiement."
-   },
-   {
-    "q": "Comment donner plus de CPU ?",
-    "a": "En augmentant la mémoire, jusqu'à 10 240 Mo : le CPU suit en proportion. 1 769 Mo équivalent à un vCPU."
-   },
-   {
-    "q": "Que se passe-t-il en cas d'échec ?",
-    "a": "Synchrone : l'appelant reçoit l'erreur. Asynchrone : deux nouvelles tentatives, puis une destination d'échec ou une DLQ si tu l'as configurée."
-   },
-   {
-    "q": "Une fonction dans un VPC a-t-elle accès à internet ?",
-    "a": "Pas directement. Il lui faut une NAT gateway pour internet, ou des VPC endpoints pour joindre les services AWS en privé."
-   }
-  ]
- },
- "conteneurs": {
-  "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
-  "items": [
-   {
-    "q": "ECS ou EKS ?",
-    "a": "ECS pour rester simple et intégré à AWS. EKS si tu as besoin de Kubernetes, de son écosystème ou de sa portabilité."
-   },
-   {
-    "q": "Quand choisir Fargate ?",
-    "a": "Quand tu ne veux gérer aucun serveur. Sur EKS, Fargate n'accepte ni GPU ni DaemonSet."
-   },
-   {
-    "q": "Rôle de tâche ou rôle d'exécution dans ECS ?",
-    "a": "Le rôle de tâche donne ses droits à l'application. Le rôle d'exécution sert à ECS pour tirer l'image et écrire les logs."
-   },
-   {
-    "q": "Comment donner des droits IAM à un pod ?",
-    "a": "Avec EKS Pod Identity, simple et réutilisable entre clusters, ou IRSA, basé sur OIDC. Évite le rôle du nœud, commun à tous les pods."
-   },
-   {
-    "q": "Combien de temps une version d'EKS est-elle prise en charge ?",
-    "a": "14 mois en support standard, puis 12 mois en support étendu, plus cher. Ensuite, le cluster est mis à niveau automatiquement."
-   }
-  ]
- },
- "s3": {
-  "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
-  "items": [
-   {
-    "q": "Quelle classe de stockage choisir ?",
-    "a": "Standard pour l'usage fréquent, Intelligent-Tiering si l'accès est inconnu, Standard-IA s'il est rare mais immédiat, Glacier pour l'archive."
-   },
-   {
-    "q": "Quels délais pour lire une archive Glacier ?",
-    "a": "Instant Retrieval : millisecondes. Flexible Retrieval : de quelques minutes à 12 heures. Deep Archive : de 9 à 48 heures."
-   },
-   {
-    "q": "Quelle durée minimale est facturée ?",
-    "a": "30 jours pour Standard-IA et One Zone-IA, 90 jours pour Glacier Instant et Flexible, 180 jours pour Deep Archive."
-   },
-   {
-    "q": "La réplication copie-t-elle les objets existants ?",
-    "a": "Non, seulement les nouveaux. Pour l'existant, utilise S3 Batch Replication. Le versioning est requis des deux côtés."
-   },
-   {
-    "q": "SSE-S3 ou SSE-KMS ?",
-    "a": "SSE-S3 est le chiffrement par défaut, sans réglage. SSE-KMS ajoute le contrôle d'accès par clé et l'audit. Les Bucket Keys réduisent les appels à KMS."
-   }
-  ]
- },
- "stockage": {
-  "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
-  "items": [
-   {
-    "q": "EBS, EFS ou FSx ?",
-    "a": "EBS : disque bloc pour une instance. EFS : fichiers NFS partagés pour Linux. FSx : Windows (SMB), Lustre (HPC), NetApp ONTAP ou OpenZFS."
-   },
-   {
-    "q": "gp3 ou io2 ?",
-    "a": "gp3 convient à la plupart des usages, avec IOPS et débit réglables à part. io2 vise les bases critiques qui exigent une latence et une durabilité supérieures."
-   },
-   {
-    "q": "Peut-on attacher un volume EBS à plusieurs instances ?",
-    "a": "Oui avec Multi-Attach, sur des volumes Provisioned IOPS et dans une seule AZ. Il faut un système de fichiers adapté au partage."
-   },
-   {
-    "q": "Comment déplacer un volume vers une autre AZ ou Région ?",
-    "a": "Par un snapshot : restaure-le dans l'autre AZ, ou copie-le d'abord dans l'autre Région."
-   },
-   {
-    "q": "DataSync, Storage Gateway ou Transfer Family ?",
-    "a": "DataSync pour migrer ou synchroniser. Storage Gateway pour un accès hybride permanent. Transfer Family pour des partenaires en SFTP, FTPS ou AS2."
-   }
-  ]
- },
- "dynamodb": {
-  "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
-  "items": [
-   {
-    "q": "Quelle est la taille maximale d'un élément ?",
-    "a": "400 Ko, noms d'attributs compris. Au-delà, range le contenu dans S3 et garde son adresse dans la table."
-   },
-   {
-    "q": "Index secondaire global ou local ?",
-    "a": "Global : autre clé de partition, ajout possible à tout moment, lecture à cohérence éventuelle. Local : même partition, à définir à la création de la table."
-   },
-   {
-    "q": "À la demande ou provisionné ?",
-    "a": "À la demande si le trafic est nouveau ou imprévisible. Provisionné avec auto scaling, et capacité réservée, s'il est stable."
-   },
-   {
-    "q": "Le TTL supprime-t-il à l'heure exacte ?",
-    "a": "Non, en général quelques jours après l'expiration. Filtre les éléments expirés dans tes lectures. La suppression ne consomme pas de capacité d'écriture."
-   },
-   {
-    "q": "DAX ou ElastiCache ?",
-    "a": "DAX accélère DynamoDB en microsecondes, presque sans changer le code. ElastiCache est un cache général, à piloter dans l'application."
-   }
-  ]
- },
- "rds": {
-  "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
-  "items": [
-   {
-    "q": "Multi-AZ ou read replica ?",
-    "a": "Multi-AZ : haute disponibilité, réplication synchrone, bascule automatique. Read replica : montée en charge des lectures, en asynchrone."
-   },
-   {
-    "q": "RDS ou Aurora ?",
-    "a": "Aurora offre un stockage réparti sur trois AZ et jusqu'à 15 réplicas, pour MySQL et PostgreSQL. RDS couvre aussi Oracle, SQL Server, MariaDB et Db2."
-   },
-   {
-    "q": "Combien de temps garde-t-on les sauvegardes automatiques ?",
-    "a": "Jusqu'à 35 jours, avec restauration à un instant précis. Pour plus long : snapshots manuels ou AWS Backup."
-   },
-   {
-    "q": "Comment chiffrer une base existante non chiffrée ?",
-    "a": "Sur RDS, copie un snapshot en activant le chiffrement, puis restaure-le. On ne chiffre pas une instance RDS en place."
-   },
-   {
-    "q": "À quoi sert RDS Proxy ?",
-    "a": "À mutualiser les connexions, surtout avec Lambda, et à raccourcir les coupures pendant une bascule."
-   }
-  ]
- },
- "analytique": {
-  "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
-  "items": [
-   {
-    "q": "Kinesis Data Streams ou Data Firehose ?",
-    "a": "Data Streams : plusieurs consommateurs et relecture possible. Firehose : livraison gérée vers S3, Redshift ou OpenSearch, sans code."
-   },
-   {
-    "q": "Combien de temps Kinesis garde-t-il les données ?",
-    "a": "24 heures par défaut, jusqu'à 365 jours."
-   },
-   {
-    "q": "Athena ou Redshift ?",
-    "a": "Athena : requêtes ponctuelles sur S3, sans serveur. Redshift : entrepôt pour des analyses fréquentes, complexes et rapides."
-   },
-   {
-    "q": "Comment réduire le coût d'Athena ?",
-    "a": "Moins de données lues : format colonne comme Parquet, partitions et compression."
-   },
-   {
-    "q": "Glue ou EMR ?",
-    "a": "Glue : ETL sans serveur et catalogue de données. EMR : contrôle complet de Spark, Hadoop et de leur configuration."
-   }
-  ]
- },
- "vpc": {
-  "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
-  "items": [
-   {
-    "q": "Security group ou network ACL ?",
-    "a": "Security group : au niveau de l'interface, à états, autorisations seulement. Network ACL : au niveau du sous-réseau, sans état, autorise et refuse."
-   },
-   {
-    "q": "Peering, Transit Gateway ou PrivateLink ?",
-    "a": "Peering : deux VPC, trafic direct. Transit Gateway : beaucoup de réseaux. PrivateLink : exposer un seul service."
-   },
-   {
-    "q": "Le peering est-il transitif ?",
-    "a": "Non. Si A est relié à B et B à C, A ne joint pas C. Les plages CIDR ne doivent pas non plus se chevaucher."
-   },
-   {
-    "q": "Gateway endpoint ou interface endpoint ?",
-    "a": "Gateway : S3 et DynamoDB, gratuit, par table de routage. Interface : la plupart des services, IP privée, payant, joignable depuis le site local."
-   },
-   {
-    "q": "NAT gateway ou internet gateway ?",
-    "a": "L'internet gateway relie les sous-réseaux publics. La NAT gateway laisse sortir les sous-réseaux privés sans accepter d'entrée."
-   }
-  ]
- },
- "hybride": {
-  "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
-  "items": [
-   {
-    "q": "Direct Connect ou VPN ?",
-    "a": "Direct Connect : débit et latence constants, mais délai d'installation. VPN : prêt en quelques minutes, chiffré, par internet. Souvent, le VPN sert de secours."
-   },
-   {
-    "q": "Direct Connect est-il chiffré ?",
-    "a": "Pas par défaut. Ajoute MACsec sur les connexions compatibles, ou un VPN IPsec par-dessus."
-   },
-   {
-    "q": "Quel débit pour un tunnel VPN ?",
-    "a": "Jusqu'à 1,25 Gbit/s en standard, et 5 Gbit/s avec les tunnels à large bande passante."
-   },
-   {
-    "q": "À quoi sert une Direct Connect gateway ?",
-    "a": "À joindre des VPC de plusieurs Régions et comptes avec une même connexion. Elle ne fait pas communiquer les VPC entre eux."
-   },
-   {
-    "q": "Outposts, Local Zones ou EKS Anywhere ?",
-    "a": "Outposts : matériel AWS chez toi. Local Zones : AWS près d'une grande ville. EKS Anywhere : Kubernetes sur ton propre matériel."
-   }
-  ]
- },
- "dns": {
-  "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
-  "items": [
-   {
-    "q": "Quelle politique de routage choisir ?",
-    "a": "Failover pour l'actif/passif, latence pour la rapidité, géolocalisation pour la conformité, pondérée pour un déploiement progressif."
-   },
-   {
-    "q": "Alias ou CNAME ?",
-    "a": "L'alias pointe vers une ressource AWS, fonctionne à la racine du domaine et ses requêtes vers AWS sont gratuites. Le CNAME est interdit à la racine."
-   },
-   {
-    "q": "Route 53 ou Global Accelerator ?",
-    "a": "Route 53 répond par DNS, donc dépend des caches. Global Accelerator donne deux IP fixes et bascule sans attendre le DNS."
-   },
-   {
-    "q": "Resolver inbound ou outbound ?",
-    "a": "Inbound : le site local interroge le DNS d'AWS. Outbound : le VPC interroge le DNS local, selon des règles."
-   },
-   {
-    "q": "Comment surveiller une ressource privée ?",
-    "a": "Les contrôles de santé Route 53 viennent d'internet. Pour une ressource privée, appuie le contrôle sur une alarme CloudWatch."
-   }
-  ]
- },
- "cloudfront": {
-  "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
-  "items": [
-   {
-    "q": "Comment réserver un bucket S3 à CloudFront ?",
-    "a": "Avec Origin Access Control (OAC) et une politique de bucket qui n'autorise que ta distribution. OAC remplace l'ancien OAI."
-   },
-   {
-    "q": "URL signée ou cookie signé ?",
-    "a": "URL signée pour un fichier précis. Cookie signé pour plusieurs fichiers, sans changer les adresses."
-   },
-   {
-    "q": "CloudFront Functions ou Lambda@Edge ?",
-    "a": "Functions : transformations très courtes, sous la milliseconde, sans accès au corps. Lambda@Edge : jusqu'à 30 secondes, réseau et corps de requête."
-   },
-   {
-    "q": "WAF, Shield Standard ou Shield Advanced ?",
-    "a": "WAF filtre le HTTP. Shield Standard protège gratuitement des attaques réseau. Advanced ajoute des experts et une protection des coûts."
-   },
-   {
-    "q": "Dans quelle Région créer le certificat ?",
-    "a": "En us-east-1 pour CloudFront. Pour un load balancer, dans sa propre Région."
-   }
-  ]
- },
- "elb": {
-  "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
-  "items": [
-   {
-    "q": "ALB, NLB ou GWLB ?",
-    "a": "ALB : HTTP, routage par chemin ou hôte. NLB : TCP et UDP, IP fixes, très faible latence. GWLB : pare-feu et équipements réseau tiers."
-   },
-   {
-    "q": "REST API ou HTTP API ?",
-    "a": "HTTP API : plus simple et moins chère. REST API : clés et quotas par client, cache, validation, WAF et points d'accès privés."
-   },
-   {
-    "q": "Quel délai maximal pour API Gateway ?",
-    "a": "29 secondes par défaut pour l'intégration d'une REST API. Il peut être relevé pour les API régionales et privées, pas pour celles optimisées pour l'edge."
-   },
-   {
-    "q": "Comment garder une session utilisateur ?",
-    "a": "L'affinité de session dépanne. Mieux vaut sortir l'état vers ElastiCache ou DynamoDB."
-   },
-   {
-    "q": "Le cross-zone load balancing est-il payant ?",
-    "a": "Sur ALB, il est actif et sans frais de transfert entre AZ. Sur NLB et GWLB, il est désactivé par défaut et ce transfert est facturé."
-   }
-  ]
- },
- "iam": {
-  "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
-  "items": [
-   {
-    "q": "Qui gagne entre un Allow et un Deny ?",
-    "a": "Un refus explicite l'emporte toujours. Sans autorisation explicite, l'accès est refusé."
-   },
-   {
-    "q": "Permissions boundary ou SCP ?",
-    "a": "La boundary plafonne un utilisateur ou un rôle. La SCP plafonne des comptes entiers. Aucune des deux n'accorde de droits."
-   },
-   {
-    "q": "Comment donner un accès entre comptes ?",
-    "a": "Un rôle dans le compte cible, dont la politique de confiance nomme l'autre compte. Pour un tiers, ajoute un external ID."
-   },
-   {
-    "q": "Identity Center ou Cognito ?",
-    "a": "Identity Center pour les employés qui accèdent aux comptes AWS. Cognito pour les clients d'une application."
-   },
-   {
-    "q": "Comment éviter les clés d'accès ?",
-    "a": "Rôles pour les services AWS, OIDC pour la CI/CD, Roles Anywhere pour les serveurs hors AWS, Identity Center pour les personnes."
-   }
-  ]
- },
- "kms": {
-  "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
-  "items": [
-   {
-    "q": "Clé gérée par AWS ou par le client ?",
-    "a": "Gérée par le client : politique modifiable, partage entre comptes, rotation réglable. Gérée par AWS : aucun réglage ni partage."
-   },
-   {
-    "q": "KMS ou CloudHSM ?",
-    "a": "KMS dans presque tous les cas. CloudHSM si la règle impose un HSM dédié, sous ton seul contrôle, ou une interface PKCS #11."
-   },
-   {
-    "q": "Peut-on supprimer une clé tout de suite ?",
-    "a": "Non : délai obligatoire de 7 à 30 jours. Désactive-la d'abord, car les données chiffrées deviennent illisibles après la suppression."
-   },
-   {
-    "q": "Comment KMS chiffre-t-il de gros fichiers ?",
-    "a": "Par chiffrement d'enveloppe : KMS fournit une clé de données, qui chiffre le fichier. KMS ne protège que cette clé."
-   },
-   {
-    "q": "Secrets Manager ou Parameter Store ?",
-    "a": "Secrets Manager : rotation automatique, payant. Parameter Store : configuration et secrets simples, gratuit au niveau standard, sans rotation intégrée."
-   }
-  ]
- },
- "organizations": {
-  "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
-  "items": [
-   {
-    "q": "Une SCP donne-t-elle des droits ?",
-    "a": "Non, elle fixe un plafond. Il faut toujours une politique IAM pour autoriser."
-   },
-   {
-    "q": "SCP ou RCP ?",
-    "a": "SCP : ce que tes identités peuvent faire. RCP : qui peut accéder à tes ressources, y compris depuis l'extérieur."
-   },
-   {
-    "q": "Que faire du compte de gestion ?",
-    "a": "N'y héberge aucune charge : ni les SCP ni les RCP ne s'y appliquent. Délègue l'administration des services à un autre compte."
-   },
-   {
-    "q": "Organizations ou Control Tower ?",
-    "a": "Organizations fournit les comptes, les OU et les politiques. Control Tower s'appuie dessus et ajoute zone d'accueil, contrôles et création de comptes."
-   },
-   {
-    "q": "Comment partager une ressource entre comptes ?",
-    "a": "Avec AWS RAM : sous-réseaux, Transit Gateway, règles Resolver ou pools IPAM, sans les dupliquer."
-   }
-  ]
- },
- "detection": {
-  "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
-  "items": [
-   {
-    "q": "Qui détecte quoi ?",
-    "a": "GuardDuty : menaces actives. Inspector : vulnérabilités. Macie : données sensibles dans S3. Detective : enquête."
-   },
-   {
-    "q": "Faut-il activer des journaux pour GuardDuty ?",
-    "a": "Non. Il lit lui-même les événements CloudTrail, les flux VPC et le DNS, sans configuration de ta part."
-   },
-   {
-    "q": "Que scanne Inspector ?",
-    "a": "Les instances EC2, les images ECR et les fonctions Lambda, en continu, à chaque nouvelle vulnérabilité publiée."
-   },
-   {
-    "q": "Comment réagir automatiquement ?",
-    "a": "Une règle EventBridge sur le résultat lance un runbook Systems Manager, une fonction Lambda ou un workflow."
-   },
-   {
-    "q": "À quoi sert Security Lake ?",
-    "a": "À centraliser les journaux de sécurité dans ton S3, au format commun OCSF, pour un SIEM ou des analyses."
-   }
-  ]
- },
- "audit": {
-  "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
-  "items": [
-   {
-    "q": "CloudTrail, Config ou CloudWatch ?",
-    "a": "CloudTrail : qui a fait quoi. Config : à quoi ressemblait la ressource et est-elle conforme. CloudWatch : comment elle se comporte."
-   },
-   {
-    "q": "Combien de temps CloudTrail garde-t-il l'historique ?",
-    "a": "90 jours pour l'historique d'événements. Au-delà, crée un trail vers S3."
-   },
-   {
-    "q": "Les accès aux objets S3 sont-ils tracés ?",
-    "a": "Pas par défaut. Il faut activer les événements de données, facturés en plus."
-   },
-   {
-    "q": "Une règle Config bloque-t-elle une action ?",
-    "a": "Non, elle constate et peut corriger après coup. Pour empêcher : SCP ou CloudFormation Hooks."
-   },
-   {
-    "q": "Où trouver les certifications d'AWS ?",
-    "a": "Dans AWS Artifact : rapports SOC, PCI et ISO, et accords à signer."
-   }
-  ]
- },
- "messagerie": {
-  "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
-  "items": [
-   {
-    "q": "SQS, SNS ou EventBridge ?",
-    "a": "SQS : file, un message traité par un consommateur. SNS : diffusion à de nombreux abonnés. EventBridge : routage par règles, entre services, comptes et SaaS."
-   },
-   {
-    "q": "File standard ou FIFO ?",
-    "a": "Standard : débit presque illimité, doublons et désordre possibles. FIFO : ordre par groupe et déduplication, débit limité."
-   },
-   {
-    "q": "Quelles sont les limites de SQS ?",
-    "a": "1 Mio par message, conservation de 4 jours par défaut et 14 au plus, délai de visibilité de 12 heures au plus."
-   },
-   {
-    "q": "Comment régler le délai de visibilité ?",
-    "a": "Au-dessus de la durée de traitement, sinon le message est traité deux fois. Avec Lambda, AWS conseille au moins six fois le délai de la fonction."
-   },
-   {
-    "q": "Quand choisir Amazon MQ ?",
-    "a": "Pour migrer une application qui parle JMS, AMQP, MQTT ou STOMP sans la réécrire."
-   }
-  ]
- },
- "step-functions": {
-  "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
-  "items": [
-   {
-    "q": "Standard ou Express ?",
-    "a": "Standard : jusqu'à un an, chaque étape une seule fois, historique. Express : 5 minutes au plus, très gros volumes, étapes idempotentes."
-   },
-   {
-    "q": "Comment attendre une réponse humaine ?",
-    "a": "Avec un task token : le workflow Standard se met en pause, sans calcul facturé, jusqu'au rappel."
-   },
-   {
-    "q": "Quelle taille de données entre deux étapes ?",
-    "a": "256 Kio. Au-delà, range les données dans S3 et passe leur adresse."
-   },
-   {
-    "q": "Comment gérer les erreurs ?",
-    "a": "Retry pour réessayer avec un délai croissant, Catch pour passer à une étape de secours ou de compensation."
-   },
-   {
-    "q": "Step Functions ou durable functions ?",
-    "a": "Step Functions pour orchestrer de nombreux services AWS visuellement. Durable functions pour un workflow écrit dans le code Lambda."
-   }
-  ]
- },
- "bedrock": {
-  "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-  "items": [
-   {
-    "q": "RAG ou fine-tuning ?",
-    "a": "RAG pour des connaissances privées qui changent, avec citations. Fine-tuning pour un style, un format ou une tâche très spécifique."
-   },
-   {
-    "q": "Bedrock ou SageMaker AI ?",
-    "a": "Bedrock : modèles prêts à l'emploi par API, sans infrastructure. SageMaker AI : tes propres modèles et le contrôle de l'hébergement."
-   },
-   {
-    "q": "Que filtrent les Guardrails ?",
-    "a": "Sujets interdits, contenus nuisibles, mots, données sensibles et réponses non fondées sur les sources, en entrée comme en sortie."
-   },
-   {
-    "q": "Comment réduire la facture ?",
-    "a": "Modèle plus petit, prompt caching pour un préfixe répété, batch pour le différé, niveau Flex si l'attente est acceptable."
-   },
-   {
-    "q": "Comment garder le trafic privé ?",
-    "a": "Avec un interface endpoint PrivateLink et sa politique. Un profil d'inférence géographique garde le traitement dans une zone comme l'UE."
-   }
-  ]
- },
- "agents": {
-  "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
-  "items": [
-   {
-    "q": "Que contient AgentCore ?",
-    "a": "Entre autres : Runtime (exécuter), Gateway (outils), Identity (accès), Memory (mémoire), Policy (règles), Observability (traces) et Evaluations (qualité)."
-   },
-   {
-    "q": "Faut-il un framework précis ?",
-    "a": "Non. AgentCore accepte des frameworks open source comme Strands ou LangGraph, et plusieurs modèles."
-   },
-   {
-    "q": "Guardrails ou AgentCore Policy ?",
-    "a": "Guardrails contrôle le contenu. Policy contrôle les actions : quel outil, avec quels paramètres, pour quel utilisateur."
-   },
-   {
-    "q": "Où placer une validation humaine ?",
-    "a": "Dans l'orchestration, par exemple Step Functions avec un task token. Une consigne dans le prompt ne garantit rien."
-   },
-   {
-    "q": "Comment un agent accède-t-il à un outil tiers ?",
-    "a": "AgentCore Identity obtient un jeton OAuth au nom de l'utilisateur et le garde dans un coffre. L'agent ne voit jamais le mot de passe."
-   }
-  ]
- },
- "sagemaker": {
-  "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
-  "items": [
-   {
-    "q": "Quel mode d'inférence choisir ?",
-    "a": "Temps réel : réponse immédiate. Serverless : trafic irrégulier. Asynchrone : gros fichiers. Batch transform : jeu de données complet."
-   },
-   {
-    "q": "Quelles limites pour chaque mode ?",
-    "a": "Temps réel : 25 Mo et 60 secondes. Serverless : 4 Mo et 60 secondes, sans GPU. Asynchrone : 1 Go et une heure."
-   },
-   {
-    "q": "Peut-on descendre à zéro instance ?",
-    "a": "Oui en asynchrone, avec l'auto scaling. Le serverless ne facture rien au repos."
-   },
-   {
-    "q": "Comment détecter la dérive d'un modèle ?",
-    "a": "En comparant régulièrement données et prédictions à une référence. Model Monitor est fermé aux nouveaux clients : AWS propose des solutions open source."
-   },
-   {
-    "q": "Comment réduire le coût ?",
-    "a": "SageMaker AI Savings Plans pour un usage stable, plusieurs modèles sur un même endpoint, et asynchrone pour les pics espacés."
-   }
-  ]
- },
- "cloudformation": {
-  "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
-  "items": [
-   {
-    "q": "CloudFormation ou CDK ?",
-    "a": "CloudFormation : modèles déclaratifs YAML ou JSON. CDK : du code (TypeScript, Python...) qui génère ces modèles."
-   },
-   {
-    "q": "Comment savoir si une ressource sera remplacée ?",
-    "a": "Crée un change set avant la mise à jour : il signale les remplacements."
-   },
-   {
-    "q": "Comment protéger une base de données ?",
-    "a": "DeletionPolicy et UpdateReplacePolicy à Snapshot ou Retain, et la protection contre la suppression de la pile."
-   },
-   {
-    "q": "Combien de ressources par modèle ?",
-    "a": "500 au plus. Au-delà, découpe en piles imbriquées ou séparées."
-   },
-   {
-    "q": "Comment déployer dans tous les comptes ?",
-    "a": "Avec les StackSets gérés par Organizations et le déploiement automatique, qui couvre aussi les futurs comptes. Le compte de gestion n'est pas inclus."
-   }
-  ]
- },
- "cicd": {
-  "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
-  "items": [
-   {
-    "q": "Qui fait quoi ?",
-    "a": "CodePipeline orchestre, CodeBuild compile et teste, CodeDeploy déploie, ECR stocke les images."
-   },
-   {
-    "q": "Bleu/vert, canary ou rolling ?",
-    "a": "Bleu/vert : deux environnements, retour immédiat. Canary : un petit pourcentage d'abord. Rolling : par lots, sans doubler la capacité."
-   },
-   {
-    "q": "Comment revenir en arrière automatiquement ?",
-    "a": "Une alarme CloudWatch liée à CodeDeploy, ou le circuit breaker avec rollback pour ECS."
-   },
-   {
-    "q": "Que faut-il pour déployer dans un autre compte ?",
-    "a": "Un rôle dans le compte cible, un accès au bucket d'artefacts et une clé KMS gérée par le client et partagée."
-   },
-   {
-    "q": "Comment déployer depuis GitHub sans clé ?",
-    "a": "Avec un fournisseur OIDC dans IAM et un rôle limité au dépôt et à la branche."
-   }
-  ]
- },
- "cloudwatch": {
-  "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
-  "items": [
-   {
-    "q": "La mémoire d'une instance est-elle mesurée ?",
-    "a": "Pas par défaut, ni l'espace disque. Il faut installer l'agent CloudWatch."
-   },
-   {
-    "q": "Métriques, logs ou traces ?",
-    "a": "Métriques : quelque chose ne va pas. Traces : où. Logs : pourquoi."
-   },
-   {
-    "q": "À quoi sert une alarme composite ?",
-    "a": "À combiner plusieurs alarmes avec ET, OU et NON, pour recevoir une seule notification utile."
-   },
-   {
-    "q": "Synthetics ou RUM ?",
-    "a": "Synthetics : un robot teste ton parcours en continu. RUM : mesure ce que vivent les vrais visiteurs."
-   },
-   {
-    "q": "Comment réduire le coût des logs ?",
-    "a": "Fixe une rétention, filtre à la source, utilise la classe Essentials (ex-Infrequent Access) et archive dans S3."
-   }
-  ]
- },
- "systems-manager": {
-  "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
-  "items": [
-   {
-    "q": "Comment se connecter sans SSH ?",
-    "a": "Avec Session Manager : ni port ouvert, ni bastion, ni clé. Les accès sont contrôlés par IAM et peuvent être journalisés."
-   },
-   {
-    "q": "Run Command ou Automation ?",
-    "a": "Run Command exécute un script sur des machines. Automation enchaîne des étapes, y compris des appels à l'API AWS et des approbations."
-   },
-   {
-    "q": "Que faut-il sur une instance ?",
-    "a": "L'agent SSM, un accès réseau au service et des droits IAM, par un profil d'instance ou la configuration par défaut du compte."
-   },
-   {
-    "q": "Peut-on gérer des serveurs hors AWS ?",
-    "a": "Oui, avec une activation hybride et l'agent SSM."
-   },
-   {
-    "q": "Comment fonctionne Patch Manager ?",
-    "a": "Une baseline dit quels correctifs, un patch group quelles machines, une fenêtre de maintenance quand."
-   }
-  ]
- },
- "couts": {
-  "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
-  "items": [
-   {
-    "q": "Savings Plans ou instances réservées ?",
-    "a": "Compute Savings Plans pour la souplesse (EC2, Fargate, Lambda). EC2 Instance Savings Plans pour une remise plus forte sur une famille et une Région."
-   },
-   {
-    "q": "Existe-t-il des Savings Plans pour les bases ?",
-    "a": "Oui, les Database Savings Plans : RDS, Aurora, DynamoDB, ElastiCache et d'autres, jusqu'à 35 % de remise."
-   },
-   {
-    "q": "Budgets ou Cost Anomaly Detection ?",
-    "a": "Budgets : alerte à un seuil que tu fixes. Anomaly Detection : repère un écart inhabituel, sans seuil par service."
-   },
-   {
-    "q": "Cost Explorer ou CUR ?",
-    "a": "Cost Explorer : graphiques et prévisions. Cost and Usage Report : détail par ressource et par heure, à interroger avec Athena."
-   },
-   {
-    "q": "Pourquoi mes étiquettes n'apparaissent-elles pas ?",
-    "a": "Il faut les activer comme étiquettes de répartition des coûts. Pour les coûts passés, un rattrapage se demande à part."
-   }
-  ]
- },
- "reprise": {
-  "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
-  "items": [
-   {
-    "q": "RTO ou RPO ?",
-    "a": "RTO : combien de temps d'arrêt tu acceptes. RPO : combien de données tu acceptes de perdre."
-   },
-   {
-    "q": "Quelle stratégie de reprise choisir ?",
-    "a": "Du moins cher au plus rapide : sauvegarde et restauration (heures), pilot light, warm standby (minutes), actif/actif (proche de zéro)."
-   },
-   {
-    "q": "Pilot light ou warm standby ?",
-    "a": "Pilot light : seules les données tournent, le reste est à démarrer. Warm standby : une version réduite sert déjà du trafic."
-   },
-   {
-    "q": "Comment protéger les sauvegardes d'un rançongiciel ?",
-    "a": "Copie dans un compte isolé et Backup Vault Lock en mode compliance, que personne ne peut lever."
-   },
-   {
-    "q": "Multi-AZ suffit-il ?",
-    "a": "Contre la panne d'une AZ, oui. Pas contre la perte d'une Région ni une suppression accidentelle, qui est répliquée."
-   }
-  ]
- },
- "migration": {
-  "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
-  "items": [
-   {
-    "q": "Quelles sont les 7 stratégies ?",
-    "a": "Retire, retain, rehost, relocate, repurchase, replatform et refactor, de l'abandon à la réécriture."
-   },
-   {
-    "q": "MGN, DMS ou DataSync ?",
-    "a": "MGN : serveurs entiers. DMS : bases de données. DataSync : fichiers."
-   },
-   {
-    "q": "Comment migrer une base avec peu d'arrêt ?",
-    "a": "DMS copie tout, puis suit les changements (CDC) jusqu'à la bascule. Si le moteur change, convertis d'abord le schéma avec AWS SCT ou DMS Schema Conversion."
-   },
-   {
-    "q": "Réseau ou transfert physique ?",
-    "a": "Fais le calcul : 100 To prennent environ 9 à 10 jours à 1 Gbit/s. Si c'est trop long, pense à Data Transfer Terminal."
-   },
-   {
-    "q": "Snowball Edge est-il encore proposé ?",
-    "a": "Pas aux nouveaux clients. AWS oriente vers DataSync, Data Transfer Terminal ou ses partenaires."
-   }
-  ]
- }
+  "ec2": {
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "items": [
+      {
+        "q": "Spot, à la demande ou Savings Plans ?",
+        "a": "Savings Plans pour la charge stable, à la demande pour l'imprévu, Spot pour ce qui supporte une interruption."
+      },
+      {
+        "q": "Combien de temps avant une interruption Spot ?",
+        "a": "Deux minutes de préavis. Avec l'hibernation, elle commence tout de suite, sans ce délai."
+      },
+      {
+        "q": "À quoi sert un placement group ?",
+        "a": "Cluster : latence minimale dans une AZ. Spread : chaque instance sur un matériel distinct. Partition : grands systèmes distribués comme Kafka ou HDFS."
+      },
+      {
+        "q": "Quelle politique de mise à l'échelle choisir ?",
+        "a": "Target tracking par défaut, planifiée pour un horaire connu, prédictive pour un cycle régulier avec un démarrage lent."
+      },
+      {
+        "q": "Comment garantir de la capacité dans une AZ ?",
+        "a": "Avec une On-Demand Capacity Reservation. Elle est facturée même inutilisée, et se combine avec un Savings Plan pour la remise."
+      },
+      {
+        "q": "À quoi sert un warm pool ?",
+        "a": "À garder des instances déjà initialisées, souvent arrêtées, prêtes à rejoindre le groupe Auto Scaling. Utile quand le démarrage est long."
+      },
+      {
+        "q": "Savings Plan ou réservation de capacité ?",
+        "a": "Le Savings Plan réduit le prix sans garantir de place. La Capacity Reservation garantit la place sans réduire le prix. On peut combiner les deux."
+      },
+      {
+        "q": "Quand choisir Graviton ?",
+        "a": "Dès que le logiciel tourne sur ARM : le rapport prix/performance est souvent meilleur. Il faut recompiler ou utiliser des images multi-architectures."
+      },
+      {
+        "q": "Pourquoi imposer IMDSv2 ?",
+        "a": "Il exige un jeton de session pour lire les métadonnées. Cela complique le vol des identifiants du rôle par une faille SSRF."
+      },
+      {
+        "q": "Dedicated Host ou Dedicated Instance ?",
+        "a": "Dedicated Host : un serveur physique visible, pour des licences liées aux cœurs ou sockets. Dedicated Instance : matériel non partagé, sans cette visibilité."
+      }
+    ]
+  },
+  "lambda": {
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+    "items": [
+      {
+        "q": "Quelle est la durée maximale d'une fonction ?",
+        "a": "30 minutes pour une fonction classique. Longtemps limitée à 15 : des supports d'étude citent encore l'ancienne valeur. Les durable functions vont jusqu'à un an."
+      },
+      {
+        "q": "Concurrence réservée ou provisionnée ?",
+        "a": "Réservée : garantit et plafonne une part du quota, gratuitement. Provisionnée : garde des environnements prêts pour éviter les démarrages à froid, contre paiement."
+      },
+      {
+        "q": "Comment donner plus de CPU ?",
+        "a": "En augmentant la mémoire, jusqu'à 10 240 Mo : le CPU suit en proportion. 1 769 Mo équivalent à un vCPU."
+      },
+      {
+        "q": "Que se passe-t-il en cas d'échec ?",
+        "a": "Synchrone : l'appelant reçoit l'erreur. Asynchrone : deux nouvelles tentatives, puis une destination d'échec ou une DLQ si tu l'as configurée."
+      },
+      {
+        "q": "Une fonction dans un VPC a-t-elle accès à internet ?",
+        "a": "Pas directement. Il lui faut une NAT gateway pour internet, ou des VPC endpoints pour joindre les services AWS en privé."
+      },
+      {
+        "q": "Que se passe-t-il quand le quota de concurrence est atteint ?",
+        "a": "Les appels synchrones reçoivent une erreur 429. Les appels asynchrones sont réessayés plus tard. Le quota est partagé par toutes les fonctions de la Région."
+      },
+      {
+        "q": "Fichier zip ou image de conteneur ?",
+        "a": "Zip pour les cas simples, 250 Mo décompressés au plus. Image pour de grosses dépendances, jusqu'à 10 Go."
+      },
+      {
+        "q": "À quoi sert SnapStart ?",
+        "a": "À réduire le démarrage à froid en repartant d'un instantané déjà initialisé. Il ne se combine pas avec la concurrence provisionnée."
+      },
+      {
+        "q": "Comment Lambda lit-il une file SQS ?",
+        "a": "Par un event source mapping, qui récupère des lots de messages. Active les réponses partielles pour ne rejouer que les messages en échec."
+      },
+      {
+        "q": "Où garder un état entre deux appels ?",
+        "a": "Dans DynamoDB, S3 ou ElastiCache. La mémoire et /tmp peuvent survivre d'un appel à l'autre, mais rien ne le garantit."
+      }
+    ]
+  },
+  "conteneurs": {
+    "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+    "items": [
+      {
+        "q": "ECS ou EKS ?",
+        "a": "ECS pour rester simple et intégré à AWS. EKS si tu as besoin de Kubernetes, de son écosystème ou de sa portabilité."
+      },
+      {
+        "q": "Quand choisir Fargate ?",
+        "a": "Quand tu ne veux gérer aucun serveur. Sur EKS, Fargate n'accepte ni GPU ni DaemonSet."
+      },
+      {
+        "q": "Rôle de tâche ou rôle d'exécution dans ECS ?",
+        "a": "Le rôle de tâche donne ses droits à l'application. Le rôle d'exécution sert à ECS pour tirer l'image et écrire les logs."
+      },
+      {
+        "q": "Comment donner des droits IAM à un pod ?",
+        "a": "Avec EKS Pod Identity, simple et réutilisable entre clusters, ou IRSA, basé sur OIDC. Évite le rôle du nœud, commun à tous les pods."
+      },
+      {
+        "q": "Combien de temps une version d'EKS est-elle prise en charge ?",
+        "a": "14 mois en support standard, puis 12 mois en support étendu, plus cher. Ensuite, le cluster est mis à niveau automatiquement."
+      },
+      {
+        "q": "HPA, Cluster Autoscaler ou Karpenter ?",
+        "a": "Le HPA ajoute des pods. Cluster Autoscaler et Karpenter ajoutent des nœuds. Karpenter choisit directement les types d'instances adaptés."
+      },
+      {
+        "q": "Comment des services ECS se parlent-ils ?",
+        "a": "Avec Service Connect, qui gère noms, répartition et métriques. Pour mêler ECS, EKS et Lambda entre VPC, pense à VPC Lattice."
+      },
+      {
+        "q": "Comment donner un secret à un conteneur ECS ?",
+        "a": "Référence Secrets Manager ou Parameter Store dans la définition de tâche. C'est le rôle d'exécution qui doit pouvoir lire le secret."
+      },
+      {
+        "q": "Quel stockage partagé pour des conteneurs ?",
+        "a": "EFS, accessible depuis ECS et EKS, y compris sur Fargate. Un volume EBS sert à une seule tâche ou un seul pod à la fois."
+      },
+      {
+        "q": "Qu'apporte EKS Auto Mode ?",
+        "a": "AWS gère aussi les nœuds, leur mise à l'échelle, leurs correctifs et les composants réseau et stockage. Tu ne t'occupes que de tes applications."
+      }
+    ]
+  },
+  "s3": {
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "items": [
+      {
+        "q": "Quelle classe de stockage choisir ?",
+        "a": "Standard pour l'usage fréquent, Intelligent-Tiering si l'accès est inconnu, Standard-IA s'il est rare mais immédiat, Glacier pour l'archive."
+      },
+      {
+        "q": "Quels délais pour lire une archive Glacier ?",
+        "a": "Instant Retrieval : millisecondes. Flexible Retrieval : de quelques minutes à 12 heures. Deep Archive : de 9 à 48 heures."
+      },
+      {
+        "q": "Quelle durée minimale est facturée ?",
+        "a": "30 jours pour Standard-IA et One Zone-IA, 90 jours pour Glacier Instant et Flexible, 180 jours pour Deep Archive."
+      },
+      {
+        "q": "La réplication copie-t-elle les objets existants ?",
+        "a": "Non, seulement les nouveaux. Pour l'existant, utilise S3 Batch Replication. Le versioning est requis des deux côtés."
+      },
+      {
+        "q": "SSE-S3 ou SSE-KMS ?",
+        "a": "SSE-S3 est le chiffrement par défaut, sans réglage. SSE-KMS ajoute le contrôle d'accès par clé et l'audit. Les Bucket Keys réduisent les appels à KMS."
+      },
+      {
+        "q": "Comment accélérer un gros envoi ?",
+        "a": "Avec l'envoi en plusieurs parties, conseillé dès 100 Mo. Transfer Acceleration aide en plus les clients éloignés de la Région."
+      },
+      {
+        "q": "Object Lock : governance ou compliance ?",
+        "a": "Governance : contournable avec un droit spécial. Compliance : personne ne peut supprimer avant l'échéance, pas même l'utilisateur racine."
+      },
+      {
+        "q": "Comment donner un accès temporaire à un objet ?",
+        "a": "Avec une URL présignée. Elle porte les droits de celui qui la crée et expire après la durée choisie."
+      },
+      {
+        "q": "À quoi servent les access points ?",
+        "a": "À donner à chaque application son propre point d'accès et sa propre politique, au lieu d'une politique de bucket géante."
+      },
+      {
+        "q": "Combien de requêtes S3 supporte-t-il par seconde ?",
+        "a": "Au moins 3 500 écritures et 11 000 lectures par seconde et par préfixe. Répartis les objets sur plusieurs préfixes pour aller plus loin."
+      }
+    ]
+  },
+  "stockage": {
+    "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "items": [
+      {
+        "q": "EBS, EFS ou FSx ?",
+        "a": "EBS : disque bloc pour une instance. EFS : fichiers NFS partagés pour Linux. FSx : Windows (SMB), Lustre (HPC), NetApp ONTAP ou OpenZFS."
+      },
+      {
+        "q": "gp3 ou io2 ?",
+        "a": "gp3 convient à la plupart des usages, avec IOPS et débit réglables à part. io2 vise les bases critiques qui exigent une latence et une durabilité supérieures."
+      },
+      {
+        "q": "Peut-on attacher un volume EBS à plusieurs instances ?",
+        "a": "Oui avec Multi-Attach, sur des volumes Provisioned IOPS et dans une seule AZ. Il faut un système de fichiers adapté au partage."
+      },
+      {
+        "q": "Comment déplacer un volume vers une autre AZ ou Région ?",
+        "a": "Par un snapshot : restaure-le dans l'autre AZ, ou copie-le d'abord dans l'autre Région."
+      },
+      {
+        "q": "DataSync, Storage Gateway ou Transfer Family ?",
+        "a": "DataSync pour migrer ou synchroniser. Storage Gateway pour un accès hybride permanent. Transfer Family pour des partenaires en SFTP, FTPS ou AS2."
+      },
+      {
+        "q": "Un snapshot EBS est-il complet ou incrémental ?",
+        "a": "Incrémental : seuls les blocs modifiés sont enregistrés. Tu peux supprimer un ancien snapshot sans casser les suivants."
+      },
+      {
+        "q": "Pourquoi un volume restauré est-il lent au début ?",
+        "a": "Ses blocs arrivent de S3 à la première lecture. Fast Snapshot Restore supprime cette attente, contre paiement."
+      },
+      {
+        "q": "Quand choisir FSx for Lustre ?",
+        "a": "Pour le calcul intensif et l'entraînement de modèles : débit très élevé, et liaison directe avec un bucket S3."
+      },
+      {
+        "q": "Quand utiliser l'instance store ?",
+        "a": "Pour des données temporaires très rapides : cache, fichiers de travail. Tout est perdu à l'arrêt de l'instance."
+      },
+      {
+        "q": "Comment réduire le coût d'EFS ?",
+        "a": "Active le cycle de vie vers Infrequent Access et Archive. Une seule AZ (One Zone) coûte moins cher, avec moins de résilience."
+      }
+    ]
+  },
+  "dynamodb": {
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
+    "items": [
+      {
+        "q": "Quelle est la taille maximale d'un élément ?",
+        "a": "400 Ko, noms d'attributs compris. Au-delà, range le contenu dans S3 et garde son adresse dans la table."
+      },
+      {
+        "q": "Index secondaire global ou local ?",
+        "a": "Global : autre clé de partition, ajout possible à tout moment, lecture à cohérence éventuelle. Local : même partition, à définir à la création de la table."
+      },
+      {
+        "q": "À la demande ou provisionné ?",
+        "a": "À la demande si le trafic est nouveau ou imprévisible. Provisionné avec auto scaling, et capacité réservée, s'il est stable."
+      },
+      {
+        "q": "Le TTL supprime-t-il à l'heure exacte ?",
+        "a": "Non, en général quelques jours après l'expiration. Filtre les éléments expirés dans tes lectures. La suppression ne consomme pas de capacité d'écriture."
+      },
+      {
+        "q": "DAX ou ElastiCache ?",
+        "a": "DAX accélère DynamoDB en microsecondes, presque sans changer le code. ElastiCache est un cache général, à piloter dans l'application."
+      },
+      {
+        "q": "Comment choisir une bonne clé de partition ?",
+        "a": "Avec beaucoup de valeurs différentes et un accès bien réparti, comme un identifiant client. Une date ou un statut crée une partition trop chargée."
+      },
+      {
+        "q": "Query ou Scan ?",
+        "a": "Query lit une partition ciblée par sa clé. Scan parcourt toute la table : lent et coûteux, à réserver aux traitements rares."
+      },
+      {
+        "q": "À quoi servent les DynamoDB Streams ?",
+        "a": "À réagir aux changements, conservés 24 heures. Une fonction Lambda peut ainsi alimenter un index, un cache ou une notification."
+      },
+      {
+        "q": "Peut-on faire des transactions ?",
+        "a": "Oui : jusqu'à 100 éléments, tout ou rien, dans un même compte et une même Région. Elles consomment deux fois plus de capacité."
+      },
+      {
+        "q": "Comment restaurer une table effacée par erreur ?",
+        "a": "Avec la restauration à un instant précis, à activer avant l'incident : elle couvre jusqu'à 35 jours et crée une nouvelle table."
+      }
+    ]
+  },
+  "rds": {
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "items": [
+      {
+        "q": "Multi-AZ ou read replica ?",
+        "a": "Multi-AZ : haute disponibilité, réplication synchrone, bascule automatique. Read replica : montée en charge des lectures, en asynchrone."
+      },
+      {
+        "q": "RDS ou Aurora ?",
+        "a": "Aurora offre un stockage réparti sur trois AZ et jusqu'à 15 réplicas, pour MySQL et PostgreSQL. RDS couvre aussi Oracle, SQL Server, MariaDB et Db2."
+      },
+      {
+        "q": "Combien de temps garde-t-on les sauvegardes automatiques ?",
+        "a": "Jusqu'à 35 jours, avec restauration à un instant précis. Pour plus long : snapshots manuels ou AWS Backup."
+      },
+      {
+        "q": "Comment chiffrer une base existante non chiffrée ?",
+        "a": "Sur RDS, copie un snapshot en activant le chiffrement, puis restaure-le. On ne chiffre pas une instance RDS en place."
+      },
+      {
+        "q": "À quoi sert RDS Proxy ?",
+        "a": "À mutualiser les connexions, surtout avec Lambda, et à raccourcir les coupures pendant une bascule."
+      },
+      {
+        "q": "Aurora Serverless v2, pour quel usage ?",
+        "a": "Pour une charge variable ou imprévisible : la capacité suit la demande par petits pas. Les versions récentes peuvent descendre à zéro au repos."
+      },
+      {
+        "q": "Quel point d'accès utiliser avec Aurora ?",
+        "a": "Celui du cluster pour écrire, celui des lecteurs pour répartir les lectures. Ils suivent tout seuls une bascule."
+      },
+      {
+        "q": "Instance Multi-AZ ou cluster Multi-AZ ?",
+        "a": "Instance : un secours non lisible. Cluster : deux secours lisibles et une bascule plus rapide, pour MySQL et PostgreSQL."
+      },
+      {
+        "q": "Comment changer de version majeure sans risque ?",
+        "a": "Avec un déploiement bleu/vert : tu testes la copie à jour, puis tu bascules en gardant les mêmes points d'accès."
+      },
+      {
+        "q": "Peut-on se connecter sans mot de passe ?",
+        "a": "Oui, avec l'authentification IAM pour MySQL, MariaDB et PostgreSQL : un jeton valable 15 minutes remplace le mot de passe."
+      }
+    ]
+  },
+  "analytique": {
+    "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "items": [
+      {
+        "q": "Kinesis Data Streams ou Data Firehose ?",
+        "a": "Data Streams : plusieurs consommateurs et relecture possible. Firehose : livraison gérée vers S3, Redshift ou OpenSearch, sans code."
+      },
+      {
+        "q": "Combien de temps Kinesis garde-t-il les données ?",
+        "a": "24 heures par défaut, jusqu'à 365 jours."
+      },
+      {
+        "q": "Athena ou Redshift ?",
+        "a": "Athena : requêtes ponctuelles sur S3, sans serveur. Redshift : entrepôt pour des analyses fréquentes, complexes et rapides."
+      },
+      {
+        "q": "Comment réduire le coût d'Athena ?",
+        "a": "Moins de données lues : format colonne comme Parquet, partitions et compression."
+      },
+      {
+        "q": "Glue ou EMR ?",
+        "a": "Glue : ETL sans serveur et catalogue de données. EMR : contrôle complet de Spark, Hadoop et de leur configuration."
+      },
+      {
+        "q": "Kinesis ou MSK ?",
+        "a": "Kinesis : simple et intégré à AWS. MSK : compatible avec Kafka, ses outils et ses connecteurs, idéal pour migrer sans réécrire."
+      },
+      {
+        "q": "Shards provisionnés ou à la demande ?",
+        "a": "À la demande si le trafic est inconnu ou irrégulier. Provisionnés s'il est stable : tu paies par shard, avec 1 Mo/s en écriture chacun."
+      },
+      {
+        "q": "À quoi sert Lake Formation ?",
+        "a": "À gérer les droits d'un data lake par table, colonne et ligne, et à partager les tables entre comptes sans les copier."
+      },
+      {
+        "q": "Pourquoi choisir Apache Iceberg ?",
+        "a": "Pour modifier ou supprimer des lignes dans S3, avec des transactions et la lecture d'un état passé de la table."
+      },
+      {
+        "q": "Redshift Spectrum ou chargement dans Redshift ?",
+        "a": "Spectrum interroge S3 sans charger les données, bien pour l'historique. Charge dans Redshift ce que tu lis souvent."
+      }
+    ]
+  },
+  "vpc": {
+    "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "items": [
+      {
+        "q": "Security group ou network ACL ?",
+        "a": "Security group : au niveau de l'interface, à états, autorisations seulement. Network ACL : au niveau du sous-réseau, sans état, autorise et refuse."
+      },
+      {
+        "q": "Peering, Transit Gateway ou PrivateLink ?",
+        "a": "Peering : deux VPC, trafic direct. Transit Gateway : beaucoup de réseaux. PrivateLink : exposer un seul service."
+      },
+      {
+        "q": "Le peering est-il transitif ?",
+        "a": "Non. Si A est relié à B et B à C, A ne joint pas C. Les plages CIDR ne doivent pas non plus se chevaucher."
+      },
+      {
+        "q": "Gateway endpoint ou interface endpoint ?",
+        "a": "Gateway : S3 et DynamoDB, gratuit, par table de routage. Interface : la plupart des services, IP privée, payant, joignable depuis le site local."
+      },
+      {
+        "q": "NAT gateway ou internet gateway ?",
+        "a": "L'internet gateway relie les sous-réseaux publics. La NAT gateway laisse sortir les sous-réseaux privés sans accepter d'entrée."
+      },
+      {
+        "q": "Pourquoi centraliser les NAT gateways ?",
+        "a": "Pour en payer moins : les VPC sortent par un VPC commun, via Transit Gateway. Mais chaque Go paie alors aussi le Transit Gateway."
+      },
+      {
+        "q": "Combien de NAT gateways faut-il ?",
+        "a": "Une par AZ en production : la panne d'une zone ne coupe pas les autres, et tu évites le transfert entre AZ."
+      },
+      {
+        "q": "À quoi servent les VPC Flow Logs ?",
+        "a": "À voir qui parle à qui, et si le trafic est accepté ou refusé. Ils ne contiennent jamais le contenu des échanges."
+      },
+      {
+        "q": "Peut-on agrandir un VPC ?",
+        "a": "On ne modifie pas son bloc CIDR principal, mais on peut ajouter des blocs secondaires. Vérifie qu'ils ne chevauchent aucun réseau relié."
+      },
+      {
+        "q": "Network Firewall ou security groups ?",
+        "a": "Security groups pour filtrer par instance. Network Firewall pour inspecter tout le trafic d'un VPC, filtrer par domaine et bloquer des signatures."
+      }
+    ]
+  },
+  "hybride": {
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "items": [
+      {
+        "q": "Direct Connect ou VPN ?",
+        "a": "Direct Connect : débit et latence constants, mais délai d'installation. VPN : prêt en quelques minutes, chiffré, par internet. Souvent, le VPN sert de secours."
+      },
+      {
+        "q": "Direct Connect est-il chiffré ?",
+        "a": "Pas par défaut. Ajoute MACsec sur les connexions compatibles, ou un VPN IPsec par-dessus."
+      },
+      {
+        "q": "Quel débit pour un tunnel VPN ?",
+        "a": "Jusqu'à 1,25 Gbit/s en standard, et 5 Gbit/s avec les tunnels à large bande passante."
+      },
+      {
+        "q": "À quoi sert une Direct Connect gateway ?",
+        "a": "À joindre des VPC de plusieurs Régions et comptes avec une même connexion. Elle ne fait pas communiquer les VPC entre eux."
+      },
+      {
+        "q": "Outposts, Local Zones ou EKS Anywhere ?",
+        "a": "Outposts : matériel AWS chez toi. Local Zones : AWS près d'une grande ville. EKS Anywhere : Kubernetes sur ton propre matériel."
+      },
+      {
+        "q": "Quelle interface virtuelle choisir ?",
+        "a": "Privée : vers des VPC. Publique : vers les services publics d'AWS. Transit : vers un Transit Gateway."
+      },
+      {
+        "q": "Comment survivre à la perte d'un site Direct Connect ?",
+        "a": "Avec des connexions sur deux sites distincts. Pour la résilience maximale, deux équipements différents sur chaque site."
+      },
+      {
+        "q": "Un LAG apporte-t-il de la résilience ?",
+        "a": "Peu : il regroupe des liens sur le même équipement AWS. Il sert surtout à augmenter le débit."
+      },
+      {
+        "q": "Quel type de Storage Gateway choisir ?",
+        "a": "S3 File Gateway : fichiers en NFS ou SMB vers S3. Volume Gateway : disques iSCSI. Tape Gateway : sauvegardes sur bandes virtuelles."
+      },
+      {
+        "q": "Comment dépasser le débit d'un tunnel VPN ?",
+        "a": "Avec un Transit Gateway et ECMP, qui répartit le trafic sur plusieurs tunnels. Une passerelle virtuelle privée ne le permet pas."
+      }
+    ]
+  },
+  "dns": {
+    "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "items": [
+      {
+        "q": "Quelle politique de routage choisir ?",
+        "a": "Failover pour l'actif/passif, latence pour la rapidité, géolocalisation pour la conformité, pondérée pour un déploiement progressif."
+      },
+      {
+        "q": "Alias ou CNAME ?",
+        "a": "L'alias pointe vers une ressource AWS, fonctionne à la racine du domaine et ses requêtes vers AWS sont gratuites. Le CNAME est interdit à la racine."
+      },
+      {
+        "q": "Route 53 ou Global Accelerator ?",
+        "a": "Route 53 répond par DNS, donc dépend des caches. Global Accelerator donne deux IP fixes et bascule sans attendre le DNS."
+      },
+      {
+        "q": "Resolver inbound ou outbound ?",
+        "a": "Inbound : le site local interroge le DNS d'AWS. Outbound : le VPC interroge le DNS local, selon des règles."
+      },
+      {
+        "q": "Comment surveiller une ressource privée ?",
+        "a": "Les contrôles de santé Route 53 viennent d'internet. Pour une ressource privée, appuie le contrôle sur une alarme CloudWatch."
+      },
+      {
+        "q": "Géolocalisation ou latence ?",
+        "a": "Géolocalisation : selon le pays de l'utilisateur, pour la loi ou la langue. Latence : vers la Région qui répond le plus vite."
+      },
+      {
+        "q": "Qu'est-ce qu'un DNS split-horizon ?",
+        "a": "Le même nom de domaine dans une zone publique et une zone privée. Le VPC reçoit l'adresse interne, internet l'adresse publique."
+      },
+      {
+        "q": "Comment partager une zone privée entre comptes ?",
+        "a": "En l'associant aux VPC des autres comptes. Pour des règles de transfert, partage-les avec AWS RAM ou un profil Route 53."
+      },
+      {
+        "q": "Quel TTL choisir pour une bascule ?",
+        "a": "Court, autour de 60 secondes : les clients gardent moins longtemps l'ancienne adresse. Les alias vers AWS ont un TTL fixé par AWS."
+      },
+      {
+        "q": "À quoi sert Application Recovery Controller ?",
+        "a": "À basculer entre Régions par des interrupteurs très fiables, et à éloigner le trafic d'une AZ en difficulté avec zonal shift."
+      }
+    ]
+  },
+  "cloudfront": {
+    "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "items": [
+      {
+        "q": "Comment réserver un bucket S3 à CloudFront ?",
+        "a": "Avec Origin Access Control (OAC) et une politique de bucket qui n'autorise que ta distribution. OAC remplace l'ancien OAI."
+      },
+      {
+        "q": "URL signée ou cookie signé ?",
+        "a": "URL signée pour un fichier précis. Cookie signé pour plusieurs fichiers, sans changer les adresses."
+      },
+      {
+        "q": "CloudFront Functions ou Lambda@Edge ?",
+        "a": "Functions : transformations très courtes, sous la milliseconde, sans accès au corps. Lambda@Edge : jusqu'à 30 secondes, réseau et corps de requête."
+      },
+      {
+        "q": "WAF, Shield Standard ou Shield Advanced ?",
+        "a": "WAF filtre le HTTP. Shield Standard protège gratuitement des attaques réseau. Advanced ajoute des experts et une protection des coûts."
+      },
+      {
+        "q": "Dans quelle Région créer le certificat ?",
+        "a": "En us-east-1 pour CloudFront. Pour un load balancer, dans sa propre Région."
+      },
+      {
+        "q": "Comment améliorer le taux de cache ?",
+        "a": "Ne mets dans la clé de cache que les en-têtes, cookies et paramètres utiles. Allonge le TTL, puis ajoute Origin Shield."
+      },
+      {
+        "q": "Comment publier une nouvelle version d'un fichier ?",
+        "a": "Change son nom, par exemple app.v2.js : c'est immédiat et gratuit. L'invalidation dépanne, mais devient payante au-delà d'un quota."
+      },
+      {
+        "q": "Comment survivre à une panne de l'origine ?",
+        "a": "Avec un origin group : si l'origine principale renvoie une erreur, CloudFront essaie la seconde pour les requêtes de lecture."
+      },
+      {
+        "q": "Comment bloquer un pays ?",
+        "a": "Avec la restriction géographique de CloudFront. Pour des règles plus fines, utilise une règle géographique de WAF."
+      },
+      {
+        "q": "Que fait une règle rate-based dans WAF ?",
+        "a": "Elle bloque ou ralentit une adresse qui dépasse un nombre de requêtes sur une courte période. Utile contre les attaques par force brute."
+      }
+    ]
+  },
+  "elb": {
+    "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "items": [
+      {
+        "q": "ALB, NLB ou GWLB ?",
+        "a": "ALB : HTTP, routage par chemin ou hôte. NLB : TCP et UDP, IP fixes, très faible latence. GWLB : pare-feu et équipements réseau tiers."
+      },
+      {
+        "q": "REST API ou HTTP API ?",
+        "a": "HTTP API : plus simple et moins chère. REST API : clés et quotas par client, cache, validation, WAF et points d'accès privés."
+      },
+      {
+        "q": "Quel délai maximal pour API Gateway ?",
+        "a": "29 secondes par défaut pour l'intégration d'une REST API. Il peut être relevé pour les API régionales et privées, pas pour celles optimisées pour l'edge."
+      },
+      {
+        "q": "Comment garder une session utilisateur ?",
+        "a": "L'affinité de session dépanne. Mieux vaut sortir l'état vers ElastiCache ou DynamoDB."
+      },
+      {
+        "q": "Le cross-zone load balancing est-il payant ?",
+        "a": "Sur ALB, il est actif et sans frais de transfert entre AZ. Sur NLB et GWLB, il est désactivé par défaut et ce transfert est facturé."
+      },
+      {
+        "q": "Comment garder l'adresse IP du client ?",
+        "a": "ALB la transmet dans l'en-tête X-Forwarded-For. NLB peut conserver l'adresse source d'origine, selon le type de cible."
+      },
+      {
+        "q": "Où terminer le TLS ?",
+        "a": "Sur le load balancer, avec un certificat ACM renouvelé tout seul. Pour chiffrer de bout en bout, utilise un écouteur TCP sur un NLB."
+      },
+      {
+        "q": "Comment authentifier les appels d'une API ?",
+        "a": "IAM pour des services AWS, Cognito ou JWT pour des utilisateurs, une fonction Lambda d'autorisation pour une logique sur mesure."
+      },
+      {
+        "q": "Point d'accès régional, edge ou privé ?",
+        "a": "Edge : clients dispersés. Régional : clients proches, ou ton propre CloudFront. Privé : accès depuis un VPC seulement."
+      },
+      {
+        "q": "À quoi sert le délai de désenregistrement ?",
+        "a": "À laisser finir les requêtes en cours avant de retirer une cible. Réduis-le si tes requêtes sont courtes, pour déployer plus vite."
+      }
+    ]
+  },
+  "iam": {
+    "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "items": [
+      {
+        "q": "Qui gagne entre un Allow et un Deny ?",
+        "a": "Un refus explicite l'emporte toujours. Sans autorisation explicite, l'accès est refusé."
+      },
+      {
+        "q": "Permissions boundary ou SCP ?",
+        "a": "La boundary plafonne un utilisateur ou un rôle. La SCP plafonne des comptes entiers. Aucune des deux n'accorde de droits."
+      },
+      {
+        "q": "Comment donner un accès entre comptes ?",
+        "a": "Un rôle dans le compte cible, dont la politique de confiance nomme l'autre compte. Pour un tiers, ajoute un external ID."
+      },
+      {
+        "q": "Identity Center ou Cognito ?",
+        "a": "Identity Center pour les employés qui accèdent aux comptes AWS. Cognito pour les clients d'une application."
+      },
+      {
+        "q": "Comment éviter les clés d'accès ?",
+        "a": "Rôles pour les services AWS, OIDC pour la CI/CD, Roles Anywhere pour les serveurs hors AWS, Identity Center pour les personnes."
+      },
+      {
+        "q": "Politique d'identité ou de ressource ?",
+        "a": "D'identité : ce que ce rôle peut faire. De ressource : qui peut accéder à ce bucket ou à cette file, y compris depuis un autre compte."
+      },
+      {
+        "q": "Entre deux comptes, qui doit autoriser ?",
+        "a": "Les deux : la politique de l'identité dans son compte, et celle de la ressource dans l'autre. Avec un rôle assumé, seul le compte cible compte ensuite."
+      },
+      {
+        "q": "À quoi sert l'ABAC ?",
+        "a": "À autoriser selon des étiquettes. Une seule politique suffit pour tous les projets, même futurs, si les étiquettes sont bien protégées."
+      },
+      {
+        "q": "À quoi sert IAM Access Analyzer ?",
+        "a": "À repérer les accès ouverts vers l'extérieur et les droits inutilisés, et à proposer une politique d'après l'usage réel."
+      },
+      {
+        "q": "Combien de temps dure un rôle assumé ?",
+        "a": "Une heure par défaut, jusqu'à 12 heures selon le rôle. En enchaînant deux rôles, la session est limitée à une heure."
+      }
+    ]
+  },
+  "kms": {
+    "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "items": [
+      {
+        "q": "Clé gérée par AWS ou par le client ?",
+        "a": "Gérée par le client : politique modifiable, partage entre comptes, rotation réglable. Gérée par AWS : aucun réglage ni partage."
+      },
+      {
+        "q": "KMS ou CloudHSM ?",
+        "a": "KMS dans presque tous les cas. CloudHSM si la règle impose un HSM dédié, sous ton seul contrôle, ou une interface PKCS #11."
+      },
+      {
+        "q": "Peut-on supprimer une clé tout de suite ?",
+        "a": "Non : délai obligatoire de 7 à 30 jours. Désactive-la d'abord, car les données chiffrées deviennent illisibles après la suppression."
+      },
+      {
+        "q": "Comment KMS chiffre-t-il de gros fichiers ?",
+        "a": "Par chiffrement d'enveloppe : KMS fournit une clé de données, qui chiffre le fichier. KMS ne protège que cette clé."
+      },
+      {
+        "q": "Secrets Manager ou Parameter Store ?",
+        "a": "Secrets Manager : rotation automatique, payant. Parameter Store : configuration et secrets simples, gratuit au niveau standard, sans rotation intégrée."
+      },
+      {
+        "q": "Comment partager une clé avec un autre compte ?",
+        "a": "Autorise ce compte dans la politique de clé, puis donne le droit par IAM dans l'autre compte. Il faut une clé gérée par le client."
+      },
+      {
+        "q": "À quoi sert une clé multi-Régions ?",
+        "a": "À déchiffrer dans une autre Région sans appeler la première. Utile pour le chiffrement côté client et la reprise d'activité."
+      },
+      {
+        "q": "La rotation oblige-t-elle à rechiffrer ?",
+        "a": "Non. L'identifiant de la clé ne change pas, et KMS garde l'ancien matériel pour lire les anciennes données."
+      },
+      {
+        "q": "Certificat ACM public ou autorité privée ?",
+        "a": "Public : sites visibles sur internet, sans frais dans les services intégrés. AWS Private CA : noms internes et racine à toi, payant."
+      },
+      {
+        "q": "Comment se préparer au quantique ?",
+        "a": "ML-KEM protège l'échange de clés TLS, ML-DSA signe. Les clés AES-256 restent jugées solides."
+      }
+    ]
+  },
+  "organizations": {
+    "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "items": [
+      {
+        "q": "Une SCP donne-t-elle des droits ?",
+        "a": "Non, elle fixe un plafond. Il faut toujours une politique IAM pour autoriser."
+      },
+      {
+        "q": "SCP ou RCP ?",
+        "a": "SCP : ce que tes identités peuvent faire. RCP : qui peut accéder à tes ressources, y compris depuis l'extérieur."
+      },
+      {
+        "q": "Que faire du compte de gestion ?",
+        "a": "N'y héberge aucune charge : ni les SCP ni les RCP ne s'y appliquent. Délègue l'administration des services à un autre compte."
+      },
+      {
+        "q": "Organizations ou Control Tower ?",
+        "a": "Organizations fournit les comptes, les OU et les politiques. Control Tower s'appuie dessus et ajoute zone d'accueil, contrôles et création de comptes."
+      },
+      {
+        "q": "Comment partager une ressource entre comptes ?",
+        "a": "Avec AWS RAM : sous-réseaux, Transit Gateway, règles Resolver ou pools IPAM, sans les dupliquer."
+      },
+      {
+        "q": "Comment organiser les OU ?",
+        "a": "Par fonction et niveau de contrôle : sécurité, infrastructure, production, test, bac à sable. Pas selon l'organigramme de l'entreprise."
+      },
+      {
+        "q": "Liste d'autorisation ou de refus pour les SCP ?",
+        "a": "Refus : tout est permis sauf quelques actions, simple à maintenir. Autorisation : rien n'est permis hors de la liste, plus strict et plus lourd."
+      },
+      {
+        "q": "Comment bloquer des Régions ?",
+        "a": "Avec une SCP sur aws:RequestedRegion, en exemptant les services globaux comme IAM. Control Tower propose ce contrôle tout prêt."
+      },
+      {
+        "q": "À quoi sert un administrateur délégué ?",
+        "a": "À gérer GuardDuty, Config ou Security Hub depuis un compte de sécurité, sans travailler dans le compte de gestion."
+      },
+      {
+        "q": "Que partage la facturation consolidée ?",
+        "a": "Les remises sur volume, les Savings Plans et les instances réservées profitent à tous les comptes. Le compte de gestion peut restreindre ce partage."
+      }
+    ]
+  },
+  "detection": {
+    "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "items": [
+      {
+        "q": "Qui détecte quoi ?",
+        "a": "GuardDuty : menaces actives. Inspector : vulnérabilités. Macie : données sensibles dans S3. Detective : enquête."
+      },
+      {
+        "q": "Faut-il activer des journaux pour GuardDuty ?",
+        "a": "Non. Il lit lui-même les événements CloudTrail, les flux VPC et le DNS, sans configuration de ta part."
+      },
+      {
+        "q": "Que scanne Inspector ?",
+        "a": "Les instances EC2, les images ECR et les fonctions Lambda, en continu, à chaque nouvelle vulnérabilité publiée."
+      },
+      {
+        "q": "Comment réagir automatiquement ?",
+        "a": "Une règle EventBridge sur le résultat lance un runbook Systems Manager, une fonction Lambda ou un workflow."
+      },
+      {
+        "q": "À quoi sert Security Lake ?",
+        "a": "À centraliser les journaux de sécurité dans ton S3, au format commun OCSF, pour un SIEM ou des analyses."
+      },
+      {
+        "q": "GuardDuty ou Security Hub CSPM ?",
+        "a": "GuardDuty détecte des menaces. Security Hub CSPM note la conformité à des normes comme CIS et réunit les résultats des autres services."
+      },
+      {
+        "q": "Comment couvrir les futurs comptes ?",
+        "a": "Désigne un administrateur délégué et active l'option automatique pour les nouveaux membres de l'organisation."
+      },
+      {
+        "q": "Inspector corrige-t-il les failles ?",
+        "a": "Non, il les trouve et les classe. Patch Manager applique les correctifs, ou tu reconstruis l'image."
+      },
+      {
+        "q": "Que faire d'une instance compromise ?",
+        "a": "Isole-la avec un security group sans accès, prends un snapshot de ses disques, puis enquête. Ne la supprime pas en premier."
+      },
+      {
+        "q": "Comment trouver des données personnelles dans S3 ?",
+        "a": "Avec Macie, qui échantillonne les buckets en continu et signale les contenus sensibles."
+      }
+    ]
+  },
+  "audit": {
+    "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "items": [
+      {
+        "q": "CloudTrail, Config ou CloudWatch ?",
+        "a": "CloudTrail : qui a fait quoi. Config : à quoi ressemblait la ressource et est-elle conforme. CloudWatch : comment elle se comporte."
+      },
+      {
+        "q": "Combien de temps CloudTrail garde-t-il l'historique ?",
+        "a": "90 jours pour l'historique d'événements. Au-delà, crée un trail vers S3."
+      },
+      {
+        "q": "Les accès aux objets S3 sont-ils tracés ?",
+        "a": "Pas par défaut. Il faut activer les événements de données, facturés en plus."
+      },
+      {
+        "q": "Une règle Config bloque-t-elle une action ?",
+        "a": "Non, elle constate et peut corriger après coup. Pour empêcher : SCP ou CloudFormation Hooks."
+      },
+      {
+        "q": "Où trouver les certifications d'AWS ?",
+        "a": "Dans AWS Artifact : rapports SOC, PCI et ISO, et accords à signer."
+      },
+      {
+        "q": "Événements de gestion ou de données ?",
+        "a": "Gestion : créer ou modifier une ressource, tracé par défaut. Données : lire un objet S3 ou appeler une fonction, à activer et payant."
+      },
+      {
+        "q": "Comment protéger les journaux d'audit ?",
+        "a": "Trail d'organisation vers un compte dédié, Object Lock en mode compliance et validation de l'intégrité des fichiers."
+      },
+      {
+        "q": "À quoi sert un agrégateur Config ?",
+        "a": "À voir en un seul endroit les ressources et la conformité de plusieurs comptes et Régions. Il lit, il ne corrige rien."
+      },
+      {
+        "q": "Qu'est-ce qu'un conformance pack ?",
+        "a": "Un ensemble de règles Config et de corrections, déployé d'un bloc dans toute l'organisation, par exemple pour PCI DSS."
+      },
+      {
+        "q": "Comment tracer les prompts envoyés à Bedrock ?",
+        "a": "Active la journalisation des invocations, vers S3 ou CloudWatch Logs. CloudTrail dit seulement qui a appelé quel modèle."
+      }
+    ]
+  },
+  "messagerie": {
+    "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+    "items": [
+      {
+        "q": "SQS, SNS ou EventBridge ?",
+        "a": "SQS : file, un message traité par un consommateur. SNS : diffusion à de nombreux abonnés. EventBridge : routage par règles, entre services, comptes et SaaS."
+      },
+      {
+        "q": "File standard ou FIFO ?",
+        "a": "Standard : débit presque illimité, doublons et désordre possibles. FIFO : ordre par groupe et déduplication, débit limité."
+      },
+      {
+        "q": "Quelles sont les limites de SQS ?",
+        "a": "1 Mio par message, conservation de 4 jours par défaut et 14 au plus, délai de visibilité de 12 heures au plus."
+      },
+      {
+        "q": "Comment régler le délai de visibilité ?",
+        "a": "Au-dessus de la durée de traitement, sinon le message est traité deux fois. Avec Lambda, AWS conseille au moins six fois le délai de la fonction."
+      },
+      {
+        "q": "Quand choisir Amazon MQ ?",
+        "a": "Pour migrer une application qui parle JMS, AMQP, MQTT ou STOMP sans la réécrire."
+      },
+      {
+        "q": "À quoi sert une dead-letter queue ?",
+        "a": "À mettre de côté les messages qui échouent plusieurs fois, sans bloquer les autres. Ajoute une alarme, puis rejoue-les après correction."
+      },
+      {
+        "q": "Pourquoi activer le long polling ?",
+        "a": "Pour attendre un message jusqu'à 20 secondes au lieu d'interroger à vide. Moins d'appels, donc moins cher."
+      },
+      {
+        "q": "Comment garder l'ordre avec FIFO ?",
+        "a": "Par le message group ID : l'ordre vaut dans un groupe. Prends l'identifiant du client ou du compte, pour garder du parallélisme."
+      },
+      {
+        "q": "Comment envoyer un même message à plusieurs services ?",
+        "a": "Avec un fan-out : un topic SNS, et une file SQS par service. Chacun avance à son rythme."
+      },
+      {
+        "q": "EventBridge Pipes ou Scheduler ?",
+        "a": "Pipes relie une source à une cible, avec filtre et enrichissement. Scheduler déclenche une action à une date ou à intervalle régulier."
+      }
+    ]
+  },
+  "step-functions": {
+    "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+    "items": [
+      {
+        "q": "Standard ou Express ?",
+        "a": "Standard : jusqu'à un an, chaque étape une seule fois, historique. Express : 5 minutes au plus, très gros volumes, étapes idempotentes."
+      },
+      {
+        "q": "Comment attendre une réponse humaine ?",
+        "a": "Avec un task token : le workflow Standard se met en pause, sans calcul facturé, jusqu'au rappel."
+      },
+      {
+        "q": "Quelle taille de données entre deux étapes ?",
+        "a": "256 Kio. Au-delà, range les données dans S3 et passe leur adresse."
+      },
+      {
+        "q": "Comment gérer les erreurs ?",
+        "a": "Retry pour réessayer avec un délai croissant, Catch pour passer à une étape de secours ou de compensation."
+      },
+      {
+        "q": "Step Functions ou durable functions ?",
+        "a": "Step Functions pour orchestrer de nombreux services AWS visuellement. Durable functions pour un workflow écrit dans le code Lambda."
+      },
+      {
+        "q": "Comment traiter des millions d'éléments ?",
+        "a": "Avec l'état Map en mode distribué : il lit une liste dans S3 et lance jusqu'à 10 000 exécutions en parallèle."
+      },
+      {
+        "q": "Qu'est-ce que le pattern saga ?",
+        "a": "Une suite d'étapes où chaque échec déclenche des actions qui annulent les précédentes. On l'écrit avec Catch et des étapes de compensation."
+      },
+      {
+        "q": "Faut-il une fonction Lambda à chaque étape ?",
+        "a": "Non. Step Functions appelle directement la plupart des services AWS. Garde Lambda pour ta logique métier."
+      },
+      {
+        "q": "Comment attendre la fin d'un traitement long ?",
+        "a": "Avec le mode .sync, qui attend la fin d'une tâche ECS, Glue ou Batch sans boucle à écrire. Il est réservé à Standard."
+      },
+      {
+        "q": "Pourquoi la facture grimpe-t-elle ?",
+        "a": "Standard facture chaque transition d'état. Pour de courtes exécutions massives et rejouables, Express coûte bien moins."
+      }
+    ]
+  },
+  "bedrock": {
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "items": [
+      {
+        "q": "RAG ou fine-tuning ?",
+        "a": "RAG pour des connaissances privées qui changent, avec citations. Fine-tuning pour un style, un format ou une tâche très spécifique."
+      },
+      {
+        "q": "Bedrock ou SageMaker AI ?",
+        "a": "Bedrock : modèles prêts à l'emploi par API, sans infrastructure. SageMaker AI : tes propres modèles et le contrôle de l'hébergement."
+      },
+      {
+        "q": "Que filtrent les Guardrails ?",
+        "a": "Sujets interdits, contenus nuisibles, mots, données sensibles et réponses non fondées sur les sources, en entrée comme en sortie."
+      },
+      {
+        "q": "Comment réduire la facture ?",
+        "a": "Modèle plus petit, prompt caching pour un préfixe répété, batch pour le différé, niveau Flex si l'attente est acceptable."
+      },
+      {
+        "q": "Comment garder le trafic privé ?",
+        "a": "Avec un interface endpoint PrivateLink et sa politique. Un profil d'inférence géographique garde le traitement dans une zone comme l'UE."
+      },
+      {
+        "q": "Quel stockage vectoriel choisir ?",
+        "a": "S3 Vectors pour un gros volume peu interrogé, OpenSearch pour la vitesse et la recherche hybride, Aurora pgvector si tes données y sont déjà."
+      },
+      {
+        "q": "Comment améliorer un RAG qui répond mal ?",
+        "a": "Regarde d'abord les passages retrouvés. Ajuste le découpage, ajoute la recherche hybride, puis un reranker."
+      },
+      {
+        "q": "Mes données entraînent-elles les modèles ?",
+        "a": "Non. AWS indique que tes prompts et réponses ne servent pas à entraîner les modèles de base."
+      },
+      {
+        "q": "Quel niveau de service choisir ?",
+        "a": "Priority pour un échange qui doit rester rapide, Standard par défaut, Flex pour un travail patient, Reserved pour une capacité garantie."
+      },
+      {
+        "q": "Comment comparer deux modèles ?",
+        "a": "Avec Bedrock Evaluations, sur ton propre jeu de questions. Fixe un score minimal et bloque la livraison en dessous."
+      }
+    ]
+  },
+  "agents": {
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "items": [
+      {
+        "q": "Que contient AgentCore ?",
+        "a": "Entre autres : Runtime (exécuter), Gateway (outils), Identity (accès), Memory (mémoire), Policy (règles), Observability (traces) et Evaluations (qualité)."
+      },
+      {
+        "q": "Faut-il un framework précis ?",
+        "a": "Non. AgentCore accepte des frameworks open source comme Strands ou LangGraph, et plusieurs modèles."
+      },
+      {
+        "q": "Guardrails ou AgentCore Policy ?",
+        "a": "Guardrails contrôle le contenu. Policy contrôle les actions : quel outil, avec quels paramètres, pour quel utilisateur."
+      },
+      {
+        "q": "Où placer une validation humaine ?",
+        "a": "Dans l'orchestration, par exemple Step Functions avec un task token. Une consigne dans le prompt ne garantit rien."
+      },
+      {
+        "q": "Comment un agent accède-t-il à un outil tiers ?",
+        "a": "AgentCore Identity obtient un jeton OAuth au nom de l'utilisateur et le garde dans un coffre. L'agent ne voit jamais le mot de passe."
+      },
+      {
+        "q": "Agent ou workflow fixe ?",
+        "a": "Workflow si les étapes sont connues : plus fiable et moins cher. Agent si le chemin dépend de la demande et des résultats obtenus."
+      },
+      {
+        "q": "Qu'est-ce que MCP ?",
+        "a": "Un protocole ouvert qui décrit des outils à un modèle. AgentCore Gateway expose tes API et tes fonctions Lambda sous cette forme."
+      },
+      {
+        "q": "Combien de temps dure une session d'agent ?",
+        "a": "Jusqu'à 8 heures dans AgentCore Runtime, isolée dans sa propre microVM. Pour garder un souvenir après la session, utilise Memory."
+      },
+      {
+        "q": "Comment se protéger d'une injection de prompt ?",
+        "a": "Limite les droits de l'agent, contrôle chaque appel d'outil avec Policy, filtre avec Guardrails et fais valider les actions sensibles."
+      },
+      {
+        "q": "Comment savoir si un agent travaille bien ?",
+        "a": "Observability montre chaque étape et chaque outil appelé. Evaluations note la qualité des réponses, avant et après la mise en ligne."
+      }
+    ]
+  },
+  "sagemaker": {
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+    "items": [
+      {
+        "q": "Quel mode d'inférence choisir ?",
+        "a": "Temps réel : réponse immédiate. Serverless : trafic irrégulier. Asynchrone : gros fichiers. Batch transform : jeu de données complet."
+      },
+      {
+        "q": "Quelles limites pour chaque mode ?",
+        "a": "Temps réel : 25 Mo et 60 secondes. Serverless : 4 Mo et 60 secondes, sans GPU. Asynchrone : 1 Go et une heure."
+      },
+      {
+        "q": "Peut-on descendre à zéro instance ?",
+        "a": "Oui en asynchrone, avec l'auto scaling. Le serverless ne facture rien au repos."
+      },
+      {
+        "q": "Comment détecter la dérive d'un modèle ?",
+        "a": "En comparant régulièrement données et prédictions à une référence. Model Monitor est fermé aux nouveaux clients : AWS propose des solutions open source."
+      },
+      {
+        "q": "Comment réduire le coût ?",
+        "a": "SageMaker AI Savings Plans pour un usage stable, plusieurs modèles sur un même endpoint, et asynchrone pour les pics espacés."
+      },
+      {
+        "q": "Comment tester un nouveau modèle sans risque ?",
+        "a": "Shadow test : il reçoit une copie du trafic sans répondre. Variantes de production : il répond à un petit pourcentage des clients."
+      },
+      {
+        "q": "À quoi sert un endpoint multi-modèles ?",
+        "a": "À héberger de nombreux modèles du même framework sur les mêmes instances. Un modèle peu demandé peut subir un démarrage à froid."
+      },
+      {
+        "q": "Comment entraîner moins cher ?",
+        "a": "Avec l'entraînement sur Spot géré et des checkpoints, pour reprendre après une interruption."
+      },
+      {
+        "q": "À quoi sert SageMaker Pipelines ?",
+        "a": "À enchaîner préparation, entraînement, évaluation et enregistrement d'un modèle, de façon répétable et tracée."
+      },
+      {
+        "q": "Où suivre les versions d'un modèle ?",
+        "a": "Dans le Model Registry : versions, métriques et statut d'approbation, qui peut déclencher le déploiement."
+      }
+    ]
+  },
+  "cloudformation": {
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "items": [
+      {
+        "q": "CloudFormation ou CDK ?",
+        "a": "CloudFormation : modèles déclaratifs YAML ou JSON. CDK : du code (TypeScript, Python...) qui génère ces modèles."
+      },
+      {
+        "q": "Comment savoir si une ressource sera remplacée ?",
+        "a": "Crée un change set avant la mise à jour : il signale les remplacements."
+      },
+      {
+        "q": "Comment protéger une base de données ?",
+        "a": "DeletionPolicy et UpdateReplacePolicy à Snapshot ou Retain, et la protection contre la suppression de la pile."
+      },
+      {
+        "q": "Combien de ressources par modèle ?",
+        "a": "500 au plus. Au-delà, découpe en piles imbriquées ou séparées."
+      },
+      {
+        "q": "Comment déployer dans tous les comptes ?",
+        "a": "Avec les StackSets gérés par Organizations et le déploiement automatique, qui couvre aussi les futurs comptes. Le compte de gestion n'est pas inclus."
+      },
+      {
+        "q": "Piles imbriquées ou exports ?",
+        "a": "Imbriquées pour des morceaux qui vivent ensemble. Exports pour partager une valeur entre piles indépendantes, mais un export utilisé ne peut plus changer."
+      },
+      {
+        "q": "Comment intégrer des ressources créées à la main ?",
+        "a": "IaC generator les analyse et écrit le modèle, puis tu les importes dans une pile sans les recréer."
+      },
+      {
+        "q": "Comment repérer un changement fait en console ?",
+        "a": "Avec la détection de dérive, à la demande ou par une règle AWS Config planifiée."
+      },
+      {
+        "q": "Comment bloquer un modèle non conforme ?",
+        "a": "Avec un CloudFormation Hook, qui vérifie les propriétés avant la création et peut faire échouer l'opération."
+      },
+      {
+        "q": "Que se passe-t-il si une mise à jour échoue ?",
+        "a": "CloudFormation revient à l'état précédent par défaut. Si ce retour échoue aussi, corrige la cause puis reprends le rollback."
+      }
+    ]
+  },
+  "cicd": {
+    "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+    "items": [
+      {
+        "q": "Qui fait quoi ?",
+        "a": "CodePipeline orchestre, CodeBuild compile et teste, CodeDeploy déploie, ECR stocke les images."
+      },
+      {
+        "q": "Bleu/vert, canary ou rolling ?",
+        "a": "Bleu/vert : deux environnements, retour immédiat. Canary : un petit pourcentage d'abord. Rolling : par lots, sans doubler la capacité."
+      },
+      {
+        "q": "Comment revenir en arrière automatiquement ?",
+        "a": "Une alarme CloudWatch liée à CodeDeploy, ou le circuit breaker avec rollback pour ECS."
+      },
+      {
+        "q": "Que faut-il pour déployer dans un autre compte ?",
+        "a": "Un rôle dans le compte cible, un accès au bucket d'artefacts et une clé KMS gérée par le client et partagée."
+      },
+      {
+        "q": "Comment déployer depuis GitHub sans clé ?",
+        "a": "Avec un fournisseur OIDC dans IAM et un rôle limité au dépôt et à la branche."
+      },
+      {
+        "q": "Comment analyser les images de conteneurs ?",
+        "a": "Analyse renforcée d'ECR avec Inspector, en continu, et une étape du pipeline qui échoue en cas de faille critique."
+      },
+      {
+        "q": "Comment garantir l'origine du code ?",
+        "a": "Signe-le avec AWS Signer. Lambda peut refuser tout paquet non signé ou modifié."
+      },
+      {
+        "q": "Pourquoi garder le même artefact partout ?",
+        "a": "Pour livrer en production exactement ce qui a été testé. On construit une fois, puis on promeut d'un environnement à l'autre."
+      },
+      {
+        "q": "Où garder les secrets d'un pipeline ?",
+        "a": "Dans Secrets Manager ou Parameter Store, lus par le rôle de CodeBuild. Jamais en clair dans le dépôt ou les variables."
+      },
+      {
+        "q": "Canary ou linear dans CodeDeploy ?",
+        "a": "Canary : un petit pourcentage, une pause, puis tout. Linear : des paliers égaux à intervalle régulier."
+      }
+    ]
+  },
+  "cloudwatch": {
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "items": [
+      {
+        "q": "La mémoire d'une instance est-elle mesurée ?",
+        "a": "Pas par défaut, ni l'espace disque. Il faut installer l'agent CloudWatch."
+      },
+      {
+        "q": "Métriques, logs ou traces ?",
+        "a": "Métriques : quelque chose ne va pas. Traces : où. Logs : pourquoi."
+      },
+      {
+        "q": "À quoi sert une alarme composite ?",
+        "a": "À combiner plusieurs alarmes avec ET, OU et NON, pour recevoir une seule notification utile."
+      },
+      {
+        "q": "Synthetics ou RUM ?",
+        "a": "Synthetics : un robot teste ton parcours en continu. RUM : mesure ce que vivent les vrais visiteurs."
+      },
+      {
+        "q": "Comment réduire le coût des logs ?",
+        "a": "Fixe une rétention, filtre à la source, utilise la classe Essentials (ex-Infrequent Access) et archive dans S3."
+      },
+      {
+        "q": "Comment surveiller plusieurs comptes ?",
+        "a": "Avec l'observabilité entre comptes : un compte central lit métriques, logs et traces des autres, sans les copier."
+      },
+      {
+        "q": "Comment centraliser les logs dans S3 ?",
+        "a": "Avec des filtres d'abonnement vers Data Firehose, en quasi temps réel. La tâche d'export convient à un besoin ponctuel."
+      },
+      {
+        "q": "Sur quoi faut-il alerter ?",
+        "a": "Sur ce que vit l'utilisateur : latence, erreurs, SLO. Le CPU et la mémoire servent surtout à chercher la cause."
+      },
+      {
+        "q": "Que faire sans seuil évident ?",
+        "a": "Utilise la détection d'anomalies : l'alarme suit une plage normale apprise sur l'historique de la métrique."
+      },
+      {
+        "q": "Comment créer une métrique à partir des logs ?",
+        "a": "Avec un filtre de métriques sur le groupe de logs, ou le format EMF écrit par l'application. Les filtres exigent la classe Standard."
+      }
+    ]
+  },
+  "systems-manager": {
+    "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
+    "items": [
+      {
+        "q": "Comment se connecter sans SSH ?",
+        "a": "Avec Session Manager : ni port ouvert, ni bastion, ni clé. Les accès sont contrôlés par IAM et peuvent être journalisés."
+      },
+      {
+        "q": "Run Command ou Automation ?",
+        "a": "Run Command exécute un script sur des machines. Automation enchaîne des étapes, y compris des appels à l'API AWS et des approbations."
+      },
+      {
+        "q": "Que faut-il sur une instance ?",
+        "a": "L'agent SSM, un accès réseau au service et des droits IAM, par un profil d'instance ou la configuration par défaut du compte."
+      },
+      {
+        "q": "Peut-on gérer des serveurs hors AWS ?",
+        "a": "Oui, avec une activation hybride et l'agent SSM."
+      },
+      {
+        "q": "Comment fonctionne Patch Manager ?",
+        "a": "Une baseline dit quels correctifs, un patch group quelles machines, une fenêtre de maintenance quand."
+      },
+      {
+        "q": "Parameter Store : standard ou avancé ?",
+        "a": "Standard : 4 Ko et gratuit. Avancé : 8 Ko et des politiques d'expiration, payant."
+      },
+      {
+        "q": "Comment limiter les dégâts d'une automatisation ?",
+        "a": "Fixe une simultanéité maximale et un seuil d'erreurs : elle avance par petits groupes et s'arrête si trop d'échecs surviennent."
+      },
+      {
+        "q": "Qu'est-ce que State Manager ?",
+        "a": "Il applique et maintient une configuration sur les machines à intervalle régulier, par exemple un agent toujours installé."
+      },
+      {
+        "q": "Comment gérer des instances sans accès internet ?",
+        "a": "Avec des interface endpoints pour Systems Manager dans le VPC. Aucun port entrant n'est nécessaire."
+      },
+      {
+        "q": "Peut-on demander une approbation ?",
+        "a": "Oui : une étape d'approbation met le runbook Automation en pause jusqu'à l'accord des personnes désignées."
+      }
+    ]
+  },
+  "couts": {
+    "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
+    "items": [
+      {
+        "q": "Savings Plans ou instances réservées ?",
+        "a": "Compute Savings Plans pour la souplesse (EC2, Fargate, Lambda). EC2 Instance Savings Plans pour une remise plus forte sur une famille et une Région."
+      },
+      {
+        "q": "Existe-t-il des Savings Plans pour les bases ?",
+        "a": "Oui, les Database Savings Plans : RDS, Aurora, DynamoDB, ElastiCache et d'autres, jusqu'à 35 % de remise."
+      },
+      {
+        "q": "Budgets ou Cost Anomaly Detection ?",
+        "a": "Budgets : alerte à un seuil que tu fixes. Anomaly Detection : repère un écart inhabituel, sans seuil par service."
+      },
+      {
+        "q": "Cost Explorer ou CUR ?",
+        "a": "Cost Explorer : graphiques et prévisions. Cost and Usage Report : détail par ressource et par heure, à interroger avec Athena."
+      },
+      {
+        "q": "Pourquoi mes étiquettes n'apparaissent-elles pas ?",
+        "a": "Il faut les activer comme étiquettes de répartition des coûts. Pour les coûts passés, un rattrapage se demande à part."
+      },
+      {
+        "q": "Dans quel ordre réduire la facture ?",
+        "a": "Supprime l'inutile, ajuste la taille, modernise (gp3, Graviton), puis engage-toi avec un Savings Plan. Pas l'inverse."
+      },
+      {
+        "q": "Quels transferts sont payants ?",
+        "a": "La sortie vers internet, entre Régions et entre AZ. L'entrée depuis internet est gratuite, comme l'accès à S3 et DynamoDB par gateway endpoint."
+      },
+      {
+        "q": "Comment répartir un coût partagé ?",
+        "a": "Avec Cost Categories et une règle de partage. Pour des conteneurs, active split cost allocation data."
+      },
+      {
+        "q": "Comment suivre le coût de Bedrock par application ?",
+        "a": "Avec un profil d'inférence étiqueté par application, puis l'étiquette activée pour la répartition des coûts."
+      },
+      {
+        "q": "Un budget peut-il bloquer une dépense ?",
+        "a": "Il peut agir au seuil : appliquer une politique IAM ou une SCP, arrêter des instances EC2 ou RDS. Les données de coût sont rafraîchies au moins une fois par jour, pas en direct."
+      }
+    ]
+  },
+  "reprise": {
+    "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "items": [
+      {
+        "q": "RTO ou RPO ?",
+        "a": "RTO : combien de temps d'arrêt tu acceptes. RPO : combien de données tu acceptes de perdre."
+      },
+      {
+        "q": "Quelle stratégie de reprise choisir ?",
+        "a": "Du moins cher au plus rapide : sauvegarde et restauration (heures), pilot light, warm standby (minutes), actif/actif (proche de zéro)."
+      },
+      {
+        "q": "Pilot light ou warm standby ?",
+        "a": "Pilot light : seules les données tournent, le reste est à démarrer. Warm standby : une version réduite sert déjà du trafic."
+      },
+      {
+        "q": "Comment protéger les sauvegardes d'un rançongiciel ?",
+        "a": "Copie dans un compte isolé et Backup Vault Lock en mode compliance, que personne ne peut lever."
+      },
+      {
+        "q": "Multi-AZ suffit-il ?",
+        "a": "Contre la panne d'une AZ, oui. Pas contre la perte d'une Région ni une suppression accidentelle, qui est répliquée."
+      },
+      {
+        "q": "À quoi sert Elastic Disaster Recovery ?",
+        "a": "À répliquer des serveurs entiers en continu vers une zone peu coûteuse, puis à les démarrer en quelques minutes en cas de sinistre."
+      },
+      {
+        "q": "Resilience Hub ou Fault Injection Service ?",
+        "a": "Resilience Hub évalue si l'architecture peut tenir ses objectifs. Fault Injection Service le prouve en provoquant une panne contrôlée."
+      },
+      {
+        "q": "Combien d'instances pour survivre à une AZ ?",
+        "a": "Divise le besoin par le nombre de zones moins une. Pour 6 instances sur 3 zones : 3 par zone, soit 9."
+      },
+      {
+        "q": "DynamoDB global tables ou Aurora Global Database ?",
+        "a": "Global tables : écriture dans toutes les Régions. Aurora : une seule Région écrit, les autres lisent et peuvent prendre le relais."
+      },
+      {
+        "q": "Pourquoi tester la restauration ?",
+        "a": "Une sauvegarde réussie ne prouve rien. Seul un exercice révèle un droit manquant, un quota trop bas ou un délai trop long."
+      }
+    ]
+  },
+  "migration": {
+    "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+    "items": [
+      {
+        "q": "Quelles sont les 7 stratégies ?",
+        "a": "Retire, retain, rehost, relocate, repurchase, replatform et refactor, de l'abandon à la réécriture."
+      },
+      {
+        "q": "MGN, DMS ou DataSync ?",
+        "a": "MGN : serveurs entiers. DMS : bases de données. DataSync : fichiers."
+      },
+      {
+        "q": "Comment migrer une base avec peu d'arrêt ?",
+        "a": "DMS copie tout, puis suit les changements (CDC) jusqu'à la bascule. Si le moteur change, convertis d'abord le schéma avec AWS SCT ou DMS Schema Conversion."
+      },
+      {
+        "q": "Réseau ou transfert physique ?",
+        "a": "Fais le calcul : 100 To prennent environ 9 à 10 jours à 1 Gbit/s. Si c'est trop long, pense à Data Transfer Terminal."
+      },
+      {
+        "q": "Snowball Edge est-il encore proposé ?",
+        "a": "Pas aux nouveaux clients. AWS oriente vers DataSync, Data Transfer Terminal ou ses partenaires."
+      },
+      {
+        "q": "Par quoi commencer ?",
+        "a": "Par l'inventaire et les dépendances, puis des vagues de migration. Déplace ensemble ce qui communique, en commençant par du simple."
+      },
+      {
+        "q": "Rehost, replatform ou refactor ?",
+        "a": "Rehost : tel quel, rapide. Replatform : vers un service géré, peu de changements. Refactor : réécrire, plus long mais plus de gains."
+      },
+      {
+        "q": "Qu'est-ce que le strangler fig ?",
+        "a": "Une façade devant l'ancienne application, puis les fonctions remplacées une par une. Chaque étape reste réversible."
+      },
+      {
+        "q": "Que fait AWS Transform ?",
+        "a": "Il aide à analyser, documenter et moderniser mainframes, VMware et .NET, avec des agents IA."
+      },
+      {
+        "q": "Comment estimer un temps de transfert ?",
+        "a": "Volume en bits divisé par le débit réel. Un téraoctet à 100 Mbit/s prend environ 22 heures, sans compter les pertes."
+      }
+    ]
+  }
 }

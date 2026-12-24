@@ -27,6 +27,7 @@ pub fn router(config: Config) -> Router {
         .route("/api/dashboard", get(dashboard))
         .route("/api/session", get(session))
         .route("/api/topics", get(topics))
+        .route("/api/faq", get(faq))
         .route("/api/topics/{id}", get(topic))
         .route("/api/answers", post(answer))
         .route("/api/profile", put(save_profile))
@@ -225,6 +226,17 @@ async fn topics(user: User) -> Result<Json<Value>> {
         })
     });
     Ok(Json(list.collect()))
+}
+
+/// Toutes les FAQ d'un coup, pour chercher dedans sans autre appel.
+async fn faq(_: User) -> Json<Value> {
+    let list = bank::TOPICS.iter().map(|t| {
+        json!({
+            "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
+            "faq": bank::FAQ.get(&t.id),
+        })
+    });
+    Json(list.collect())
 }
 
 /// Les énoncés seulement : le titre d'une question donne souvent la réponse.

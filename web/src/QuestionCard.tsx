@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type Question, type TopicDetail } from './api'
 import { useLoad } from './hooks'
 import { Icon } from './Icon'
-import { FaqList } from './Topics'
+import { FaqList } from './Faq'
 
 type Props = {
   question: Question

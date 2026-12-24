@@ -4,6 +4,7 @@ import { flushAnswers, supabase } from './api'
 import { Auth } from './Auth'
 import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
+import { Faq, FaqTopic } from './Faq'
 import { Home } from './Home'
 import { useRoute } from './hooks'
 import { Icon } from './Icon'
@@ -12,8 +13,9 @@ import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
 
 const TABS = [
-  { to: '', label: "Aujourd'hui", icon: 'home' },
-  { to: 'sujets', label: "S'entraîner", icon: 'grid' },
+  { to: '', label: 'Accueil', icon: 'home' },
+  { to: 'sujets', label: 'Questions', icon: 'grid' },
+  { to: 'faq', label: 'FAQ', icon: 'book' },
   { to: 'examen', label: 'Examen', icon: 'clock' },
   { to: 'profil', label: 'Profil', icon: 'user' },
 ] as const
@@ -47,6 +49,7 @@ export function App() {
   return (
     <>
       {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
+        : page === 'faq' ? (arg ? <FaqTopic key={arg} id={arg} /> : <Faq />)
         : page === 'domaines' ? <Domains go={go} />
         : page === 'examen' ? <ExamHome go={go} />
         : page === 'profil' ? <Profile email={auth.user.email ?? ''} />

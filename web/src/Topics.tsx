@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Topic, TopicDetail } from './api'
+import { FaqList } from './Faq'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
@@ -17,13 +18,13 @@ export const nextInList = (id: string): string | undefined => {
   return at < 0 ? undefined : listed[at + 1]
 }
 
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Choix entre les deux façons de s'entraîner. */
 export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
   return (
     <>
-      <h1>S'entraîner</h1>
+      <h1>Questions</h1>
       <nav className="segments" aria-label="Classer les questions">
         <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>Par service</a>
         <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>Par domaine</a>
@@ -101,7 +102,7 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
       <h1>{data.name}</h1>
       <nav className="segments" aria-label="Contenu du sujet">
         <a href={`#/sujets/${id}`} aria-current={faq ? undefined : 'page'}>{plural(data.questions.length, 'question')}</a>
-        <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ</a>
+        <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} réponses</a>
       </nav>
       {faq ? <FaqList faq={data.faq} /> : <>
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>Session de {size} questions<Icon name="arrow" /></button>
@@ -126,21 +127,5 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
       </ul>
       </>}
     </main>
-  )
-}
-
-export function FaqList({ faq }: { faq: TopicDetail['faq'] }) {
-  return (
-    <>
-      <div className="rows">
-        {faq.items.map((item) => (
-          <details key={item.q} className="row faq">
-            <summary>{item.q.replace(' ?', '\u00a0?')}<Icon name="plus" /></summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
-      </div>
-      <a className="back" href={faq.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
-    </>
   )
 }
