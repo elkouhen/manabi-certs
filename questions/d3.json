@@ -185,7 +185,7 @@
         "id": "a",
         "ok": false,
         "text": "Enable cross-Region inference so that the requests use several Regions",
-        "why": "Meilleur débit, mais même prix."
+        "why": "Meilleur débit, mais peu d'économie : même prix avec un profil géographique, environ 10 % de moins avec un profil global, contre environ 50 % pour l'inférence par lots."
       },
       {
         "id": "b",
@@ -206,7 +206,7 @@
         "why": "Il faut dimensionner et exploiter des GPU, et valider la qualité."
       }
     ],
-    "takeaway": "IA et coûts : différé = batch, préfixe répété = prompt caching, tâche simple = modèle plus petit, débit constant = provisionné.",
+    "takeaway": "IA et coûts : différé = batch, interactif mais tolérant = niveau Flex, préfixe répété = prompt caching, tâche simple = modèle plus petit, débit constant = capacité réservée.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
   },
   {
@@ -360,7 +360,7 @@
         "id": "a",
         "ok": true,
         "text": "Create a VPC peering connection between the two VPCs, and route only their mutual traffic through it",
-        "why": "Le peering ne facture pas de traitement par Go. Une route plus précise y envoie ce seul flux."
+        "why": "Le peering ne facture pas de traitement par Go : seul le transfert entre AZ reste facturé. Une route plus précise y envoie ce seul flux."
       },
       {
         "id": "b",
@@ -448,10 +448,10 @@
         "id": "d",
         "ok": false,
         "text": "A global cross-Region inference profile for all commercial Regions",
-        "why": "Bon débit, mais les données pourraient être traitées hors de l'UE."
+        "why": "Bon débit et environ 10 % moins cher, mais les données pourraient être traitées hors de l'UE."
       }
     ],
-    "takeaway": "Profils d'inférence : géographiques si la résidence compte, globaux si seul le débit compte.",
+    "takeaway": "Profils d'inférence : géographiques si la résidence des données compte, globaux si seuls le débit et le prix comptent (environ 10 % d'économie).",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
   },
   {
@@ -489,7 +489,7 @@
         "id": "e",
         "ok": true,
         "text": "An SCP that denies resource creation when the request does not include the CostCenter tag",
-        "why": "La tag policy n'impose pas la présence de l'étiquette : c'est la SCP avec aws:RequestTag qui le fait."
+        "why": "La tag policy ne bloque pas une création sans étiquette, sauf contrôle dédié à l'infrastructure as code. C'est la SCP avec aws:RequestTag qui refuse l'appel, quel que soit l'outil."
       }
     ],
     "takeaway": "Tag policy = valeurs correctes. SCP = présence obligatoire. Et pense à activer l'étiquette de répartition des coûts.",
@@ -780,5 +780,145 @@
     ],
     "takeaway": "Logs : filtrer à la source, choisir la classe, fixer une rétention, archiver dans S3.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html"
+  },
+  {
+    "id": "d3-23",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Niveaux de service Bedrock",
+    "stem": "An application on Amazon Bedrock has two workloads that use the same model. A customer chat must stay fast during peaks, but does not justify a capacity reservation. An internal agent enriches records through synchronous calls and tolerates longer responses. Which configuration optimizes the cost and meets both needs?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Use the Priority tier for the chat and the Flex tier for the internal agent",
+        "why": "Priority passe devant les autres requêtes, contre un supplément et sans réservation. Flex accepte plus d'attente, contre une remise."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Use the Reserved tier for both workloads, with a commitment of three months",
+        "why": "Un engagement mensuel que la conversation ne justifie pas, et que l'agent interne justifie encore moins."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Use the Flex tier for both workloads, and add retries to the chat application",
+        "why": "Le client subirait des réponses plus lentes, justement pendant les pics."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use the Standard tier for the chat and batch inference for the internal agent",
+        "why": "Le batch est asynchrone : il ne convient pas à un agent qui attend chaque réponse."
+      }
+    ],
+    "takeaway": "Bedrock : Reserved (capacité engagée), Priority (rapide, plus cher), Standard (défaut), Flex (plus lent, moins cher). Le batch est à part : asynchrone, par fichiers.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html"
+  },
+  {
+    "id": "d3-24",
+    "domain": 3,
+    "task": "3.3",
+    "topic": "Refacturer l'usage de Bedrock",
+    "stem": "Six applications in one AWS account call the same Amazon Bedrock model with on-demand inference through the Converse API. Finance wants the model cost of each application in AWS Cost Explorer. Which solution requires the LEAST development?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a tag on the foundation model for each application, and filter the costs by this tag",
+        "why": "Un modèle de fondation est partagé et géré par AWS : on ne l'étiquette pas par application."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Store the token counts of each response in Amazon DynamoDB, and compute the prices in a nightly job",
+        "why": "Faisable, mais il faut développer et tenir les tarifs à jour, hors de Cost Explorer."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a tagged application inference profile for each application, and activate the cost allocation tags",
+        "why": "L'application appelle l'ARN de son profil au lieu de l'identifiant du modèle, et le coût remonte avec l'étiquette dans Cost Explorer et le CUR."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an AWS Budgets budget for the Amazon Bedrock service, with six different alert thresholds",
+        "why": "Un budget surveille un total, il ne répartit pas le coût entre applications."
+      }
+    ],
+    "takeaway": "Coût Bedrock par application : profils d'inférence applicatifs étiquetés. Les étiquettes ne sont pas rétroactives : active-les dès le départ.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html"
+  },
+  {
+    "id": "d3-25",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Database Savings Plans",
+    "stem": "A company runs a steady load on Amazon Aurora with current-generation instances. During the next year it will change instance families, move one database to another Region, and migrate part of the data to Amazon DynamoDB. It wants a discount that survives these changes. Which option should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Aurora reserved DB instances",
+        "why": "Liées à un moteur, une famille et une Région : les changements prévus feraient perdre la remise."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Compute Savings Plans",
+        "why": "Elles couvrent EC2, Fargate et Lambda, pas les bases de données."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "DynamoDB reserved capacity",
+        "why": "Elle ne concerne que DynamoDB, alors que l'essentiel de la charge est encore sur Aurora."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Database Savings Plans",
+        "why": "L'engagement horaire suit l'usage entre moteurs, familles, Régions et services de bases de données, DynamoDB compris."
+      }
+    ],
+    "takeaway": "Base figée : instances réservées. Base qui évolue : Database Savings Plans, jusqu'à 35 % sur les générations récentes et le serverless.",
+    "doc": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+  },
+  {
+    "id": "d3-26",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Coût des sauvegardes longues",
+    "stem": "A company uses AWS Backup to keep monthly backups of Amazon EFS file systems for 7 years. Restores of backups older than one month are very rare and can take hours. The storage cost of the backups keeps growing. Which change reduces the cost and keeps the same retention?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Delete the backups that are older than one year, and keep a list of the deleted recovery points",
+        "why": "La conservation de 7 ans n'est plus respectée."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a lifecycle to the backup rule that moves recovery points to cold storage after 30 days",
+        "why": "Le stockage froid coûte moins cher et EFS le prend en charge. Le minimum de 90 jours au froid est largement respecté."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Copy every backup to a second Region, and keep the original recovery points in warm storage",
+        "why": "On paierait deux fois le stockage, plus le transfert."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the backup frequency to daily so that each of the incremental backups becomes smaller",
+        "why": "Plus de points de restauration à conserver, sans baisse du coût."
+      }
+    ],
+    "takeaway": "AWS Backup : passage au froid + expiration dans la même règle. Au moins 90 jours au froid, et vérifie que le service sauvegardé le permet.",
+    "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
   }
 ]

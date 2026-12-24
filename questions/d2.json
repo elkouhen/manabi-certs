@@ -617,7 +617,7 @@
         "id": "a",
         "ok": true,
         "text": "A resource control policy that denies S3 access when aws:PrincipalOrgID is not the organization",
-        "why": "Une RCP plafonne l'accès aux ressources, y compris pour des identités externes. Prévoir l'exception pour les services AWS."
+        "why": "Une RCP plafonne l'accès aux ressources, y compris pour des identités externes. Prévoir l'exception pour les services AWS. Limite : elle ne protège pas les ressources du compte de gestion."
       },
       {
         "id": "b",
@@ -967,7 +967,7 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Preuves d'audit",
-    "stem": "Preparing for a PCI DSS audit takes a team six weeks of screenshots and exports. The company also needs AWS's own compliance reports. Which TWO services address these needs? (Select TWO.)",
+    "stem": "Preparing for a PCI DSS audit takes a team six weeks of screenshots and exports. The company wants its AWS resources to be evaluated continuously against PCI DSS related controls in all accounts. It also needs AWS's own compliance reports. Which TWO solutions address these needs? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -996,12 +996,12 @@
       {
         "id": "e",
         "ok": true,
-        "text": "AWS Audit Manager, to collect evidence continuously and map it to the controls of a framework",
-        "why": "Audit Manager automatise la collecte de preuves sur ton usage d'AWS et les rattache aux contrôles."
+        "text": "AWS Config conformance packs based on the PCI DSS template, deployed across the organization",
+        "why": "Un conformance pack regroupe des règles Config, évalue les ressources en continu dans tous les comptes et garde l'historique de conformité, utilisable comme preuve."
       }
     ],
-    "takeaway": "Artifact = les preuves d'AWS. Audit Manager = tes preuves à toi.",
-    "doc": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html"
+    "takeaway": "Artifact = les preuves d'AWS. Conformance packs AWS Config = la conformité de tes ressources. Audit Manager, qui collectait ces preuves, est fermé aux nouveaux clients depuis le 30 avril 2026.",
+    "doc": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
   },
   {
     "id": "d2-29",
@@ -1055,7 +1055,7 @@
         "id": "b",
         "ok": true,
         "text": "Enable model invocation logging in Amazon Bedrock, with delivery to encrypted Amazon S3 storage",
-        "why": "C'est la fonction qui enregistre requêtes et réponses complètes. Elle est désactivée par défaut."
+        "why": "C'est la fonction qui enregistre requêtes et réponses complètes. Elle est désactivée par défaut et couvre les appels passés par le point d'accès bedrock-runtime."
       },
       {
         "id": "c",
@@ -1364,5 +1364,110 @@
     ],
     "takeaway": "Transit : refuser aws:SecureTransport = false. Repos : chiffrement par défaut + refus des autres clés.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+  },
+  {
+    "id": "d2-39",
+    "domain": 2,
+    "task": "2.5",
+    "topic": "Guardrails imposés à toute l'organisation",
+    "stem": "A company has 60 AWS accounts that use Amazon Bedrock. Compliance requires the same content filters and sensitive data filters on every model invocation, even when a developer does not specify a guardrail. Which solution requires the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Publish a standard guardrail configuration in a wiki, and ask each team to add it to its application",
+        "why": "Rien n'est imposé : un oubli suffit à contourner la règle."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Deploy a guardrail to each account with CloudFormation StackSets, and review the application code quarterly",
+        "why": "Le guardrail existe partout, mais rien n'oblige les applications à l'utiliser entre deux revues."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Attach an Amazon Bedrock policy in AWS Organizations that references a guardrail version in the management account",
+        "why": "La politique applique le guardrail à tous les appels des comptes ciblés, même si l'application n'en précise aucun."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Route all of the model invocations through a central AWS Lambda function that filters text with regular expressions",
+        "why": "Un composant critique à exploiter, et des expressions régulières ne remplacent pas des filtres de contenu."
+      }
+    ],
+    "takeaway": "Un guardrail par application, c'est un choix du développeur. Une politique Bedrock dans Organizations, c'est une obligation. Le guardrail est régional : prévois-en un par Région utilisée.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html"
+  },
+  {
+    "id": "d2-40",
+    "domain": 2,
+    "task": "2.5",
+    "topic": "Limiter les actions des agents",
+    "stem": "An AI agent calls internal tools through Amazon Bedrock AgentCore Gateway. Security requires that the agent can call the refund tool only for amounts under 200 EUR and only for users in the support group. The rule must hold even if a prompt injection manipulates the agent. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Add the rule to the agent's system prompt, and lower the temperature of the model to zero",
+        "why": "Une instruction reste contournable par injection, quelle que soit la température."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Turn on AgentCore Observability, and send an alert when a refund above the limit is executed",
+        "why": "Détection après coup : le remboursement est déjà parti."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Apply an Amazon Bedrock guardrail with a denied topic that describes refunds of large amounts",
+        "why": "Un guardrail analyse du texte, il n'autorise pas un appel d'outil selon un montant et un groupe."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Associate the gateway with a policy engine in AgentCore, and write Cedar policies on the user and the tool input",
+        "why": "Chaque appel d'outil est intercepté à la passerelle et évalué de façon déterministe, hors du code et du prompt de l'agent."
+      }
+    ],
+    "takeaway": "Guardrails = ce que le modèle peut dire. AgentCore Policy = ce que l'agent peut faire. AgentCore Identity = au nom de qui il agit.",
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"
+  },
+  {
+    "id": "d2-41",
+    "domain": 2,
+    "task": "2.5",
+    "topic": "RAG et droits sur les documents",
+    "stem": "An internal assistant uses one Amazon Bedrock knowledge base for all departments. Employees must receive answers based only on documents that their department is allowed to read. The company wants to keep a single knowledge base. Which solution meets the requirement?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Tell the model in the system prompt to ignore passages that belong to the other departments",
+        "why": "Les passages interdits arrivent quand même au modèle, et une injection peut les faire ressortir."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Store the department as document metadata, and have the backend apply a metadata filter from the authenticated identity",
+        "why": "Le filtre s'applique avant la génération : le modèle ne reçoit jamais un passage interdit. Il vient du backend, pas de l'utilisateur."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Encrypt the knowledge base with a customer managed AWS KMS key, and share the key with each department",
+        "why": "Le chiffrement protège le stockage : l'assistant déchiffre tout pour tout le monde."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Let each employee select a department in the user interface, and send the selection as the filter value",
+        "why": "L'utilisateur pourrait choisir n'importe quel service : le filtre doit venir de son identité vérifiée."
+      }
+    ],
+    "takeaway": "En RAG, le contrôle d'accès se fait à la recherche, pas dans le prompt. Ce que le modèle n'a pas reçu, il ne peut pas le divulguer.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
   }
 ]

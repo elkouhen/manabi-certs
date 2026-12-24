@@ -476,7 +476,7 @@
     "id": "d5-14",
     "domain": 5,
     "task": "5.2",
-    "topic": "Terraform, CDK et immuabilité",
+    "topic": "AMI préparées et immuabilité",
     "stem": "Instances in an Auto Scaling group take 12 minutes to become ready because user data scripts install packages at launch. Scaling is too slow, and instances differ over time. Which solution fixes both problems?",
     "options": [
       {
@@ -739,8 +739,8 @@
       {
         "id": "b",
         "ok": true,
-        "text": "Capture the endpoint data, and use SageMaker Model Monitor to compare it with a baseline on a schedule",
-        "why": "Model Monitor signale quand les données ou la qualité s'écartent de la référence : c'est la dérive."
+        "text": "Capture the endpoint inputs and predictions, and compare them with a baseline on a schedule to raise drift alerts",
+        "why": "C'est la définition de la surveillance de dérive : on compare les données et la qualité actuelles à une référence, et on alerte sur l'écart."
       },
       {
         "id": "c",
@@ -755,8 +755,8 @@
         "why": "On verrait le chemin des appels, pas la qualité des prédictions."
       }
     ],
-    "takeaway": "Un modèle peut être en parfaite santé technique et se tromper. Surveille données, qualité, biais et explicabilité.",
-    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html"
+    "takeaway": "Un modèle peut être en parfaite santé technique et se tromper. SageMaker Model Monitor est fermé aux nouveaux clients : AWS oriente vers ses solutions open source (MLflow, Evidently), QuickSight et CloudWatch.",
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html"
   },
   {
     "id": "d5-22",
@@ -780,7 +780,7 @@
       {
         "id": "c",
         "ok": false,
-        "text": "AWS CloudTrail Lake, with a query on the management events of the Amazon Bedrock service",
+        "text": "AWS CloudTrail logs, with an Amazon Athena query on the management events of the Amazon Bedrock service",
         "why": "Qui a appelé quelle API, sans le raisonnement de l'agent."
       },
       {
@@ -1078,5 +1078,40 @@
     ],
     "takeaway": "Bulkhead : on cloisonne les ressources pour qu'un voisin bruyant ne coule pas tout le navire.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+  },
+  {
+    "id": "d5-31",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Qualité d'un agent en production",
+    "stem": "A customer service agent on Amazon Bedrock AgentCore has normal latency and no errors, but customers report unhelpful answers since the last release. The company wants to score the quality of live sessions continuously, without reading the conversations manually. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AgentCore Evaluations with online evaluation of the agent's traces",
+        "why": "Un modèle juge note les traces réelles selon des critères comme l'utilité, avec des évaluateurs intégrés ou personnalisés."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A CloudWatch alarm on the invocation errors and duration of the agent",
+        "why": "L'énoncé précise que ces métriques sont normales : elles ne mesurent pas la qualité."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A CloudWatch Synthetics canary that checks that the agent's endpoint responds",
+        "why": "Le robot vérifie la disponibilité, pas l'utilité des réponses aux vrais clients."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An Amazon Bedrock model evaluation job that compares two foundation models once",
+        "why": "Une comparaison ponctuelle de modèles ne note pas les sessions réelles de l'agent."
+      }
+    ],
+    "takeaway": "Avant livraison : évaluation sur un jeu de test. En production : évaluation continue des traces. Latence et erreurs ne disent rien de la qualité.",
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html"
   }
 ]

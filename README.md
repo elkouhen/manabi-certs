@@ -8,7 +8,7 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Session du jour de 10 questions, corrigée option par option
 - Révision espacée, calée sur la date de l'examen
 - Examen blanc : 75 questions, 180 minutes, répartition officielle
-- 150 questions originales, sans lien avec AWS
+- 165 questions originales, sans lien avec AWS
 
 ## Organisation
 

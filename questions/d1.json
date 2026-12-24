@@ -162,7 +162,7 @@
         "id": "c",
         "ok": true,
         "text": "Write the order ID to Amazon DynamoDB with a conditional put before charging, and skip the charge when the record already exists",
-        "why": "L'écriture conditionnelle est atomique : une seule invocation gagne, même si deux arrivent en même temps. Le traitement devient idempotent."
+        "why": "L'écriture conditionnelle est atomique : une seule invocation gagne, même si deux arrivent en même temps. En pratique, stocke aussi un statut (en cours, terminé), pour pouvoir reprendre une commande si la fonction échoue après l'écriture."
       },
       {
         "id": "d",
@@ -564,8 +564,8 @@
       {
         "id": "e",
         "ok": true,
-        "text": "Access Amazon Bedrock through interface VPC endpoints with endpoint policies",
-        "why": "PrivateLink garde le trafic hors d'internet, et la politique du point d'accès limite ce qui peut être appelé."
+        "text": "Access Amazon Bedrock through interface VPC endpoints in a shared networking VPC, with endpoint policies",
+        "why": "PrivateLink garde le trafic hors d'internet, le VPC réseau partagé centralise la sortie, et la politique du point d'accès limite ce qui peut être appelé."
       }
     ],
     "takeaway": "Gouverner l'IA générative à l'échelle : SCP pour les modèles autorisés, PrivateLink pour le réseau, un compte par équipe pour la visibilité.",
@@ -603,7 +603,7 @@
         "why": "Un index secondaire sert des recherches par clé, pas par similarité."
       }
     ],
-    "takeaway": "Vecteurs : S3 Vectors pour le coût, OpenSearch pour le débit et la recherche hybride, Aurora pgvector quand les données sont déjà relationnelles.",
+    "takeaway": "Vecteurs : S3 Vectors pour le coût et les requêtes peu fréquentes, OpenSearch pour la faible latence, le fort débit et la recherche avancée, Aurora pgvector quand les données sont déjà relationnelles.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
   },
   {
@@ -740,7 +740,7 @@
         "id": "c",
         "ok": false,
         "text": "AWS Snowball Edge devices with a daily shipment of changes",
-        "why": "Inadapté à une synchronisation quotidienne, et le lien suffit largement."
+        "why": "Inadapté à une synchronisation quotidienne, et le lien suffit largement. De plus, Snowball Edge est fermé aux nouveaux clients depuis novembre 2025."
       },
       {
         "id": "d",
@@ -1346,5 +1346,262 @@
     ],
     "takeaway": "« Livrer un flux vers S3, Redshift ou OpenSearch sans code » : Data Firehose. Rejouer et avoir plusieurs consommateurs : Data Streams.",
     "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+  },
+  {
+    "id": "d1-39",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Héberger un agent : sessions et mémoire",
+    "stem": "A company is moving an AI travel agent, built with an open source framework, to production on AWS. Each user session must run in isolation from the other sessions, can last several hours, and the agent must remember user preferences in later sessions. The company does not want to manage servers. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Host the agent on Amazon Bedrock AgentCore Runtime, and store the preferences in AgentCore Memory",
+        "why": "Runtime donne à chaque session sa propre microVM, jusqu'à 8 heures. Memory conserve à long terme ce qui doit survivre à la session."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Host the agent in one AWS Lambda function, and keep the preferences in the /tmp directory between invocations",
+        "why": "Une fonction classique s'arrête à 15 minutes, et /tmp est lié à un environnement d'exécution, pas à un utilisateur."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Host the agent on one large Amazon EC2 instance, and keep all of the sessions in the memory of the process",
+        "why": "Il y a un serveur à gérer, aucune isolation entre sessions, et tout est perdu au redémarrage."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Host the agent on AgentCore Runtime, and write the preferences to the local disk of the session",
+        "why": "Par défaut, le disque de la session est éphémère : il disparaît avec la microVM."
+      }
+    ],
+    "takeaway": "AgentCore Runtime = exécution isolée par session, éphémère par défaut. AgentCore Memory = ce qui dure : court terme dans la session, long terme entre les sessions.",
+    "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html"
+  },
+  {
+    "id": "d1-40",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "RAG : stratégie de découpage",
+    "stem": "A legal team uses an Amazon Bedrock knowledge base on long contracts. With small chunks, the right clause is found but the answers miss the surrounding conditions. With large chunks, the search often returns the wrong passage. Which ingestion strategy addresses both problems?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "No chunking, so that each contract is embedded as one single vector",
+        "why": "Un seul vecteur pour un long contrat dilue le sens : la recherche devient très imprécise."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Fixed-size chunking with the largest token limit and no overlap between the chunks",
+        "why": "On retombe sur les grands morceaux imprécis, avec des clauses coupées en deux."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Hierarchical chunking, with small child chunks and larger parent chunks",
+        "why": "La recherche se fait sur les petits morceaux, précis, puis ils sont remplacés par leur parent, qui apporte le contexte au modèle."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Default chunking, with a higher temperature for the model that generates the answers",
+        "why": "La température change la variété des réponses, pas les passages retrouvés."
+      }
+    ],
+    "takeaway": "Petit morceau = recherche précise. Grand morceau = contexte riche. Le découpage hiérarchique combine les deux. Il est déconseillé avec S3 Vectors, à cause de la limite de métadonnées.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+  },
+  {
+    "id": "d1-41",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "RAG : recherche hybride et reranking",
+    "stem": "A support assistant uses an Amazon Bedrock knowledge base with an Amazon OpenSearch Serverless vector store. Questions that contain exact part numbers, such as ZX-4410-B, often return passages about similar products. The right passage is sometimes retrieved, but ranked too low. Which TWO changes improve the retrieval? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Use hybrid search, so that queries combine vector similarity with a search on the raw text",
+        "why": "La recherche sémantique rapproche des sens, mais distingue mal deux références proches. La recherche textuelle retrouve le code exact."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the maximum number of output tokens of the model that generates the answer",
+        "why": "La réponse serait plus longue, à partir des mêmes mauvais passages."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Fine-tune the foundation model every week with the list of all of the part numbers",
+        "why": "Le modèle qui rédige n'intervient pas dans la recherche des passages."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Apply a reranker model to the retrieved passages before they are sent to the model",
+        "why": "Le reranker note la pertinence de chaque passage pour la question et réordonne : le bon passage remonte."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Replace the vector store with an Amazon S3 bucket that holds the original PDF files",
+        "why": "Sans index, il n'y a plus de recherche du tout."
+      }
+    ],
+    "takeaway": "Mauvaise réponse RAG : regarde d'abord les passages retrouvés. Codes et noms propres = recherche hybride. Bon passage mal classé = reranking.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
+  },
+  {
+    "id": "d1-42",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Lambda durable functions",
+    "stem": "A team writes its order process in Python inside AWS Lambda. The process has six steps tightly coupled with business logic, then waits up to three days for a warehouse confirmation. The team wants to keep the workflow in its own code, with automatic recovery and no charge for compute during the wait. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A standard Lambda function with a 15-minute timeout that invokes itself again until the confirmation arrives",
+        "why": "Une boucle d'invocations coûteuse et fragile, avec un état à gérer soi-même."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Step Functions Express Workflows, with one Lambda function for each of the six steps",
+        "why": "Express s'arrête après 5 minutes, et le workflow sortirait du code."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon ECS task on AWS Fargate that sleeps until the confirmation is received",
+        "why": "L'attente est facturée pendant trois jours, et la reprise après une panne reste à écrire."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Lambda durable functions, with steps for the business logic and a wait for the confirmation",
+        "why": "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an."
+      }
+    ],
+    "takeaway": "Workflow dans le code, collé à la logique métier : durable functions. Orchestration visuelle de nombreux services AWS : Step Functions.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+  },
+  {
+    "id": "d1-43",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Ingress sur EKS",
+    "stem": "An Amazon EKS cluster hosts 40 HTTP microservices. Each one is exposed by its own Application Load Balancer, which is expensive and mostly idle. All of the services belong to one platform team and share a domain, with a different URL path for each service. Which change reduces the number of load balancers with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Replace each Application Load Balancer with a Network Load Balancer, and keep one for each service",
+        "why": "Toujours 40 répartiteurs, et un NLB ne route pas selon le chemin d'URL."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use the AWS Load Balancer Controller, and put the ingress resources in one IngressGroup",
+        "why": "Les ressources Ingress du groupe partagent un seul ALB, avec des règles par chemin. Il suffit d'une annotation."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Expose every service with a NodePort, and publish the addresses of the nodes in Amazon Route 53",
+        "why": "Les nœuds changent sans cesse, les ports seraient exposés et rien ne route par chemin."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an Amazon API Gateway REST API for each service, and remove all of the load balancers",
+        "why": "40 API à créer et à relier au réseau privé : bien plus de travail."
+      }
+    ],
+    "takeaway": "Kubernetes sur AWS : Ingress = ALB (HTTP, chemins, hôtes), Service de type LoadBalancer = NLB (TCP/UDP). Un IngressGroup mutualise l'ALB, entre équipes de confiance seulement.",
+    "doc": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html"
+  },
+  {
+    "id": "d1-44",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Choisir l'orchestrateur de conteneurs",
+    "stem": "A small team wants to run 12 stateless containerized services on AWS. It has no Kubernetes experience, uses no Kubernetes tooling, and does not want to patch or scale servers. Services need load balancing, auto scaling, and private networking. Which solution has the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Amazon ECS services with AWS Fargate",
+        "why": "Ni plan de contrôle à maintenir, ni serveur à corriger : ECS orchestre et Fargate fournit la capacité, avec ALB et mise à l'échelle intégrés."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon EKS with self-managed node groups",
+        "why": "Il faut apprendre Kubernetes, suivre ses versions et entretenir les nœuds."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon ECS on Amazon EC2 container instances",
+        "why": "L'orchestration est simple, mais les instances restent à corriger et à dimensionner."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Docker Compose on Amazon EC2 Auto Scaling groups",
+        "why": "Pas de véritable orchestrateur : déploiements, santé et découverte sont à construire."
+      }
+    ],
+    "takeaway": "Pas de besoin Kubernetes : ECS + Fargate. Écosystème ou portabilité Kubernetes : EKS, avec Auto Mode pour réduire l'exploitation.",
+    "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+  },
+  {
+    "id": "d1-45",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Alimenter l'entrepôt sans ETL",
+    "stem": "Analysts need order data from an Amazon Aurora MySQL database in Amazon Redshift within seconds to minutes. They also need customer accounts from Salesforce in Redshift every hour. The company does not want to write or operate ETL code. Which TWO solutions should be used? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Amazon EMR cluster that runs Apache Spark jobs to read both of the sources",
+        "why": "Très puissant pour de gros traitements, mais il faut écrire et exploiter les jobs."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "An Aurora zero-ETL integration with Amazon Redshift for the order data",
+        "why": "Les données d'Aurora sont répliquées dans Redshift en quasi temps réel, sans pipeline à écrire."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon MSK cluster with custom producers for the database and for Salesforce",
+        "why": "Kafka convient au streaming à grande échelle, mais producteurs et cluster sont à gérer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A nightly Aurora snapshot that is exported to Amazon S3 and loaded into Redshift",
+        "why": "Un jour de retard, loin de l'exigence."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "An Amazon AppFlow flow from Salesforce to Amazon Redshift that runs every hour",
+        "why": "AppFlow relie des SaaS à AWS sans code, à la demande ou selon une planification."
+      }
+    ],
+    "takeaway": "Aurora vers Redshift : zero-ETL. SaaS vers AWS : AppFlow. Spark à grande échelle : EMR ou Glue. Flux Kafka : MSK.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
   }
 ]

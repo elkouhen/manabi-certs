@@ -16,7 +16,7 @@
         "id": "b",
         "ok": true,
         "text": "Collect utilization and network dependency data with discovery tooling, then group the applications into waves",
-        "why": "Les dépendances réelles déterminent les groupes à déplacer ensemble. C'est la base d'un plan par vagues."
+        "why": "Les dépendances réelles déterminent les groupes à déplacer ensemble. AWS Transform couvre aujourd'hui la découverte, l'analyse des dépendances et les vagues."
       },
       {
         "id": "c",
@@ -31,8 +31,8 @@
         "why": "Énorme projet, et les dépendances fonctionnelles demeurent."
       }
     ],
-    "takeaway": "Évaluer, mobiliser, migrer. On découvre d'abord, on regroupe par dépendances, on commence par une vague simple.",
-    "doc": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html"
+    "takeaway": "Évaluer, mobiliser, migrer. On découvre d'abord, on regroupe par dépendances, on commence par une vague simple. Application Discovery Service est fermé aux nouveaux clients depuis novembre 2025 : AWS Transform prend le relais.",
+    "doc": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-vmware.html"
   },
   {
     "id": "d4-02",
@@ -44,7 +44,7 @@
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Application Migration Service (AWS Transform MGN), with continuous replication and test launches",
+        "text": "AWS Transform MGN (formerly AWS Application Migration Service), with continuous replication and test launches",
         "why": "Réplication continue par blocs, instances de test isolées, puis bascule en quelques minutes."
       },
       {
@@ -127,7 +127,7 @@
         "id": "b",
         "ok": true,
         "text": "Estimate the transfer time, about 185 days on this link, and select an offline or physical transfer option",
-        "why": "400 To à 200 Mbit/s = 3,2 x 10^15 bits / 2 x 10^8, soit environ 185 jours. Il faut un transfert physique."
+        "why": "400 To à 200 Mbit/s = 3,2 x 10^15 bits / 2 x 10^8, soit environ 185 jours. Il faut un transfert physique, par exemple apporter ses disques dans un AWS Data Transfer Terminal."
       },
       {
         "id": "c",
@@ -142,8 +142,8 @@
         "why": "Trois mois d'attente dépassent déjà l'échéance."
       }
     ],
-    "takeaway": "Fais toujours le calcul : temps = volume en bits / débit réel. Retiens 100 To à 1 Gbit/s, environ 9 à 10 jours.",
-    "doc": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+    "takeaway": "Fais toujours le calcul : temps = volume en bits / débit réel. Retiens 100 To à 1 Gbit/s, environ 9 à 10 jours. Snowball Edge est fermé aux nouveaux clients : pense Data Transfer Terminal ou partenaires.",
+    "doc": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
   },
   {
     "id": "d4-05",
@@ -260,7 +260,7 @@
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Application Migration Service",
+        "text": "AWS Transform MGN",
         "why": "Il réplique des serveurs x86, pas des mainframes."
       },
       {
@@ -278,7 +278,7 @@
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon AppStream with a terminal emulator",
+        "text": "Amazon WorkSpaces Applications with a terminal emulator",
         "why": "On modernise l'accès à l'écran, pas l'application."
       }
     ],
