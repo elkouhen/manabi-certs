@@ -33,7 +33,7 @@ b, strong { font-weight: 600; }
 
 
 .page { max-width: 36rem; margin-inline: auto; padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(var(--nav) + 1.5rem); display: grid; gap: 0.625rem; align-content: start; }
-.page > h1, .page > .lead, .page > .hint { margin-inline: 0.5rem; }
+.page > h1, .page > h2, .page > .lead, .page > .hint { margin-inline: 0.5rem; }
 .page > h1 { margin-block: 0.25rem 0.375rem; }
 .page > section:not(.tile) { display: grid; gap: 0.625rem; margin-top: 1rem; }
 .page > section:not(.tile) > h2 { margin-inline: 0.5rem; }
@@ -178,6 +178,23 @@ legend { margin: 0 0.5rem 0.625rem; color: var(--soft); font-size: 0.9375rem; }
 .switch input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: light-dark(#1557cf, #ffd04f); }
 .rows { display: grid; gap: 0.5rem; }
 .row { width: 100%; padding: 0.9375rem 1.125rem; border-radius: 1.375rem; background: var(--tile); }
+.topic { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-decoration: none; }
+.topic > span { min-width: 0; display: grid; gap: 0.1875rem; }
+.topic .icon { color: var(--soft); }
+.excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.state { font-size: 0.9375rem; font-weight: 600; color: var(--soft); }
+.state.missed { color: var(--bad); }
+.state.right { color: var(--good); }
+.faq { padding-block: 0; }
+.faq summary { min-height: 3.5rem; padding-block: 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq .icon { color: var(--soft); transition: transform 0.15s ease-out; }
+.faq[open] .icon { transform: rotate(45deg); }
+.faq p { padding-bottom: 1rem; }
+.segments { display: flex; padding: 0.25rem; border-radius: 1.625rem; background: var(--well); }
+.segments a { flex: 1; min-height: 2.75rem; display: grid; place-content: center; border-radius: 1.375rem; font-weight: 600; text-decoration: none; }
+.segments [aria-current] { background: var(--tile); }
+.back { justify-self: start; min-height: 2.75rem; display: inline-flex; align-items: center; margin-inline: 0.5rem; }
 .row-line { display: flex; justify-content: space-between; gap: 1rem; }
 .row-line span { flex: none; font-weight: 600; }
 .rows .question { padding: 0.75rem 0 1.25rem; }

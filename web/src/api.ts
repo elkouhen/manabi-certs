@@ -42,6 +42,13 @@ export type Question = {
   takeaway?: string
   doc?: string
 }
+export type Topic = { id: string; name: string; group: string; total: number; right: number; missed: number }
+export type TopicDetail = {
+  id: string
+  name: string
+  questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
+  faq: { doc: string; items: { q: string; a: string }[] }
+}
 export type ExamSummary = {
   id: string
   started_at: string

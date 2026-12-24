@@ -920,5 +920,145 @@
     ],
     "takeaway": "AWS Backup : passage au froid + expiration dans la même règle. Au moins 90 jours au froid, et vérifie que le service sauvegardé le permet.",
     "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+  },
+  {
+    "id": "d3-27",
+    "domain": 3,
+    "task": "3.3",
+    "topic": "Coût par équipe sur EKS",
+    "stem": "Ten teams share one Amazon EKS cluster on Amazon EC2, with one namespace for each team. Finance wants to charge back the cluster cost by namespace, and to include unused capacity. The billing data must be exported to Amazon S3. Which solution has the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Cost allocation tags on the EC2 instances, with one tag for each of the teams",
+        "why": "Les pods de plusieurs équipes partagent la même instance."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Split cost allocation data for Amazon EKS in the AWS Cost and Usage Reports",
+        "why": "Répartit le coût des instances par pod et par namespace, part inutilisée comprise."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "One dedicated EKS cluster for each team, in ten separate member accounts",
+        "why": "Répartition claire, mais dix clusters à gérer et à payer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Budgets, with one cost budget for each of the namespaces in the cluster",
+        "why": "Un budget alerte sur des coûts déjà attribués, il ne les répartit pas."
+      }
+    ],
+    "takeaway": "Conteneurs partagés : split cost allocation data dans le CUR.",
+    "doc": "https://docs.aws.amazon.com/cur/latest/userguide/split-cost-allocation-data.html"
+  },
+  {
+    "id": "d3-28",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Snapshots EBS automatisés",
+    "stem": "Old Amazon EBS snapshots that were created by hand are never deleted and increase costs. The company wants daily snapshots of tagged volumes, kept for 14 days, without custom code and at no additional service charge. Which solution should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An AWS Lambda function that creates and deletes snapshots on a schedule",
+        "why": "Fonctionne, mais c'est du code à maintenir."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Amazon S3 Lifecycle rule that expires the snapshots after 14 days",
+        "why": "Les snapshots EBS ne sont pas dans un bucket à toi."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Compute Optimizer recommendations for the EBS volumes",
+        "why": "Conseille sur le dimensionnement, pas sur les snapshots."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "An Amazon Data Lifecycle Manager policy that targets the volume tags",
+        "why": "Création et suppression automatiques selon l'étiquette. Seul le stockage est facturé."
+      }
+    ],
+    "takeaway": "Snapshots et AMI EBS seuls : Data Lifecycle Manager. Plusieurs services ou comptes : AWS Backup.",
+    "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+  },
+  {
+    "id": "d3-29",
+    "domain": 3,
+    "task": "3.3",
+    "topic": "Agir quand le budget est dépassé",
+    "stem": "Developers use a sandbox account. When the monthly cost reaches 500 USD, their Amazon EC2 instances must be stopped automatically, and new launches must be blocked. Which solution has the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Budgets with budget actions that stop the instances and apply a restrictive IAM policy",
+        "why": "Les actions de budget se déclenchent au seuil, automatiquement ou après accord."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Cost Anomaly Detection with an alert that is sent to the developers by email",
+        "why": "Signale un écart inhabituel, sans rien arrêter."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Cost Explorer with a saved report that the account owner reviews every single day",
+        "why": "Contrôle manuel, et trop tardif."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Service Quotas with a very low limit on the number of running instances in the account",
+        "why": "Limite le nombre d'instances, pas la dépense."
+      }
+    ],
+    "takeaway": "Budgets alerte et peut agir : politique IAM, SCP, arrêt d'instances EC2 ou RDS.",
+    "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
+  },
+  {
+    "id": "d3-30",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Fichiers EFS peu consultés",
+    "stem": "An Amazon EFS file system holds 60 TB. Only 5% of the files are read each month, but any file must stay accessible through the same path. The company wants to lower the storage cost with no application change. What should it do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Move the old files to Amazon S3 Glacier Deep Archive with a nightly script",
+        "why": "Les fichiers quittent leur chemin, et la lecture prend des heures."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Change the file system to Provisioned Throughput with a lower value",
+        "why": "Règle le débit, pas le prix du stockage."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Enable EFS lifecycle management to move cold files to Infrequent Access and Archive",
+        "why": "Les fichiers froids changent de classe, au même chemin."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Copy the files to Amazon EBS gp3 volumes that are attached to each instance",
+        "why": "Perd le partage et duplique les données."
+      }
+    ],
+    "takeaway": "EFS a aussi ses classes froides : Infrequent Access et Archive, par politique de cycle de vie.",
+    "doc": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
   }
 ]

@@ -1,4 +1,4 @@
-//! Choix des questions : session du jour, domaine, examen blanc.
+//! Choix des questions : session du jour, domaine, sujet, examen blanc.
 use crate::{
     bank::{self, BANK, DOMAINS, Question},
     score::domain_states,
@@ -16,11 +16,10 @@ pub const EXAM_MIX: [usize; 5] = [19, 19, 11, 11, 15];
 pub fn session(
     reviews: &[Review],
     today: NaiveDate,
-    domain: Option<u8>,
+    in_scope: impl Fn(&Question) -> bool,
     size: usize,
     rng: &mut Rng,
 ) -> Vec<&'static Question> {
-    let in_scope = |q: &Question| domain.is_none_or(|d| q.domain == d);
     let mut known: Vec<(&Review, &'static Question)> = reviews
         .iter()
         .filter_map(|r| bank::get(&r.question_id).map(|q| (r, q)))
@@ -118,7 +117,7 @@ mod tests {
     fn session_brings_back_due_questions_and_keeps_room_for_new_ones() {
         let today = "2026-12-23".parse().unwrap();
         let reviews: Vec<_> = BANK.iter().take(20).map(|q| review(q, 0, "2026-12-22")).collect();
-        let s = session(&reviews, today, None, 10, &mut Rng::with_seed(2));
+        let s = session(&reviews, today, |_| true, 10, &mut Rng::with_seed(2));
         let old = s.iter().filter(|q| reviews.iter().any(|r| r.question_id == q.id)).count();
         assert_eq!((s.len(), unique(&s), old), (10, 10, 7));
     }
@@ -127,10 +126,21 @@ mod tests {
     fn session_is_full_even_when_everything_was_seen() {
         let today = "2026-12-23".parse().unwrap();
         let reviews: Vec<_> = BANK.iter().map(|q| review(q, 3, "2027-01-15")).collect();
-        let s = session(&reviews, today, None, 10, &mut Rng::with_seed(3));
+        let s = session(&reviews, today, |_| true, 10, &mut Rng::with_seed(3));
         assert_eq!((s.len(), unique(&s)), (10, 10));
-        let s = session(&[], today, Some(3), 10, &mut Rng::with_seed(3));
+        let s = session(&[], today, |q| q.domain == 3, 10, &mut Rng::with_seed(3));
         assert!(s.len() == 10 && s.iter().all(|q| q.domain == 3));
+    }
+
+    #[test]
+    fn topic_session_stays_on_topic() {
+        let today = "2026-12-23".parse().unwrap();
+        for t in bank::TOPICS.iter() {
+            let on_topic = |q: &Question| t.questions.contains(&q.id);
+            let s = session(&[], today, on_topic, 10, &mut Rng::with_seed(4));
+            assert_eq!((s.len(), unique(&s)), (t.questions.len().min(10), s.len()), "{}", t.id);
+            assert!(s.iter().all(|q| on_topic(q)), "{}", t.id);
+        }
     }
 
     #[test]
@@ -142,7 +152,7 @@ mod tests {
             d1.iter().take(d1.len() * 3 / 4).map(|q| review(q, 5, "2027-01-15")).collect();
         let (mut one, mut two) = (0, 0);
         for seed in 0..200 {
-            for q in session(&strong, today, None, 10, &mut Rng::with_seed(seed)) {
+            for q in session(&strong, today, |_| true, 10, &mut Rng::with_seed(seed)) {
                 one += (q.domain == 1) as u32;
                 two += (q.domain == 2) as u32;
             }

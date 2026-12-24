@@ -57,6 +57,40 @@ pub static BANK: LazyLock<Vec<Question>> = LazyLock::new(|| {
     .collect()
 });
 
+/// Sujet par service AWS (IAM, EC2...). Une question peut en couvrir plusieurs.
+#[derive(Debug, Deserialize)]
+pub struct Topic {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    pub questions: Vec<String>,
+}
+
+pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../questions/topics.json")).expect("sujets JSON valides")
+});
+
+/// Réponses courtes aux questions fréquentes, par sujet.
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Faq {
+    pub doc: String,
+    pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct FaqItem {
+    pub q: String,
+    pub a: String,
+}
+
+pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../questions/faq.json")).expect("FAQ JSON valide")
+});
+
+pub fn topic(id: &str) -> Option<&'static Topic> {
+    TOPICS.iter().find(|t| t.id == id)
+}
+
 static INDEX: LazyLock<HashMap<&'static str, &'static Question>> =
     LazyLock::new(|| BANK.iter().map(|q| (q.id.as_str(), q)).collect());
 
@@ -96,6 +130,81 @@ mod tests {
                     assert!(q.stem.ends_with("(Select TWO.)"), "{}", q.id);
                 }
                 n => panic!("{} : {n} bonnes réponses", q.id),
+            }
+        }
+    }
+
+    #[test]
+    fn every_question_belongs_to_a_topic() {
+        let mut names = HashSet::new();
+        let mut filed = HashSet::new();
+        for t in TOPICS.iter() {
+            assert!(names.insert(&t.id), "sujet en double : {}", t.id);
+            assert!(!t.name.is_empty() && !t.group.is_empty(), "{}", t.id);
+            assert!(t.questions.len() >= 2, "{} : trop peu de questions", t.id);
+            let unique: HashSet<_> = t.questions.iter().collect();
+            assert_eq!(unique.len(), t.questions.len(), "{} : doublon", t.id);
+            for id in &t.questions {
+                assert!(get(id).is_some(), "{} : question inconnue {id}", t.id);
+                filed.insert(id.as_str());
+            }
+        }
+        for q in BANK.iter() {
+            assert!(filed.contains(q.id.as_str()), "{} : sans sujet (questions/topics.json)", q.id);
+        }
+    }
+
+    /// `questions/coverage.json` reprend les compétences et les services du guide officiel SAP-C03.
+    #[test]
+    fn bank_covers_the_official_exam_guide() {
+        #[derive(Deserialize)]
+        struct Coverage {
+            skills: HashMap<String, Vec<String>>,
+            services: Vec<String>,
+        }
+        let coverage: Coverage =
+            serde_json::from_str(include_str!("../questions/coverage.json")).unwrap();
+
+        // Nombre de compétences par domaine dans le guide.
+        for (d, count) in DOMAINS.iter().zip([34, 24, 19, 17, 21]) {
+            let prefix = format!("{d}.");
+            assert_eq!(coverage.skills.keys().filter(|s| s.starts_with(&prefix)).count(), count, "domaine {d}");
+        }
+        let mut mapped = HashSet::new();
+        for (skill, ids) in &coverage.skills {
+            assert!(!ids.is_empty(), "compétence {skill} : aucune question");
+            for id in ids {
+                let q = get(id).unwrap_or_else(|| panic!("{skill} : question inconnue {id}"));
+                assert!(skill.starts_with(&format!("{}.", q.task)), "{id} : {skill} hors de {}", q.task);
+                mapped.insert(id.as_str());
+            }
+        }
+        for q in BANK.iter() {
+            assert!(mapped.contains(q.id.as_str()), "{} : sans compétence (questions/coverage.json)", q.id);
+        }
+
+        let mut text = include_str!("../questions/faq.json").to_owned();
+        for q in BANK.iter() {
+            text += &q.stem;
+            text += &q.takeaway;
+            q.options.iter().for_each(|o| text += &format!(" {} {} ", o.text, o.why));
+        }
+        for service in &coverage.services {
+            assert!(text.contains(service.as_str()), "service absent : {service}");
+        }
+    }
+
+    #[test]
+    fn every_topic_has_a_concise_faq() {
+        assert_eq!(FAQ.len(), TOPICS.len());
+        for t in TOPICS.iter() {
+            let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
+            assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
+            assert!(faq.items.len() >= 4, "{} : FAQ trop courte", t.id);
+            for item in &faq.items {
+                assert!(item.q.ends_with(" ?"), "{} : {}", t.id, item.q);
+                let length = item.a.chars().count();
+                assert!((20..=220).contains(&length), "{} : {length} signes, {}", t.id, item.q);
             }
         }
     }

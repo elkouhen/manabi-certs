@@ -780,5 +780,75 @@
     ],
     "takeaway": "Versioning = filet de sécurité contre l'erreur. Object Lock = protection contre la malveillance.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+  },
+  {
+    "id": "d4-23",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Mesurer une bascule RDS",
+    "stem": "A company runs an Amazon RDS Multi-AZ DB instance. Before an audit, it must prove how long the application takes to recover from the loss of the primary instance, in a repeatable and controlled test. What should it do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Delete the primary instance, and restore the latest snapshot in another Availability Zone",
+        "why": "Teste une restauration, avec perte de données, et non une bascule."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Run an AWS Fault Injection Service experiment that reboots the instance with failover",
+        "why": "Bascule réelle, répétable, avec une condition d'arrêt. On mesure alors le vrai délai."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Read the recovery time in the Amazon RDS service level agreement and add it to the report",
+        "why": "Un engagement de service n'est pas une mesure de ton application."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a read replica in another Availability Zone, and compare the replica lag with the target",
+        "why": "Le retard d'un réplica ne dit rien du délai de bascule."
+      }
+    ],
+    "takeaway": "Un RTO se mesure par un vrai test : bascule forcée avec FIS ou un redémarrage avec failover.",
+    "doc": "https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html"
+  },
+  {
+    "id": "d4-24",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Replatform d'une application web",
+    "stem": "A small team migrates a Java web application to AWS. It wants to upload its code and let AWS handle the capacity, load balancing, scaling, and health monitoring, while keeping access to the underlying EC2 instances. Which service should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Transform MGN with a launch template for the web servers",
+        "why": "Copie les serveurs tels quels : tout reste à administrer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Lambda functions behind an Amazon API Gateway REST API",
+        "why": "Demande de refondre l'application, sans accès aux instances."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon EC2 instances that are configured by hand behind a load balancer",
+        "why": "Toute l'exploitation reste à la charge de l'équipe."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS Elastic Beanstalk with a load-balanced environment",
+        "why": "Tu fournis le code, Beanstalk crée et gère l'environnement, instances accessibles."
+      }
+    ],
+    "takeaway": "« Déposer le code », « garder la main sur les instances » : Elastic Beanstalk.",
+    "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html"
   }
 ]

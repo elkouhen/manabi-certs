@@ -8,7 +8,9 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Session du jour de 10 questions, corrigée option par option
 - Révision espacée, calée sur la date de l'examen
 - Examen blanc : 75 questions, 180 minutes, répartition officielle
-- 165 questions originales, sans lien avec AWS
+- Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
+- FAQ courte pour chaque sujet
+- 196 questions originales, sans lien avec AWS
 
 ## Organisation
 
@@ -33,7 +35,7 @@ npm run dev --prefix web          # interface sur :5173
 
 ## Corriger ou ajouter une question
 
-Modifier `questions/dN.json`, lancer `cargo test` (format, répartition, longueur des réponses),
+Modifier `questions/dN.json`, classer toute nouvelle question dans `questions/topics.json` (FAQ dans `questions/faq.json`) et `questions/coverage.json` (compétences du guide officiel), lancer `cargo test` (format, répartition, longueur des réponses),
 puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements sont dans la table `reports`.
 
 ## Base de données

@@ -92,7 +92,7 @@
         "id": "c",
         "ok": false,
         "text": "A single AWS Lambda function with the maximum timeout that sleeps until the customer uploads the document to Amazon S3",
-        "why": "Une invocation Lambda classique est limitée à 15 minutes, et l'attente serait facturée."
+        "why": "Une invocation Lambda classique est limitée à 30 minutes (longtemps 15), et l'attente serait facturée."
       },
       {
         "id": "d",
@@ -1364,7 +1364,7 @@
         "id": "b",
         "ok": false,
         "text": "Host the agent in one AWS Lambda function, and keep the preferences in the /tmp directory between invocations",
-        "why": "Une fonction classique s'arrête à 15 minutes, et /tmp est lié à un environnement d'exécution, pas à un utilisateur."
+        "why": "Une fonction classique s'arrête à 30 minutes (longtemps 15), et /tmp est lié à un environnement d'exécution, pas à un utilisateur."
       },
       {
         "id": "c",
@@ -1468,7 +1468,7 @@
       {
         "id": "a",
         "ok": false,
-        "text": "A standard Lambda function with a 15-minute timeout that invokes itself again until the confirmation arrives",
+        "text": "A standard Lambda function with the maximum timeout that invokes itself again until the confirmation arrives",
         "why": "Une boucle d'invocations coûteuse et fragile, avec un état à gérer soi-même."
       },
       {
@@ -1603,5 +1603,606 @@
     ],
     "takeaway": "Aurora vers Redshift : zero-ETL. SaaS vers AWS : AppFlow. Spark à grande échelle : EMR ou Glue. Flux Kafka : MSK.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
+  },
+  {
+    "id": "d1-46",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "EventBridge entre Régions",
+    "stem": "An application emits events to a custom Amazon EventBridge event bus in eu-west-1. An audit application in eu-central-1 must receive a filtered subset of these events, with no servers or custom code to maintain. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An AWS Lambda function that polls the bus in eu-west-1 and writes to the bus in eu-central-1",
+        "why": "Du code à maintenir, et un bus ne s'interroge pas : il pousse les événements."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "A rule in eu-west-1 whose target is the event bus in eu-central-1, with an IAM role",
+        "why": "La règle filtre, puis EventBridge transmet au bus de l'autre Région, sans code."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An EventBridge archive in eu-west-1 that is replayed every hour in eu-central-1",
+        "why": "Une archive se rejoue vers son bus d'origine, pas vers une autre Région."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An Amazon SQS queue in eu-west-1 that is configured as a dead-letter queue for the bus",
+        "why": "Une DLQ ne reçoit que les livraisons en échec."
+      }
+    ],
+    "takeaway": "Événements entre Régions ou comptes : une règle dont la cible est un autre bus.",
+    "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-region.html"
+  },
+  {
+    "id": "d1-47",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Cycle de vie des images ECR",
+    "stem": "A CI pipeline pushes hundreds of images to Amazon ECR every week. Storage costs keep growing, although only the 20 most recent release images and the untagged images of the last few days are useful. Which solution has the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Amazon S3 Lifecycle rule on the bucket that stores the layers of the repository",
+        "why": "Le stockage d'ECR est géré par AWS : tu n'as pas accès à ce bucket."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Tag immutability on the repository, with a new repository created for each release",
+        "why": "L'immuabilité empêche d'écraser une étiquette, elle ne supprime rien."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A scheduled AWS Lambda function that lists the images and deletes the old ones",
+        "why": "Possible, mais c'est du code à maintenir pour une fonction native."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "An ECR lifecycle policy that expires images by count for releases and by age for untagged ones",
+        "why": "La politique combine des règles par nombre et par âge, sans code."
+      }
+    ],
+    "takeaway": "Ménage des images : politique de cycle de vie ECR. Les images expirent dans les 24 heures.",
+    "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html"
+  },
+  {
+    "id": "d1-48",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Base de données graphe",
+    "stem": "A bank wants to detect fraud rings by exploring relationships between accounts, devices, and addresses. Queries traverse five or more levels among billions of relationships, and must return in milliseconds. Which database fits BEST?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Amazon Neptune",
+        "why": "Une base graphe est faite pour parcourir des relations profondes en quelques millisecondes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Redshift",
+        "why": "Un entrepôt sert à l'analyse de masse, pas au parcours de liens en temps réel."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon Aurora PostgreSQL",
+        "why": "Cinq jointures en cascade sur des milliards de lignes deviennent trop lentes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon DynamoDB",
+        "why": "Clé-valeur : chaque niveau demanderait de nouvelles requêtes dans l'application."
+      }
+    ],
+    "takeaway": "Fraude, recommandations, réseaux sociaux, « relations » : pense graphe, donc Neptune.",
+    "doc": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html"
+  },
+  {
+    "id": "d1-49",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "MongoDB et Cassandra gérés",
+    "stem": "A company runs two self-managed databases on Amazon EC2: a MongoDB database for product documents, and an Apache Cassandra cluster for order history. The company wants managed services and must keep the existing drivers and query code. Which TWO services should it use? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon DynamoDB, with one table for each of the two applications",
+        "why": "Il faudrait réécrire l'accès aux données des deux applications."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon DocumentDB for the product documents",
+        "why": "Compatible avec MongoDB : mêmes pilotes et mêmes outils."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon Neptune for the product documents and their categories",
+        "why": "Base graphe : ni les pilotes MongoDB, ni ce modèle de données."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon Keyspaces for the order history",
+        "why": "Compatible avec Cassandra (CQL) et sans serveur."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Amazon MemoryDB for the order history, with snapshots every day",
+        "why": "Compatible avec Valkey et Redis OSS, pas avec Cassandra."
+      }
+    ],
+    "takeaway": "MongoDB → DocumentDB. Cassandra → Keyspaces. Redis ou Valkey durable → MemoryDB.",
+    "doc": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html"
+  },
+  {
+    "id": "d1-50",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "MemoryDB ou ElastiCache",
+    "stem": "A gaming platform uses Redis data structures as its primary database for player profiles. It needs microsecond reads, and no acknowledged write may be lost when a node or an Availability Zone fails. Which service should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon ElastiCache with asynchronous replication across the Availability Zones",
+        "why": "Une écriture confirmée mais pas encore répliquée se perd à la bascule. Le mode durable d'ElastiCache éviterait cela, mais ce n'est pas ce qui est proposé ici."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon DynamoDB with a DynamoDB Accelerator (DAX) cluster",
+        "why": "Lectures rapides, mais pas les structures de données Redis."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Amazon MemoryDB with a Multi-AZ cluster",
+        "why": "Son journal transactionnel multi-AZ rend les données durables : elle peut servir de base principale."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Aurora with a read replica in each Availability Zone",
+        "why": "Durable, mais ni microsecondes ni API Redis."
+      }
+    ],
+    "takeaway": "Cache devant une base : ElastiCache. Base principale en mémoire et durable : MemoryDB.",
+    "doc": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html"
+  },
+  {
+    "id": "d1-51",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Kafka géré",
+    "stem": "A company runs Apache Kafka on premises, with dozens of producers and Kafka Connect connectors. It wants to move to AWS without changing the application code, and without managing or scaling the cluster capacity. Which solution should it choose?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Kinesis Data Streams in on-demand capacity mode",
+        "why": "API différente : il faudrait réécrire producteurs et consommateurs."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Apache Kafka on Amazon EC2 instances in an Auto Scaling group",
+        "why": "Le cluster reste entièrement à ta charge."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon SQS queues with one queue for each Kafka partition",
+        "why": "Autre modèle : ni journal relisible, ni API Kafka."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon MSK Serverless, with MSK Connect for the connectors",
+        "why": "API Kafka conservée, capacité gérée par AWS, connecteurs repris par MSK Connect."
+      }
+    ],
+    "takeaway": "« Kafka » et « sans changer le code » : Amazon MSK. Sans gérer la capacité : MSK Serverless.",
+    "doc": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
+  },
+  {
+    "id": "d1-52",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Spark et Hadoop : EMR",
+    "stem": "A company migrates nightly Apache Spark and Hive jobs that depend on custom libraries and tuned cluster settings. The jobs run for 3 hours, tolerate the loss of some nodes, and read data in Amazon S3. Which design is the MOST cost-effective?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "A transient Amazon EMR cluster, with On-Demand core nodes and Spot task nodes",
+        "why": "Le cluster disparaît après le traitement, et les nœuds de tâche Spot ne portent pas de données HDFS."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A permanent Amazon EMR cluster, with every node on On-Demand Instances",
+        "why": "On paie 24 heures sur 24 pour 3 heures de travail."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon Redshift provisioned cluster that is resumed each night by a schedule",
+        "why": "Redshift n'exécute pas ces travaux Hive ni leurs bibliothèques."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Athena queries that are started each night by an Amazon EventBridge schedule",
+        "why": "SQL sans serveur : pas de réglage de cluster ni de travaux Hive existants."
+      }
+    ],
+    "takeaway": "Traitement par lots Spark ou Hive : cluster EMR éphémère, données dans S3, nœuds de tâche en Spot.",
+    "doc": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html"
+  },
+  {
+    "id": "d1-53",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Fichiers partagés avec EFS",
+    "stem": "A content platform runs on hundreds of Linux instances across three Availability Zones. All instances must read and write the same directory tree with POSIX permissions. Capacity must grow automatically. Which storage solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An Amazon EBS io2 volume with Multi-Attach enabled for all of the instances",
+        "why": "Multi-Attach est limité à une AZ et à quelques instances."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon FSx for Windows File Server in a Multi-AZ deployment, with SMB shares",
+        "why": "Conçu pour Windows et SMB, avec une capacité à dimensionner."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "A Regional Amazon EFS file system with a mount target in each Availability Zone",
+        "why": "NFS partagé entre AZ, permissions POSIX et capacité élastique."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Instance store volumes that are synchronized every minute with a scheduled script",
+        "why": "Données éphémères et versions divergentes entre deux synchronisations."
+      }
+    ],
+    "takeaway": "Linux, partage entre AZ, POSIX, taille élastique : EFS.",
+    "doc": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+  },
+  {
+    "id": "d1-54",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Filtrer les sorties par domaine",
+    "stem": "Security policy states that instances in private subnets may reach only a short list of approved internet domains over HTTPS. The traffic must not be decrypted. Which solution enforces this policy?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Security group outbound rules that list the approved domain names",
+        "why": "Un security group accepte des adresses et des groupes, pas des noms de domaine."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "AWS Network Firewall with a stateful domain allow list that inspects the TLS SNI",
+        "why": "Le pare-feu lit le nom de domaine dans le SNI, sans déchiffrer."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS WAF with a rule group that is associated with the NAT gateway of each subnet",
+        "why": "WAF protège des entrées HTTP comme CloudFront ou un ALB, pas une NAT gateway."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Network ACLs that allow the current IP addresses of the approved domains",
+        "why": "Les adresses changent, et plusieurs sites peuvent partager la même."
+      }
+    ],
+    "takeaway": "Filtrer la sortie par nom de domaine : Network Firewall. WAF filtre les requêtes web entrantes.",
+    "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
+  },
+  {
+    "id": "d1-55",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "IPv6 seul vers IPv4 : NAT64",
+    "stem": "A company moves container workloads to IPv6-only subnets because it is running out of IPv4 addresses. The containers must still call a partner API that supports only IPv4. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An egress-only internet gateway with a route for all of the IPv6 traffic",
+        "why": "Il laisse sortir l'IPv6, mais ne traduit pas vers l'IPv4."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An additional IPv6 CIDR block that is associated with the VPC",
+        "why": "Plus d'adresses IPv6 ne permettent pas de parler à un hôte IPv4."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A VPC peering connection with the partner that has IPv6 enabled",
+        "why": "L'API du partenaire reste en IPv4 seul."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "DNS64 on the subnets, and a 64:ff9b::/96 route to a NAT gateway",
+        "why": "DNS64 fabrique une adresse IPv6 pour l'hôte IPv4, et la NAT gateway traduit (NAT64)."
+      }
+    ],
+    "takeaway": "IPv6 seul vers IPv4 seul : DNS64 + NAT64 sur la NAT gateway.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html"
+  },
+  {
+    "id": "d1-56",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Réseau mondial : Cloud WAN",
+    "stem": "A company has 200 VPCs in 8 Regions and 40 branch offices. It manages peered transit gateways and static routes by hand. It wants one global network, defined by a central policy, with isolated segments for production and development. Which solution should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Cloud WAN with a core network policy that defines the segments",
+        "why": "Une seule politique déclarative décrit Régions, segments et rattachements."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A full mesh of VPC peering connections between all of the VPCs",
+        "why": "Près de 20 000 liaisons, sans transitivité ni segmentation."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS PrivateLink endpoints for each application in each Region",
+        "why": "Expose des services un par un, ne construit pas un réseau."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "One transit gateway in a single Region, shared with AWS RAM",
+        "why": "Un transit gateway est régional : les autres Régions ne peuvent pas s'y rattacher directement."
+      }
+    ],
+    "takeaway": "Réseau mondial, segments, politique centrale : Cloud WAN. Une Région ou quelques-unes : Transit Gateway.",
+    "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
+  },
+  {
+    "id": "d1-57",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Des centaines de modèles, un endpoint",
+    "stem": "A company trains one model for each of its 800 customers with the same framework. Most models receive a few requests per day, and an occasional cold start is acceptable. Which Amazon SageMaker AI option hosts them MOST cost-effectively for on-demand predictions?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "One real-time endpoint for each model, with automatic scaling enabled",
+        "why": "800 endpoints actifs en permanence pour quelques requêtes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "One batch transform job for each model, started once per day",
+        "why": "Traitement différé : pas de prédiction à la demande."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "A multi-model endpoint that loads the models from Amazon S3 on demand",
+        "why": "Les modèles partagent les instances et se chargent à l'appel."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A single endpoint with one production variant for each of the models",
+        "why": "Les variantes servent à répartir le trafic entre versions, et restent toutes chargées."
+      }
+    ],
+    "takeaway": "Beaucoup de modèles peu sollicités, même framework : endpoint multi-modèles.",
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/multi-model-endpoints.html"
+  },
+  {
+    "id": "d1-58",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Échanges avec des partenaires",
+    "stem": "Fifty suppliers send files over SFTP to a server in a data center that will close. The suppliers cannot change their client software. The files must land in Amazon S3, with minimal administration. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS DataSync agents that are installed on the network of each supplier",
+        "why": "Demande d'installer un agent chez chaque fournisseur."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "An AWS Transfer Family SFTP server with a custom hostname, backed by Amazon S3",
+        "why": "Même protocole et même nom d'hôte pour les fournisseurs, fichiers écrits dans S3."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon S3 File Gateway that exposes an NFS share to the suppliers",
+        "why": "NFS ou SMB, pas SFTP."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Presigned Amazon S3 URLs that are sent to the suppliers by email every day",
+        "why": "Impose un changement de client et de processus."
+      }
+    ],
+    "takeaway": "SFTP, FTPS ou AS2 avec des tiers : Transfer Family.",
+    "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
+  },
+  {
+    "id": "d1-59",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Séries temporelles",
+    "stem": "A factory stores sensor measurements in a self-managed InfluxDB database that feeds operational dashboards. A company that is new to AWS wants a managed time-series database, and wants to keep its InfluxDB code and tools. Which service should it choose?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Timestream for LiveAnalytics",
+        "why": "AWS oriente les nouveaux clients vers l'offre InfluxDB, et ce moteur a sa propre API."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon DocumentDB",
+        "why": "Compatible MongoDB, pas InfluxDB."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon Keyspaces",
+        "why": "Compatible Cassandra, pas InfluxDB."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon Timestream for InfluxDB",
+        "why": "InfluxDB géré : le code et les outils existants continuent de fonctionner."
+      }
+    ],
+    "takeaway": "Séries temporelles et InfluxDB : Timestream for InfluxDB.",
+    "doc": "https://docs.aws.amazon.com/timestream/latest/developerguide/timestream-for-influxdb.html"
+  },
+  {
+    "id": "d1-60",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "VPN en secours de Direct Connect",
+    "stem": "A company connects its data center to AWS through one AWS Direct Connect connection. It needs a backup path at the lowest cost, and accepts lower performance during a failure. Failover must be automatic. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An AWS Site-to-Site VPN connection that uses BGP, to the same gateway",
+        "why": "Le VPN coûte peu, et BGP bascule seul. AWS préfère Direct Connect tant qu'il fonctionne."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A second Direct Connect connection at another Direct Connect location",
+        "why": "Plus robuste, mais bien plus cher que demandé."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A VPC peering connection between the data center and the VPC",
+        "why": "Le peering relie des VPC entre eux, pas un site."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A second virtual interface that is created on the same connection",
+        "why": "Même lien physique : il tombe en même temps."
+      }
+    ],
+    "takeaway": "Secours économique de Direct Connect : VPN avec BGP. Résilience maximale : plusieurs liens sur plusieurs sites.",
+    "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
+  },
+  {
+    "id": "d1-61",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Recherche dans les logs",
+    "stem": "Support engineers need full-text search over application logs within seconds of their creation, with relevance ranking and interactive dashboards. The solution must be managed by AWS. Where should the logs be sent?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Redshift, with a materialized view that is refreshed every hour",
+        "why": "Entrepôt analytique : ni recherche plein texte classée, ni fraîcheur en secondes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon RDS for MySQL, with an index on the message column",
+        "why": "Peu adapté au volume et à la recherche dans du texte libre."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Amazon OpenSearch Service, with OpenSearch Dashboards",
+        "why": "Moteur de recherche plein texte en quasi temps réel, avec tableaux de bord."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon S3 Glacier Deep Archive, with Amazon QuickSight on top",
+        "why": "Archive lisible après plusieurs heures."
+      }
+    ],
+    "takeaway": "Recherche plein texte et logs en temps quasi réel : OpenSearch Service.",
+    "doc": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
+  },
+  {
+    "id": "d1-62",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Diffusion avec SNS et SQS",
+    "stem": "Each new order must be processed independently by the billing, shipping, and analytics services. A slow service must not affect the others, no order may be lost, and shipping must receive only physical goods. Which design should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "One Amazon SQS standard queue that the three services poll in turn",
+        "why": "Un message n'est traité que par un consommateur : les deux autres le manqueraient."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Amazon SNS topic that calls an HTTP endpoint of each service directly",
+        "why": "Sans file, un service arrêté trop longtemps perd des commandes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Three synchronous calls from the order service, with a retry on each",
+        "why": "Couplage fort : un service lent bloque la commande."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "An Amazon SNS topic with one SQS queue per service, and a filter policy for shipping",
+        "why": "Chaque service a sa file et son rythme, et le filtre trie pour la livraison."
+      }
+    ],
+    "takeaway": "Un événement, plusieurs traitements : SNS vers une file SQS par consommateur (fan-out).",
+    "doc": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
   }
 ]

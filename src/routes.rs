@@ -25,6 +25,8 @@ pub fn router(config: Config) -> Router {
         .route("/api/health", get(health))
         .route("/api/dashboard", get(dashboard))
         .route("/api/session", get(session))
+        .route("/api/topics", get(topics))
+        .route("/api/topics/{id}", get(topic))
         .route("/api/answers", post(answer))
         .route("/api/profile", put(save_profile))
         .route("/api/reports", post(report))
@@ -154,20 +156,76 @@ fn present(q: &Question, seed: &str, reveal: bool) -> Value {
 #[derive(Deserialize)]
 struct SessionQuery {
     domain: Option<u8>,
+    topic: Option<String>,
+    question: Option<String>,
 }
 
 async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<Value>> {
     if query.domain.is_some_and(|d| !DOMAINS.contains(&d)) {
         return Err(ApiError::Bad("Domaine inconnu."));
     }
-    let reviews = reviews(&user.db).await?;
+    let topic = match &query.topic {
+        Some(id) => Some(bank::topic(id).ok_or(ApiError::NotFound)?),
+        None => None,
+    };
     let mut rng = fastrand::Rng::new();
     let seed = rng.u64(..).to_string();
-    let questions: Vec<_> = select::session(&reviews, user.today, query.domain, 10, &mut rng)
+    let picked = match &query.question {
+        Some(id) => vec![bank::get(id).ok_or(ApiError::NotFound)?],
+        None => {
+            let in_scope = |q: &Question| {
+                query.domain.is_none_or(|d| q.domain == d)
+                    && topic.is_none_or(|t| t.questions.contains(&q.id))
+            };
+            select::session(&reviews(&user.db).await?, user.today, in_scope, 10, &mut rng)
+        }
+    };
+    let questions: Vec<_> = picked
         .into_iter()
         .map(|q| present(q, &seed, true))
         .collect();
     Ok(Json(json!({ "questions": questions })))
+}
+
+/// Où en est une question : à revoir, nouvelle ou réussie.
+fn state(reviews: &[Review], id: &str) -> &'static str {
+    match reviews.iter().find(|r| r.question_id == id) {
+        Some(r) if r.last_correct => "right",
+        Some(_) => "missed",
+        None => "new",
+    }
+}
+
+async fn topics(user: User) -> Result<Json<Value>> {
+    let reviews = reviews(&user.db).await?;
+    let list = bank::TOPICS.iter().map(|t| {
+        let count = |s| t.questions.iter().filter(|id| state(&reviews, id) == s).count();
+        json!({
+            "id": t.id, "name": t.name, "group": t.group,
+            "total": t.questions.len(), "right": count("right"), "missed": count("missed"),
+        })
+    });
+    Ok(Json(list.collect()))
+}
+
+/// Les énoncés seulement : le titre d'une question donne souvent la réponse.
+async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
+    let topic = bank::topic(&id).ok_or(ApiError::NotFound)?;
+    let reviews = reviews(&user.db).await?;
+    let mut questions: Vec<_> = topic
+        .questions
+        .iter()
+        .filter_map(|id| bank::get(id))
+        .map(|q| (state(&reviews, &q.id), q))
+        .collect();
+    questions.sort_by_key(|(s, _)| ["missed", "new", "right"].iter().position(|x| x == s));
+    let questions: Vec<_> = questions
+        .into_iter()
+        .map(|(s, q)| json!({ "id": q.id, "stem": q.stem, "state": s }))
+        .collect();
+    Ok(Json(json!({
+        "id": topic.id, "name": topic.name, "questions": questions, "faq": bank::FAQ.get(&topic.id),
+    })))
 }
 
 #[derive(Deserialize)]

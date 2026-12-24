@@ -11,13 +11,16 @@ export const isRight = (q: Question, selected: string[]) => {
   return right.length === selected.length && right.every((id) => selected.includes(id))
 }
 
-export function Session(props: { domain: number | null; go: (to: string) => void }) {
+/** Questions demandées, et page où revenir ensuite. */
+export type Scope = { query: string; back: string; single?: boolean }
+
+export function Session(props: { scope: Scope; go: (to: string) => void }) {
   const [round, setRound] = useState(0)
   return <Round key={round} {...props} again={() => setRound(round + 1)} />
 }
 
-function Round({ domain, go, again }: { domain: number | null; go: (to: string) => void; again: () => void }) {
-  const { data, error, reload } = useLoad<{ questions: Question[] }>(domain ? `session?domain=${domain}` : 'session')
+function Round({ scope, go, again }: { scope: Scope; go: (to: string) => void; again: () => void }) {
+  const { data, error, reload } = useLoad<{ questions: Question[] }>(`session${scope.query}`)
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const [revealed, setRevealed] = useState(false)
@@ -31,8 +34,10 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true"><p className="lead">Préparation des questions…</p></main>
 
+  const leave = () => go(scope.back)
+  const last = index + 1 === data.questions.length
   const q = data.questions[index]
-  if (!q) return <Done questions={data.questions} results={results} again={again} go={go} />
+  if (!q) return <Done questions={data.questions} results={results} again={again} leave={leave} home={!scope.back} />
 
   function check() {
     if (revealed) return
@@ -40,7 +45,7 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
     setRevealed(true)
     setResults([...results, ok])
     navigator.vibrate?.(ok ? 20 : [30, 60, 30])
-    void recordAnswer(q!.id, selected, domain ? 'domain' : 'daily')
+    void recordAnswer(q!.id, selected, scope.query ? 'domain' : 'daily')
   }
   function next() {
     setSelected([])
@@ -51,7 +56,7 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
   return (
     <main className="page focus-page">
       <div className="player-top" ref={top} tabIndex={-1} aria-label={`Question ${index + 1} sur ${data.questions.length}`}>
-        <button className="close" onClick={() => go('')} aria-label="Quitter la session">
+        <button className="close" onClick={leave} aria-label="Quitter la session">
           <Icon name="close" />
         </button>
         <div className="dots" aria-hidden="true">
@@ -67,15 +72,15 @@ function Round({ domain, go, again }: { domain: number | null; go: (to: string) 
           <p role="status">{ok ? 'Exact.' : 'Pas cette fois. La question reviendra demain.'}</p>
         )}
         {revealed
-          ? <button className="primary" onClick={next}>{index + 1 < data.questions.length ? 'Question suivante' : 'Voir le bilan'}<Icon name="arrow" /></button>
+          ? <button className="primary" onClick={last && scope.single ? leave : next}>{!last ? 'Question suivante' : scope.single ? 'Revenir à la liste' : 'Voir le bilan'}<Icon name="arrow" /></button>
           : <button className="primary" disabled={selected.length !== q.pick} onClick={check}>Valider</button>}
       </div>
     </main>
   )
 }
 
-function Done({ questions, results, again, go }: {
-  questions: Question[]; results: boolean[]; again: () => void; go: (to: string) => void
+function Done({ questions, results, again, leave, home }: {
+  questions: Question[]; results: boolean[]; again: () => void; leave: () => void; home: boolean
 }) {
   const [waiting, setWaiting] = useState(0)
   useEffect(() => {
@@ -83,7 +88,7 @@ function Done({ questions, results, again, go }: {
   }, [])
   const score = results.filter(Boolean).length
   const missed = questions.filter((_, i) => results[i] === false)
-  const title = score === questions.length ? 'Grand soleil' : score >= 8 ? 'Belles éclaircies' : score >= 5 ? 'Ça se dégage' : 'Le vent va tourner'
+  const title = score === questions.length ? 'Grand soleil' : score >= 0.8 * questions.length ? 'Belles éclaircies' : score >= 0.5 * questions.length ? 'Ça se dégage' : 'Le vent va tourner'
   return (
     <main className="page">
       <div className="hero">
@@ -102,8 +107,8 @@ function Done({ questions, results, again, go }: {
           </ul>
         </section>
       )}
-      <button className="primary" onClick={() => go('')}>Revenir à l'accueil</button>
-      <button className="link" onClick={again}>Faire dix questions de plus</button>
+      <button className="primary" onClick={leave}>{home ? "Revenir à l'accueil" : 'Revenir au sujet'}</button>
+      <button className="link" onClick={again}>{questions.length < 10 ? 'Recommencer' : 'Faire dix questions de plus'}</button>
     </main>
   )
 }

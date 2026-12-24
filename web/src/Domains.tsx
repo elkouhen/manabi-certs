@@ -2,14 +2,15 @@ import { DOMAINS, type Dashboard } from './api'
 import { useLoad } from './hooks'
 import { Retry } from './Retry'
 import { weather, WeatherIcon } from './Sky'
+import { TrainingHead } from './Topics'
 
 export function Domains({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
   if (error) return <Retry message={error} retry={reload} />
   return (
     <main className="page" aria-busy={!data}>
-      <h1>Domaines</h1>
-      <p className="lead">Choisis un sujet : dix questions, tes erreurs en priorité.</p>
+      <TrainingHead by="domains" />
+      <p className="lead">Choisis un domaine : dix questions, tes erreurs en priorité.</p>
       <div className="stack">
         {data?.domains.map((d) => (
           <button key={d.domain} className="tile domain" onClick={() => go(`session/${d.domain}`)}>

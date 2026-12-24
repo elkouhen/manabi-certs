@@ -8,11 +8,12 @@ import { Home } from './Home'
 import { useRoute } from './hooks'
 import { Icon } from './Icon'
 import { Profile } from './Profile'
-import { Session } from './Session'
+import { Session, type Scope } from './Session'
+import { TopicPage, Topics } from './Topics'
 
 const TABS = [
   { to: '', label: "Aujourd'hui", icon: 'home' },
-  { to: 'domaines', label: 'Domaines', icon: 'grid' },
+  { to: 'sujets', label: "S'entraîner", icon: 'grid' },
   { to: 'examen', label: 'Examen', icon: 'clock' },
   { to: 'profil', label: 'Profil', icon: 'user' },
 ] as const
@@ -37,19 +38,26 @@ export function App() {
   if (auth === undefined) return null
   if (!auth) return <Auth />
 
-  const [page, arg] = route.split('/')
-  if (page === 'session') return <Session key={route} domain={arg ? Number(arg) : null} go={go} />
+  const [page, arg, id, from] = route.split('/')
+  if (page === 'session') {
+    const scope: Scope = arg === 'sujet' && id ? { query: `?topic=${encodeURIComponent(id)}`, back: `sujets/${id}` }
+      : arg === 'question' && id ? { query: `?question=${encodeURIComponent(id)}`, back: from ? `sujets/${from}` : 'sujets', single: true }
+      : arg ? { query: `?domain=${Number(arg)}`, back: '' }
+      : { query: '', back: '' }
+    return <Session key={route} scope={scope} go={go} />
+  }
   if (page === 'examen' && arg) return <ExamView key={arg} id={arg} go={go} />
 
   return (
     <>
-      {page === 'domaines' ? <Domains go={go} />
+      {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
+        : page === 'domaines' ? <Domains go={go} />
         : page === 'examen' ? <ExamHome go={go} />
         : page === 'profil' ? <Profile email={auth.user.email ?? ''} />
         : <Home go={go} />}
       <nav className="tabs" aria-label="Navigation principale">
         {TABS.map((tab) => (
-          <a key={tab.to} href={`#/${tab.to}`} aria-label={tab.label} aria-current={(page ?? '') === tab.to ? 'page' : undefined}>
+          <a key={tab.to} href={`#/${tab.to}`} aria-label={tab.label} aria-current={(page === 'domaines' ? 'sujets' : page ?? '') === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} />
           </a>
         ))}

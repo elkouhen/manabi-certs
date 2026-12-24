@@ -984,7 +984,7 @@
       {
         "id": "a",
         "ok": false,
-        "text": "Increase the function timeout to 15 minutes so that every one of the invocations succeeds",
+        "text": "Increase the function timeout to the maximum so that every one of the invocations succeeds",
         "why": "Toutes les erreurs ne sont pas des dépassements de délai."
       },
       {
@@ -1113,5 +1113,110 @@
     ],
     "takeaway": "Avant livraison : évaluation sur un jeu de test. En production : évaluation continue des traces. Latence et erreurs ne disent rien de la qualité.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html"
+  },
+  {
+    "id": "d5-32",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Remplacer une instance malade",
+    "stem": "Instances in an Auto Scaling group run behind an Application Load Balancer. Sometimes the application process crashes while the instance keeps running. The load balancer stops sending traffic, but the instance is never replaced. What should be changed?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Turn on Elastic Load Balancing health checks for the Auto Scaling group",
+        "why": "Par défaut, le groupe ne regarde que l'état EC2. Il remplacera alors ce que l'ALB juge malade."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the health check grace period of the Auto Scaling group to one hour",
+        "why": "Retarde encore la détection."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Turn on instance scale-in protection for all of the instances of the group",
+        "why": "Protège de la réduction de taille, ne répare rien."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add a target tracking policy on the average CPU utilization of the group",
+        "why": "Ajoute des instances, sans remplacer celle en panne."
+      }
+    ],
+    "takeaway": "Auto Scaling derrière un load balancer : active les contrôles de santé ELB.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
+  },
+  {
+    "id": "d5-33",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Chaîne de livraison gérée",
+    "stem": "A company stores code in AWS CodeCommit. Each commit must be compiled and tested, then deployed to staging. A release manager must approve before production. The company wants managed services only. Which solution should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS CodeDeploy alone, with a deployment group for each environment",
+        "why": "Déploie, mais ne compile pas et n'enchaîne pas les étapes."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Jenkins on Amazon EC2, with one job for each of the environments",
+        "why": "Un serveur à maintenir."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS CodePipeline with AWS CodeBuild and a manual approval action",
+        "why": "CodePipeline enchaîne, CodeBuild compile et teste, l'approbation bloque la production."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS CodeBuild alone, with one build project that deploys everything",
+        "why": "Pas d'approbation entre deux étapes, ni de suivi des versions."
+      }
+    ],
+    "takeaway": "CodePipeline orchestre, CodeBuild construit, CodeDeploy déploie. Accord humain : manual approval.",
+    "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html"
+  },
+  {
+    "id": "d5-34",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Passer l'existant en code",
+    "stem": "A company created hundreds of AWS resources in the console over several years. It now wants to manage them with AWS CloudFormation, without recreating them and with the least manual work. What should it do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run drift detection on the account to generate the missing templates",
+        "why": "La dérive compare une pile existante à son modèle, elle ne crée pas de modèle."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use the IaC generator to scan the resources, create a template, and import them",
+        "why": "L'outil analyse le compte, écrit le modèle et importe les ressources sans les recréer."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Write the templates by hand, deploy new resources, and delete the old ones",
+        "why": "Long, et les ressources seraient recréées."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use AWS CloudFormation StackSets to copy the resources to a new account",
+        "why": "StackSets déploie des modèles existants, il n'en écrit pas."
+      }
+    ],
+    "takeaway": "Ressources créées à la main : IaC generator, puis import dans une pile ou un projet CDK.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/generate-IaC.html"
   }
 ]

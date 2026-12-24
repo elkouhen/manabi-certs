@@ -1277,7 +1277,7 @@
         "id": "c",
         "ok": false,
         "text": "An AWS Lambda function that checks a mailbox in a loop until the approval message is received",
-        "why": "Limité à 15 minutes, et l'attente est facturée."
+        "why": "Limité à 30 minutes (longtemps 15), et l'attente est facturée."
       },
       {
         "id": "d",
@@ -1469,5 +1469,180 @@
     ],
     "takeaway": "En RAG, le contrôle d'accès se fait à la recherche, pas dans le prompt. Ce que le modèle n'a pas reçu, il ne peut pas le divulguer.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
+  },
+  {
+    "id": "d2-42",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Autorisations dans une application",
+    "stem": "A document-sharing application authenticates its users with Amazon Cognito. Authorization rules such as \"editors can update documents in their own team\" are scattered in the code. The company wants to centralize and audit these rules outside of the code. Which service should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS IAM policies, with one IAM user for each application user",
+        "why": "IAM gère l'accès aux services AWS, pas les utilisateurs finaux d'une application."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon Verified Permissions, with policies written in Cedar",
+        "why": "L'application demande « autorisé ou non ? », et les règles vivent dans un magasin central."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS IAM Identity Center, with one permission set for each document",
+        "why": "Fait pour l'accès des employés aux comptes et applications."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon Cognito user pool groups, with one group for each document",
+        "why": "Un groupe par document ne tient pas à l'échelle et n'exprime pas les règles."
+      }
+    ],
+    "takeaway": "Qui es-tu ? Cognito. Qu'as-tu le droit de faire dans l'application ? Verified Permissions.",
+    "doc": "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html"
+  },
+  {
+    "id": "d2-43",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Active Directory dans AWS",
+    "stem": "A company migrates SQL Server and .NET applications that need domain join and group policies. Users must sign in with their on-premises Active Directory accounts. The applications must keep working if the link to the data center is down for resources in AWS. Which solution should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AD Connector, pointing to the on-premises domain controllers",
+        "why": "Simple relais : sans le lien, plus d'authentification."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An Amazon Cognito user pool that is federated with the directory",
+        "why": "Pour les utilisateurs d'applications web, sans jonction au domaine."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS Managed Microsoft AD, with a trust to the on-premises domain",
+        "why": "Un vrai Active Directory dans AWS, relié par une relation d'approbation."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "IAM Identity Center with its built-in identity store and permission sets",
+        "why": "Ne fournit ni domaine Windows, ni stratégies de groupe."
+      }
+    ],
+    "takeaway": "AD Connector relaie. Managed Microsoft AD héberge un vrai domaine et accepte les approbations.",
+    "doc": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html"
+  },
+  {
+    "id": "d2-44",
+    "domain": 2,
+    "task": "2.2",
+    "topic": "Rotation des clés KMS",
+    "stem": "A regulation requires encryption keys to be rotated every 180 days. An application uses a symmetric customer managed AWS KMS key to encrypt several terabytes of data. The company wants no change in the application, and no re-encryption. What should it do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a new KMS key every 180 days, and delete the previous key",
+        "why": "Les anciennes données deviendraient illisibles."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Use an AWS managed key, and change its rotation period to 180 days",
+        "why": "La rotation d'une clé gérée par AWS ne se règle pas."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Import new key material every 180 days, and re-encrypt all of the data",
+        "why": "Travail manuel et rechiffrement, justement exclus."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Enable automatic key rotation with a custom rotation period of 180 days",
+        "why": "Même identifiant de clé. KMS garde l'ancien matériel pour déchiffrer les données existantes."
+      }
+    ],
+    "takeaway": "Rotation automatique : même clé, ancien matériel conservé, rien à rechiffrer. Période réglable, un an par défaut.",
+    "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+  },
+  {
+    "id": "d2-45",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Vue unique de la conformité",
+    "stem": "A security team wants one dashboard with a security score for 80 accounts, based on the CIS and AWS Foundational Security Best Practices standards. It should also collect the findings of Amazon GuardDuty and Amazon Inspector. Which service should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Security Hub CSPM with a delegated administrator",
+        "why": "Contrôles par norme, score et résultats des autres services réunis pour l'organisation."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Detective with a behavior graph for all accounts",
+        "why": "Sert à enquêter sur un incident, pas à noter la conformité."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS Artifact with a notification for each new report",
+        "why": "Fournit les rapports d'AWS, pas l'état de tes comptes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS CloudTrail with an organization trail and Amazon Athena",
+        "why": "Dit qui a fait quoi, sans norme ni score."
+      }
+    ],
+    "takeaway": "Score, normes CIS ou FSBP, résultats centralisés : Security Hub CSPM.",
+    "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+  },
+  {
+    "id": "d2-46",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Vulnérabilités à l'échelle",
+    "stem": "A company must continuously find software vulnerabilities in the EC2 instances, container images, and Lambda functions of all accounts in its organization. New accounts must be covered automatically. Which solution has the LEAST operational overhead?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon GuardDuty with a delegated administrator and malware protection",
+        "why": "Détecte des menaces actives, pas des paquets vulnérables."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Open source scanners that are run every night by AWS Systems Manager Run Command",
+        "why": "À maintenir soi-même, sans couvrir images et fonctions."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Amazon Inspector with a delegated administrator and automatic activation for new members",
+        "why": "Analyse continue des trois types de ressources, activée seule pour les nouveaux comptes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Config managed rules that check the version of each of the AMIs in use",
+        "why": "Vérifie une configuration, pas les vulnérabilités des logiciels."
+      }
+    ],
+    "takeaway": "Vulnérabilités (CVE) : Inspector trouve, Patch Manager corrige.",
+    "doc": "https://docs.aws.amazon.com/inspector/latest/user/managing-multiple-accounts.html"
   }
 ]
