@@ -1952,5 +1952,165 @@
     "takeaway": "Transit Gateway partagé : AWS RAM pour l'accès, attachments dans les comptes, routage au centre.",
     "twist": "Et si les équipes ne devaient gérer aucun VPC ? On partagerait des sous-réseaux par AWS RAM.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
+  },
+  {
+    "id": "d2-49",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Un bucket, des centaines d'applications",
+    "stem": "A shared Amazon S3 bucket is used by 300 applications, and each one needs different permissions on its own prefix. The bucket policy is close to its size limit and is difficult to review. Some applications must have access only from their VPC. Which solution is the MOST manageable?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Copy the data into 300 buckets, one for each application",
+        "why": "Les données seraient dupliquées et à synchroniser."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Create an S3 access point for each application, with its own policy",
+        "why": "Chaque application a son nom d'accès et sa politique ; un access point peut être limité à un VPC."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Replace the bucket policy with object ACLs",
+        "why": "Les ACL sont déconseillées et encore plus dures à relire."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Generate presigned URLs for every object",
+        "why": "Des liens temporaires ne remplacent pas des droits permanents."
+      }
+    ],
+    "clues": [
+      "close to its size limit",
+      "only from their VPC"
+    ],
+    "takeaway": "Beaucoup de consommateurs sur un bucket partagé : un access point par application.",
+    "twist": "Et si les droits devaient suivre les groupes de l'annuaire d'entreprise ? Ce serait S3 Access Grants.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html"
+  },
+  {
+    "id": "d2-50",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Administrer sans port ouvert",
+    "stem": "Administrators connect with SSH to private Amazon EC2 instances through a bastion host. The security team wants to remove the bastion, close all inbound ports, stop managing SSH keys, and record the sessions. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "An EC2 Instance Connect Endpoint with a security group that allows port 22",
+        "why": "Le bastion disparaît, mais le port 22 reste ouvert et la session n'est pas enregistrée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An AWS Client VPN endpoint in the private subnets",
+        "why": "Le réseau devient accessible, mais SSH, ses clés et son port restent."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS Systems Manager Session Manager, with session logs sent to Amazon S3",
+        "why": "L'agent ouvre une connexion sortante : ni port entrant, ni clé, et les sessions sont journalisées."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Network Load Balancer that forwards SSH to the instances",
+        "why": "C'est un nouvel accès entrant, l'inverse de la demande."
+      }
+    ],
+    "clues": [
+      "close all inbound ports",
+      "record the sessions"
+    ],
+    "takeaway": "Accès aux serveurs sans port, sans clé et avec journal : Session Manager.",
+    "twist": "Et sans accès internet dans le sous-réseau ? Il faudrait des interface endpoints pour Systems Manager.",
+    "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+  },
+  {
+    "id": "d2-51",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Bloquer internet pour tous les VPC",
+    "stem": "A company wants to prevent every VPC in a Region from being reached from the internet, even if a developer adds an internet gateway and a permissive security group. Workloads must still start outbound connections through NAT gateways. Which solution requires the LEAST operational effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A network ACL that denies inbound traffic on each subnet",
+        "why": "Il faut la maintenir sur chaque sous-réseau, et un développeur peut la changer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Network Firewall in each VPC",
+        "why": "Efficace, mais coûteux et long à déployer partout."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "VPC Flow Logs with an alarm on inbound traffic",
+        "why": "C'est une détection, pas un blocage."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "VPC Block Public Access in ingress-only mode",
+        "why": "Un seul réglage bloque l'entrée depuis internet et laisse sortir par les NAT gateways."
+      }
+    ],
+    "clues": [
+      "every VPC in a Region",
+      "still start outbound connections"
+    ],
+    "takeaway": "Interdire l'entrée internet partout : VPC Block Public Access, mode ingress-only.",
+    "twist": "Et si un seul VPC devait rester public ? Il suffirait de créer une exclusion pour lui.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html"
+  },
+  {
+    "id": "d2-52",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Vidéos réservées aux abonnés",
+    "stem": "A streaming site delivers videos through Amazon CloudFront. Each video consists of thousands of small segment files. Only subscribers may watch them, for a limited time, and the existing file URLs must not change. Which solution should the company use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "CloudFront signed cookies",
+        "why": "Un cookie ouvre l'accès à de nombreux fichiers sans modifier leurs URL."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "CloudFront signed URLs for each segment",
+        "why": "Il faudrait signer des milliers d'URL, qui changeraient toutes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon S3 presigned URLs",
+        "why": "Elles mènent à S3 et contournent CloudFront et son cache."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "CloudFront geo restriction",
+        "why": "Elle filtre par pays, pas par abonné."
+      }
+    ],
+    "clues": [
+      "thousands of small segment files",
+      "URLs must not change"
+    ],
+    "takeaway": "Beaucoup de fichiers : signed cookies. Un seul fichier : signed URL.",
+    "twist": "Et pour un seul installeur à télécharger ? Une signed URL suffirait.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html"
   }
 ]

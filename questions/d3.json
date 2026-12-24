@@ -1248,5 +1248,126 @@
     "takeaway": "Toutes les économies en une liste : Cost Optimization Hub.",
     "twist": "Et s'il fallait analyser une seule flotte EC2 en détail ? Compute Optimizer suffirait.",
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html"
+  },
+  {
+    "id": "d3-32",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Trop d'appels à KMS",
+    "stem": "A data lake in Amazon S3 uses server-side encryption with a customer managed AWS KMS key. Analytics jobs read billions of objects each month, and AWS KMS requests are now a large part of the bill. The company must keep its customer managed key. Which change reduces the cost with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Switch the bucket to server-side encryption with S3 managed keys",
+        "why": "Les frais KMS disparaissent, mais la clé gérée par le client aussi."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Enable S3 Bucket Keys, and re-encrypt the existing objects with a copy",
+        "why": "Une clé de bucket temporaire réduit fortement les appels à KMS."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create a gateway VPC endpoint for Amazon S3",
+        "why": "Il réduit les frais de NAT gateway, pas les appels à KMS."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Request a higher AWS KMS quota",
+        "why": "Le quota évite la limitation, sans baisser la facture."
+      }
+    ],
+    "clues": [
+      "must keep its customer managed key",
+      "AWS KMS requests"
+    ],
+    "takeaway": "SSE-KMS trop cher en requêtes : S3 Bucket Keys, jusqu'à 99 % d'appels en moins.",
+    "twist": "Et si la clé pouvait être gérée par S3 ? SSE-S3 n'entraîne aucun frais KMS.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+  },
+  {
+    "id": "d3-33",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Garantir la capacité une semaine",
+    "stem": "A retailer needs 200 specific Amazon EC2 instances in one Availability Zone during a one-week sale. The capacity must be guaranteed. The company does not want any long-term commitment. Which option should the company use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A Compute Savings Plan",
+        "why": "Il baisse le prix avec un engagement d'un ou trois ans, sans garantir la capacité."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Zonal Reserved Instances",
+        "why": "La capacité est réservée, mais l'engagement dure un ou trois ans."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "On-Demand Capacity Reservations",
+        "why": "La capacité est garantie dans l'AZ, et la réservation s'annule après la vente."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Spot Instances with a capacity-optimized strategy",
+        "why": "Le prix est bas, mais AWS peut reprendre les instances."
+      }
+    ],
+    "clues": [
+      "must be guaranteed",
+      "one-week sale",
+      "any long-term commitment"
+    ],
+    "takeaway": "Capacité garantie sans engagement : On-Demand Capacity Reservation.",
+    "twist": "Et pour des GPU pendant quelques jours d'entraînement ? Ce serait un Capacity Block for ML.",
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+  },
+  {
+    "id": "d3-34",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Des copies de test moins chères",
+    "stem": "A team restores a 20 TB Amazon Aurora production snapshot every morning into three test clusters in the same Region. The tests change less than 1% of the data. The restores take hours, and storage costs are high. Which solution is the MOST cost-effective?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create three Aurora Replicas for the tests",
+        "why": "Un replica est en lecture seule et partage la charge de la production."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create an Aurora global database with three secondary clusters",
+        "why": "Les données seraient copiées en entier dans d'autres Régions."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Export the snapshot to Amazon S3 in Parquet format",
+        "why": "Le résultat n'est plus une base Aurora utilisable par les tests."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create three Aurora clones of the production cluster",
+        "why": "Le clone partage les pages et ne stocke que les changements : rapide et peu coûteux."
+      }
+    ],
+    "clues": [
+      "change less than 1% of the data",
+      "same Region"
+    ],
+    "takeaway": "Copie de test rapide et modifiable : Aurora clone, en copy-on-write.",
+    "twist": "Et pour tester une montée de version avant de basculer ? Ce serait un Blue/Green Deployment.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html"
   }
 ]

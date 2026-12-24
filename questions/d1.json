@@ -3086,5 +3086,453 @@
     "takeaway": "Origine dans un sous-réseau privé : CloudFront VPC origin.",
     "twist": "Et si l'origine était un bucket S3 ? Ce serait Origin Access Control.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
+  },
+  {
+    "id": "d1-77",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Choisir la bonne VIF",
+    "stem": "A company has an AWS Direct Connect connection. On-premises servers must reach 30 VPCs that are attached to a transit gateway. The servers must also reach the public endpoints of Amazon S3 without using the internet. Which virtual interfaces should the company create? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A private virtual interface that is attached to the transit gateway",
+        "why": "Une private VIF rejoint une virtual private gateway ou une Direct Connect gateway, jamais un Transit Gateway."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "A transit virtual interface to a Direct Connect gateway that is associated with the transit gateway",
+        "why": "La transit VIF est le type prévu pour les Transit Gateways."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A hosted virtual interface for each of the 30 VPCs",
+        "why": "Une hosted VIF est une VIF confiée à un autre compte, pas un moyen de joindre chaque VPC."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "A public virtual interface",
+        "why": "La public VIF donne accès aux adresses publiques d'AWS, dont celles de S3."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "A transit virtual interface that is attached to an S3 gateway endpoint",
+        "why": "Un gateway endpoint ne sert que les ressources de son VPC et n'accepte aucune VIF."
+      }
+    ],
+    "clues": [
+      "attached to a transit gateway",
+      "public endpoints of Amazon S3"
+    ],
+    "takeaway": "Transit VIF pour un Transit Gateway, public VIF pour les adresses publiques, private VIF pour les VPC.",
+    "twist": "Et si S3 devait être joint par des adresses privées ? Ce serait un interface endpoint S3, atteint par la transit VIF.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"
+  },
+  {
+    "id": "d1-78",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Private VIF et deux Régions",
+    "stem": "A company has one AWS Direct Connect connection and three VPCs in two Regions. The data center must reach each VPC through private IP addresses. The VPCs do not need to communicate with each other. Which solution has the LOWEST cost?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A transit gateway in each Region, with a transit virtual interface",
+        "why": "Cela marche, mais tu paies les attachments et les données traitées sans en avoir besoin."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "A private virtual interface to a Direct Connect gateway associated with the virtual private gateways",
+        "why": "Une seule private VIF joint les VPC de plusieurs Régions, sans frais de Transit Gateway."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A private virtual interface attached directly to one virtual private gateway, with VPC peering to the other VPCs",
+        "why": "Le peering n'est pas transitif : le datacenter ne traverse pas un VPC pour en joindre un autre."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A public virtual interface with an AWS Site-to-Site VPN connection for each VPC",
+        "why": "La solution chiffre le trafic, mais elle ajoute le coût et la gestion de trois VPN."
+      }
+    ],
+    "clues": [
+      "three VPCs in two Regions",
+      "do not need to communicate with each other",
+      "LOWEST cost"
+    ],
+    "takeaway": "Peu de VPC, sans échange entre eux : private VIF, Direct Connect gateway, virtual private gateways.",
+    "twist": "Et avec 50 VPC qui doivent se parler ? Ce serait un Transit Gateway et une transit VIF.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/virtualgateways.html"
+  },
+  {
+    "id": "d1-79",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Hosted VIF pour un autre compte",
+    "stem": "A network team owns a 10 Gbps dedicated AWS Direct Connect connection in a central account. A business unit needs private access from the data center to a VPC in its own account. The business unit must own and pay for its data transfer out. No new circuit can be ordered. What should the network team do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Share the Direct Connect connection with the business unit through AWS RAM",
+        "why": "AWS RAM ne partage pas une connexion Direct Connect."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Order a hosted connection from an AWS Direct Connect Partner",
+        "why": "Ce serait une nouvelle liaison, ce que l'énoncé exclut."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a hosted private virtual interface that the business unit accepts in its account",
+        "why": "La VIF passe par la connexion existante, mais elle appartient à l'autre compte."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a public virtual interface, and allow the business unit in a bucket policy",
+        "why": "Une public VIF joint les adresses publiques, pas un VPC."
+      }
+    ],
+    "clues": [
+      "in its own account",
+      "No new circuit"
+    ],
+    "takeaway": "Hosted VIF : une VIF pour un autre compte. Hosted connection : une liaison fournie par un partenaire.",
+    "twist": "Et sans aucune liaison existante, pour un besoin de 200 Mbit/s ? Ce serait une hosted connection chez un partenaire.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/accepthostedvirtualinterface.html"
+  },
+  {
+    "id": "d1-80",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "SiteLink entre deux sites",
+    "stem": "A company has data centers in Paris and Singapore. Each one uses AWS Direct Connect at a nearby location, with virtual interfaces to the same Direct Connect gateway. The company wants to send traffic between the two data centers over the AWS network by the shortest path, without going through an AWS Region. What should the company do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Enable SiteLink on the virtual interfaces",
+        "why": "SiteLink relie deux points Direct Connect par le réseau d'AWS, sans passer par une Région."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a link aggregation group that contains both connections",
+        "why": "Un LAG réunit des liaisons d'un même site, pas de deux villes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create a transit gateway in each Region, and peer the two transit gateways",
+        "why": "Le trafic traverserait deux Régions, ce que l'énoncé refuse."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an AWS Site-to-Site VPN connection between the data centers",
+        "why": "Un VPN Site-to-Site relie un site à AWS, pas deux sites entre eux."
+      }
+    ],
+    "clues": [
+      "between the two data centers",
+      "without going through an AWS Region"
+    ],
+    "takeaway": "Site à site par le réseau AWS, sans Région : Direct Connect SiteLink.",
+    "twist": "Et si les deux sites n'avaient que des VPN ? Un Transit Gateway pourrait relayer le trafic entre eux.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"
+  },
+  {
+    "id": "d1-81",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Chiffrer une hosted connection",
+    "stem": "A bank uses a 1 Gbps AWS Direct Connect hosted connection to reach a transit gateway. A new regulation requires encryption of all traffic between the data center and AWS. The VPN endpoints must not use public IP addresses. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable MACsec on the hosted connection",
+        "why": "MACsec exige une connexion dédiée ; une hosted connection ne l'accepte pas."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a public virtual interface, and run a Site-to-Site VPN connection over it",
+        "why": "Le trafic serait chiffré, mais les tunnels utiliseraient des adresses publiques."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a private IP Site-to-Site VPN connection over a transit virtual interface",
+        "why": "Les tunnels IPsec utilisent des adresses privées, au-dessus de Direct Connect."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Attach an AWS KMS key to the Direct Connect gateway",
+        "why": "KMS ne chiffre pas les paquets d'une liaison réseau."
+      }
+    ],
+    "clues": [
+      "hosted connection",
+      "must not use public IP addresses"
+    ],
+    "takeaway": "Direct Connect chiffré sans IP publique : private IP VPN sur une transit VIF.",
+    "twist": "Et avec une connexion dédiée de 10 Gbit/s, au plus près du débit de la ligne ? Ce serait MACsec.",
+    "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html"
+  },
+  {
+    "id": "d1-82",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "VPN accéléré",
+    "stem": "A company connects branch offices in South America to a VPC in eu-west-1 with AWS Site-to-Site VPN connections on a virtual private gateway. Users report unstable latency across the internet. The company wants to keep IPsec tunnels and improve performance with the LEAST change to the branch offices. What should the company do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable acceleration on the existing virtual private gateway",
+        "why": "Une virtual private gateway n'accepte pas l'accélération."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Put an Amazon CloudFront distribution in front of the VPN tunnels",
+        "why": "CloudFront sert du HTTP, pas des tunnels IPsec."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add more static routes to the VPN connections",
+        "why": "Les routes ne changent rien au trajet sur internet."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create accelerated VPN connections on a transit gateway",
+        "why": "Les tunnels entrent par le point de présence le plus proche, grâce à Global Accelerator."
+      }
+    ],
+    "clues": [
+      "unstable latency across the internet",
+      "keep IPsec tunnels"
+    ],
+    "takeaway": "VPN instable de loin : accelerated VPN, qui exige un Transit Gateway.",
+    "twist": "Et si la latence devait être garantie et stable ? Ce serait Direct Connect.",
+    "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/accelerated-vpn.html"
+  },
+  {
+    "id": "d1-83",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Déplacer une ENI",
+    "stem": "A legacy application runs on one Amazon EC2 instance. Its license is tied to the MAC address, and clients connect to a fixed private IP address. The company wants to move the service quickly to a standby instance in the same Availability Zone if the first instance fails. What should a solutions architect do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Associate an Elastic IP address, and move it to the standby instance",
+        "why": "L'IP publique bouge, mais ni la MAC ni l'IP privée ne suivent."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use a secondary elastic network interface, and attach it to the standby instance",
+        "why": "L'ENI garde son IP privée, sa MAC et ses security groups quand elle change d'instance."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Place both instances in a cluster placement group",
+        "why": "Le placement réduit la latence ; il ne transfère aucune adresse."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Put a Network Load Balancer in front of both instances",
+        "why": "L'adresse d'entrée serait fixe, mais la licence liée à la MAC échouerait."
+      }
+    ],
+    "clues": [
+      "tied to the MAC address",
+      "same Availability Zone"
+    ],
+    "takeaway": "L'ENI secondaire emporte IP privée, MAC et security groups, dans la même AZ.",
+    "twist": "Et vers une autre AZ ? Une ENI ne change pas d'AZ : il faudrait un load balancer ou un nom DNS.",
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html"
+  },
+  {
+    "id": "d1-84",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Calcul MPI et EFA",
+    "stem": "A research team runs a tightly coupled fluid simulation with MPI on hundreds of Amazon EC2 instances. Communication between the nodes limits the run time. The team needs the LOWEST network latency between nodes. What should a solutions architect recommend?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A spread placement group with enhanced networking",
+        "why": "Le spread éloigne les instances : bon pour la disponibilité, mauvais pour la latence."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A partition placement group across three Availability Zones",
+        "why": "Les partitions isolent les pannes et éloignent les nœuds."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Instances with Elastic Fabric Adapter in a cluster placement group",
+        "why": "EFA contourne le système d'exploitation, et le cluster rapproche les machines."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Instances with a second elastic network interface in each subnet",
+        "why": "Une seconde ENI ne réduit pas la latence entre les nœuds."
+      }
+    ],
+    "clues": [
+      "tightly coupled",
+      "MPI",
+      "LOWEST network latency"
+    ],
+    "takeaway": "HPC couplé avec MPI ou NCCL : EFA et cluster placement group.",
+    "twist": "Et pour des tâches indépendantes, sans échange entre nœuds ? AWS Batch sur Spot suffirait, sans EFA.",
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"
+  },
+  {
+    "id": "d1-85",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Chercher par un autre attribut",
+    "stem": "An application stores orders in an Amazon DynamoDB table with order_id as the partition key. A new screen must list the orders of a customer sorted by date. The table contains 500 million items and must stay online. Which solution is the MOST efficient?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run a Scan operation with a filter on customer_id",
+        "why": "Le Scan lit toute la table avant de filtrer : lent et très cher."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a local secondary index on customer_id",
+        "why": "Un LSI garde la même partition key et se crée seulement avec la table."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Export the table to Amazon S3 for each request, and query it with Athena",
+        "why": "Trop lent pour un écran d'application."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create a global secondary index with customer_id as partition key and order_date as sort key",
+        "why": "Le GSI s'ajoute à une table en service et permet une Query triée."
+      }
+    ],
+    "clues": [
+      "orders of a customer sorted by date",
+      "must stay online"
+    ],
+    "takeaway": "Autre clé de recherche sur une table existante : GSI. Même partition key, autre tri : LSI.",
+    "twist": "Et pour une recherche plein texte dans les commandes ? Ce serait une réplication vers OpenSearch Service.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+  },
+  {
+    "id": "d1-86",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Trop de connexions vers la base",
+    "stem": "An AWS Lambda function queries an Amazon RDS for PostgreSQL database. During traffic peaks, thousands of concurrent executions open connections, and the database rejects new ones with a too many connections error. CPU and memory for queries are sufficient. Which solution requires the LEAST change to the application?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Place Amazon RDS Proxy between the function and the database",
+        "why": "Le proxy met les connexions en commun ; seule l'adresse de connexion change."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add read replicas, and send all queries to them",
+        "why": "Les écritures échoueraient, et chaque exécution garderait sa connexion."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Configure provisioned concurrency on the function",
+        "why": "Les environnements sont prêts plus vite, mais ouvrent autant de connexions."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Migrate the database to Amazon DynamoDB",
+        "why": "Le problème disparaît, mais il faut réécrire l'accès aux données."
+      }
+    ],
+    "clues": [
+      "thousands of concurrent executions open connections",
+      "LEAST change"
+    ],
+    "takeaway": "Lambda qui épuise les connexions SQL : RDS Proxy.",
+    "twist": "Et si la base manquait de CPU pour les lectures ? Ce serait des read replicas ou un cache.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+  },
+  {
+    "id": "d1-87",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Répondre selon le pays",
+    "stem": "A media company runs its website in two Regions. For licensing reasons, users located in Germany must always be sent to the German version of the website, even when another Region responds faster. Users in all other countries must reach a default version. Which Amazon Route 53 routing policy should the company use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Latency routing",
+        "why": "Elle choisit la Région la plus rapide, sans garantie sur le pays."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Geoproximity routing with a bias",
+        "why": "Elle suit la distance : près d'une frontière, le pays n'est pas respecté."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Weighted routing",
+        "why": "Elle répartit selon des poids, sans regarder l'origine."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Geolocation routing with a default record",
+        "why": "Elle choisit selon le pays, et l'enregistrement par défaut couvre les autres."
+      }
+    ],
+    "clues": [
+      "users located in Germany must always",
+      "even when another Region responds faster"
+    ],
+    "takeaway": "Obligation liée au pays : geolocation. Rapidité : latency. Distance ajustable : geoproximity.",
+    "twist": "Et s'il fallait bloquer totalement un pays ? Ce serait une geo restriction CloudFront ou une règle WAF.",
+    "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
   }
 ]

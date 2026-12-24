@@ -1500,5 +1500,125 @@
     "takeaway": "Agir juste avant l'arrêt ou juste après le lancement : lifecycle hook.",
     "twist": "Et si les logs étaient envoyés en continu par l'agent CloudWatch ? Le hook deviendrait inutile.",
     "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+  },
+  {
+    "id": "d5-38",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Des instances lentes à démarrer",
+    "stem": "An Auto Scaling group runs an application that needs 12 minutes to load its data after launch. Traffic rises suddenly at unpredictable times, and users see errors during scale-out. The company wants faster scale-out without keeping extra running instances. What should a solutions architect do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Configure a scheduled action before each peak",
+        "why": "Les pics sont imprévisibles : aucun horaire à programmer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the health check grace period",
+        "why": "Les instances ne sont pas remplacées trop tôt, mais restent aussi lentes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Raise the minimum size of the group to the peak level",
+        "why": "Rapide, mais ce sont des instances en marche payées en permanence."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Add a warm pool of stopped, pre-initialized instances",
+        "why": "Les instances ont déjà chargé leurs données ; arrêtées, elles ne coûtent que le stockage."
+      }
+    ],
+    "clues": [
+      "12 minutes to load",
+      "without keeping extra running instances"
+    ],
+    "takeaway": "Démarrage long et pics imprévisibles : warm pool.",
+    "twist": "Et si les pics revenaient chaque jour à la même heure ? Ce serait la mise à l'échelle prédictive ou planifiée.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html"
+  },
+  {
+    "id": "d5-39",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Rejouer des événements",
+    "stem": "An order service publishes events to a custom Amazon EventBridge event bus. A consumer had a bug for three hours and processed the events incorrectly. The company wants to be able to send past events again after such a fix, with the LEAST development effort. What should a solutions architect configure in advance?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An EventBridge archive on the event bus, with replay",
+        "why": "L'archive garde les événements et le replay renvoie la période choisie sur le bus."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A dead-letter queue on the rule target",
+        "why": "Elle garde les événements non livrés ; ici ils ont été livrés, puis mal traités."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A higher retry count on the rule target",
+        "why": "Les reprises concernent les échecs de livraison, pas un bug métier."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A CloudWatch Logs log group as a second target",
+        "why": "Les événements y sont lisibles, mais il faudrait coder leur renvoi."
+      }
+    ],
+    "clues": [
+      "send past events again",
+      "LEAST development effort"
+    ],
+    "takeaway": "Rejouer des événements passés : archive et replay EventBridge.",
+    "twist": "Et avec un flux Kinesis ? Le consommateur pourrait relire les données encore dans la période de rétention.",
+    "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
+  },
+  {
+    "id": "d5-40",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Envoyer les métriques à un outil tiers",
+    "stem": "A company uses a third-party observability platform. A script polls the Amazon CloudWatch API for thousands of metrics, which causes throttling and delays of several minutes. The company needs the metrics in near real time with LESS operational effort. What should a solutions architect do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run the script on more AWS Lambda functions",
+        "why": "Davantage d'appels aggravent la limitation."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a subscription filter on the log groups",
+        "why": "Un subscription filter envoie des logs, pas des métriques."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a CloudWatch metric stream that delivers through Amazon Data Firehose",
+        "why": "Les métriques partent en continu, sans interroger l'API."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Enable detailed monitoring on all instances",
+        "why": "Les points sont plus fréquents, mais l'export reste le même."
+      }
+    ],
+    "clues": [
+      "polls the Amazon CloudWatch API",
+      "near real time"
+    ],
+    "takeaway": "Métriques en continu vers un outil tiers : metric stream avec Firehose.",
+    "twist": "Et pour envoyer des logs ? Ce serait un subscription filter vers Firehose.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html"
   }
 ]

@@ -1129,5 +1129,85 @@
     "takeaway": "Sauvegardes isolées et restauration rapide ailleurs : logically air-gapped vault.",
     "twist": "Et s'il suffisait d'empêcher la suppression dans un coffre existant ? Vault Lock conviendrait.",
     "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+  },
+  {
+    "id": "d4-29",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Remplacer des bandes physiques",
+    "stem": "A company runs nightly backups to a physical tape library with a commercial backup application. The company wants to stop buying tapes and store the archives in AWS at a low cost, without changing its backup application or its jobs. Which solution should the company use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "AWS Storage Gateway, deployed as a Tape Gateway",
+        "why": "Le logiciel voit une bibliothèque de bandes virtuelle, archivée dans les classes S3 Glacier."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Storage Gateway, deployed as a Volume Gateway",
+        "why": "Elle présente des disques iSCSI, pas des bandes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "AWS DataSync with an on-premises agent",
+        "why": "DataSync copie des fichiers ; il ne remplace pas une bibliothèque de bandes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Backup with an on-premises vault",
+        "why": "AWS Backup ne pilote pas les jobs du logiciel existant."
+      }
+    ],
+    "clues": [
+      "physical tape library",
+      "without changing its backup application"
+    ],
+    "takeaway": "Bandes physiques et logiciel inchangé : Tape Gateway.",
+    "twist": "Et pour des partages de fichiers SMB conservés dans S3 ? Ce serait S3 File Gateway.",
+    "doc": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
+  },
+  {
+    "id": "d4-30",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Répliquer en 15 minutes",
+    "stem": "A financial company replicates an Amazon S3 bucket to a second Region. An auditor asks for proof that new objects are replicated within 15 minutes, and for an alert when an object misses this target. Which solution meets these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "S3 Transfer Acceleration on both buckets",
+        "why": "Elle accélère les envois des clients, pas la réplication."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An S3 Batch Operations job every 15 minutes",
+        "why": "Il recopie des lots, sans engagement ni alerte par objet."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "S3 Replication Time Control on the replication rule",
+        "why": "Il vise 15 minutes et fournit métriques et événements de dépassement."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "S3 Versioning with a lifecycle rule",
+        "why": "Le versioning est requis pour répliquer, mais ne donne aucun délai."
+      }
+    ],
+    "clues": [
+      "within 15 minutes",
+      "an alert when an object misses this target"
+    ],
+    "takeaway": "Délai de réplication S3 mesuré et suivi : Replication Time Control.",
+    "twist": "Et pour les objets présents avant la règle ? Ce serait S3 Batch Replication.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
   }
 ]

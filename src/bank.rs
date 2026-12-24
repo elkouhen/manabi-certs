@@ -88,6 +88,8 @@ pub struct Faq {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct FaqObject {
+    /// Famille dans le service, par exemple « Direct Connect : les VIF ».
+    pub group: String,
     pub name: String,
     pub what: String,
 }
@@ -221,10 +223,11 @@ mod tests {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
             assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
             assert!(faq.items.len() >= 10, "{} : FAQ trop courte", t.id);
-            assert!(faq.objects.len() >= 9, "{} : objets manquants", t.id);
+            assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             let names: HashSet<_> = faq.objects.iter().map(|o| &o.name).collect();
             assert_eq!(names.len(), faq.objects.len(), "{} : objet en double", t.id);
             for o in &faq.objects {
+                assert!(!o.group.is_empty(), "{} : {} sans famille", t.id, o.name);
                 assert!((15..=110).contains(&o.what.chars().count()), "{} : {}", t.id, o.name);
             }
             for item in &faq.items {
@@ -235,7 +238,28 @@ mod tests {
         }
     }
 
-    /// Les objets réseau les plus demandés sont définis ET font l'objet de questions.
+    /// Les ressources les plus demandées sont définies ET font l'objet de questions.
+    #[test]
+    fn key_resources_are_taught_and_tested() {
+        let bank: String = BANK.iter()
+            .map(|q| format!("{} {}", q.stem, serde_json::to_string(&q.options).unwrap()).to_lowercase())
+            .collect();
+        for (id, object, word) in [
+            ("hybride", "Private VIF", "private virtual interface"), ("hybride", "Public VIF", "public virtual interface"),
+            ("hybride", "Transit VIF", "transit virtual interface"), ("hybride", "Hosted VIF", "hosted private virtual interface"),
+            ("hybride", "Hosted connection", "hosted connection"), ("hybride", "SiteLink", "sitelink"),
+            ("hybride", "Direct Connect gateway", "direct connect gateway"), ("hybride", "MACsec", "macsec"),
+            ("ec2", "Elastic network interface (ENI)", "elastic network interface"), ("ec2", "Warm pool", "warm pool"),
+            ("ec2", "Elastic Fabric Adapter (EFA)", "elastic fabric adapter"), ("s3", "Access point", "access point"),
+            ("dynamodb", "Global secondary index (GSI)", "global secondary index"), ("rds", "RDS Proxy", "rds proxy"),
+            ("rds", "Aurora clone", "aurora clones"), ("dns", "Geolocation routing", "geolocation"),
+            ("systems-manager", "Session Manager", "session manager"), ("cloudfront", "Signed cookie", "signed cookies"),
+        ] {
+            assert!(FAQ[id].objects.iter().any(|o| o.name == object), "objet non défini : {object}");
+            assert!(bank.contains(word), "objet sans question : {word}");
+        }
+    }
+
     #[test]
     fn key_transit_gateway_objects_are_taught_and_tested() {
         let defined: Vec<_> = FAQ["transit-gateway"].objects.iter().map(|o| o.name.as_str()).collect();

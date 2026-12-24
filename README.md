@@ -11,7 +11,7 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ : objets à connaître et réponses courtes par service, avec recherche dans toutes les réponses
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
-- 220 questions originales, sans lien avec AWS
+- 243 questions originales, sans lien avec AWS
 
 ## Organisation
 

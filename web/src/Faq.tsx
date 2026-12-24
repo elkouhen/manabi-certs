@@ -81,7 +81,12 @@ export function FaqList({ faq }: { faq: TopicDetail['faq'] }) {
   return (
     <>
       <h2>Objets à connaître</h2>
-      <Objects objects={faq.objects} />
+      {[...new Set(faq.objects.map((o) => o.group))].map((group) => (
+        <section key={group} className="family">
+          <h3>{group}</h3>
+          <Objects objects={faq.objects.filter((o) => o.group === group)} />
+        </section>
+      ))}
       <h2>Questions fréquentes</h2>
       <Items items={faq.items} />
       <a className="back" href={faq.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
