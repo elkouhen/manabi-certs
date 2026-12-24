@@ -50,7 +50,7 @@ export type TopicDetail = {
   id: string
   name: string
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { doc: string; items: { q: string; a: string }[] }
+  faq: { doc: string; objects: { name: string; what: string }[]; items: { q: string; a: string }[] }
 }
 export type ExamSummary = {
   id: string

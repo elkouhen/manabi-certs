@@ -1207,5 +1207,46 @@
     "takeaway": "EFS a aussi ses classes froides : Infrequent Access et Archive, par politique de cycle de vie.",
     "twist": "Et si les fichiers froids n'étaient plus jamais lus par l'application ? Les archiver dans S3 Glacier coûterait encore moins.",
     "doc": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+  },
+  {
+    "id": "d3-31",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Réunir les économies possibles",
+    "stem": "A company has 90 accounts. Its FinOps team wants one list of savings opportunities for the whole organization, including rightsizing, idle resources, and Savings Plans, ranked by estimated savings and without double counting. Which solution requires the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Cost Optimization Hub",
+        "why": "Il réunit les recommandations de tous les comptes, les classe et retire les doublons."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Budgets with an alert for each account",
+        "why": "Un budget prévient d'un dépassement, sans dire où économiser."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A script that calls AWS Compute Optimizer in each account",
+        "why": "Il faudrait l'entretenir, et gérer soi-même les doublons et les Savings Plans."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS Cost Anomaly Detection with one monitor for each service",
+        "why": "Il repère une hausse inhabituelle, pas un gaspillage stable."
+      }
+    ],
+    "clues": [
+      "one list of savings opportunities",
+      "for the whole organization",
+      "without double counting"
+    ],
+    "takeaway": "Toutes les économies en une liste : Cost Optimization Hub.",
+    "twist": "Et s'il fallait analyser une seule flotte EC2 en détail ? Compute Optimizer suffirait.",
+    "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html"
   }
 ]

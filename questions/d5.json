@@ -1380,5 +1380,125 @@
     "takeaway": "Ressources créées à la main : IaC generator, puis import dans une pile ou un projet CDK.",
     "twist": "Et si les ressources étaient déjà dans une pile, mais modifiées à la main ? Ce serait la détection de dérive.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/generate-IaC.html"
+  },
+  {
+    "id": "d5-35",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Trouver ce qui bloque",
+    "stem": "After a network change, an instance in one VPC can no longer reach a database in another VPC through a transit gateway. Operators must find which component blocks the path, without installing software or sending test traffic. Which tool should they use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "VPC Flow Logs in both VPCs",
+        "why": "Ils montrent si un paquet est accepté ou refusé à une interface, pas quelle route manque."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "VPC Reachability Analyzer",
+        "why": "Il analyse la configuration, étape par étape, et nomme l'élément qui bloque le chemin."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon CloudWatch Synthetics canaries",
+        "why": "Un canary envoie du vrai trafic et dirait seulement que la connexion échoue."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "VPC Traffic Mirroring to an analysis instance",
+        "why": "Il copie des paquets vers un outil à installer, ce que l'énoncé exclut."
+      }
+    ],
+    "clues": [
+      "which component blocks the path",
+      "without installing software or sending test traffic"
+    ],
+    "takeaway": "Quel élément bloque un chemin réseau : Reachability Analyzer.",
+    "twist": "Et s'il fallait savoir qui s'est connecté hier ? Les VPC Flow Logs le diraient.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html"
+  },
+  {
+    "id": "d5-36",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Activer une fonction peu à peu",
+    "stem": "A team wants to release a feature to 5% of users, then to everyone, without a new code deployment. If an Amazon CloudWatch alarm goes off, the feature must be turned off automatically. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS CodeDeploy with a canary configuration",
+        "why": "Très bon pour déployer du code progressivement, mais ici on ne veut pas de déploiement."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An AWS Systems Manager parameter read by the application",
+        "why": "Le changement serait immédiat pour tous, sans paliers ni retour automatique."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "AWS AppConfig feature flags with a gradual deployment strategy",
+        "why": "Le code est déjà en place : AppConfig ouvre la fonction par paliers et revient en arrière si l'alarme sonne."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Two Application Load Balancer target groups with weights",
+        "why": "Il faudrait déployer deux versions du code et gérer les poids soi-même."
+      }
+    ],
+    "clues": [
+      "without a new code deployment",
+      "turned off automatically"
+    ],
+    "takeaway": "Activer une fonction sans redéployer : AppConfig feature flag.",
+    "twist": "Et si la nouveauté était une nouvelle version du code ? CodeDeploy en canary serait la réponse.",
+    "doc": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+  },
+  {
+    "id": "d5-37",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Agir avant l'arrêt d'une instance",
+    "stem": "An Auto Scaling group replaces unhealthy instances. Operators lose the local log files that would explain each failure. The files must be copied to Amazon S3 before an instance is terminated, without slowing down normal operation. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Scale-in protection on all the instances",
+        "why": "Il bloque la réduction de taille, mais une instance malsaine est quand même remplacée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A longer health check grace period",
+        "why": "Il retarde le premier contrôle après le lancement. Il ne sauve aucun fichier."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A warm pool of stopped instances",
+        "why": "Il accélère l'arrivée des nouvelles instances, sans garder les fichiers des anciennes."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "A termination lifecycle hook that starts an automation to copy the files",
+        "why": "Le hook met l'arrêt en pause, le temps de copier les fichiers, puis le groupe continue."
+      }
+    ],
+    "clues": [
+      "before an instance is terminated",
+      "local log files"
+    ],
+    "takeaway": "Agir juste avant l'arrêt ou juste après le lancement : lifecycle hook.",
+    "twist": "Et si les logs étaient envoyés en continu par l'agent CloudWatch ? Le hook deviendrait inutile.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
   }
 ]

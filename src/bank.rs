@@ -81,7 +81,15 @@ pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faq {
     pub doc: String,
+    /// Les composants à savoir nommer (Transit Gateway : attachment, association…).
+    pub objects: Vec<FaqObject>,
     pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct FaqObject {
+    pub name: String,
+    pub what: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -213,11 +221,37 @@ mod tests {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
             assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
             assert!(faq.items.len() >= 10, "{} : FAQ trop courte", t.id);
+            assert!(faq.objects.len() >= 9, "{} : objets manquants", t.id);
+            let names: HashSet<_> = faq.objects.iter().map(|o| &o.name).collect();
+            assert_eq!(names.len(), faq.objects.len(), "{} : objet en double", t.id);
+            for o in &faq.objects {
+                assert!((15..=110).contains(&o.what.chars().count()), "{} : {}", t.id, o.name);
+            }
             for item in &faq.items {
                 assert!(item.q.ends_with(" ?"), "{} : {}", t.id, item.q);
                 let length = item.a.chars().count();
                 assert!((20..=220).contains(&length), "{} : {length} signes, {}", t.id, item.q);
             }
+        }
+    }
+
+    /// Les objets réseau les plus demandés sont définis ET font l'objet de questions.
+    #[test]
+    fn key_transit_gateway_objects_are_taught_and_tested() {
+        let defined: Vec<_> = FAQ["transit-gateway"].objects.iter().map(|o| o.name.as_str()).collect();
+        let asked: String = topic("transit-gateway").unwrap().questions.iter()
+            .filter_map(|id| get(id))
+            .map(|q| format!("{} {} {}", q.stem, q.takeaway, serde_json::to_string(&q.options).unwrap()).to_lowercase())
+            .collect();
+        for (object, word) in [
+            ("Transit Gateway", "transit gateway"), ("VPC attachment", "vpc attachment"),
+            ("Peering attachment", "peering attachment"), ("Connect attachment", "connect attachment"),
+            ("Transit Gateway route table", "route table"), ("Propagation", "propagation"),
+            ("Static route", "static route"), ("Appliance mode", "appliance mode"),
+            ("AWS RAM resource share", "aws ram"), ("Core network Cloud WAN", "cloud wan"),
+        ] {
+            assert!(defined.contains(&object), "objet non défini : {object}");
+            assert!(asked.contains(word), "objet sans question : {word}");
         }
     }
 

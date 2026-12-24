@@ -1,6 +1,48 @@
 {
   "ec2": {
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "objects": [
+      {
+        "name": "AMI",
+        "what": "L'image de départ d'une instance : système, logiciels, disques."
+      },
+      {
+        "name": "Launch template",
+        "what": "Le modèle versionné qui décrit les instances à lancer."
+      },
+      {
+        "name": "Auto Scaling group",
+        "what": "Le groupe qui maintient, remplace et ajuste le nombre d'instances."
+      },
+      {
+        "name": "Lifecycle hook",
+        "what": "Une pause au lancement ou à l'arrêt, le temps d'agir sur l'instance."
+      },
+      {
+        "name": "Instance refresh",
+        "what": "Le remplacement progressif des instances après un changement de modèle."
+      },
+      {
+        "name": "Instance profile",
+        "what": "Ce qui attache un rôle IAM à une instance."
+      },
+      {
+        "name": "Placement group",
+        "what": "Le placement physique : cluster, partition ou spread."
+      },
+      {
+        "name": "Elastic Fabric Adapter (EFA)",
+        "what": "La carte réseau à très faible latence, pour le calcul intensif et l'IA."
+      },
+      {
+        "name": "Elastic network interface (ENI)",
+        "what": "La carte réseau virtuelle : adresses IP et security groups."
+      },
+      {
+        "name": "Capacity Reservation",
+        "what": "Une place garantie dans une AZ, payée même si elle reste vide."
+      }
+    ],
     "items": [
       {
         "q": "Spot, à la demande ou Savings Plans ?",
@@ -46,6 +88,44 @@
   },
   "lambda": {
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+    "objects": [
+      {
+        "name": "Execution role",
+        "what": "Le rôle IAM qui donne ses droits à la fonction."
+      },
+      {
+        "name": "Version et alias",
+        "what": "Une version est figée. L'alias pointe vers une version et peut partager le trafic."
+      },
+      {
+        "name": "Layer",
+        "what": "Des dépendances partagées entre plusieurs fonctions."
+      },
+      {
+        "name": "Event source mapping",
+        "what": "Le lecteur géré qui tire des lots depuis SQS, Kinesis, DynamoDB ou Kafka."
+      },
+      {
+        "name": "Destination",
+        "what": "La cible qui reçoit le résultat ou l'échec d'un appel asynchrone."
+      },
+      {
+        "name": "Reserved concurrency",
+        "what": "Une part du quota réservée à une fonction, qui sert aussi de plafond."
+      },
+      {
+        "name": "Provisioned concurrency",
+        "what": "Des environnements déjà prêts, sans démarrage à froid."
+      },
+      {
+        "name": "Function URL",
+        "what": "Une adresse HTTPS directe, sans API Gateway."
+      },
+      {
+        "name": "Durable function",
+        "what": "Une fonction qui sauvegarde ses étapes et peut attendre longtemps."
+      }
+    ],
     "items": [
       {
         "q": "Quelle est la durée maximale d'une fonction ?",
@@ -91,6 +171,52 @@
   },
   "conteneurs": {
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+    "objects": [
+      {
+        "name": "Cluster",
+        "what": "Le regroupement logique des services et de leur capacité."
+      },
+      {
+        "name": "Task definition",
+        "what": "La description ECS des conteneurs : image, CPU, mémoire, rôles."
+      },
+      {
+        "name": "Service ECS",
+        "what": "Il maintient le nombre de tâches et les relie au load balancer."
+      },
+      {
+        "name": "Capacity provider",
+        "what": "La source de capacité ECS : Fargate, Fargate Spot ou Auto Scaling group."
+      },
+      {
+        "name": "Service Connect",
+        "what": "Les noms et le trafic entre services ECS, avec leurs métriques."
+      },
+      {
+        "name": "Managed node group",
+        "what": "Des nœuds EC2 pour EKS dont AWS gère le cycle de vie."
+      },
+      {
+        "name": "Fargate profile",
+        "what": "La règle qui choisit quels pods EKS tournent sur Fargate."
+      },
+      {
+        "name": "Horizontal Pod Autoscaler (HPA)",
+        "what": "Il ajuste le nombre de pods selon la charge."
+      },
+      {
+        "name": "Karpenter",
+        "what": "Il ajoute et retire des nœuds selon les pods en attente."
+      },
+      {
+        "name": "EKS Pod Identity",
+        "what": "Il donne un rôle IAM à un pod, sans fournisseur OIDC."
+      },
+      {
+        "name": "ECR lifecycle policy",
+        "what": "La règle qui supprime les anciennes images du registre."
+      }
+    ],
     "items": [
       {
         "q": "ECS ou EKS ?",
@@ -136,6 +262,52 @@
   },
   "s3": {
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "objects": [
+      {
+        "name": "Bucket policy",
+        "what": "La politique attachée au bucket : qui peut faire quoi."
+      },
+      {
+        "name": "Block Public Access",
+        "what": "Le verrou qui empêche toute ouverture au public."
+      },
+      {
+        "name": "Access point",
+        "what": "Un point d'accès avec sa propre politique, par application."
+      },
+      {
+        "name": "Multi-Region Access Point",
+        "what": "Une seule adresse mondiale devant des buckets de plusieurs Régions."
+      },
+      {
+        "name": "Versioning",
+        "what": "Garde les anciennes versions et protège d'une suppression accidentelle."
+      },
+      {
+        "name": "Object Lock",
+        "what": "Empêche de modifier ou supprimer une version pendant une durée fixée."
+      },
+      {
+        "name": "Lifecycle rule",
+        "what": "Déplace ou supprime les objets selon leur âge."
+      },
+      {
+        "name": "Replication rule",
+        "what": "Copie les nouveaux objets vers un autre bucket."
+      },
+      {
+        "name": "Batch Operations",
+        "what": "Applique une action à des milliards d'objets, comme copier l'existant."
+      },
+      {
+        "name": "Event notification",
+        "what": "Prévient SQS, SNS, Lambda ou EventBridge quand un objet change."
+      },
+      {
+        "name": "Storage Lens",
+        "what": "Le tableau de bord d'usage et de coût de tous les buckets."
+      }
+    ],
     "items": [
       {
         "q": "Quelle classe de stockage choisir ?",
@@ -181,6 +353,48 @@
   },
   "stockage": {
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "objects": [
+      {
+        "name": "Volume EBS",
+        "what": "Un disque réseau attaché à une instance, dans une seule AZ."
+      },
+      {
+        "name": "Snapshot EBS",
+        "what": "La sauvegarde incrémentale d'un volume, copiable vers une autre Région."
+      },
+      {
+        "name": "Data Lifecycle Manager",
+        "what": "Crée et supprime les snapshots EBS selon un calendrier."
+      },
+      {
+        "name": "Mount target EFS",
+        "what": "Le point de montage d'un système de fichiers, un par AZ."
+      },
+      {
+        "name": "EFS access point",
+        "what": "Une entrée dans EFS avec un utilisateur et un dossier imposés."
+      },
+      {
+        "name": "FSx for Windows File Server",
+        "what": "Des fichiers SMB avec droits Active Directory."
+      },
+      {
+        "name": "FSx for NetApp ONTAP",
+        "what": "Du stockage NFS, SMB et iSCSI, avec clones et réplication SnapMirror."
+      },
+      {
+        "name": "FSx for Lustre",
+        "what": "Un système de fichiers très rapide pour le calcul intensif, relié à S3."
+      },
+      {
+        "name": "Agent DataSync",
+        "what": "La machine virtuelle qui lit le stockage local avant transfert."
+      },
+      {
+        "name": "Serveur Transfer Family",
+        "what": "Le point d'entrée SFTP, FTPS ou AS2 devant S3 ou EFS."
+      }
+    ],
     "items": [
       {
         "q": "EBS, EFS ou FSx ?",
@@ -226,6 +440,48 @@
   },
   "dynamodb": {
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
+    "objects": [
+      {
+        "name": "Partition key",
+        "what": "La clé qui répartit les éléments. Elle doit avoir beaucoup de valeurs."
+      },
+      {
+        "name": "Sort key",
+        "what": "La clé qui trie les éléments d'une même partition."
+      },
+      {
+        "name": "Global secondary index (GSI)",
+        "what": "Une autre clé de recherche, ajoutée à tout moment."
+      },
+      {
+        "name": "Local secondary index (LSI)",
+        "what": "Un autre tri dans la même partition, à définir dès la création."
+      },
+      {
+        "name": "DynamoDB Streams",
+        "what": "Le journal des changements, gardé 24 heures."
+      },
+      {
+        "name": "Global table",
+        "what": "La même table dans plusieurs Régions, qui acceptent toutes l'écriture."
+      },
+      {
+        "name": "DAX",
+        "what": "Le cache en mémoire propre à DynamoDB, en microsecondes."
+      },
+      {
+        "name": "Conditional write",
+        "what": "Une écriture faite seulement si une condition est vraie. Utile contre les doublons."
+      },
+      {
+        "name": "Point-in-time recovery",
+        "what": "La restauration à la seconde près, sur 35 jours au plus."
+      },
+      {
+        "name": "Replication group ElastiCache",
+        "what": "Un nœud principal et ses réplicas, avec bascule automatique."
+      }
+    ],
     "items": [
       {
         "q": "Quelle est la taille maximale d'un élément ?",
@@ -271,6 +527,48 @@
   },
   "rds": {
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "objects": [
+      {
+        "name": "DB subnet group",
+        "what": "Les sous-réseaux, sur plusieurs AZ, où la base peut être placée."
+      },
+      {
+        "name": "Parameter group",
+        "what": "Les réglages du moteur, appliqués à une ou plusieurs bases."
+      },
+      {
+        "name": "Option group",
+        "what": "Les fonctions en plus de certains moteurs, comme Oracle ou SQL Server."
+      },
+      {
+        "name": "Read replica",
+        "what": "Une copie asynchrone pour les lectures, qui peut être promue."
+      },
+      {
+        "name": "Cluster endpoint Aurora",
+        "what": "L'adresse qui mène toujours à l'instance d'écriture."
+      },
+      {
+        "name": "Reader endpoint Aurora",
+        "what": "L'adresse qui répartit les lectures entre les réplicas."
+      },
+      {
+        "name": "Aurora Global Database",
+        "what": "Une Région qui écrit, d'autres en lecture, avec environ 1 seconde de retard."
+      },
+      {
+        "name": "Aurora DSQL",
+        "what": "Une base compatible PostgreSQL, sans serveur, active dans plusieurs Régions."
+      },
+      {
+        "name": "RDS Proxy",
+        "what": "Il partage les connexions et accélère la bascule. Très utile avec Lambda."
+      },
+      {
+        "name": "Blue/Green Deployment",
+        "what": "Une copie synchronisée pour tester un changement, puis basculer."
+      }
+    ],
     "items": [
       {
         "q": "Multi-AZ ou read replica ?",
@@ -316,6 +614,52 @@
   },
   "analytique": {
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "objects": [
+      {
+        "name": "Shard Kinesis",
+        "what": "L'unité de débit d'un flux : 1 Mo/s en écriture, 2 Mo/s en lecture."
+      },
+      {
+        "name": "Enhanced fan-out",
+        "what": "Un débit de lecture réservé à chaque consommateur Kinesis."
+      },
+      {
+        "name": "Flux Data Firehose",
+        "what": "Il livre vers S3, Redshift ou OpenSearch, sans consommateur à écrire."
+      },
+      {
+        "name": "Managed Service for Apache Flink",
+        "what": "Des calculs en continu sur un flux, comme une moyenne par minute."
+      },
+      {
+        "name": "Glue Data Catalog",
+        "what": "Le catalogue des tables, commun à Athena, EMR et Redshift."
+      },
+      {
+        "name": "Glue crawler",
+        "what": "Il parcourt les fichiers et remplit le catalogue."
+      },
+      {
+        "name": "Lake Formation",
+        "what": "Les droits par table, colonne et ligne sur le data lake."
+      },
+      {
+        "name": "Table Apache Iceberg",
+        "what": "Une table sur S3 qui accepte mises à jour et retour dans le passé."
+      },
+      {
+        "name": "Workgroup Athena",
+        "what": "Il sépare les équipes et limite les données lues par requête."
+      },
+      {
+        "name": "Redshift Spectrum",
+        "what": "Redshift interroge directement des fichiers dans S3."
+      },
+      {
+        "name": "Redshift data sharing",
+        "what": "Des données partagées entre entrepôts, sans copie."
+      }
+    ],
     "items": [
       {
         "q": "Kinesis Data Streams ou Data Firehose ?",
@@ -361,6 +705,72 @@
   },
   "vpc": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "objects": [
+      {
+        "name": "Subnet",
+        "what": "Une plage d'adresses dans une seule AZ. Sa table de routage le rend public ou privé."
+      },
+      {
+        "name": "Route table",
+        "what": "Les chemins du trafic. La route la plus précise l'emporte."
+      },
+      {
+        "name": "Security group",
+        "what": "Le filtre avec état d'une ressource : autorisations seulement."
+      },
+      {
+        "name": "Network ACL",
+        "what": "Le filtre sans état d'un sous-réseau : autorisations et refus."
+      },
+      {
+        "name": "NAT gateway",
+        "what": "La sortie vers internet d'un sous-réseau privé, une par AZ."
+      },
+      {
+        "name": "Egress-only internet gateway",
+        "what": "La sortie seule vers internet, en IPv6."
+      },
+      {
+        "name": "Gateway endpoint",
+        "what": "L'accès privé et gratuit à S3 et DynamoDB, par une route."
+      },
+      {
+        "name": "Interface endpoint",
+        "what": "L'accès privé à un service par une adresse du VPC (PrivateLink)."
+      },
+      {
+        "name": "Endpoint service",
+        "what": "Ton propre service, exposé à d'autres VPC par PrivateLink."
+      },
+      {
+        "name": "Endpoint policy",
+        "what": "La politique qui limite ce qu'on peut faire à travers un endpoint."
+      },
+      {
+        "name": "Managed prefix list",
+        "what": "Une liste d'adresses réutilisée dans les règles et les routes."
+      },
+      {
+        "name": "VPC peering connection",
+        "what": "Un lien direct entre deux VPC, non transitif."
+      },
+      {
+        "name": "IPAM pool",
+        "what": "Une réserve d'adresses distribuées sans chevauchement."
+      },
+      {
+        "name": "VPC Lattice service network",
+        "what": "Relie des services entre VPC et comptes, avec contrôle IAM."
+      },
+      {
+        "name": "Reachability Analyzer",
+        "what": "Il dit quel élément bloque un chemin réseau, sans envoyer de trafic."
+      },
+      {
+        "name": "VPC Flow Logs",
+        "what": "Le journal des connexions acceptées et refusées."
+      }
+    ],
     "items": [
       {
         "q": "Security group ou network ACL ?",
@@ -404,8 +814,165 @@
       }
     ]
   },
+  "transit-gateway": {
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "objects": [
+      {
+        "name": "Transit Gateway",
+        "what": "Le routeur régional qui relie VPC, VPN et Direct Connect en étoile."
+      },
+      {
+        "name": "VPC attachment",
+        "what": "Le raccordement d'un VPC, avec un sous-réseau dans chaque AZ utilisée."
+      },
+      {
+        "name": "VPN attachment",
+        "what": "Le raccordement d'un VPN site à site. ECMP peut additionner les tunnels."
+      },
+      {
+        "name": "Direct Connect gateway attachment",
+        "what": "Le raccordement d'une ligne Direct Connect, par une VIF de transit."
+      },
+      {
+        "name": "Peering attachment",
+        "what": "Le lien entre deux Transit Gateways, souvent de deux Régions."
+      },
+      {
+        "name": "Connect attachment",
+        "what": "Le raccordement d'un équipement SD-WAN, en GRE et BGP."
+      },
+      {
+        "name": "Transit Gateway route table",
+        "what": "Elle décide vers quel attachment part le trafic. On en crée plusieurs pour isoler."
+      },
+      {
+        "name": "Association",
+        "what": "Le lien entre un attachment et la table qui route son trafic sortant. Une seule par attachment."
+      },
+      {
+        "name": "Propagation",
+        "what": "L'ajout automatique des routes d'un attachment dans une table."
+      },
+      {
+        "name": "Static route",
+        "what": "Une route écrite à la main, obligatoire vers un peering attachment."
+      },
+      {
+        "name": "Blackhole route",
+        "what": "Une route qui jette le trafic, pour interdire un chemin."
+      },
+      {
+        "name": "Appliance mode",
+        "what": "Il garde l'aller et le retour d'une connexion dans la même AZ, pour un pare-feu."
+      },
+      {
+        "name": "AWS RAM resource share",
+        "what": "Le partage du Transit Gateway avec les autres comptes."
+      },
+      {
+        "name": "Core network Cloud WAN",
+        "what": "Un réseau mondial géré par une politique, découpé en segments."
+      }
+    ],
+    "items": [
+      {
+        "q": "Transit Gateway ou peering ?",
+        "a": "Peering : deux ou trois VPC, sans coût horaire. Transit Gateway : beaucoup de VPC, un VPN ou Direct Connect partagé, un routage central."
+      },
+      {
+        "q": "Association ou propagation ?",
+        "a": "Association : la table que le trafic d'un attachment consulte, une seule. Propagation : les tables qui apprennent ses routes, autant qu'on veut."
+      },
+      {
+        "q": "Comment isoler production et développement ?",
+        "a": "Avec deux tables de routage. Chacune connaît les services partagés, mais pas les routes de l'autre environnement."
+      },
+      {
+        "q": "Pourquoi une AZ n'atteint-elle pas le Transit Gateway ?",
+        "a": "L'attachment n'a pas de sous-réseau dans cette AZ. Ajoute-lui en un par AZ utilisée, petit et dédié."
+      },
+      {
+        "q": "À quoi sert le mode appliance ?",
+        "a": "À garder l'aller et le retour d'une connexion dans la même AZ. Sans lui, un pare-feu avec état peut couper des connexions."
+      },
+      {
+        "q": "Comment relier deux Régions ?",
+        "a": "Avec un peering attachment entre deux Transit Gateways, puis une route statique de chaque côté : rien n'est propagé."
+      },
+      {
+        "q": "Comment le partager entre comptes ?",
+        "a": "Le compte réseau le partage avec AWS RAM. Chaque compte crée son attachment, et le compte réseau garde la main sur le routage."
+      },
+      {
+        "q": "Comment y raccorder un site local ?",
+        "a": "Par un VPN attachment, ou par une VIF de transit et un Direct Connect gateway. Pour du SD-WAN : un Connect attachment."
+      },
+      {
+        "q": "Que paie-t-on ?",
+        "a": "Chaque attachment à l'heure, et chaque Go traité. Un gros flux entre deux VPC coûte souvent moins cher par peering."
+      },
+      {
+        "q": "Quand choisir Cloud WAN ?",
+        "a": "Pour un réseau sur de nombreuses Régions, décrit par une seule politique avec des segments. Dans une ou deux Régions, Transit Gateway suffit."
+      },
+      {
+        "q": "Que faire si deux VPC ont les mêmes adresses ?",
+        "a": "Le Transit Gateway ne peut pas les router normalement. Expose le service par PrivateLink, ou change les adresses avec une NAT gateway privée."
+      }
+    ]
+  },
   "hybride": {
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "objects": [
+      {
+        "name": "Connexion Direct Connect",
+        "what": "La ligne privée, dédiée ou fournie par un partenaire."
+      },
+      {
+        "name": "Private VIF",
+        "what": "L'interface virtuelle vers des VPC."
+      },
+      {
+        "name": "Public VIF",
+        "what": "L'interface virtuelle vers les services publics d'AWS, comme S3."
+      },
+      {
+        "name": "Transit VIF",
+        "what": "L'interface virtuelle vers des Transit Gateways."
+      },
+      {
+        "name": "Direct Connect gateway",
+        "what": "Il relie une ligne à des VPC ou des Transit Gateways de plusieurs Régions."
+      },
+      {
+        "name": "Virtual private gateway",
+        "what": "La porte VPN ou Direct Connect d'un seul VPC."
+      },
+      {
+        "name": "Customer gateway",
+        "what": "La description, côté AWS, de ton routeur local."
+      },
+      {
+        "name": "Site-to-Site VPN",
+        "what": "Deux tunnels IPsec vers deux AZ. Active les deux."
+      },
+      {
+        "name": "Client VPN endpoint",
+        "what": "L'accès VPN des personnes, depuis leur poste."
+      },
+      {
+        "name": "LAG",
+        "what": "Plusieurs lignes regroupées sur le même équipement AWS."
+      },
+      {
+        "name": "MACsec",
+        "what": "Le chiffrement au niveau de la ligne Direct Connect dédiée."
+      },
+      {
+        "name": "Storage Gateway",
+        "what": "Le pont entre un site et S3 : fichiers, volumes ou bandes."
+      }
+    ],
     "items": [
       {
         "q": "Direct Connect ou VPN ?",
@@ -451,6 +1018,52 @@
   },
   "dns": {
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "objects": [
+      {
+        "name": "Public hosted zone",
+        "what": "Les enregistrements d'un domaine, visibles sur internet."
+      },
+      {
+        "name": "Private hosted zone",
+        "what": "Les enregistrements visibles seulement depuis les VPC associés."
+      },
+      {
+        "name": "Alias record",
+        "what": "Un nom qui pointe vers une ressource AWS, même à la racine du domaine."
+      },
+      {
+        "name": "Routing policy",
+        "what": "Le choix de la réponse : simple, pondérée, latence, bascule, géographie."
+      },
+      {
+        "name": "Health check",
+        "what": "Le contrôle qui retire une réponse en panne."
+      },
+      {
+        "name": "Resolver inbound endpoint",
+        "what": "Il laisse le site local résoudre les noms du VPC."
+      },
+      {
+        "name": "Resolver outbound endpoint",
+        "what": "Il envoie les requêtes du VPC vers le DNS local."
+      },
+      {
+        "name": "Resolver rule",
+        "what": "Le domaine à transférer et vers quel serveur. Partageable par AWS RAM."
+      },
+      {
+        "name": "DNS Firewall rule group",
+        "what": "Il bloque les requêtes DNS vers des domaines interdits."
+      },
+      {
+        "name": "Global Accelerator endpoint group",
+        "what": "Les cibles d'une Région, avec leur part de trafic."
+      },
+      {
+        "name": "ARC routing control",
+        "what": "L'interrupteur très fiable qui bascule le trafic entre Régions."
+      }
+    ],
     "items": [
       {
         "q": "Quelle politique de routage choisir ?",
@@ -496,6 +1109,56 @@
   },
   "cloudfront": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "objects": [
+      {
+        "name": "Distribution",
+        "what": "La configuration d'un site servi par CloudFront."
+      },
+      {
+        "name": "Cache behavior",
+        "what": "Les règles pour un chemin : origine, cache, méthodes."
+      },
+      {
+        "name": "Cache policy",
+        "what": "Ce qui compose la clé de cache et la durée de garde."
+      },
+      {
+        "name": "Origin group",
+        "what": "Une origine principale et une de secours."
+      },
+      {
+        "name": "Origin Access Control (OAC)",
+        "what": "Il réserve un bucket S3 à CloudFront."
+      },
+      {
+        "name": "VPC origin",
+        "what": "Une origine placée dans un sous-réseau privé, sans accès internet."
+      },
+      {
+        "name": "Origin Shield",
+        "what": "Une couche de cache de plus, qui soulage l'origine."
+      },
+      {
+        "name": "CloudFront Function",
+        "what": "Du code très court à chaque requête, sans appel réseau."
+      },
+      {
+        "name": "Web ACL",
+        "what": "Les règles WAF appliquées à une ressource."
+      },
+      {
+        "name": "Managed rule group",
+        "what": "Des règles WAF prêtes à l'emploi."
+      },
+      {
+        "name": "Rate-based rule",
+        "what": "La règle WAF qui freine une adresse trop active."
+      },
+      {
+        "name": "Firewall Manager policy",
+        "what": "Des protections posées sur tous les comptes, même futurs."
+      }
+    ],
     "items": [
       {
         "q": "Comment réserver un bucket S3 à CloudFront ?",
@@ -541,6 +1204,52 @@
   },
   "elb": {
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "objects": [
+      {
+        "name": "Listener",
+        "what": "Le port et le protocole écoutés par le load balancer."
+      },
+      {
+        "name": "Listener rule",
+        "what": "Elle choisit la cible selon le chemin, l'hôte ou un en-tête."
+      },
+      {
+        "name": "Target group",
+        "what": "Les cibles et leur contrôle de santé."
+      },
+      {
+        "name": "Cross-zone load balancing",
+        "what": "La répartition entre toutes les cibles, quelle que soit leur AZ."
+      },
+      {
+        "name": "GWLB endpoint",
+        "what": "L'entrée vers des pare-feu virtuels, posée dans une route."
+      },
+      {
+        "name": "Stage",
+        "what": "Une version déployée de l'API, comme test ou prod."
+      },
+      {
+        "name": "Usage plan",
+        "what": "La limite de débit et le quota d'un client."
+      },
+      {
+        "name": "API key",
+        "what": "Elle identifie le client d'un usage plan. Ce n'est pas une authentification."
+      },
+      {
+        "name": "Authorizer",
+        "what": "Le contrôle d'accès : IAM, Cognito, JWT ou fonction Lambda."
+      },
+      {
+        "name": "VPC link",
+        "what": "La liaison privée entre API Gateway et un service du VPC."
+      },
+      {
+        "name": "WebSocket API",
+        "what": "Une connexion ouverte dans les deux sens."
+      }
+    ],
     "items": [
       {
         "q": "ALB, NLB ou GWLB ?",
@@ -586,6 +1295,56 @@
   },
   "iam": {
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "objects": [
+      {
+        "name": "Role",
+        "what": "Une identité sans clé permanente, prise pour une durée limitée."
+      },
+      {
+        "name": "Trust policy",
+        "what": "La politique d'un rôle qui dit qui peut le prendre."
+      },
+      {
+        "name": "Identity-based policy",
+        "what": "Les droits attachés à un utilisateur, un groupe ou un rôle."
+      },
+      {
+        "name": "Resource-based policy",
+        "what": "Les droits attachés à la ressource, comme un bucket."
+      },
+      {
+        "name": "Permissions boundary",
+        "what": "Le plafond de droits d'un rôle ou d'un utilisateur."
+      },
+      {
+        "name": "Session policy",
+        "what": "Une restriction de plus, le temps d'une session."
+      },
+      {
+        "name": "External ID",
+        "what": "Le code qui protège un rôle confié à un prestataire."
+      },
+      {
+        "name": "Service-linked role",
+        "what": "Le rôle propre à un service AWS. Les SCP ne le limitent pas."
+      },
+      {
+        "name": "Permission set",
+        "what": "Le modèle de droits d'Identity Center, déployé dans les comptes."
+      },
+      {
+        "name": "Cognito user pool",
+        "what": "L'annuaire et la connexion des utilisateurs d'une application."
+      },
+      {
+        "name": "Cognito identity pool",
+        "what": "Il échange une connexion contre des droits AWS temporaires."
+      },
+      {
+        "name": "IAM Roles Anywhere trust anchor",
+        "what": "L'autorité de certification reconnue pour des serveurs hors AWS."
+      }
+    ],
     "items": [
       {
         "q": "Qui gagne entre un Allow et un Deny ?",
@@ -631,6 +1390,52 @@
   },
   "kms": {
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "objects": [
+      {
+        "name": "Customer managed key",
+        "what": "Une clé KMS dont tu gères la politique et la rotation."
+      },
+      {
+        "name": "AWS managed key",
+        "what": "Une clé gérée par un service, impossible à partager entre comptes."
+      },
+      {
+        "name": "Key policy",
+        "what": "La politique principale d'une clé. Sans elle, IAM ne suffit pas."
+      },
+      {
+        "name": "Grant",
+        "what": "Un droit temporaire et précis sur une clé, souvent pour un service AWS."
+      },
+      {
+        "name": "Data key",
+        "what": "La clé qui chiffre les données, elle-même chiffrée par KMS."
+      },
+      {
+        "name": "Multi-Region key",
+        "what": "La même clé dans plusieurs Régions."
+      },
+      {
+        "name": "Custom key store",
+        "what": "Des clés KMS gardées dans ton cluster CloudHSM."
+      },
+      {
+        "name": "External key store",
+        "what": "Des clés gardées dans ton HSM, hors d'AWS."
+      },
+      {
+        "name": "Secret",
+        "what": "Une valeur sensible de Secrets Manager, avec rotation automatique."
+      },
+      {
+        "name": "Certificat ACM",
+        "what": "Un certificat TLS renouvelé tout seul s'il est validé par DNS."
+      },
+      {
+        "name": "AWS Private CA",
+        "what": "Ton autorité de certification privée."
+      }
+    ],
     "items": [
       {
         "q": "Clé gérée par AWS ou par le client ?",
@@ -676,6 +1481,56 @@
   },
   "organizations": {
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "objects": [
+      {
+        "name": "Management account",
+        "what": "Le compte racine. Les SCP ne le limitent pas : n'y mets aucune charge."
+      },
+      {
+        "name": "Organizational unit (OU)",
+        "what": "Un groupe de comptes qui reçoit les mêmes politiques."
+      },
+      {
+        "name": "Service control policy (SCP)",
+        "what": "Le plafond de droits des identités d'un compte."
+      },
+      {
+        "name": "Resource control policy (RCP)",
+        "what": "Le plafond d'accès aux ressources, même pour l'extérieur."
+      },
+      {
+        "name": "Declarative policy",
+        "what": "Un réglage de service imposé partout, comme bloquer les AMI publiques."
+      },
+      {
+        "name": "Tag policy",
+        "what": "Les étiquettes et valeurs admises."
+      },
+      {
+        "name": "Backup policy",
+        "what": "Un plan AWS Backup appliqué à toute l'organisation."
+      },
+      {
+        "name": "Delegated administrator",
+        "what": "Le compte qui gère un service pour toute l'organisation."
+      },
+      {
+        "name": "Landing zone",
+        "what": "L'ensemble de comptes sécurisés posé par Control Tower."
+      },
+      {
+        "name": "Control",
+        "what": "Une règle de Control Tower : préventive, de détection ou proactive."
+      },
+      {
+        "name": "Account Factory",
+        "what": "La création de comptes conformes en libre-service."
+      },
+      {
+        "name": "AWS RAM resource share",
+        "what": "Le partage d'une ressource entre comptes, comme un sous-réseau."
+      }
+    ],
     "items": [
       {
         "q": "Une SCP donne-t-elle des droits ?",
@@ -721,6 +1576,48 @@
   },
   "detection": {
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "objects": [
+      {
+        "name": "Finding",
+        "what": "Un problème détecté, avec sa gravité."
+      },
+      {
+        "name": "Detector GuardDuty",
+        "what": "L'activation de GuardDuty dans une Région."
+      },
+      {
+        "name": "Protection plan GuardDuty",
+        "what": "Une option par usage : S3, EKS, Lambda, RDS, logiciels malveillants."
+      },
+      {
+        "name": "Runtime Monitoring",
+        "what": "La surveillance des processus dans EC2, ECS et EKS."
+      },
+      {
+        "name": "Security standard",
+        "what": "Une norme évaluée par Security Hub CSPM, comme CIS ou PCI DSS."
+      },
+      {
+        "name": "Automation rule",
+        "what": "Elle trie ou modifie les findings dès leur arrivée."
+      },
+      {
+        "name": "Règle EventBridge",
+        "what": "Elle déclenche une réaction à un finding."
+      },
+      {
+        "name": "Scan Inspector",
+        "what": "L'analyse continue d'EC2, des images ECR et de Lambda."
+      },
+      {
+        "name": "Job Macie",
+        "what": "La recherche de données sensibles dans des buckets choisis."
+      },
+      {
+        "name": "Behavior graph Detective",
+        "what": "Le graphe qui relie les événements d'une enquête."
+      }
+    ],
     "items": [
       {
         "q": "Qui détecte quoi ?",
@@ -766,6 +1663,52 @@
   },
   "audit": {
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "objects": [
+      {
+        "name": "Trail",
+        "what": "L'envoi des événements CloudTrail vers S3, au-delà de 90 jours."
+      },
+      {
+        "name": "Organization trail",
+        "what": "Un trail unique pour tous les comptes."
+      },
+      {
+        "name": "Data event",
+        "what": "L'accès aux données, comme lire un objet S3. À activer, payant."
+      },
+      {
+        "name": "CloudTrail Insights",
+        "what": "La détection d'une activité d'API inhabituelle."
+      },
+      {
+        "name": "Log file validation",
+        "what": "La preuve que les journaux n'ont pas été modifiés."
+      },
+      {
+        "name": "Configuration recorder",
+        "what": "L'enregistrement des ressources et de leurs changements."
+      },
+      {
+        "name": "Règle AWS Config",
+        "what": "Le contrôle de conformité d'une ressource."
+      },
+      {
+        "name": "Remediation action",
+        "what": "La correction, par un runbook, d'une ressource non conforme."
+      },
+      {
+        "name": "Conformance pack",
+        "what": "Un lot de règles Config déployé d'un bloc."
+      },
+      {
+        "name": "Aggregator",
+        "what": "La vue Config de plusieurs comptes et Régions."
+      },
+      {
+        "name": "Rapport AWS Artifact",
+        "what": "Les certifications et rapports d'audit d'AWS."
+      }
+    ],
     "items": [
       {
         "q": "CloudTrail, Config ou CloudWatch ?",
@@ -811,6 +1754,60 @@
   },
   "messagerie": {
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+    "objects": [
+      {
+        "name": "File SQS standard",
+        "what": "Débit presque illimité, ordre non garanti, doublons possibles."
+      },
+      {
+        "name": "File SQS FIFO",
+        "what": "Ordre par groupe et doublons écartés pendant 5 minutes."
+      },
+      {
+        "name": "Message group ID",
+        "what": "L'identifiant dans lequel l'ordre FIFO est respecté."
+      },
+      {
+        "name": "Visibility timeout",
+        "what": "Le temps pendant lequel un message lu reste caché aux autres."
+      },
+      {
+        "name": "Dead-letter queue",
+        "what": "La file des messages qui échouent trop souvent."
+      },
+      {
+        "name": "Topic SNS",
+        "what": "Le point d'envoi vers plusieurs abonnés."
+      },
+      {
+        "name": "Subscription filter policy",
+        "what": "Le tri des messages pour un abonné SNS."
+      },
+      {
+        "name": "Event bus",
+        "what": "Le canal EventBridge qui reçoit les événements."
+      },
+      {
+        "name": "Rule EventBridge",
+        "what": "Le motif d'événement et ses cibles."
+      },
+      {
+        "name": "Archive EventBridge",
+        "what": "Les événements gardés pour être rejoués."
+      },
+      {
+        "name": "EventBridge Pipes",
+        "what": "Un lien direct source vers cible, avec filtre."
+      },
+      {
+        "name": "EventBridge Scheduler",
+        "what": "Le déclenchement à une date ou à intervalle régulier."
+      },
+      {
+        "name": "API destination",
+        "what": "Une API externe appelée comme cible EventBridge."
+      }
+    ],
     "items": [
       {
         "q": "SQS, SNS ou EventBridge ?",
@@ -856,6 +1853,44 @@
   },
   "step-functions": {
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+    "objects": [
+      {
+        "name": "State machine",
+        "what": "Le workflow : ses états et leurs liens."
+      },
+      {
+        "name": "Task state",
+        "what": "Un travail confié à Lambda ou à un autre service."
+      },
+      {
+        "name": "Choice state",
+        "what": "Un embranchement selon les données."
+      },
+      {
+        "name": "Parallel state",
+        "what": "Des branches différentes en même temps."
+      },
+      {
+        "name": "Map state",
+        "what": "La même étape pour chaque élément. En mode distribué : des millions."
+      },
+      {
+        "name": "Retry et Catch",
+        "what": "Nouvel essai, puis chemin de secours en cas d'erreur."
+      },
+      {
+        "name": "Task token",
+        "what": "Le jeton qui met le workflow en pause jusqu'à une réponse."
+      },
+      {
+        "name": "Redrive",
+        "what": "La reprise d'une exécution Standard à l'étape qui a échoué."
+      },
+      {
+        "name": "Execution history",
+        "what": "Le détail de chaque étape d'une exécution."
+      }
+    ],
     "items": [
       {
         "q": "Standard ou Express ?",
@@ -901,6 +1936,60 @@
   },
   "bedrock": {
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "objects": [
+      {
+        "name": "Foundation model",
+        "what": "Le modèle appelé par API : Claude, Nova, Llama et d'autres."
+      },
+      {
+        "name": "Inference profile",
+        "what": "Le profil qui répartit entre Régions ou suit le coût d'une application."
+      },
+      {
+        "name": "Knowledge base",
+        "what": "Le RAG géré : sources, découpage, recherche, citations."
+      },
+      {
+        "name": "Data source",
+        "what": "L'origine des documents d'une base de connaissances."
+      },
+      {
+        "name": "Embedding",
+        "what": "Le vecteur qui représente le sens d'un texte."
+      },
+      {
+        "name": "Vector store",
+        "what": "La base qui stocke et compare ces vecteurs."
+      },
+      {
+        "name": "Reranker",
+        "what": "Le modèle qui reclasse les passages trouvés."
+      },
+      {
+        "name": "Guardrail",
+        "what": "Les filtres : sujets, contenus, données personnelles, fidélité aux sources."
+      },
+      {
+        "name": "Prompt caching",
+        "what": "La réutilisation d'un début de prompt identique."
+      },
+      {
+        "name": "Batch inference",
+        "what": "Un grand lot traité en différé, à prix réduit."
+      },
+      {
+        "name": "Model invocation logging",
+        "what": "Le journal complet des prompts et des réponses."
+      },
+      {
+        "name": "Data Automation",
+        "what": "L'extraction structurée depuis documents, images, audio et vidéo."
+      },
+      {
+        "name": "Evaluation job",
+        "what": "La notation d'un modèle ou d'un RAG sur un jeu de test."
+      }
+    ],
     "items": [
       {
         "q": "RAG ou fine-tuning ?",
@@ -946,6 +2035,48 @@
   },
   "agents": {
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "objects": [
+      {
+        "name": "AgentCore Runtime",
+        "what": "L'hébergement des agents, une microVM isolée par session."
+      },
+      {
+        "name": "AgentCore Gateway",
+        "what": "Il expose API et fonctions Lambda comme outils MCP."
+      },
+      {
+        "name": "AgentCore Memory",
+        "what": "Les souvenirs, dans la session et d'une session à l'autre."
+      },
+      {
+        "name": "AgentCore Identity",
+        "what": "Les accès de l'agent aux services tiers, en son nom ou pour l'utilisateur."
+      },
+      {
+        "name": "AgentCore Policy",
+        "what": "Des règles fixes, vérifiées avant chaque appel d'outil."
+      },
+      {
+        "name": "AgentCore Observability",
+        "what": "La trace de chaque étape, outil et jeton."
+      },
+      {
+        "name": "AgentCore Evaluations",
+        "what": "La note continue de la qualité des réponses."
+      },
+      {
+        "name": "AgentCore Browser",
+        "what": "Un navigateur isolé que l'agent peut piloter."
+      },
+      {
+        "name": "AgentCore Code Interpreter",
+        "what": "Un bac à sable où l'agent exécute du code."
+      },
+      {
+        "name": "Serveur MCP",
+        "what": "Un ensemble d'outils décrits dans un format commun."
+      }
+    ],
     "items": [
       {
         "q": "Que contient AgentCore ?",
@@ -991,6 +2122,52 @@
   },
   "sagemaker": {
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+    "objects": [
+      {
+        "name": "Real-time endpoint",
+        "what": "Une réponse immédiate, sur des instances allumées."
+      },
+      {
+        "name": "Serverless endpoint",
+        "what": "Sans instance à gérer, pour un trafic irrégulier."
+      },
+      {
+        "name": "Asynchronous endpoint",
+        "what": "De gros fichiers et de longs calculs, avec arrêt complet au repos."
+      },
+      {
+        "name": "Batch transform",
+        "what": "Un lot de fichiers dans S3, sans endpoint."
+      },
+      {
+        "name": "Production variant",
+        "what": "Une part du trafic envoyée à une version du modèle."
+      },
+      {
+        "name": "Multi-model endpoint",
+        "what": "Beaucoup de modèles sur les mêmes instances."
+      },
+      {
+        "name": "Model Registry",
+        "what": "Les versions des modèles et leur approbation."
+      },
+      {
+        "name": "Feature Store",
+        "what": "Les mêmes variables à l'entraînement et en production."
+      },
+      {
+        "name": "Model Monitor",
+        "what": "L'alerte quand données ou qualité dérivent."
+      },
+      {
+        "name": "SageMaker Clarify",
+        "what": "La mesure des biais et l'explication des prédictions."
+      },
+      {
+        "name": "SageMaker Pipelines",
+        "what": "L'enchaînement automatisé, de la donnée au modèle."
+      }
+    ],
     "items": [
       {
         "q": "Quel mode d'inférence choisir ?",
@@ -1036,6 +2213,56 @@
   },
   "cloudformation": {
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "objects": [
+      {
+        "name": "Template",
+        "what": "Le fichier qui décrit les ressources."
+      },
+      {
+        "name": "Stack",
+        "what": "Les ressources créées et gérées ensemble."
+      },
+      {
+        "name": "Change set",
+        "what": "L'aperçu d'une mise à jour, avec les remplacements."
+      },
+      {
+        "name": "StackSet",
+        "what": "La même pile dans plusieurs comptes et Régions."
+      },
+      {
+        "name": "Nested stack",
+        "what": "Une pile réutilisée dans une autre."
+      },
+      {
+        "name": "Drift detection",
+        "what": "La recherche des changements faits hors de la pile."
+      },
+      {
+        "name": "DeletionPolicy",
+        "what": "Ce que devient une ressource quand la pile est supprimée."
+      },
+      {
+        "name": "Stack policy",
+        "what": "Elle protège des ressources pendant une mise à jour."
+      },
+      {
+        "name": "CloudFormation Hook",
+        "what": "Le contrôle avant création, qui peut bloquer."
+      },
+      {
+        "name": "Custom resource",
+        "what": "Une étape sur mesure, souvent une fonction Lambda."
+      },
+      {
+        "name": "Construct CDK",
+        "what": "Une brique de code qui produit des ressources."
+      },
+      {
+        "name": "Aspect CDK",
+        "what": "Un contrôle appliqué à toutes les briques avant le déploiement."
+      }
+    ],
     "items": [
       {
         "q": "CloudFormation ou CDK ?",
@@ -1081,6 +2308,52 @@
   },
   "cicd": {
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+    "objects": [
+      {
+        "name": "Pipeline CodePipeline",
+        "what": "Les étapes, de la source à la production."
+      },
+      {
+        "name": "Artifact",
+        "what": "Le résultat d'une étape, gardé dans S3 et réutilisé."
+      },
+      {
+        "name": "Buildspec",
+        "what": "Le fichier des commandes de CodeBuild."
+      },
+      {
+        "name": "AppSpec",
+        "what": "Le fichier qui guide un déploiement CodeDeploy."
+      },
+      {
+        "name": "Deployment group",
+        "what": "Les cibles d'un déploiement CodeDeploy."
+      },
+      {
+        "name": "Deployment configuration",
+        "what": "Le rythme : tout d'un coup, canary ou linear."
+      },
+      {
+        "name": "Manual approval action",
+        "what": "La pause qui attend l'accord d'une personne."
+      },
+      {
+        "name": "AppConfig feature flag",
+        "what": "Une fonction activée peu à peu, sans redéployer."
+      },
+      {
+        "name": "EC2 Image Builder pipeline",
+        "what": "La fabrication régulière d'AMI testées."
+      },
+      {
+        "name": "Signing profile",
+        "what": "Le profil AWS Signer qui prouve l'origine du code."
+      },
+      {
+        "name": "Deployment circuit breaker",
+        "what": "Le retour arrière d'ECS si les tâches ne démarrent pas."
+      }
+    ],
     "items": [
       {
         "q": "Qui fait quoi ?",
@@ -1126,6 +2399,56 @@
   },
   "cloudwatch": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "objects": [
+      {
+        "name": "Metric",
+        "what": "Une mesure dans le temps, rangée par namespace et dimensions."
+      },
+      {
+        "name": "Alarm",
+        "what": "Le passage d'un seuil, qui déclenche une action."
+      },
+      {
+        "name": "Composite alarm",
+        "what": "Une alarme qui combine plusieurs alarmes."
+      },
+      {
+        "name": "Log group",
+        "what": "Les logs d'une source, avec leur durée de garde."
+      },
+      {
+        "name": "Metric filter",
+        "what": "Une métrique tirée des logs."
+      },
+      {
+        "name": "Subscription filter",
+        "what": "L'envoi des logs en continu vers Firehose, Kinesis ou Lambda."
+      },
+      {
+        "name": "Logs Insights",
+        "what": "La recherche et le calcul dans les logs."
+      },
+      {
+        "name": "Canary Synthetics",
+        "what": "Un script qui teste ton site même sans trafic."
+      },
+      {
+        "name": "RUM app monitor",
+        "what": "La mesure de ce que vivent les vrais visiteurs."
+      },
+      {
+        "name": "Service level objective (SLO)",
+        "what": "L'objectif de fiabilité, suivi par Application Signals."
+      },
+      {
+        "name": "Trace X-Ray",
+        "what": "Le trajet d'une requête à travers les services."
+      },
+      {
+        "name": "CloudWatch agent",
+        "what": "Il ajoute mémoire, disque et logs des serveurs."
+      }
+    ],
     "items": [
       {
         "q": "La mémoire d'une instance est-elle mesurée ?",
@@ -1171,6 +2494,52 @@
   },
   "systems-manager": {
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
+    "objects": [
+      {
+        "name": "SSM Agent",
+        "what": "Le programme installé sur chaque machine gérée."
+      },
+      {
+        "name": "Managed node",
+        "what": "Une machine gérée, dans AWS ou ailleurs."
+      },
+      {
+        "name": "Session Manager",
+        "what": "L'accès au terminal sans SSH ni port ouvert."
+      },
+      {
+        "name": "Run Command",
+        "what": "Une commande lancée sur beaucoup de machines."
+      },
+      {
+        "name": "Automation runbook",
+        "what": "Une procédure en étapes, avec approbation possible."
+      },
+      {
+        "name": "Patch baseline",
+        "what": "Les correctifs approuvés et leur délai."
+      },
+      {
+        "name": "Patch group",
+        "what": "Les machines qui suivent la même baseline."
+      },
+      {
+        "name": "Maintenance window",
+        "what": "Le créneau prévu pour les opérations."
+      },
+      {
+        "name": "State Manager association",
+        "what": "Une configuration appliquée régulièrement."
+      },
+      {
+        "name": "Parameter Store parameter",
+        "what": "Un réglage, chiffré ou non."
+      },
+      {
+        "name": "Hybrid activation",
+        "what": "L'inscription de serveurs hors AWS."
+      }
+    ],
     "items": [
       {
         "q": "Comment se connecter sans SSH ?",
@@ -1216,6 +2585,56 @@
   },
   "couts": {
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
+    "objects": [
+      {
+        "name": "Compute Savings Plan",
+        "what": "La remise souple : EC2, Fargate et Lambda, toutes Régions."
+      },
+      {
+        "name": "EC2 Instance Savings Plan",
+        "what": "La remise plus forte, sur une famille et une Région."
+      },
+      {
+        "name": "Reserved Instance",
+        "what": "L'engagement sur un type précis, comme une base RDS."
+      },
+      {
+        "name": "Spot Instance",
+        "what": "La capacité libre, très remisée, reprise avec 2 minutes de préavis."
+      },
+      {
+        "name": "Budget",
+        "what": "Un seuil de coût ou d'usage qui alerte."
+      },
+      {
+        "name": "Budget action",
+        "what": "La réaction au seuil : politique IAM, SCP ou arrêt d'instances."
+      },
+      {
+        "name": "Cost allocation tag",
+        "what": "L'étiquette activée pour ventiler la facture."
+      },
+      {
+        "name": "Cost Category",
+        "what": "Le regroupement des coûts selon tes règles."
+      },
+      {
+        "name": "Cost and Usage Report",
+        "what": "Le détail par heure et par ressource, à interroger en SQL."
+      },
+      {
+        "name": "Cost anomaly monitor",
+        "what": "La détection d'une dépense inhabituelle, sans seuil à fixer."
+      },
+      {
+        "name": "Compute Optimizer",
+        "what": "Les conseils de taille, selon l'usage réel."
+      },
+      {
+        "name": "Cost Optimization Hub",
+        "what": "Toutes les économies possibles, réunies et sans doublon."
+      }
+    ],
     "items": [
       {
         "q": "Savings Plans ou instances réservées ?",
@@ -1261,6 +2680,48 @@
   },
   "reprise": {
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "objects": [
+      {
+        "name": "RTO et RPO",
+        "what": "Le temps d'arrêt et la perte de données acceptés."
+      },
+      {
+        "name": "Backup plan",
+        "what": "Le calendrier, la durée de garde et les copies."
+      },
+      {
+        "name": "Backup vault",
+        "what": "Le coffre où sont rangées les sauvegardes."
+      },
+      {
+        "name": "Vault Lock",
+        "what": "Le verrou qui empêche de supprimer ou raccourcir."
+      },
+      {
+        "name": "Logically air-gapped vault",
+        "what": "Un coffre verrouillé et isolé, partageable pour restaurer."
+      },
+      {
+        "name": "Restore testing plan",
+        "what": "Des restaurations d'essai automatiques et régulières."
+      },
+      {
+        "name": "Elastic Disaster Recovery",
+        "what": "La copie continue de serveurs, relancés en cas de sinistre."
+      },
+      {
+        "name": "Zonal shift",
+        "what": "Le trafic éloigné d'une AZ en difficulté."
+      },
+      {
+        "name": "Resiliency policy",
+        "what": "Les objectifs que Resilience Hub compare à l'architecture."
+      },
+      {
+        "name": "FIS experiment template",
+        "what": "La panne simulée et sa condition d'arrêt."
+      }
+    ],
     "items": [
       {
         "q": "RTO ou RPO ?",
@@ -1306,6 +2767,48 @@
   },
   "migration": {
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+    "objects": [
+      {
+        "name": "Source server MGN",
+        "what": "Un serveur copié en continu avant sa bascule."
+      },
+      {
+        "name": "Replication instance DMS",
+        "what": "La machine qui déplace les données d'une base."
+      },
+      {
+        "name": "Replication task DMS",
+        "what": "Le travail : charge complète, changements, ou les deux."
+      },
+      {
+        "name": "Change data capture (CDC)",
+        "what": "La copie en continu des changements, pour couper peu de temps."
+      },
+      {
+        "name": "Schema Conversion",
+        "what": "La conversion du schéma et du code vers un autre moteur."
+      },
+      {
+        "name": "Discovery agent",
+        "what": "Le collecteur des serveurs et de leurs dépendances."
+      },
+      {
+        "name": "Migration wave",
+        "what": "Le groupe d'applications déplacées ensemble."
+      },
+      {
+        "name": "Test puis cutover",
+        "what": "Le lancement d'essai, puis la bascule réelle."
+      },
+      {
+        "name": "Tâche DataSync",
+        "what": "Un transfert de fichiers planifié et vérifié."
+      },
+      {
+        "name": "Façade strangler fig",
+        "what": "L'entrée qui envoie chaque fonction vers l'ancien ou le nouveau."
+      }
+    ],
     "items": [
       {
         "q": "Quelles sont les 7 stratégies ?",

@@ -969,5 +969,165 @@
     "takeaway": "« Déposer le code », « garder la main sur les instances » : Elastic Beanstalk.",
     "twist": "Et si l'équipe livrait des conteneurs sans vouloir d'instances ? ECS avec Fargate conviendrait mieux.",
     "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html"
+  },
+  {
+    "id": "d4-25",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Une adresse S3 pour deux Régions",
+    "stem": "An application reads and writes objects in Amazon S3. Its data is replicated in both directions between buckets in two Regions. During a Regional disruption, operators must redirect all S3 requests to the other Region within minutes, without changing the application. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "S3 Transfer Acceleration on both buckets",
+        "why": "Il accélère les envois lointains vers un bucket précis, sans bascule."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "An S3 Multi-Region Access Point with failover controls",
+        "why": "L'application garde une seule adresse, et les opérateurs changent la Région active."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An Amazon Route 53 failover record that points to the two bucket names",
+        "why": "Un nom de bucket fait partie de la requête S3 : changer le DNS ne suffit pas à viser l'autre bucket."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "One S3 access point in each Region",
+        "why": "Chaque access point reste lié à un seul bucket : l'application devrait changer d'adresse."
+      }
+    ],
+    "clues": [
+      "redirect all S3 requests to the other Region",
+      "without changing the application"
+    ],
+    "takeaway": "Bascule S3 entre Régions : Multi-Region Access Point, avec réplication bidirectionnelle.",
+    "twist": "Et si l'on voulait seulement une copie de secours, sans bascule rapide ? La réplication entre Régions suffirait.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MrapFailover.html"
+  },
+  {
+    "id": "d4-26",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "S'éloigner d'une AZ en panne",
+    "stem": "A stateless application runs behind an Application Load Balancer in three Availability Zones, with enough capacity to lose one. AWS must move traffic away from an impaired zone automatically, and the company wants regular practice of this event. Which feature should be enabled?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Cross-zone load balancing on the target group",
+        "why": "Il répartit entre toutes les zones, y compris celle qui va mal."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Route 53 latency-based routing",
+        "why": "Il choisit entre des Régions selon la latence, pas entre les zones d'un load balancer."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Zonal autoshift in Amazon Application Recovery Controller",
+        "why": "AWS éloigne le trafic de la zone en difficulté, et des essais réguliers sont prévus."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An EC2 Auto Scaling scheduled action",
+        "why": "Elle change la capacité à une heure prévue, sans rapport avec une panne."
+      }
+    ],
+    "clues": [
+      "away from an impaired zone automatically",
+      "regular practice"
+    ],
+    "takeaway": "Quitter une AZ dégradée : zonal shift à la main, autoshift en automatique.",
+    "twist": "Et si toute la Région était touchée ? Il faudrait les routing controls entre Régions.",
+    "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-autoshift.html"
+  },
+  {
+    "id": "d4-27",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Prouver que les sauvegardes marchent",
+    "stem": "AWS Backup protects hundreds of databases and volumes. An auditor asks for regular proof that the backups can be restored, and for the time each restore takes. The team has no time for manual tests. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "AWS Backup Vault Lock in compliance mode",
+        "why": "Il empêche de supprimer les sauvegardes, sans prouver qu'elles se restaurent."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "AWS Backup Audit Manager reports on completed backup jobs",
+        "why": "Une sauvegarde terminée ne prouve pas qu'elle est utilisable."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Cross-Region copies of all the recovery points",
+        "why": "Une copie de plus protège d'une panne de Région, mais n'est pas testée."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "AWS Backup restore testing plans",
+        "why": "Elles restaurent des sauvegardes à intervalle régulier, mesurent la durée, puis suppriment les copies d'essai."
+      }
+    ],
+    "clues": [
+      "regular proof that the backups can be restored",
+      "no time for manual tests"
+    ],
+    "takeaway": "Preuve de restauration automatique : AWS Backup restore testing.",
+    "twist": "Et s'il fallait prouver la bascule de toute l'application ? Il faudrait un exercice de reprise complet.",
+    "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html"
+  },
+  {
+    "id": "d4-28",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Un coffre isolé et partageable",
+    "stem": "A company fears that an attacker could take over its production accounts. Backups must be immutable and isolated by default. During an incident, a clean account must be able to restore directly from them, without first copying the data. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An AWS Backup logically air-gapped vault shared through AWS RAM",
+        "why": "Le coffre est verrouillé et isolé, et le partage permet de restaurer directement dans un compte sain."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon EBS snapshots kept in the production accounts",
+        "why": "Un attaquant qui tient ces comptes peut les supprimer."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A standard backup vault with a restrictive access policy",
+        "why": "Un administrateur compromis peut changer la politique, et le coffre n'est pas verrouillé."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon S3 versioning on the buckets that hold exports",
+        "why": "Le versioning protège d'une erreur, mais les versions restent supprimables par un administrateur."
+      }
+    ],
+    "clues": [
+      "immutable and isolated by default",
+      "restore directly from them"
+    ],
+    "takeaway": "Sauvegardes isolées et restauration rapide ailleurs : logically air-gapped vault.",
+    "twist": "Et s'il suffisait d'empêcher la suppression dans un coffre existant ? Vault Lock conviendrait.",
+    "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
   }
 ]

@@ -1872,5 +1872,85 @@
     "takeaway": "Vulnérabilités (CVE) : Inspector trouve, Patch Manager corrige.",
     "twist": "Et s'il fallait aussi installer les correctifs ? Patch Manager prendrait le relais.",
     "doc": "https://docs.aws.amazon.com/inspector/latest/user/managing-multiple-accounts.html"
+  },
+  {
+    "id": "d2-47",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Fuite de données par DNS",
+    "stem": "A threat model shows that malware on Amazon EC2 instances could send stolen data inside DNS queries to a domain owned by an attacker. The instances use the DNS resolver of the VPC. Which control blocks this path with the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Security groups that deny outbound traffic on port 53",
+        "why": "Les security groups ne filtrent pas les requêtes vers le résolveur du VPC, et ne savent pas refuser."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "VPC Flow Logs that are sent to a central bucket",
+        "why": "Ils ne montrent pas les noms demandés et ne bloquent rien."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Route 53 Resolver DNS Firewall rules that block unapproved domains",
+        "why": "Il filtre les requêtes faites au résolveur du VPC : le nom interdit n'est jamais résolu."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "AWS WAF on the load balancer of the application",
+        "why": "WAF regarde les requêtes web entrantes, pas le DNS sortant."
+      }
+    ],
+    "clues": [
+      "inside DNS queries",
+      "the DNS resolver of the VPC"
+    ],
+    "takeaway": "Fuite par DNS : Resolver DNS Firewall.",
+    "twist": "Et si le logiciel contournait le résolveur en appelant un autre serveur DNS ? AWS Network Firewall bloquerait cette sortie.",
+    "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-overview.html"
+  },
+  {
+    "id": "d2-48",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Partager un Transit Gateway",
+    "stem": "A network account owns an AWS Transit Gateway. Teams in 50 workload accounts must connect their own VPCs to it, while only the network team controls the routing between VPCs. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create one transit gateway in each account and peer them all",
+        "why": "50 Transit Gateways à relier entre eux : le routage central disparaît."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Give the teams a cross-account role with full access to the network account",
+        "why": "Les équipes pourraient modifier le routage, ce qui est justement interdit."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Attach a resource-based policy to the transit gateway route table",
+        "why": "Le partage d'un Transit Gateway passe par AWS RAM, pas par une politique sur sa table."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Share the transit gateway through AWS RAM, and let each account create its VPC attachment",
+        "why": "Chaque équipe raccorde son VPC, et les tables de routage restent dans le compte réseau."
+      }
+    ],
+    "clues": [
+      "connect their own VPCs",
+      "only the network team controls the routing"
+    ],
+    "takeaway": "Transit Gateway partagé : AWS RAM pour l'accès, attachments dans les comptes, routage au centre.",
+    "twist": "Et si les équipes ne devaient gérer aucun VPC ? On partagerait des sous-réseaux par AWS RAM.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
   }
 ]

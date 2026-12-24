@@ -2522,5 +2522,569 @@
     "takeaway": "Un événement, plusieurs traitements : SNS vers une file SQS par consommateur (fan-out).",
     "twist": "Et si les événements venaient de services AWS et de SaaS, avec des règles riches ? EventBridge serait préférable.",
     "doc": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+  },
+  {
+    "id": "d1-63",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Peering entre Transit Gateways",
+    "stem": "A company has one AWS Transit Gateway in eu-west-1 and one in us-east-1. It created a peering attachment, which is available and associated with a route table on each side. VPCs in the two Regions still cannot reach each other. VPC route tables and security groups are correct. What is missing?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Static routes to the peering attachment in both transit gateway route tables",
+        "why": "Un peering attachment n'apprend aucune route : il faut écrire le chemin de chaque côté."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Route propagation from the peering attachment into both route tables",
+        "why": "C'est le réflexe avec un VPC ou un VPN, mais la propagation n'existe pas pour un peering attachment."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A virtual private gateway in every VPC of both Regions",
+        "why": "Il sert au VPN ou à Direct Connect d'un seul VPC. Ici, les VPC passent déjà par le Transit Gateway."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Appliance mode on the peering attachment in both Regions",
+        "why": "Ce mode garde une connexion dans la même AZ pour un pare-feu. Il ne crée aucune route."
+      }
+    ],
+    "clues": [
+      "a peering attachment",
+      "VPC route tables and security groups are correct"
+    ],
+    "takeaway": "Peering entre Transit Gateways : routes statiques des deux côtés, jamais de propagation.",
+    "twist": "Et si l'attachment était un VPN avec BGP ? La propagation ajouterait les routes toute seule.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
+  },
+  {
+    "id": "d1-64",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Un sous-réseau d'attachment par AZ",
+    "stem": "A VPC uses subnets in three Availability Zones and is attached to an AWS Transit Gateway through subnets in two of them. The company adds instances in the third zone, with the same route table and security groups. Only the new instances cannot reach the other VPCs. How should this be fixed?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a second transit gateway and peer it with the first one",
+        "why": "Beaucoup de travail pour rien : un seul Transit Gateway dessert toutes les zones de la Région."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a subnet of the third zone to the VPC attachment",
+        "why": "Une ressource n'atteint le Transit Gateway que si l'attachment a un sous-réseau dans sa zone."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Enable route propagation for the VPC attachment in the transit gateway route table",
+        "why": "Les deux autres zones communiquent déjà : les routes du VPC sont donc connues."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Place a NAT gateway in the third zone and route the traffic through it",
+        "why": "Une NAT gateway mène vers internet ou change les adresses. Elle ne raccorde pas la zone."
+      }
+    ],
+    "clues": [
+      "in two of them",
+      "Only the new instances cannot reach"
+    ],
+    "takeaway": "L'attachment d'un VPC a besoin d'un sous-réseau dans chaque AZ utilisée.",
+    "twist": "Et si aucune instance du VPC ne passait ? On chercherait plutôt une route ou une association manquante.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
+  },
+  {
+    "id": "d1-65",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "SD-WAN et Connect attachment",
+    "stem": "A company runs third-party SD-WAN virtual appliances in a VPC to connect 80 branches. It wants to connect the appliances to its AWS Transit Gateway with dynamic routing, and to avoid managing many IPsec tunnels between them. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "One Site-to-Site VPN attachment for each appliance and each branch",
+        "why": "Cela marche, mais multiplie les tunnels IPsec que l'entreprise veut éviter."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "VPC peering between the appliance VPC and every workload VPC",
+        "why": "Le peering n'est pas transitif : les agences ne passeraient pas à travers le VPC des équipements."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "A transit gateway Connect attachment that uses GRE tunnels and BGP",
+        "why": "C'est l'attachment prévu pour le SD-WAN : GRE pour le débit, BGP pour les routes, sans IPsec."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Gateway Load Balancer endpoint in every workload VPC",
+        "why": "Il sert à inspecter le trafic par des pare-feu, pas à échanger des routes avec un SD-WAN."
+      }
+    ],
+    "clues": [
+      "SD-WAN virtual appliances",
+      "with dynamic routing",
+      "avoid managing many IPsec tunnels"
+    ],
+    "takeaway": "SD-WAN et Transit Gateway : Connect attachment, avec GRE et BGP.",
+    "twist": "Et si une agence n'avait qu'un routeur classique ? Un VPN site à site suffirait.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html"
+  },
+  {
+    "id": "d1-66",
+    "domain": 1,
+    "task": "1.3",
+    "topic": "Direct Connect vers plusieurs Régions",
+    "stem": "A company has a transit gateway in eu-west-1 and another in eu-central-1, each with 30 VPCs. Its data center has one pair of AWS Direct Connect connections. All VPCs in both Regions must be reachable over these connections, with the fewest components to manage. Which design should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "One private virtual interface for each VPC, attached to its virtual private gateway",
+        "why": "Il faudrait 60 VPC raccordés un par un, sans profiter des Transit Gateways."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A public virtual interface on each connection, with the VPC CIDR ranges advertised over BGP by AWS",
+        "why": "Une VIF publique mène aux services publics d'AWS, pas aux adresses privées des VPC."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A new pair of Direct Connect connections for the second Region",
+        "why": "Inutile et cher : une même ligne peut desservir plusieurs Régions."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "A Direct Connect gateway associated with both transit gateways, reached through transit virtual interfaces",
+        "why": "Le Direct Connect gateway est mondial : une VIF de transit par ligne dessert les Transit Gateways des deux Régions."
+      }
+    ],
+    "clues": [
+      "a transit gateway in eu-west-1 and another in eu-central-1",
+      "with the fewest components"
+    ],
+    "takeaway": "Direct Connect vers Transit Gateway : VIF de transit, puis Direct Connect gateway.",
+    "twist": "Et avec un seul VPC à joindre ? Une VIF privée vers son virtual private gateway suffirait.",
+    "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html"
+  },
+  {
+    "id": "d1-67",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Listes d'adresses partagées",
+    "stem": "A company has 40 accounts. Hundreds of security groups and route tables contain the same list of 25 office IP ranges, which changes every month. The network team wants to update the list once, in one account. Which solution requires the LEAST effort?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "A customer-managed prefix list shared through AWS RAM and referenced in rules and routes",
+        "why": "La liste est modifiée une fois, et toutes les règles et routes qui la citent suivent."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An AWS Lambda function that rewrites the rules in every account each month",
+        "why": "Possible, mais il faut écrire et maintenir ce code et ses droits dans 40 comptes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A network ACL shared by all the VPCs of the organization",
+        "why": "Une network ACL appartient à un seul VPC et ne se partage pas."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon VPC IP Address Manager pools that contain the office IP ranges",
+        "why": "IPAM distribue les adresses des VPC. Il ne remplit pas les règles de security groups."
+      }
+    ],
+    "clues": [
+      "the same list of 25 office IP ranges",
+      "update the list once"
+    ],
+    "takeaway": "Mêmes adresses dans beaucoup de règles : une managed prefix list, partagée par AWS RAM.",
+    "twist": "Et s'il fallait attribuer des plages aux nouveaux VPC ? Ce serait le rôle d'IPAM.",
+    "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html"
+  },
+  {
+    "id": "d1-68",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Limiter chaque partenaire",
+    "stem": "A company sells access to an Amazon API Gateway REST API. Each partner has a contract with its own request rate and monthly quota. One partner must not consume the capacity of the others. Authentication is already in place. Which solution meets these requirements with the LEAST development?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A single throttling limit on the API stage",
+        "why": "La limite serait commune : un partenaire gourmand pénaliserait les autres."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Usage plans, with one API key for each partner",
+        "why": "Chaque plan fixe un débit et un quota, et la clé dit à quel partenaire compter la requête."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An AWS WAF rate-based rule for each partner IP address",
+        "why": "Elle freine une adresse sur une courte période. Elle ne gère pas de quota mensuel par contrat."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A Lambda function that counts the requests of each partner in Amazon DynamoDB",
+        "why": "Cela marche, mais c'est refaire à la main ce qu'API Gateway propose déjà."
+      }
+    ],
+    "clues": [
+      "its own request rate and monthly quota",
+      "LEAST development"
+    ],
+    "takeaway": "Débit et quota par client d'une API : usage plan et API key.",
+    "twist": "Et s'il fallait prouver l'identité du partenaire ? Une API key ne suffit pas : il faut un authorizer.",
+    "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+  },
+  {
+    "id": "d1-69",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "API publique, service privé",
+    "stem": "An Amazon API Gateway HTTP API must call a service that runs on Amazon ECS behind an internal Application Load Balancer. The load balancer must stay in private subnets and must not be reachable from the internet. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A public load balancer that accepts only the IP ranges of API Gateway",
+        "why": "Le load balancer deviendrait joignable depuis internet, ce que l'énoncé interdit."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "A gateway endpoint for API Gateway in the VPC",
+        "why": "Les gateway endpoints n'existent que pour S3 et DynamoDB."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "A VPC link with a private integration to the load balancer",
+        "why": "Le VPC link relie API Gateway au load balancer interne, sans aucune exposition publique."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An interface endpoint for API Gateway in the private subnets",
+        "why": "C'est le sens inverse : il permet au VPC d'appeler une API privée."
+      }
+    ],
+    "clues": [
+      "an internal Application Load Balancer",
+      "must not be reachable from the internet"
+    ],
+    "takeaway": "D'API Gateway vers un service privé : VPC link. Du VPC vers une API privée : interface endpoint.",
+    "twist": "Et si seuls des clients du VPC devaient appeler l'API ? Ce serait une API privée avec un interface endpoint.",
+    "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-private.html"
+  },
+  {
+    "id": "d1-70",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "SQL actif dans deux Régions",
+    "stem": "A new order application needs a relational database that accepts writes in two Regions at the same time, with strong consistency between them. It uses PostgreSQL drivers, and the team does not want to manage servers or failover. Which database should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Aurora Global Database with a secondary Region",
+        "why": "Une seule Région écrit vraiment, et l'autre suit avec un léger retard."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon DynamoDB global tables with multi-Region strong consistency",
+        "why": "L'écriture est possible partout, mais ce n'est ni relationnel ni compatible PostgreSQL."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon RDS for PostgreSQL with a cross-Region read replica",
+        "why": "La copie est en lecture seule et asynchrone, et la bascule est à gérer."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Amazon Aurora DSQL with multi-Region clusters",
+        "why": "Il accepte l'écriture dans les deux Régions, avec une cohérence forte et une interface PostgreSQL."
+      }
+    ],
+    "clues": [
+      "relational database",
+      "writes in two Regions at the same time",
+      "strong consistency"
+    ],
+    "takeaway": "SQL actif dans plusieurs Régions avec cohérence forte : Aurora DSQL.",
+    "twist": "Et si une seule Région écrivait et que l'autre servait de secours ? Aurora Global Database conviendrait.",
+    "doc": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html"
+  },
+  {
+    "id": "d1-71",
+    "domain": 1,
+    "task": "1.5",
+    "topic": "Calculs sur un flux",
+    "stem": "Sensors send events to Amazon Kinesis Data Streams. The company must compute a moving average for each machine over the last 5 minutes, continuously, and must handle events that arrive late. It does not want to manage a cluster. Which service should process the stream?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Amazon Managed Service for Apache Flink",
+        "why": "Flink garde l'état de chaque machine, calcule par fenêtre de temps et gère les événements en retard."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Data Firehose with a delivery to Amazon S3",
+        "why": "Firehose livre des données. Il ne calcule pas de moyenne glissante."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Amazon Athena queries scheduled every 5 minutes",
+        "why": "Des requêtes planifiées donnent un résultat par à-coups, pas en continu."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "An AWS Lambda function that keeps the values in memory",
+        "why": "La mémoire d'une fonction peut disparaître à tout moment : l'état serait perdu."
+      }
+    ],
+    "clues": [
+      "a moving average",
+      "continuously",
+      "events that arrive late"
+    ],
+    "takeaway": "Fenêtres de temps et état sur un flux : Managed Service for Apache Flink.",
+    "twist": "Et s'il fallait seulement déposer les événements dans S3 ? Data Firehose suffirait.",
+    "doc": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html"
+  },
+  {
+    "id": "d1-72",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Mêmes variables partout",
+    "stem": "A fraud model performs well in tests but poorly in production. The team found that the features are computed by one program for training and by another for real-time inference, with different results. Which solution fixes the cause and serves features with low latency?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon SageMaker Model Monitor with a data quality baseline",
+        "why": "Il signalerait l'écart, déjà connu, sans supprimer sa cause."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Amazon SageMaker Feature Store with an online and an offline store",
+        "why": "Les variables sont calculées une fois. Le magasin offline sert l'entraînement, l'online sert la prédiction en quelques millisecondes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "A larger instance type for the real-time endpoint",
+        "why": "La vitesse n'est pas en cause : ce sont les données d'entrée qui diffèrent."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon SageMaker Model Registry with a manual approval step",
+        "why": "Il gère les versions du modèle, pas le calcul des variables."
+      }
+    ],
+    "clues": [
+      "one program for training and by another for real-time inference",
+      "with low latency"
+    ],
+    "takeaway": "Écart entre entraînement et production : partager les variables avec Feature Store.",
+    "twist": "Et si les variables étaient identiques, mais que les clients avaient changé d'habitudes ? Model Monitor révélerait cette dérive.",
+    "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/feature-store.html"
+  },
+  {
+    "id": "d1-73",
+    "domain": 1,
+    "task": "1.2",
+    "topic": "Extraire depuis des documents variés",
+    "stem": "An insurer receives scanned forms, photos, and recorded calls. It must turn them into structured fields for its claims system, with one managed API and without training or orchestrating several models. Which service should it use?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Amazon Bedrock Guardrails with sensitive information filters",
+        "why": "Il filtre des contenus. Il ne transforme pas un formulaire en champs."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Amazon Textract for all the content",
+        "why": "Textract lit les documents et les images de texte, mais pas les appels enregistrés."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Amazon Bedrock Data Automation",
+        "why": "Une seule API extrait des champs structurés depuis documents, images, audio et vidéo."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon SageMaker AI with one custom model for each type of content",
+        "why": "Il faudrait entraîner et enchaîner plusieurs modèles, ce que l'énoncé exclut."
+      }
+    ],
+    "clues": [
+      "scanned forms, photos, and recorded calls",
+      "structured fields",
+      "one managed API"
+    ],
+    "takeaway": "Contenus variés vers données structurées : Bedrock Data Automation.",
+    "twist": "Et avec des formulaires papier seulement ? Textract serait une réponse simple.",
+    "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/bda.html"
+  },
+  {
+    "id": "d1-74",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Reprendre à l'étape en échec",
+    "stem": "An AWS Step Functions Standard workflow runs 12 steps over 6 hours. Yesterday step 11 failed because a partner API was down. The API works again. The company wants to finish the execution without repeating the first 10 steps. What should it do?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Start a new execution with the same input",
+        "why": "Tout recommencerait depuis la première étape : 6 heures et leur coût."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Convert the workflow to an Express workflow",
+        "why": "Express est limité à 5 minutes et n'a pas de redrive."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a Catch block to step 11 and update the state machine",
+        "why": "Utile pour la prochaine fois, mais cela ne reprend pas l'exécution déjà échouée."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Redrive the failed execution",
+        "why": "Le redrive repart de l'étape en échec et garde les résultats des étapes réussies."
+      }
+    ],
+    "clues": [
+      "Standard workflow",
+      "without repeating the first 10 steps"
+    ],
+    "takeaway": "Exécution Standard en échec : redrive, dans les 14 jours.",
+    "twist": "Et si l'API tombait souvent quelques minutes ? Un Retry avec attente croissante éviterait l'échec.",
+    "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html"
+  },
+  {
+    "id": "d1-75",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "WAF dans tous les comptes",
+    "stem": "A security team must apply the same AWS WAF rules to every Application Load Balancer in 70 accounts. New accounts and new load balancers must be protected automatically, and application teams must not have to act. Which solution should be used?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "An AWS Firewall Manager policy for AWS WAF",
+        "why": "Il pose les règles dans tous les comptes de l'organisation, y compris sur les futures ressources."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "An SCP that denies the creation of load balancers without a web ACL",
+        "why": "Une SCP limite des droits. Elle ne crée ni n'attache de web ACL."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "An AWS WAF web ACL shared with all accounts through AWS RAM",
+        "why": "Une web ACL ne se partage pas par AWS RAM, et personne ne l'attacherait aux nouvelles ressources."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Amazon GuardDuty enabled for the whole organization",
+        "why": "GuardDuty détecte des menaces, sans filtrer les requêtes web."
+      }
+    ],
+    "clues": [
+      "the same AWS WAF rules",
+      "New accounts and new load balancers must be protected automatically"
+    ],
+    "takeaway": "Mêmes protections réseau dans tous les comptes : Firewall Manager.",
+    "twist": "Et pour un seul site dans un seul compte ? Une web ACL attachée à la main suffirait.",
+    "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html"
+  },
+  {
+    "id": "d1-76",
+    "domain": 1,
+    "task": "1.4",
+    "topic": "Origine sans accès public",
+    "stem": "A company serves its application through Amazon CloudFront. Users currently bypass AWS WAF by calling the public Application Load Balancer directly. CloudFront must become the only way in, and the load balancer must have no public access. Which solution is the MOST secure?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "A secret custom header added by CloudFront and checked by the load balancer",
+        "why": "Le contournement est bloqué, mais le load balancer reste exposé à internet."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "An internal load balancer in private subnets, used as a CloudFront VPC origin",
+        "why": "Le load balancer n'a plus d'accès public : CloudFront le joint par une connexion privée."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Origin Access Control on the load balancer origin",
+        "why": "OAC protège des origines comme S3, pas un Application Load Balancer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "A security group that allows only the CloudFront managed prefix list",
+        "why": "Mieux, mais le load balancer reste public et une distribution d'un autre client peut encore l'atteindre."
+      }
+    ],
+    "clues": [
+      "the only way in",
+      "no public access"
+    ],
+    "takeaway": "Origine dans un sous-réseau privé : CloudFront VPC origin.",
+    "twist": "Et si l'origine était un bucket S3 ? Ce serait Origin Access Control.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
   }
 ]
