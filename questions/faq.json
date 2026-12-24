@@ -429,7 +429,7 @@
       },
       {
         "q": "À quoi sert SnapStart ?",
-        "a": "À réduire le démarrage à froid en repartant d'un instantané déjà initialisé. Il ne se combine pas avec la concurrence provisionnée."
+        "a": "À réduire le démarrage à froid en repartant d'un instantané déjà initialisé. Il ne se combine ni avec la concurrence provisionnée, ni avec EFS."
       },
       {
         "q": "Comment Lambda lit-il une file SQS ?",
@@ -925,7 +925,7 @@
       },
       {
         "q": "Quels délais pour lire une archive Glacier ?",
-        "a": "Instant Retrieval : millisecondes. Flexible Retrieval : de quelques minutes à 12 heures. Deep Archive : de 9 à 48 heures."
+        "a": "Instant Retrieval : millisecondes. Flexible Retrieval : de quelques minutes à 12 heures. Deep Archive : 12 heures, ou 48 en mode économique."
       },
       {
         "q": "Quelle durée minimale est facturée ?",
@@ -1035,7 +1035,7 @@
       {
         "group": "EBS",
         "name": "EBS Multi-Attach",
-        "what": "Attache un volume io1 ou io2 à plusieurs instances d'une même AZ."
+        "what": "Attache un volume Provisioned IOPS à plusieurs instances d'une même AZ."
       },
       {
         "group": "EBS",
@@ -2992,7 +2992,7 @@
       },
       {
         "q": "Comment surveiller une ressource privée ?",
-        "a": "Les contrôles de santé Route 53 viennent d'internet. Pour une ressource privée, appuie le contrôle sur une alarme CloudWatch."
+        "a": "Avec un health check privé : il part de ton VPC, sans rien exposer à internet. Autre moyen, plus ancien : un contrôle appuyé sur une alarme CloudWatch."
       },
       {
         "q": "Qu'est-ce qu'un DNS split-horizon ?",
@@ -4054,11 +4054,11 @@
       },
       {
         "q": "Peut-on exporter un certificat ACM ?",
-        "a": "Oui pour ceux d'une autorité privée, et pour un certificat public créé comme exportable, qui est payant."
+        "a": "Oui : un certificat public, s'il est créé comme exportable, sans supplément pour le certificat. Et ceux d'une autorité privée, qui sont payants."
       },
       {
         "q": "Pourquoi valider un certificat par DNS ?",
-        "a": "Parce qu'ACM le renouvelle alors seul, tant que l'enregistrement reste en place. L'e-mail demande une action."
+        "a": "Parce qu'ACM le renouvelle alors seul, tant que l'enregistrement reste en place. L'e-mail demande une action, et AWS l'abandonne au cours de 2027."
       }
     ]
   },
@@ -4178,12 +4178,12 @@
       {
         "group": "Control Tower",
         "name": "Log archive account",
-        "what": "Le compte qui réunit les journaux de toute l'organisation."
+        "what": "Le compte qui réunit les journaux, appelé « CloudTrail administrator » depuis la version 4.0."
       },
       {
         "group": "Control Tower",
         "name": "Audit account",
-        "what": "Le compte de l'équipe sécurité, avec accès en lecture aux autres."
+        "what": "Le compte de l'équipe sécurité, appelé « Config aggregator » depuis la version 4.0."
       },
       {
         "group": "Partage et self-service",
@@ -4270,7 +4270,7 @@
       },
       {
         "q": "Quels comptes crée Control Tower ?",
-        "a": "Un compte d'archive des journaux et un compte d'audit, à côté du compte de gestion."
+        "a": "Un compte pour les journaux CloudTrail (ex-log archive) et un compte agrégateur Config (ex-audit), à côté du compte de gestion. Tu peux aussi réutiliser des comptes existants."
       },
       {
         "q": "Comment créer des comptes en libre-service ?",
@@ -4721,7 +4721,7 @@
       },
       {
         "q": "Que vérifie Trusted Advisor ?",
-        "a": "Coûts, performance, sécurité, tolérance aux pannes, quotas et exploitation. Tous les contrôles exigent une offre de support payante."
+        "a": "Coûts, performance, sécurité, résilience, quotas et exploitation. Sans support payant, tu n'as que les quotas et quelques contrôles de sécurité et de résilience."
       },
       {
         "q": "AWS Health ou page d'état publique ?",
@@ -5622,7 +5622,7 @@
       },
       {
         "q": "Combien de temps dure une session d'agent ?",
-        "a": "Jusqu'à 8 heures dans AgentCore Runtime, isolée dans sa propre microVM. Pour garder un souvenir après la session, utilise Memory."
+        "a": "Jusqu'à 8 heures sur une microVM isolée, ou 14 jours sur Instances, dans AgentCore Runtime. Pour garder un souvenir après la session, utilise Memory."
       },
       {
         "q": "Comment se protéger d'une injection de prompt ?",
@@ -5827,7 +5827,7 @@
       },
       {
         "q": "Peut-on descendre à zéro instance ?",
-        "a": "Oui en asynchrone, avec l'auto scaling. Le serverless ne facture rien au repos."
+        "a": "Oui en asynchrone, et en temps réel avec des inference components ; les requêtes échouent alors jusqu'au redémarrage. Le serverless ne facture rien au repos."
       },
       {
         "q": "Comment détecter la dérive d'un modèle ?",
@@ -7526,7 +7526,7 @@
       },
       {
         "q": "Snowball Edge est-il encore proposé ?",
-        "a": "Pas aux nouveaux clients. AWS oriente vers DataSync, Data Transfer Terminal ou ses partenaires."
+        "a": "Pas aux nouveaux clients. AWS oriente vers DataSync, ses partenaires ou Data Transfer Terminal, réservé aux clients du support Enterprise."
       },
       {
         "q": "Par quoi commencer ?",
