@@ -113,7 +113,7 @@ export function Sky({ clear }: { clear: number }) {
   return <div className="sky" aria-hidden="true"><canvas ref={canvas} /></div>
 }
 
-const STATES = [
+export const STATES = [
   { from: 80, name: t('Grand soleil', 'Full sun') },
   { from: 55, name: t('Belles éclaircies', 'Sunny spells') },
   { from: 30, name: t('Nuageux', 'Cloudy') },

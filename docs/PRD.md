@@ -125,6 +125,10 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Interface, FAQ, cartes, corrections et messages d'erreur changent de langue. Les énoncés et les options restent
   en anglais, comme à l'examen. La progression est la même dans les deux langues.
 
+### 6.11 À propos
+- Page lisible sans compte, liée depuis la connexion et le profil : méthode, sens du ciel, origine et limites du
+  contenu, données gardées, contact, absence de lien avec AWS.
+
 ## 7. Contenu
 
 | Contenu | Quantité |

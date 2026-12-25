@@ -57,6 +57,7 @@ export function Auth() {
           {t('Continuer avec Google', 'Continue with Google')}
         </button>
         <p className="hint">{t("Gratuit. L'app garde ton adresse et ta progression, que tu peux supprimer dans ton profil.", 'Free. The app keeps your address and your progress, which you can delete in your profile.')}</p>
+        <a className="link about" href="#/apropos">{t("À propos de l'application", 'About the app')}</a>
         <LangPicker />
       </section>
     </main>

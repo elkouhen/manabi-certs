@@ -25,6 +25,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
       <h1>{t('Profil', 'Profile')}</h1>
       <p className="lead">{email}</p>
       {admin && <LinkRow alone to="admin" title="Administration" note={t('Utilisateurs et signalements', 'Users and reports')} />}
+      <LinkRow alone to="apropos" title={t("À propos d'Éclaircie", 'About Éclaircie')} note={t('La méthode, le contenu et les données', 'The method, the content and the data')} />
       {data && (
         <form key={data.exam_date ?? ''} onSubmit={(e) => { e.preventDefault(); save(String(new FormData(e.currentTarget).get('date'))) }}>
           <label className="field">{t('Date de ton examen', 'Date of your exam')}
@@ -43,10 +44,6 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
       <section className="tile">
         <h2>{t("Installer l'app", 'Install the app')}</h2>
         <p>{t("Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».", 'On iPhone: the Share button, then “Add to Home Screen”. On Android: the browser menu, then “Install app”.')}</p>
-      </section>
-      <section className="tile">
-        <h2>{t('À propos des questions', 'About the questions')}</h2>
-        <p>{t('Elles sont originales et suivent le guide officiel SAP-C03, sans lien avec AWS. Tu repères une erreur ? Signale-la sous la correction.', 'They are original and follow the official SAP-C03 guide, with no link to AWS. Spotted a mistake? Report it below the explanation.')}</p>
       </section>
       <section className="tile">
         <h2>{t('Tes données', 'Your data')}</h2>
