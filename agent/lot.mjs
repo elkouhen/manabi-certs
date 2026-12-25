@@ -1,5 +1,5 @@
 // Prépare les lots de l'agent Claude « relecteur », garde le corrigé caché jusqu'à ses réponses, et contrôle ses preuves.
-//   node agent/lot.mjs creer DOSSIER [--faq] [--nombre 40] [--par 10] [--essai]
+//   node agent/lot.mjs creer DOSSIER [--faq [--service lambda]] [--nombre 40] [--par 10] [--essai]
 //   node agent/lot.mjs corrige LOT      montre le corrigé, une fois les réponses écrites
 //   node agent/lot.mjs page URL mot...  montre seulement les passages d'une page AWS qui contiennent un des mots
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
@@ -48,7 +48,8 @@ if (command === 'creer') {
         const x = all.find((x) => x.id === id) ?? stop(`Essai périmé : ${id} n'existe plus.`)
         return trial.pieges[id] ? spoil(x, trial.pieges[id].edits) : x
       })
-    : choose(all, state, today).slice(0, Number(option('nombre', 40)))
+    : choose(all.filter((x) => !option('service') || x.service === option('service')), state, today).slice(0, Number(option('nombre', 40)))
+  if (!queue.length) stop('Rien à relire.')
   const size = Number(option('par', 10))
   for (let i = 0; i * size < queue.length; i++) {
     const lot = join(dir, `lot-${i + 1}`), part = queue.slice(i * size, (i + 1) * size)

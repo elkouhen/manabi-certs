@@ -63,7 +63,7 @@
       },
       {
         "value": "15 minutes",
-        "what": "La durée minimale d'une session temporaire."
+        "what": "La durée minimale d'une session de rôle."
       },
       {
         "value": "6 144 caractères",
@@ -95,7 +95,7 @@
         "group": "Identités",
         "name": "Root user",
         "what": "Le compte d'origine, tout-puissant : MFA et aucun usage courant.",
-        "more": "Il est créé avec le compte et aucune politique IAM ne le limite. Seule une SCP peut le restreindre, dans un compte membre. Garde-le pour les rares tâches qui l'exigent, comme fermer le compte. Avec Organizations, tu peux supprimer les credentials root des comptes membres et les gérer au centre. Piège : ne crée jamais de clé d'accès pour lui.",
+        "more": "Il est créé avec le compte et aucune politique IAM ne le limite. Seules les politiques d'Organizations (SCP et RCP) peuvent le restreindre, dans un compte membre. Garde-le pour les rares tâches qui l'exigent, comme fermer le compte. Avec Organizations, tu peux supprimer les credentials root des comptes membres et les gérer au centre. Piège : ne crée jamais de clé d'accès pour lui.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
       },
       {
@@ -109,7 +109,7 @@
         "group": "Identités",
         "name": "IAM group",
         "what": "Un ensemble d'utilisateurs IAM qui partagent des politiques.",
-        "more": "Il sert seulement à donner les mêmes politiques à plusieurs utilisateurs IAM. Un utilisateur peut être dans plusieurs groupes, mais un groupe ne peut pas en contenir un autre. Piège : un groupe n'est pas une identité. On ne peut ni l'assumer, ni le citer comme Principal dans une politique de ressource.",
+        "more": "Il sert seulement à donner les mêmes politiques à plusieurs utilisateurs IAM. Un utilisateur peut être dans plusieurs groupes, mais un groupe ne peut pas en contenir un autre. Piège : un groupe n'est pas un principal. On ne peut ni l'assumer, ni le citer comme Principal dans une politique de ressource.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html"
       },
       {
@@ -144,7 +144,7 @@
         "group": "Identités",
         "name": "STS temporary credentials",
         "what": "Des accès qui expirent seuls, obtenus en assumant un rôle.",
-        "more": "Ils comptent trois éléments : une clé, un secret et un jeton de session. La durée va de 15 minutes à 12 heures selon l'appel et le rôle. Piège : quand un rôle en assume un autre (role chaining), la session est limitée à 1 heure. Pour couper des sessions en cours, on ajoute un refus sur celles émises avant une date.",
+        "more": "Ils comptent trois éléments : une clé, un secret et un jeton de session. Pour un rôle, la durée va de 15 minutes à 12 heures selon son réglage. Piège : quand un rôle en assume un autre (role chaining), la session est limitée à 1 heure. Pour couper des sessions en cours, on ajoute un refus sur celles émises avant une date.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
       },
       {
@@ -249,7 +249,7 @@
         "group": "Accès des employés",
         "name": "Trusted identity propagation",
         "what": "Transmet l'identité de l'employé jusqu'aux services de données.",
-        "more": "D'habitude, un outil d'analyse interroge les données avec un rôle commun : on ne sait plus qui a lu quoi. Ici, l'identité de la personne suit la requête, par exemple de QuickSight à Redshift ou de l'éditeur à Lake Formation. Les droits se donnent à des utilisateurs et des groupes de l'annuaire, et CloudTrail montre la personne. Il faut Identity Center.",
+        "more": "D'habitude, un outil d'analyse interroge les données avec un rôle commun : on ne sait plus qui a lu quoi. Ici, l'identité de la personne suit la requête, par exemple de Quick Sight (ex-QuickSight) à Redshift ou de l'éditeur à Lake Formation. Les droits se donnent à des utilisateurs et des groupes de l'annuaire, et CloudTrail montre la personne. Il faut Identity Center.",
         "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/trustedidentitypropagation-overview.html"
       },
       {
@@ -277,7 +277,7 @@
         "group": "Accès des clients et des applications",
         "name": "Cognito identity pool",
         "what": "Il échange une connexion contre des droits AWS temporaires.",
-        "more": "Il reçoit un jeton du user pool, de Google ou d'un fournisseur SAML, et rend des credentials AWS temporaires liés à un rôle. Il accepte aussi des visiteurs non connectés, avec un rôle limité. Exemple : une application mobile qui envoie ses photos droit dans S3, chacun dans son préfixe. Il ne garde pas d'annuaire.",
+        "more": "Il reçoit un jeton du user pool, de Google ou d'un fournisseur SAML, et rend des credentials AWS temporaires liés à un rôle. Il accepte aussi des visiteurs non connectés, avec un rôle limité. Exemple : une application mobile qui envoie ses photos droit dans S3, chacun dans son préfixe. Il ne gère ni inscription ni mot de passe : il garde seulement un identifiant par utilisateur.",
         "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html"
       },
       {
@@ -291,7 +291,7 @@
         "group": "Accès des clients et des applications",
         "name": "Verified Access endpoint",
         "what": "L'accès sans VPN à une application, selon l'identité et l'appareil.",
-        "more": "Il se place devant une application interne : un load balancer ou une interface réseau. Chaque requête est comparée à une politique écrite en Cedar, selon l'identité et l'état de l'appareil. L'employé garde son navigateur, sans client VPN. À choisir quand l'énoncé parle de « zero trust » et d'accès par application. Client VPN, lui, ouvre un réseau.",
+        "more": "Il se place devant une application interne : un load balancer, une interface réseau, une plage CIDR ou une base RDS. Chaque requête est comparée à une politique écrite en Cedar, selon l'identité et l'état de l'appareil. Pour une application web, le navigateur suffit ; sinon, il faut le Connectivity Client. À choisir quand l'énoncé parle de « zero trust » et d'accès par application. Client VPN, lui, ouvre un réseau.",
         "doc": "https://docs.aws.amazon.com/verified-access/latest/ug/verified-access-endpoints.html"
       },
       {
@@ -305,7 +305,7 @@
         "group": "Analyse",
         "name": "IAM Access Analyzer",
         "what": "Trouve les accès externes ou inutilisés et valide les politiques.",
-        "more": "Il fait quatre choses : signaler les ressources ouvertes à l'extérieur, repérer les droits inutilisés, valider une politique avant de l'appliquer, et en écrire une d'après CloudTrail. La « zone de confiance » est le compte ou l'organisation. Il ne bloque rien : pour empêcher, il faut une SCP, une RCP ou Block Public Access.",
+        "more": "Il sert surtout à signaler les ressources ouvertes à l'extérieur, voir qui accède en interne aux ressources critiques, repérer les droits inutilisés, valider une politique avant de l'appliquer, et en écrire une d'après CloudTrail. La « zone de confiance » est le compte ou l'organisation. Il ne bloque rien : pour empêcher, il faut une SCP, une RCP ou Block Public Access.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
       },
       {
@@ -397,7 +397,7 @@
       {
         "part": "comprendre",
         "q": "Qu'est-ce qu'une session policy ?",
-        "a": "Une limite passée en assumant un rôle. La session a au plus l'intersection entre cette politique et le rôle."
+        "a": "Une limite passée en assumant un rôle. Elle réduit les droits issus du rôle à l'intersection des deux, sans jamais en accorder."
       },
       {
         "part": "choisir",
@@ -957,7 +957,7 @@
         "group": "Bases du réseau",
         "name": "Secondary CIDR block",
         "what": "Une plage d'adresses ajoutée au VPC quand la première est pleine.",
-        "more": "C'est la solution quand un VPC manque d'adresses : tu ajoutes une plage, puis des sous-réseaux dedans, sans coupure. Pour des pods EKS nombreux, on prend souvent 100.64.0.0/10, qui n'entre pas en conflit avec le site. Certaines combinaisons de plages sont interdites. La plage ajoutée doit aussi être routée par les liaisons existantes.",
+        "more": "C'est la solution quand un VPC manque d'adresses : tu ajoutes une plage, puis des sous-réseaux dedans, sans coupure. Pour des pods EKS nombreux, on prend souvent 100.64.0.0/10, qui entre rarement en conflit avec le site. Certaines combinaisons de plages sont interdites. Si le site ou d'autres VPC doivent joindre cette plage, route-la aussi sur les liaisons.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
       },
       {
@@ -1034,7 +1034,7 @@
         "group": "Sortie et IPv6",
         "name": "Egress-only internet gateway",
         "what": "La sortie seule vers internet, en IPv6.",
-        "more": "En IPv6, toutes les adresses sont publiques : il n'y a pas de NAT à placer. Cette passerelle joue le même rôle : les instances sortent, mais personne n'entre. On ajoute une route ::/0 vers elle. Elle est gratuite, et ne sert à rien pour IPv4. À l'examen : « IPv6 » plus « sortie seule » désigne cette passerelle.",
+        "more": "En IPv6, les adresses sont publiques par défaut : il n'y a pas de NAT à placer. Cette passerelle joue le même rôle : les instances sortent, mais personne n'entre. On ajoute une route ::/0 vers elle. Elle est gratuite, et ne sert à rien pour IPv4. À l'examen : « IPv6 » plus « sortie seule » désigne cette passerelle.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
       },
       {
@@ -1090,7 +1090,7 @@
         "group": "Filtrage et inspection",
         "name": "VPC Block Public Access",
         "what": "Bloque l'accès internet de tous les VPC d'une Région, sauf exclusions.",
-        "more": "Il passe avant les routes et les security groups : même une erreur ne peut plus ouvrir un VPC. Deux modes : bloquer les deux sens, ou l'entrée seule en gardant la sortie par NAT gateway. Des exclusions laissent certains VPC ou sous-réseaux publics. Une politique d'Organizations peut l'imposer à tous les comptes. Site-to-Site VPN et Direct Connect ne sont pas concernés.",
+        "more": "Il passe avant les routes et les security groups : même une erreur ne peut plus ouvrir un VPC. Deux modes : bloquer les deux sens, ou l'entrée seule en gardant la sortie par NAT gateway. Des exclusions laissent certains VPC ou sous-réseaux publics. Une politique d'Organizations peut l'imposer à tous les comptes. Site-to-Site VPN et Direct Connect en VIF privée ne sont pas concernés, mais une VIF publique est bloquée.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html"
       },
       {
@@ -1195,7 +1195,7 @@
         "group": "Diagnostic",
         "name": "Network Access Analyzer",
         "what": "Cherche les chemins réseau qui ne respectent pas tes règles.",
-        "more": "Reachability Analyzer répond à « A joint-il B ? ». Celui-ci répond à « existe-t-il un chemin interdit ? », par exemple d'internet vers une base, ou de l'essai vers la production. Tu décris la règle, et il liste tous les chemins qui y contreviennent. Il lit la configuration, sans envoyer de trafic. Utile pour un audit de segmentation.",
+        "more": "Reachability Analyzer répond à « A joint-il B ? ». Celui-ci répond à « existe-t-il un chemin interdit ? », par exemple d'internet vers une base, ou de l'essai vers la production. Tu décris la règle, et il liste des chemins qui y contreviennent, sans garantir la liste complète. Il lit la configuration, sans envoyer de trafic. Utile pour un audit de segmentation.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html"
       },
       {
@@ -1247,7 +1247,7 @@
       {
         "part": "retenir",
         "q": "Combien de NAT gateways faut-il ?",
-        "a": "Une par AZ en production : la panne d'une zone ne coupe pas les autres, et tu évites le transfert entre AZ."
+        "a": "Zonale : une par AZ en production, pour isoler les pannes et éviter le transfert entre AZ. Régionale : une seule couvre toutes les AZ."
       },
       {
         "part": "comprendre",
@@ -1262,7 +1262,7 @@
       {
         "part": "choisir",
         "q": "Network Firewall ou security groups ?",
-        "a": "Security groups pour filtrer par instance. Network Firewall pour inspecter tout le trafic d'un VPC, filtrer par domaine et bloquer des signatures."
+        "a": "Security groups pour filtrer par instance. Network Firewall pour inspecter le trafic routé vers lui, filtrer par domaine et bloquer des signatures."
       },
       {
         "part": "choisir",
@@ -1292,7 +1292,7 @@
       {
         "part": "assembler",
         "q": "Comment sortir en IPv6 sans être joignable ?",
-        "a": "Avec une egress-only internet gateway. Les adresses IPv6 étant publiques, la NAT classique n'est pas utilisée."
+        "a": "Avec une egress-only internet gateway. Les adresses IPv6 étant publiques par défaut, la NAT classique n'est pas utilisée."
       },
       {
         "part": "choisir",
@@ -1602,7 +1602,7 @@
         "group": "Capacité et matériel",
         "name": "Capacity Reservation",
         "what": "Une place garantie dans une AZ, payée même si elle reste vide.",
-        "more": "Elle garantit un type d'instance dans une AZ, sans durée minimale : tu peux l'annuler quand tu veux. Elle se paie au prix On-Demand, utilisée ou non. Pour payer moins, ajoute un Savings Plan ou une réservation régionale, qui s'y appliquent. À choisir pour une vente ou une reprise après sinistre dans une autre Région.",
+        "more": "Elle garantit un type d'instance dans une AZ, sans durée minimale si elle est à usage immédiat : tu l'annules quand tu veux. À date future, elle impose un engagement. Elle se paie au prix On-Demand, utilisée ou non. Pour payer moins, ajoute un Savings Plan ou une réservation régionale, qui s'y appliquent. À choisir pour une vente ou une reprise après sinistre dans une autre Région.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
       },
       {
@@ -1644,7 +1644,7 @@
         "group": "Capacité et matériel",
         "name": "Elastic Beanstalk environment",
         "what": "L'application web et ses ressources, gérées par Elastic Beanstalk.",
-        "more": "Tu envoies le code, il crée instances, load balancer, Auto Scaling et alarmes, que tu peux encore modifier. Deux types : web, ou worker qui lit une file SQS. Pour une mise à jour sûre, choisis immutable, ou échange les adresses de deux environnements (blue/green). Piège : une base RDS créée dans l'environnement disparaît avec lui, crée-la à part.",
+        "more": "Tu envoies le code, il crée instances, load balancer, Auto Scaling et alarmes, que tu peux encore modifier. Trois types : web, worker qui lit une file SQS, ou cluster sur EKS. Pour une mise à jour sûre, choisis immutable, ou échange les adresses de deux environnements (blue/green). Piège : une base RDS créée dans l'environnement peut disparaître avec lui, crée-la à part.",
         "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html"
       },
       {
@@ -1694,7 +1694,7 @@
       {
         "part": "choisir",
         "q": "Quand choisir Graviton ?",
-        "a": "Dès que le logiciel tourne sur ARM : le rapport prix/performance est souvent meilleur. Il faut recompiler ou utiliser des images multi-architectures."
+        "a": "Dès que le logiciel tourne sur ARM : le rapport prix/performance est souvent meilleur. Le code compilé est à recompiler pour ARM ; Java, Python ou Node.js tournent en général sans modification."
       },
       {
         "part": "retenir",
@@ -1774,7 +1774,7 @@
       {
         "part": "choisir",
         "q": "Beanstalk, CloudFormation ou CodeDeploy ?",
-        "a": "Beanstalk : une application web et son infrastructure, clé en main. CloudFormation : toute infrastructure, décrite en code. CodeDeploy : seulement la nouvelle version, sur des serveurs existants."
+        "a": "Beanstalk : une application web et son infrastructure, clé en main. CloudFormation : toute infrastructure, décrite en code. CodeDeploy : seulement la nouvelle version, sur EC2, des serveurs sur site, Lambda ou ECS."
       },
       {
         "part": "choisir",
@@ -1883,7 +1883,7 @@
         "group": "Accès",
         "name": "Bucket",
         "what": "Le conteneur d'objets, créé dans une seule Région.",
-        "more": "Le nom d'un bucket classique est unique dans le monde entier. Les données restent dans la Région choisie, sauf si tu les répliques. S3 chiffre chaque nouvel objet par défaut avec SSE-S3. Il n'y a pas de vrais dossiers : le préfixe fait partie du nom de l'objet, et chaque préfixe accepte 3 500 écritures et 5 500 lectures par seconde.",
+        "more": "Le nom d'un bucket classique est unique parmi tous les comptes AWS. Les données restent dans la Région choisie, sauf si tu les répliques. S3 chiffre chaque nouvel objet par défaut avec SSE-S3. Il n'y a pas de vrais dossiers : le préfixe fait partie du nom de l'objet, et chaque préfixe accepte au moins 3 500 écritures ou 11 000 lectures par seconde.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingBucket.html"
       },
       {
@@ -1911,7 +1911,7 @@
         "group": "Accès",
         "name": "Access point",
         "what": "Un point d'accès avec sa propre politique, par application.",
-        "more": "Chaque application a son nom, sa politique courte et, si besoin, un accès limité à un VPC. On évite ainsi une bucket policy géante. La politique du bucket doit déléguer le contrôle aux access points. À choisir quand beaucoup d'équipes partagent un même jeu de données. Il ne copie rien : les objets restent au même endroit.",
+        "more": "Chaque application a son nom, sa politique courte et, si besoin, un accès limité à un VPC. On évite ainsi une bucket policy géante. La politique du bucket doit autoriser les mêmes accès : le plus simple est de déléguer le contrôle aux access points. À choisir quand beaucoup d'équipes partagent un même jeu de données. Il ne copie rien : les objets restent au même endroit.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html"
       },
       {
@@ -1994,7 +1994,7 @@
       {
         "group": "Classes de stockage",
         "name": "S3 Glacier Deep Archive",
-        "what": "La classe la moins chère, restaurée en 12 à 48 heures.",
+        "what": "La classe la moins chère, restaurée en 9 à 48 heures.",
         "more": "Faite pour des données gardées 7 à 10 ans par obligation, presque jamais lues. Durée minimale : 180 jours. Elle n'a pas de restauration rapide : l'option standard prend jusqu'à 12 heures. Piège : si l'énoncé demande les données en quelques minutes ou en 5 heures, elle est exclue.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
       },
@@ -2037,7 +2037,7 @@
         "group": "Protection",
         "name": "Replication rule",
         "what": "Copie les nouveaux objets vers un autre bucket.",
-        "more": "Elle demande le versioning des deux côtés et un rôle IAM. Elle peut viser un préfixe, changer la classe de stockage et le propriétaire des copies. Piège : elle ne copie que les nouveaux objets. Pour les anciens, lance S3 Batch Replication. Pour des objets chiffrés avec KMS, il faut l'activer à part et donner la clé de destination.",
+        "more": "Elle demande le versioning des deux côtés et un rôle IAM. Elle peut viser un préfixe, changer la classe de stockage et le propriétaire des copies. Piège : elle ne copie que les nouveaux objets. Pour les anciens, lance S3 Batch Replication. Pour des objets chiffrés avec KMS, il faut l'activer à part et donner la clé de destination, sauf avec des clés multi-Régions si tu actives leur résolution.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
       },
       {
@@ -2093,7 +2093,7 @@
         "group": "Exploitation",
         "name": "S3 Inventory",
         "what": "La liste périodique des objets, avec leur chiffrement et leur réplication.",
-        "more": "Chaque jour ou chaque semaine, S3 écrit la liste dans un bucket, en CSV, ORC ou Parquet. Tu l'interroges avec Athena : « quels objets ne sont pas chiffrés avec ma clé ? ». Bien moins cher que de lister des milliards d'objets par API. Il sert aussi d'entrée à Batch Operations.",
+        "more": "Chaque jour ou chaque semaine, S3 écrit la liste dans un bucket, en CSV, ORC ou Parquet. Tu l'interroges avec Athena : « quels objets ne sont pas chiffrés avec SSE-KMS ? ». Bien moins cher que de lister des milliards d'objets par API. Il sert aussi d'entrée à Batch Operations.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
       },
       {
@@ -6243,7 +6243,7 @@
     "numbers": [
       {
         "value": "30 minutes",
-        "what": "La durée maximale d'un appel. L'ancienne limite de 15 minutes circule encore."
+        "what": "La durée maximale d'un appel, pour une fonction classique. L'ancienne limite de 15 minutes circule encore."
       },
       {
         "value": "10 240 Mo",
@@ -6309,7 +6309,7 @@
         "group": "Code et configuration",
         "name": "Version et alias",
         "what": "Une version est figée. L'alias pointe vers une version et peut partager le trafic.",
-        "more": "Les appelants utilisent toujours l'alias « prod ». Tu publies la version 8, tu lui donnes 10 % du trafic, puis 100 %. En cas d'erreur, l'alias revient à la version 7 en une seconde. CodeDeploy automatise ces étapes avec une alarme. Provisioned concurrency et SnapStart s'appliquent à une version ou un alias, pas à $LATEST.",
+        "more": "Les appelants utilisent toujours l'alias « prod ». Tu publies la version 8, tu lui donnes 10 % du trafic, puis 100 %. En cas d'erreur, l'alias revient vite à la version 7. CodeDeploy automatise ces étapes avec une alarme. Provisioned concurrency et SnapStart s'appliquent à une version ou un alias, pas à $LATEST.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html"
       },
       {
@@ -6365,7 +6365,7 @@
         "group": "Droits et réseau",
         "name": "Resource-based policy",
         "what": "Dit quel service ou quel compte peut appeler la fonction.",
-        "more": "S3, SNS, EventBridge ou API Gateway ont besoin de cette autorisation pour appeler la fonction. La console l'ajoute seule, mais pas la CLI ni CloudFormation : c'est la cause classique d'un déclencheur muet. Ajoute aws:SourceArn pour n'accepter que ton bucket ou ta règle. SQS et Kinesis n'en ont pas besoin : c'est Lambda qui vient lire.",
+        "more": "S3 et SNS ont besoin de cette autorisation pour appeler la fonction. EventBridge et API Gateway aussi, sauf si tu leur donnes un rôle IAM. La console l'ajoute seule, mais pas la CLI ni CloudFormation : c'est la cause classique d'un déclencheur muet. Ajoute aws:SourceArn pour n'accepter que ton bucket ou ta règle. SQS et Kinesis n'en ont pas besoin : c'est Lambda qui vient lire.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
       },
       {
@@ -6386,7 +6386,7 @@
         "group": "Droits et réseau",
         "name": "Function URL",
         "what": "Une adresse HTTPS directe, sans API Gateway.",
-        "more": "Deux réglages : IAM, ou aucun contrôle, donc public. Elle convient à un webhook ou à un service interne simple. Elle n'a ni clé d'API, ni quota, ni WAF : place CloudFront devant, avec OAC, pour les ajouter. Elle accepte des réponses en streaming. Pour une vraie API avec plusieurs routes, prends API Gateway.",
+        "more": "Deux réglages : IAM, ou aucun contrôle, donc public. Elle convient à un webhook ou à un service interne simple. Pour ajouter WAF, place CloudFront devant, avec OAC. Elle accepte des réponses en streaming. Pour des clés d'API, des quotas par client ou plusieurs routes, prends API Gateway.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
       },
       {
@@ -6400,7 +6400,7 @@
         "group": "Déclenchement",
         "name": "Event filter",
         "what": "Le filtre qui évite d'appeler la fonction pour les messages inutiles.",
-        "more": "Exemple : ne réagir qu'aux commandes payées. Le tri se fait avant l'appel, donc un message écarté ne coûte rien. Il marche avec SQS, Kinesis, DynamoDB, Kafka et Amazon MQ. Piège avec SQS : un message écarté est supprimé de la file. Un autre consommateur ne le verra donc plus.",
+        "more": "Exemple : ne réagir qu'aux commandes payées. Le tri se fait avant l'appel, donc un message écarté ne coûte aucun appel Lambda. Il marche avec SQS, Kinesis, DynamoDB, Kafka et Amazon MQ. Piège avec SQS : un message écarté est supprimé de la file. Un autre consommateur ne le verra donc plus.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
       },
       {
@@ -6498,7 +6498,7 @@
       {
         "part": "retenir",
         "q": "Une fonction dans un VPC a-t-elle accès à internet ?",
-        "a": "Pas directement. Il lui faut une NAT gateway pour internet, ou des VPC endpoints pour joindre les services AWS en privé."
+        "a": "Pas directement. Il lui faut une NAT gateway pour internet en IPv4 (egress-only internet gateway en IPv6), ou des VPC endpoints pour joindre les services AWS en privé."
       },
       {
         "part": "retenir",

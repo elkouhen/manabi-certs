@@ -636,12 +636,12 @@
   "id": "e1-15",
   "domain": 1,
   "task": "1.4",
-  "topic": "Prouver qu'aucun chemin n'existe",
+  "topic": "Chercher les chemins interdits",
   "topics": [
    "vpc",
    "audit"
   ],
-  "stem": "A public agency has 25 VPCs with security groups, network ACLs, and route tables that several teams change every week. The auditors ask for regular proof that no resource in a database subnet can be reached from an internet gateway, whatever the path. The agency must find all of the network paths that break this rule, including paths that nobody has used yet. The check must not send packets or require agents, and its scope must be described once and reused. Which solution will meet these requirements?",
+  "stem": "A public agency has 25 VPCs with security groups, network ACLs, and route tables that several teams change every week. The auditors ask for a regular check for resources in a database subnet that can be reached from an internet gateway, whatever the path. The agency must look for network paths that break this rule, including paths that nobody has used yet. The check must not send packets or require agents, and its scope must be described once and reused. Which solution will meet these requirements?",
   "options": [
    {
     "id": "a",
@@ -659,7 +659,7 @@
     "id": "c",
     "ok": true,
     "text": "Define a Network Access Scope in Network Access Analyzer that matches paths from internet gateways to the database subnets, and run the analysis regularly.",
-    "why": "Le périmètre décrit les chemins interdits une seule fois. L'analyse de configuration trouve tous ceux qui existent, sans envoyer de paquets."
+    "why": "Le périmètre décrit les chemins interdits une seule fois. L'analyse lit la configuration et montre des chemins ouverts, même jamais utilisés, sans envoyer de paquets."
    },
    {
     "id": "d",
@@ -673,7 +673,7 @@
    "paths that nobody has used yet",
    "must not send packets"
   ],
-  "takeaway": "Tous les chemins contraires à une règle : Network Access Analyzer. Un couple source et destination précis : Reachability Analyzer.",
+  "takeaway": "Chercher les chemins contraires à une règle : Network Access Analyzer. Un couple source et destination précis : Reachability Analyzer.",
   "twist": "Et si une seule connexion précise échouait ? Reachability Analyzer montrerait le composant qui la bloque.",
   "doc": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html"
  },
