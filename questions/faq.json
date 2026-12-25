@@ -6676,7 +6676,7 @@
         "group": "ECS",
         "name": "Task definition",
         "what": "La description ECS des conteneurs : image, CPU, mémoire, rôles.",
-        "more": "Chaque changement crée une révision, et le service pointe vers l'une d'elles : revenir en arrière, c'est reprendre l'ancienne. Un secret s'y met par référence à Secrets Manager ou Parameter Store, jamais en clair. Indique une version d'image précise plutôt que « latest », sinon deux tâches peuvent être différentes.",
+        "more": "Chaque changement crée une révision, et le service pointe vers l'une d'elles : revenir en arrière, c'est reprendre l'ancienne. Un secret s'y met par référence à Secrets Manager ou Parameter Store, jamais en clair. Indique une version d'image précise plutôt que « latest », sinon deux déploiements de la même révision peuvent lancer des images différentes.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html"
       },
       {
@@ -6696,7 +6696,7 @@
       {
         "group": "ECS",
         "name": "Capacity provider",
-        "what": "La source de capacité ECS : Fargate, Fargate Spot ou Auto Scaling group.",
+        "what": "La source de capacité ECS : Fargate, Fargate Spot, Auto Scaling group ou Managed Instances.",
         "more": "Il dit où tournent les tâches ECS : Fargate, Fargate Spot, un Auto Scaling group ou ECS Managed Instances. Une stratégie en combine plusieurs : base fixe un nombre minimal de tâches sur l'un d'eux, weight répartit le reste. Exemple : une base sur Fargate et le reste sur Fargate Spot, pour payer moins. Avec un Auto Scaling group, la mise à l'échelle gérée ajoute ou retire des instances selon les tâches. Piège : une même stratégie ne mélange pas Fargate et Auto Scaling group.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html"
       },
@@ -6781,7 +6781,7 @@
         "group": "EKS",
         "name": "EKS Hybrid Nodes",
         "what": "Tes serveurs sur site, rattachés à un cluster EKS dans AWS.",
-        "more": "Le plan de contrôle reste dans la Région, tes machines font le calcul sur place. Il faut une liaison privée fiable, VPN ou Direct Connect : si elle tombe, les pods continuent, mais rien ne peut être replanifié. À choisir pour réutiliser du matériel existant. Sans lien vers AWS, c'est plutôt EKS Anywhere.",
+        "more": "Le plan de contrôle reste dans la Région, tes machines font le calcul sur place. Il faut une liaison privée fiable, VPN ou Direct Connect : si elle tombe, les pods continuent, mais rien ne peut être replanifié sur les nœuds coupés. À choisir pour réutiliser du matériel existant. Sans lien vers AWS, c'est plutôt EKS Anywhere.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html"
       },
       {
@@ -6836,7 +6836,7 @@
       {
         "group": "EKS",
         "name": "EKS add-on",
-        "what": "Un composant du cluster installé et mis à jour par AWS, comme CoreDNS.",
+        "what": "Un composant du cluster fourni et testé par AWS, comme CoreDNS, que tu mets à jour par l'API EKS.",
         "more": "VPC CNI, CoreDNS, kube-proxy, pilote EBS : AWS teste les versions qui vont avec ton Kubernetes. Mais il ne les met pas à jour tout seul, hors Auto Mode : pense-y à chaque montée de version du cluster. Certains demandent un rôle IAM, comme le pilote EBS. Sans lui, les volumes ne se créent pas.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html"
       },
@@ -6844,7 +6844,7 @@
         "group": "EKS",
         "name": "VPC CNI",
         "what": "Le plugin qui donne aux pods des adresses IP du VPC.",
-        "more": "Chaque pod a une vraie adresse du VPC, joignable directement par un load balancer. Le revers : on manque vite d'adresses. Solutions : une plage secondaire en 100.64.0.0/10, l'attribution par préfixes pour plus de pods par nœud, ou un cluster en IPv6. Il permet aussi un security group par pod.",
+        "more": "Chaque pod a une vraie adresse du VPC, joignable directement par un load balancer. Le revers : on manque vite d'adresses. Solutions : une plage secondaire en 100.64.0.0/10, l'attribution par préfixes pour plus de pods par nœud, ou un nouveau cluster en IPv6. Il permet aussi un security group par pod.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html"
       },
       {
@@ -6857,7 +6857,7 @@
       {
         "group": "ECR",
         "name": "ECR repository",
-        "what": "Le registre d'une image, avec ses versions et sa politique d'accès.",
+        "what": "Le dépôt d'une image dans le registre du compte, avec ses versions et sa politique d'accès.",
         "more": "Sa politique permet à un autre compte de tirer les images : garde un seul registre central plutôt que des copies. Active l'immuabilité des étiquettes, pour qu'une version publiée ne change jamais. Depuis un sous-réseau privé sans NAT, il faut deux interface endpoints ECR et un gateway endpoint S3, où sont stockées les couches.",
         "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html"
       },
@@ -6879,7 +6879,7 @@
         "group": "ECR",
         "name": "ECR replication rule",
         "what": "Copie les images vers d'autres Régions ou d'autres comptes.",
-        "more": "Elle est utile pour une reprise dans une autre Région : l'image est déjà là quand il faut démarrer. Elle ne copie que les images envoyées après sa création. Un compte de destination doit l'autoriser par une politique de registre. Les politiques du dépôt et de cycle de vie, elles, ne sont pas copiées par défaut.",
+        "more": "Elle est utile pour une reprise dans une autre Région : l'image est déjà là quand il faut démarrer. Par défaut, elle ne copie que les images envoyées après sa création ; pour les anciennes, lance un replication backfill. Un compte de destination doit l'autoriser par une politique de registre. Les politiques du dépôt et de cycle de vie, elles, ne sont pas copiées par défaut.",
         "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"
       }
     ],
@@ -6927,17 +6927,17 @@
       {
         "part": "choisir",
         "q": "Quel stockage partagé pour des conteneurs ?",
-        "a": "EFS, accessible depuis ECS et EKS, y compris sur Fargate. Un volume EBS sert à une seule tâche ou un seul pod à la fois."
+        "a": "EFS, accessible depuis ECS et EKS, y compris sur Fargate. Un volume EBS sert à une seule tâche ECS ou, en général, aux pods d'un seul nœud."
       },
       {
         "part": "comprendre",
         "q": "Qu'apporte EKS Auto Mode ?",
-        "a": "AWS gère aussi les nœuds, leur mise à l'échelle, leurs correctifs et les composants réseau et stockage. Tu ne t'occupes que de tes applications."
+        "a": "AWS gère aussi les nœuds, leur mise à l'échelle, leurs correctifs et les composants réseau et stockage. Tu gardes tes applications, le VPC et la configuration du cluster."
       },
       {
         "part": "choisir",
         "q": "Tâche ou service ECS ?",
-        "a": "Tâche : une exécution, par exemple un batch. Service : garde un nombre voulu de tâches en marche, derrière un load balancer."
+        "a": "Tâche : une exécution, par exemple un batch. Service : garde un nombre voulu de tâches en marche, au besoin derrière un load balancer."
       },
       {
         "part": "choisir",
@@ -6952,7 +6952,7 @@
       {
         "part": "comprendre",
         "q": "À quoi sert un capacity provider ?",
-        "a": "À dire où lancer les tâches : Fargate, Fargate Spot ou un groupe Auto Scaling, avec une base et des poids."
+        "a": "À dire où lancer les tâches : Fargate, Fargate Spot, ECS Managed Instances ou un groupe Auto Scaling, avec une base et des poids."
       },
       {
         "part": "assembler",
@@ -6972,7 +6972,7 @@
       {
         "part": "assembler",
         "q": "Que faire si les pods manquent d'adresses IP ?",
-        "a": "Active la délégation de préfixes du VPC CNI, ajoute une plage secondaire au VPC, ou passe le cluster en IPv6."
+        "a": "Trop peu d'IP par nœud : délégation de préfixes du VPC CNI. Sous-réseaux épuisés : plage secondaire au VPC, ou nouveau cluster en IPv6, car on ne convertit pas un cluster existant."
       },
       {
         "part": "choisir",
@@ -7095,7 +7095,7 @@
       },
       {
         "value": "24 h, 185 essais",
-        "what": "Les nouvelles tentatives par défaut d'EventBridge vers une cible."
+        "what": "Les nouvelles tentatives par défaut d'une règle EventBridge. Nouveau Custom Event Bus : 5 min, 5 essais."
       }
     ],
     "objects": [
@@ -7138,7 +7138,7 @@
         "group": "SQS",
         "name": "Dead-letter queue",
         "what": "La file des messages qui échouent trop souvent.",
-        "more": "Un message impossible à traiter reviendrait sans fin : ici, il est mis de côté pour être étudié. Mets une alarme dès qu'elle contient un message. Une fois le bug corrigé, le « redrive » renvoie les messages vers la file d'origine. Elle doit être du même type que la source, et garder les messages plus longtemps qu'elle.",
+        "more": "Un message impossible à traiter reviendrait jusqu'à la fin de sa durée de garde, puis serait perdu : ici, il est mis de côté pour être étudié. Mets une alarme dès qu'elle contient un message. Une fois le bug corrigé, le « redrive » renvoie les messages vers la file d'origine. Elle doit être du même type que la source, et garder les messages plus longtemps qu'elle.",
         "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
       },
       {
@@ -7166,7 +7166,7 @@
         "group": "SQS",
         "name": "Message retention period",
         "what": "La durée de garde d'un message : 4 jours par défaut, 14 au plus.",
-        "more": "Passé ce délai, le message est supprimé sans avertissement. Si le système en aval peut rester en panne tout un week-end, augmente la durée. Surveille ApproximateAgeOfOldestMessage : s'il monte, les consommateurs ne suivent plus. Dans une dead-letter queue standard, l'âge continue depuis l'arrivée dans la première file.",
+        "more": "Passé ce délai, le message est supprimé sans avertissement. Si le système en aval peut rester en panne tout un week-end, augmente la durée. Surveille ApproximateAgeOfOldestMessage : s'il monte, les consommateurs ne suivent plus. Dans une dead-letter queue standard, la durée de garde se compte depuis l'arrivée dans la première file.",
         "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-queue-parameters.html"
       },
       {
@@ -7180,7 +7180,7 @@
         "group": "SNS",
         "name": "Topic SNS",
         "what": "Le point d'envoi vers plusieurs abonnés.",
-        "more": "Le modèle classique est le « fan-out » : un topic, plusieurs files SQS, et chaque service traite à son rythme. SNS ne garde pas les messages : si un abonné est absent trop longtemps, il les perd, d'où l'intérêt des files. Pour des règles riches ou des événements AWS, EventBridge convient mieux. SNS a un débit plus élevé.",
+        "more": "Le modèle classique est le « fan-out » : un topic, plusieurs files SQS, et chaque service traite à son rythme. Un topic standard ne garde pas les messages : si un abonné est absent trop longtemps, il les perd, d'où l'intérêt des files. Pour des règles riches ou des événements AWS, EventBridge convient mieux.",
         "doc": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
       },
       {
@@ -7194,7 +7194,7 @@
         "group": "SNS",
         "name": "Subscription",
         "what": "L'abonné d'un topic : file SQS, fonction Lambda, URL HTTP, e-mail ou SMS.",
-        "more": "Un abonnement par e-mail ou HTTP doit être confirmé par le destinataire. Pour une file SQS, la politique de la file doit accepter le topic : c'est l'oubli classique, surtout entre comptes ou avec une clé KMS. Un abonnement HTTP réessaie selon une politique, puis peut envoyer dans une dead-letter queue.",
+        "more": "Un abonnement par e-mail ou HTTP doit être confirmé par le destinataire. Pour une file SQS, la politique de la file doit accepter le topic : c'est l'oubli classique, surtout entre comptes. Si la file est chiffrée avec ta clé KMS, la politique de la clé doit aussi autoriser SNS. Un abonnement HTTP réessaie selon une politique, puis peut envoyer dans une dead-letter queue.",
         "doc": "https://docs.aws.amazon.com/sns/latest/dg/sns-create-subscribe-endpoint-to-topic.html"
       },
       {
@@ -7215,7 +7215,7 @@
         "group": "EventBridge",
         "name": "Event bus",
         "what": "Le canal EventBridge qui reçoit les événements.",
-        "more": "Le bus par défaut reçoit les événements des services AWS ; crée le tien pour les événements de ton application. Pour réunir plusieurs comptes, une règle envoie vers un bus central, dont la politique accepte l'organisation. Les événements passent une seule fois : ajoute une archive si tu veux pouvoir les rejouer.",
+        "more": "Le bus par défaut reçoit les événements des services AWS ; crée le tien pour les événements de ton application. Pour réunir plusieurs comptes, une règle envoie vers un bus central, dont la politique accepte l'organisation. Sur le bus par défaut ou un bus Classic, les événements passent une seule fois : ajoute une archive pour pouvoir les rejouer. Le nouveau Custom Event Bus les garde lui-même, de 1 à 365 jours.",
         "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html"
       },
       {
@@ -7243,7 +7243,7 @@
         "group": "EventBridge",
         "name": "Input transformer",
         "what": "Réécrit l'événement avant de l'envoyer à la cible.",
-        "more": "Tu choisis des champs de l'événement et tu écris un modèle : « L'instance i-123 est arrêtée ». L'e-mail SNS devient lisible, ou la cible reçoit juste le format attendu. Cela évite une fonction Lambda qui ne ferait que recopier des champs. Pour un vrai calcul ou une recherche dans une base, Lambda reste nécessaire.",
+        "more": "Tu choisis des champs de l'événement et tu écris un modèle : « L'instance i-123 est arrêtée ». L'e-mail SNS devient lisible, ou la cible reçoit juste le format attendu. Cela évite une fonction Lambda qui ne ferait que recopier des champs. Pour un vrai calcul ou une recherche dans une base, vise plutôt Lambda ou Step Functions.",
         "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-transform-target-input.html"
       },
       {
@@ -7285,7 +7285,7 @@
         "group": "EventBridge",
         "name": "EventBridge Scheduler",
         "what": "Le déclenchement à une date ou à intervalle régulier.",
-        "more": "Il gère des millions de rendez-vous, par exemple un rappel par client, avec fuseau horaire et changement d'heure. Il peut appeler presque toute l'API d'AWS sans Lambda. Une fenêtre souple étale les lancements. Il réessaie et a une dead-letter queue. À préférer aux règles planifiées, plus anciennes et limitées.",
+        "more": "Il gère des millions de rendez-vous, par exemple un rappel par client, avec fuseau horaire et changement d'heure. Il peut appeler plus de 6 000 actions d'API d'AWS sans Lambda, mais pas les lectures. Une fenêtre souple étale les lancements. Il réessaie et a une dead-letter queue. À préférer aux règles planifiées, plus anciennes et limitées.",
         "doc": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html"
       },
       {
@@ -7299,7 +7299,7 @@
         "group": "Amazon MQ",
         "name": "Broker Amazon MQ",
         "what": "Un serveur ActiveMQ ou RabbitMQ géré, pour AMQP, MQTT ou JMS.",
-        "more": "À l'examen, il répond à un seul cas : une application existante parle JMS, AMQP, MQTT ou STOMP, et on ne veut pas réécrire son code. Pour une application neuve, SQS et SNS sont plus simples et sans serveur. Il vit dans ton VPC, avec une taille d'instance à choisir et des fenêtres de maintenance.",
+        "more": "À l'examen, il répond à un seul cas : une application existante parle JMS, AMQP, MQTT ou STOMP, et on ne veut pas réécrire son code. Pour une application neuve, SQS et SNS sont plus simples et sans serveur. Un broker privé vit dans ton VPC ; un RabbitMQ public, non. Tu choisis la taille d'instance et la fenêtre de maintenance.",
         "doc": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
       },
       {
@@ -7394,7 +7394,7 @@
       {
         "part": "retenir",
         "q": "Pourquoi placer SQS derrière SNS ?",
-        "a": "Pour garder les messages si un consommateur est en panne. SNS seul ne stocke pas le message pour plus tard."
+        "a": "Pour garder les messages si un consommateur est en panne. Un topic standard seul ne stocke pas le message pour plus tard."
       },
       {
         "part": "assembler",
@@ -8276,7 +8276,7 @@
         "group": "GuardDuty",
         "name": "Protection plan GuardDuty",
         "what": "Une option par usage : S3, EKS, Lambda, RDS, logiciels malveillants.",
-        "more": "Le socle voit les appels d'API et le réseau. Chaque plan ajoute une source : accès aux objets S3, audit de Kubernetes, connexions à Aurora et RDS, trafic des fonctions Lambda. Chacun est payé à part, avec un essai gratuit de 30 jours. Active ceux qui correspondent à ce que tu utilises vraiment.",
+        "more": "Le socle voit les appels d'API et le réseau. Chaque plan ajoute une source : accès aux objets S3, audit de Kubernetes, connexions à Aurora et RDS, trafic des fonctions Lambda. Chacun est payé à part, le plus souvent avec un essai gratuit de 30 jours (pas Malware Protection for S3). Active ceux qui correspondent à ce que tu utilises vraiment.",
         "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-features-activation-model.html"
       },
       {
@@ -8290,7 +8290,7 @@
         "group": "GuardDuty",
         "name": "Malware Protection",
         "what": "Analyse les volumes EBS et les objets S3 à la recherche de logiciels malveillants.",
-        "more": "Pour EC2, il analyse une copie du disque : rien n'est installé et l'instance ne ralentit pas. Pour S3, il vérifie chaque nouvel objet et lui met une étiquette ; une politique peut alors interdire la lecture d'un fichier non sain. Bon choix pour des fichiers envoyés par des clients. Il sait aussi analyser les sauvegardes.",
+        "more": "Pour EC2, il analyse une copie du disque : rien n'est installé et l'instance ne ralentit pas. Pour S3, il vérifie chaque nouvel objet des buckets choisis et, si tu actives l'option, lui met une étiquette ; une politique peut alors interdire la lecture d'un fichier non sain. Bon choix pour des fichiers envoyés par des clients. Il sait aussi analyser les sauvegardes.",
         "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/malware-protection.html"
       },
       {
@@ -8325,7 +8325,7 @@
         "group": "Security Hub",
         "name": "Security Hub CSPM",
         "what": "Contrôle la configuration des comptes face aux standards de sécurité.",
-        "more": "Il répond à « mes comptes sont-ils bien réglés ? », avec une note par norme. GuardDuty répond à « suis-je attaqué ? ». Il a besoin d'AWS Config, actif dans chaque compte et Région. Un compte administrateur délégué le règle pour toute l'organisation. Le nouveau Security Hub relie, en plus, les signaux pour classer les risques.",
+        "more": "Il répond à « mes comptes sont-ils bien réglés ? », avec une note par norme. GuardDuty répond à « suis-je attaqué ? ». Il s'appuie sur AWS Config : à activer dans chaque compte et Région si tu utilises CSPM seul, automatique avec le nouveau Security Hub. Un compte administrateur délégué le règle pour toute l'organisation. Le nouveau Security Hub relie, en plus, les signaux pour classer les risques.",
         "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
       },
       {
@@ -8358,9 +8358,9 @@
       },
       {
         "group": "Security Hub",
-        "name": "Aggregation Region",
+        "name": "Home Region Security Hub",
         "what": "La Région qui réunit les findings de toutes les autres.",
-        "more": "Sans elle, il faut ouvrir la console Région par Région. Avec elle, les findings, les notes et les changements d'état sont réunis dans les deux sens. Une seule règle EventBridge dans cette Région suffit alors pour alerter. Security Hub et Config doivent quand même être actifs dans chaque Région.",
+        "more": "Son ancien nom est aggregation Region. Sans elle, il faut ouvrir la console Région par Région. Avec elle, les findings et les notes sont réunis au même endroit, et les changements d'état circulent dans les deux sens. Une seule règle EventBridge dans cette Région suffit alors pour alerter. Security Hub CSPM et Config doivent quand même être actifs dans chaque Région.",
         "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html"
       },
       {
@@ -8488,12 +8488,12 @@
       {
         "part": "comprendre",
         "q": "Que couvrent les protections de GuardDuty ?",
-        "a": "S3, EKS, RDS, Lambda, l'exécution sur EC2, ECS et EKS, et la recherche de logiciels malveillants. Elles s'activent séparément."
+        "a": "S3, EKS, RDS, Lambda, l'exécution sur EC2, ECS et EKS, et la recherche de logiciels malveillants. La plupart s'activent d'office avec GuardDuty, pas Runtime Monitoring ni Malware Protection for S3."
       },
       {
         "part": "assembler",
         "q": "Comment détecter un logiciel malveillant dans S3 ?",
-        "a": "Avec Malware Protection for S3 : chaque nouvel objet est analysé puis étiqueté, ce qui permet de bloquer sa lecture."
+        "a": "Avec Malware Protection for S3 : chaque nouvel objet est analysé et, si tu actives l'option, étiqueté : une politique de bucket peut alors bloquer sa lecture."
       },
       {
         "part": "assembler",
@@ -8518,7 +8518,7 @@
       {
         "part": "assembler",
         "q": "Comment réunir les findings de plusieurs Régions ?",
-        "a": "Choisis une Région d'agrégation dans Security Hub CSPM : elle reçoit les findings des autres Régions."
+        "a": "Choisis une home Region (ex-Région d'agrégation) dans Security Hub CSPM : elle reçoit les findings des Régions liées."
       },
       {
         "part": "retenir",

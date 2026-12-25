@@ -1678,6 +1678,1245 @@
    "quote": "But if performance is degraded, and the application is not constrained by disk I/O, memory, or network resources, then a maxed-out CPU might indicate a resource bottleneck or application performance problems."
   }
  ],
+ "faq/conteneurs/architectures/Kubernetes avec des droits par application": [
+  {
+   "claim": "Chaque application reçoit son propre rôle IAM",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "Each EKS Pod Identity association maps a role to a service account in a namespace in the specified cluster."
+  },
+  {
+   "claim": "Les droits ne sont plus ceux du nœud, partagés par tous les pods",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "When access to the Amazon EC2 Instance Metadata Service (IMDS) is restricted, a Pod’s containers can only retrieve credentials for the IAM role that’s associated with the service account that the container uses."
+  },
+  {
+   "claim": "Les droits ne sont plus ceux du nœud",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "the AWS SDKs and CLI will use Pod Identity credentials when enabled"
+  }
+ ],
+ "faq/conteneurs/architectures/Microservice sans serveur à gérer": [
+  {
+   "claim": "ECS maintient le nombre de tâches",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html",
+   "quote": "This helps maintain your desired number of tasks in the service."
+  },
+  {
+   "claim": "L'ALB envoie le trafic aux tâches en bonne santé, dans plusieurs AZ",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+   "quote": "It monitors the health of its registered targets, and routes traffic only to the healthy targets."
+  },
+  {
+   "claim": "dans plusieurs AZ",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+   "quote": "The load balancer distributes incoming application traffic across multiple targets, such as EC2 instances, in multiple Availability Zones."
+  },
+  {
+   "claim": "sans serveur à gérer : ECS sur Fargate",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html",
+   "quote": "AWS Fargate is a technology that you can use with Amazon ECS to run containers without having to manage servers or clusters of Amazon EC2 instances."
+  },
+  {
+   "claim": "ECR fournit l'image",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html",
+   "quote": "When your containers download images from Amazon ECR, they must access Amazon ECR to get the image manifest and then Amazon S3 to download the actual image layers."
+  }
+ ],
+ "faq/conteneurs/architectures/Microservices qui se parlent": [
+  {
+   "claim": "Des noms simples",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/interconnecting-services.html",
+   "quote": "With Service Connect, your applications can use short names and standard ports to connect to Amazon ECS services in the same cluster, other clusters, including across VPCs in the same AWS Region."
+  },
+  {
+   "claim": "des relances",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts-deploy.html",
+   "quote": "Service Connect configures the proxy to retry connection that pass through the proxy and fail, and the second attempt avoids using the host from the previous connection."
+  },
+  {
+   "claim": "des métriques",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "standardized metrics and logs to monitor all of your applications"
+  },
+  {
+   "claim": "sans load balancer interne entre chaque service",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/interconnecting-services.html",
+   "quote": "Amazon ECS provides the following ways to do this without a load balancer"
+  }
+ ],
+ "faq/conteneurs/intro": [
+  {
+   "claim": "ECS ou EKS organise les conteneurs",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html",
+   "quote": "The primary decision is which orchestrator runs and scales your containers."
+  },
+  {
+   "claim": "Fargate ou EC2 fournit les machines",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "get a shell to a container running on an Amazon EC2 instance or on AWS Fargate"
+  },
+  {
+   "claim": "ECR garde les images",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html",
+   "quote": "With Amazon ECR, you can store, manage, and deploy container images."
+  }
+ ],
+ "faq/conteneurs/items/Combien de temps une version d'EKS est-elle prise en charge ?": [
+  {
+   "claim": "14 mois de support standard, puis 12 mois de support étendu",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+   "quote": "each version will be supported for 26 months in Amazon EKS (14 months of standard support plus 12 months of extended support)"
+  },
+  {
+   "claim": "Le support étendu est payant, plus cher",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+   "quote": "With extended support, you can stay at a specific Kubernetes version for longer at an additional cost per cluster hour."
+  },
+  {
+   "claim": "Ensuite, mise à niveau automatique du cluster",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+   "quote": "If you haven’t updated your cluster before the extended support period ends, your cluster is auto-upgraded to the oldest currently supported extended version."
+  }
+ ],
+ "faq/conteneurs/items/Comment arrêter un déploiement ECS raté ?": [
+  {
+   "claim": "deployment circuit breaker avec retour arrière",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
+   "quote": "The deployment circuit breaker has an option that will automatically roll back a failed deployment to the deployment that is in the COMPLETED state."
+  },
+  {
+   "claim": "relie des alarmes CloudWatch au déploiement",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-alarm-failure.html",
+   "quote": "You can configure Amazon ECS to set the deployment to failed when it detects that a specified CloudWatch alarm has gone into the ALARM state."
+  }
+ ],
+ "faq/conteneurs/items/Comment des services ECS se parlent-ils ?": [
+  {
+   "claim": "Service Connect gère les noms",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/interconnecting-services.html",
+   "quote": "With Service Connect, your applications can use short names and standard ports to connect to Amazon ECS services"
+  },
+  {
+   "claim": "Service Connect gère la répartition",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts-deploy.html",
+   "quote": "Service Connect configures the proxy to use the round-robin strategy for load balancing between the tasks"
+  },
+  {
+   "claim": "Service Connect gère les métriques",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "standardized metrics and logs to monitor all of your applications"
+  },
+  {
+   "claim": "VPC Lattice mêle ECS, EKS et Lambda",
+   "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html",
+   "quote": "A service can run on EC2 instances or ECS/EKS/Fargate containers, or as Lambda functions"
+  },
+  {
+   "claim": "VPC Lattice relie plusieurs VPC",
+   "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html",
+   "quote": "You can use VPC Lattice with a single virtual private cloud (VPC) or across multiple VPCs from one or more accounts."
+  }
+ ],
+ "faq/conteneurs/items/Comment donner des droits IAM à un pod ?": [
+  {
+   "claim": "Pod Identity est plus simple qu'IRSA, qui s'appuie sur OIDC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "EKS Pod Identity is a simpler method than IAM roles for service accounts, as this method doesn’t use OIDC identity providers."
+  },
+  {
+   "claim": "Pod Identity est réutilisable entre clusters",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "If you have the same application in multiple clusters, you can make identical associations in each cluster without modifying the trust policy of the role."
+  },
+  {
+   "claim": "IRSA demande un fournisseur OIDC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+   "quote": "Create an IAM OIDC provider for your cluster – You only complete this procedure once for each cluster."
+  },
+  {
+   "claim": "Le rôle du nœud est commun à tous les pods",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html",
+   "quote": "the pod can still inherit the rights of the instance profile assigned to the worker node"
+  }
+ ],
+ "faq/conteneurs/items/Comment donner un secret à un conteneur ECS ?": [
+  {
+   "claim": "Secrets Manager ou Parameter Store référencé dans la définition de tâche",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "the task definition references sensitive data using Secrets Manager secrets or AWS Systems Manager Parameter Store parameters"
+  },
+  {
+   "claim": "C'est le rôle d'exécution qui lit le secret",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html",
+   "quote": "Your task definition must use a task execution role with the additional permissions for Secrets Manager."
+  }
+ ],
+ "faq/conteneurs/items/Comment exposer une application EKS ?": [
+  {
+   "claim": "Un Ingress crée un ALB",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html",
+   "quote": "The LBC creates an AWS Application Load Balancer (ALB) when you create a Kubernetes Ingress."
+  },
+  {
+   "claim": "Un Service de type LoadBalancer crée un NLB",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html",
+   "quote": "The LBC creates an AWS Network Load Balancer (NLB) when you create a Kubernetes service of type LoadBalancer."
+  }
+ ],
+ "faq/conteneurs/items/Comment ouvrir un shell dans un conteneur ?": [
+  {
+   "claim": "ECS Exec passe par Systems Manager",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "ECS Exec makes use of AWS Systems Manager (SSM) Session Manager to establish a connection with the running container"
+  },
+  {
+   "claim": "Aucun port SSH à ouvrir",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "without needing to first interact with the host container operating system, open inbound ports, or manage SSH keys"
+  },
+  {
+   "claim": "Les commandes peuvent être journalisées",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "logs are sent to the provided Amazon CloudWatch Logs LogGroup, Amazon S3 bucket, or both"
+  }
+ ],
+ "faq/conteneurs/items/Comment partager des images entre comptes ?": [
+  {
+   "claim": "politique du dépôt ECR",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html",
+   "quote": "You can apply a repository policy that allows additional access to your repository."
+  },
+  {
+   "claim": "règle de réplication vers l'autre compte",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html",
+   "quote": "Amazon ECR supports both cross-Region and cross-account replication."
+  }
+ ],
+ "faq/conteneurs/items/Comment éviter les limites de Docker Hub ?": [
+  {
+   "claim": "ECR garde une copie des images publiques",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "Amazon ECR then creates a repository and caches that image in your private registry."
+  },
+  {
+   "claim": "éviter les limites de Docker Hub",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "By using Amazon ECR and Amazon ECR Public, you can avoid the limits imposed by Docker."
+  }
+ ],
+ "faq/conteneurs/items/ECS Anywhere, EKS Anywhere ou EKS Hybrid Nodes ?": [
+  {
+   "claim": "ECS Anywhere : tes serveurs dans ECS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
+   "quote": "Amazon ECS Anywhere provides support for registering an external instance such as an on-premises server or virtual machine (VM), to your Amazon ECS cluster."
+  },
+  {
+   "claim": "EKS Anywhere : tout le cluster chez toi",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html",
+   "quote": "you can use Amazon EKS Anywhere for self-contained air-gapped environments"
+  },
+  {
+   "claim": "Hybrid Nodes : seuls les nœuds sont chez toi",
+   "url": "https://aws.amazon.com/eks/faqs/",
+   "quote": "AWS manages the security, availability, and scalability of the Kubernetes control plane, which is hosted in AWS Cloud, and only nodes run on your infrastructure."
+  }
+ ],
+ "faq/conteneurs/items/ECS ou EKS ?": [
+  {
+   "claim": "ECS pour rester simple et intégré à AWS",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html",
+   "quote": "Amazon ECS, for an AWS-native orchestrator with lower operational overhead"
+  },
+  {
+   "claim": "EKS pour Kubernetes, son écosystème ou sa portabilité",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html",
+   "quote": "Amazon EKS, for the Kubernetes API and ecosystem, portability across clouds and on-premises environments through standard Kubernetes APIs"
+  }
+ ],
+ "faq/conteneurs/items/HPA, Cluster Autoscaler ou Karpenter ?": [
+  {
+   "claim": "Le HPA ajoute des pods",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+   "quote": "The Kubernetes Horizontal Pod Autoscaler automatically scales the number of Pods in a deployment"
+  },
+  {
+   "claim": "Cluster Autoscaler ajoute des nœuds",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "The Kubernetes Cluster Autoscaler automatically adjusts the number of nodes in your cluster"
+  },
+  {
+   "claim": "Karpenter ajoute des nœuds et choisit les types d'instances adaptés",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "Karpenter can provision just-in-time compute resources that precisely meet the requirements of your workload"
+  }
+ ],
+ "faq/conteneurs/items/IRSA ou EKS Pod Identity ?": [
+  {
+   "claim": "Pod Identity est plus simple qu'IRSA, qui s'appuie sur OIDC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "EKS Pod Identity is a simpler method than IAM roles for service accounts, as this method doesn’t use OIDC identity providers."
+  },
+  {
+   "claim": "Pod Identity est réutilisable entre clusters",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "If you have the same application in multiple clusters, you can make identical associations in each cluster without modifying the trust policy of the role."
+  },
+  {
+   "claim": "IRSA demande un fournisseur OIDC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+   "quote": "Create an IAM OIDC provider for your cluster – You only complete this procedure once for each cluster."
+  }
+ ],
+ "faq/conteneurs/items/Managed node group ou Fargate sur EKS ?": [
+  {
+   "claim": "Fargate sur EKS n'accepte pas de DaemonSet",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "Daemonsets aren’t supported on Fargate."
+  },
+  {
+   "claim": "Node group : GPU",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "another with the GPU variant for workloads that require GPU support"
+  },
+  {
+   "claim": "Node group : réglages des nœuds",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "You can use a custom launch template for a greater level of flexibility and customization when deploying managed nodes."
+  },
+  {
+   "claim": "Node group : DaemonSets",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "the Amazon EBS CSI node DaemonSet can only run on Amazon EC2 instances"
+  },
+  {
+   "claim": "Fargate : un pod isolé",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "Each Pod that runs on Fargate has its own compute boundary."
+  },
+  {
+   "claim": "Fargate : sans nœud à gérer",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "you don’t have to provision, configure, or scale groups of virtual machines on your own to run containers"
+  }
+ ],
+ "faq/conteneurs/items/Quand choisir Fargate ?": [
+  {
+   "claim": "Fargate : aucun serveur à gérer",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html",
+   "quote": "With Fargate you don't need to manage servers, handle capacity planning, or isolate container workloads for security."
+  },
+  {
+   "claim": "Fargate sur EKS n'accepte pas de GPU",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "GPUs aren’t currently available on Fargate."
+  },
+  {
+   "claim": "Fargate sur EKS n'accepte pas de DaemonSet",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "Daemonsets aren’t supported on Fargate."
+  }
+ ],
+ "faq/conteneurs/items/Quel mode réseau pour ECS ?": [
+  {
+   "claim": "awsvpc : chaque tâche a sa propre ENI",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "Each Amazon ECS task that uses the awsvpc network mode receives its own elastic network interface (ENI)"
+  },
+  {
+   "claim": "Security group attaché à la tâche",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "one or more security groups to attach to an ENI"
+  },
+  {
+   "claim": "Fargate l'impose",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html",
+   "quote": "Fargate tasks always use the awsvpc network mode."
+  }
+ ],
+ "faq/conteneurs/items/Rôle de tâche ou rôle d'exécution dans ECS ?": [
+  {
+   "claim": "Le rôle de tâche donne ses droits à l'application",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "This role allows your application code (running in the container) to use other AWS services."
+  },
+  {
+   "claim": "Le rôle d'exécution sert à tirer l'image",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "pulls a container image from an Amazon ECR private repository"
+  },
+  {
+   "claim": "Le rôle d'exécution sert à écrire les logs",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "sends container logs to CloudWatch Logs using the awslogs log driver"
+  }
+ ],
+ "faq/conteneurs/numbers/La puissance d'une tâche Fargate sous Linux.": [
+  {
+   "claim": "0,25 vCPU au minimum",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html",
+   "quote": "256 (.25 vCPU) 512 MiB, 1 GB, 2 GB Linux"
+  },
+  {
+   "claim": "32 vCPU au maximum",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html",
+   "quote": "32768 (32 vCPU) Note This option requires Linux platform 1.4.0 or later."
+  }
+ ],
+ "faq/conteneurs/numbers/Le préavis avant l'arrêt d'une tâche Fargate Spot.": [
+  {
+   "claim": "Préavis de 2 minutes",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html",
+   "quote": "a two-minute warning is sent before a task is stopped"
+  }
+ ],
+ "faq/conteneurs/numbers/Le quota d'images par dépôt ECR, que l'on peut relever.": [
+  {
+   "claim": "100 000 images par dépôt ECR",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/service-quotas.html",
+   "quote": "Images per repository Each supported Region: 100,000 Yes The maximum number of images per repository."
+  }
+ ],
+ "faq/conteneurs/numbers/Le stockage temporaire d'une tâche Fargate.": [
+  {
+   "claim": "20 Gio au minimum",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html",
+   "quote": "receive a minimum of 20 GiB of ephemeral storage"
+  },
+  {
+   "claim": "200 Gio au maximum",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html",
+   "quote": "The total amount of ephemeral storage can be increased, up to a maximum of 200 GiB."
+  }
+ ],
+ "faq/conteneurs/numbers/Le stopTimeout par défaut ; 120 secondes au plus sur Fargate.": [
+  {
+   "claim": "30 secondes par défaut, 120 secondes au plus sur Fargate",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ContainerDefinition.html",
+   "quote": "the max stop timeout value is 120 seconds and if the parameter is not specified, the default value of 30 seconds is used"
+  }
+ ],
+ "faq/conteneurs/numbers/Le support d'une version d'EKS : standard, puis étendu et payant.": [
+  {
+   "claim": "14 mois de support standard, puis 12 mois de support étendu",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+   "quote": "each version will be supported for 26 months in Amazon EKS (14 months of standard support plus 12 months of extended support)"
+  },
+  {
+   "claim": "Le support étendu est payant, plus cher",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+   "quote": "With extended support, you can stay at a specific Kubernetes version for longer at an additional cost per cluster hour."
+  }
+ ],
+ "faq/conteneurs/objects/AWS Load Balancer Controller": [
+  {
+   "claim": "Un Ingress crée un ALB",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html",
+   "quote": "The LBC creates an AWS Application Load Balancer (ALB) when you create a Kubernetes Ingress."
+  },
+  {
+   "claim": "un Service de type LoadBalancer crée un NLB",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html",
+   "quote": "The LBC creates an AWS Network Load Balancer (NLB) when you create a Kubernetes service of type LoadBalancer."
+  },
+  {
+   "claim": "En mode IP, le trafic va droit au pod",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html",
+   "quote": "Traffic reaching the ALB is directly routed to Pods for your service."
+  },
+  {
+   "claim": "c'est obligatoire sur Fargate",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html",
+   "quote": "The IP target type is required when target Pods are running on Fargate or Amazon EKS Hybrid Nodes."
+  },
+  {
+   "claim": "Regroupe plusieurs Ingress sur un seul ALB",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html",
+   "quote": "The controller automatically merges ingress rules for all ingresses in the same ingress group."
+  },
+  {
+   "claim": "Étiquette tes sous-réseaux, sinon il ne sait pas où poser le load balancer",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html",
+   "quote": "It also requires the private and public tags to be present for successful auto discovery."
+  }
+ ],
+ "faq/conteneurs/objects/Access entry": [
+  {
+   "claim": "Donne à un rôle IAM des droits Kubernetes dans le cluster",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html",
+   "quote": "This section is designed to show you how to manage IAM principal access to Kubernetes clusters in Amazon Elastic Kubernetes Service (EKS) using access entries and policies."
+  },
+  {
+   "claim": "Elle remplace le ConfigMap aws-auth",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/auth-configmap.html",
+   "quote": "For the recommended method to manage access to Kubernetes APIs, see Grant IAM users access to Kubernetes with EKS access entries."
+  },
+  {
+   "claim": "une faute de frappe pouvait casser en bloquant tout le monde",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html",
+   "quote": "An improperly formatted aws-auth ConfigMap may cause you to lose access to the cluster."
+  },
+  {
+   "claim": "On la gère par l'API AWS, donc aussi par CloudFormation",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html",
+   "quote": "Supports infrastructure as code tools like AWS CloudFormation, Terraform, and AWS CDK to define access configurations during cluster creation."
+  },
+  {
+   "claim": "une politique d'accès, sur le cluster ou un namespace",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html",
+   "quote": "You can scope an access policy to all resources on a cluster or by specifying the name of one or more Kubernetes namespaces."
+  },
+  {
+   "claim": "comme administrateur ou lecture",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html",
+   "quote": "The following example associates the AmazonEKSViewPolicy access policy to an access entry."
+  }
+ ],
+ "faq/conteneurs/objects/Cluster Autoscaler": [
+  {
+   "claim": "travaille avec les Auto Scaling groups",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "The Cluster Autoscaler uses Auto Scaling groups."
+  },
+  {
+   "claim": "un groupe par type de besoin",
+   "url": "https://aws.amazon.com/blogs/big-data/use-karpenter-to-speed-up-amazon-emr-on-eks-autoscaling/",
+   "quote": "you need to create separate node groups that can meet your requirements, like instance sizes, Availability Zones, and purchase options"
+  },
+  {
+   "claim": "plus lent que Karpenter",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/scaling-amazon-eks-infrastructure/compute-scaling.html",
+   "quote": "Karpenter is designed to deliver more efficient and responsive scaling."
+  },
+  {
+   "claim": "choisit moins bien la taille des machines",
+   "url": "https://aws.amazon.com/blogs/big-data/use-karpenter-to-speed-up-amazon-emr-on-eks-autoscaling/",
+   "quote": "Cluster Autoscaler wasn’t originally built with the flexibility to handle hundreds of instance types, Availability Zones, and purchase options."
+  },
+  {
+   "claim": "un rôle IAM",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cas.html",
+   "quote": "Employ least privileged access to the IAM role"
+  },
+  {
+   "claim": "groupes étiquetés",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cas.html",
+   "quote": "scoped down to the nodegroups of the cluster using tags"
+  }
+ ],
+ "faq/conteneurs/objects/Cluster": [
+  {
+   "claim": "Le regroupement logique des services et de leur capacité",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html",
+   "quote": "An Amazon ECS cluster is a logical grouping of tasks or services that provides the infrastructure capacity for your containerized applications."
+  },
+  {
+   "claim": "Sur ECS, il est gratuit",
+   "url": "https://aws.amazon.com/ecs/pricing/",
+   "quote": "There is no additional charge for Amazon ECS orchestration."
+  },
+  {
+   "claim": "peut mêler Fargate et EC2",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html",
+   "quote": "A cluster can contain a mix of tasks that are hosted on Amazon ECS Managed Instances, AWS Fargate, Amazon EC2 instances, or external instances."
+  },
+  {
+   "claim": "Sur EKS, le plan de contrôle est facturé à l'heure",
+   "url": "https://aws.amazon.com/eks/pricing/",
+   "quote": "All Amazon EKS clusters have a per cluster per hour fee based on the cluster’s Kubernetes version."
+  },
+  {
+   "claim": "réparti sur plusieurs AZ",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-architecture.html",
+   "quote": "The control plane positions at least two API server instances and three etcd instances across three AWS Availability Zones within an AWS Region."
+  },
+  {
+   "claim": "Un cluster reste dans une Région",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html",
+   "quote": "You create clusters to separate your resources. Clusters are AWS Region specific."
+  },
+  {
+   "claim": "clusters séparés quand il faut une vraie barrière",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/tenant-isolation.html",
+   "quote": "Hard multi-tenancy can be implemented by provisioning separate clusters for each tenant."
+  }
+ ],
+ "faq/conteneurs/objects/ECR lifecycle policy": [
+  {
+   "claim": "La règle qui supprime les anciennes images",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "A lifecycle policy consists of one or more rules that determine which images in a repository should be expired."
+  },
+  {
+   "claim": "garder les 20 dernières images de production",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "With countType = imageCountMoreThan, images are sorted from youngest to oldest based on pushed_at_time and then all images greater than the specified count are expired or archived."
+  },
+  {
+   "claim": "supprimer celles sans étiquette après 7 jours",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "With countType = sinceImagePushed, all images whose pushed_at_time is older than the specified number of days based on countNumber are expired or archived."
+  },
+  {
+   "claim": "Essaie-la d'abord en mode aperçu",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "it's important to use the lifecycle policy preview to confirm which images the lifecycle policy expires before applying it to a repository"
+  },
+  {
+   "claim": "elle agit dans les 24 heures",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "you should expect that images become expired within 24 hours after they meet the expiration criteria"
+  },
+  {
+   "claim": "Elle ne sait pas si une image sert encore dans un service (seuls critères : nombre et dates)",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/lifecycle_policy_parameters.html",
+   "quote": "If countType is set to sinceImagePushed, sinceImagePulled, or sinceImageTransitioned, you also specify countUnit and countNumber to specify a time limit on the images that exist in your repository."
+  }
+ ],
+ "faq/conteneurs/objects/ECS Anywhere external instance": [
+  {
+   "claim": "Un serveur hors d'AWS piloté par ECS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
+   "quote": "Amazon ECS Anywhere provides support for registering an external instance such as an on-premises server or virtual machine (VM), to your Amazon ECS cluster."
+  },
+  {
+   "claim": "Tu installes l'agent ECS et le SSM Agent",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere-registration.html",
+   "quote": "it must have the SSM Agent, the Amazon ECS container agent, and Docker installed"
+  },
+  {
+   "claim": "Il lui suffit d'un accès sortant vers AWS",
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/troubleshooting-ssm-agent.html",
+   "quote": "SSM Agent must allow HTTPS (port 443) outbound traffic to the following endpoints"
+  },
+  {
+   "claim": "pas de load balancer AWS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
+   "quote": "Service load balancing isn't supported."
+  }
+ ],
+ "faq/conteneurs/objects/ECS Exec": [
+  {
+   "claim": "Ouvre un shell, sans SSH, aucun port ouvert",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "you can directly interact with containers without needing to first interact with the host container operating system, open inbound ports, or manage SSH keys"
+  },
+  {
+   "claim": "passe par Session Manager, accès par IAM",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "ECS Exec makes use of AWS Systems Manager (SSM) Session Manager to establish a connection with the running container and uses AWS Identity and Access Management (IAM) policies to control access"
+  },
+  {
+   "claim": "enregistrées dans S3 ou CloudWatch",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "log each command (and their output) to Amazon S3 or Amazon CloudWatch Logs"
+  },
+  {
+   "claim": "marche aussi sur Fargate",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "You can use ECS Exec to run commands in or get a shell to a container running on an Amazon EC2 instance or on AWS Fargate."
+  },
+  {
+   "claim": "l'activer au lancement",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "You can't turn on ECS Exec for existing tasks."
+  },
+  {
+   "claim": "droits au task role",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html",
+   "quote": "Your task requires a task IAM role with the required permissions for SSM Session Manager."
+  }
+ ],
+ "faq/conteneurs/objects/ECS Managed Instances": [
+  {
+   "claim": "AWS gère le choix, les correctifs et le remplacement",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clusters.html",
+   "quote": "AWS fully manages the underlying Amazon EC2 instances, including provisioning, patching, scaling, and lifecycle management."
+  },
+  {
+   "claim": "tu gardes le choix de types précis, dont les GPU",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ManagedInstances.html",
+   "quote": "Select specific EC2 instance types to meet your application's requirements, enabling access to specialized hardware capabilities such as GPU-accelerated compute"
+  },
+  {
+   "claim": "plusieurs tâches partagent une instance",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ManagedInstances.html",
+   "quote": "By default, Amazon ECS places multiple smaller tasks on larger instances to maximize utilization and reduce costs."
+  },
+  {
+   "claim": "Tu paies l'instance et des frais de gestion",
+   "url": "https://aws.amazon.com/ecs/pricing/",
+   "quote": "You pay a management fee for Amazon EC2 instances launched and managed by ECS Managed Instances, in addition to standard EC2 instance charges."
+  },
+  {
+   "claim": "les Savings Plans s'appliquent aux instances",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ManagedInstances.html",
+   "quote": "Your Compute and Instance Savings Plans also apply to Amazon ECS Managed Instances workloads."
+  }
+ ],
+ "faq/conteneurs/objects/EKS Auto Mode": [
+  {
+   "claim": "gérer les nœuds, le réseau et le stockage",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/automode.html",
+   "quote": "AWS manages compute autoscaling, Pod networking with network policy enforcement, Elastic Load Balancing integration, and storage drivers configuration."
+  },
+  {
+   "claim": "crée les nœuds à la demande",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "If a pod can’t fit onto existing nodes, EKS Auto Mode creates a new one."
+  },
+  {
+   "claim": "remplace au bout de 21 jours au plus",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/automode.html",
+   "quote": "nodes launched by EKS Auto Mode have a maximum lifetime of 21 days (which you can reduce), after which they are automatically replaced with new nodes"
+  },
+  {
+   "claim": "supplément par instance",
+   "url": "https://aws.amazon.com/eks/pricing/",
+   "quote": "You pay for EKS Auto Mode based on the duration and type of Amazon EC2 instances launched and managed by EKS Auto Mode."
+  },
+  {
+   "claim": "pas d'accès SSH aux nœuds",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/automode.html",
+   "quote": "Prevents direct access to the nodes by disallowing SSH or SSM access."
+  }
+ ],
+ "faq/conteneurs/objects/EKS Pod Identity": [
+  {
+   "claim": "Il donne un rôle IAM à un pod, sans fournisseur OIDC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "EKS Pod Identity is a simpler method than IAM roles for service accounts, as this method doesn’t use OIDC identity providers."
+  },
+  {
+   "claim": "Tu installes un agent sur les nœuds",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "The agent runs as a Kubernetes DaemonSet on cluster nodes, providing credentials only to pods on the same node."
+  },
+  {
+   "claim": "Le même rôle sert dans plusieurs clusters sans changer sa trust policy",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "If you have the same application in multiple clusters, you can make identical associations in each cluster without modifying the trust policy of the role."
+  },
+  {
+   "claim": "contrairement à IRSA",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html",
+   "quote": "You have to update the IAM role’s trust policy with the new EKS cluster OpenID Connect (OIDC) provider endpoint each time you want to use the role in a new cluster."
+  },
+  {
+   "claim": "Des étiquettes de session permettent l'ABAC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-id-abac.html",
+   "quote": "These role session tags enable administrators to author a single role that can work across service accounts by allowing access to AWS resources based on matching tags."
+  },
+  {
+   "claim": "Il ne marche pas sur Fargate ni hors d'EKS",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "Linux and Windows pods that run on AWS Fargate (Fargate) aren’t supported."
+  },
+  {
+   "claim": "dans ces cas, garde IRSA",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html",
+   "quote": "IRSA can be used such as Amazon EKS, Amazon EKS Anywhere, Red Hat OpenShift Service on AWS, and self-managed Kubernetes clusters on Amazon EC2 instances."
+  },
+  {
+   "claim": "ni hors d'EKS",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+   "quote": "Worker nodes in the cluster that are Linux Amazon EC2 instances."
+  }
+ ],
+ "faq/conteneurs/objects/Fargate profile": [
+  {
+   "claim": "choisit quels pods EKS tournent sur Fargate",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate-profile.html",
+   "quote": "you can use a Fargate profile to declare which Pods run on Fargate"
+  },
+  {
+   "claim": "un namespace et des étiquettes",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate-profile.html",
+   "quote": "Pods are matched using a namespace and the labels that are specified in the selector."
+  },
+  {
+   "claim": "chacun dans sa propre petite machine virtuelle",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "isolating each Pod within a Virtual Machine (VM)"
+  },
+  {
+   "claim": "pas de DaemonSet",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "Daemonsets aren’t supported on Fargate."
+  },
+  {
+   "claim": "pas de GPU",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "GPUs aren’t currently available on Fargate."
+  },
+  {
+   "claim": "pas de volumes EBS",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "You can’t mount Amazon EBS volumes to Fargate Pods."
+  },
+  {
+   "claim": "seulement des sous-réseaux privés",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "Pods that run on Fargate are only supported on private subnets"
+  }
+ ],
+ "faq/conteneurs/objects/Horizontal Pod Autoscaler (HPA)": [
+  {
+   "claim": "ajuste le nombre de pods selon la charge",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+   "quote": "you can use the Horizontal Pod Autoscaler to scale replicas automatically based on workload demand"
+  },
+  {
+   "claim": "a besoin du Metrics Server",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html",
+   "quote": "You have the Kubernetes Metrics Server installed."
+  },
+  {
+   "claim": "Il faut donc aussi Karpenter ou le Cluster Autoscaler",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "The Kubernetes Cluster Autoscaler automatically adjusts the number of nodes in your cluster when pods fail or are rescheduled onto other nodes."
+  },
+  {
+   "claim": "file SQS et descendre à zéro : KEDA",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/patterns/event-driven-auto-scaling-with-eks-pod-identity-and-keda.html",
+   "quote": "if there are no unread messages in the Amazon SQS queue, the application scales down to 0 pods"
+  }
+ ],
+ "faq/conteneurs/objects/IAM Roles for Service Accounts (IRSA)": [
+  {
+   "claim": "Il faut créer un fournisseur OIDC par cluster",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html",
+   "quote": "To use IRSA, a unique OpenID Connect provider needs to be created for each EKS cluster in IAM."
+  },
+  {
+   "claim": "la trust policy du rôle nomme le namespace et le service account",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/associate-service-account-role.html",
+   "quote": "You can add multiple entries in the StringEquals or StringLike conditions to allow multiple service accounts or namespaces to assume the role."
+  },
+  {
+   "claim": "Il marche sur Fargate et même hors d'EKS",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html",
+   "quote": "IRSA can be used such as Amazon EKS, Amazon EKS Anywhere, Red Hat OpenShift Service on AWS, and self-managed Kubernetes clusters on Amazon EC2 instances."
+  },
+  {
+   "claim": "Avec beaucoup de clusters, ces trust policies deviennent longues",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html",
+   "quote": "You have to update the IAM role’s trust policy with the new EKS cluster OpenID Connect (OIDC) provider endpoint each time you want to use the role in a new cluster."
+  },
+  {
+   "claim": "le pod n'utilise plus le rôle du nœud",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+   "quote": "Pods configured with hostNetwork: true will always have IMDS access, but the AWS SDKs and CLI will use IRSA credentials when enabled."
+  },
+  {
+   "claim": "Il marche sur Fargate",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html",
+   "quote": "If you have Pods that are deployed to Fargate that need IAM credentials, assign them to your Pods using IAM roles for service accounts."
+  }
+ ],
+ "faq/conteneurs/objects/Karpenter": [
+  {
+   "claim": "ajoute des nœuds selon les besoins des pods",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+   "quote": "Karpenter automatically provisions new compute resources based on the specific requirements of cluster workloads."
+  },
+  {
+   "claim": "sans Auto Scaling group",
+   "url": "https://aws.amazon.com/blogs/big-data/use-karpenter-to-speed-up-amazon-emr-on-eks-autoscaling/",
+   "quote": "Karpenter manages each instance directly, without the use of additional orchestration mechanisms like node groups"
+  },
+  {
+   "claim": "Spot ou non",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html",
+   "quote": "When using Spot, Karpenter uses the Price Capacity Optimized allocation strategy to provision EC2 instances."
+  },
+  {
+   "claim": "regroupe les pods : l'économie",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cost-opt-compute.html",
+   "quote": "Karpenter can continuously monitor and binpack to improve instance resource utilization and lower your compute costs."
+  },
+  {
+   "claim": "NodePool",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html",
+   "quote": "you can define NodePools with constraints on node provisioning like taints, labels, requirements"
+  },
+  {
+   "claim": "PodDisruptionBudget",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cost-opt-compute.html",
+   "quote": "restrictive PodDisruptionBudgets can prevent Cluster Autoscaler and Karpenter from scaling"
+  }
+ ],
+ "faq/conteneurs/objects/Managed node group": [
+  {
+   "claim": "AWS crée l'Auto Scaling group ; instances dans ton compte",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "Every managed node is provisioned as part of an Amazon EC2 Auto Scaling group that’s managed for you by Amazon EKS."
+  },
+  {
+   "claim": "Les instances se voient dans ton compte",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "Every resource including the instances and Auto Scaling groups runs within your AWS account."
+  },
+  {
+   "claim": "en vidant d'abord leurs pods",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "Node updates and terminations automatically drain nodes to ensure that your applications stay available."
+  },
+  {
+   "claim": "c'est toi qui lances la mise à jour",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/update-managed-node-group.html",
+   "quote": "When you initiate a managed node group update, Amazon EKS automatically updates your nodes for you"
+  },
+  {
+   "claim": "Il accepte Spot",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "When creating a managed node group, you can choose either the On-Demand or Spot capacity type."
+  },
+  {
+   "claim": "choisis les types d'instances",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html",
+   "quote": "configure a managed node group to use multiple instance types"
+  }
+ ],
+ "faq/conteneurs/objects/Pod": [
+  {
+   "claim": "un ou plusieurs conteneurs",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-workloads.html",
+   "quote": "A Pod includes one or more containers."
+  },
+  {
+   "claim": "un Deployment en garde plusieurs copies et remplace celles qui tombent",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+   "quote": "the Deployment controller will start a new pod to ensure the specified number of replica Pods are always running"
+  },
+  {
+   "claim": "Son adresse change, on le joint par un Service",
+   "url": "https://aws.amazon.com/blogs/containers/exposing-kubernetes-applications-part-1-service-and-ingress-resources/",
+   "quote": "accessing applications by their Pods’ IPs is usually an anti-pattern"
+  },
+  {
+   "claim": "besoins en CPU et mémoire : l'ordonnanceur et Karpenter s'appuient dessus",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html",
+   "quote": "Similarly, Karpenter considers a pod’s requests to determine which type of instance it provisions."
+  },
+  {
+   "claim": "Répartis les copies",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+   "quote": "Consider using pod anti-affinity or pod topology spread constraints to spread replicas of a Deployment across multiple worker nodes."
+  }
+ ],
+ "faq/conteneurs/objects/Pull through cache rule": [
+  {
+   "claim": "Garde dans ECR une copie des images d'un registre public",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "Using pull through cache rules, you can sync the contents of an upstream registry with your Amazon ECR private registry."
+  },
+  {
+   "claim": "ECR va la chercher à la source la première fois",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "Amazon ECR then creates a repository and caches that image in your private registry."
+  },
+  {
+   "claim": "puis vérifie s'il y a du nouveau",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "If the 24-hour window has expired, Amazon ECR sends a request upstream to check for a newer version and updates the cache if one exists."
+  },
+  {
+   "claim": "Tu évites les limites de Docker Hub et une panne du registre public",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "If Amazon ECR is unable to update the image from the upstream registry for any reason and the image is pulled, the last cached image will still be pulled."
+  },
+  {
+   "claim": "le mot de passe est dans Secrets Manager",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "For upstream registries that require authentication with secrets (such as Docker Hub), you must store your credentials in an AWS Secrets Manager secret."
+  },
+  {
+   "claim": "Les images peuvent alors être analysées par Inspector",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html",
+   "quote": "All repository features, such as replication and image scanning are supported."
+  },
+  {
+   "claim": "Les images peuvent alors être analysées par Inspector",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html",
+   "quote": "Amazon ECR enhanced scanning is an integration with Amazon Inspector which provides vulnerability scanning for your container images."
+  }
+ ],
+ "faq/conteneurs/objects/Service Connect": [
+  {
+   "claim": "proxy géré par ECS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts-deploy.html",
+   "quote": "Amazon ECS adds a new container to each new task as it is started."
+  },
+  {
+   "claim": "http://blog:80, un nom court",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "For example, a Service Connect endpoint could be http://blog:80"
+  },
+  {
+   "claim": "choisit une tâche saine, répartit les appels",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts.html",
+   "quote": "The proxy performs round-robin load balancing, outlier detection, and retries."
+  },
+  {
+   "claim": "métriques dans CloudWatch",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts.html",
+   "quote": "Monitor traffic through the Service Connect proxy in Amazon CloudWatch."
+  },
+  {
+   "claim": "commun à plusieurs clusters de la même Région",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "The services within a namespace can be spread across different Amazon ECS clusters within the same AWS Region."
+  },
+  {
+   "claim": "sans dépendre du DNS du VPC",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "a unified way to refer to your services within namespaces that doesn't depend on the VPC DNS configuration"
+  },
+  {
+   "claim": "les VPC doivent déjà être reliés",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts-deploy.html",
+   "quote": "the proxies can't connect unless the VPC peering, VPC, or subnet route tables, and VPC network ACLs allow the traffic"
+  },
+  {
+   "claim": "seuls des services ECS s'y connectent",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html",
+   "quote": "standardized metrics and logs to monitor all of your applications. Service Connect only interconnects services."
+  },
+  {
+   "claim": "pas des tâches isolées",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-concepts-deploy.html",
+   "quote": "Only the tasks that services create are supported."
+  },
+  {
+   "claim": "ECS, EKS et Lambda : VPC Lattice",
+   "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html",
+   "quote": "A service can run on EC2 instances or ECS/EKS/Fargate containers, or as Lambda functions, within an account or a virtual private cloud (VPC)."
+  }
+ ],
+ "faq/conteneurs/objects/Service ECS": [
+  {
+   "claim": "Il maintient le nombre de tâches",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html",
+   "quote": "This helps maintain your desired number of tasks in the service."
+  },
+  {
+   "claim": "Si une tâche tombe, il en lance une autre",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html",
+   "quote": "If one of your tasks fails or stops, the Amazon ECS service scheduler launches another instance of your task definition to replace it."
+  },
+  {
+   "claim": "les relie au load balancer",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html",
+   "quote": "The load balancer distributes traffic across the tasks that are associated with the service."
+  },
+  {
+   "claim": "blue/green",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_service-options.html",
+   "quote": "With Amazon ECS blue/green deployments, you can validate new service revisions before directing production traffic to them."
+  },
+  {
+   "claim": "canary",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html",
+   "quote": "Canary deployments first route a small percentage of traffic to the new revision for initial testing"
+  },
+  {
+   "claim": "Application Auto Scaling change le nombre de tâches",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+   "quote": "Amazon ECS leverages the Application Auto Scaling service to provide this functionality."
+  },
+  {
+   "claim": "ajuster les instances, ce que fait un capacity provider",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html",
+   "quote": "Amazon ECS can manage the scaling of Amazon EC2 instances that are registered to your cluster."
+  },
+  {
+   "claim": "circuit breaker pour revenir seul en arrière",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
+   "quote": "The deployment circuit breaker has an option that will automatically roll back a failed deployment to the deployment that is in the COMPLETED state."
+  }
+ ],
+ "faq/conteneurs/objects/Task execution role": [
+  {
+   "claim": "permet à ECS de tirer l'image",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "The task execution role should have these permissions to allow the Amazon ECS container and Fargate agents to pull container images on your behalf."
+  },
+  {
+   "claim": "lire les secrets",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "The permission to allow the container agent to pull the necessary AWS Systems Manager or Secrets Manager resources."
+  },
+  {
+   "claim": "écrire les logs",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "sends container logs to CloudWatch Logs using the awslogs log driver"
+  },
+  {
+   "claim": "access denied dans l'application : task role",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "The task role is required when your application accesses other AWS services, such as Amazon S3."
+  },
+  {
+   "claim": "kms:Decrypt pour un secret chiffré avec ta clé",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+   "quote": "Required only if your secret uses a customer managed key and not the default key."
+  },
+  {
+   "claim": "endpoints ECR et S3",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html",
+   "quote": "Amazon ECS tasks hosted on Fargate using platform version 1.4.0 or later require both Amazon ECR VPC endpoints and the Amazon S3 gateway endpoints."
+  }
+ ],
+ "faq/conteneurs/objects/Task role": [
+  {
+   "claim": "Le rôle IAM utilisé par le code du conteneur",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "This role allows your application code (running in the container) to use other AWS services."
+  },
+  {
+   "claim": "Chaque service a le sien",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "you should consider creating a role for each specific task definition or service with the minimum required permissions"
+  },
+  {
+   "claim": "Sans lui, sur EC2, les conteneurs prennent souvent les droits de l'instance",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "They can also access permissions assigned to the ECS container instance"
+  },
+  {
+   "claim": "task execution role : sert à ECS pour démarrer la tâche",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+   "quote": "For the IAM permissions that Amazon ECS needs to pull container images and run the task, see Amazon ECS task execution IAM role."
+  }
+ ],
+ "faq/conteneurs/objects/Task": [
+  {
+   "claim": "un ou plusieurs conteneurs lancés ensemble sur la même machine",
+   "url": "https://aws.amazon.com/blogs/compute/building-blocks-of-amazon-ecs/",
+   "quote": "tasks are a logical grouping of 1 to N containers that run together on the same instance"
+  },
+  {
+   "claim": "partagent le réseau",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "The agent then starts the rest of the containers in the task so that they share the network stack of the pause container."
+  },
+  {
+   "claim": "Une tâche seule s'arrête quand le travail est fini",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/standalone-tasks.html",
+   "quote": "You can run your application as a task when you have an application that performs some work, and then stops, for example a batch process."
+  },
+  {
+   "claim": "lancé par EventBridge Scheduler",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/standalone-tasks.html",
+   "quote": "you can create schedule using EventBridge Scheduler"
+  },
+  {
+   "claim": "Pour un travail permanent, il faut un service",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html",
+   "quote": "We recommend that you use the service scheduler for long running stateless services and applications."
+  }
+ ],
+ "faq/conteneurs/objects/VPC CNI": [
+  {
+   "claim": "Le plugin qui donne aux pods des adresses IP du VPC",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html",
+   "quote": "The add-on also assigns a private IPv4 or IPv6 address from your VPC to each Pod."
+  },
+  {
+   "claim": "joignable directement par un load balancer",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html",
+   "quote": "Traffic reaching the ALB is directly routed to Pods for your service."
+  },
+  {
+   "claim": "on manque vite d'adresses",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html",
+   "quote": "You will not be able to create new Pods or nodes if the subnets don’t have enough available IP addresses."
+  },
+  {
+   "claim": "une plage secondaire en 100.64.0.0/10",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html",
+   "quote": "we recommend that you use CIDRs from the 100.64.0.0/10 shared address space (RFC 6598)"
+  },
+  {
+   "claim": "l'attribution par préfixes pour plus de pods par nœud",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html",
+   "quote": "IP prefixes assigned to a network interface support high Pod density per node and have the best launch time."
+  },
+  {
+   "claim": "un cluster en IPv6",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/ipv6.html",
+   "quote": "EKS in IPv6 mode solves the IPv4 exhaustion challenge often manifested in large scale EKS clusters."
+  },
+  {
+   "claim": "Il permet aussi un security group par pod",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/security-groups-for-pods.html",
+   "quote": "Security groups for Pods integrate Amazon EC2 security groups with Kubernetes Pods."
+  }
+ ],
+ "faq/conteneurs/objects/Vertical Pod Autoscaler (VPA)": [
+  {
+   "claim": "Ajuste le CPU et la mémoire demandés par chaque pod",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/vertical-pod-autoscaler.html",
+   "quote": "automatically adjusts the CPU and memory reservations for your Pods"
+  },
+  {
+   "claim": "corrige des demandes trop grandes ou trop petites",
+   "url": "https://aws.amazon.com/blogs/containers/how-salesforce-efficiently-right-sizes-kubernetes-workloads-at-scale-on-amazon-eks/",
+   "quote": "VPA tunes CPU and memory requests based on observed consumption, correcting pods that are under- or over-provisioned."
+  },
+  {
+   "claim": "peut redémarrer le pod",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/vertical-pod-autoscaler.html",
+   "quote": "If adjustments are needed, the vpa-updater relaunches the Pods with updated values."
+  },
+  {
+   "claim": "seulement pour ses conseils",
+   "url": "https://aws.amazon.com/blogs/containers/how-salesforce-efficiently-right-sizes-kubernetes-workloads-at-scale-on-amazon-eks/",
+   "quote": "we strongly recommend using the “Off” mode (read-only mode) for initial release"
+  },
+  {
+   "claim": "pas sur le CPU en même temps que HPA",
+   "url": "https://aws.amazon.com/blogs/containers/how-salesforce-efficiently-right-sizes-kubernetes-workloads-at-scale-on-amazon-eks/",
+   "quote": "Running VPA and HPA concurrently is fully supported, provided they do not scale on the same metric."
+  },
+  {
+   "claim": "application qu'on ne peut pas copier",
+   "url": "https://aws.amazon.com/blogs/containers/how-salesforce-efficiently-right-sizes-kubernetes-workloads-at-scale-on-amazon-eks/",
+   "quote": "It suits workloads that scale by resource size rather than replica count."
+  }
+ ],
+ "faq/conteneurs/objects/awsvpc network mode": [
+  {
+   "claim": "à chaque tâche sa propre ENI",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "Each Amazon ECS task that uses the awsvpc network mode receives its own elastic network interface (ENI)"
+  },
+  {
+   "claim": "son propre security group",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "the specified security groups are associated with the ENI that's provisioned for the task"
+  },
+  {
+   "claim": "obligatoire avec Fargate",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html",
+   "quote": "Fargate tasks always use the awsvpc network mode."
+  },
+  {
+   "claim": "cibles de type IP",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "When you create any target groups for these services, you must choose ip as the target type."
+  },
+  {
+   "claim": "le nombre d'interfaces limite les tâches par machine",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "There's a default quota for the number of network interfaces that can be attached to an Amazon EC2 Linux instance."
+  },
+  {
+   "claim": "active ENI trunking",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking-awsvpc.html",
+   "quote": "When you need increased ENI density, use the awsvpcTrunking account setting."
+  }
+ ],
  "faq/couts/architectures/Analyse détaillée de la facture": [
   {
    "claim": "Data Exports vers S3",
@@ -2751,6 +3990,28 @@
    "quote": "EventBridge invokes one or more target actions when the status changes to a value that you specify in a rule."
   }
  ],
+ "faq/detection/architectures/Lac de données de sécurité": [
+  {
+   "claim": "format OCSF, en Parquet",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake converts ingested data into Apache Parquet format and a standard open-source schema called the Open Cybersecurity Schema Framework (OCSF)"
+  },
+  {
+   "claim": "tous les comptes et Régions, dans S3, dans ton compte",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "The data lake is backed by Amazon Simple Storage Service (Amazon S3) buckets, and you retain ownership over your data"
+  },
+  {
+   "claim": "collecte pour toute l’organisation et des sources tierces",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake collects log and event data from cloud, on premises, and custom data sources across accounts and Regions"
+  },
+  {
+   "claim": "Athena ou outil tiers",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "You can also query data by using Amazon Athena, Amazon Redshift, and third-party subscription services that integrate with AWS Glue"
+  }
+ ],
  "faq/detection/architectures/Réponse automatique à une menace": [
   {
    "claim": "GuardDuty envoie ses alertes à EventBridge.",
@@ -2781,6 +4042,850 @@
    "claim": "SNS prévient l'équipe.",
    "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
    "quote": "Send an administrative notification through the configured Amazon Simple Notification Service (Amazon SNS) topic."
+  }
+ ],
+ "faq/detection/architectures/Toutes les alertes au même endroit": [
+  {
+   "claim": "Un compte délégué voit toute l’organisation",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/designate-orgs-admin-account.html",
+   "quote": "it allows the delegated administrator to enable Security Hub CSPM for member accounts, view data in member accounts"
+  },
+  {
+   "claim": "EventBridge ouvre un ticket ou lance une correction",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cloudwatch-events.html",
+   "quote": "You can write simple rules to indicate which events you are interested in and what automated actions to take when an event matches a rule"
+  },
+  {
+   "claim": "ticket",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "you can configure custom actions to send findings to a ticketing system or to an automated remediation system"
+  },
+  {
+   "claim": "GuardDuty, Inspector et Macie vers Security Hub CSPM",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "reduces the effort to collect and prioritize security findings across accounts from integrated AWS services"
+  }
+ ],
+ "faq/detection/intro": [
+  {
+   "claim": "GuardDuty : menaces actives.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "GuardDuty uses the foundational data sources to detect communication with known malicious domains and IP addresses, and identify potentially anomalous behavior and unauthorized activity."
+  },
+  {
+   "claim": "Inspector : vulnérabilités et exposition réseau.",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "Amazon Inspector is a vulnerability management service that automatically discovers workloads and continually scans them for software vulnerabilities and unintended network exposure."
+  },
+  {
+   "claim": "Macie : données sensibles dans S3.",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "quote": "If Macie detects sensitive data in an S3 object, Macie generates a finding to notify you of the sensitive data that it found."
+  },
+  {
+   "claim": "Security Hub CSPM réunit les résultats des autres services.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "Security Hub CSPM also receives findings from other AWS services"
+  }
+ ],
+ "faq/detection/items/Comment couvrir les futurs comptes ?": [
+  {
+   "claim": "Option automatique pour les nouveaux membres",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html",
+   "quote": "Select to enable GuardDuty or the optional protection plans for only new member accounts automatically when they join your organization."
+  },
+  {
+   "claim": "Administrateur délégué",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html",
+   "quote": "Run UpdateOrganizationConfiguration by using the credentials of the delegated GuardDuty administrator account"
+  }
+ ],
+ "faq/detection/items/Comment isoler une instance automatiquement ?": [
+  {
+   "claim": "security group sans accès",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html",
+   "quote": "Associate the Isolation security group with this instance"
+  },
+  {
+   "claim": "snapshot des volumes",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Initiate an Amazon Elastic Block Store (Amazon EBS) snapshot of all persistent block storage volumes"
+  },
+  {
+   "claim": "règle EventBridge sur le finding",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cloudwatch-events.html",
+   "quote": "By creating rules in Amazon EventBridge, you can respond automatically to AWS Security Hub CSPM findings"
+  }
+ ],
+ "faq/detection/items/Comment obtenir une liste de composants logiciels ?": [
+  {
+   "claim": "formats CycloneDX ou SPDX",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html",
+   "quote": "Amazon Inspector supports exporting SBOMs in CycloneDX 1.4 and SPDX 2.3 compatible formats"
+  },
+  {
+   "claim": "export vers S3",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html",
+   "quote": "Amazon Inspector exports SBOMs as JSON files to the Amazon S3 bucket you choose"
+  }
+ ],
+ "faq/detection/items/Comment réagir automatiquement ?": [
+  {
+   "claim": "Une règle EventBridge sur le résultat",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "These rules also specify the target services and applications that can perform automated actions if these events occur."
+  },
+  {
+   "claim": "Lance une fonction Lambda",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "EventBridge delivers a stream of near real-time data from applications and services to targets such as Amazon Simple Notification Service (Amazon SNS) topics, AWS Lambda functions, and Amazon Kinesis streams."
+  }
+ ],
+ "faq/detection/items/Comment réduire le bruit de GuardDuty ?": [
+  {
+   "claim": "Suppression rules pour les findings attendus",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "Continue using suppression rules to reduce alerts from known trusted activities."
+  },
+  {
+   "claim": "Liste d'adresses de confiance",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html",
+   "quote": "GuardDuty does not generate findings for entries listed in trusted sources."
+  }
+ ],
+ "faq/detection/items/Comment trouver des données personnelles dans S3 ?": [
+  {
+   "claim": "Macie échantillonne les buckets en continu",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "quote": "Macie continually evaluates your S3 bucket inventory and uses sampling techniques to identify and select representative S3 objects in your buckets."
+  },
+  {
+   "claim": "Macie : données sensibles dans S3.",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "quote": "If Macie detects sensitive data in an S3 object, Macie generates a finding to notify you of the sensitive data that it found."
+  }
+ ],
+ "faq/detection/items/Faut-il activer des journaux pour GuardDuty ?": [
+  {
+   "claim": "GuardDuty lit lui-même CloudTrail",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "When you enable GuardDuty, it starts consuming CloudTrail management events directly from CloudTrail through an independent and duplicated stream of events"
+  },
+  {
+   "claim": "Les flux VPC, sans configuration",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "You don't need to create or configure VPC flow logs in your account for GuardDuty to access this data."
+  },
+  {
+   "claim": "Le DNS",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "it immediately starts analyzing your Route53 Resolver DNS query logs from an independent stream of data"
+  }
+ ],
+ "faq/detection/items/GuardDuty ou Detective ?": [
+  {
+   "claim": "GuardDuty : menaces actives.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "GuardDuty uses the foundational data sources to detect communication with known malicious domains and IP addresses, and identify potentially anomalous behavior and unauthorized activity."
+  },
+  {
+   "claim": "Detective aide à enquêter dans le temps.",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+   "quote": "From those events, Detective uses machine learning and visualization to create a unified, interactive view of your resource behaviors and the interactions between them over time."
+  },
+  {
+   "claim": "Relie comptes, adresses et rôles",
+   "url": "https://aws.amazon.com/detective/faqs/",
+   "quote": "visualizations of the behaviors and interactions amongst your AWS accounts, EC2 instances, AWS users, roles, and IP addresses"
+  }
+ ],
+ "faq/detection/items/GuardDuty ou Security Hub CSPM ?": [
+  {
+   "claim": "GuardDuty : menaces actives.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "GuardDuty uses the foundational data sources to detect communication with known malicious domains and IP addresses, and identify potentially anomalous behavior and unauthorized activity."
+  },
+  {
+   "claim": "Note la conformité",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "Security Hub CSPM uses the results of these checks to calculate security scores, and identifies specific accounts and resources that require attention."
+  },
+  {
+   "claim": "Normes comme CIS",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "external compliance frameworks such as the Center for Internet Security (CIS)"
+  },
+  {
+   "claim": "Security Hub CSPM réunit les résultats des autres services.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "Security Hub CSPM also receives findings from other AWS services"
+  }
+ ],
+ "faq/detection/items/Inspector a-t-il besoin d'un agent ?": [
+  {
+   "claim": "Agent SSM ou volumes EBS sans agent",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html",
+   "quote": "Agent-based scanning collects software inventory from your instances using the Amazon EC2 Systems Manager (SSM) agent, and agentless scanning collects software inventory using Amazon EBS snapshots."
+  }
+ ],
+ "faq/detection/items/Inspector corrige-t-il les failles ?": [
+  {
+   "claim": "Il les trouve et les classe",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html",
+   "quote": "Findings are named after vulnerabilities and provide severity ratings, information about impacted AWS resources and non AWS resources, and details that describe how to remediate detected vulnerabilities."
+  },
+  {
+   "claim": "Non : la correction reste à faire",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html",
+   "quote": "Amazon Inspector stores all of your active findings until you remediate them."
+  },
+  {
+   "claim": "Patch Manager applique les correctifs",
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html",
+   "quote": "Patch Manager automates the process of patching managed nodes with both security-related updates and other types of updates."
+  },
+  {
+   "claim": "Ou tu reconstruis l'image",
+   "url": "https://aws.amazon.com/blogs/containers/designing-a-secure-container-image-registry/",
+   "quote": "such as patching the base image or patching the platform image"
+  }
+ ],
+ "faq/detection/items/Inspector ou Macie ?": [
+  {
+   "claim": "Inspector : vulnérabilités et exposition réseau.",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "Amazon Inspector is a vulnerability management service that automatically discovers workloads and continually scans them for software vulnerabilities and unintended network exposure."
+  },
+  {
+   "claim": "Macie : données sensibles dans S3.",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "quote": "If Macie detects sensitive data in an S3 object, Macie generates a finding to notify you of the sensitive data that it found."
+  }
+ ],
+ "faq/detection/items/Que faire d'une instance compromise ?": [
+  {
+   "claim": "Isole-la avec un security group sans accès",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/patterns/automate-incident-response-and-forensics.html",
+   "quote": "fully isolates the instance with a no INBOUND/OUTBOUND security group"
+  },
+  {
+   "claim": "Snapshot de ses disques",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Initiate an Amazon Elastic Block Store (Amazon EBS) snapshot of all persistent block storage volumes."
+  },
+  {
+   "claim": "Ne la supprime pas en premier",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Isolate the instance and protect against accidental instance termination."
+  }
+ ],
+ "faq/detection/items/Que scanne Inspector ?": [
+  {
+   "claim": "EC2, images ECR et fonctions Lambda",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "Amazon Inspector discovers and scans Amazon EC2 instances, container images in Amazon ECR, and Lambda functions."
+  },
+  {
+   "claim": "En continu, à chaque nouvelle vulnérabilité publiée",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "when a new common vulnerabilities and exposures (CVE) that impacts the resource is published"
+  }
+ ],
+ "faq/detection/items/Quels standards suit Security Hub CSPM ?": [
+  {
+   "claim": "AWS Foundational Security Best Practices, CIS, PCI DSS",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "These include the AWS Foundational Security Best Practices (FSBP) standard developed by AWS, and external compliance frameworks such as the Center for Internet Security (CIS), the Payment Card Industry Data Security Standard (PCI DSS), and the National Institute of Standards and Technology (NIST)."
+  },
+  {
+   "claim": "NIST SP 800-53",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/standards-reference.html",
+   "quote": "NIST SP 800-53 Revision 5 – This standard aligns with National Institute of Standards and Technology (NIST) requirements"
+  }
+ ],
+ "faq/detection/items/Qui détecte quoi ?": [
+  {
+   "claim": "GuardDuty : menaces actives.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "GuardDuty uses the foundational data sources to detect communication with known malicious domains and IP addresses, and identify potentially anomalous behavior and unauthorized activity."
+  },
+  {
+   "claim": "Inspector : vulnérabilités et exposition réseau.",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "Amazon Inspector is a vulnerability management service that automatically discovers workloads and continually scans them for software vulnerabilities and unintended network exposure."
+  },
+  {
+   "claim": "Macie : données sensibles dans S3.",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "quote": "If Macie detects sensitive data in an S3 object, Macie generates a finding to notify you of the sensitive data that it found."
+  },
+  {
+   "claim": "Detective aide à enquêter dans le temps.",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+   "quote": "From those events, Detective uses machine learning and visualization to create a unified, interactive view of your resource behaviors and the interactions between them over time."
+  }
+ ],
+ "faq/detection/items/Security Hub CSPM exige-t-il AWS Config ?": [
+  {
+   "claim": "Oui pour la plupart des contrôles",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "You must enable AWS Config and record resources in AWS Config for Security Hub CSPM to generate most control findings"
+  }
+ ],
+ "faq/detection/items/Security Lake ou CloudWatch Logs ?": [
+  {
+   "claim": "format OCSF, en Parquet",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake converts ingested data into Apache Parquet format and a standard open-source schema called the Open Cybersecurity Schema Framework (OCSF)"
+  },
+  {
+   "claim": "tous les comptes et Régions, dans S3, dans ton compte",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "The data lake is backed by Amazon Simple Storage Service (Amazon S3) buckets, and you retain ownership over your data"
+  },
+  {
+   "claim": "collecte pour toute l’organisation et des sources tierces",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake collects log and event data from cloud, on premises, and custom data sources across accounts and Regions"
+  },
+  {
+   "claim": "CloudWatch Logs : suivi des applications",
+   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html",
+   "quote": "You can use CloudWatch Logs to monitor applications and systems using log data"
+  }
+ ],
+ "faq/detection/items/À quoi sert Security Lake ?": [
+  {
+   "claim": "Journaux de sécurité dans ton S3",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "The data lake is backed by Amazon Simple Storage Service (Amazon S3) buckets, and you retain ownership over your data."
+  },
+  {
+   "claim": "Format commun OCSF",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake converts ingested data into Apache Parquet format and a standard open-source schema called the Open Cybersecurity Schema Framework (OCSF)."
+  },
+  {
+   "claim": "Pour un SIEM ou des analyses",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "You can also query data by using Amazon Athena, Amazon Redshift, and third-party subscription services that integrate with AWS Glue."
+  }
+ ],
+ "faq/detection/numbers/L'envoi par défaut des mises à jour GuardDuty vers EventBridge, réglable à 15 minutes.": [
+  {
+   "claim": "6 heures par défaut, réglable à 15 minutes",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "Possible values are 15 minutes, 1 hour, or the default 6 hours."
+  }
+ ],
+ "faq/detection/numbers/L'historique consultable dans Detective.": [
+  {
+   "claim": "1 an d'historique",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+   "quote": "With Detective, you can access up to a year of historical event data."
+  }
+ ],
+ "faq/detection/numbers/La conservation dans Security Hub CSPM : résultats actifs, puis archivés.": [
+  {
+   "claim": "90 jours pour les résultats actifs",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html",
+   "quote": "Security Hub CSPM stores active findings for 90 days."
+  },
+  {
+   "claim": "30 jours pour les résultats archivés",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html",
+   "quote": "Security Hub CSPM stores archived findings for 30 days."
+  }
+ ],
+ "faq/detection/numbers/La conservation des résultats de GuardDuty.": [
+  {
+   "claim": "90 jours de conservation",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "GuardDuty stores findings for 90 days."
+  }
+ ],
+ "faq/detection/numbers/Le quota d'analyse des jobs Macie par compte, que l'on peut relever.": [
+  {
+   "claim": "5 To par mois et par compte",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/macie-quotas.html",
+   "quote": "Monthly analysis per account by sensitive data discovery jobs: 5 TB"
+  },
+  {
+   "claim": "Quota que l'on peut relever",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/macie-quotas.html",
+   "quote": "To increase the quota to as much as 1,000 TB (1 PB), use the Service Quotas console."
+  }
+ ],
+ "faq/detection/numbers/Les comptes membres GuardDuty, au plus, avec Organizations.": [
+  {
+   "claim": "50 000 comptes membres au plus",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html",
+   "quote": "A delegated GuardDuty administrator account can manage a maximum of 50,000 members."
+  }
+ ],
+ "faq/detection/objects/AWS Security Finding Format (ASFF)": [
+  {
+   "claim": "format commun des findings",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings-format.html",
+   "quote": "Security Hub CSPM processes these findings using a standard findings format called the AWS Security Finding Format (ASFF)"
+  },
+  {
+   "claim": "Tu peux aussi envoyer les tiennes",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-custom-providers.html",
+   "quote": "You can send these findings to Security Hub CSPM by using the BatchImportFindings operation"
+  },
+  {
+   "claim": "OCSF, format du nouveau Security Hub",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-ocsf.html",
+   "quote": "Security Hub uses the Open Cybersecurity Schema Framework (OCSF) as the standard format for all security findings"
+  },
+  {
+   "claim": "format OCSF, en Parquet",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake converts ingested data into Apache Parquet format and a standard open-source schema called the Open Cybersecurity Schema Framework (OCSF)"
+  }
+ ],
+ "faq/detection/objects/Automated sensitive data discovery": [
+  {
+   "claim": "chaque jour quelques objets bien choisis",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd-how-it-works.html",
+   "quote": "Each day, a representative set of S3 objects are selected from as many of your general purpose buckets as possible"
+  },
+  {
+   "claim": "échantillonnage continu",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "quote": "Macie continually evaluates your S3 bucket inventory and uses sampling techniques to identify and select representative S3 objects"
+  },
+  {
+   "claim": "job complet là où le risque est haut",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "quote": "Sensitive data discovery jobs provide deeper, more targeted analysis"
+  },
+  {
+   "claim": "note à chaque bucket",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "quote": "Adjusting sensitivity scores for S3 buckets"
+  },
+  {
+   "claim": "Un compte délégué le suit pour l’organisation",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "quote": "you must be the Macie administrator for an organization or have a standalone Macie account"
+  }
+ ],
+ "faq/detection/objects/Automation rule": [
+  {
+   "claim": "trie ou modifie les findings dès leur arrivée",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html",
+   "quote": "As it ingests findings, Security Hub CSPM can apply a variety of rule actions, such as suppressing findings, changing their severity, and adding notes"
+  },
+  {
+   "claim": "monter à critique ce qui touche la production",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html",
+   "quote": "from HIGH to CRITICAL if the finding affects resources in specific production accounts"
+  },
+  {
+   "claim": "C’est le compte administrateur qui les crée",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html",
+   "quote": "You can create and manage automation rules from a Security Hub CSPM administrator account only"
+  },
+  {
+   "claim": "pour agir, EventBridge puis Lambda ou Systems Manager",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cloudwatch-events.html",
+   "quote": "The templates leverage EventBridge event rules and Lambda functions"
+  }
+ ],
+ "faq/detection/objects/Behavior graph Detective": [
+  {
+   "claim": "jusqu’à un an",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+   "quote": "With Detective, you can access up to a year of historical event data"
+  },
+  {
+   "claim": "CloudTrail, Flow Logs et findings",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/detective-source-data-about.html",
+   "quote": "the core package includes AWS CloudTrail logs, VPC Flow logs, and GuardDuty findings"
+  },
+  {
+   "claim": "comprendre la cause",
+   "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+   "quote": "helps you analyze, investigate, and quickly identify the root cause of security findings or suspicious activities"
+  }
+ ],
+ "faq/detection/objects/Custom data identifier": [
+  {
+   "claim": "expression régulière, comme pour « CL-123456 »",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/custom-data-identifiers.html",
+   "quote": "The criteria consist of a regular expression (regex) that defines a text pattern to match"
+  },
+  {
+   "claim": "mots proches qui doivent être présents",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/cdis-options.html",
+   "quote": "These are specific character sequences that must be in proximity of text that matches the regex pattern"
+  },
+  {
+   "claim": "allow list : ignore des valeurs connues",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/allow-lists.html",
+   "quote": "you can define specific text and text patterns that you want Macie to ignore"
+  },
+  {
+   "claim": "connaît déjà cartes et passeports",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html",
+   "quote": "driver's license identification numbers and passport numbers"
+  }
+ ],
+ "faq/detection/objects/Detector GuardDuty": [
+  {
+   "claim": "L’activation de GuardDuty dans une Région",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_concepts.html",
+   "quote": "When you enable GuardDuty in a specific AWS Region, your AWS account gets associated with a detector ID"
+  },
+  {
+   "claim": "tu n’as pas à activer les journaux",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html",
+   "quote": "You don't need to create or configure VPC flow logs in your account for GuardDuty to access this data"
+  },
+  {
+   "claim": "rien ne ralentit",
+   "url": "https://aws.amazon.com/guardduty/faqs/",
+   "quote": "GuardDuty is designed to operate completely independently from your resources and have no performance or availability impact to your workloads"
+  },
+  {
+   "claim": "Active-le dans toutes les Régions, même inutilisées",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html",
+   "quote": "We highly recommend that you enable GuardDuty in all supported AWS Regions"
+  },
+  {
+   "claim": "un compte délégué l’active partout",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-organization-policies-considerations.html",
+   "quote": "A delegated administrator assigned in one Region can create a policy that enables GuardDuty for member accounts, including in Regions where it is not the delegated administrator"
+  },
+  {
+   "claim": "y compris pour les futurs comptes",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html",
+   "quote": "This includes new accounts that join the organization"
+  }
+ ],
+ "faq/detection/objects/Extended Threat Detection": [
+  {
+   "claim": "Reliés sur 24 heures",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html",
+   "quote": "potential in-progress or recent attack behaviors (within a 24-hour rolling time window) in your account"
+  },
+  {
+   "claim": "signalée comme critique",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html",
+   "quote": "GuardDuty considers all Attack sequence finding types as Critical"
+  },
+  {
+   "claim": "actif d’office",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html",
+   "quote": "Extended Threat Detection is also enabled by default"
+  },
+  {
+   "claim": "sans surcoût",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html",
+   "quote": "There is no additional cost associated with the usage of Extended Threat Detection"
+  },
+  {
+   "claim": "Plus tu actives de plans, plus il voit de types d’attaques",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html",
+   "quote": "this will open additional types of attack sequence detections"
+  }
+ ],
+ "faq/detection/objects/Finding": [
+  {
+   "claim": "Les findings sont gardés 90 jours, export vers S3 pour plus longtemps",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_management.html",
+   "quote": "Export the generated findings to an Amazon S3 bucket so that you can maintain records past the 90-day findings retention period in GuardDuty"
+  },
+  {
+   "claim": "Il dit quoi, où, quand",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-format.html",
+   "quote": "include information about what happened, which AWS resources were involved in the suspicious activity, when this activity took place"
+  },
+  {
+   "claim": "avec sa gravité",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html",
+   "quote": "Each GuardDuty finding has an assigned severity level and value that reflects the potential risk"
+  },
+  {
+   "claim": "IAM Access Analyzer envoie les siens à Security Hub",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-internal-providers.html",
+   "quote": "With IAM Access Analyzer, all findings are sent to Security Hub CSPM"
+  }
+ ],
+ "faq/detection/objects/Job Macie": [
+  {
+   "claim": "recherche dans des buckets choisis, seulement S3",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html",
+   "quote": "automate discovery, logging, and reporting of sensitive data in Amazon Simple Storage Service (Amazon S3) general purpose buckets"
+  },
+  {
+   "claim": "cartes bancaires",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html",
+   "quote": "financial data such as credit card numbers and bank account numbers"
+  },
+  {
+   "claim": "clés d’accès",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html",
+   "quote": "credentials data such as private keys and AWS secret access keys"
+  },
+  {
+   "claim": "limite-le à un échantillon",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs-scope.html",
+   "quote": "Reducing the sampling depth of a job can lower the cost and reduce the duration of a job"
+  }
+ ],
+ "faq/detection/objects/Runtime Monitoring": [
+  {
+   "claim": "surveillance dans EC2, ECS et EKS, avec un agent",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-does-runtime-monitoring-work.html",
+   "quote": "Runtime Monitoring uses a lightweight security agent to observe the runtime behavior of your Amazon EC2, Amazon EKS, and Amazon ECS on Fargate workloads and detect threats"
+  },
+  {
+   "claim": "GuardDuty peut installer l’agent seul",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-does-runtime-monitoring-work.html",
+   "quote": "GuardDuty can deploy and update the agent for you (automated agent configuration)"
+  },
+  {
+   "claim": "y compris sur ECS Fargate",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-runtime-monitoring-works-ecs-fargate.html",
+   "quote": "GuardDuty manages the agent automatically; manual management isn't available for Fargate"
+  },
+  {
+   "claim": "minage, fichier, processus",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-does-runtime-monitoring-work.html",
+   "quote": "the agent observes operating system-level activity, such as process execution, file access, and network connections"
+  }
+ ],
+ "faq/detection/objects/Règle EventBridge": [
+  {
+   "claim": "gravité 7 ou plus",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html",
+   "quote": "GuardDuty recommends that you treat any high severity finding security issue as a priority"
+  },
+  {
+   "claim": "7",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html",
+   "quote": "The value of the severity can fall anywhere within the 1.0 to 10.0 range, with higher values indicating greater security risk"
+  },
+  {
+   "claim": "une règle du compte administrateur couvre les comptes membres",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "EventBridge rules in your administrator account will trigger based on applicable findings from your member accounts"
+  }
+ ],
+ "faq/detection/objects/Scan Inspector": [
+  {
+   "claim": "EC2, images ECR et Lambda, en continu",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "Amazon Inspector discovers and scans Amazon EC2 instances, container images in Amazon ECR, and Lambda functions"
+  },
+  {
+   "claim": "agent SSM ou lecture du disque sans agent",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/scanning-resources.html",
+   "quote": "Amazon Inspector performs scans through the use of the SSM agent installed on your instance or through Amazon EBS snapshots of instances"
+  },
+  {
+   "claim": "ports ouverts vers internet",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/findings-types.html",
+   "quote": "These findings appear when your TCP and UDP ports are reachable from the VPC edges, such as an internet gateway"
+  },
+  {
+   "claim": "recommence quand une nouvelle faille est publiée",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/vulnerability-management/amazon-inspector.html",
+   "quote": "when a new common vulnerabilities and exposures (CVE) that affects the resource is published"
+  },
+  {
+   "claim": "Il ne corrige pas",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+   "quote": "If you appropriately remediate a finding, Amazon Inspector automatically detects the remediation and closes the finding"
+  }
+ ],
+ "faq/detection/objects/Security Incident Response case": [
+  {
+   "claim": "trie les alertes de GuardDuty et de Security Hub",
+   "url": "https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html",
+   "quote": "It ingests findings from detection sources you already have (Amazon GuardDuty, third-party tools integrated through AWS Security Hub CSPM) and triages them on your behalf"
+  },
+  {
+   "claim": "à toute heure",
+   "url": "https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html",
+   "quote": "24/7 availability: Engineers respond to both proactive and reactive cases"
+  },
+  {
+   "claim": "Avec ton accord, elle peut isoler une ressource",
+   "url": "https://docs.aws.amazon.com/security-ir/latest/userguide/contain.html",
+   "quote": "You must explicitly authorize containment actions through your containment preferences"
+  },
+  {
+   "claim": "activation sur l’organisation",
+   "url": "https://docs.aws.amazon.com/security-ir/latest/userguide/onboarding-prerequisites.html",
+   "quote": "The only required prerequisite is enabling AWS Organizations with All Features enabled"
+  }
+ ],
+ "faq/detection/objects/Security Lake data lake": [
+  {
+   "claim": "format OCSF, en Parquet",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake converts ingested data into Apache Parquet format and a standard open-source schema called the Open Cybersecurity Schema Framework (OCSF)"
+  },
+  {
+   "claim": "tous les comptes et Régions, dans S3, dans ton compte",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "The data lake is backed by Amazon Simple Storage Service (Amazon S3) buckets, and you retain ownership over your data"
+  },
+  {
+   "claim": "collecte pour toute l’organisation et des sources tierces",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "Security Lake collects log and event data from cloud, on premises, and custom data sources across accounts and Regions"
+  },
+  {
+   "claim": "Athena ou outil tiers",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html",
+   "quote": "You can also query data by using Amazon Athena, Amazon Redshift, and third-party subscription services that integrate with AWS Glue"
+  },
+  {
+   "claim": "DNS",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/internal-sources.html",
+   "quote": "Amazon Route 53 resolver query logs"
+  },
+  {
+   "claim": "CloudTrail",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/internal-sources.html",
+   "quote": "AWS CloudTrail management and data events (S3, Lambda)"
+  }
+ ],
+ "faq/detection/objects/Security Lake subscriber": [
+  {
+   "claim": "accès aux fichiers S3, avec un avis à chaque nouvel objet",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html",
+   "quote": "are notified of new objects for the source as the data is written to the S3 bucket"
+  },
+  {
+   "claim": "accès aux tables, par Lake Formation",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html",
+   "quote": "These subscribers directly query AWS Lake Formation tables in your S3 bucket with services like Amazon Athena"
+  },
+  {
+   "claim": "Deux types d’accès",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html",
+   "quote": "Security Lake supports two types of subscriber access"
+  },
+  {
+   "claim": "Tu choisis les sources visibles par chacun",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html",
+   "quote": "you provide subscribers access to data on a per-source basis"
+  },
+  {
+   "claim": "prestataire externe",
+   "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/create-query-subscriber-procedures.html",
+   "quote": "you'll need to have the AWS account ID and external ID of the subscriber"
+  }
+ ],
+ "faq/detection/objects/Security control": [
+  {
+   "claim": "S3.8, bucket S3 non public",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html",
+   "quote": "[S3.8] S3 general purpose buckets should block public access"
+  },
+  {
+   "claim": "s’appuie le plus souvent sur une règle Config",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+   "quote": "Security Hub CSPM uses service-linked rules from AWS Config to run security checks for most controls"
+  },
+  {
+   "claim": "désactive ceux qui n’ont pas de sens",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/disable-controls-overview.html",
+   "quote": "it can be helpful to disable controls that aren't relevant to your environment"
+  },
+  {
+   "claim": "sinon la note devient fausse",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/disable-controls-overview.html",
+   "quote": "This also removes the control from calculations of the security score for each of those standards"
+  },
+  {
+   "claim": "en notant la raison",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/disable-controls-across-standards.html",
+   "quote": "Select a reason for disabling the control, and confirm by choosing Disable"
+  },
+  {
+   "claim": "paramètre, durée d’un mot de passe",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html",
+   "quote": "MaxPasswordAge – Number of days before password expiration"
+  }
+ ],
+ "faq/detection/objects/Security standard": [
+  {
+   "claim": "Un même contrôle n’est évalué qu’une fois pour plusieurs normes",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/controls-findings-create-update.html",
+   "quote": "generates a single finding or finding update for each security check of a control, even if a control applies to multiple enabled standards"
+  },
+  {
+   "claim": "Obtenir 100 % ne veut pas dire être certifié",
+   "url": "https://aws.amazon.com/security-hub/faqs/",
+   "quote": "they do not imply that you would pass an audit associated with the security standard"
+  },
+  {
+   "claim": "100 %",
+   "url": "https://aws.amazon.com/security-hub/faqs/",
+   "quote": "If I score 100% on a security standard, does that mean that I will pass an audit for that security standard?"
+  },
+  {
+   "claim": "Audit Manager est fermé aux nouveaux clients",
+   "url": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html",
+   "quote": "AWS Audit Manager is no longer open to new customers"
+  }
+ ],
+ "faq/detection/objects/Software bill of materials (SBOM)": [
+  {
+   "claim": "formats CycloneDX ou SPDX",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html",
+   "quote": "Amazon Inspector supports exporting SBOMs in CycloneDX 1.4 and SPDX 2.3 compatible formats"
+  },
+  {
+   "claim": "export vers S3",
+   "url": "https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html",
+   "quote": "Amazon Inspector exports SBOMs as JSON files to the Amazon S3 bucket you choose"
+  },
+  {
+   "claim": "Athena peut le fouiller",
+   "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+   "quote": "makes it easy to analyze data directly in Amazon Simple Storage Service (Amazon S3) using standard SQL"
+  }
+ ],
+ "faq/detection/objects/Suppression rule": [
+  {
+   "claim": "n’est plus envoyé à Security Hub ni à EventBridge",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "Suppressed findings are not sent to AWS Security Hub CSPM, Amazon Simple Storage Service, Amazon Detective, or Amazon EventBridge"
+  },
+  {
+   "claim": "reste visible 90 jours",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "The archived finding is stored in GuardDuty for 90-days and can be viewed at any time during that period"
+  },
+  {
+   "claim": "scanner de vulnérabilités et Portscan",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "Use a suppression rule to automatically archive findings when using a vulnerability assessment application"
+  }
+ ],
+ "faq/detection/objects/Threat list": [
+  {
+   "claim": "GuardDuty signale tout contact",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html",
+   "quote": "When GuardDuty detects an activity involving these sources, it generates findings to alert you of potential security issues"
+  },
+  {
+   "claim": "ses propres listes, tenues par AWS et des partenaires",
+   "url": "https://aws.amazon.com/guardduty/faqs/",
+   "quote": "GuardDuty threat intelligence is provided by AWS and third-party providers, such as Proofpoint and CrowdStrike"
+  },
+  {
+   "claim": "IP set WAF",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-ip-set-managing.html",
+   "quote": "An IP set provides a collection of IP addresses and IP address ranges that you want to use together in a rule statement"
   }
  ],
  "faq/detection/objects/Trusted IP list": [
@@ -13002,6 +15107,23 @@
    "quote": "You should only enable your functions for VPC access when you need to interact with a private resource located in a private subnet."
   }
  ],
+ "faq/messagerie/architectures/Bus d'événements entre comptes": [
+  {
+   "claim": "La politique du bus dit quels comptes peuvent envoyer",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+   "quote": "The permissions for an event bus are granted or denied using a resource-based policy attached to the event bus."
+  },
+  {
+   "claim": "une règle du compte A vise le bus du compte B",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+   "quote": "set up one or more rules that have the receiver account's event bus as the target"
+  },
+  {
+   "claim": "Les règles trient selon le contenu",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html",
+   "quote": "If the event pattern matches the event, EventBridge sends the event to the target."
+  }
+ ],
  "faq/messagerie/architectures/Moderniser autour d'un broker existant": [
   {
    "claim": "Amazon MQ garde les protocoles de l'application, sans réécriture",
@@ -13019,6 +15141,383 @@
    "quote": "For ActiveMQ integrations, Lambda consumes messages using the OpenWire/Java Message Service (JMS) protocol."
   }
  ],
+ "faq/messagerie/architectures/Un événement, plusieurs traitements": [
+  {
+   "claim": "SNS vers plusieurs files SQS",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html",
+   "quote": "you can publish a message to the topic and Amazon SNS sends an Amazon SQS message to the subscribed queue"
+  },
+  {
+   "claim": "Chaque équipe a sa file, son rythme",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html",
+   "quote": "It decouples sending and receiving components—without requiring each component to be available at the same time."
+  }
+ ],
+ "faq/messagerie/intro": [
+  {
+   "claim": "SQS met en attente",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html",
+   "quote": "Amazon SQS is a fully managed message queuing service that enables decoupling and scaling of microservices"
+  },
+  {
+   "claim": "SNS diffuse",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html",
+   "quote": "The Fanout scenario is when a message published to an SNS topic is replicated and pushed to multiple endpoints"
+  },
+  {
+   "claim": "EventBridge trie selon le contenu",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html",
+   "quote": "enabling fine-grained event processing and routing based on event content"
+  }
+ ],
+ "faq/messagerie/items/Comment ajuster les consommateurs à la file ?": [
+  {
+   "claim": "Suis l'arriéré par instance avec Auto Scaling",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+   "quote": "To scale your Auto Scaling group in proportion to the work waiting in your queue, use a backlog per instance metric."
+  },
+  {
+   "claim": "laisse Lambda augmenter seul ses lectures",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+   "quote": "By default, Lambda automatically scales event pollers based on message volume."
+  }
+ ],
+ "faq/messagerie/items/Comment appeler une API externe depuis EventBridge ?": [
+  {
+   "claim": "API destination : elle gère l'authentification",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html",
+   "quote": "EventBridge API destinations use connections to define the authorization method and credentials and network connectivity for EventBridge to use when connecting to a given HTTPS endpoint."
+  },
+  {
+   "claim": "limite le débit d'appels",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destination-create.html",
+   "quote": "enter the maximum number of invocations per second to send to the API destination endpoint"
+  }
+ ],
+ "faq/messagerie/items/Comment envoyer un message plus gros que la limite ?": [
+  {
+   "claim": "Contenu dans S3 et référence, avec l'Extended Client Library",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "This library allows you to send an Amazon SQS message that contains a reference to a message payload in Amazon S3."
+  }
+ ],
+ "faq/messagerie/items/Comment envoyer un même message à plusieurs services ?": [
+  {
+   "claim": "Fan-out : un topic SNS et une file SQS par service",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html",
+   "quote": "The Fanout scenario is when a message published to an SNS topic is replicated and pushed to multiple endpoints"
+  },
+  {
+   "claim": "Chacun avance à son rythme",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html",
+   "quote": "allowing for fine-grained control over message processing rates and independent scaling of consumers"
+  }
+ ],
+ "faq/messagerie/items/Comment filtrer les messages SNS ?": [
+  {
+   "claim": "filter policy sur l'abonnement, sur les attributs ou le contenu",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html",
+   "quote": "Amazon SNS supports policies that act on the message attributes or on the message body, according to the filter policy scope that you set for the subscription."
+  },
+  {
+   "claim": "Les messages écartés ne sont pas livrés",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html",
+   "quote": "Otherwise, Amazon SNS doesn't send the message to that subscriber."
+  }
+ ],
+ "faq/messagerie/items/Comment garder l'ordre avec FIFO ?": [
+  {
+   "claim": "Par le message group ID : l'ordre vaut dans un groupe",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
+   "quote": "Within a message group ID, all messages are sent and received in strict order."
+  },
+  {
+   "claim": "Un identifiant par client garde du parallélisme",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/interleaving-multiple-ordered-message-groups.html",
+   "quote": "assign a MessageGroupId to each group (for example, session data for different users). This allows multiple consumers to read from the queue simultaneously"
+  }
+ ],
+ "faq/messagerie/items/Comment recevoir des événements d'un SaaS ?": [
+  {
+   "claim": "source partenaire EventBridge",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html",
+   "quote": "To receive events from SaaS partner applications and services, you need a partner event source from the partner."
+  },
+  {
+   "claim": "un webhook vers une API si l'éditeur n'est pas partenaire",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-webhook-sources.html",
+   "quote": "The sending system then makes an HTTPS POST request to the URL for each event, EventBridge verifies the request, and publishes the event to your bus"
+  }
+ ],
+ "faq/messagerie/items/Comment remettre en file les messages en échec ?": [
+  {
+   "claim": "Le redrive renvoie les messages vers la file source",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html",
+   "quote": "By default, dead-letter queue redrive moves messages from a dead-letter queue to a source queue."
+  }
+ ],
+ "faq/messagerie/items/Comment régler le délai de visibilité ?": [
+  {
+   "claim": "Au-dessus de la durée de traitement, sinon le message est traité deux fois",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "If you don't delete it before the timeout expires, the message becomes visible again in the queue and can be retrieved by another consumer."
+  },
+  {
+   "claim": "Avec Lambda, au moins six fois le délai de la fonction",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "set the source queue's visibility timeout to at least six times the configuration timeout on your function"
+  }
+ ],
+ "faq/messagerie/items/Delay queue ou délai de visibilité ?": [
+  {
+   "claim": "Delay queue : retarde un nouveau message, 15 minutes au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+   "quote": "The default (minimum) delay for a queue is 0 seconds. The maximum is 15 minutes."
+  },
+  {
+   "claim": "Délai de visibilité : cache un message déjà reçu",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+   "quote": "for visibility timeouts a message is hidden only after it is consumed from the queue"
+  },
+  {
+   "claim": "12 heures au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The default visibility timeout for a message is 30 seconds. The minimum is 0 seconds. The maximum is 12 hours."
+  }
+ ],
+ "faq/messagerie/items/EventBridge Pipes ou Scheduler ?": [
+  {
+   "claim": "Pipes relie une source à une cible, avec filtre et enrichissement",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html",
+   "quote": "To set up a pipe, you choose the source, add optional filtering, define optional enrichment, and choose the target for the event data."
+  },
+  {
+   "claim": "Scheduler : à une date ou à intervalle régulier",
+   "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html",
+   "quote": "you can create schedules using cron and rate expressions for recurring patterns, or configure one-time invocations"
+  }
+ ],
+ "faq/messagerie/items/EventBridge Scheduler ou règle planifiée ?": [
+  {
+   "claim": "fuseaux horaires, date unique",
+   "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html",
+   "quote": "EventBridge Scheduler supports configuring cron-based and one-time schedules in any time zone that you specify."
+  },
+  {
+   "claim": "fenêtres souples",
+   "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html",
+   "quote": "You can set up flexible time windows for delivery, define retry limits, and set the maximum retention time for failed triggers."
+  },
+  {
+   "claim": "des millions de tâches",
+   "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html",
+   "quote": "EventBridge Scheduler allows you to schedule millions of tasks that can invoke more than 270 AWS services"
+  },
+  {
+   "claim": "C'est le choix conseillé",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-rule-schedule.html",
+   "quote": "We recommend that you use Scheduler to invoke targets on a schedule."
+  }
+ ],
+ "faq/messagerie/items/File standard ou FIFO ?": [
+  {
+   "claim": "Standard : débit presque illimité",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+   "quote": "supporting a nearly unlimited number of API calls per second"
+  },
+  {
+   "claim": "Standard : doublons et désordre possibles",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+   "quote": "more than one copy of a message might be delivered, and messages may occasionally arrive out of order"
+  },
+  {
+   "claim": "FIFO : ordre par groupe",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
+   "quote": "FIFO queues ensure that you receive messages in the order they are sent within each message group."
+  },
+  {
+   "claim": "FIFO : déduplication",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html",
+   "quote": "Unlike standard queues, FIFO queues don't introduce duplicate messages."
+  },
+  {
+   "claim": "FIFO : débit limité",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
+   "quote": "Without batching, FIFO queues support up to 300 API calls per second per API method"
+  }
+ ],
+ "faq/messagerie/items/Pourquoi activer le long polling ?": [
+  {
+   "claim": "Attendre un message jusqu'à 20 secondes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-queues.html",
+   "quote": "The maximum long polling wait time is 20 seconds."
+  },
+  {
+   "claim": "Moins d'appels, donc moins cher",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
+   "quote": "Long polling helps reduce the cost of using Amazon SQS by reducing the number of empty responses"
+  }
+ ],
+ "faq/messagerie/items/Pourquoi un événement n'arrive-t-il pas à sa cible ?": [
+  {
+   "claim": "motif de la règle, puis la métrique FailedInvocations",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html",
+   "quote": "If events still don't match after a short period of time, check the CloudWatch metrics TriggeredRules, Invocations, and FailedInvocations for your rule."
+  },
+  {
+   "claim": "les droits de la cible",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html",
+   "quote": "One reason your Lambda function might not run is if you don't have the right permissions."
+  },
+  {
+   "claim": "sa dead-letter queue",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html",
+   "quote": "We recommend that you set up a DLQ to store events that couldn't successfully be delivered to a target."
+  }
+ ],
+ "faq/messagerie/items/Qu'est-ce qu'une fair queue ?": [
+  {
+   "claim": "Une file standard avec l'identifiant de groupe",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "The fairness capability will be applied automatically in all Amazon SQS standard queues for messages with the MessageGroupId property."
+  },
+  {
+   "claim": "Évite qu'un client très actif fasse attendre les autres",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "When one tenant creates a backlog in the queue by publishing more messages than the system can handle, fair queues minimizes the impact on dwell time for other tenants."
+  }
+ ],
+ "faq/messagerie/items/Qu'est-ce que l'event sourcing ?": [
+  {
+   "claim": "un événement que l'on ne modifie jamais",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/event-sourcing-pattern.html",
+   "quote": "An immutable history of the events that occur in an application is required for tracking."
+  },
+  {
+   "claim": "recalculer l'état en les rejouant",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/service-per-team.html",
+   "quote": "Microservices replay events from an event store to compute the appropriate state of their own data stores."
+  },
+  {
+   "claim": "Utile pour l'audit",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/service-per-team.html",
+   "quote": "This produces a persistent audit trail and makes debugging easier."
+  },
+  {
+   "claim": "S'associe souvent à CQRS",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/event-sourcing-pattern.html",
+   "quote": "To mitigate this issue, event sourcing is often implemented with the CQRS pattern."
+  }
+ ],
+ "faq/messagerie/items/Qu'est-ce que le pattern CQRS ?": [
+  {
+   "claim": "Séparer les écritures des lectures",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/cqrs-pattern.html",
+   "quote": "The command query responsibility segregation (CQRS) pattern separates the data mutation, or the command part of a system, from the query part."
+  },
+  {
+   "claim": "chacune avec sa base ; la lecture a un léger retard",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-data-persistence/cqrs-pattern.html",
+   "quote": "The CQRS pattern typically results in eventual consistency between the data stores."
+  },
+  {
+   "claim": "écrire dans DynamoDB, puis alimenter OpenSearch par un flux",
+   "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/configure-client-ddb.html",
+   "quote": "You can use the DynamoDB plugin to stream table events, such as creates, updates, and deletes, to Amazon OpenSearch Service domains"
+  }
+ ],
+ "faq/messagerie/items/Quand choisir Amazon MQ ?": [
+  {
+   "claim": "Migrer une application JMS, AMQP, MQTT ou STOMP sans la réécrire",
+   "url": "https://aws.amazon.com/amazon-mq/faqs/",
+   "quote": "This makes it easy to switch from any standards-based message broker to Amazon MQ without rewriting the messaging code in your applications."
+  },
+  {
+   "claim": "JMS, AMQP, MQTT, STOMP",
+   "url": "https://aws.amazon.com/amazon-mq/faqs/",
+   "quote": "such as Java Message Service (JMS) and .NET Message Service (NMS), and protocols, including AMQP, STOMP, MQTT, and WebSocket"
+  }
+ ],
+ "faq/messagerie/items/Quelles sont les limites de SQS ?": [
+  {
+   "claim": "1 Mio par message",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The maximum is 1,048,576 bytes (1 MiB)."
+  },
+  {
+   "claim": "Conservation de 4 jours par défaut et 14 au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "By default, a message is retained for 4 days. The minimum is 60 seconds (1 minute). The maximum is 1,209,600 seconds (14 days)."
+  },
+  {
+   "claim": "Délai de visibilité de 12 heures au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The default visibility timeout for a message is 30 seconds. The minimum is 0 seconds. The maximum is 12 hours."
+  }
+ ],
+ "faq/messagerie/items/SQS, SNS ou EventBridge ?": [
+  {
+   "claim": "SQS : file, un message traité par un consommateur",
+   "url": "https://aws.amazon.com/sqs/faqs/",
+   "quote": "Use Amazon SQS when for point-to-point messaging between application components"
+  },
+  {
+   "claim": "SNS : diffusion à de nombreux abonnés",
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html",
+   "quote": "facilitating the broadcasting of messages to multiple subscribers simultaneously"
+  },
+  {
+   "claim": "EventBridge : routage par règles",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html",
+   "quote": "the EventBridge event buses that route events with rules and targets that the bus owner writes"
+  },
+  {
+   "claim": "Entre services et SaaS",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html",
+   "quote": "An event source, which can be an AWS service, your own custom application, or a SaaS provider, sends an event to an event bus."
+  },
+  {
+   "claim": "Entre comptes",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+   "quote": "You can configure EventBridge to send and receive events between event buses in AWS accounts."
+  }
+ ],
+ "faq/messagerie/items/À quoi sert une dead-letter queue ?": [
+  {
+   "claim": "Mettre de côté les messages qui échouent plusieurs fois, sans bloquer les autres",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "This ensures that messages that can't be processed after several retries are captured separately for further analysis or handling, preventing them from repeatedly circulating in the main queue."
+  },
+  {
+   "claim": "Ajoute une alarme",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+   "quote": "how to configure an alarm for any messages moved to a dead-letter queue"
+  },
+  {
+   "claim": "Rejoue-les après correction",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html",
+   "quote": "Use dead-letter queue redrive to move unconsumed messages from a dead-letter queue to another destination for processing."
+  }
+ ],
+ "faq/messagerie/items/À quoi servent archive et replay ?": [
+  {
+   "claim": "garder les événements d'un bus et les renvoyer plus tard, après un bug ou pour un test",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "For example, you might want to replay events to recover from errors, or to validate new functionality in your application."
+  },
+  {
+   "claim": "garder les événements d'un bus et les renvoyer",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "you can create an archive of events so that you can easily replay, or resend them to the event bus that originally received them, at a later time"
+  }
+ ],
+ "faq/messagerie/numbers/L'attente maximale du long polling.": [
+  {
+   "claim": "Attente maximale du long polling : 20 secondes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-queues.html",
+   "quote": "The maximum long polling wait time is 20 seconds."
+  }
+ ],
  "faq/messagerie/numbers/La conservation d'un message SQS : par défaut, puis au maximum.": [
   {
    "claim": "La conservation d'un message SQS par défaut : 4 jours.",
@@ -13029,6 +15528,427 @@
    "claim": "La conservation d'un message SQS au maximum : 14 jours.",
    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
    "quote": "The maximum is 1,209,600 seconds (14 days)."
+  }
+ ],
+ "faq/messagerie/numbers/La fenêtre d'élimination des doublons d'une file FIFO.": [
+  {
+   "claim": "Fenêtre d'élimination des doublons FIFO : 5 minutes",
+   "url": "https://aws.amazon.com/sqs/faqs/",
+   "quote": "Any duplicates introduced by the message producer are removed within a 5-minute deduplication interval."
+  }
+ ],
+ "faq/messagerie/numbers/La taille d'un message SNS par défaut. Elle peut être relevée.": [
+  {
+   "claim": "Taille d'un message SNS par défaut : 256 Kio",
+   "url": "https://docs.aws.amazon.com/general/latest/gr/sns.html",
+   "quote": "The default maximum message size is 262,144 bytes (256 KiB)."
+  },
+  {
+   "claim": "Elle peut être relevée",
+   "url": "https://docs.aws.amazon.com/general/latest/gr/sns.html",
+   "quote": "You can increase the maximum message size up to 1,048,576 bytes (1 MiB) by setting the topic's MaximumMessageSize attribute."
+  }
+ ],
+ "faq/messagerie/numbers/La taille maximale d'un message SQS. L'ancienne limite de 256 Kio circule encore.": [
+  {
+   "claim": "Taille maximale d'un message SQS : 1 Mio",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The maximum is 1,048,576 bytes (1 MiB)."
+  },
+  {
+   "claim": "L'ancienne limite de 256 Kio",
+   "url": "https://aws.amazon.com/blogs/compute/more-room-to-build-serverless-services-now-support-payloads-up-to-1-mb/",
+   "quote": "AWS has raised the maximum payload size from 256 KB to 1 MB"
+  }
+ ],
+ "faq/messagerie/numbers/Le délai de visibilité SQS : par défaut, puis au maximum.": [
+  {
+   "claim": "Délai de visibilité : 30 s par défaut, 12 h au maximum",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The default visibility timeout for a message is 30 seconds. The minimum is 0 seconds. The maximum is 12 hours."
+  }
+ ],
+ "faq/messagerie/numbers/Le maximum par règle EventBridge.": [
+  {
+   "claim": "5 cibles au maximum par règle EventBridge",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html",
+   "quote": "You can define up to five targets for each rule."
+  }
+ ],
+ "faq/messagerie/numbers/Le retard maximal d'un nouveau message.": [
+  {
+   "claim": "Retard maximal d'un nouveau message : 15 minutes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The default (minimum) delay for a message is 0 seconds. The maximum is 15 minutes."
+  }
+ ],
+ "faq/messagerie/numbers/Les abonnements par topic SNS standard ; 100 pour un topic FIFO.": [
+  {
+   "claim": "12,5 millions d'abonnements par topic SNS standard",
+   "url": "https://docs.aws.amazon.com/general/latest/gr/sns.html",
+   "quote": "Standard: 12,500,000 per topic"
+  },
+  {
+   "claim": "100 pour un topic FIFO",
+   "url": "https://aws.amazon.com/sns/features/",
+   "quote": "Each account can support 1,000 FIFO topics and each topic supports up to 100 subscriptions."
+  }
+ ],
+ "faq/messagerie/numbers/Les messages SQS reçus mais pas encore supprimés, au plus.": [
+  {
+   "claim": "120 000 messages reçus mais pas encore supprimés, au plus",
+   "url": "https://aws.amazon.com/sqs/faqs/",
+   "quote": "there is a quota of 120,000 for the number of inflight messages for a standard queue and 120,000 for a FIFO queue"
+  }
+ ],
+ "faq/messagerie/objects/API destination": [
+  {
+   "claim": "secret dans Secrets Manager",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-target-connection.html",
+   "quote": "it creates a secret in AWS Secrets Manager to securely store the authorization information"
+  },
+  {
+   "claim": "clé, mot de passe ou OAuth",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-target-connection.html",
+   "quote": "EventBridge connections support the following authentication methods: basic, OAuth, and API Key."
+  },
+  {
+   "claim": "L’API doit répondre en 5 secondes au plus",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html",
+   "quote": "If the target endpoint takes longer than 5 seconds to respond, EventBridge times out the request."
+  },
+  {
+   "claim": "EventBridge réessaie en cas d’erreur",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html",
+   "quote": "Retries events associated with error codes 401, 407, 409, 429, and 5xx."
+  },
+  {
+   "claim": "tu fixes un débit maximal",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html",
+   "quote": "If you set the invocation rate per second much lower than the number of invocations generated, events may not be delivered within the 24-hour retry window."
+  }
+ ],
+ "faq/messagerie/objects/Active/standby deployment": [
+  {
+   "claim": "Deux brokers ActiveMQ dans deux AZ",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html",
+   "quote": "An active/standby broker is comprised of two brokers in two different Availability Zones, configured in a redundant pair."
+  },
+  {
+   "claim": "bascule automatique",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html",
+   "quote": "This allows the healthy standby instance to become active and to begin accepting incoming communications."
+  },
+  {
+   "claim": "stockage EFS partagé",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html",
+   "quote": "These brokers communicate synchronously with your application, and with Amazon EFS."
+  },
+  {
+   "claim": "deux adresses, transport failover",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html",
+   "quote": "you should allow your application to connect to either endpoint by using the Failover Transport"
+  },
+  {
+   "claim": "un cluster de 3 nœuds",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/rabbitmq-broker-architecture.html",
+   "quote": "A cluster deployment is a logical grouping of three RabbitMQ broker nodes behind a Network Load Balancer"
+  },
+  {
+   "claim": "Un broker unique ne convient qu’aux essais",
+   "url": "https://aws.amazon.com/amazon-mq/features/",
+   "quote": "a single-instance deployment mode recommended for evaluation and testing, and replicated highly available cluster or Active-Standby deployment mode recommended for production"
+  }
+ ],
+ "faq/messagerie/objects/Archive EventBridge": [
+  {
+   "claim": "Tu choisis un filtre",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "You can specify an event pattern for EventBridge to use when filtering the events it sends to the archive."
+  },
+  {
+   "claim": "une durée, sans limite si tu veux",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "By default, EventBridge stores events in an archive indefinitely."
+  },
+  {
+   "claim": "elle ne contient pas les événements passés avant elle",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_CreateArchive.html",
+   "quote": "When you create an archive, incoming events might not immediately start being sent to the archive."
+  },
+  {
+   "claim": "Tu paies l’écriture et le stockage",
+   "url": "https://aws.amazon.com/eventbridge/pricing/",
+   "quote": "(Archive Processing) + $0.26 (Storage) + $2.00 (Replaying) = $5.40 per month"
+  }
+ ],
+ "faq/messagerie/objects/Deduplication ID": [
+  {
+   "claim": "écarte un doublon pendant 5 minutes en FIFO",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-key-terms.html",
+   "quote": "If multiple messages with the same deduplication ID are sent within a 5 minute deduplication interval, they are treated as duplicates, and only one copy is delivered."
+  },
+  {
+   "claim": "SQS accepte le message mais ne le livre pas deux fois",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html",
+   "quote": "are accepted successfully but aren't delivered during the 5-minute deduplication interval"
+  },
+  {
+   "claim": "SQS le calcule d'après le contenu",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html",
+   "quote": "This instructs Amazon SQS to use a SHA-256 hash to generate the message deduplication ID using the body of the message"
+  }
+ ],
+ "faq/messagerie/objects/Delay queue": [
+  {
+   "claim": "Retarde la livraison des nouveaux messages, 15 minutes au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+   "quote": "The default (minimum) delay for a queue is 0 seconds. The maximum is 15 minutes."
+  },
+  {
+   "claim": "Le délai agit à l'arrivée, le visibility timeout après une lecture",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+   "quote": "for delay queues, a message is hidden when it is first added to queue, whereas for visibility timeouts a message is hidden only after it is consumed from the queue"
+  },
+  {
+   "claim": "Dans une file standard, on peut aussi le régler message par message",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html",
+   "quote": "FIFO queues don't support timers on individual messages."
+  },
+  {
+   "claim": "Pour attendre plus de 15 minutes, prends EventBridge Scheduler",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+   "quote": "While Amazon SQS delay queues and message timers allow scheduling of message delivery up to 15 minutes in the future, you may require more flexible scheduling capabilities."
+  },
+  {
+   "claim": "un état Wait de Step Functions",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-wait.html",
+   "quote": "the maximum wait time that you can specify for Standard Workflows and Express workflows is one year and five minutes respectively"
+  }
+ ],
+ "faq/messagerie/objects/Event pattern": [
+  {
+   "claim": "Le filtre qui décrit les événements attendus par une rule",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html",
+   "quote": "An event pattern defines the data EventBridge uses to determine whether to send the event to the target."
+  },
+  {
+   "claim": "Ce qui ne correspond pas n’est pas livré",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html",
+   "quote": "If the event pattern matches the event, EventBridge sends the event to the target."
+  },
+  {
+   "claim": "comparer un début de texte",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern-operators.html",
+   "quote": "You can use prefix matching for string values."
+  },
+  {
+   "claim": "une plage d’adresses",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern-operators.html",
+   "quote": "You can use IP address matching for IPv4 and IPv6 addresses."
+  },
+  {
+   "claim": "Trop large, il peut créer une boucle",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html",
+   "quote": "you can inadvertently create a rule that leads to an infinite loop, where a rule is fired recursively without end"
+  }
+ ],
+ "faq/messagerie/objects/EventBridge Pipes": [
+  {
+   "claim": "Un pipe a une seule cible",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-concepts.html",
+   "quote": "A pipe routes events from a single source to a single target."
+  },
+  {
+   "claim": "un filtre, un enrichissement facultatif, une cible",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html",
+   "quote": "you choose the source, add optional filtering, define optional enrichment, and choose the target for the event data"
+  },
+  {
+   "claim": "remplace la petite fonction Lambda",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html",
+   "quote": "It reduces the need for specialized knowledge and integration code when developing event-driven architectures"
+  },
+  {
+   "claim": "Il garde l’ordre des flux",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-concepts.html",
+   "quote": "that order is maintained throughout the entire process to the target"
+  },
+  {
+   "claim": "pour en servir plusieurs, vise un event bus",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-concepts.html",
+   "quote": "You can also use pipes and event buses together to send events to multiple targets."
+  }
+ ],
+ "faq/messagerie/objects/FIFO topic": [
+  {
+   "claim": "Il livre à des files SQS, FIFO ou standard",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html",
+   "quote": "Amazon SNS FIFO (first in, first out) topics support delivery to both Amazon SQS standard and FIFO queues"
+  },
+  {
+   "claim": "pas à un e-mail, un SMS ou une URL",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html",
+   "quote": "SNS FIFO topics can't deliver messages to customer managed endpoints, such as email addresses, mobile apps, phone numbers for text messaging (SMS), or HTTP(S) endpoints."
+  },
+  {
+   "claim": "Il peut aussi archiver les messages et les rejouer",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/message-archiving-and-replay-topic-owner.html",
+   "quote": "Amazon SNS message archiving and replay is only available for application-to-application (A2A) FIFO topics."
+  },
+  {
+   "claim": "un message group ID varié pour garder du débit",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-high-throughput.html",
+   "quote": "AWS recommends that you use message group IDs that can have many distinct values."
+  }
+ ],
+ "faq/messagerie/objects/Fair queue": [
+  {
+   "claim": "SQS sert d'abord les messages des clients calmes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "Amazon SQS identifies that tenant as a noisy neighbor and prioritizes message delivery for other tenants"
+  },
+  {
+   "claim": "Avec un message group ID par client, dans une file standard",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "The fairness capability will be applied automatically in all Amazon SQS standard queues for messages with the MessageGroupId property."
+  },
+  {
+   "claim": "Le consommateur ne change pas, et le débit reste celui d'une file standard",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "It does not require any change in the consumer code, it has no impact on API latency, and it does not come with any throughput limitations."
+  },
+  {
+   "claim": "L'ordre n'est toujours pas garanti",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "On standard queues, MessageGroupId is used only as a tenant identifier for fair queues and does not enforce message ordering."
+  }
+ ],
+ "faq/messagerie/objects/File SQS FIFO": [
+  {
+   "claim": "doublons écartés pendant 5 minutes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html",
+   "quote": "If you retry the SendMessage action within the 5-minute deduplication interval, Amazon SQS doesn't introduce any duplicates into the queue."
+  },
+  {
+   "claim": "Ordre par groupe",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
+   "quote": "In FIFO queues, messages are ordered based on their message group ID."
+  },
+  {
+   "claim": "Son nom finit par .fifo",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-fifo.html",
+   "quote": "The name of a FIFO queue must end with the .fifo suffix."
+  },
+  {
+   "claim": "300 appels par seconde et par action",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "Each partition in a FIFO queue is limited to 300 transactions per second, per API action"
+  },
+  {
+   "claim": "bien plus en mode haut débit, avec beaucoup de groupes",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/high-throughput-fifo.html",
+   "quote": "To enhance request capacity in high throughput FIFO queues, increasing the number of message groups is recommended."
+  },
+  {
+   "claim": "Un message en échec bloque la suite de son groupe",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
+   "quote": "No additional messages from the same message group ID are returned until the first message is deleted or becomes visible again."
+  },
+  {
+   "claim": "On ne transforme pas une file standard en FIFO",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-moving.html",
+   "quote": "You cannot convert an existing standard queue into a FIFO queue."
+  }
+ ],
+ "faq/messagerie/objects/File SQS standard": [
+  {
+   "claim": "Débit presque illimité, choix par défaut",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+   "quote": "Amazon SQS provides standard queues as the default queue type, supporting a nearly unlimited number of API calls per second"
+  },
+  {
+   "claim": "ordre non garanti, doublons possibles",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+   "quote": "more than one copy of a message might be delivered, and messages may occasionally arrive out of order"
+  },
+  {
+   "claim": "le traitement doit être idempotent",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+   "quote": "Design your applications to be idempotent (they should not be affected adversely when processing the same message more than once)."
+  },
+  {
+   "claim": "prends SNS devant pour diffuser",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+   "quote": "For wider distribution, integrating Amazon SQS with Amazon SNS enables a fanout messaging pattern, effectively pushing messages to multiple subscribers at once."
+  }
+ ],
+ "faq/messagerie/objects/Long polling": [
+  {
+   "claim": "Attend jusqu'à 20 secondes un message",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
+   "quote": "The maximum long polling wait time is 20 seconds."
+  },
+  {
+   "claim": "réduire le coût et les réponses vides, pour moins d'appels vides",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
+   "quote": "Long polling helps reduce the cost of using Amazon SQS by reducing the number of empty responses"
+  },
+  {
+   "claim": "Le message arrive tout de suite dès qu'il y en a un",
+   "url": "https://aws.amazon.com/sqs/faqs/",
+   "quote": "Long-polling requests let your queue consumers receive messages as soon as they arrive in your queue"
+  },
+  {
+   "claim": "Règle ReceiveMessageWaitTimeSeconds à 20 ; les appels vides se paient",
+   "url": "https://aws.amazon.com/sqs/faqs/",
+   "quote": "In general, you should use a maximum of 20 seconds for a long-poll timeout."
+  }
+ ],
+ "faq/messagerie/objects/Message group ID": [
+  {
+   "claim": "un seul message est traité à la fois",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html",
+   "quote": "Messages within the same message group are always processed one at a time, in strict order, ensuring that no two messages from the same group are processed simultaneously."
+  },
+  {
+   "claim": "Dans une file standard, il sert aux fair queues, sans garantir l'ordre",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html",
+   "quote": "On standard queues, MessageGroupId is used only as a tenant identifier for fair queues and does not enforce message ordering."
+  }
+ ],
+ "faq/messagerie/objects/Partner event source": [
+  {
+   "claim": "Les événements envoyés par un éditeur SaaS",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html",
+   "quote": "A partner event source is a resource created by a partner that you can then accept as an event source."
+  },
+  {
+   "claim": "Tu acceptes la source, ce qui crée un bus dédié",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html",
+   "quote": "Use create-event-bus to create a partner event bus associated with the partner event source."
+  },
+  {
+   "claim": "puis tu ajoutes des règles",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html",
+   "quote": "You can now start creating rules that match events from the partner event source."
+  },
+  {
+   "claim": "une function URL ou API Gateway peut recevoir ses webhooks",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-webhook-tutorial.html",
+   "quote": "webhooks can be implemented using either Lambda function URLs or API Gateway"
+  }
+ ],
+ "faq/messagerie/objects/Raw message delivery": [
+  {
+   "claim": "la file reçoit exactement ce que tu as envoyé",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-large-payload-raw-message-delivery.html",
+   "quote": "any Amazon SNS metadata is stripped from the published message and the message is sent as is"
+  },
+  {
+   "claim": "Il existe pour SQS, HTTP et Firehose",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-create-subscribe-endpoint-to-topic.html",
+   "quote": "For Firehose, Amazon SQS, HTTP/S endpoints, you can also enable raw message delivery."
   }
  ],
  "faq/messagerie/objects/Redrive policy": [
@@ -13051,6 +15971,163 @@
    "claim": "La redrive allow policy dit quelles files ont le droit d'utiliser la dead-letter queue",
    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
    "quote": "The redrive allow policy specifies which source queues can access the dead-letter queue."
+  }
+ ],
+ "faq/messagerie/objects/Replay": [
+  {
+   "claim": "un début, une fin",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-replay-archived-event.html",
+   "quote": "you specify a time period for the event you want EventBridge to resend to the source event bus"
+  },
+  {
+   "claim": "les seules règles à relancer",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-replay-archived-event.html",
+   "quote": "You can also specify for EventBridge to send the events to specific rules."
+  },
+  {
+   "claim": "un champ replay-name",
+   "url": "https://aws.amazon.com/blogs/aws/new-archive-and-replay-events-with-amazon-eventbridge/",
+   "quote": "Replayed events contain an extra replay-name field in case you need to recognize them."
+  },
+  {
+   "claim": "L’ordre d’origine n’est pas garanti",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "Events aren't necessarily replayed in the same order that they were added to the archive."
+  },
+  {
+   "claim": "Les consommateurs doivent être idempotents",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html",
+   "quote": "the same target can be invoked more than once for a given triggered rule"
+  },
+  {
+   "claim": "Sert aussi à tester un nouveau service",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html",
+   "quote": "You can also use an archive to replay events for new functionality."
+  }
+ ],
+ "faq/messagerie/objects/Rule EventBridge": [
+  {
+   "claim": "Une règle a au plus 5 cibles",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html",
+   "quote": "You can define up to five targets for each rule."
+  },
+  {
+   "claim": "cibles appelées en même temps",
+   "url": "https://aws.amazon.com/eventbridge/faqs/",
+   "quote": "A single rule can route to multiple targets, all of which are processed in parallel."
+  },
+  {
+   "claim": "Si l’ordre compte, Step Functions",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+   "quote": "You can create workflows that orchestrate a series of tasks, or steps, in a specific order."
+  },
+  {
+   "claim": "jusqu’à 24 heures par défaut",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html",
+   "quote": "By default, EventBridge retries sending the event for 24 hours and up to 185 times"
+  },
+  {
+   "claim": "sans dead-letter queue, l’événement est perdu",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html",
+   "quote": "the event is dropped and EventBridge doesn't continue to process it"
+  },
+  {
+   "claim": "à heure fixe, prends plutôt EventBridge Scheduler",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html",
+   "quote": "We recommend that you use Scheduler to invoke targets on a schedule."
+  }
+ ],
+ "faq/messagerie/objects/Schema registry": [
+  {
+   "claim": "La découverte écrit le schéma de chaque événement",
+   "url": "https://aws.amazon.com/eventbridge/faqs/",
+   "quote": "the schema of each event sent to the event bus is automatically added to the registry"
+  },
+  {
+   "claim": "avec ses versions",
+   "url": "https://aws.amazon.com/eventbridge/faqs/",
+   "quote": "schema discovery will automatically create a new version of the schema in the registry"
+  },
+  {
+   "claim": "classes en Java, Python ou TypeScript",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-schema-code-bindings.html",
+   "quote": "You can generate code bindings for event schemas to speed up development in Golang, Java, Python, and TypeScript."
+  },
+  {
+   "claim": "il ne refuse pas un événement mal formé",
+   "url": "https://aws.amazon.com/blogs/compute/automating-event-validation-with-amazon-eventbridge-schema-discovery/",
+   "quote": "Events going directly to EventBridge are validated using third party schema validation libraries"
+  },
+  {
+   "claim": "Kafka ou Kinesis : Glue Schema Registry",
+   "url": "https://docs.aws.amazon.com/glue/latest/dg/schema-registry.html",
+   "quote": "you can manage and enforce schemas on your data streaming applications"
+  }
+ ],
+ "faq/messagerie/objects/Subscription filter policy": [
+  {
+   "claim": "Sans elle, chaque abonné reçoit tout",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html",
+   "quote": "By default, an Amazon SNS topic subscriber receives every message that's published to the topic."
+  },
+  {
+   "claim": "sur les attributs du message ou sur son contenu JSON",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html",
+   "quote": "Amazon SNS supports policies that act on the message attributes or on the message body, according to the filter policy scope that you set for the subscription."
+  },
+  {
+   "claim": "Un changement peut mettre plusieurs minutes à agir",
+   "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-subscription-filter-policies.html",
+   "quote": "Additions or changes to a subscription filter policy require up to 15 minutes to fully take effect."
+  }
+ ],
+ "faq/messagerie/objects/Target": [
+  {
+   "claim": "rôle IAM, ou politique de la ressource pour Lambda, SQS et SNS",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html",
+   "quote": "For Lambda, Amazon SNS, and Amazon SQS resources, EventBridge can use either an IAM execution role or a resource-based policy."
+  },
+  {
+   "claim": "regarde la métrique FailedInvocations",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html",
+   "quote": "EventBridge stops trying to deliver the event and publishes the FailedInvocations metric in CloudWatch"
+  },
+  {
+   "claim": "Une cible peut être un bus d’un autre compte",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+   "quote": "set up one or more rules that have the receiver account's event bus as the target"
+  },
+  {
+   "claim": "ou d’une autre Région",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-region.html",
+   "quote": "Specifying an event bus in another AWS Region as a target is part of creating the rule."
+  },
+  {
+   "claim": "passe par une API destination",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html",
+   "quote": "You can invoke one as the target of an event bus rule or pipe, just as you invoke an AWS service or resource."
+  }
+ ],
+ "faq/messagerie/objects/Visibility timeout": [
+  {
+   "claim": "30 secondes par défaut",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "The default visibility timeout for a queue is 30 seconds, but you can adjust this to match the time your application needs to process and delete a message."
+  },
+  {
+   "claim": "12 heures au plus",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "Keep in mind that the visibility timeout has a maximum limit of 12 hours from when the message is first received."
+  },
+  {
+   "claim": "un autre consommateur reprend le message",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "If you don't delete it before the timeout expires, the message becomes visible again in the queue and can be retrieved by another consumer."
+  },
+  {
+   "claim": "prolonge-le avec ChangeMessageVisibility",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+   "quote": "use the ChangeMessageVisibility action to extend the visibility timeout while processing the message"
   }
  ],
  "faq/migration/architectures/Oracle vers Aurora PostgreSQL": [
