@@ -1,6 +1,8 @@
 /* Toutes les valeurs du design. Le reste du CSS n'en invente aucune : `npm run design` le vérifie. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light dark; /* Celui de l'appareil, sauf choix dans le profil. */
+  &[data-theme='light'] { color-scheme: light; }
+  &[data-theme='dark'] { color-scheme: dark; }
 
   /* Surfaces, de la plus basse à la plus haute */
   --bg: light-dark(#eaf0f7, #0c1428);

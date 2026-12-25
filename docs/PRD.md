@@ -161,7 +161,7 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
   sans double comptage. Un mode hors ligne complet n'est pas prévu.
 - **Design** : règles et composants dans `docs/DESIGN.md`, contrôlés à chaque build.
 - **Accessibilité** : clavier (A à E, Entrée), lecteur d'écran, contrastes, animations réduites, écrans dès 320 px.
-- **Affichage** : clair et sombre, selon l'appareil. Installable sur l'écran d'accueil.
+- **Affichage** : clair ou sombre, au choix dans le profil, ou selon l'appareil. Installable sur l'écran d'accueil.
 - **Qualité** : tests, analyse du code et construction à chaque envoi sur `main`.
 
 ## 9. Architecture technique

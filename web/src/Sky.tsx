@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { t } from './lang'
+import { isDark, onTheme } from './theme'
 
 // Ciel procédural. `clear` va de 0 (couvert) à 100 (dégagé). Sans WebGL, le
 // dégradé CSS de .sky reste visible.
@@ -78,7 +79,6 @@ export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
     const at = (name: string) => gl.getUniformLocation(program, name)
     const [size, time, level, night] = [at('size'), at('time'), at('clear'), at('night')]
     const still = matchMedia('(prefers-reduced-motion: reduce)')
-    const dark = matchMedia('(prefers-color-scheme: dark)')
     const start = performance.now()
     let frame = 0
     let previous = -Infinity
@@ -92,7 +92,7 @@ export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
       gl!.uniform2f(size, w, h)
       gl!.uniform1f(time, 40 + (still.matches ? 0 : (now - start) / 1000))
       gl!.uniform1f(level, Math.min(1, Math.max(0, shown.current / 100)))
-      gl!.uniform1f(night, dark.matches ? 1 : 0)
+      gl!.uniform1f(night, isDark() ? 1 : 0)
       gl!.drawArrays(gl!.TRIANGLES, 0, 3)
     }
     function loop(now: number) {
@@ -115,12 +115,12 @@ export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
     const resize = new ResizeObserver(restart)
     resize.observe(el)
     still.addEventListener('change', restart)
-    dark.addEventListener('change', restart)
+    const off = onTheme(restart)
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
       still.removeEventListener('change', restart)
-      dark.removeEventListener('change', restart)
+      off()
     }
   }, [])
   return <div className="sky" aria-hidden="true"><canvas ref={canvas} /></div>

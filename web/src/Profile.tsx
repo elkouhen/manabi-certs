@@ -5,6 +5,7 @@ import { useLoad } from './hooks'
 import { t } from './lang'
 import { LangPicker } from './LangPicker'
 import { Retry } from './Retry'
+import { ThemePicker } from './ThemePicker'
 import { LinkRow } from './ui'
 
 export function Profile({ email, admin }: { email: string; admin: boolean }) {
@@ -36,6 +37,11 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
         </form>
       )}
       {status && <p className={status.ok ? 'good' : 'error'} role="status">{status.text}</p>}
+      <section>
+        <h2>{t('Thème', 'Theme')}</h2>
+        <ThemePicker />
+        <p className="hint">{t('Auto suit le réglage de ton appareil.', 'Auto follows your device setting.')}</p>
+      </section>
       <section>
         <h2>{t('Langue', 'Language')}</h2>
         <LangPicker />

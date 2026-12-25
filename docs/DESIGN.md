@@ -28,6 +28,7 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 | `styles/base.css` | Éléments HTML, grille de page, passage d'une page à l'autre |
 | `styles/components.css` | Horizon, surfaces, lignes, jauges, boutons, champs, navigation |
 | `styles/screens.css` | Ce qui ne sert qu'à un écran |
+| `theme.ts` | Thème choisi (Auto, Clair, Sombre), gardé sur l'appareil |
 | `hooks.ts` | Navigation en fondu, et dernière version connue des pages de lecture, affichée tout de suite puis mise à jour |
 | `ui.tsx` | `Horizon`, `Meter`, `Scale`, `LinkRow` |
 
