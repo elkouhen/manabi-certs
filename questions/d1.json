@@ -295,7 +295,7 @@
     "domain": 1,
     "task": "1.1",
     "topic": "Concurrence Lambda",
-    "stem": "A payment API uses Amazon API Gateway and a Java function in AWS Lambda. Every weekday at 09:00 traffic jumps from almost zero to 800 concurrent requests. Customers then see several seconds of latency for the first minutes, and traces show that the time is spent in the initialization of the function. Clients require a synchronous answer. The function has no SnapStart support because it uses a container image. The company does not want to pay for idle capacity in the evening. Which solution will meet these requirements?",
+    "stem": "A payment API uses Amazon API Gateway and a Java function in AWS Lambda. Every weekday at 09:00 traffic jumps from almost zero to 800 concurrent requests. Customers then see several seconds of latency for the first minutes, and traces show that the time is spent in the initialization of the function. Clients require a synchronous answer. The function has no SnapStart support because it mounts an Amazon EFS file system. The company does not want to pay for idle capacity in the evening. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
@@ -368,8 +368,8 @@
       "on every viewer request",
       "no network calls or request body access"
     ],
-    "takeaway": "Transformation légère à chaque requête : CloudFront Functions. Réseau, corps de requête ou calcul plus long : Lambda@Edge.",
-    "twist": "Et s'il fallait appeler une API externe ou lire le corps de la requête ? Il faudrait Lambda@Edge.",
+    "takeaway": "Transformation légère à chaque requête : CloudFront Functions. Corps de requête, plusieurs appels réseau ou calcul plus long : Lambda@Edge.",
+    "twist": "Et s'il fallait appeler une API externe ou lire le corps de la requête ? Il faudrait Lambda@Edge : une CloudFront function ne peut appeler qu'une origine de sa distribution.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
   },
   {
@@ -523,8 +523,8 @@
       {
         "id": "d",
         "ok": true,
-        "text": "Create an Amazon Bedrock knowledge base with the S3 bucket as its data source. Schedule a daily sync, and query the knowledge base with the RetrieveAndGenerate API.",
-        "why": "La base de connaissances gère découpage, embeddings, stockage vectoriel et citations. La synchronisation intègre les nouveaux fichiers."
+        "text": "Create an Amazon Bedrock managed knowledge base with the S3 bucket as its data source. Schedule a daily sync, and query the knowledge base with the AgenticRetrieveStream API.",
+        "why": "La base managée gère découpage, embeddings et stockage vectoriel, et l'API rédige la réponse avec ses citations. La synchronisation intègre les nouveaux fichiers. RetrieveAndGenerate ne marche pas avec une base managée."
       }
     ],
     "clues": [
@@ -1290,7 +1290,7 @@
     "domain": 1,
     "task": "1.5",
     "topic": "Apache Iceberg",
-    "stem": "A retailer stores five years of order history as partitioned Parquet files in Amazon S3. Privacy rules now require it to delete the rows of a customer within 72 hours of a request. Finance wants to query a table as it was at the end of a past quarter. Data engineers use Amazon EMR, analysts use Amazon Athena, and both must see the same data while writes are in progress. Which solution will meet these requirements with the LEAST data movement?",
+    "stem": "A retailer stores five years of order history as partitioned Parquet files in Amazon S3. Privacy rules now require it to delete the rows of a customer from the current data within 72 hours of a request, but closed quarters may be kept for accounting. Finance wants to query a table as it was at the end of a past quarter. Data engineers use Amazon EMR, analysts use Amazon Athena, and both must see the same data while writes are in progress. Which solution will meet these requirements with the LEAST data movement?",
     "options": [
       {
         "id": "a",
@@ -1302,7 +1302,7 @@
         "id": "b",
         "ok": true,
         "text": "Migrate the files to Apache Iceberg tables that are registered in the AWS Glue Data Catalog. Keep the snapshots or tags that finance needs, and expire the older snapshots.",
-        "why": "Iceberg apporte transactions ACID, modifications par ligne et time travel, lisibles par Athena, EMR, Redshift et Glue."
+        "why": "Iceberg apporte transactions ACID, modifications par ligne et time travel, lisibles par Athena, EMR, Redshift et Glue. Un snapshot gardé contient encore les lignes supprimées : pour un effacement total, il faut aussi l'expirer."
       },
       {
         "id": "c",
@@ -1729,8 +1729,8 @@
       {
         "id": "d",
         "ok": true,
-        "text": "Convert the function to a Lambda durable function. Wrap the business logic in durable steps, and suspend the execution with a callback until the confirmation arrives.",
-        "why": "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an."
+        "text": "Move the code to a new Lambda durable function. Wrap the business logic in durable steps, and suspend the execution with a callback until the confirmation arrives.",
+        "why": "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an. Ce mode se choisit à la création de la fonction, jamais après."
       }
     ],
     "clues": [
@@ -1940,7 +1940,7 @@
       {
         "id": "d",
         "ok": true,
-        "text": "Define an ECR lifecycle policy with one rule that keeps 20 images with the release tag prefix and one rule that expires untagged images after three days. Apply it to all of the repositories from a template.",
+        "text": "Define an ECR lifecycle policy that keeps 20 images with the release tag prefix and expires untagged images after three days. Apply it to the repositories with AWS CloudFormation.",
         "why": "La politique combine des règles par nombre et par âge, sans code."
       }
     ],
@@ -2304,7 +2304,7 @@
         "id": "b",
         "ok": false,
         "text": "Create a full mesh of VPC peering connections between the production VPCs, and another between the development VPCs. Connect each branch office to every Region with AWS Site-to-Site VPN.",
-        "why": "Près de 20 000 liaisons, sans transitivité ni segmentation."
+        "why": "Des milliers de liaisons à gérer à la main, sans transitivité ni politique centrale."
       },
       {
         "id": "c",
@@ -2994,7 +2994,7 @@
     "domain": 1,
     "task": "1.2",
     "topic": "Extraire depuis des documents variés",
-    "stem": "An insurer receives 30,000 claims per month as scanned forms, photos of damage, and recorded phone calls. An employee types the policy number, the date, and the type of damage into the claims system. The insurer wants to extract these structured fields from all of the content with one managed API, with a confidence score so that uncertain cases go to a human. It has no team to train models or to orchestrate several services. Which solution will meet these requirements?",
+    "stem": "An insurer receives 30,000 claims per month as scanned forms, photos of damage, and recorded phone calls. An employee types the policy number, the date, and the type of damage into the claims system. The insurer wants to extract these structured fields from all of the content with one managed API. It also wants a confidence score for the fields of the forms, so that uncertain forms go to a human. It has no team to train models or to orchestrate several services. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
@@ -3011,8 +3011,8 @@
       {
         "id": "c",
         "ok": true,
-        "text": "Create an Amazon Bedrock Data Automation project with blueprints that describe the fields. Send all of the content to it, and route the results with a low confidence score to a human.",
-        "why": "Une seule API extrait des champs structurés depuis documents, images, audio et vidéo."
+        "text": "Create an Amazon Bedrock Data Automation project with blueprints that describe the fields. Send all of the content to it, and route the forms with a low confidence score to a human.",
+        "why": "Une seule API extrait des champs structurés depuis documents, images, audio et vidéo. Le score de confiance vaut pour les documents, pas pour les images ni le son."
       },
       {
         "id": "d",

@@ -649,7 +649,7 @@
     "domain": 5,
     "task": "5.3",
     "topic": "Observabilité multi-comptes",
-    "stem": "A central operations team troubleshoots applications in 35 accounts of an organization. During an incident, the engineers sign in to one account after the other. They want to search the logs, metrics, and traces of all of the accounts from one monitoring account in the same Region, without copying the data. New accounts must be included without manual work. Which combination of steps will meet these requirements? (Select TWO.)",
+    "stem": "A central operations team troubleshoots applications in 35 accounts of an organization. During an incident, the engineers sign in to one account after the other. They want to search the logs, metrics, and traces of all of the accounts from one monitoring account in the same Region, without copying the logs or the metrics. New accounts must be included without manual work. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -661,7 +661,7 @@
         "id": "b",
         "ok": true,
         "text": "Create a sink for CloudWatch cross-account observability in the monitoring account, with a policy that allows the organization.",
-        "why": "Le sink reçoit les liens des comptes sources. Les données restent chez eux et se consultent depuis le compte de supervision, traces comprises."
+        "why": "Le sink reçoit les liens des comptes sources. Logs et métriques restent chez eux et se consultent depuis le compte de supervision. Les traces y sont copiées, et la première copie est gratuite."
       },
       {
         "id": "c",
@@ -684,10 +684,10 @@
     ],
     "clues": [
       "logs, metrics, and traces of all of the accounts",
-      "without copying the data",
+      "without copying the logs or the metrics",
       "New accounts must be included without manual work"
     ],
-    "takeaway": "Voir sans copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3.",
+    "takeaway": "Voir logs et métriques sans les copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3.",
     "twist": "Et s'il fallait garder les logs 7 ans dans un compte central ? Des abonnements vers Firehose et S3 conviendraient.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
   },
@@ -1757,7 +1757,7 @@
         "id": "c",
         "ok": false,
         "text": "Add a Lambda function that waits for 15 minutes as a custom resource between the instance and the next resources of the stack in the template.",
-        "why": "Une attente fixe ne détecte pas un échec, et Lambda s'arrête à 15 minutes."
+        "why": "Une attente fixe ne détecte pas un échec : elle est trop longue ou trop courte."
       },
       {
         "id": "d",
@@ -2113,7 +2113,7 @@
       {
         "id": "a",
         "ok": false,
-        "text": "Move all of the log groups to the Infrequent Access log class, because the price of the ingestion of the logs in this class is lower.",
+        "text": "Move all of the log groups to the Essentials (formerly Infrequent Access) log class, because the price of the ingestion of the logs in this class is lower.",
         "why": "L'ingestion baisse, mais chaque recherche lit toujours tout."
       },
       {

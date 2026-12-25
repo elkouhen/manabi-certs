@@ -3507,7 +3507,7 @@
     "id": "c",
     "ok": false,
     "text": "Import all of the subscribers into the user pool with a CSV file that contains the user names, the attributes, and the hashes of the passwords.",
-    "why": "L'import CSV n'accepte pas les mots de passe : chaque abonné devrait en créer un nouveau."
+    "why": "L'import CSV n'accepte que des hachages d'algorithmes courants, comme bcrypt ou Argon2id. Ici, chaque abonné devrait choisir un nouveau mot de passe."
    },
    {
     "id": "d",
@@ -4990,7 +4990,7 @@
    "agents",
    "bedrock"
   ],
-  "stem": "A bank has a chat assistant that is built with Amazon Bedrock Agents. It can read the balance of an account, and it can also make a transfer. In a test, a text that was hidden in a document convinced the agent to start a transfer that the customer had not requested. The customer must see and accept each transfer in the chat before it happens. Reading the balance must stay immediate. The bank wants to use a function of the service. Which solution will meet these requirements?",
+  "stem": "A bank has a chat assistant that is built with Amazon Bedrock Agents Classic. It can read the balance of an account, and it can also make a transfer. In a test, a text that was hidden in a document convinced the agent to start a transfer that the customer had not requested. The customer must see and accept each transfer in the chat before it happens. Reading the balance must stay immediate. The bank wants to use a function of the service. Which solution will meet these requirements?",
   "options": [
    {
     "id": "a",
@@ -5232,13 +5232,13 @@
     "id": "b",
     "ok": true,
     "text": "Install the CloudWatch agent on the instances to publish memory utilization, and activate the enhanced infrastructure metrics preference in Compute Optimizer.",
-    "why": "Sans agent, EC2 ne publie pas la mémoire. L'option étendue analyse jusqu'à 3 mois au lieu de 14 jours, et voit donc les pics mensuels."
+    "why": "Sans agent, EC2 ne publie pas la mémoire. L'option étendue analyse jusqu'à 93 jours au lieu de 14, et voit donc plusieurs pics mensuels."
    },
    {
     "id": "c",
     "ok": false,
     "text": "Turn on detailed monitoring for all of the instances, so that the metrics are published every minute and Compute Optimizer can see the short peaks.",
-    "why": "Des mesures plus fréquentes, mais toujours sans la mémoire et sur 14 jours."
+    "why": "Des mesures plus fréquentes, mais toujours sans la mémoire et sur 14 jours par défaut."
    },
    {
     "id": "d",
@@ -5252,7 +5252,7 @@
    "peak at the end of each month",
    "does not want to buy a third-party tool"
   ],
-  "takeaway": "Compute Optimizer fiable : mémoire via l'agent CloudWatch, et métriques étendues pour voir au-delà de 14 jours.",
+  "takeaway": "Compute Optimizer fiable : mémoire via l'agent CloudWatch, et période allongée. 14 jours par défaut, 32 sans supplément, 93 avec les métriques étendues.",
   "twist": "Et si la charge n'avait aucun pic mensuel ? L'analyse gratuite sur 14 jours suffirait, avec l'agent pour la mémoire.",
   "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/metrics.html"
  },
@@ -6551,7 +6551,7 @@
    {
     "id": "a",
     "ok": false,
-    "text": "Send all of the logs to CloudWatch Logs with the Infrequent Access class, and rebuild the dashboards for the last seven days in CloudWatch.",
+    "text": "Send all of the logs to CloudWatch Logs with the Essentials (formerly Infrequent Access) class, and rebuild the dashboards for the last seven days in CloudWatch.",
     "why": "Les tableaux de bord doivent rester dans le domaine."
    },
    {
@@ -8876,7 +8876,7 @@
     "id": "c",
     "ok": false,
     "text": "Activate a CloudFormation Hook with the 60 rules in all of the accounts, and show the message of the failed stack to the developer in the pull request.",
-    "why": "Le Hook agit au déploiement, dans AWS, et ne voit pas Terraform."
+    "why": "Le Hook agit au déploiement, dans AWS : trop tard pour la demande de fusion."
    },
    {
     "id": "d",
@@ -9752,8 +9752,8 @@
    {
     "id": "c",
     "ok": true,
-    "text": "Create a CloudWatch alarm on the InvocationThrottles metric of Amazon Bedrock for the model.",
-    "why": "Cette métrique compte les requêtes refusées par limitation."
+    "text": "Create a CloudWatch alarm on the InvocationClientErrors metric of Amazon Bedrock for the model.",
+    "why": "Cette métrique compte les requêtes refusées pour dépassement de quota, avec les autres erreurs du client. InvocationThrottles ne les compte pas."
    },
    {
     "id": "d",
@@ -9773,7 +9773,7 @@
    "before the first words",
    "refused because of the quota"
   ],
-  "takeaway": "Assistant en flux : suivre TimeToFirstToken. Quota : InvocationThrottles. Coût : jetons en entrée et en sortie.",
+  "takeaway": "Assistant en flux : suivre TimeToFirstToken. Quota dépassé : InvocationClientErrors. Coût : jetons en entrée et en sortie.",
   "twist": "Et si les refus augmentent ? Un profil d'inférence inter-Régions, puis une hausse de quota.",
   "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html"
  },
@@ -9926,7 +9926,7 @@
   "topics": [
    "ec2"
   ],
-  "stem": "An Auto Scaling group has eight Amazon EC2 instances that work at 85% of their capacity. When an instance is unhealthy, or when Auto Scaling balances the zones, the group terminates the instance before the new one is ready, and the other instances are overloaded for four minutes. The company accepts to pay for some additional instances during a replacement. The rule must apply to all of the types of replacement. Which solution will meet these requirements?",
+  "stem": "An Auto Scaling group has eight Amazon EC2 instances that work at 85% of their capacity. When an instance is unhealthy, or when it reaches its maximum lifetime, the group terminates the instance before the new one is ready, and the other instances are overloaded for four minutes. The company accepts to pay for some additional instances during a replacement. The rule must apply to all of the types of replacement. Which solution will meet these requirements?",
   "options": [
    {
     "id": "a",
