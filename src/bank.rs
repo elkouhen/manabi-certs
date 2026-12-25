@@ -1,4 +1,5 @@
 //! Banque de questions, embarquée dans le binaire.
+use crate::lang;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::LazyLock};
 
@@ -83,6 +84,8 @@ pub struct Faq {
     /// À quoi sert le sujet, en deux phrases : lu en premier.
     pub intro: String,
     pub doc: String,
+    /// Les FAQ officielles des services du sujet, sur aws.amazon.com.
+    pub aws_faqs: Vec<AwsFaq>,
     /// Schémas d'intégration courants avec d'autres services.
     pub architectures: Vec<FaqArchitecture>,
     /// Durées, tailles, quotas et taux à retenir, relevés dans la documentation AWS.
@@ -90,6 +93,12 @@ pub struct Faq {
     /// Les composants à savoir nommer (Transit Gateway : attachment, association…).
     pub objects: Vec<FaqObject>,
     pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct AwsFaq {
+    pub name: String,
+    pub url: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -114,6 +123,12 @@ pub struct FaqObject {
     pub group: String,
     pub name: String,
     pub what: String,
+    /// Explication plus longue, écrite quand l'administrateur la demande.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub more: Option<String>,
+    /// La page AWS qui va avec `more`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doc: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -141,14 +156,19 @@ pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../questions/faq.json")).expect("FAQ JSON valide")
 });
 
-/// L'élément de la FAQ d'un sujet qui porte ce nom : objet, question, chiffre ou architecture.
-pub fn has_entry(topic: &str, label: &str) -> bool {
-    FAQ.get(topic).is_some_and(|f| {
-        f.objects.iter().any(|o| o.name == label)
-            || f.items.iter().any(|i| i.q == label)
-            || f.numbers.iter().any(|n| n.what == label)
-            || f.architectures.iter().any(|a| a.name == label)
-    })
+/// Les noms des éléments de la FAQ d'un sujet : objets, questions, chiffres et architectures.
+fn labels(f: &Faq) -> impl Iterator<Item = &str> {
+    let objects = f.objects.iter().map(|o| &o.name);
+    let items = f.items.iter().map(|i| &i.q);
+    let numbers = f.numbers.iter().map(|n| &n.what);
+    let architectures = f.architectures.iter().map(|a| &a.name);
+    objects.chain(items).chain(numbers).chain(architectures).map(String::as_str)
+}
+
+/// L'élément de la FAQ qui porte ce nom, en français ou en anglais. Renvoie son nom français.
+pub fn entry(topic: &str, label: &str) -> Option<&'static str> {
+    let faq = FAQ.get(topic)?;
+    labels(faq).find(|l| *l == label).or_else(|| labels(faq).find(|l| lang::english(l) == label))
 }
 
 pub fn topic(id: &str) -> Option<&'static Topic> {
@@ -173,16 +193,38 @@ mod tests {
     #[test]
     fn every_faq_entry_can_be_flagged() {
         for (topic, f) in FAQ.iter() {
-            let labels = f.objects.iter().map(|o| &o.name)
-                .chain(f.items.iter().map(|i| &i.q))
-                .chain(f.numbers.iter().map(|n| &n.what))
-                .chain(f.architectures.iter().map(|a| &a.name));
-            for label in labels {
-                assert!(has_entry(topic, label) && !label.contains('\u{a0}') && label.chars().count() <= 300, "{label}");
+            for label in labels(f) {
+                assert_eq!(entry(topic, label), Some(label));
+                assert_eq!(entry(topic, lang::english(label)), Some(label), "deux éléments de même nom en anglais");
+                assert!(!label.contains('\u{a0}') && label.chars().count() <= 300, "{label}");
             }
         }
-        assert!(!has_entry("iam", "inconnu") && !has_entry("inconnu", "Role"));
+        assert!(entry("iam", "inconnu").is_none() && entry("inconnu", "Role").is_none());
     }
+
+    #[test]
+    fn details_come_with_their_source() {
+        let detailed: Vec<_> = FAQ.values().flat_map(|f| &f.objects).filter(|o| o.more.is_some() || o.doc.is_some()).collect();
+        assert!(detailed.len() >= 48);
+        for o in detailed {
+            let (more, doc) = (o.more.as_deref().unwrap_or(""), o.doc.as_deref().unwrap_or(""));
+            assert!(more.len() > 150 && more.len() < 1500, "{} : {}", o.name, more.len());
+            assert!(doc.starts_with("https://docs.aws.amazon.com/"), "{} : {doc}", o.name);
+        }
+    }
+
+    #[test]
+    fn every_topic_links_to_the_aws_faqs() {
+        for (id, faq) in FAQ.iter() {
+            assert!(!faq.aws_faqs.is_empty(), "{id}");
+            for f in &faq.aws_faqs {
+                assert!(!f.name.is_empty(), "{id}");
+                let page = f.url.strip_prefix("https://aws.amazon.com/").expect(&f.url);
+                assert!(page.ends_with("/faqs/") || page.ends_with("/faq/"), "{id} : {}", f.url);
+            }
+        }
+    }
+
     use std::collections::HashSet;
 
     #[test]

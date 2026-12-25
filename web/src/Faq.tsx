@@ -5,6 +5,7 @@ import { Icon } from './Icon'
 import { Retry } from './Retry'
 import { plain } from './Topics'
 import { useWanted, WantMore } from './Wanted'
+import { t } from './lang'
 
 type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords'> & { faq: TopicDetail['faq'] }
 
@@ -15,8 +16,8 @@ function FaqHead({ by }: { by: 'services' | 'architectures' }) {
   return (
     <>
       <h1>FAQ</h1>
-      <nav className="segments" aria-label="Contenu de la FAQ">
-        <a href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>Par service</a>
+      <nav className="segments" aria-label={t('Contenu de la FAQ', 'FAQ content')}>
+        <a href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
         <a href="#/faq/architectures" aria-current={by === 'architectures' ? 'page' : undefined}>Architectures</a>
       </nav>
     </>
@@ -32,7 +33,7 @@ export function Architectures() {
   return (
     <main className="page" aria-busy={!data}>
       <FaqHead by="architectures" />
-      <p className="lead">Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.</p>
+      <p className="lead">{t("Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.", 'The combinations of services to recognize in a question, from basics to advanced.')}</p>
       {chapters.map((chapter, i) => (
         <section key={chapter} className="chapter">
           <h2>{i + 1}. {chapter}</h2>
@@ -64,7 +65,7 @@ export function Faq() {
   const has = (text: string) => words.every((w) => plain(text).includes(w))
   const services = (data ?? []).filter((e) => has(`${e.name} ${e.group} ${e.keywords} ${e.faq.intro}`))
   const answers = words.length === 0 ? [] : (data ?? [])
-    .map((e) => ({ ...e, items: e.faq.items.filter((i) => has(`${i.q} ${i.a}`)), objects: e.faq.objects.filter((o) => has(`${o.name} ${o.what}`)),
+    .map((e) => ({ ...e, items: e.faq.items.filter((i) => has(`${i.q} ${i.a}`)), objects: e.faq.objects.filter((o) => has(`${o.name} ${o.what} ${o.more ?? ''}`)),
       numbers: e.faq.numbers.filter((n) => has(`${n.value} ${n.what}`)),
       architectures: e.faq.architectures.filter((a) => has(`${a.name} ${a.flow.join(' ')} ${a.what}`)) }))
     .filter((e) => e.items.length + e.objects.length + e.numbers.length + e.architectures.length)
@@ -76,11 +77,11 @@ export function Faq() {
       <label className="search">
         <Icon name="search" />
         <input type="search" value={search} onChange={(e) => { lastSearch = e.target.value; setSearch(e.target.value) }}
-          placeholder="Objet, service, mot" aria-label="Chercher dans les FAQ" />
+          placeholder={t('Objet, service, mot', 'Resource, service, word')} aria-label={t('Chercher dans les FAQ', 'Search the FAQs')} />
       </label>
       {words.length > 0 && data && (
         <p className="lead" role="status">
-          {total ? `${plural(total, 'résultat')} pour « ${search.trim()} »` : services.length ? 'Aucune réponse avec ces mots, mais ce service correspond.' : 'Rien trouvé. Essaie un mot plus court, comme « quota » ou « chiffrement ».'}
+          {total ? t(`${plural(total, 'résultat')} pour « ${search.trim()} »`, `${plural(total, 'result')} for “${search.trim()}”`) : services.length ? t('Aucune réponse avec ces mots, mais ce service correspond.', 'No answer with these words, but this service matches.') : t('Rien trouvé. Essaie un mot plus court, comme « quota » ou « chiffrement ».', 'Nothing found. Try a shorter word, such as “quota” or “encryption”.')}
         </p>
       )}
       {words.length > 0 && services.length > 0 && (
@@ -116,18 +117,18 @@ export function FaqTopic({ id }: { id: string }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <a className="back" href="#/faq">Toutes les FAQ</a>
+      <a className="back" href="#/faq">{t('Toutes les FAQ', 'All FAQs')}</a>
       <h1>{data.name}</h1>
-      <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>Voir les {data.questions.length} questions<Icon name="arrow" /></a>} />
+      <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
     </main>
   )
 }
 
 const PARTS = {
-  comprendre: { name: 'Comprendre', goal: 'Le vocabulaire, une famille à la fois.', questions: 'À quoi ça sert' },
-  choisir: { name: 'Choisir', goal: "Trancher entre deux solutions proches : c'est le cœur de l'examen.", questions: null },
-  assembler: { name: 'Assembler', goal: 'Relier les services entre eux.', questions: 'Comment faire' },
-  retenir: { name: 'Retenir', goal: 'Les limites et les pièges. Cherche la réponse avant de l\'ouvrir.', questions: 'Limites et pièges' },
+  comprendre: { name: t('Comprendre', 'Understand'), goal: t('Le vocabulaire, une famille à la fois.', 'The vocabulary, one family at a time.'), questions: t('À quoi ça sert', 'What it is for') },
+  choisir: { name: t('Choisir', 'Choose'), goal: t("Trancher entre deux solutions proches : c'est le cœur de l'examen.", 'Deciding between two similar solutions: this is the heart of the exam.'), questions: null },
+  assembler: { name: t('Assembler', 'Build'), goal: t('Relier les services entre eux.', 'Connecting services to each other.'), questions: t('Comment faire', 'How to do it') },
+  retenir: { name: t('Retenir', 'Remember'), goal: t("Les limites et les pièges. Cherche la réponse avant de l'ouvrir.", 'Limits and traps. Try to answer before you open it.'), questions: t('Limites et pièges', 'Limits and traps') },
 } as const
 type Part = keyof typeof PARTS
 const ORDER = Object.keys(PARTS) as Part[]
@@ -148,10 +149,10 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   return (
     <>
       <p className="intro">{faq.intro}</p>
-      <div className="segments parts" role="group" aria-label="Étapes de lecture" ref={top} tabIndex={-1}>
+      <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')} ref={top} tabIndex={-1}>
         {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => setPart(p)}>{PARTS[p].name}</button>)}
       </div>
-      <p className="lead">{goal}{admin && " Le drapeau demande plus de détails."}</p>
+      <p className="lead">{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
       {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (
         <section key={group} className="family">
           <h3>{group}</h3>
@@ -160,13 +161,19 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       ))}
       {part === 'assembler' && <Flows topic={topic} architectures={faq.architectures} />}
       {part === 'retenir' && <>
-        <h2>Chiffres à connaître</h2>
+        <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
         <Numbers topic={topic} numbers={faq.numbers} />
-        <p className="hint">Relevés dans la documentation AWS en décembre 2026.</p>
+        <p className="hint">{t('Relevés dans la documentation AWS en décembre 2026.', 'Taken from the AWS documentation in December 2026.')}</p>
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
-      {next ? <button className="secondary" onClick={() => follow(next)}>Suite : {PARTS[next].name.toLowerCase()}</button> : then}
-      <a className="back" href={faq.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
+      {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
+      <section className="sources">
+        <h2>{t('Sur le site AWS', 'On the AWS website')}</h2>
+        <ul>
+          {faq.aws_faqs.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{t(`FAQ ${f.name}`, `${f.name} FAQs`)}</a></li>)}
+          <li><a href={faq.doc} target="_blank" rel="noreferrer">Documentation</a></li>
+        </ul>
+      </section>
     </>
   )
 }
@@ -192,7 +199,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
     <>
       <ol>{a.flow.map((step, i) => <li key={i}>{step}</li>)}</ol>
       <p>{a.what}</p>
-      <a href={a.doc} target="_blank" rel="noreferrer" aria-label={`Documentation AWS : ${a.name}`}>Documentation AWS</a>
+      <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation AWS : ${a.name}`, `AWS documentation: ${a.name}`)}>{t('Documentation AWS', 'AWS documentation')}</a>
       <WantMore topic={topic} label={a.name} text />
     </>
   )
@@ -209,8 +216,19 @@ function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq'
 function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq']['objects'] }) {
   return (
     <dl className="tile objects">
-      {objects.map((o) => <div key={o.name}><dt lang="en">{o.name}</dt><dd>{o.what}<WantMore topic={topic} label={o.name} /></dd></div>)}
+      {objects.map((o) => <div key={o.name}><dt lang="en">{o.name}</dt><dd>{o.what}{o.more && <More object={o} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
     </dl>
+  )
+}
+
+/** Explication plus longue, ouverte à la demande. */
+function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) {
+  return (
+    <details className="more">
+      <summary aria-label={t(`En savoir plus : ${o.name}`, `Learn more: ${o.name}`)}>{t('En savoir plus', 'Learn more')}</summary>
+      <p>{o.more}</p>
+      <a href={o.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation AWS : ${o.name}`, `AWS documentation: ${o.name}`)}>{t('Documentation AWS', 'AWS documentation')}</a>
+    </details>
   )
 }
 

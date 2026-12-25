@@ -2,6 +2,20 @@
   "iam": {
     "intro": "Qui a le droit de faire quoi. IAM accorde les droits, Identity Center connecte les employés et Cognito les clients de tes applications.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "aws_faqs": [
+      {
+        "name": "IAM",
+        "url": "https://aws.amazon.com/iam/faqs/"
+      },
+      {
+        "name": "IAM Identity Center",
+        "url": "https://aws.amazon.com/iam/identity-center/faqs/"
+      },
+      {
+        "name": "Cognito",
+        "url": "https://aws.amazon.com/cognito/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Employés vers plusieurs comptes",
@@ -120,7 +134,9 @@
       {
         "group": "Politiques",
         "name": "Trust policy",
-        "what": "La politique d'un rôle qui dit qui peut le prendre."
+        "what": "La politique d'un rôle qui dit qui peut le prendre.",
+        "more": "Un rôle a deux politiques. La trust policy dit qui peut le prendre : un compte, un rôle, un service comme Lambda, ou un fournisseur d'identité. La politique de permissions dit ce que le rôle permet ensuite. Entre deux comptes, il faut les deux côtés : la trust policy nomme l'autre compte, et l'appelant doit avoir le droit sts:AssumeRole. Pour un prestataire, ajoute une condition sts:ExternalId.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
       },
       {
         "group": "Politiques",
@@ -145,7 +161,9 @@
       {
         "group": "Politiques",
         "name": "Condition key",
-        "what": "Le critère d'une politique : MFA, Région, organisation, étiquette."
+        "what": "Le critère d'une politique : MFA, Région, organisation, étiquette.",
+        "more": "Elle s'écrit dans le bloc Condition d'une politique. Les clés globales commencent par aws: et servent à tous les services : aws:PrincipalOrgID (mon organisation), aws:RequestedRegion (la Région), aws:SourceVpce (le VPC endpoint), aws:MultiFactorAuthPresent (la MFA). D'autres sont propres à un service, comme s3:VersionId. Piège : une clé peut être absente de la requête, et les opérateurs en IfExists gèrent ce cas.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
       },
       {
         "group": "Politiques",
@@ -170,7 +188,9 @@
       {
         "group": "Accès des employés",
         "name": "Permission set",
-        "what": "Le modèle de droits d'Identity Center, déployé dans les comptes."
+        "what": "Le modèle de droits d'Identity Center, déployé dans les comptes.",
+        "more": "Tu l'écris une fois, puis tu l'attribues à un groupe dans plusieurs comptes. Identity Center crée alors un rôle IAM dans chaque compte et le tient à jour : modifie le modèle, tous les comptes suivent. Il accepte des politiques gérées, une politique inline, une permissions boundary et une durée de session. À l'examen : donner le même accès aux employés dans de nombreux comptes, sans utilisateur IAM.",
+        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
       },
       {
         "group": "Accès des employés",
@@ -215,7 +235,9 @@
       {
         "group": "Accès des clients et des applications",
         "name": "Verified Permissions policy store",
-        "what": "Les politiques Cedar qui décident des droits dans une application."
+        "what": "Les politiques Cedar qui décident des droits dans une application.",
+        "more": "Ton application demande « cet utilisateur peut-il faire cette action sur cet objet ? » et reçoit Allow ou Deny. Les règles, en langage Cedar, vivent dans le policy store et non dans le code. AWS conseille un store par application, ou un par client dans une application multi-tenant. Ne confonds pas : Cognito dit qui est l'utilisateur, Verified Permissions dit ce qu'il peut faire, IAM protège les ressources AWS.",
+        "doc": "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/policy-stores.html"
       },
       {
         "group": "Accès des clients et des applications",
@@ -359,6 +381,16 @@
   "organizations": {
     "intro": "Gérer beaucoup de comptes comme un seul ensemble. Organizations les range et fixe des limites, Control Tower les crée déjà conformes.",
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "aws_faqs": [
+      {
+        "name": "Organizations",
+        "url": "https://aws.amazon.com/organizations/faqs/"
+      },
+      {
+        "name": "Control Tower",
+        "url": "https://aws.amazon.com/controltower/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Nouveaux comptes prêts à l'emploi",
@@ -456,12 +488,16 @@
       {
         "group": "Structure",
         "name": "Delegated administrator",
-        "what": "Le compte qui gère un service pour toute l'organisation."
+        "what": "Le compte qui gère un service pour toute l'organisation.",
+        "more": "Un compte membre reçoit la gestion d'un service, par exemple GuardDuty ou Security Hub confiés au compte sécurité. Le compte de gestion sert ainsi le moins possible, ce qui compte car les SCP ne le limitent pas. Il faut d'abord activer le trusted access du service. À l'examen : « centraliser la sécurité sans utiliser le compte de gestion ».",
+        "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_delegated_admin.html"
       },
       {
         "group": "Structure",
         "name": "Trusted access",
-        "what": "L'autorisation donnée à un service AWS d'agir dans toute l'organisation."
+        "what": "L'autorisation donnée à un service AWS d'agir dans toute l'organisation.",
+        "more": "Une fois activé, le service peut créer son rôle (service-linked role) dans chaque compte et y travailler pour toi. C'est l'étape qui précède un delegated administrator, un StackSet « service-managed » ou un trail d'organisation. Il ne change pas les droits de tes utilisateurs. AWS conseille de l'activer et de le couper depuis le service lui-même, qui prépare et nettoie ses ressources.",
+        "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html"
       },
       {
         "group": "Structure",
@@ -486,12 +522,16 @@
       {
         "group": "Politiques de gestion",
         "name": "Declarative policy",
-        "what": "Un réglage de service imposé partout, comme bloquer les AMI publiques."
+        "what": "Un réglage de service imposé partout, comme bloquer les AMI publiques.",
+        "more": "Tu déclares l'état voulu pour EC2, VPC et EBS, et AWS le maintient partout, même quand de nouvelles API apparaissent. Une SCP refuse des appels d'API ; ici, c'est le réglage du service lui-même qui est imposé. Tu peux afficher un message d'erreur qui renvoie vers ton wiki, et sortir un rapport de l'état des comptes avant de l'appliquer.",
+        "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ec2.html"
       },
       {
         "group": "Politiques de gestion",
         "name": "Tag policy",
-        "what": "Les étiquettes et valeurs admises."
+        "what": "Les étiquettes et valeurs admises.",
+        "more": "Elle fixe l'écriture des clés et les valeurs admises, par exemple CostCenter et non costcenter. Par défaut, elle signale les écarts. Avec l'option enforced, elle refuse une étiquette non conforme sur les types de ressources choisis. Piège : elle n'oblige pas à mettre une étiquette. Pour refuser une création sans étiquette, utilise une SCP avec la condition aws:RequestTag.",
+        "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html"
       },
       {
         "group": "Politiques de gestion",
@@ -700,6 +740,20 @@
   "vpc": {
     "intro": "Ton réseau privé dans AWS. Tu choisis les adresses, ce qui touche Internet et ce qui reste isolé. PrivateLink relie un service sans l'exposer.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "aws_faqs": [
+      {
+        "name": "VPC",
+        "url": "https://aws.amazon.com/vpc/faqs/"
+      },
+      {
+        "name": "PrivateLink",
+        "url": "https://aws.amazon.com/privatelink/faqs/"
+      },
+      {
+        "name": "VPC Lattice",
+        "url": "https://aws.amazon.com/vpc/lattice/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Application web à trois niveaux",
@@ -875,12 +929,16 @@
       {
         "group": "Filtrage et inspection",
         "name": "AWS Network Firewall",
-        "what": "Le pare-feu géré du VPC : domaines, signatures Suricata, inspection TLS."
+        "what": "Le pare-feu géré du VPC : domaines, signatures Suricata, inspection TLS.",
+        "more": "Il inspecte le trafic qui entre, sort ou circule entre VPC, y compris par Transit Gateway, VPN ou Direct Connect. Il filtre par nom de domaine et par règles compatibles Suricata, ce que ne font ni les security groups ni les network ACL. Compare : WAF protège une application web au niveau HTTP. Firewall Manager déploie ces pare-feu dans toute l'organisation. À l'examen : « n'autoriser la sortie que vers certains domaines ».",
+        "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
       },
       {
         "group": "Filtrage et inspection",
         "name": "Firewall endpoint",
-        "what": "Le point où les routes envoient le trafic à inspecter par Network Firewall."
+        "what": "Le point où les routes envoient le trafic à inspecter par Network Firewall.",
+        "more": "Crée-en un par AZ, dans un sous-réseau réservé : il ne protège pas celui où il se trouve. Rien n'est inspecté tant que les tables de routage n'y envoient pas le trafic, à l'aller comme au retour. Pour le trafic entrant, une table de routage s'attache à l'internet gateway. Piège classique : un retour qui évite le pare-feu, et la connexion est coupée.",
+        "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-components.html"
       },
       {
         "group": "Filtrage et inspection",
@@ -905,7 +963,9 @@
       {
         "group": "Accès privés",
         "name": "Resource endpoint",
-        "what": "Un accès PrivateLink à une base ou une IP précise, sans load balancer."
+        "what": "Un accès PrivateLink à une base ou une IP précise, sans load balancer.",
+        "more": "Le propriétaire crée une resource gateway dans son VPC, décrit la ressource (base RDS, IP ou nom de domaine), puis la partage avec AWS RAM. Le consommateur crée l'endpoint et s'y connecte avec une IP privée. TCP seulement, et toujours du consommateur vers la ressource. À l'examen : ouvrir une seule base à un autre compte, sans peering ni Network Load Balancer.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-resources.html"
       },
       {
         "group": "Accès privés",
@@ -935,12 +995,16 @@
       {
         "group": "Accès privés",
         "name": "VPC Lattice service network",
-        "what": "Relie des services entre VPC et comptes, avec contrôle IAM."
+        "what": "Relie des services entre VPC et comptes, avec contrôle IAM.",
+        "more": "Tu y ranges des services et tu y associes des VPC : tout client d'un VPC associé peut appeler ces services, même si les plages d'adresses se chevauchent. Un VPC ne s'associe qu'à un seul service network, mais des endpoints permettent d'en joindre d'autres. Une auth policy au niveau du réseau fixe une règle commune, comme « seulement mon organisation ». Il se partage entre comptes avec AWS RAM.",
+        "doc": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/service-networks.html"
       },
       {
         "group": "Accès privés",
         "name": "VPC Lattice service",
-        "what": "Une application publiée dans Lattice, avec règles de routage et auth policy."
+        "what": "Une application publiée dans Lattice, avec règles de routage et auth policy.",
+        "more": "Il ressemble à un Application Load Balancer sans load balancer à gérer : listener, règles et target groups. Les cibles peuvent être des instances, des IP, des fonctions Lambda, des tâches ECS, des pods Kubernetes ou un ALB. Son auth policy décide, avec IAM, quel service peut l'appeler. À l'examen : des microservices répartis sur plusieurs VPC et comptes, sans peering ni sidecar.",
+        "doc": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
       },
       {
         "group": "Adresses et routage",
@@ -950,7 +1014,9 @@
       {
         "group": "Adresses et routage",
         "name": "VPC Route Server",
-        "what": "Met à jour les tables de routage en BGP, pour basculer entre appliances."
+        "what": "Met à jour les tables de routage en BGP, pour basculer entre appliances.",
+        "more": "Tes appliances, comme deux pare-feu sur EC2, annoncent leurs routes en BGP. Si l'une tombe, BFD le détecte, Route Server retire sa route et pointe les tables vers l'autre. Il remplace les scripts Lambda qui changeaient les routes à la main. Il agit sur les tables des sous-réseaux et de l'internet gateway, pas sur celles d'un Transit Gateway : pour cela, utilise Transit Gateway Connect.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/route-server-how-it-works.html"
       },
       {
         "group": "Diagnostic",
@@ -1089,6 +1155,16 @@
   "ec2": {
     "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne.",
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "aws_faqs": [
+      {
+        "name": "EC2",
+        "url": "https://aws.amazon.com/ec2/faqs/"
+      },
+      {
+        "name": "EC2 Auto Scaling",
+        "url": "https://aws.amazon.com/ec2/autoscaling/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Application web élastique",
@@ -1202,7 +1278,9 @@
       {
         "group": "Lancer et configurer",
         "name": "Nitro Enclave",
-        "what": "Un environnement isolé dans l'instance pour traiter des données très sensibles."
+        "what": "Un environnement isolé dans l'instance pour traiter des données très sensibles.",
+        "more": "Une petite machine virtuelle prise sur les vCPU et la mémoire de l'instance. Elle n'a ni disque durable, ni réseau, ni SSH : elle ne parle qu'à son instance, par un canal local. L'attestation prouve à KMS quel code tourne dedans, et une politique de clé peut n'autoriser le déchiffrement que pour ce code. À l'examen : protéger des données même des administrateurs de l'instance.",
+        "doc": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html"
       },
       {
         "group": "Auto Scaling",
@@ -1466,6 +1544,12 @@
   "s3": {
     "intro": "Un stockage d'objets presque sans limite. Tout l'enjeu : choisir la bonne classe, contrôler l'accès et protéger les données.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "aws_faqs": [
+      {
+        "name": "S3",
+        "url": "https://aws.amazon.com/s3/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Site statique mondial",
@@ -1571,7 +1655,9 @@
       {
         "group": "Accès",
         "name": "Object Ownership",
-        "what": "Le réglage qui désactive les ACL et donne tous les objets au propriétaire du bucket."
+        "what": "Le réglage qui désactive les ACL et donne tous les objets au propriétaire du bucket.",
+        "more": "Trois réglages. Bucket owner enforced, par défaut : ACL désactivées, tout appartient au propriétaire du bucket, et seules les politiques décident. Bucket owner preferred : les objets venus d'un autre compte t'appartiennent s'ils sont envoyés avec l'ACL bucket-owner-full-control. Object writer : l'objet reste au compte qui l'envoie. À l'examen : « un autre compte dépose des fichiers que je ne peux pas lire » se règle avec enforced.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
       },
       {
         "group": "Accès",
@@ -1845,6 +1931,16 @@
   "elb": {
     "intro": "Une seule porte d'entrée devant plusieurs serveurs. Un load balancer répartit le trafic, API Gateway gère en plus les clés, les limites et l'authentification.",
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "aws_faqs": [
+      {
+        "name": "Elastic Load Balancing",
+        "url": "https://aws.amazon.com/elasticloadbalancing/faqs/"
+      },
+      {
+        "name": "API Gateway",
+        "url": "https://aws.amazon.com/api-gateway/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "API sans serveur",
@@ -2221,6 +2317,16 @@
   "dns": {
     "intro": "Diriger chaque utilisateur vers le bon endroit. Route 53 agit par le nom, Global Accelerator par des adresses fixes sur le réseau AWS.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "aws_faqs": [
+      {
+        "name": "Route 53",
+        "url": "https://aws.amazon.com/route53/faqs/"
+      },
+      {
+        "name": "Global Accelerator",
+        "url": "https://aws.amazon.com/global-accelerator/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Bascule entre deux Régions",
@@ -2385,17 +2491,23 @@
       {
         "group": "Santé et bascule",
         "name": "ARC routing control",
-        "what": "L'interrupteur très fiable qui bascule le trafic entre Régions."
+        "what": "L'interrupteur très fiable qui bascule le trafic entre Régions.",
+        "more": "Un simple interrupteur On ou Off, relié à un health check Route 53. L'éteindre rend le health check mauvais, et le DNS envoie le trafic vers l'autre Région. C'est toi qui décides de la bascule, au lieu d'attendre une détection automatique. À l'examen : « basculer à la main, de façon fiable, même si une Région est en panne » désigne ARC.",
+        "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-components-routing.html"
       },
       {
         "group": "Santé et bascule",
         "name": "ARC cluster",
-        "what": "Les cinq points d'accès régionaux qui gardent la bascule disponible en cas de panne."
+        "what": "Les cinq points d'accès régionaux qui gardent la bascule disponible en cas de panne.",
+        "more": "Le cluster héberge les routing controls, rangés dans des control panels. Ses cinq points d'accès sont dans des Régions différentes : si l'un ne répond pas, ton script de bascule essaie le suivant. Un seul cluster peut servir à plusieurs applications. À retenir : prépare la bascule avec l'API et ces cinq adresses, sans dépendre de la console le jour de la panne.",
+        "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/introduction-components-routing.html"
       },
       {
         "group": "Santé et bascule",
         "name": "Safety rule",
-        "what": "Empêche une bascule dangereuse, comme éteindre les deux Régions."
+        "what": "Empêche une bascule dangereuse, comme éteindre les deux Régions.",
+        "more": "Elle s'attache à un control panel et refuse un changement dangereux. Une assertion rule exige une condition, par exemple « au moins une Région reste allumée ». Une gating rule ajoute un interrupteur général : tant qu'il est éteint, personne ne peut changer les autres. En urgence, une règle peut être contournée volontairement.",
+        "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.safety-rules.html"
       },
       {
         "group": "DNS hybride",
@@ -2564,6 +2676,20 @@
   "cloudfront": {
     "intro": "Servir le contenu près des utilisateurs et arrêter les attaques avant ton application. CloudFront met en cache, WAF filtre, Shield absorbe.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "aws_faqs": [
+      {
+        "name": "CloudFront",
+        "url": "https://aws.amazon.com/cloudfront/faqs/"
+      },
+      {
+        "name": "WAF",
+        "url": "https://aws.amazon.com/waf/faqs/"
+      },
+      {
+        "name": "Shield",
+        "url": "https://aws.amazon.com/shield/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Application dynamique protégée",
@@ -2721,7 +2847,9 @@
       {
         "group": "Accès au contenu",
         "name": "Key group",
-        "what": "Les clés publiques qui vérifient les URL et cookies signés."
+        "what": "Les clés publiques qui vérifient les URL et cookies signés.",
+        "more": "Ton application signe l'URL ou le cookie avec une clé privée. CloudFront vérifie la signature avec la clé publique du key group, relié à un cache behavior : seuls les fichiers de ce behavior deviennent privés. Pour changer de clé sans coupure, ajoute la nouvelle clé au groupe, signe avec elle, puis retire l'ancienne. AWS le conseille plutôt que l'ancienne méthode, où un compte AWS sert de signataire.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html"
       },
       {
         "group": "Accès au contenu",
@@ -2776,7 +2904,9 @@
       {
         "group": "WAF et Shield",
         "name": "Bot Control",
-        "what": "Les règles gérées qui repèrent et freinent les robots."
+        "what": "Les règles gérées qui repèrent et freinent les robots.",
+        "more": "Un groupe de règles WAF géré par AWS, facturé en plus. Le niveau Common reconnaît les robots qui s'annoncent, comme les moteurs de recherche, et bloque ceux qu'il ne peut pas vérifier. Le niveau Targeted vise ceux qui se cachent : empreinte du navigateur, comportement, limite de débit, CAPTCHA. À l'examen : du scraping venu de nombreuses adresses IP appelle Bot Control, pas une liste d'IP bloquées.",
+        "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html"
       },
       {
         "group": "WAF et Shield",
@@ -2925,6 +3055,16 @@
   "transit-gateway": {
     "intro": "Un carrefour qui relie des VPC et des sites, au lieu d'un lien par paire. Ses tables de routage décident qui parle à qui.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "aws_faqs": [
+      {
+        "name": "Transit Gateway",
+        "url": "https://aws.amazon.com/transit-gateway/faqs/"
+      },
+      {
+        "name": "Cloud WAN",
+        "url": "https://aws.amazon.com/cloud-wan/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Une seule sortie Internet",
@@ -3039,12 +3179,16 @@
       {
         "group": "Attachments",
         "name": "VPC attachment",
-        "what": "Le raccordement d'un VPC, avec un sous-réseau dans chaque AZ utilisée."
+        "what": "Le raccordement d'un VPC, avec un sous-réseau dans chaque AZ utilisée.",
+        "more": "Tu choisis un sous-réseau par AZ, et le Transit Gateway y place son point d'entrée. Une AZ oubliée n'a pas d'accès. Il faut aussi une route vers le Transit Gateway dans les tables du VPC. Deux VPC aux plages identiques ou qui se chevauchent ne peuvent pas communiquer. Pour un pare-feu à états, active l'appliance mode : l'aller et le retour passent par la même AZ.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
       },
       {
         "group": "Attachments",
         "name": "VPN attachment",
-        "what": "Le raccordement d'un VPN site à site. ECMP peut additionner les tunnels."
+        "what": "Le raccordement d'un VPN site à site. ECMP peut additionner les tunnels.",
+        "more": "Il relie un site à tous tes VPC avec une seule connexion VPN, au lieu d'une par VPC. Le routage peut être statique ou dynamique. Avec BGP et ECMP activé sur le Transit Gateway, plusieurs tunnels se partagent le trafic et leur débit s'ajoute, ce qu'un Virtual Private Gateway ne permet pas. À l'examen : « augmenter le débit du VPN » appelle Transit Gateway avec ECMP.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html"
       },
       {
         "group": "Attachments",
@@ -3059,12 +3203,16 @@
       {
         "group": "Attachments",
         "name": "Connect attachment",
-        "what": "Le raccordement d'un équipement SD-WAN, en GRE et BGP."
+        "what": "Le raccordement d'un équipement SD-WAN, en GRE et BGP.",
+        "more": "Il ne transporte rien seul : il s'appuie sur un attachment VPC ou Direct Connect déjà en place, dit de transport. Par-dessus, un tunnel GRE relie l'équipement SD-WAN au Transit Gateway, et BGP échange les routes. Les routes statiques ne sont pas acceptées. À l'examen : intégrer un réseau SD-WAN existant sans multiplier les VPN IPsec.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html"
       },
       {
         "group": "Attachments",
         "name": "Connect peer",
-        "what": "Le tunnel GRE et ses sessions BGP dans un Connect attachment."
+        "what": "Le tunnel GRE et ses sessions BGP dans un Connect attachment.",
+        "more": "Un Connect peer, c'est un tunnel GRE entre l'équipement et le Transit Gateway. Il porte deux sessions BGP : si l'une tombe, le routage continue. Il lui faut une adresse prise dans la plage du Transit Gateway et un petit bloc interne en 169.254. Pour plus de débit ou de résilience, ajoute des peers au même Connect attachment.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html"
       },
       {
         "group": "Attachments",
@@ -3139,32 +3287,44 @@
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Global network",
-        "what": "Le conteneur Network Manager qui réunit Transit Gateways, sites et Cloud WAN."
+        "what": "Le conteneur Network Manager qui réunit Transit Gateways, sites et Cloud WAN.",
+        "more": "C'est surtout une vue d'ensemble : tu y enregistres tes Transit Gateways, puis tu décris tes sites, équipements et liens. Network Manager affiche alors la carte, l'état des connexions et les événements, sur plusieurs comptes et Régions. Il ne transporte aucun trafic. Le core network de Cloud WAN, lui, est le réseau que ce conteneur peut accueillir.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Core network Cloud WAN",
-        "what": "Un réseau mondial géré par une politique, découpé en segments."
+        "what": "Un réseau mondial géré par une politique, découpé en segments.",
+        "more": "La partie du réseau que gère AWS : des edges dans tes Régions, reliés entre eux, et tes VPC, VPN et équipements SD-WAN attachés dessus. Choisis-le pour de nombreuses Régions, avec une segmentation identique partout. Reste sur Transit Gateway pour une ou deux Régions ou pour un contrôle fin des tables. Les deux peuvent se relier, ce qui permet une migration progressive.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Core network policy",
-        "what": "Le document JSON qui décrit Régions, segments et règles d'attachement."
+        "what": "Le document JSON qui décrit Régions, segments et règles d'attachement.",
+        "more": "Un seul document décrit tout le réseau : Régions, segments, partages de routes et règles qui rangent chaque attachment, souvent selon ses étiquettes. Chaque modification crée une version, que tu relis avant de l'appliquer. À l'examen : c'est ce qui distingue Cloud WAN d'un ensemble de Transit Gateways, où chaque table de routage se règle à part.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policies-json.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Segment",
-        "what": "Un domaine de routage isolé dans Cloud WAN, comme prod ou dev."
+        "what": "Un domaine de routage isolé dans Cloud WAN, comme prod ou dev.",
+        "more": "Il joue le rôle d'une table de routage du Transit Gateway, mais pour le réseau mondial entier. Les attachments d'un même segment se voient, ceux de deux segments différents ne se voient pas, sauf si la politique partage leurs routes. Tu peux aussi isoler les attachments à l'intérieur d'un segment. Souvent, une simple étiquette sur le VPC suffit à le ranger dans le bon segment.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Core network edge",
-        "what": "Le point de présence régional de Cloud WAN, auquel les VPC se relient."
+        "what": "Le point de présence régional de Cloud WAN, auquel les VPC se relient.",
+        "more": "Tu listes tes Régions dans la politique, et AWS crée un edge dans chacune. C'est l'équivalent d'un Transit Gateway régional que tu n'as pas à gérer. Les edges se relient entre eux tout seuls et échangent leurs routes, alors que des Transit Gateways demandent un peering et des routes statiques entre chaque paire de Régions.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
         "name": "Network function group",
-        "what": "Les attachments d'inspection par lesquels Cloud WAN fait passer le trafic."
+        "what": "Les attachments d'inspection par lesquels Cloud WAN fait passer le trafic.",
+        "more": "Il réunit les attachments des VPC d'inspection, avec un seul attachment par Région et par groupe. Deux actions l'utilisent. Send via : le trafic entre VPC passe par le pare-feu puis continue. Send to : le trafic va au pare-feu puis sort vers Internet ou le site. Tu évites ainsi d'écrire les routes d'inspection à la main. Piège : un groupe vide ne bloque pas la politique, mais son trafic est perdu.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policy-service-insertion.html"
       },
       {
         "group": "Network Manager et Cloud WAN",
@@ -3293,6 +3453,20 @@
   "hybride": {
     "intro": "Relier ton centre de données à AWS, ou faire venir AWS chez toi. Tout se joue entre débit, délai, résilience et chiffrement.",
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "aws_faqs": [
+      {
+        "name": "Direct Connect",
+        "url": "https://aws.amazon.com/directconnect/faqs/"
+      },
+      {
+        "name": "VPN",
+        "url": "https://aws.amazon.com/vpn/faqs/"
+      },
+      {
+        "name": "Outposts",
+        "url": "https://aws.amazon.com/outposts/rack/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Liaison dédiée résiliente",
@@ -3390,7 +3564,9 @@
       {
         "group": "Direct Connect : la liaison",
         "name": "LOA-CFA",
-        "what": "Le document qui autorise le datacenter à câbler ta connexion au port AWS."
+        "what": "Le document qui autorise le datacenter à câbler ta connexion au port AWS.",
+        "more": "Tu demandes une connexion dédiée, AWS prépare le port, puis tu télécharges ce document dans la console. Tu le remets à ton opérateur ou au datacenter, qui pose le câble entre ton équipement et AWS. La facturation commence quand le port est actif, ou 90 jours après l'émission du document. À retenir : cette étape physique explique pourquoi Direct Connect ne se livre pas en un jour.",
+        "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html"
       },
       {
         "group": "Direct Connect : la liaison",
@@ -3450,7 +3626,9 @@
       {
         "group": "Direct Connect : les VIF",
         "name": "BFD",
-        "what": "Détecte vite une liaison coupée pour accélérer la bascule BGP."
+        "what": "Détecte vite une liaison coupée pour accélérer la bascule BGP.",
+        "more": "Deux routeurs s'envoient de petits messages très rapprochés. S'ils cessent d'arriver, la liaison est déclarée coupée tout de suite, sans attendre les délais bien plus longs de BGP. AWS l'active déjà sur chaque VIF Direct Connect, mais rien ne se passe tant que tu ne l'as pas configuré sur ton routeur. À l'examen : « réduire le temps de bascule » entre deux liaisons Direct Connect, ou vers le VPN de secours.",
+        "doc": "https://docs.aws.amazon.com/whitepapers/latest/hybrid-connectivity/reliability.html"
       },
       {
         "group": "Direct Connect : les VIF",
@@ -3505,7 +3683,9 @@
       {
         "group": "VPN",
         "name": "VPN Concentrator",
-        "what": "Regroupe 25 petits sites ou plus sur un seul raccordement au Transit Gateway."
+        "what": "Regroupe 25 petits sites ou plus sur un seul raccordement au Transit Gateway.",
+        "more": "Au lieu d'un attachment par site, tous les sites partagent un seul attachment du Transit Gateway. Chaque site garde sa connexion VPN, avec 100 Mbps au plus, pour 5 Gbps au total. Il exige un Transit Gateway et BGP : ni Virtual Private Gateway, ni Cloud WAN, ni routes statiques. À l'examen : beaucoup de petites agences ou de magasins à faible débit.",
+        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-concentrator.html"
       },
       {
         "group": "VPN",
@@ -3659,6 +3839,32 @@
   "stockage": {
     "intro": "Un disque pour une instance (EBS), un dossier partagé (EFS, FSx), et les outils pour déplacer les fichiers.",
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "aws_faqs": [
+      {
+        "name": "EBS",
+        "url": "https://aws.amazon.com/ebs/faqs/"
+      },
+      {
+        "name": "EFS",
+        "url": "https://aws.amazon.com/efs/faq/"
+      },
+      {
+        "name": "FSx for Windows",
+        "url": "https://aws.amazon.com/fsx/windows/faqs/"
+      },
+      {
+        "name": "FSx for Lustre",
+        "url": "https://aws.amazon.com/fsx/lustre/faqs/"
+      },
+      {
+        "name": "DataSync",
+        "url": "https://aws.amazon.com/datasync/faqs/"
+      },
+      {
+        "name": "Storage Gateway",
+        "url": "https://aws.amazon.com/storagegateway/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Conteneurs qui partagent des fichiers",
@@ -3993,6 +4199,16 @@
   "rds": {
     "intro": "Des bases SQL gérées par AWS. Multi-AZ protège d'une panne, les réplicas servent les lectures, Aurora pousse les deux plus loin.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "aws_faqs": [
+      {
+        "name": "RDS",
+        "url": "https://aws.amazon.com/rds/faqs/"
+      },
+      {
+        "name": "Aurora",
+        "url": "https://aws.amazon.com/rds/aurora/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Lambda vers une base relationnelle",
@@ -4160,7 +4376,9 @@
       {
         "group": "Aurora",
         "name": "Aurora DSQL",
-        "what": "Une base compatible PostgreSQL, sans serveur, active dans plusieurs Régions."
+        "what": "Une base compatible PostgreSQL, sans serveur, active dans plusieurs Régions.",
+        "more": "Dans un cluster multi-Région, deux Régions acceptent lectures et écritures en même temps, avec une cohérence forte. Une troisième, la witness, aide à garder les données sans servir de point d'accès. Aucun serveur ni bascule à gérer. Disponibilité annoncée : 99,99 % dans une Région, 99,999 % sur plusieurs. Compare : Aurora Global Database n'écrit que dans une Région, avec une copie légèrement en retard ailleurs.",
+        "doc": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html"
       },
       {
         "group": "Aurora",
@@ -4339,6 +4557,16 @@
   "dynamodb": {
     "intro": "Des bases rapides pour des accès connus d'avance. DynamoDB s'organise autour de sa clé, et un cache réduit encore l'attente.",
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
+    "aws_faqs": [
+      {
+        "name": "DynamoDB",
+        "url": "https://aws.amazon.com/dynamodb/faqs/"
+      },
+      {
+        "name": "ElastiCache",
+        "url": "https://aws.amazon.com/elasticache/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Cache devant une base",
@@ -4730,6 +4958,28 @@
   "analytique": {
     "intro": "Recevoir, ranger, transformer, puis interroger de gros volumes. Chaque service couvre une étape de cette chaîne.",
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "aws_faqs": [
+      {
+        "name": "Kinesis Data Streams",
+        "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+      },
+      {
+        "name": "Data Firehose",
+        "url": "https://aws.amazon.com/firehose/faqs/"
+      },
+      {
+        "name": "Glue",
+        "url": "https://aws.amazon.com/glue/faqs/"
+      },
+      {
+        "name": "Athena",
+        "url": "https://aws.amazon.com/athena/faqs/"
+      },
+      {
+        "name": "Redshift",
+        "url": "https://aws.amazon.com/redshift/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Flux vers le data lake",
@@ -4884,7 +5134,9 @@
       {
         "group": "Catalogue et data lake",
         "name": "LF-Tag",
-        "what": "Une étiquette sur les tables et colonnes, qui sert à donner les droits."
+        "what": "Une étiquette sur les tables et colonnes, qui sert à donner les droits.",
+        "more": "C'est une paire clé-valeur, comme classification=restricted, posée sur une base, une table ou une colonne. Tu donnes ensuite des droits à une expression d'étiquettes, pas à chaque table : une nouvelle table bien étiquetée est couverte sans rien changer. AWS conseille cette méthode quand le catalogue contient beaucoup d'objets. Piège : une LF-Tag n'est pas une étiquette IAM, les deux ne sont pas interchangeables.",
+        "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html"
       },
       {
         "group": "Catalogue et data lake",
@@ -5103,6 +5355,12 @@
   "lambda": {
     "intro": "Du code qui s'exécute à la demande, sans serveur à gérer. On paie à l'usage, avec des limites de durée et de concurrence à connaître.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+    "aws_faqs": [
+      {
+        "name": "Lambda",
+        "url": "https://aws.amazon.com/lambda/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Tâche planifiée",
@@ -5285,7 +5543,9 @@
       {
         "group": "Déclenchement",
         "name": "Response streaming",
-        "what": "La réponse envoyée au fil de l'eau, utile pour un modèle de langage."
+        "what": "La réponse envoyée au fil de l'eau, utile pour un modèle de langage.",
+        "more": "Sans streaming, Lambda renvoie la réponse d'un bloc, 6 Mo au plus. Avec le streaming, les morceaux partent dès qu'ils sont prêts, jusqu'à 200 Mo : le premier octet arrive plus tôt et la fonction garde moins de choses en mémoire. Le client passe par une function URL, par API Gateway ou par l'API InvokeWithResponseStream. Node.js le gère d'origine, les autres langages demandent un runtime personnalisé ou le Lambda Web Adapter. Piège : si le client coupe, la fonction continue et reste facturée.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html"
       },
       {
         "group": "Déclenchement",
@@ -5434,6 +5694,20 @@
   "conteneurs": {
     "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images.",
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+    "aws_faqs": [
+      {
+        "name": "ECS",
+        "url": "https://aws.amazon.com/ecs/faqs/"
+      },
+      {
+        "name": "EKS",
+        "url": "https://aws.amazon.com/eks/faqs/"
+      },
+      {
+        "name": "Fargate",
+        "url": "https://aws.amazon.com/fargate/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Microservice sans serveur à gérer",
@@ -5518,7 +5792,9 @@
       {
         "group": "ECS",
         "name": "Capacity provider",
-        "what": "La source de capacité ECS : Fargate, Fargate Spot ou Auto Scaling group."
+        "what": "La source de capacité ECS : Fargate, Fargate Spot ou Auto Scaling group.",
+        "more": "Il dit où tournent les tâches ECS : Fargate, Fargate Spot, un Auto Scaling group ou ECS Managed Instances. Une stratégie en combine plusieurs : base fixe un nombre minimal de tâches sur l'un d'eux, weight répartit le reste. Exemple : une base sur Fargate et le reste sur Fargate Spot, pour payer moins. Avec un Auto Scaling group, la mise à l'échelle gérée ajoute ou retire des instances selon les tâches. Piège : une même stratégie ne mélange pas Fargate et Auto Scaling group.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html"
       },
       {
         "group": "ECS",
@@ -5543,7 +5819,9 @@
       {
         "group": "ECS",
         "name": "Service Connect",
-        "what": "Les noms et le trafic entre services ECS, avec leurs métriques."
+        "what": "Les noms et le trafic entre services ECS, avec leurs métriques.",
+        "more": "Chaque tâche reçoit un proxy géré par ECS. L'application appelle un nom court, comme http://blog:80, et le proxy choisit une tâche saine, répartit les appels et publie des métriques dans CloudWatch. Les noms vivent dans un namespace Cloud Map, commun à plusieurs clusters de la même Région, sans dépendre du DNS du VPC. Limites : les VPC doivent déjà être reliés entre eux, et seuls des services ECS s'y connectent, pas des tâches isolées ni des clients extérieurs. Pour relier ECS, EKS et Lambda, pense à VPC Lattice.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
       },
       {
         "group": "ECS",
@@ -5767,6 +6045,24 @@
   "messagerie": {
     "intro": "Faire communiquer des applications sans les lier. SQS met en attente, SNS diffuse, EventBridge trie selon le contenu.",
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+    "aws_faqs": [
+      {
+        "name": "SQS",
+        "url": "https://aws.amazon.com/sqs/faqs/"
+      },
+      {
+        "name": "SNS",
+        "url": "https://aws.amazon.com/sns/faqs/"
+      },
+      {
+        "name": "EventBridge",
+        "url": "https://aws.amazon.com/eventbridge/faqs/"
+      },
+      {
+        "name": "Amazon MQ",
+        "url": "https://aws.amazon.com/amazon-mq/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Un événement, plusieurs traitements",
@@ -6126,6 +6422,12 @@
   "step-functions": {
     "intro": "Enchaîner des étapes avec attentes, reprises et gestion des erreurs, sans écrire cette logique dans ton code.",
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+    "aws_faqs": [
+      {
+        "name": "Step Functions",
+        "url": "https://aws.amazon.com/step-functions/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Commande avec annulation",
@@ -6426,6 +6728,24 @@
   "kms": {
     "intro": "Protéger les données et les secrets. KMS gère les clés, Secrets Manager les mots de passe, ACM les certificats.",
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "aws_faqs": [
+      {
+        "name": "KMS",
+        "url": "https://aws.amazon.com/kms/faqs/"
+      },
+      {
+        "name": "CloudHSM",
+        "url": "https://aws.amazon.com/cloudhsm/faqs/"
+      },
+      {
+        "name": "Certificate Manager",
+        "url": "https://aws.amazon.com/certificate-manager/faqs/"
+      },
+      {
+        "name": "Secrets Manager",
+        "url": "https://aws.amazon.com/secrets-manager/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "HTTPS de bout en bout",
@@ -6742,6 +7062,24 @@
   "detection": {
     "intro": "Repérer les menaces et les failles. Chaque service cherche une chose différente, et Security Hub rassemble les résultats.",
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "aws_faqs": [
+      {
+        "name": "GuardDuty",
+        "url": "https://aws.amazon.com/guardduty/faqs/"
+      },
+      {
+        "name": "Inspector",
+        "url": "https://aws.amazon.com/inspector/faqs/"
+      },
+      {
+        "name": "Macie",
+        "url": "https://aws.amazon.com/macie/faq/"
+      },
+      {
+        "name": "Security Hub",
+        "url": "https://aws.amazon.com/security-hub/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Réponse automatique à une menace",
@@ -7046,6 +7384,16 @@
   "audit": {
     "intro": "Garder la preuve de ce qui s'est passé. CloudTrail dit qui a fait quoi, Config dit dans quel état étaient les ressources.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "aws_faqs": [
+      {
+        "name": "CloudTrail",
+        "url": "https://aws.amazon.com/cloudtrail/faqs/"
+      },
+      {
+        "name": "Config",
+        "url": "https://aws.amazon.com/config/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Alerte sur un appel sensible",
@@ -7373,6 +7721,16 @@
   "cloudformation": {
     "intro": "Décrire l'infrastructure dans des fichiers pour la recréer à l'identique. CDK écrit ces modèles avec un vrai langage.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "aws_faqs": [
+      {
+        "name": "CloudFormation",
+        "url": "https://aws.amazon.com/cloudformation/faqs/"
+      },
+      {
+        "name": "CDK",
+        "url": "https://aws.amazon.com/cdk/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Infrastructure livrée par un pipeline",
@@ -7549,12 +7907,16 @@
       {
         "group": "Protection",
         "name": "CloudFormation Hook",
-        "what": "Le contrôle avant création, qui peut bloquer."
+        "what": "Le contrôle avant création, qui peut bloquer.",
+        "more": "Il s'exécute juste avant que CloudFormation crée, modifie ou supprime une ressource ou une pile, et aussi pour l'API Cloud Control. En mode FAIL il arrête l'opération, en mode WARN il prévient et laisse passer : commence par WARN pour mesurer l'effet. La vérification s'écrit en règles Guard, en fonction Lambda, ou vient des contrôles proactifs de Control Tower. Limite : une ressource créée à la main dans la console y échappe. Il faut alors une SCP pour empêcher, ou AWS Config pour détecter.",
+        "doc": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html"
       },
       {
         "group": "Protection",
         "name": "CloudFormation Guard rule",
-        "what": "Une règle écrite qui vérifie un modèle avant le déploiement."
+        "what": "Une règle écrite qui vérifie un modèle avant le déploiement.",
+        "more": "Guard est un outil libre en ligne de commande. Tu écris une règle dans un langage simple, par exemple « tout bucket est chiffré », et il vérifie des fichiers JSON ou YAML : modèles CloudFormation, mais aussi d'autres configurations. Place-le dans le pipeline, pour échouer avant le déploiement. Il ne bloque rien côté AWS : pour imposer la règle, fais-la exécuter par un CloudFormation Hook. Il ne contrôle pas non plus la syntaxe du modèle, c'est le rôle de cfn-lint.",
+        "doc": "https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html"
       },
       {
         "group": "Protection",
@@ -7703,6 +8065,20 @@
   "cicd": {
     "intro": "Livrer souvent sans casser. Un pipeline construit, teste et déploie, avec un retour arrière si une alarme se déclenche.",
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+    "aws_faqs": [
+      {
+        "name": "CodePipeline",
+        "url": "https://aws.amazon.com/codepipeline/faqs/"
+      },
+      {
+        "name": "CodeBuild",
+        "url": "https://aws.amazon.com/codebuild/faqs/"
+      },
+      {
+        "name": "CodeDeploy",
+        "url": "https://aws.amazon.com/codedeploy/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Lambda déployée par étapes",
@@ -8028,6 +8404,12 @@
   "cloudwatch": {
     "intro": "Savoir ce qui se passe et être prévenu à temps. Les métriques alertent, les logs expliquent, les traces localisent.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "aws_faqs": [
+      {
+        "name": "CloudWatch",
+        "url": "https://aws.amazon.com/cloudwatch/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Suivre une requête entre services",
@@ -8402,6 +8784,12 @@
   "systems-manager": {
     "intro": "Administrer un parc de machines sans s'y connecter une à une : commandes, correctifs, sessions et réglages.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
+    "aws_faqs": [
+      {
+        "name": "Systems Manager",
+        "url": "https://aws.amazon.com/systems-manager/faq/"
+      }
+    ],
     "architectures": [
       {
         "name": "Accès serveur sans bastion",
@@ -8492,7 +8880,9 @@
       {
         "group": "Machines gérées",
         "name": "Default Host Management Configuration",
-        "what": "Rend les instances EC2 gérables sans profil IAM sur chacune."
+        "what": "Rend les instances EC2 gérables sans profil IAM sur chacune.",
+        "more": "Un réglage par compte et par Région. Systems Manager applique un rôle IAM par défaut à toutes les instances EC2, qui deviennent gérables sans instance profile : Session Manager, Patch Manager, inventaire et mise à jour de l'agent. Deux conditions : IMDSv2 et un SSM Agent assez récent, 3.2.582.0 au minimum. Piège : si l'instance a déjà un instance profile qui autorise ssm:UpdateInstanceInformation, c'est lui qui sert, et le rôle par défaut est ignoré.",
+        "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-default-host-management-configuration.html"
       },
       {
         "group": "Agir",
@@ -8711,6 +9101,24 @@
   "couts": {
     "intro": "Payer moins et savoir qui dépense quoi. D'abord supprimer l'inutile, ensuite ajuster, enfin s'engager.",
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
+    "aws_faqs": [
+      {
+        "name": "Savings Plans",
+        "url": "https://aws.amazon.com/savingsplans/faqs/"
+      },
+      {
+        "name": "Cost Explorer",
+        "url": "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/faqs/"
+      },
+      {
+        "name": "Budgets",
+        "url": "https://aws.amazon.com/aws-cost-management/aws-budgets/faqs/"
+      },
+      {
+        "name": "Compute Optimizer",
+        "url": "https://aws.amazon.com/compute-optimizer/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Analyse détaillée de la facture",
@@ -9035,6 +9443,20 @@
   "reprise": {
     "intro": "Continuer malgré une panne. Le RTO dit en combien de temps repartir, le RPO combien de données on accepte de perdre.",
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "aws_faqs": [
+      {
+        "name": "Backup",
+        "url": "https://aws.amazon.com/backup/faqs/"
+      },
+      {
+        "name": "Elastic Disaster Recovery",
+        "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+      },
+      {
+        "name": "Fault Injection Service",
+        "url": "https://aws.amazon.com/fis/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Sauvegardes à l'abri d'une attaque",
@@ -9230,12 +9652,16 @@
       {
         "group": "Bascule",
         "name": "Zonal shift",
-        "what": "Le trafic éloigné d'une AZ en difficulté."
+        "what": "Le trafic éloigné d'une AZ en difficulté.",
+        "more": "Tu décides toi-même d'éloigner le trafic d'une AZ, par exemple après un mauvais déploiement ou une panne partielle. Il concerne les ALB, les NLB, les Auto Scaling groups et EKS, une fois la ressource inscrite. C'est temporaire : d'une minute à 3 jours, prolongeable, et annulable à tout moment. Prévois assez de capacité dans les autres zones avant de commencer. Pour changer de Région, l'outil est routing control, pas zonal shift.",
+        "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
       },
       {
         "group": "Bascule",
         "name": "Zonal autoshift",
-        "what": "Laisse AWS écarter seul une AZ en difficulté."
+        "what": "Laisse AWS écarter seul une AZ en difficulté.",
+        "more": "AWS déplace le trafic à ta place quand sa propre télémétrie montre une AZ en difficulté, puis le ramène une fois la zone rétablie. Il ne regarde pas la santé de tes ressources. Des essais sont obligatoires : chaque semaine, le trafic quitte une AZ pendant environ 30 minutes, et le résultat dit si l'application tient. Il n'attend pas l'Auto Scaling : pour un besoin de 30 instances, garde 15 instances dans chacune des 3 zones.",
+        "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-autoshift.html"
       },
       {
         "group": "Bascule",
@@ -9250,12 +9676,16 @@
       {
         "group": "Tester et mesurer",
         "name": "Resilience Hub assessment",
-        "what": "Compare l'architecture aux RTO et RPO visés et conseille des corrections."
+        "what": "Compare l'architecture aux RTO et RPO visés et conseille des corrections.",
+        "more": "Tu décris l'application et une politique de résilience, avec un RTO et un RPO par type de panne : application, infrastructure, AZ ou Région. L'évaluation estime ce que l'architecture peut tenir, puis conclut : politique respectée ou non, avec un score et des recommandations d'alarmes, de procédures et de tests. Refaite après un changement, elle signale les dérives. C'est une estimation : pour prouver la reprise, lance un test avec FIS.",
+        "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/concepts-terms.html"
       },
       {
         "group": "Tester et mesurer",
         "name": "FIS experiment template",
-        "what": "La panne simulée et sa condition d'arrêt."
+        "what": "La panne simulée et sa condition d'arrêt.",
+        "more": "Le modèle réunit quatre choses : les actions (arrêter des instances, couper le réseau, ralentir), les cibles choisies par étiquette ou identifiant, un rôle IAM pour agir, et la stop condition. Celle-ci est une alarme CloudWatch : si elle sonne, FIS arrête l'expérience, qu'on ne peut pas reprendre. Définis d'abord l'état normal de l'application, puis ce que tu t'attends à voir. À l'examen : prouver la résistance à une panne, sans mettre la production en danger.",
+        "doc": "https://docs.aws.amazon.com/fis/latest/userguide/experiment-templates.html"
       },
       {
         "group": "Tester et mesurer",
@@ -9379,6 +9809,20 @@
   "migration": {
     "intro": "Passer à AWS sans bloquer l'activité. On choisit une stratégie par application, puis on avance par vagues.",
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+    "aws_faqs": [
+      {
+        "name": "Transform MGN",
+        "url": "https://aws.amazon.com/application-migration-service/faqs/"
+      },
+      {
+        "name": "Database Migration Service",
+        "url": "https://aws.amazon.com/dms/faqs/"
+      },
+      {
+        "name": "Transform",
+        "url": "https://aws.amazon.com/transform/faq/"
+      }
+    ],
     "architectures": [
       {
         "name": "Serveurs déplacés tels quels",
@@ -9698,6 +10142,12 @@
   "bedrock": {
     "intro": "Utiliser des modèles d'IA par une API, sans les héberger. Le RAG leur donne tes documents, les Guardrails posent des limites.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "aws_faqs": [
+      {
+        "name": "Bedrock",
+        "url": "https://aws.amazon.com/bedrock/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Appel privé à un modèle",
@@ -9772,12 +10222,16 @@
       {
         "group": "Modèles et inférence",
         "name": "Inference profile",
-        "what": "Le profil qui répartit entre Régions ou suit le coût d'une application."
+        "what": "Le profil qui répartit entre Régions ou suit le coût d'une application.",
+        "more": "Il associe un modèle à une ou plusieurs Régions, et tu l'appelles à la place du modèle. Ceux fournis par AWS répartissent les requêtes : un profil géographique reste dans une zone comme l'UE, un profil global va partout et coûte environ 10 % de moins. Il n'y a pas de frais de routage : le prix est celui de la Région appelante. Pièges : une SCP qui bloque une Région de destination fait échouer l'appel, et le Provisioned Throughput n'est pas pris en charge.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Application inference profile",
-        "what": "Un profil étiqueté qui sépare les coûts par application."
+        "what": "Un profil étiqueté qui sépare les coûts par application.",
+        "more": "Tu le crées toi-même, à partir d'un modèle (une Région) ou d'un profil fourni par AWS (plusieurs Régions). Tu y mets des étiquettes, par exemple l'équipe ou l'application, et le code appelle l'ARN du profil au lieu du modèle. Une fois les étiquettes activées pour la facturation, les coûts se lisent par application. C'est la réponse à « refacturer Bedrock par équipe dans un même compte », car un modèle de fondation, lui, ne s'étiquette pas.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html"
       },
       {
         "group": "Modèles et inférence",
@@ -10041,6 +10495,12 @@
   "agents": {
     "intro": "Des IA qui agissent avec des outils. AgentCore les exécute, garde leur mémoire et contrôle leurs accès.",
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "aws_faqs": [
+      {
+        "name": "Bedrock AgentCore",
+        "url": "https://aws.amazon.com/bedrock/agentcore/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Agent relié à tes API",
@@ -10355,6 +10815,12 @@
   "sagemaker": {
     "intro": "Entraîner, déployer et surveiller tes propres modèles. À choisir quand un modèle prêt à l'emploi ne suffit pas.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+    "aws_faqs": [
+      {
+        "name": "SageMaker AI",
+        "url": "https://aws.amazon.com/sagemaker/ai/faqs/"
+      }
+    ],
     "architectures": [
       {
         "name": "Du jeu de données au modèle en service",

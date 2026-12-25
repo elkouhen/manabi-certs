@@ -1,7 +1,7 @@
 use crate::{
     admin,
     bank::{self, DOMAINS, Question},
-    cards, path,
+    cards, lang, path,
     score::{self, DomainScore, PASS},
     select, srs,
     store::{ApiError, Config, Db, Learned, Result, Review},
@@ -48,6 +48,7 @@ pub fn router(config: Config) -> Router {
         .route("/api/exams", get(list_exams).post(start_exam))
         .route("/api/exams/{id}", get(show_exam).put(save_exam))
         .route("/api/exams/{id}/submit", post(submit_exam))
+        .layer(axum::middleware::from_fn(lang::layer))
         .layer(axum::middleware::map_response(no_store))
         .with_state(config)
 }
@@ -351,9 +352,7 @@ struct WantBody {
 async fn want(user: User, Json(body): Json<WantBody>) -> Result<Json<Value>> {
     // L'interface affiche des espaces insécables, absentes du contenu.
     let label = body.label.replace('\u{a0}', " ");
-    if !bank::has_entry(&body.topic, &label) {
-        return Err(ApiError::NotFound);
-    }
+    let label = bank::entry(&body.topic, &label).ok_or(ApiError::NotFound)?;
     let row = json!({ "topic": body.topic, "label": label });
     let _: Vec<Value> =
         user.db.insert("doc_requests?on_conflict=topic,label", &row, "merge-duplicates").await?;

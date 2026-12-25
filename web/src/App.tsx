@@ -15,13 +15,14 @@ import { Profile } from './Profile'
 import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
 import { WantedProvider } from './Wanted'
+import { t } from './lang'
 
 const TABS = [
-  { to: '', label: 'Accueil', icon: 'home' },
+  { to: '', label: t('Accueil', 'Home'), icon: 'home' },
   { to: 'sujets', label: 'Questions', icon: 'grid' },
   { to: 'faq', label: 'FAQ', icon: 'book' },
-  { to: 'examen', label: 'Examen', icon: 'clock' },
-  { to: 'profil', label: 'Profil', icon: 'user' },
+  { to: 'examen', label: t('Examen', 'Exam'), icon: 'clock' },
+  { to: 'profil', label: t('Profil', 'Profile'), icon: 'user' },
 ] as const
 
 export function App() {
@@ -73,7 +74,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'admin' && access?.admin ? <Admin />
         : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
-      <nav className="tabs" aria-label="Navigation principale">
+      <nav className="tabs" aria-label={t('Navigation principale', 'Main navigation')}>
         {TABS.map((tab) => (
           <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' ? 'profil' : page ?? '') === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} />{tab.label}
@@ -87,9 +88,9 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
 function Suspended() {
   return (
     <main className="page">
-      <h1>Accès suspendu</h1>
-      <p className="lead">Ton compte a été suspendu par l'administrateur. Ta progression est conservée.</p>
-      <button className="secondary" onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
+      <h1>{t('Accès suspendu', 'Access suspended')}</h1>
+      <p className="lead">{t("Ton compte a été suspendu par l'administrateur. Ta progression est conservée.", 'The administrator has suspended your account. Your progress is kept.')}</p>
+      <button className="secondary" onClick={() => void supabase.auth.signOut({ scope: 'local' })}>{t('Se déconnecter', 'Sign out')}</button>
     </main>
   )
 }

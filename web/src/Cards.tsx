@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { recordLearning, type Card } from './api'
-import { plural, useLoad } from './hooks'
+import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { NextUp } from './Next'
 import { Retry } from './Retry'
+import { t } from './lang'
 
-const ASK = { question: 'Réponds de tête', number: 'Quel chiffre ?', architecture: 'Quels services, dans quel ordre ?' }
+const ASK = { question: t('Réponds de tête', 'Answer in your head'), number: t('Quel chiffre ?', 'Which figure?'), architecture: t('Quels services, dans quel ordre ?', 'Which services, in what order?') }
 
 type Props = { topic?: string; go: (to: string) => void }
 
@@ -21,7 +22,7 @@ function Loader(props: Props & { again: () => void }) {
   // La série chargée ne change plus : une réponse ne doit pas remplacer les cartes en cours.
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true" />
-  if (!data.cards.length) return <main className="page"><h1>Rien à revoir</h1><p className="lead">Tes cartes sont à jour.</p><NextUp go={go} again={again} /></main>
+  if (!data.cards.length) return <main className="page"><h1>{t('Rien à revoir', 'Nothing to review')}</h1><p className="lead">{t('Tes cartes sont à jour.', 'Your cards are up to date.')}</p><NextUp go={go} again={again} /></main>
   return <Round {...props} cards={data.cards} />
 }
 
@@ -43,12 +44,12 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
   }
   return (
     <main className="page focus-page">
-      <div className="player-top" ref={top} tabIndex={-1} aria-label={`Carte ${index + 1} sur ${cards.length}`}>
-        <button className="close" onClick={() => go(topic ? 'parcours' : '')} aria-label="Quitter les cartes"><Icon name="close" /></button>
+      <div className="player-top" ref={top} tabIndex={-1} aria-label={t(`Carte ${index + 1} sur ${cards.length}`, `Card ${index + 1} of ${cards.length}`)}>
+        <button className="close" onClick={() => go(topic ? 'parcours' : '')} aria-label={t('Quitter les cartes', 'Leave the cards')}><Icon name="close" /></button>
         <div className="dots" aria-hidden="true">
           {cards.map((c, i) => <i key={c.id} className={i < index ? (answers[i] ? 'right' : 'wrong') : i === index ? 'now' : ''} />)}
         </div>
-        <span className="position" aria-hidden="true">{index + 1} sur {cards.length}</span>
+        <span className="position" aria-hidden="true">{index + 1} {t('sur', 'of')} {cards.length}</span>
       </div>
       <article className={`card ${shown ? 'turned' : ''}`} key={card.id}>
         <p className="soft">{card.name}</p>
@@ -61,9 +62,9 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
       </article>
       <div className={`dock ${shown ? 'dock-pair' : ''}`}>
         {shown ? <>
-          <button className="secondary" onClick={() => answer(false)}>À revoir</button>
-          <button className="primary" onClick={() => answer(true)}>Je savais</button>
-        </> : <button className="primary" onClick={() => setShown(true)}>Voir la réponse</button>}
+          <button className="secondary" onClick={() => answer(false)}>{t('À revoir', 'Review again')}</button>
+          <button className="primary" onClick={() => answer(true)}>{t('Je savais', 'I knew it')}</button>
+        </> : <button className="primary" onClick={() => setShown(true)}>{t('Voir la réponse', 'Show the answer')}</button>}
       </div>
     </main>
   )
@@ -74,13 +75,13 @@ function Done({ cards, answers, go, again }: { cards: Card[]; answers: boolean[]
   const known = cards.length - missed.length
   return (
     <main className="page">
-      <h1>{plural(known, 'carte sue', 'cartes sues')} sur {cards.length}</h1>
-      <p className="lead">{missed.length ? `${plural(missed.length, 'carte reviendra', 'cartes reviendront')} demain. Relis-les une fois maintenant.` : 'Tout est su. Ces cartes reviendront plus tard, de moins en moins souvent.'}</p>
+      <h1>{outOf(known, cards.length, 'carte sue', 'cartes sues', 'cards known')}</h1>
+      <p className="lead">{missed.length ? t(`${plural(missed.length, 'carte reviendra', 'cartes reviendront')} demain. Relis-les une fois maintenant.`, `${plural(missed.length, 'card')} will come back tomorrow. Read them once more now.`) : t('Tout est su. Ces cartes reviendront plus tard, de moins en moins souvent.', 'You knew them all. These cards will come back later, less and less often.')}</p>
       {missed.length > 0 && (
         <section>
-          <h2>À relire</h2>
+          <h2>{t('À relire', 'Read again')}</h2>
           <dl className="tile objects">
-            {missed.map((c) => <div key={c.id}><dt>{c.front}</dt><dd>{c.back.join(', puis ')}</dd></div>)}
+            {missed.map((c) => <div key={c.id}><dt>{c.front}</dt><dd>{c.back.join(t(', puis ', ', then '))}</dd></div>)}
           </dl>
         </section>
       )}

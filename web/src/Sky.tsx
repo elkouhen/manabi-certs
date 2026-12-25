@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { t } from './lang'
 
 // Ciel procédural. `clear` va de 0 (couvert) à 100 (dégagé). Sans WebGL, le
 // dégradé CSS de .sky reste visible.
@@ -113,11 +114,11 @@ export function Sky({ clear }: { clear: number }) {
 }
 
 const STATES = [
-  { from: 80, name: 'Grand soleil' },
-  { from: 55, name: 'Belles éclaircies' },
-  { from: 30, name: 'Nuageux' },
-  { from: 10, name: 'Averses' },
-  { from: 0, name: 'Orageux' },
+  { from: 80, name: t('Grand soleil', 'Full sun') },
+  { from: 55, name: t('Belles éclaircies', 'Sunny spells') },
+  { from: 30, name: t('Nuageux', 'Cloudy') },
+  { from: 10, name: t('Averses', 'Showers') },
+  { from: 0, name: t('Orageux', 'Stormy') },
 ]
 const CLOUD = 'M7.2 17.5a4.2 4.2 0 0 1-.3-8.4A5.7 5.7 0 0 1 17.7 9a4.3 4.3 0 0 1 .3 8.5Z'
 
@@ -144,9 +145,9 @@ export function WeatherIcon({ mastery }: { mastery: number }) {
 }
 
 export function forecastTitle(readiness: number) {
-  if (readiness >= 90) return 'Grand beau temps'
-  if (readiness >= 70) return 'Belles éclaircies'
-  if (readiness >= 40) return 'Le ciel se dégage'
-  if (readiness >= 10) return 'Premières éclaircies'
-  return 'Ciel couvert'
+  if (readiness >= 90) return t('Grand beau temps', 'Clear blue sky')
+  if (readiness >= 70) return t('Belles éclaircies', 'Sunny spells')
+  if (readiness >= 40) return t('Le ciel se dégage', 'The sky is clearing')
+  if (readiness >= 10) return t('Premières éclaircies', 'First sunny spells')
+  return t('Ciel couvert', 'Overcast')
 }

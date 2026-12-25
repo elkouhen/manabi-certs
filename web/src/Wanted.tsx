@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api } from './api'
 import { Icon } from './Icon'
+import { t } from './lang'
 
 /** Un élément de la FAQ à mieux documenter. */
 export type Wanted = { id: number; topic: string; label: string; name: string | null }
@@ -31,10 +32,10 @@ export function WantMore({ topic, label, text }: { topic: string; label: string;
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   if (!store) return null
   const on = store.list.some((w) => w.topic === topic && w.label === label)
-  const name = state === 'failed' ? 'Échec, réessayer' : on ? 'Détails demandés' : 'Demander plus de détails'
+  const name = state === 'failed' ? t('Échec, réessayer', 'Failed, try again') : on ? t('Détails demandés', 'Details requested') : t('Demander plus de détails', 'Ask for more details')
   return (
     <button className={`want ${text ? 'mini' : ''} ${state === 'failed' ? 'bad' : ''}`} aria-pressed={on} disabled={state === 'busy'}
-      aria-label={text ? undefined : `${name} : ${label}`} title={name}
+      aria-label={text ? undefined : t(`${name} : ${label}`, `${name}: ${label}`)} title={name}
       onClick={() => { setState('busy'); store.toggle(topic, label).then(() => setState('idle'), () => setState('failed')) }}>
       <Icon name="flag" />{text && name}
     </button>
@@ -47,8 +48,8 @@ export function WantedList() {
   if (!store) return null
   return (
     <section>
-      <h2 className="between"><span>À mieux documenter</span>{store.list.length > 0 && <span>{store.list.length}</span>}</h2>
-      {!store.list.length ? <p className="lead">Dans la FAQ, touche le drapeau d'un élément pour demander plus de détails.</p> : (
+      <h2 className="between"><span>{t('À mieux documenter', 'Needs more detail')}</span>{store.list.length > 0 && <span>{store.list.length}</span>}</h2>
+      {!store.list.length ? <p className="lead">{t("Dans la FAQ, touche le drapeau d'un élément pour demander plus de détails.", "In the FAQ, tap an item's flag to ask for more details.")}</p> : (
         <ul className="tile list">
           {store.list.map((w) => (
             <li key={w.id} className="wanted">

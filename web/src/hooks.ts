@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, flushAnswers } from './api'
+import { t } from './lang'
 
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null)
@@ -35,4 +36,9 @@ export const daysUntil = (date: string) => {
   return Math.round((target - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000)
 }
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`
+/** « 3 étapes validées sur 31 », « 3 of 31 steps passed ». */
+export const outOf = (n: number, total: number, one: string, many: string, english: string) =>
+  t(`${plural(n, one, many)} sur ${total}`, `${n} of ${total} ${english}`)
+
+/** Zéro est au singulier en français, au pluriel en anglais. */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${t(n > 1, n !== 1) ? many : one}`

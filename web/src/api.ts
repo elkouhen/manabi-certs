@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { lang, t, type Lang } from './lang'
 
 // Google revient avec l'erreur dans l'adresse : on la lit, puis on nettoie l'adresse.
 const returned = new URLSearchParams(location.hash.slice(1) || location.search)
@@ -13,11 +14,11 @@ export const supabase = createClient(
 )
 
 export const DOMAINS: Record<number, { short: string; name: string }> = {
-  1: { short: 'Architecture', name: 'Architecture conçue pour le cloud' },
-  2: { short: 'Sécurité', name: 'Sécurité, conformité et gouvernance' },
-  3: { short: 'Coûts', name: 'Optimisation des coûts' },
-  4: { short: 'Résilience', name: 'Résilience, migration et continuité' },
-  5: { short: 'Opérations', name: 'Excellence opérationnelle et automatisation' },
+  1: { short: 'Architecture', name: t('Architecture conçue pour le cloud', 'Architecture designed for the cloud') },
+  2: { short: t('Sécurité', 'Security'), name: t('Sécurité, conformité et gouvernance', 'Security, compliance and governance') },
+  3: { short: t('Coûts', 'Cost'), name: t('Optimisation des coûts', 'Cost optimization') },
+  4: { short: t('Résilience', 'Resilience'), name: t('Résilience, migration et continuité', 'Resilience, migration and continuity') },
+  5: { short: t('Opérations', 'Operations'), name: t('Excellence opérationnelle et automatisation', 'Operational excellence and automation') },
 }
 
 export type Domain = { domain: number; weight: number; total: number; seen: number; mastery: number }
@@ -58,7 +59,7 @@ export type TopicDetail = {
   id: string
   name: string
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { intro: string; doc: string; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
+  faq: { intro: string; doc: string; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
 }
 export type ExamSummary = {
   id: string
@@ -101,17 +102,19 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, day =
       headers: {
         Authorization: `Bearer ${data.session?.access_token ?? ''}`,
         'x-today': day,
+        'x-lang': lang,
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError('Pas de connexion. Vérifie ton réseau, puis réessaie.', 0)
+    throw new ApiError(t('Pas de connexion. Vérifie ton réseau, puis réessaie.', 'No connection. Check your network, then try again.'), 0)
   }
   // Espaces insécables du français : jamais de « : » ou de « ? » seul en début de ligne.
-  const json = await response.text().then((t) => JSON.parse(t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'))).catch(() => null)
+  const tidy = (text: string) => (lang === 'fr' ? text.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : text)
+  const json = await response.text().then((text) => JSON.parse(tidy(text))).catch(() => null)
   if (response.status === 401) await supabase.auth.signOut({ scope: 'local' })
-  if (!response.ok) throw new ApiError(json?.error ?? 'Le serveur ne répond pas. Réessaie dans un instant.', response.status)
+  if (!response.ok) throw new ApiError(json?.error ?? t('Le serveur ne répond pas. Réessaie dans un instant.', 'The server is not responding. Try again in a moment.'), response.status)
   return json as T
 }
 
@@ -169,7 +172,7 @@ export async function recordLearning(item: string, known: boolean) {
 export const pendingCount = () => readPending().length
 
 // Session en cours, gardée sur l'appareil pour la reprendre dans la journée.
-export type Saved = { user: string; day: string; query: string; back: string; questions: Question[]; answers: string[][] }
+export type Saved = { user: string; day: string; lang?: Lang; query: string; back: string; questions: Question[]; answers: string[][] }
 const SAVED = 'eclaircie.session'
 export function savedSession(user: string): Saved | null {
   try {
@@ -179,9 +182,9 @@ export function savedSession(user: string): Saved | null {
     return null
   }
 }
-export function saveSession(s: Omit<Saved, 'day'> | null) {
+export function saveSession(s: Omit<Saved, 'day' | 'lang'> | null) {
   try {
-    if (s) localStorage.setItem(SAVED, JSON.stringify({ ...s, day: localDay() }))
+    if (s) localStorage.setItem(SAVED, JSON.stringify({ ...s, day: localDay(), lang }))
     else localStorage.removeItem(SAVED)
   } catch { /* stockage plein : la reprise est un confort, pas une nécessité */ }
 }

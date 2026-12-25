@@ -3,6 +3,7 @@ import { api, type Question, type TopicDetail } from './api'
 import { useLoad } from './hooks'
 import { Icon } from './Icon'
 import { FaqList } from './Faq'
+import { t } from './lang'
 
 type Props = {
   question: Question
@@ -26,9 +27,9 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
   return (
     <article className="question">
       <p className="stem" lang="en">{highlight(q.stem, clues)}</p>
-      {clues.length > 0 && <p className="hint clue-note"><mark>Surligné</mark> : ce qui désigne la bonne réponse.</p>}
+      {clues.length > 0 && <p className="hint clue-note"><mark>{t('Surligné', 'Highlighted')}</mark>{t(' : ce qui désigne la bonne réponse.', ': what points to the right answer.')}</p>}
       <fieldset disabled={revealed}>
-        <legend>{several ? `Choisis ${q.pick} réponses` : 'Choisis une réponse'}</legend>
+        <legend>{several ? t(`Choisis ${q.pick} réponses`, `Choose ${q.pick} answers`) : t('Choisis une réponse', 'Choose one answer')}</legend>
         {q.options.map((o) => {
           const chosen = selected.includes(o.id)
           const state = !revealed ? '' : o.ok ? 'right' : chosen ? 'wrong' : 'other'
@@ -39,7 +40,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
                 <span lang="en">{o.text}</span>
                 {revealed && (
                   <span className="why">
-                    <b>{o.ok ? (chosen ? 'Bien vu. ' : 'Bonne réponse. ') : chosen ? 'Ton choix, incorrect. ' : ''}</b>
+                    <b>{o.ok ? (chosen ? t('Bien vu. ', 'Well spotted. ') : t('Bonne réponse. ', 'Right answer. ')) : chosen ? t('Ton choix, incorrect. ', 'Your choice, incorrect. ') : ''}</b>
                     {o.why}
                   </span>
                 )}
@@ -50,16 +51,16 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
           )
         })}
       </fieldset>
-      {tooMany && !revealed && <p className="hint" role="status">{q.pick} réponses au plus. Retires-en une pour changer.</p>}
+      {tooMany && !revealed && <p className="hint" role="status">{t(`${q.pick} réponses au plus. Retires-en une pour changer.`, `${q.pick} answers at most. Remove one to change.`)}</p>}
       {revealed && (
         <section className="takeaway tile">
-          <h2>À retenir</h2>
+          <h2>{t('À retenir', 'Remember')}</h2>
           <p>{q.takeaway}</p>
-          <h2>Variante</h2>
+          <h2>{t('Variante', 'Variation')}</h2>
           <p>{q.twist}</p>
           <div className="links">
-          {q.topics?.slice(0, 2).map((t) => <FaqSheet key={t.id} {...t} />)}
-          <a href={q.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
+          {q.topics?.slice(0, 2).map((topic) => <FaqSheet key={topic.id} {...topic} />)}
+          <a href={q.doc} target="_blank" rel="noreferrer">{t('Lire la documentation AWS', 'Read the AWS documentation')}</a>
           <Report id={q.id} />
           </div>
         </section>
@@ -86,7 +87,7 @@ function FaqSheet({ id, name }: { id: string; name: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button className="link" onClick={() => setOpen(true)}>FAQ : {name}</button>
+      <button className="link" onClick={() => setOpen(true)}>{t(`FAQ : ${name}`, `FAQ: ${name}`)}</button>
       {open && <FaqDialog id={id} name={name} close={() => setOpen(false)} />}
     </>
   )
@@ -97,11 +98,11 @@ function FaqDialog({ id, name, close }: { id: string; name: string; close: () =>
   const box = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (!box.current?.open) box.current?.showModal() }, [])
   return (
-    <dialog ref={box} className="sheet" aria-label={`FAQ : ${name}`} onClose={close}>
+    <dialog ref={box} className="sheet" aria-label={t(`FAQ : ${name}`, `FAQ: ${name}`)} onClose={close}>
       <h2>{name}</h2>
-      {error ? <><p role="alert">{error}</p><button className="secondary" onClick={reload}>Réessayer</button></>
-        : data ? <FaqList topic={id} faq={data.faq} /> : <p className="hint">Chargement…</p>}
-      <button className="primary" onClick={() => box.current?.close()}>Revenir à la correction</button>
+      {error ? <><p role="alert">{error}</p><button className="secondary" onClick={reload}>{t('Réessayer', 'Try again')}</button></>
+        : data ? <FaqList topic={id} faq={data.faq} /> : <p className="hint">{t('Chargement…', 'Loading…')}</p>}
+      <button className="primary" onClick={() => box.current?.close()}>{t('Revenir à la correction', 'Back to the explanation')}</button>
     </dialog>
   )
 }
@@ -109,19 +110,19 @@ function FaqDialog({ id, name, close }: { id: string; name: string; close: () =>
 function Report({ id }: { id: string }) {
   const [state, setState] = useState<'closed' | 'open' | 'sent'>('closed')
   const [error, setError] = useState<string | null>(null)
-  if (state === 'sent') return <p role="status">Merci, c'est signalé.</p>
-  if (state === 'closed') return <button className="link" onClick={() => setState('open')}>Signaler une erreur</button>
+  if (state === 'sent') return <p role="status">{t("Merci, c'est signalé.", 'Thank you, it has been reported.')}</p>
+  if (state === 'closed') return <button className="link" onClick={() => setState('open')}>{t('Signaler une erreur', 'Report a mistake')}</button>
   return (
     <form onSubmit={(e) => {
       e.preventDefault()
       const message = String(new FormData(e.currentTarget).get('message'))
       api('reports', 'POST', { question_id: id, message }).then(() => setState('sent'), (err: Error) => setError(err.message))
     }}>
-      <label className="field">Qu'est-ce qui ne va pas ?
+      <label className="field">{t("Qu'est-ce qui ne va pas ?", 'What is wrong?')}
         <textarea name="message" rows={3} maxLength={2000} required />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="secondary">Signaler</button>
+      <button className="secondary">{t('Signaler', 'Report')}</button>
     </form>
   )
 }

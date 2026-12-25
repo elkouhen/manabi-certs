@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { FaqList } from './Faq'
-import { plural, useLoad } from './hooks'
+import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
+import { t } from './lang'
 
-const STATES = { missed: 'À revoir', new: 'Nouvelle', right: 'Réussie' }
-const FILTERS = { all: 'Toutes', missed: 'À revoir', new: 'Nouvelles', right: 'Réussies' }
+const STATES = { missed: t('À revoir', 'To review'), new: t('Nouvelle', 'New'), right: t('Réussie', 'Right') }
+const FILTERS = { all: t('Toutes', 'All'), missed: t('À revoir', 'To review'), new: t('Nouvelles', 'New'), right: t('Réussies', 'Right') }
 type Filter = keyof typeof FILTERS
 
 // Gardés entre la liste et les questions ouvertes depuis elle.
@@ -25,11 +26,11 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
   return (
     <>
       <h1>Questions</h1>
-      <nav className="segments" aria-label="Classer les questions">
-        <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>Par service</a>
-        <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>Par domaine</a>
+      <nav className="segments" aria-label={t('Classer les questions', 'Sort the questions')}>
+        <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
+        <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>{t('Par domaine', 'By domain')}</a>
       </nav>
-      <a className="row topic" href="#/session"><span><strong>Session mélangée</strong><span className="soft">10 questions de tous les sujets</span></span><Icon name="arrow" /></a>
+      <a className="row topic" href="#/session"><span><strong>{t('Session mélangée', 'Mixed session')}</strong><span className="soft">{t('10 questions de tous les sujets', '10 questions from every topic')}</span></span><Icon name="arrow" /></a>
     </>
   )
 }
@@ -50,12 +51,12 @@ export function Topics() {
       <TrainingHead by="topics" />
       <label className="search">
         <Icon name="search" />
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher un service" aria-label="Chercher un service" />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Chercher un service', 'Search for a service')} aria-label={t('Chercher un service', 'Search for a service')} />
       </label>
-      {data && !found.length && <p className="lead" role="status">Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».</p>}
+      {data && !found.length && <p className="lead" role="status">{t('Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».', 'No service found. Try another word, such as “Kafka” or “encryption”.')}</p>}
       {first.length > 0 && (
         <section>
-          <h2>À travailler en premier</h2>
+          <h2>{t('À travailler en premier', 'Work on these first')}</h2>
           <ul className="tile list">{first.map((t) => <TopicRow key={t.id} topic={t} />)}</ul>
         </section>
       )}
@@ -71,13 +72,13 @@ export function Topics() {
   )
 }
 
-function TopicRow({ topic: t }: { topic: Topic }) {
+function TopicRow({ topic }: { topic: Topic }) {
   return (
     <li>
-      <a className="topic" href={`#/sujets/${t.id}`}>
-        <span><strong>{t.name}</strong>
-          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * t.right) / t.total}%` }} /></span>
-          <span className="soft">{plural(t.right, 'réussie')} sur {t.total}{t.missed > 0 && `, ${t.missed} à revoir`}</span>
+      <a className="topic" href={`#/sujets/${topic.id}`}>
+        <span><strong>{topic.name}</strong>
+          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * topic.right) / topic.total}%` }} /></span>
+          <span className="soft">{outOf(topic.right, topic.total, 'réussie', 'réussies', 'right')}{topic.missed > 0 && `, ${topic.missed} ${t('à revoir', 'to review')}`}</span>
         </span>
         <Icon name="arrow" />
       </a>
@@ -99,20 +100,20 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
   }
   return (
     <main className="page">
-      <a className="back" href="#/sujets">Tous les services</a>
+      <a className="back" href="#/sujets">{t('Tous les services', 'All services')}</a>
       <h1>{data.name}</h1>
-      <nav className="segments" aria-label="Contenu du sujet">
+      <nav className="segments" aria-label={t('Contenu du sujet', 'Topic content')}>
         <a href={`#/sujets/${id}`} aria-current={faq ? undefined : 'page'}>{plural(data.questions.length, 'question')}</a>
-        <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} réponses</a>
+        <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} {t('réponses', 'answers')}</a>
       </nav>
       {faq ? <FaqList topic={id} faq={data.faq} /> : <>
-      <button className="primary" onClick={() => go(`session/sujet/${id}`)}>Session de {size} questions<Icon name="arrow" /></button>
-      <div className="filters" role="group" aria-label="Filtrer les questions">
+      <button className="primary" onClick={() => go(`session/sujet/${id}`)}>{t(`Session de ${size} questions`, `${size}-question session`)}<Icon name="arrow" /></button>
+      <div className="filters" role="group" aria-label={t('Filtrer les questions', 'Filter the questions')}>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (
           <button key={f} aria-pressed={filter === f} disabled={!count(f)} onClick={() => choose(f)}>{FILTERS[f]} {count(f)}</button>
         ))}
       </div>
-      {!shown.length && <p className="lead" role="status">Plus aucune question ici. Choisis un autre filtre.</p>}
+      {!shown.length && <p className="lead" role="status">{t('Plus aucune question ici. Choisis un autre filtre.', 'No questions left here. Pick another filter.')}</p>}
       <ul className="rows">
         {shown.map((q) => (
           <li key={q.id}>

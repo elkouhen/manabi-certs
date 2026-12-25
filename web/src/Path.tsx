@@ -1,20 +1,21 @@
 import { recordLearning, type LearningPath, type Step, type TopicDetail } from './api'
 import { FaqList } from './Faq'
-import { daysUntil, plural, useLoad } from './hooks'
+import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { STAGES } from './Next'
 import { Retry } from './Retry'
 import { Sky, WeatherIcon } from './Sky'
+import { t } from './lang'
 
-const STATES: Record<Step['state'], string> = { new: 'À faire', started: 'En cours', done: 'Validée', review: 'À revoir' }
+const STATES: Record<Step['state'], string> = { new: t('À faire', 'To do'), started: t('En cours', 'In progress'), done: t('Validée', 'Passed'), review: t('À revoir', 'To review') }
 
 /** Étapes par semaine pour finir avant l'examen. Rien sans date, ou une fois la date passée. */
 export function pathPace(left: number, exam: string | null): string | null {
   const days = exam ? daysUntil(exam) : 0
   if (!left || days < 1) return null
   return days <= 7
-    ? `${plural(left, 'étape')} avant ton examen, dans ${plural(days, 'jour')}`
-    : `${plural(Math.ceil(left / (days / 7)), 'étape')} par semaine d'ici ton examen`
+    ? t(`${plural(left, 'étape')} avant ton examen, dans ${plural(days, 'jour')}`, `${plural(left, 'step')} before your exam, in ${plural(days, 'day')}`)
+    : t(`${plural(Math.ceil(left / (days / 7)), 'étape')} par semaine d'ici ton examen`, `${plural(Math.ceil(left / (days / 7)), 'step')} a week until your exam`)
 }
 
 /** Le parcours : la prochaine étape, puis tous les chapitres. Rien n'est bloqué. */
@@ -28,18 +29,18 @@ export function Path() {
   const pace = pathPace(steps.length - done, data.exam_date)
   return (
     <main className="page">
-      <a className="back" href="#/">Accueil</a>
+      <a className="back" href="#/">{t('Accueil', 'Home')}</a>
       <header className="hero path-hero">
         <Sky clear={(100 * done) / steps.length} />
-        <h1>Ton parcours</h1>
-        <p><b>{plural(done, 'étape validée', 'étapes validées')} sur {steps.length}</b>{pace}</p>
+        <h1>{t('Ton parcours', 'Your path')}</h1>
+        <p><b>{outOf(done, steps.length, 'étape validée', 'étapes validées', 'steps passed')}</b>{pace}</p>
       </header>
       <section className="tile next-step">
-        <h2>{!next ? 'Parcours terminé' : next.state === 'review' ? 'Étape à revoir' : 'Prochaine étape'}</h2>
-        <p className="tile-title small">{next ? next.name : 'Passe un examen blanc'}</p>
+        <h2>{!next ? t('Parcours terminé', 'Path complete') : next.state === 'review' ? t('Étape à revoir', 'Step to review') : t('Prochaine étape', 'Next step')}</h2>
+        <p className="tile-title small">{next ? next.name : t('Passe un examen blanc', 'Take a practice exam')}</p>
         {next ? <>
           <Stages step={next} />
-        </> : <a className="primary" href="#/examen">Voir les examens<Icon name="arrow" /></a>}
+        </> : <a className="primary" href="#/examen">{t('Voir les examens', 'See the exams')}<Icon name="arrow" /></a>}
       </section>
       {data.chapters.map((c, i) => (
         <section key={c.name}>
@@ -57,13 +58,13 @@ export function Path() {
         </section>
       ))}
       <section>
-        <h2>{data.chapters.length + 1}. Examen blanc</h2>
+        <h2>{data.chapters.length + 1}. {t('Examen blanc', 'Practice exam')}</h2>
         <a className="row topic" href="#/examen">
-          <span><strong>Te mettre en conditions</strong><span className="soft">À la fin, ou plus tôt pour te situer</span></span>
+          <span><strong>{t('Te mettre en conditions', 'Get into exam conditions')}</strong><span className="soft">{t('À la fin, ou plus tôt pour te situer', 'At the end, or earlier to see where you stand')}</span></span>
           <Icon name="arrow" />
         </a>
       </section>
-      <p className="hint">Une étape est validée quand trois questions sur quatre sont réussies. Tu peux les faire dans l'ordre que tu veux.</p>
+      <p className="hint">{t("Une étape est validée quand trois questions sur quatre sont réussies. Tu peux les faire dans l'ordre que tu veux.", 'A step is passed when three questions out of four are right. You can take them in any order.')}</p>
     </main>
   )
 }
@@ -75,9 +76,9 @@ const sky = (s: Step) => (s.state === 'done' ? 100 : s.state === 'review' ? 10 :
 function Stages({ step: s }: { step: Step }) {
   const finished = { read: s.read, memorize: s.known >= s.cards, train: s.state === 'done' }
   const note = {
-    read: s.read ? 'Lu' : 'En quatre temps',
-    memorize: `${plural(Math.min(s.known, s.cards), 'carte sue', 'cartes sues')} sur ${s.cards}`,
-    train: `${plural(s.right, 'question réussie', 'questions réussies')} sur ${s.goal}`,
+    read: s.read ? t('Lu', 'Read') : t('En quatre temps', 'In four parts'),
+    memorize: outOf(Math.min(s.known, s.cards), s.cards, 'carte sue', 'cartes sues', 'cards known'),
+    train: outOf(s.right, s.goal, 'question réussie', 'questions réussies', 'questions right'),
   }
   return (
     <ul className="stages">
@@ -95,7 +96,7 @@ function Stages({ step: s }: { step: Step }) {
 
 function Status({ step: s }: { step: Step }) {
   const color = s.state === 'done' ? 'right' : s.state === 'review' ? 'missed' : ''
-  return <span className="soft"><span className={`state ${color}`}>{STATES[s.state]}</span>{s.state !== 'new' && `, ${s.right} sur ${s.state === 'done' ? s.total : s.goal}`}</span>
+  return <span className="soft"><span className={`state ${color}`}>{STATES[s.state]}</span>{s.state !== 'new' && `, ${s.right} ${t('sur', 'of')} ${s.state === 'done' ? s.total : s.goal}`}</span>
 }
 
 /** Premier temps d'une étape : lire l'essentiel, puis passer aux cartes. */
@@ -105,12 +106,12 @@ export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <a className="back" href="#/parcours">Ton parcours</a>
+      <a className="back" href="#/parcours">{t('Ton parcours', 'Your path')}</a>
       <h1>{data.name}</h1>
       <FaqList topic={id} faq={data.faq} then={
-        <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>J'ai lu, mémoriser<Icon name="arrow" /></button>
+        <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>{t("J'ai lu, mémoriser", 'Done reading, memorize')}<Icon name="arrow" /></button>
       } />
-      <a className="back" href={`#/session/parcours/${id}`}>Tu connais déjà ? Passe aux questions</a>
+      <a className="back" href={`#/session/parcours/${id}`}>{t('Tu connais déjà ? Passe aux questions', 'Know it already? Go to the questions')}</a>
     </main>
   )
 }

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { authError, supabase } from './api'
+import { LangPicker } from './LangPicker'
 import { Sky } from './Sky'
+import { t } from './lang'
 
-const FAILED = 'Connexion impossible. Vérifie ton réseau, puis réessaie.'
+const FAILED = t('Connexion impossible. Vérifie ton réseau, puis réessaie.', 'Could not sign in. Check your network, then try again.')
 
 function explain(reason: string | null): string | null {
   if (!reason) return null
-  if (reason.includes('signup_not_allowed')) return 'Les inscriptions sont fermées pour le moment.'
-  if (reason.includes('access_denied')) return 'Connexion annulée.'
+  if (reason.includes('signup_not_allowed')) return t('Les inscriptions sont fermées pour le moment.', 'Sign-ups are closed for now.')
+  if (reason.includes('access_denied')) return t('Connexion annulée.', 'Sign-in cancelled.')
   return FAILED
 }
 
@@ -40,10 +42,10 @@ export function Auth() {
       <Sky clear={62} />
       <header>
         <h1>Éclaircie</h1>
-        <p>La certification AWS Solutions Architect Professional, dix questions par jour.</p>
+        <p>{t('La certification AWS Solutions Architect Professional, dix questions par jour.', 'The AWS Solutions Architect Professional certification, ten questions a day.')}</p>
       </header>
       <section className="tile">
-        <h2>Se connecter</h2>
+        <h2>{t('Se connecter', 'Sign in')}</h2>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="google" disabled={busy} onClick={() => void signIn()}>
           <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -52,9 +54,10 @@ export function Auth() {
             <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
           </svg>
-          Continuer avec Google
+          {t('Continuer avec Google', 'Continue with Google')}
         </button>
-        <p className="hint">Gratuit. L'app garde ton adresse et ta progression, que tu peux supprimer dans ton profil.</p>
+        <p className="hint">{t("Gratuit. L'app garde ton adresse et ta progression, que tu peux supprimer dans ton profil.", 'Free. The app keeps your address and your progress, which you can delete in your profile.')}</p>
+        <LangPicker />
       </section>
     </main>
   )

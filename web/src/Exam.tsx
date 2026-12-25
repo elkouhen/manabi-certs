@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, DOMAINS, type Exam, type ExamSummary } from './api'
-import { plural, useLoad } from './hooks'
+import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { Corrections, isRight } from './Session'
 import { Sky } from './Sky'
+import { locale, t } from './lang'
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
 export function ExamHome({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<ExamSummary[]>('exams')
@@ -26,44 +27,44 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   }
   return (
     <main className="page" aria-busy={!data}>
-      <h1>Examen blanc</h1>
-      <p className="lead">Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.</p>
+      <h1>{t('Examen blanc', 'Practice exam')}</h1>
+      <p className="lead">{t("Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.", 'Same proportions as the SAP-C03 exam. Explanations come at the end.')}</p>
       {data && (open
         ? <>
             <button className="tile session" onClick={() => go(`examen/${open.id}`)}>
-              <span className="tile-title">Reprendre<br />l'examen</span>
+              <span className="tile-title">{t('Reprendre', 'Resume')}<br />{t("l'examen", 'the exam')}</span>
               <span className="session-foot"><span>{open.total} questions<br />{minutes(open)}</span><span className="round"><Icon name="arrow" /></span></span>
             </button>
-            <p className="hint">{plural(open.answered, 'réponse')} sur {open.total}. Le temps continue de s'écouler.</p>
+            <p className="hint">{outOf(open.answered, open.total, 'réponse', 'réponses', 'answered')}. {t("Le temps continue de s'écouler.", 'The clock keeps running.')}</p>
           </>
         : <>
             {[false, true].map((s) => (
               <button key={String(s)} className={`tile session ${s ? 'compact' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
-                <span className="tile-title">{s ? 'Format court' : <>Examen<br />complet</>}</span>
-                <span className="session-foot"><span>{s ? '25 questions' : '75 questions'}<br />{s ? '1 heure' : '3 heures'}</span><span className="round"><Icon name="arrow" /></span></span>
+                <span className="tile-title">{s ? t('Format court', 'Short format') : <>{t('Examen', 'Full')}<br />{t('complet', 'exam')}</>}</span>
+                <span className="session-foot"><span>{s ? '25 questions' : '75 questions'}<br />{s ? t('1 heure', '1 hour') : t('3 heures', '3 hours')}</span><span className="round"><Icon name="arrow" /></span></span>
               </button>
             ))}
-            <dialog ref={ready} className="sheet" aria-label="Avant de commencer">
-              <h2>{short ? '25 questions en 1 heure' : '75 questions en 3 heures'}</h2>
+            <dialog ref={ready} className="sheet" aria-label={t('Avant de commencer', 'Before you start')}>
+              <h2>{short ? t('25 questions en 1 heure', '25 questions in 1 hour') : t('75 questions en 3 heures', '75 questions in 3 hours')}</h2>
               <ul className="plain">
-                <li>Le chronomètre ne s'arrête pas, même si tu fermes l'app.</li>
-                <li>Tu peux marquer une question et y revenir.</li>
-                <li>Une question sans réponse compte comme fausse.</li>
+                <li>{t("Le chronomètre ne s'arrête pas, même si tu fermes l'app.", 'The timer does not stop, even if you close the app.')}</li>
+                <li>{t('Tu peux marquer une question et y revenir.', 'You can flag a question and come back to it.')}</li>
+                <li>{t('Une question sans réponse compte comme fausse.', 'A question with no answer counts as wrong.')}</li>
               </ul>
               {problem && <p className="error" role="alert">{problem}</p>}
-              <button className="primary" disabled={busy} onClick={start}>Lancer le chronomètre</button>
-              <button className="link" onClick={() => ready.current?.close()}>Pas maintenant</button>
+              <button className="primary" disabled={busy} onClick={start}>{t('Lancer le chronomètre', 'Start the timer')}</button>
+              <button className="link" onClick={() => ready.current?.close()}>{t('Pas maintenant', 'Not now')}</button>
             </dialog>
           </>)}
       {past.length > 0 && (
         <section>
-          <h2>Tes résultats</h2>
+          <h2>{t('Tes résultats', 'Your results')}</h2>
           <ul className="rows">
             {past.map((e) => (
               <li key={e.id}>
                 <button className="row row-line" onClick={() => go(`examen/${e.id}`)}>
-                  <strong>{dateFormat.format(new Date(e.started_at))}{e.total < 75 && ', court'}</strong>
-                  <span className={e.passed ? 'good' : 'bad'}>{e.score}, {e.passed ? 'réussi' : 'sous le seuil'}</span>
+                  <strong>{dateFormat.format(new Date(e.started_at))}{e.total < 75 && t(', court', ', short')}</strong>
+                  <span className={e.passed ? 'good' : 'bad'}>{e.score}, {e.passed ? t('réussi', 'passed') : t('sous le seuil', 'below the pass mark')}</span>
                 </button>
               </li>
             ))}
@@ -74,13 +75,13 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   )
 }
 
-const minutes = (e: ExamSummary) => ((Date.parse(e.deadline) - Date.parse(e.started_at)) / 60_000 > 90 ? '3 heures' : '1 heure')
+const minutes = (e: ExamSummary) => ((Date.parse(e.deadline) - Date.parse(e.started_at)) / 60_000 > 90 ? t('3 heures', '3 hours') : t('1 heure', '1 hour'))
 
 export function ExamView({ id, go }: { id: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Exam>(`exams/${id}`)
   const [done, setDone] = useState<Exam | null>(null)
   if (error) return <Retry message={error} retry={reload} />
-  if (!data) return <main className="page" aria-busy="true"><p className="lead">Chargement de l'examen…</p></main>
+  if (!data) return <main className="page" aria-busy="true"><p className="lead">{t("Chargement de l'examen…", 'Loading the exam…')}</p></main>
   const finished = done ?? (data.submitted_at ? data : null)
   return finished ? <Result exam={finished} go={go} /> : <Runner exam={data} go={go} onDone={setDone} />
 }
@@ -142,7 +143,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
     setProblem(null)
     await save()
     if (dirty.current && !timeUp) {
-      setProblem("Tes dernières réponses ne sont pas enregistrées. Vérifie ton réseau, puis réessaie.")
+      setProblem(t('Tes dernières réponses ne sont pas enregistrées. Vérifie ton réseau, puis réessaie.', 'Your latest answers are not saved. Check your network, then try again.'))
       return setBusy(false)
     }
     api<Exam>(`exams/${exam.id}/submit`, 'POST').then(
@@ -164,9 +165,9 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
 
   if (over) return (
     <main className="page center">
-      <h1>Temps écoulé</h1>
-      <p role="status">{problem ?? 'Correction de ton examen…'}</p>
-      {problem && <button className="primary" disabled={busy} onClick={() => submit(true)}>Voir le résultat</button>}
+      <h1>{t('Temps écoulé', "Time's up")}</h1>
+      <p role="status">{problem ?? t('Correction de ton examen…', 'Marking your exam…')}</p>
+      {problem && <button className="primary" disabled={busy} onClick={() => submit(true)}>{t('Voir le résultat', 'See the result')}</button>}
     </main>
   )
   const q = exam.questions[index]!
@@ -176,50 +177,50 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
   return (
     <main className="page focus-page">
       <div className="player-top">
-        <button className="close" onClick={() => { void save(); go('examen') }} aria-label="Quitter, le temps continue">
+        <button className="close" onClick={() => { void save(); go('examen') }} aria-label={t('Quitter, le temps continue', 'Leave, the clock keeps running')}>
           <Icon name="close" />
         </button>
-        <button className="counter" onClick={() => grid.current?.showModal()}>Question {index + 1} sur {exam.questions.length}</button>
+        <button className="counter" onClick={() => grid.current?.showModal()}>Question {index + 1} {t('sur', 'of')} {exam.questions.length}</button>
         <span className={`clock ${left < 600 ? 'bad' : ''}`} role="timer">{clock}</span>
       </div>
       <button className="flag" aria-pressed={isFlagged}
         onClick={() => change(answers, isFlagged ? flagged.filter((f) => f !== q.id) : [...flagged, q.id])}>
-        <Icon name="flag" />{isFlagged ? 'Marquée à revoir, retirer' : 'Marquer à revoir'}
+        <Icon name="flag" />{isFlagged ? t('Marquée à revoir, retirer', 'Flagged for review, remove') : t('Marquer à revoir', 'Flag for review')}
       </button>
       <QuestionCard question={q} selected={answers[q.id] ?? []} revealed={false} onSelect={(ids) => {
         const { [q.id]: _, ...rest } = answers
         change(ids.length ? { ...rest, [q.id]: ids } : rest, flagged)
       }} />
       <div className="dock dock-pair">
-        <button className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>Précédente</button>
+        <button className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>{t('Précédente', 'Previous')}</button>
         {index + 1 < exam.questions.length
-          ? <button className="primary" onClick={() => setIndex(index + 1)}>Suivante</button>
-          : <button className="primary" onClick={() => grid.current?.showModal()}>Terminer</button>}
+          ? <button className="primary" onClick={() => setIndex(index + 1)}>{t('Suivante', 'Next')}</button>
+          : <button className="primary" onClick={() => grid.current?.showModal()}>{t('Terminer', 'Finish')}</button>}
       </div>
-      <dialog ref={grid} className="sheet" aria-label={confirm ? "Rendre l'examen" : 'Toutes les questions'} onClose={() => setConfirm(false)}>
+      <dialog ref={grid} className="sheet" aria-label={confirm ? t("Rendre l'examen", 'Submit the exam') : t('Toutes les questions', 'All questions')} onClose={() => setConfirm(false)}>
         {confirm ? <>
-          <h2>Rendre l'examen ?</h2>
+          <h2>{t("Rendre l'examen ?", 'Submit the exam?')}</h2>
           <ul className="plain">
-            <li>{count === exam.questions.length ? 'Toutes les questions ont une réponse.' : `${plural(exam.questions.length - count, 'question sans réponse, comptée fausse', 'questions sans réponse, comptées fausses')}.`}</li>
-            {flagged.length > 0 && <li>{plural(flagged.length, 'question marquée', 'questions marquées')} à revoir.</li>}
-            <li>Il te reste {left >= 3600 && `${Math.floor(left / 3600)} h `}{Math.floor(left / 60) % 60} min. Tu ne pourras plus changer tes réponses.</li>
+            <li>{count === exam.questions.length ? t('Toutes les questions ont une réponse.', 'Every question has an answer.') : `${plural(exam.questions.length - count, t('question sans réponse, comptée fausse', 'question with no answer, counted as wrong'), t('questions sans réponse, comptées fausses', 'questions with no answer, counted as wrong'))}.`}</li>
+            {flagged.length > 0 && <li>{plural(flagged.length, t('question marquée à revoir', 'question flagged for review'), t('questions marquées à revoir', 'questions flagged for review'))}.</li>}
+            <li>{t('Il te reste', 'You have')} {left >= 3600 && `${Math.floor(left / 3600)} h `}{Math.floor(left / 60) % 60} min{t('. Tu ne pourras plus changer tes réponses.', ' left. You will not be able to change your answers.')}</li>
           </ul>
           {problem && <p className="error" role="alert">{problem}</p>}
-          <button className="primary" onClick={() => setConfirm(false)}>Revoir mes réponses</button>
-          <button className="secondary" disabled={busy} onClick={() => submit(false)}>Rendre l'examen</button>
+          <button className="primary" onClick={() => setConfirm(false)}>{t('Revoir mes réponses', 'Review my answers')}</button>
+          <button className="secondary" disabled={busy} onClick={() => submit(false)}>{t("Rendre l'examen", 'Submit the exam')}</button>
         </> : <>
-        <h2>{plural(count, 'réponse')} sur {exam.questions.length}</h2>
-        <p className="hint">{saved ? 'Tout est enregistré.' : 'Enregistrement en cours…'}{flagged.length > 0 && ` À revoir : ${flagged.length}.`}</p>
+        <h2>{outOf(count, exam.questions.length, 'réponse', 'réponses', 'answered')}</h2>
+        <p className="hint">{saved ? t('Tout est enregistré.', 'Everything is saved.') : t('Enregistrement en cours…', 'Saving…')}{flagged.length > 0 && t(` À revoir : ${flagged.length}.`, ` Flagged: ${flagged.length}.`)}</p>
         <div className="grid">
           {exam.questions.map((item, i) => (
             <button key={item.id} aria-current={i === index ? 'step' : undefined}
               className={`${answers[item.id] ? 'filled' : ''} ${flagged.includes(item.id) ? 'marked' : ''}`}
-              aria-label={`Question ${i + 1}${answers[item.id] ? ', répondue' : ''}${flagged.includes(item.id) ? ', à revoir' : ''}`}
+              aria-label={`Question ${i + 1}${answers[item.id] ? t(', répondue', ', answered') : ''}${flagged.includes(item.id) ? t(', à revoir', ', flagged') : ''}`}
               onClick={() => { setIndex(i); grid.current?.close() }}>{i + 1}</button>
           ))}
         </div>
-        <button className="primary" onClick={() => grid.current?.close()}>Continuer l'examen</button>
-        <button className="link" onClick={() => setConfirm(true)}>Rendre l'examen</button>
+        <button className="primary" onClick={() => grid.current?.close()}>{t("Continuer l'examen", 'Continue the exam')}</button>
+        <button className="link" onClick={() => setConfirm(true)}>{t("Rendre l'examen", 'Submit the exam')}</button>
         </>}
       </dialog>
     </main>
@@ -231,7 +232,7 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   const all = exam.questions.map((q, i) => {
     const selected = exam.answers[q.id] ?? []
     const ok = isRight(q, selected)
-    return { q, selected, ok, label: `${i + 1}. ${q.topic}`, note: ok ? 'Juste' : selected.length ? 'Faux' : 'Vide' }
+    return { q, selected, ok, label: `${i + 1}. ${q.topic}`, note: ok ? t('Juste', 'Right') : selected.length ? t('Faux', 'Wrong') : t('Vide', 'Blank') }
   })
   const missed = all.filter((item) => !item.ok)
   // Domaine où il reste le plus de points à gagner.
@@ -240,39 +241,42 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
     <main className="page">
       <div className="hero">
         <Sky clear={((exam.score ?? 100) - 100) / 9} />
-        <h1>{exam.passed ? 'Au-dessus du seuil' : 'Pas encore au seuil'}</h1>
-        <p><b className="figure">{exam.score}</b> sur 1000, pour 750 requis</p>
+        <h1>{exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}</h1>
+        <p><b className="figure">{exam.score}</b> {t('sur 1000, pour 750 requis', 'out of 1000, with 750 required')}</p>
       </div>
-      <p className="hint">C'est une estimation : AWS ne publie pas son barème exact.</p>
+      <p className="hint">{t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.')}</p>
       {weak && weak.correct < weak.total && (
         <section>
-          <h2>Et maintenant ?</h2>
-          <p className="lead">{DOMAINS[weak.domain]!.name} : {weak.total - weak.correct} erreurs sur {missed.length}. C'est là que tu as le plus à gagner.</p>
-          <button className="primary" onClick={() => go(`session/${weak.domain}/examen/${exam.id}`)}>Travailler ce domaine<Icon name="arrow" /></button>
-          <button className="secondary" onClick={() => go(`session/refaire/${missed.slice(0, 10).map((m) => m.q.id).join(',')}/examen/${exam.id}`)}>Refaire {missed.length > 10 ? '10 erreurs' : plural(missed.length, 'erreur')}</button>
+          <h2>{t('Et maintenant ?', 'What now?')}</h2>
+          <p className="lead">{t(
+            `${DOMAINS[weak.domain]!.name} : ${plural(weak.total - weak.correct, 'erreur')} sur ${missed.length}. C'est là que tu as le plus à gagner.`,
+            `${DOMAINS[weak.domain]!.name}: ${weak.total - weak.correct} of your ${plural(missed.length, 'mistake')}. This is where you have the most to gain.`,
+          )}</p>
+          <button className="primary" onClick={() => go(`session/${weak.domain}/examen/${exam.id}`)}>{t('Travailler ce domaine', 'Work on this domain')}<Icon name="arrow" /></button>
+          <button className="secondary" onClick={() => go(`session/refaire/${missed.slice(0, 10).map((m) => m.q.id).join(',')}/examen/${exam.id}`)}>{t('Refaire', 'Redo')} {missed.length > 10 ? t('10 erreurs', '10 mistakes') : plural(missed.length, t('erreur', 'mistake'))}</button>
         </section>
       )}
       <section>
-        <h2>Par domaine</h2>
+        <h2>{t('Par domaine', 'By domain')}</h2>
         <ul className="stack">
           {exam.by_domain?.map((d) => (
             <li key={d.domain} className="tile domain">
               <strong>{DOMAINS[d.domain]!.name}</strong>
               <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * d.correct) / d.total}%` }} /></span>
-              <span>{d.correct} sur {d.total}</span>
+              <span>{d.correct} {t('sur', 'of')} {d.total}</span>
             </li>
           ))}
         </ul>
       </section>
       <section>
-        <h2>Corrections</h2>
+        <h2>{t('Corrections', 'Explanations')}</h2>
         <label className="switch">
           <input type="checkbox" checked={onlyMissed} onChange={(e) => setOnlyMissed(e.target.checked)} />
-          Seulement les erreurs et les questions sans réponse
+          {t('Seulement les erreurs et les questions sans réponse', 'Only mistakes and questions with no answer')}
         </label>
         <Corrections items={onlyMissed ? missed : all} />
       </section>
-      <button className="primary" onClick={() => go('')}>Revenir à l'accueil</button>
+      <button className="primary" onClick={() => go('')}>{t("Revenir à l'accueil", 'Back to home')}</button>
     </main>
   )
 }

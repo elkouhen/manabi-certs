@@ -7,6 +7,7 @@ import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { Sky } from './Sky'
 import { nextInList } from './Topics'
+import { lang, t } from './lang'
 
 export const isRight = (q: Question, selected: string[]) => {
   const right = q.options.filter((o) => o.ok).map((o) => o.id)
@@ -34,14 +35,19 @@ export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
 }
 
 const backLabel = (back: string) =>
-  back.startsWith('parcours') ? 'Revenir au parcours' : back.startsWith('sujets') ? 'Revenir au sujet' : back.startsWith('domaines') ? 'Revenir aux domaines'
-    : back.startsWith('examen') ? "Revenir au résultat de l'examen" : "Revenir à l'accueil"
+  back.startsWith('parcours') ? t('Revenir au parcours', 'Back to the path') : back.startsWith('sujets') ? t('Revenir au sujet', 'Back to the topic') : back.startsWith('domaines') ? t('Revenir aux domaines', 'Back to the domains')
+    : back.startsWith('examen') ? t("Revenir au résultat de l'examen", 'Back to the exam result') : t("Revenir à l'accueil", 'Back to home')
 
 type Props = { scope: Scope; user: string; go: (to: string) => void }
 
 export function Session(props: Props) {
   const [round, setRound] = useState(0)
   const [saved] = useState(() => (props.scope.kind === 'resume' ? savedSession(props.user) : null))
+  // Commencée dans l'autre langue : les mêmes questions sont redemandées, les réponses sont gardées.
+  if (saved && round === 0 && (saved.lang ?? 'fr') !== lang) {
+    const query = `?ids=${saved.questions.map((q) => q.id).join(',')}`
+    return <Loader {...props} load={query} scope={{ query: saved.query, back: saved.back }} start={saved.answers} again={() => setRound(1)} />
+  }
   if (saved && round === 0) {
     return <Round {...props} scope={{ query: saved.query, back: saved.back }} questions={saved.questions} start={saved.answers} again={() => setRound(1)} />
   }
@@ -49,12 +55,12 @@ export function Session(props: Props) {
   return <Loader key={round} {...props} scope={scope} again={() => setRound(round + 1)} />
 }
 
-function Loader(props: Props & { again: () => void }) {
-  const { data, error, reload } = useLoad<{ questions: Question[] }>(`session${props.scope.query}`)
+function Loader({ load, start = [], ...props }: Props & { again: () => void; load?: string; start?: string[][] }) {
+  const { data, error, reload } = useLoad<{ questions: Question[] }>(`session${load ?? props.scope.query}`)
   if (error) return <Retry message={error} retry={reload} />
-  if (!data) return <main className="page" aria-busy="true"><p className="lead">Préparation des questions…</p></main>
-  if (!data.questions.length) return <main className="page"><h1>Rien à revoir</h1><p className="lead">Tes questions sont à jour.</p><NextUp go={props.go} again={props.again} /></main>
-  return <Round {...props} questions={data.questions} start={[]} />
+  if (!data) return <main className="page" aria-busy="true"><p className="lead">{t('Préparation des questions…', 'Preparing the questions…')}</p></main>
+  if (!data.questions.length) return <main className="page"><h1>{t('Rien à revoir', 'Nothing to review')}</h1><p className="lead">{t('Tes questions sont à jour.', 'Your questions are up to date.')}</p><NextUp go={props.go} again={props.again} /></main>
+  return <Round {...props} questions={data.questions} start={start} />
 }
 
 function Round({ scope, user, go, again, questions, start }: Props & { again: () => void; questions: Question[]; start: string[][] }) {
@@ -92,8 +98,8 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
   const following = kind === 'single' ? nextInList(q.id) : undefined
   return (
     <main className="page focus-page">
-      <div className="player-top" ref={top} tabIndex={-1} aria-label={`Question ${index + 1} sur ${questions.length}`}>
-        <button className="close" onClick={leave} aria-label={kind === 'single' ? 'Revenir à la liste' : 'Quitter la session'}>
+      <div className="player-top" ref={top} tabIndex={-1} aria-label={`Question ${index + 1} ${t('sur', 'of')} ${questions.length}`}>
+        <button className="close" onClick={leave} aria-label={kind === 'single' ? t('Revenir à la liste', 'Back to the list') : t('Quitter la session', 'Leave the session')}>
           <Icon name="close" />
         </button>
         <div className="dots" aria-hidden="true">
@@ -101,18 +107,18 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
             <i key={item.id} className={answers[i] ? (isRight(item, answers[i]) ? 'right' : 'wrong') : i === index ? 'now' : ''} />
           ))}
         </div>
-        {questions.length > 1 && <span className="position" aria-hidden="true">{index + 1} sur {questions.length}</span>}
+        {questions.length > 1 && <span className="position" aria-hidden="true">{index + 1} {t('sur', 'of')} {questions.length}</span>}
       </div>
       <p className="chip">{DOMAINS[q.domain]!.name}</p>
       <QuestionCard key={q.id} question={q} selected={answers[index] ?? selected} onSelect={setSelected} revealed={revealed} />
       <div className="dock">
         {revealed && (
-          <p role="status">{ok ? 'Exact.' : kind === 'practice' ? 'Pas cette fois. Relis la correction.' : 'Pas cette fois. La question reviendra bientôt.'}</p>
+          <p role="status">{ok ? t('Exact.', 'Correct.') : kind === 'practice' ? t('Pas cette fois. Relis la correction.', 'Not this time. Read the explanation again.') : t('Pas cette fois. La question reviendra bientôt.', 'Not this time. The question will come back soon.')}</p>
         )}
-        {!revealed ? <button className="primary" disabled={selected.length !== q.pick} onClick={check}>Valider</button>
-          : kind !== 'single' ? <button className="primary" onClick={next}>{last ? 'Voir le bilan' : 'Question suivante'}<Icon name="arrow" /></button>
-          : following ? <button className="primary" onClick={() => location.replace(`#/session/question/${following}/${scope.back.split('/')[1]}`)}>Question suivante<Icon name="arrow" /></button>
-          : <button className="primary" onClick={leave}>Revenir à la liste<Icon name="arrow" /></button>}
+        {!revealed ? <button className="primary" disabled={selected.length !== q.pick} onClick={check}>{t('Valider', 'Check')}</button>
+          : kind !== 'single' ? <button className="primary" onClick={next}>{last ? t('Voir le bilan', 'See the summary') : t('Question suivante', 'Next question')}<Icon name="arrow" /></button>
+          : following ? <button className="primary" onClick={() => location.replace(`#/session/question/${following}/${scope.back.split('/')[1]}`)}>{t('Question suivante', 'Next question')}<Icon name="arrow" /></button>
+          : <button className="primary" onClick={leave}>{t('Revenir à la liste', 'Back to the list')}<Icon name="arrow" /></button>}
       </div>
     </main>
   )
@@ -146,7 +152,7 @@ function Done({ questions, answers, scope, again, go }: {
   const results = questions.map((q, i) => ({ q, selected: answers[i] ?? [], ok: isRight(q, answers[i] ?? []) }))
   const missed = results.filter((r) => !r.ok)
   const score = results.length - missed.length
-  const title = score === questions.length ? 'Grand soleil' : score >= 0.8 * questions.length ? 'Belles éclaircies' : score >= 0.5 * questions.length ? 'Ça se dégage' : 'Le vent va tourner'
+  const title = score === questions.length ? t('Grand soleil', 'Full sun') : score >= 0.8 * questions.length ? t('Belles éclaircies', 'Sunny spells') : score >= 0.5 * questions.length ? t('Ça se dégage', 'Clearing up') : t('Le vent va tourner', 'The wind will turn')
   const domains = Object.keys(DOMAINS).map(Number).map((d) => {
     const own = results.filter((r) => r.q.domain === d)
     return { d, right: own.filter((r) => r.ok).length, total: own.length }
@@ -159,34 +165,34 @@ function Done({ questions, answers, scope, again, go }: {
     <main className="page">
       <div className="hero">
         <Sky clear={(100 * score) / questions.length} />
-        <h1>{level ? 'Ton point de départ' : title}</h1>
-        <p><b className="figure">{score}</b> sur {questions.length}</p>
+        <h1>{level ? t('Ton point de départ', 'Your starting point') : title}</h1>
+        <p><b className="figure">{score}</b> {t('sur', 'of')} {questions.length}</p>
       </div>
       <p className="lead">{level
-        ? 'Deux questions par domaine donnent une première idée, pas une note. La suite s\'adapte à tes réponses.'
-        : missed.length === 0 ? 'Aucune erreur, bravo.'
-        : scope.kind === 'practice' ? 'Cet entraînement ne modifie pas tes révisions.'
-        : `${plural(missed.length, 'question ratée reviendra', 'questions ratées reviendront')} à partir de demain.`}</p>
-      {waiting > 0 && <p className="error" role="status">Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.</p>}
+        ? t("Deux questions par domaine donnent une première idée, pas une note. La suite s'adapte à tes réponses.", 'Two questions per domain give a first idea, not a grade. What comes next adapts to your answers.')
+        : missed.length === 0 ? t('Aucune erreur, bravo.', 'No mistakes, well done.')
+        : scope.kind === 'practice' ? t('Cet entraînement ne modifie pas tes révisions.', 'This practice does not change your reviews.')
+        : t(`${plural(missed.length, 'question ratée reviendra', 'questions ratées reviendront')} à partir de demain.`, `${plural(missed.length, 'missed question')} will come back from tomorrow.`)}</p>
+      {waiting > 0 && <p className="error" role="status">{t('Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.', 'Some answers are not saved yet. They will be sent as soon as the network is back.')}</p>}
       {level && (
         <ul className="rows">
-          {domains.map((x) => <li key={x.d} className="row row-line"><strong>{DOMAINS[x.d]!.name}</strong><span>{x.right} sur {x.total}</span></li>)}
+          {domains.map((x) => <li key={x.d} className="row row-line"><strong>{DOMAINS[x.d]!.name}</strong><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
         </ul>
       )}
       {missed.length > 0 && (
         <section>
-          <h2>À retenir</h2>
+          <h2>{t('À retenir', 'Remember')}</h2>
           <ul className="tile list keep">{missed.map((r) => <li key={r.q.id}>{r.q.takeaway}</li>)}</ul>
-          <h2>Tes erreurs</h2>
-          <Corrections items={missed.map((r) => ({ ...r, label: r.q.topic!, note: 'Revoir' }))} />
+          <h2>{t('Tes erreurs', 'Your mistakes')}</h2>
+          <Corrections items={missed.map((r) => ({ ...r, label: r.q.topic!, note: t('Revoir', 'Review') }))} />
         </section>
       )}
       {guided && <NextUp go={go} again={again} />}
       {level && weak
-        ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>Commencer par : {DOMAINS[weak.d]!.short}<Icon name="arrow" /></button>
-        : missed.length > 0 && <button className={guided ? 'link' : 'primary'} onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>Refaire {missed.length > 1 ? `mes ${missed.length} erreurs` : 'mon erreur'}{!guided && <Icon name="arrow" />}</button>}
+        ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>{t('Commencer par :', 'Start with:')} {DOMAINS[weak.d]!.short}<Icon name="arrow" /></button>
+        : missed.length > 0 && <button className={guided ? 'link' : 'primary'} onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>{missed.length > 1 ? t(`Refaire mes ${missed.length} erreurs`, `Redo my ${missed.length} mistakes`) : t('Refaire mon erreur', 'Redo my mistake')}{!guided && <Icon name="arrow" />}</button>}
       {!guided && <button className={missed.length ? 'secondary' : 'primary'} onClick={() => go(scope.back)}>{backLabel(scope.back)}</button>}
-      {!level && !guided && scope.kind !== 'practice' && <button className="link" onClick={again}>{questions.length < 10 ? 'Recommencer' : 'Faire dix questions de plus'}</button>}
+      {!level && !guided && scope.kind !== 'practice' && <button className="link" onClick={again}>{questions.length < 10 ? t('Recommencer', 'Start again') : t('Faire dix questions de plus', 'Do ten more questions')}</button>}
     </main>
   )
 }

@@ -20,9 +20,9 @@ au bon moment. La préparation s'affiche comme une météo : le ciel se dégage 
 
 ## 3. Utilisateurs
 
-**Principal** : une personne francophone qui prépare SAP-C03, par sessions courtes, souvent
+**Principal** : une personne francophone ou anglophone qui prépare SAP-C03, par sessions courtes, souvent
 sur téléphone. L'examen étant en anglais, elle s'entraîne sur des énoncés en anglais et lit
-les explications en français.
+les explications dans sa langue.
 
 **Accès** : ouvert à toute personne ayant un compte Google, sans validation.
 
@@ -110,7 +110,16 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Même plan que le parcours : 7 chapitres, des bases vers l'avancé.
 - Chaque sujet s'ouvre sur deux ou trois phrases, puis se lit en quatre temps : **comprendre** (objets),
   **choisir** (comparatifs), **assembler** (architectures), **retenir** (chiffres, limites, pièges).
+- Un objet peut avoir une explication plus longue, repliée, avec la page AWS qui l'appuie. Elle est écrite
+  quand l'administrateur la demande.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
+- Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.
+
+### 6.10 Langue
+- Français ou anglais, au choix sur la page de connexion et dans le profil. Au premier lancement, l'app suit la
+  langue de l'appareil ; le choix est gardé sur l'appareil.
+- Interface, FAQ, cartes, corrections et messages d'erreur changent de langue. Les énoncés et les options restent
+  en anglais, comme à l'examen. La progression est la même dans les deux langues.
 
 ## 7. Contenu
 
@@ -129,6 +138,7 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 - Chaque compétence du guide officiel a au moins une question, et chaque service listé apparaît.
 - Au moins 20 réponses, 20 objets, 5 chiffres et 3 architectures par sujet.
 - Réponses courtes, en langage simple, avec les noms AWS en anglais.
+- Tout texte français a sa traduction anglaise, avec les mêmes chiffres.
 
 ## 8. Exigences non fonctionnelles
 

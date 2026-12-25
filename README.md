@@ -13,6 +13,7 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
+- En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
 - 243 questions originales, sans lien avec AWS
 
 ## Organisation
@@ -41,6 +42,11 @@ npm run dev --prefix web          # interface sur :5173
 Modifier `questions/dN.json`, classer toute nouvelle question dans `questions/topics.json` (FAQ dans `questions/faq.json`) et `questions/coverage.json` (compétences du guide officiel), lancer `cargo test` (format, répartition, longueur des réponses),
 puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements se lisent dans la console d'administration.
 
+Le contenu s'écrit en français. Sa version anglaise est dans `questions/en.json`, qui associe chaque texte français,
+mot pour mot, à sa traduction : après avoir ajouté ou changé un texte, y mettre à jour la ligne correspondante.
+`cargo test` signale les textes sans traduction, les traductions qui ne servent plus et les chiffres différents.
+Les textes de l'interface s'écrivent dans les deux langues au même endroit : `t('français', 'English')`.
+
 ## Base de données
 
 ```bash
@@ -58,8 +64,8 @@ signalements. Les droits sont vérifiés par la base. Pour désigner l'administr
 supabase db query --remote=<ref> "insert into private.admin (user_id) select id from auth.users where email = 'adresse@exemple.fr'"
 ```
 
-Dans la FAQ, l'administrateur touche le drapeau d'un élément pour demander plus de détails. Pour lire les demandes
-avant d'enrichir `questions/faq.json`, puis les retirer une fois la mise à jour en ligne :
+Dans la FAQ, l'administrateur touche le drapeau d'un élément pour demander plus de détails. La réponse s'écrit dans
+`questions/faq.json`, dans les champs `more` (l'explication) et `doc` (la page AWS) de l'objet. Pour lire les demandes puis les retirer une fois la mise à jour en ligne :
 
 ```bash
 supabase db query --remote=<ref> --read-only "select id, topic, label from public.doc_requests order by topic, id"
