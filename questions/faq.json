@@ -2260,7 +2260,7 @@
           "Lambda",
           "DynamoDB"
         ],
-        "what": "Rien à payer au repos et montée en charge automatique. Le point de départ de la plupart des applications serverless.",
+        "what": "Au repos, tu ne paies que le stockage, et la montée en charge est automatique. Le point de départ de la plupart des applications serverless.",
         "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-dynamo-db.html"
       },
       {
@@ -2319,7 +2319,7 @@
       },
       {
         "value": "10 Mo",
-        "what": "La charge utile maximale d'API Gateway."
+        "what": "La charge utile maximale d'une REST ou HTTP API, hors streaming de réponse."
       },
       {
         "value": "10 000 par seconde",
@@ -2388,7 +2388,7 @@
         "group": "Routage",
         "name": "Health check",
         "what": "Le test qui retire du trafic une cible en panne.",
-        "more": "Choisis une page qui teste vraiment l'application, pas seulement le port. Évite d'y tester la base : si elle ralentit, toutes les cibles seraient retirées d'un coup. Piège : si toutes les cibles sont en échec, l'ALB envoie quand même le trafic à toutes (fail open). Vérifie aussi que le security group accepte ces contrôles.",
+        "more": "Choisis une page qui teste vraiment l'application, pas seulement le port. Évite d'y tester la base : si elle ralentit, toutes les cibles échouent d'un coup, et Auto Scaling peut les remplacer toutes. Piège : si toutes les cibles sont en échec, l'ALB envoie quand même le trafic à toutes (fail open). Vérifie aussi que le security group accepte ces contrôles.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
       },
       {
@@ -2423,14 +2423,14 @@
         "group": "Sécurité",
         "name": "Security policy",
         "what": "Les versions TLS et algorithmes acceptés par le listener.",
-        "more": "C'est une liste prête à l'emploi : tu choisis un nom, tu ne composes pas la tienne. Une politique récente refuse TLS 1.0 et 1.1, comme l'exige PCI DSS. Il existe aussi des politiques FIPS et post-quantiques. Avant de durcir, regarde dans les access logs quels clients utilisent encore une vieille version.",
+        "more": "C'est une liste prête à l'emploi : tu choisis un nom, tu ne composes pas la tienne. Une politique récente refuse TLS 1.0 et 1.1. Il existe aussi des politiques FIPS et post-quantiques. Avant de durcir, regarde dans les access logs quels clients utilisent encore une vieille version.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
       },
       {
         "group": "Sécurité",
         "name": "Server Name Indication (SNI)",
         "what": "Sert plusieurs certificats sur un même listener.",
-        "more": "Le client annonce le nom du site au début de la connexion, et l'ALB ou le NLB choisit le bon certificat. Un seul load balancer sert donc plusieurs domaines. Chaque listener a un certificat par défaut et environ 25 autres. Les certificats ACM se renouvellent seuls. Le Classic Load Balancer ne le gère pas.",
+        "more": "Le client annonce le nom du site au début de la connexion, et l'ALB ou le NLB choisit le bon certificat. Un seul load balancer sert donc plusieurs domaines. Chaque listener a un certificat par défaut ; le load balancer en accepte 25 autres, quota ajustable. Les certificats émis par ACM se renouvellent seuls, pas ceux que tu importes. Le Classic Load Balancer ne le gère pas.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/https-listener-certificates.html"
       },
       {
@@ -2450,7 +2450,7 @@
       {
         "group": "Sécurité",
         "name": "Access logs",
-        "what": "Le détail de chaque requête, écrit dans S3.",
+        "what": "Le détail des requêtes, enregistré au mieux, le plus souvent dans S3.",
         "more": "Ils sont désactivés par défaut. Ils donnent l'adresse du client, l'URL, les codes de réponse et les durées : on les lit avec Athena. Utile pour savoir si une erreur 5xx vient du load balancer ou de la cible. Un code 504 signifie que la cible n'a pas répondu à temps. Le bucket doit autoriser le service à écrire.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html"
       },
@@ -2507,7 +2507,7 @@
         "group": "API Gateway",
         "name": "Usage plan",
         "what": "La limite de débit et le quota d'un client.",
-        "more": "Il s'appuie sur des clés d'API : chaque client reçoit la sienne, avec un débit, une rafale et un quota par jour ou par mois. Idéal pour des offres « gratuite » et « payante ». AWS les applique au mieux, pas à l'unité près : ne compte pas dessus pour bloquer un coût. Réservé aux REST API.",
+        "more": "Il s'appuie sur des clés d'API : chaque client reçoit la sienne, avec un débit, une rafale et un quota par jour ou par mois. Idéal pour des offres « gratuite » et « payante ». AWS les applique au mieux, pas à l'unité près : ne compte pas dessus pour bloquer un coût. Il existe pour les REST et WebSocket API, pas pour les HTTP API.",
         "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
       },
       {
@@ -2521,7 +2521,7 @@
         "group": "API Gateway",
         "name": "Authorizer",
         "what": "Le contrôle d'accès : IAM, Cognito, JWT ou fonction Lambda.",
-        "more": "Le choix dépend de l'appelant : IAM pour un service ou un compte AWS, Cognito pour les utilisateurs d'une application, JWT pour un fournisseur OIDC avec HTTP API, Lambda pour toute règle particulière. Le contrôle a lieu avant ton code : un appel refusé ne lance pas la fonction et ne coûte presque rien.",
+        "more": "Le choix dépend de l'appelant : IAM pour un service ou un compte AWS, Cognito pour les utilisateurs d'une application, JWT pour un fournisseur OIDC avec HTTP API ou REST API, Lambda pour toute règle particulière. Le contrôle a lieu avant ton code : un appel refusé ne lance pas la fonction et ne coûte presque rien.",
         "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
       },
       {
@@ -2588,7 +2588,7 @@
       {
         "part": "retenir",
         "q": "Quel délai maximal pour API Gateway ?",
-        "a": "29 secondes par défaut pour l'intégration d'une REST API. Il peut être relevé pour les API régionales et privées, pas pour celles optimisées pour l'edge."
+        "a": "29 secondes par défaut pour l'intégration d'une REST API. On peut le relever pour les API régionales et privées, pas en edge. En streaming, une réponse peut durer 15 minutes."
       },
       {
         "part": "assembler",
@@ -2782,7 +2782,7 @@
         "group": "Zones et enregistrements",
         "name": "Private hosted zone",
         "what": "Les enregistrements visibles seulement depuis les VPC associés.",
-        "more": "Le VPC doit avoir DNS support et DNS hostnames activés. Le même nom peut exister dans une zone publique : les machines internes voient l'adresse privée, internet la publique (split-horizon). On peut l'associer aux VPC d'autres comptes, avec une autorisation par la CLI. Le site local n'y accède que par un Resolver inbound endpoint.",
+        "more": "Le VPC doit avoir DNS support et DNS hostnames activés. Le même nom peut exister dans une zone publique : les machines internes voient l'adresse privée, internet la publique (split-horizon). On peut l'associer aux VPC d'autres comptes, avec une autorisation par la CLI. Le site local y accède par un Resolver inbound endpoint, ou par Route 53 Global Resolver.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html"
       },
       {
@@ -2824,7 +2824,7 @@
         "group": "Zones et enregistrements",
         "name": "Route 53 Profile",
         "what": "Une configuration DNS commune, appliquée à de nombreux VPC et comptes.",
-        "more": "Il réunit des zones privées, des règles Resolver et des règles DNS Firewall. Tu le partages par AWS RAM et tu l'associes aux VPC : tous ont la même configuration, et un changement se propage. Sans lui, il faut associer chaque zone à chaque VPC. Un VPC n'a qu'un profil. À choisir pour des centaines de VPC.",
+        "more": "Il réunit des zones privées, des règles Resolver et des règles DNS Firewall. Tu le partages par AWS RAM et tu l'associes aux VPC : tous ont la même configuration, et un changement se propage. Sans lui, il faut associer chaque zone à chaque VPC. Un VPC accepte jusqu'à deux profils, classés par priorité. À choisir pour des centaines de VPC.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/profiles.html"
       },
       {
@@ -2845,7 +2845,7 @@
         "group": "Politiques de routage",
         "name": "Weighted routing",
         "what": "Répartit le trafic selon des poids, pour un test ou une migration.",
-        "more": "La part d'un enregistrement est son poids divisé par la somme des poids. Exemple : 95 et 5 pour essayer une nouvelle version. Un poids de 0 arrête l'envoi. Avec un health check, une cible en panne est écartée. À cause du cache DNS, la répartition n'est exacte que sur un grand nombre de clients.",
+        "more": "La part d'un enregistrement est son poids divisé par la somme des poids. Exemple : 95 et 5 pour essayer une nouvelle version. Un poids de 0 arrête l'envoi, sauf si toutes les autres cibles sont en panne. Avec un health check, une cible en panne est écartée. À cause du cache DNS, la répartition n'est exacte que sur un grand nombre de clients.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
       },
       {
@@ -2859,7 +2859,7 @@
         "group": "Politiques de routage",
         "name": "Failover routing",
         "what": "Bascule du primaire au secondaire quand le health check échoue.",
-        "more": "Un primaire et un secondaire, rien de plus : c'est l'actif/passif. Le primaire doit avoir un health check. Le secondaire peut être un site statique dans S3 ou une autre Région. Le délai de bascule est la détection plus le TTL. Attention : les données, elles, doivent être répliquées par un autre moyen.",
+        "more": "Un primaire et un secondaire, rien de plus : c'est l'actif/passif. Le primaire doit avoir un health check, ou Evaluate Target Health si c'est un alias. Le secondaire peut être un site statique dans S3 ou une autre Région. Le délai de bascule est la détection plus le TTL. Attention : les données, elles, doivent être répliquées par un autre moyen.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html"
       },
       {
@@ -2894,7 +2894,7 @@
         "group": "Santé et bascule",
         "name": "Health check",
         "what": "Le contrôle qui retire une réponse en panne.",
-        "more": "Des serveurs du monde entier testent l'adresse toutes les 30 secondes, ou 10 en option. Le pare-feu doit les laisser entrer. Piège : ils ne voient pas une ressource privée. Pour elle, crée une alarme CloudWatch, puis un health check qui suit cette alarme. Il peut aussi chercher un texte dans la page.",
+        "more": "Des serveurs du monde entier testent l'adresse toutes les 30 secondes, ou 10 en option. Le pare-feu doit les laisser entrer. Piège : ils ne voient pas une ressource privée. Pour elle, crée un contrôle privé, lancé depuis ton VPC, ou un health check qui suit une alarme CloudWatch. Il peut aussi chercher un texte dans la page.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
       },
       {
@@ -2936,7 +2936,7 @@
         "group": "DNS hybride",
         "name": "Resolver inbound endpoint",
         "what": "Il laisse le site local résoudre les noms du VPC.",
-        "more": "Il pose des adresses IP dans au moins 2 AZ du VPC. Sur site, tu configures un transfert conditionnel : pour aws.exemple.com, demande à ces adresses. Il faut un VPN ou Direct Connect. Astuce pour ne pas confondre : inbound veut dire « vers AWS ». C'est ainsi qu'un serveur local trouve un endpoint privé.",
+        "more": "Il pose au moins 2 adresses IP dans le VPC, de préférence dans 2 AZ. Sur site, tu configures un transfert conditionnel : pour aws.exemple.com, demande à ces adresses. Il faut un VPN ou Direct Connect. Astuce pour ne pas confondre : inbound veut dire « vers AWS ». C'est ainsi qu'un serveur local trouve un endpoint privé.",
         "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-inbound-queries.html"
       },
       {
@@ -2985,7 +2985,7 @@
         "group": "Global Accelerator",
         "name": "Traffic dial",
         "what": "Le pourcentage de trafic accepté par une Région.",
-        "more": "À 100 %, la Région prend tout le trafic qui lui revient. À 10 %, le reste part vers la Région suivante. À 0, elle est vidée, par exemple avant une maintenance. Le changement agit tout de suite, sans attendre un cache DNS. Différence avec le poids : le dial règle une Région, le poids une cible dans la Région.",
+        "more": "À 100 %, la Région prend tout le trafic qui lui revient. À 10 %, le reste part vers la Région suivante. À 0, elle ne reçoit plus de nouvelles connexions, par exemple avant une maintenance. Le changement n'attend pas un cache DNS, mais ne coupe pas les connexions ouvertes. Différence avec le poids : le dial règle une Région, le poids une cible dans la Région.",
         "doc": "https://docs.aws.amazon.com/global-accelerator/latest/dg/about-endpoint-groups-traffic-dial.html"
       },
       {
@@ -3193,7 +3193,7 @@
       },
       {
         "value": "5 000 WCU",
-        "what": "La capacité maximale d'une web ACL WAF. 1 500 sont incluses dans le prix de base."
+        "what": "La capacité maximale d'une web ACL WAF. Incluses dans le prix : 1 500, puis 2 500 dès février 2027."
       },
       {
         "value": "5 minutes",
@@ -3244,7 +3244,7 @@
         "group": "Distribution et cache",
         "name": "Response headers policy",
         "what": "Ajoute des en-têtes à la réponse, comme HSTS ou CORS.",
-        "more": "Elle ajoute des en-têtes de sécurité (HSTS, X-Frame-Options), des en-têtes CORS ou les tiens, sans toucher à l'origine ni écrire de fonction. Elle peut aussi en retirer. AWS en fournit des toutes prêtes. Avant elle, il fallait une fonction Lambda@Edge : à l'examen, préfère la solution sans code.",
+        "more": "Elle ajoute des en-têtes de sécurité (HSTS, X-Frame-Options), des en-têtes CORS ou les tiens, sans toucher à l'origine ni écrire de fonction. Elle peut aussi en retirer. AWS en fournit des toutes prêtes. Avant elle, il fallait régler l'origine ou écrire une fonction : à l'examen, préfère la solution sans code.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/modifying-response-headers.html"
       },
       {
@@ -3279,7 +3279,7 @@
         "group": "Distribution et cache",
         "name": "Continuous deployment policy",
         "what": "Envoie une part du trafic vers une distribution de test.",
-        "more": "Tu crées une distribution de staging avec la nouvelle configuration, puis tu y envoies les requêtes qui portent un en-tête, ou jusqu'à 15 % du trafic. Si tout va bien, tu la promeus en production. Cela évite d'essayer un changement de cache ou de WAF sur tous les visiteurs. Le nom de domaine ne change pas.",
+        "more": "Tu crées une distribution de staging avec la nouvelle configuration, puis tu y envoies les requêtes qui portent un en-tête, ou jusqu'à 15 % du trafic. Si tout va bien, tu la promeus en production. Cela évite d'essayer un changement de cache ou d'origine sur tous les visiteurs. Le nom de domaine ne change pas.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html"
       },
       {
@@ -3334,22 +3334,22 @@
       {
         "group": "Code au plus près",
         "name": "CloudFront Function",
-        "what": "Du code très court à chaque requête, sans appel réseau.",
-        "more": "Du JavaScript en moins d'une milliseconde, sur la demande ou la réponse du visiteur. Parfait pour réécrire une URL, rediriger, vérifier un jeton simple. Elle coûte bien moins cher que Lambda@Edge. Elle ne peut pas appeler le réseau ni lire le corps de la requête. Pour des données variables, ajoute un KeyValueStore.",
+        "what": "Du code très court à chaque requête.",
+        "more": "Du JavaScript en moins d'une milliseconde, sur la demande ou la réponse du visiteur. Parfait pour réécrire une URL, rediriger, vérifier un jeton simple. Elle coûte bien moins cher que Lambda@Edge. Elle ne lit pas le corps de la requête, et ne fait qu'un appel réseau par exécution, vers une origine de la même distribution. Pour des données variables, ajoute un KeyValueStore.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html"
       },
       {
         "group": "Code au plus près",
         "name": "Lambda@Edge",
         "what": "Une fonction plus complète, aussi exécutée côté origine, avec accès au réseau.",
-        "more": "Elle s'écrit en Node.js ou Python, se crée en us-east-1, puis est copiée partout. Quatre moments : demande et réponse, côté visiteur et côté origine. Côté origine, elle ne tourne que si le fichier n'est pas en cache, donc rarement. À choisir pour un appel réseau, un SDK, ou une image à redimensionner. Sinon, CloudFront Function est moins chère.",
+        "more": "Elle s'écrit en Node.js ou Python, se crée en us-east-1, puis est copiée partout. Quatre moments : demande et réponse, côté visiteur et côté origine. Côté origine, elle ne tourne que si le fichier n'est pas en cache, donc rarement. À choisir pour plusieurs appels réseau ou une destination hors de la distribution, un SDK, ou une image à redimensionner. Sinon, CloudFront Function est moins chère.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html"
       },
       {
         "group": "Code au plus près",
         "name": "CloudFront KeyValueStore",
         "what": "Des données lues par une CloudFront Function, modifiables sans la redéployer.",
-        "more": "Il garde des couples clé-valeur copiés dans tous les points de présence : redirections, listes de pays, réglages A/B. Tu changes une valeur sans republier la fonction, et l'effet arrive en quelques secondes. Il contient 5 Mo au plus. Il ne sert qu'aux CloudFront Functions, pas à Lambda@Edge.",
+        "more": "Il garde des couples clé-valeur copiés dans tous les points de présence : redirections, listes de pays, réglages A/B. Tu changes une valeur sans republier la fonction, et l'effet arrive en quelques secondes. Il contient 5 Mo au plus. Il ne sert pas à Lambda@Edge.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html"
       },
       {
@@ -3391,7 +3391,7 @@
         "group": "WAF et Shield",
         "name": "Bot Control",
         "what": "Les règles gérées qui repèrent et freinent les robots.",
-        "more": "Un groupe de règles WAF géré par AWS, facturé en plus. Le niveau Common reconnaît les robots qui s'annoncent, comme les moteurs de recherche, et bloque ceux qu'il ne peut pas vérifier. Le niveau Targeted vise ceux qui se cachent : empreinte du navigateur, comportement, limite de débit, CAPTCHA. À l'examen : du scraping venu de nombreuses adresses IP appelle Bot Control, pas une liste d'IP bloquées.",
+        "more": "Un groupe de règles WAF géré par AWS, facturé en plus (dès février 2027, seul le niveau Targeted le sera). Le niveau Common reconnaît les robots qui s'annoncent, comme les moteurs de recherche, et bloque ceux qu'il ne peut pas vérifier. Le niveau Targeted vise ceux qui se cachent : empreinte du navigateur, comportement, limite de débit, CAPTCHA. À l'examen : du scraping venu de nombreuses adresses IP appelle Bot Control, pas une liste d'IP bloquées.",
         "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html"
       },
       {
@@ -3444,7 +3444,7 @@
       {
         "part": "choisir",
         "q": "CloudFront Functions ou Lambda@Edge ?",
-        "a": "Functions : transformations très courtes, sous la milliseconde, sans accès au corps. Lambda@Edge : jusqu'à 30 secondes, réseau et corps de requête."
+        "a": "Functions : transformations très courtes, sous la milliseconde, un seul appel réseau, sans accès au corps. Lambda@Edge : jusqu'à 30 secondes, plusieurs appels réseau et corps de requête."
       },
       {
         "part": "choisir",
@@ -3464,7 +3464,7 @@
       {
         "part": "assembler",
         "q": "Comment publier une nouvelle version d'un fichier ?",
-        "a": "Change son nom, par exemple app.v2.js : c'est immédiat et gratuit. L'invalidation dépanne, mais devient payante au-delà d'un quota."
+        "a": "Change son nom, par exemple app.v2.js : c'est immédiat et sans frais d'invalidation. L'invalidation dépanne, mais devient payante au-delà d'un quota."
       },
       {
         "part": "assembler",
@@ -3582,7 +3582,7 @@
           "Network Firewall",
           "VPC de destination"
         ],
-        "what": "Network Firewall se rattache directement au Transit Gateway. Avec un pare-feu tiers, il faut un VPC d'inspection et l'appliance mode.",
+        "what": "Network Firewall se rattache directement au hub, comme un pare-feu tiers derrière un Gateway Load Balancer. Avec ton propre VPC d'inspection, active l'appliance mode.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
       },
       {
@@ -3662,14 +3662,14 @@
         "group": "Transit Gateway",
         "name": "Transit Gateway CIDR block",
         "what": "La plage d'adresses du hub, utilisée par les tunnels Connect.",
-        "more": "Il donne des adresses au hub lui-même. Elles servent d'extrémité aux tunnels GRE de Connect et au VPN privé sur Direct Connect. Prévois un bloc de /24 ou plus grand en IPv4, qui ne chevauche aucun réseau relié. Sans ces usages, tu n'en as pas besoin.",
+        "more": "Il donne des adresses au hub lui-même. Elles servent aux tunnels GRE de Connect, au VPN privé sur Direct Connect et aux attachments Client VPN. Prévois un bloc de /24 ou plus grand en IPv4, qui ne chevauche aucun réseau relié. Sans ces usages, tu n'en as pas besoin.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
       },
       {
         "group": "Transit Gateway",
         "name": "VPN ECMP support",
         "what": "Répartit le trafic sur plusieurs tunnels VPN dynamiques pour gagner en débit.",
-        "more": "Un tunnel VPN classique est limité à 1,25 Gbit/s. Avec ECMP, plusieurs tunnels annoncent les mêmes routes et le trafic se répartit entre eux. Deux conditions : le hub, car une virtual private gateway ne le fait pas, et le routage dynamique BGP. Piège : une seule connexion reste limitée au débit d'un tunnel.",
+        "more": "Un tunnel VPN classique est limité à 1,25 Gbit/s. Avec ECMP, plusieurs tunnels annoncent les mêmes routes et le trafic se répartit entre eux. Deux conditions : le hub, car une virtual private gateway ne le fait pas, et le routage dynamique BGP. Piège : un seul flux reste limité au débit d'un tunnel.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
       },
       {
@@ -3732,7 +3732,7 @@
         "group": "Attachments",
         "name": "Network function attachment",
         "what": "Relie directement un Network Firewall ou un Gateway Load Balancer au hub.",
-        "more": "Avant, il fallait un VPC d'inspection avec ses sous-réseaux, ses routes et l'appliance mode. Ici, le pare-feu s'attache au hub sans VPC à gérer, et AWS garde l'aller et le retour au même endroit. Tu n'as plus qu'à router le trafic vers cet attachment. À choisir pour une inspection centrale avec peu d'effort.",
+        "more": "Avant, il fallait un VPC d'inspection avec ses sous-réseaux, ses routes et l'appliance mode. Ici, avec Network Firewall, il n'y a plus de VPC à gérer ; avec un Gateway Load Balancer, tu gardes celui des appliances. AWS garde l'aller et le retour au même endroit. Tu n'as plus qu'à router le trafic vers cet attachment. À choisir pour une inspection centrale avec peu d'effort.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
       },
       {
@@ -3822,8 +3822,8 @@
       {
         "group": "Multicast et suivi",
         "name": "Transit Gateway policy table",
-        "what": "Applique un routage dynamique selon des règles, avec Cloud WAN.",
-        "more": "Elle sert au peering entre un hub et Cloud WAN : ses règles associent le trafic à une table, selon le segment du réseau global. Les routes s'échangent alors de façon dynamique, contrairement à un peering entre deux hubs. Tu la rencontres surtout en migrant peu à peu de Transit Gateway vers Cloud WAN.",
+        "what": "Choisit la table de routage selon des règles : IP source et destination, ports, protocole.",
+        "more": "Sans elle, un attachment suit une seule table, selon la seule adresse de destination. Avec elle, tes règles envoient par exemple un protocole ou un port vers une autre table. Second usage : le peering entre un hub et Cloud WAN, où AWS gère les règles par segment du réseau global. Les routes s'échangent alors de façon dynamique, contrairement à un peering entre deux hubs.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html"
       },
       {
@@ -3935,7 +3935,7 @@
       {
         "part": "comprendre",
         "q": "Quels types d'attachments existent ?",
-        "a": "VPC, VPN, Direct Connect gateway, peering avec un autre Transit Gateway, Connect pour le SD-WAN, et fonction réseau pour l'inspection."
+        "a": "VPC, VPN Site-to-Site, VPN Concentrator, Client VPN, Direct Connect gateway, peering avec un autre Transit Gateway, Connect pour le SD-WAN, et fonction réseau pour l'inspection."
       },
       {
         "part": "retenir",
@@ -3960,7 +3960,7 @@
       {
         "part": "assembler",
         "q": "Comment faire inspecter tout le trafic ?",
-        "a": "Envoie-le vers un VPC d'inspection avec Network Firewall ou des appliances, et active le mode appliance sur son attachment."
+        "a": "Rattache Network Firewall directement au Transit Gateway et route le trafic vers lui. Avec ton propre VPC d'inspection, active le mode appliance sur son attachment."
       },
       {
         "part": "assembler",
@@ -4065,7 +4065,7 @@
       },
       {
         "value": "100 préfixes",
-        "what": "Les routes annoncées par le site sur une private ou transit VIF, 1 000 sur demande."
+        "what": "Les routes annoncées par le site sur une private ou transit VIF, réglable jusqu'à 1 000."
       },
       {
         "value": "20",
@@ -4222,7 +4222,7 @@
         "group": "Passerelles",
         "name": "Virtual private gateway",
         "what": "La porte VPN ou Direct Connect d'un seul VPC.",
-        "more": "Elle s'attache à un seul VPC, et un VPC n'en a qu'une. Elle peut porter un VPN et Direct Connect à la fois : Direct Connect passe en premier, le VPN sert de secours. Elle ne sait pas additionner les tunnels (pas d'ECMP). Dès que plusieurs VPC doivent joindre le site, prends un Transit Gateway.",
+        "more": "Elle s'attache à un seul VPC, et un VPC n'en a qu'une. Elle peut porter un VPN et Direct Connect à la fois : Direct Connect passe en premier, le VPN sert de secours. Elle ne sait pas additionner les tunnels (pas d'ECMP). Pour plusieurs VPC en VPN, prends un Transit Gateway ; en Direct Connect, une Direct Connect gateway peut aussi relier plusieurs virtual private gateways.",
         "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html"
       },
       {
@@ -4306,7 +4306,7 @@
         "group": "AWS chez toi ou près de toi",
         "name": "Outposts server",
         "what": "Un serveur AWS pour un petit site, comme un magasin.",
-        "more": "Il tient dans une armoire ordinaire, là où une baie entière serait trop grande. Il offre EC2, ECS et peu d'autres services : ni S3, ni RDS, ni EBS, seulement le disque local. À choisir pour un magasin ou une clinique avec un petit traitement local. Dès qu'il faut une base gérée sur place, prends le rack.",
+        "more": "Il tient dans une armoire ordinaire, là où une baie entière serait trop grande. Il offre EC2, ECS et peu d'autres services : ni S3, ni RDS, ni EBS, mais le disque local ou une baie de stockage tierce. AWS ne le vend plus et oriente vers les racks ; à l'examen, il peut encore désigner un petit site, comme un magasin. Dès qu'il faut une base gérée sur place, prends le rack.",
         "doc": "https://docs.aws.amazon.com/outposts/latest/server-userguide/what-is-outposts.html"
       },
       {
@@ -4320,14 +4320,14 @@
         "group": "AWS chez toi ou près de toi",
         "name": "Local Zone",
         "what": "Du calcul et du stockage AWS près d'une grande ville, pour une faible latence.",
-        "more": "C'est une extension d'une Région : tu actives la zone, puis tu y crées un sous-réseau du même VPC. Faite pour le jeu, le montage vidéo ou un poste distant, quand il faut moins de 10 ms environ. Tous les services n'y sont pas : garde les bases et le reste dans la Région. Rien à installer chez toi, contrairement à Outposts.",
+        "more": "C'est une extension d'une Région : tu actives la zone, puis tu y crées un sous-réseau du même VPC. Faite pour le jeu, le montage vidéo ou un poste distant, quand il faut moins de 10 ms environ. Tous les services n'y sont pas, et la liste change selon la zone (RDS dans quelques-unes) : garde le reste dans la Région. Rien à installer chez toi, contrairement à Outposts.",
         "doc": "https://docs.aws.amazon.com/local-zones/latest/ug/what-is-aws-local-zones.html"
       },
       {
         "group": "AWS chez toi ou près de toi",
         "name": "Wavelength Zone",
         "what": "Du calcul AWS au cœur du réseau 5G d'un opérateur.",
-        "more": "Le trafic du téléphone ne quitte pas le réseau de l'opérateur : la latence est très basse pour la réalité augmentée ou les véhicules connectés. L'accès passe par une carrier gateway. Il n'aide que les abonnés de cet opérateur. À l'examen, « 5G » le désigne ; « utilisateurs d'une ville » désigne une Local Zone.",
+        "more": "Le trafic du téléphone ne quitte pas le réseau de l'opérateur : la latence est très basse pour la réalité augmentée ou les véhicules connectés. L'accès passe par une carrier gateway. Il aide surtout les abonnés de cet opérateur : l'accès depuis internet est fermé chez la plupart des partenaires. À l'examen, « 5G » le désigne ; « utilisateurs d'une ville » désigne une Local Zone.",
         "doc": "https://docs.aws.amazon.com/wavelength/latest/developerguide/what-is-wavelength.html"
       },
       {
@@ -4422,7 +4422,7 @@
       {
         "part": "assembler",
         "q": "Comment préférer Direct Connect au VPN ?",
-        "a": "À plage égale, AWS préfère Direct Connect pour répondre. Règle aussi ton routeur, avec la préférence locale BGP."
+        "a": "À plage égale, AWS préfère Direct Connect. Sur un Transit Gateway, le VPN doit être en BGP : une route statique passerait devant. Règle aussi ton routeur, avec la préférence locale BGP."
       },
       {
         "part": "choisir",
@@ -4565,8 +4565,8 @@
       {
         "group": "EBS",
         "name": "Volume EBS",
-        "what": "Un disque réseau attaché à une instance, dans une seule AZ.",
-        "more": "Il est copié à l'intérieur de son AZ, mais ne peut pas en sortir : pour changer d'AZ ou de Région, passe par un snapshot. On peut l'agrandir et changer son type sans arrêt, mais jamais le réduire. Il survit à l'arrêt de l'instance. Par défaut, le volume racine est supprimé quand on termine l'instance.",
+        "what": "Un disque réseau attaché à une instance, par défaut dans une seule AZ.",
+        "more": "Il est copié à l'intérieur de son AZ : pour changer d'AZ ou de Région, passe par un snapshot. En option, un volume gp3 ou io2 multi-AZ garde une copie synchrone dans une seconde AZ, vers laquelle tu bascules. On peut l'agrandir et changer son type sans arrêt, mais jamais le réduire. Il survit à l'arrêt de l'instance. Par défaut, le volume racine est supprimé quand on termine l'instance.",
         "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
       },
       {
@@ -4594,14 +4594,14 @@
         "group": "EBS",
         "name": "EBS Multi-Attach",
         "what": "Attache un volume Provisioned IOPS à plusieurs instances d'une même AZ.",
-        "more": "Il est réservé à io1 et io2, avec 16 instances au plus. Piège : un système de fichiers ordinaire, comme ext4 ou XFS, sera corrompu si deux machines écrivent. Il faut un logiciel en cluster qui gère les verrous. Pour un simple partage de fichiers entre serveurs, choisis EFS ou FSx.",
+        "more": "Il est réservé à io1, io2 et io2a, avec 16 instances au plus. Piège : un système de fichiers ordinaire, comme ext4 ou XFS, sera corrompu si deux machines écrivent. Il faut un logiciel en cluster qui gère les verrous. Pour un simple partage de fichiers entre serveurs, choisis EFS ou FSx.",
         "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
       },
       {
         "group": "EBS",
         "name": "Snapshot EBS",
         "what": "La sauvegarde incrémentale d'un volume, copiable vers une autre Région.",
-        "more": "Chaque snapshot ne garde que les blocs modifiés, mais on peut supprimer les anciens sans casser les suivants. Il est stocké dans S3, hors de ta vue. Pour chiffrer un volume existant, copie son snapshot en le chiffrant. Un snapshot chiffré avec la clé gérée par AWS ne se partage pas avec un autre compte.",
+        "more": "Chaque snapshot ne garde que les blocs modifiés, mais on peut supprimer les anciens sans casser les suivants. Il est stocké dans S3, hors de ta vue. Pour chiffrer un volume existant, copie son snapshot en le chiffrant. Un snapshot chiffré avec la clé gérée par AWS ne se partage pas tel quel : associe-lui d'abord une clé gérée par toi, partagée avec l'autre compte.",
         "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
       },
       {
@@ -4622,7 +4622,7 @@
         "group": "EBS",
         "name": "Recycle Bin rule",
         "what": "Garde un temps les snapshots et AMI supprimés, pour les récupérer.",
-        "more": "Sans règle, une suppression est définitive. Avec elle, la ressource reste récupérable de 1 jour à 1 an, selon ton choix. La règle peut viser une étiquette, et on peut la verrouiller pour qu'un attaquant ne la retire pas. Tu paies le stockage tant que la ressource y reste. Elle protège d'une erreur, pas de la perte d'une Région.",
+        "more": "Sans règle, une suppression est définitive. Avec elle, la ressource reste récupérable de 1 jour à 1 an, selon ton choix. La règle peut viser une étiquette. Seule une règle qui couvre toute la Région se verrouille, pour qu'un attaquant ne la retire pas. Tu paies le stockage tant que la ressource y reste. Elle protège d'une erreur, pas de la perte d'une Région.",
         "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
       },
       {
@@ -4636,7 +4636,7 @@
         "group": "EFS",
         "name": "File system EFS",
         "what": "Un partage NFS élastique, monté par de nombreuses machines Linux.",
-        "more": "Il grandit et rétrécit seul, et tu ne paies que ce qui est stocké. La version Regional survit à la perte d'une AZ, One Zone coûte moins cher. Des règles déplacent les fichiers froids vers les classes IA et Archive. Il est fait pour Linux : pour Windows et SMB, prends FSx for Windows. Lambda, ECS et EKS peuvent le monter.",
+        "more": "Il grandit et rétrécit seul, sans capacité à réserver : tu paies le stockage utilisé et, par défaut, les données lues ou écrites. La version Regional survit à la perte d'une AZ, One Zone coûte moins cher. Des règles déplacent les fichiers froids vers les classes IA et Archive. Il est fait pour Linux : pour Windows et SMB, prends FSx for Windows. Lambda, ECS et EKS peuvent le monter.",
         "doc": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
       },
       {
@@ -4678,7 +4678,7 @@
         "group": "FSx",
         "name": "FSx for OpenZFS",
         "what": "Un partage NFS compatible ZFS, avec snapshots et clones rapides.",
-        "more": "Il remplace un serveur ZFS ou un NAS Linux sans changer l'application. Les clones sont immédiats et ne prennent de place que pour les changements : bien pour des copies d'essai. La latence est très faible. Il ne parle que NFS. Pour un partage élastique et simple, EFS suffit ; pour SMB, prends un autre FSx.",
+        "more": "Il remplace un serveur ZFS ou un NAS Linux sans changer l'application. Les clones sont immédiats et ne prennent de place que pour les changements : bien pour des copies d'essai. La latence est très faible. Il se monte en NFS, pas en SMB ; un S3 access point ouvre aussi les fichiers à l'API S3. Pour un partage élastique et simple, EFS suffit ; pour SMB, prends un autre FSx.",
         "doc": "https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/what-is-fsx.html"
       },
       {
@@ -4699,7 +4699,7 @@
         "group": "Transferts et passerelles",
         "name": "Agent DataSync",
         "what": "La machine virtuelle qui lit le stockage local avant transfert.",
-        "more": "On l'installe sur VMware, Hyper-V, KVM ou EC2, près du stockage à lire. Il parle NFS, SMB ou HDFS, et envoie les données compressées et chiffrées. Entre deux services AWS, comme S3 vers EFS, aucun agent n'est utile. Plusieurs agents sur un même transfert augmentent le débit.",
+        "more": "On l'installe sur VMware, Hyper-V, KVM ou EC2, près du stockage à lire. Il parle NFS, SMB ou HDFS, et envoie les données compressées et chiffrées. Entre deux services AWS du même compte, comme S3 vers EFS, aucun agent n'est utile. Entre deux comptes, il en faut parfois un si aucun des deux n'est S3. Plusieurs agents sur un même transfert augmentent le débit.",
         "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html"
       },
       {
@@ -4712,15 +4712,15 @@
       {
         "group": "Transferts et passerelles",
         "name": "Serveur Transfer Family",
-        "what": "Le point d'entrée SFTP, FTPS ou AS2 devant S3 ou EFS.",
+        "what": "Le point d'entrée SFTP ou FTPS devant S3 ou EFS, ou AS2 devant S3.",
         "more": "Tes partenaires gardent leur logiciel SFTP et leurs mots de passe ou clés, et les fichiers arrivent dans S3 ou EFS. On peut brancher un annuaire existant par une fonction Lambda, et lancer un workflow à chaque arrivée. Il est payé à l'heure et au Go. À choisir plutôt qu'un serveur SFTP sur EC2. Une Elastic IP est possible avec un endpoint en VPC.",
         "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
       },
       {
         "group": "Transferts et passerelles",
         "name": "Transfer Family connector",
-        "what": "Envoie ou récupère des fichiers chez un partenaire SFTP ou AS2.",
-        "more": "Ici, c'est AWS qui appelle : tu vas chercher ou déposer un fichier sur le serveur SFTP d'un partenaire, ou tu échanges en AS2. EventBridge Scheduler peut le lancer chaque nuit. Aucun serveur ni script à garder. À l'inverse, le serveur Transfer Family attend que le partenaire vienne à toi.",
+        "what": "Envoie des fichiers à un partenaire SFTP ou AS2, ou en récupère en SFTP.",
+        "more": "Ici, c'est AWS qui appelle : tu vas chercher ou déposer un fichier sur le serveur SFTP d'un partenaire, ou tu envoies en AS2. EventBridge Scheduler peut le lancer chaque nuit. Aucun serveur ni script à garder. À l'inverse, le serveur Transfer Family attend que le partenaire vienne à toi.",
         "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/creating-connectors.html"
       },
       {
@@ -4854,7 +4854,7 @@
       {
         "part": "retenir",
         "q": "Quels protocoles gère Transfer Family ?",
-        "a": "SFTP, FTPS, FTP et AS2, vers S3 ou EFS. Les connecteurs envoient aussi vers les serveurs de partenaires."
+        "a": "SFTP, FTPS et FTP, vers S3 ou EFS ; AS2, vers S3 seulement. Les connecteurs envoient aussi vers les serveurs de partenaires."
       }
     ]
   },
@@ -4888,7 +4888,7 @@
           "Aurora",
           "Intégration zero-ETL",
           "Redshift",
-          "QuickSight"
+          "Quick Sight"
         ],
         "what": "Les données arrivent dans Redshift presque en temps réel, sans pipeline à écrire. La production garde sa puissance.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
@@ -4980,7 +4980,7 @@
         "group": "Instance et configuration",
         "name": "Option group",
         "what": "Les fonctions en plus de certains moteurs, comme Oracle ou SQL Server.",
-        "more": "Exemples : le chiffrement TDE d'Oracle ou de SQL Server, la restauration native SQL Server depuis S3, le timezone d'Oracle. PostgreSQL n'en utilise pas : il a des extensions. Lors d'une restauration ou d'une copie dans un autre compte, l'option group doit exister là-bas, sinon l'opération échoue.",
+        "more": "Exemples : le chiffrement TDE d'Oracle ou de SQL Server, la restauration native SQL Server depuis S3, le timezone d'Oracle. PostgreSQL n'en utilise pas : il a des extensions. Un snapshot avec une option persistante ou permanente, comme TDE, ne se partage pas avec un autre compte, sauf Timezone et OLS sur Oracle.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithOptionGroups.html"
       },
       {
@@ -5001,7 +5001,7 @@
         "group": "Instance et configuration",
         "name": "Storage auto scaling",
         "what": "Agrandit le disque avant qu'il soit plein, jusqu'à un maximum.",
-        "more": "Il se déclenche quand il reste moins de 10 % d'espace pendant 5 minutes, sans coupure. Fixe un maximum raisonnable, pour éviter une facture surprise après une erreur. Le disque ne rétrécit jamais ensuite. Après un agrandissement, il faut attendre 6 heures : pour un gros chargement prévu, agrandis à la main avant.",
+        "more": "Il se déclenche quand il reste moins de 10 % d'espace pendant 5 minutes, sans coupure. Fixe un maximum raisonnable, pour éviter une facture surprise après une erreur. Le disque ne rétrécit jamais ensuite. Après un agrandissement, il faut attendre la fin de l'optimisation du disque, avec 4 modifications au plus par 24 heures : pour un gros chargement prévu, agrandis à la main avant.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
       },
       {
@@ -5015,7 +5015,7 @@
         "group": "Instance et configuration",
         "name": "Read replica",
         "what": "Une copie asynchrone pour les lectures, qui peut être promue.",
-        "more": "Elle a sa propre adresse : l'application doit y envoyer ses lectures. Comme la copie est asynchrone, une lecture peut être un peu en retard. Elle peut être dans une autre Région, pour des lectures proches ou une reprise : on la promeut à la main. Ne la confonds pas avec Multi-AZ, qui bascule seul mais ne se lit pas.",
+        "more": "Elle a sa propre adresse : l'application doit y envoyer ses lectures. Comme la copie est asynchrone, une lecture peut être un peu en retard. Elle peut être dans une autre Région, pour des lectures proches ou une reprise : on la promeut à la main. Ne la confonds pas avec une Multi-AZ DB instance, dont le secours prend le relais seul mais ne se lit pas.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
       },
       {
@@ -5055,9 +5055,9 @@
       },
       {
         "group": "Aurora",
-        "name": "Aurora Serverless v2",
+        "name": "Aurora serverless",
         "what": "Une capacité qui suit la charge, mesurée en ACU.",
-        "more": "Il ajuste la capacité par petits pas, sans couper les connexions. Tu fixes un minimum et un maximum ; à 0, la base se met en pause quand personne ne l'utilise, avec un délai au réveil. Bon pour une charge variable ou des bases d'essai. Pour une charge stable, une instance provisionnée avec réservation coûte moins cher.",
+        "more": "Son ancien nom est Aurora Serverless v2. Il ajuste la capacité par petits pas, sans couper les connexions. Tu fixes un minimum et un maximum ; à 0, la base se met en pause quand personne ne l'utilise, avec un délai au réveil. Bon pour une charge variable ou des bases d'essai. Pour une charge stable, une instance provisionnée avec réservation coûte moins cher.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
       },
       {
@@ -5071,7 +5071,7 @@
         "group": "Aurora",
         "name": "Aurora DSQL",
         "what": "Une base compatible PostgreSQL, sans serveur, active dans plusieurs Régions.",
-        "more": "Dans un cluster multi-Région, deux Régions acceptent lectures et écritures en même temps, avec une cohérence forte. Une troisième, la witness, aide à garder les données sans servir de point d'accès. Aucun serveur ni bascule à gérer. Disponibilité annoncée : 99,99 % dans une Région, 99,999 % sur plusieurs. Compare : Aurora Global Database n'écrit que dans une Région, avec une copie légèrement en retard ailleurs.",
+        "more": "Dans un cluster multi-Région, deux ou trois Régions acceptent lectures et écritures en même temps, avec une cohérence forte. Avec deux, une Région de plus, la witness, aide à garder les données sans servir de point d'accès. Aucun serveur ni bascule à gérer. Disponibilité annoncée : 99,99 % dans une Région, 99,999 % sur plusieurs. Compare : Aurora Global Database n'écrit que dans une Région, avec une copie légèrement en retard ailleurs.",
         "doc": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html"
       },
       {
@@ -5127,7 +5127,7 @@
         "group": "Connexion et exploitation",
         "name": "DB snapshot",
         "what": "Une sauvegarde manuelle, gardée jusqu'à sa suppression et partageable.",
-        "more": "Il survit à la suppression de la base, contrairement aux sauvegardes automatiques par défaut. Restaurer crée toujours une nouvelle instance, avec une nouvelle adresse. Pour chiffrer une base existante : restaure-le avec une clé KMS, ou passe par un déploiement bleu/vert pour limiter l'arrêt. Pour le partager avec un autre compte, il faut une clé KMS gérée par toi.",
+        "more": "Il survit à la suppression de la base, contrairement aux sauvegardes automatiques par défaut. Restaurer crée toujours une nouvelle instance, avec une nouvelle adresse. Pour chiffrer une base existante : restaure-le avec une clé KMS, ou passe par un déploiement bleu/vert pour limiter l'arrêt. S'il est chiffré, il faut une clé KMS gérée par toi pour le partager avec un autre compte.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
       },
       {
@@ -5187,7 +5187,7 @@
       },
       {
         "part": "comprendre",
-        "q": "Aurora Serverless v2, pour quel usage ?",
+        "q": "Aurora serverless, pour quel usage ?",
         "a": "Pour une charge variable ou imprévisible : la capacité suit la demande par petits pas. Les versions récentes peuvent descendre à zéro au repos."
       },
       {
@@ -5370,7 +5370,7 @@
       },
       {
         "value": "500 shards",
-        "what": "Le maximum d'un cluster ElastiCache en cluster mode activé, avec 5 réplicas par shard."
+        "what": "Le maximum d'un cluster ElastiCache en cluster mode activé, sans réplica ; 83 shards avec 5 réplicas chacun."
       }
     ],
     "objects": [
@@ -5532,7 +5532,7 @@
         "group": "Caches et autres bases",
         "name": "Replication group ElastiCache",
         "what": "Un nœud principal et ses réplicas, avec bascule automatique.",
-        "more": "Active Multi-AZ et place un réplica dans une autre AZ : si le primaire tombe, un réplica prend sa place en peu de temps. Les lectures vont au reader endpoint. La copie est asynchrone : quelques écritures peuvent se perdre. Memcached n'a rien de tout cela : à l'examen, « haute disponibilité » mène à Valkey ou Redis OSS.",
+        "more": "Active Multi-AZ et place un réplica dans une autre AZ : si le primaire tombe, un réplica prend sa place en peu de temps. Les lectures vont au reader endpoint. La copie est asynchrone par défaut : quelques écritures peuvent se perdre. Un cluster Memcached en nœuds n'a rien de tout cela (en serverless, AWS le copie entre AZ) : à l'examen, « haute disponibilité » mène à Valkey ou Redis OSS.",
         "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Replication.html"
       },
       {
@@ -5560,7 +5560,7 @@
         "group": "Caches et autres bases",
         "name": "MemoryDB cluster",
         "what": "Une base en mémoire durable, compatible Redis OSS et Valkey.",
-        "more": "ElastiCache est un cache devant une base ; MemoryDB peut être la base elle-même. Chaque écriture est gardée dans un journal réparti sur plusieurs AZ : rien n'est perdu à la bascule. Lecture en microsecondes, écriture en quelques millisecondes. À choisir quand l'énoncé veut Redis « durable », sans autre base derrière.",
+        "more": "MemoryDB peut être la base elle-même, pas seulement un cache. Chaque écriture est gardée dans un journal réparti sur plusieurs AZ : rien n'est perdu à la bascule. Lecture en microsecondes, écriture en quelques millisecondes. À l'examen, un Redis « durable » sans autre base derrière le désigne souvent. Mais ElastiCache for Valkey peut maintenant être durable, et AWS le conseille pour un nouveau projet.",
         "doc": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html"
       },
       {
@@ -5641,7 +5641,7 @@
       {
         "part": "assembler",
         "q": "Comment restaurer une table effacée par erreur ?",
-        "a": "Avec la restauration à un instant précis, à activer avant l'incident : elle couvre jusqu'à 35 jours et crée une nouvelle table."
+        "a": "Si la restauration à un instant précis était active, DynamoDB garde 35 jours une sauvegarde prise juste avant la suppression. Tu la restaures dans une nouvelle table."
       },
       {
         "part": "choisir",
@@ -5691,7 +5691,7 @@
       {
         "part": "choisir",
         "q": "Valkey, Redis OSS ou Memcached ?",
-        "a": "Valkey et Redis OSS : réplication, bascule, structures riches. Memcached : cache simple, multithread, sans réplication des données."
+        "a": "Valkey et Redis OSS : réplication, bascule, structures riches. Memcached : cache simple, multithread, sans réplication sur des nœuds (le mode serverless copie entre AZ)."
       },
       {
         "part": "choisir",
@@ -5701,7 +5701,7 @@
       {
         "part": "choisir",
         "q": "ElastiCache ou MemoryDB ?",
-        "a": "ElastiCache : un cache devant une base. MemoryDB : la base principale en mémoire, avec journal durable sur plusieurs AZ."
+        "a": "ElastiCache : un cache devant une base ; avec Valkey sur des nœuds, il peut aussi être durable, et AWS le conseille pour un nouveau projet. MemoryDB : une base principale en mémoire, toujours durable."
       },
       {
         "part": "choisir",
@@ -6062,9 +6062,9 @@
       },
       {
         "group": "Traitement, recherche et rapports",
-        "name": "QuickSight SPICE",
+        "name": "Quick Sight SPICE",
         "what": "Le moteur en mémoire qui accélère les tableaux de bord.",
-        "more": "Les données sont importées en mémoire, puis mille lecteurs peuvent ouvrir le tableau sans toucher à la base ni payer une requête Athena à chaque fois. Tu planifies le rafraîchissement : les chiffres datent donc de la dernière mise à jour. Pour des données à la seconde, utilise une requête directe.",
+        "more": "Quick Sight est le nouveau nom de QuickSight. Les données sont importées en mémoire, puis mille lecteurs peuvent ouvrir le tableau sans toucher à la base ni payer une requête Athena à chaque fois. Tu planifies le rafraîchissement : les chiffres datent donc de la dernière mise à jour. Pour des données à la seconde, utilise une requête directe.",
         "doc": "https://docs.aws.amazon.com/quicksuite/latest/userguide/spice.html"
       },
       {
@@ -6183,7 +6183,7 @@
       },
       {
         "part": "comprendre",
-        "q": "À quoi sert SPICE dans QuickSight ?",
+        "q": "À quoi sert SPICE dans Quick Sight ?",
         "a": "À garder les données en mémoire pour des tableaux de bord rapides, sans interroger la source à chaque vue."
       },
       {
@@ -10290,7 +10290,7 @@
         "group": "Machines gérées",
         "name": "Resource data sync",
         "what": "Réunit dans S3 l'inventaire de plusieurs comptes et Régions.",
-        "more": "Une seule synchronisation envoie l'inventaire, et l'état des correctifs, de toute l'organisation vers un bucket central. Athena et QuickSight répondent ensuite à des questions sur le parc entier. Sans elle, il faut regarder compte par compte. Le bucket doit accepter les écritures de Systems Manager.",
+        "more": "Une seule synchronisation envoie l'inventaire, et l'état des correctifs, de toute l'organisation vers un bucket central. Athena et Quick Sight répondent ensuite à des questions sur le parc entier. Sans elle, il faut regarder compte par compte. Le bucket doit accepter les écritures de Systems Manager.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/inventory-resource-data-sync.html"
       },
       {
@@ -10580,7 +10580,7 @@
           "Data Exports",
           "S3",
           "Athena",
-          "QuickSight"
+          "Quick Sight"
         ],
         "what": "Le détail par ressource et par étiquette, avec tes propres requêtes. Cost Explorer suffit pour une vue rapide.",
         "doc": "https://docs.aws.amazon.com/cur/latest/userguide/cur-query-athena.html"
@@ -10719,7 +10719,7 @@
         "group": "Suivre",
         "name": "Cost and Usage Report",
         "what": "Le détail par heure et par ressource, à interroger en SQL.",
-        "more": "C'est la source la plus précise : chaque ressource, chaque heure, avec les étiquettes et l'effet des remises. Il arrive dans S3, puis Athena et QuickSight l'exploitent. À l'examen, « refacturer aux équipes à la ressource près » le désigne. Les nouveaux exports se créent maintenant avec Data Exports, au format CUR 2.0.",
+        "more": "C'est la source la plus précise : chaque ressource, chaque heure, avec les étiquettes et l'effet des remises. Il arrive dans S3, puis Athena et Quick Sight l'exploitent. À l'examen, « refacturer aux équipes à la ressource près » le désigne. Les nouveaux exports se créent maintenant avec Data Exports, au format CUR 2.0.",
         "doc": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
       },
       {
@@ -10939,7 +10939,7 @@
       {
         "part": "choisir",
         "q": "CUR ou Data Exports ?",
-        "a": "Data Exports est la forme actuelle : CUR 2.0 et format FOCUS, livrés dans S3 puis lus avec Athena ou QuickSight."
+        "a": "Data Exports est la forme actuelle : CUR 2.0 et format FOCUS, livrés dans S3 puis lus avec Athena ou Quick Sight."
       },
       {
         "part": "comprendre",

@@ -2,6 +2,7 @@
 //   node agent/lot.mjs creer DOSSIER [--faq [--service lambda]] [--nombre 40] [--par 10] [--essai]
 //   node agent/lot.mjs corrige LOT      montre le corrigé, une fois les réponses écrites
 //   node agent/lot.mjs page URL mot...  montre seulement les passages d'une page AWS qui contiennent un des mots
+//   node agent/lot.mjs cherche "mots" ["autres mots"]  cherche des pages avec AWS Knowledge
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -70,6 +71,20 @@ if (command === 'creer') {
   // Figées : ouvrir le corrigé interdit de changer d'avis.
   if (!existsSync(join(dir, '.figees.json'))) write(answers, dir, '.figees.json')
   console.log(JSON.stringify(questions.map(({ id, options, takeaway, twist, doc, anglais }) => ({ id, key: right({ options }), your_choice: answers.find((a) => a.id === id).choice, why: Object.fromEntries(options.map((o) => [o.id, o.why])), takeaway, twist, doc, anglais })), null, 1))
+} else if (command === 'cherche') {
+  // Le serveur public d'AWS, sans compte. Ses extraits servent à trouver la page, pas à prouver.
+  for (const phrase of [dir, ...args]) {
+    const res = await fetch('https://knowledge-mcp.global.api.aws', {
+      method: 'POST', signal: AbortSignal.timeout(30_000),
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'aws___search_documentation', arguments: { search_phrase: phrase, limit: 5 } } }),
+    }).then((r) => r.text()).catch((e) => `${e}`)
+    console.log(`## ${phrase}`)
+    try {
+      const found = JSON.parse(JSON.parse(res.slice(res.indexOf('{'))).result.content[0].text).content.result
+      for (const { title, url, context } of found) if (url && allowed(url)) console.log(`- ${title}\n  ${url}\n  ${(context ?? '').replace(/\s+/g, ' ').slice(0, 300)}`)
+    } catch { console.log(`Recherche impossible : ${res.slice(0, 200)}`) }
+  }
 } else if (command === 'page') {
   if (!allowed(dir)) stop('Seulement docs.aws.amazon.com et aws.amazon.com.')
   const res = await fetch(dir, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
