@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, DOMAINS, localDay, savedSession, type Dashboard } from './api'
 import { daysUntil, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { pathPace } from './Path'
 import { Retry } from './Retry'
 import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
 
@@ -51,6 +52,16 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
         <span>
           <span className="tile-title">{done >= 10 ? 'Encore dix questions' : 'Session du jour'}</span>
           {mix}, 15 min
+        </span>
+        <span className="round"><Icon name="arrow" /></span>
+      </button>
+
+      <button className="tile session quiet" onClick={() => go('parcours')}>
+        <span>
+          <span className="tile-title">Ton parcours</span>
+          {data.path.next ? `${data.path.next.state === 'review' ? 'À revoir' : 'Étape suivante'} : ${data.path.next.name}` : 'Terminé, place à l\'examen blanc'}
+          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * data.path.done) / data.path.total}%` }} /></span>
+          <span className="soft">{[`${data.path.done} sur ${data.path.total}`, pathPace(data.path.total - data.path.done, data.exam_date)].filter(Boolean).join(', ')}</span>
         </span>
         <span className="round"><Icon name="arrow" /></span>
       </button>

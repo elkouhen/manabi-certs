@@ -30,7 +30,10 @@ export type Dashboard = {
   forecast: number[]
   today: { answers: number; correct: number }
   exam_date: string | null
+  path: { done: number; total: number; next: Step | null }
 }
+export type Step = { id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
+export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }
 export type Option = { id: string; text: string; ok?: boolean; why?: string }
 export type Question = {
   id: string
@@ -50,7 +53,7 @@ export type TopicDetail = {
   id: string
   name: string
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { doc: string; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string }[]; items: { q: string; a: string }[] }
+  faq: { doc: string; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string }[]; items: { q: string; a: string }[] }
 }
 export type ExamSummary = {
   id: string

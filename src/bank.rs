@@ -81,11 +81,23 @@ pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faq {
     pub doc: String,
+    /// Schémas d'intégration courants avec d'autres services.
+    pub architectures: Vec<FaqArchitecture>,
     /// Durées, tailles, quotas et taux à retenir, relevés dans la documentation AWS.
     pub numbers: Vec<FaqNumber>,
     /// Les composants à savoir nommer (Transit Gateway : attachment, association…).
     pub objects: Vec<FaqObject>,
     pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct FaqArchitecture {
+    /// Le besoin auquel répond le schéma.
+    pub name: String,
+    /// Les composants, dans l'ordre où passe la demande ou la donnée.
+    pub flow: Vec<String>,
+    pub what: String,
+    pub doc: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -233,6 +245,13 @@ mod tests {
             assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
+            assert!(faq.architectures.len() >= 3, "{} : architectures manquantes", t.id);
+            for a in &faq.architectures {
+                assert!((3..=6).contains(&a.flow.len()), "{} : {}", t.id, a.name);
+                assert!(a.flow.iter().all(|s| !s.is_empty() && s.chars().count() <= 48), "{} : {}", t.id, a.name);
+                assert!((40..=170).contains(&a.what.chars().count()), "{} : {}", t.id, a.name);
+                assert!(a.doc.starts_with("https://docs.aws.amazon.com/"), "{} : {}", t.id, a.name);
+            }
             for n in &faq.numbers {
                 assert!((1..=24).contains(&n.value.chars().count()), "{} : {}", t.id, n.value);
                 assert!((15..=110).contains(&n.what.chars().count()), "{} : {}", t.id, n.what);

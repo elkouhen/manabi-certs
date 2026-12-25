@@ -6,10 +6,11 @@ Application web mobile first pour préparer **AWS Certified Solutions Architect 
 Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que tu maîtrises le programme.
 
 - Session du jour de 10 questions, corrigée option par option
+- Parcours d'apprentissage en 31 étapes, des bases vers l'avancé, au rythme de la date d'examen
 - Révision espacée, calée sur la date de l'examen
 - Examen blanc : 75 questions, 180 minutes, répartition officielle
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
-- FAQ : chiffres et objets à connaître, réponses courtes par service, avec recherche dans toutes les réponses
+- FAQ : architectures de référence, chiffres et objets à connaître, réponses courtes par service, avec recherche dans toutes les réponses
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - 243 questions originales, sans lien avec AWS
 

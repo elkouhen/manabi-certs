@@ -1,6 +1,41 @@
 {
   "ec2": {
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "architectures": [
+      {
+        "name": "Application web élastique",
+        "flow": [
+          "ALB",
+          "Groupe Auto Scaling",
+          "EC2 sur plusieurs AZ",
+          "RDS Multi-AZ"
+        ],
+        "what": "L'ALB répartit et écarte les instances en panne. Auto Scaling les remplace et suit la charge. Garde les sessions hors des instances.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html"
+      },
+      {
+        "name": "Traitement au moindre coût",
+        "flow": [
+          "SQS",
+          "Groupe Auto Scaling",
+          "EC2 Spot",
+          "S3"
+        ],
+        "what": "La file absorbe les pics et garde le travail si Spot reprend l'instance. Le groupe s'ajuste à l'arriéré par instance.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+      },
+      {
+        "name": "Image toujours à jour",
+        "flow": [
+          "EC2 Image Builder",
+          "AMI",
+          "Launch template",
+          "Instance refresh"
+        ],
+        "what": "L'image est construite et testée automatiquement, puis les instances sont remplacées peu à peu, sans correctif à la main.",
+        "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+      }
+    ],
     "numbers": [
       {
         "value": "2 minutes",
@@ -317,6 +352,39 @@
   },
   "lambda": {
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+    "architectures": [
+      {
+        "name": "Absorber un pic",
+        "flow": [
+          "API Gateway",
+          "SQS",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "L'API répond tout de suite et la file protège la base. Fixe la concurrence maximale, une DLQ et un traitement idempotent.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+      },
+      {
+        "name": "Tâche planifiée",
+        "flow": [
+          "EventBridge Scheduler",
+          "Lambda",
+          "S3"
+        ],
+        "what": "Remplace un serveur cron. Au-delà de la durée maximale d'une fonction, lance plutôt une tâche Fargate.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html"
+      },
+      {
+        "name": "Traiter un flux dans l'ordre",
+        "flow": [
+          "Kinesis Data Streams",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "Un lot en échec bloque son shard. Isole-le avec la division du lot et une destination d'échec.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html"
+      }
+    ],
     "numbers": [
       {
         "value": "30 minutes",
@@ -592,6 +660,40 @@
   },
   "conteneurs": {
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+    "architectures": [
+      {
+        "name": "Microservice sans serveur à gérer",
+        "flow": [
+          "ECR",
+          "ECS sur Fargate",
+          "ALB",
+          "Aurora"
+        ],
+        "what": "ECR fournit l'image et ECS maintient le nombre de tâches. L'ALB envoie le trafic aux tâches en bonne santé, dans plusieurs AZ.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-load-balancing.html"
+      },
+      {
+        "name": "Microservices qui se parlent",
+        "flow": [
+          "Service ECS A",
+          "Service Connect",
+          "Service ECS B"
+        ],
+        "what": "Des noms simples, des relances et des métriques, sans load balancer interne entre chaque service.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
+      },
+      {
+        "name": "Kubernetes avec des droits par application",
+        "flow": [
+          "ALB",
+          "Pod EKS",
+          "EKS Pod Identity",
+          "S3 ou DynamoDB"
+        ],
+        "what": "Chaque application reçoit son propre rôle IAM. Les droits ne sont plus ceux du nœud, partagés par tous les pods.",
+        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+      }
+    ],
     "numbers": [
       {
         "value": "0,25 à 32 vCPU",
@@ -868,6 +970,42 @@
   },
   "s3": {
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "architectures": [
+      {
+        "name": "Traiter un fichier dès son arrivée",
+        "flow": [
+          "S3",
+          "Notification",
+          "Lambda",
+          "Autre bucket S3"
+        ],
+        "what": "Le classique des miniatures. Écris dans un autre bucket, sinon la fonction se déclenche elle-même en boucle.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-tutorial.html"
+      },
+      {
+        "name": "Site statique mondial",
+        "flow": [
+          "Route 53",
+          "CloudFront",
+          "OAC",
+          "S3 privé"
+        ],
+        "what": "Le bucket reste privé : seul CloudFront peut le lire. Tu gagnes le cache, le HTTPS et ton nom de domaine.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+      },
+      {
+        "name": "Envoi direct depuis le navigateur",
+        "flow": [
+          "Navigateur",
+          "API Gateway",
+          "Lambda",
+          "URL présignée",
+          "S3"
+        ],
+        "what": "Lambda ne donne qu'une URL temporaire. Le fichier part droit vers S3, sans traverser ni limiter ton serveur.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html"
+      }
+    ],
     "numbers": [
       {
         "value": "50 To",
@@ -1188,6 +1326,50 @@
   },
   "stockage": {
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "architectures": [
+      {
+        "name": "Fichiers reçus de partenaires",
+        "flow": [
+          "Partenaire SFTP",
+          "Transfer Family",
+          "S3",
+          "Lambda"
+        ],
+        "what": "Les partenaires gardent leur outil SFTP. Les fichiers arrivent dans S3 et déclenchent la suite.",
+        "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
+      },
+      {
+        "name": "Conteneurs qui partagent des fichiers",
+        "flow": [
+          "ECS sur Fargate",
+          "EFS access point",
+          "EFS"
+        ],
+        "what": "Toutes les tâches voient les mêmes fichiers, sur plusieurs AZ. L'access point impose un dossier et une identité.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-volumes.html"
+      },
+      {
+        "name": "Copie d'un serveur de fichiers",
+        "flow": [
+          "Serveur NFS ou SMB",
+          "Agent DataSync",
+          "Direct Connect",
+          "S3, EFS ou FSx"
+        ],
+        "what": "DataSync copie, vérifie et ne reprend que les changements. Pour un accès continu depuis le site, vois Storage Gateway.",
+        "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      },
+      {
+        "name": "Calcul intensif sur un data lake",
+        "flow": [
+          "S3",
+          "FSx for Lustre",
+          "EC2 ou SageMaker"
+        ],
+        "what": "Lustre présente les objets S3 comme des fichiers très rapides, puis renvoie les résultats vers S3.",
+        "doc": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+      }
+    ],
     "numbers": [
       {
         "value": "3 000 IOPS",
@@ -1455,6 +1637,40 @@
   },
   "dynamodb": {
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
+    "architectures": [
+      {
+        "name": "Réagir à chaque changement",
+        "flow": [
+          "DynamoDB",
+          "DynamoDB Streams",
+          "Lambda",
+          "SNS ou OpenSearch"
+        ],
+        "what": "L'application écrit une seule fois. La suite part du flux : prévenir, indexer, agréger.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.Lambda.html"
+      },
+      {
+        "name": "Cache devant une base",
+        "flow": [
+          "Application",
+          "ElastiCache",
+          "RDS"
+        ],
+        "what": "L'application lit le cache d'abord, et la base seulement si la donnée manque. Prévois une durée de vie et des données un peu anciennes.",
+        "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+      },
+      {
+        "name": "Application active dans plusieurs Régions",
+        "flow": [
+          "Route 53",
+          "API Gateway régional",
+          "Lambda",
+          "DynamoDB global tables"
+        ],
+        "what": "Chaque Région lit et écrit sur place. En cohérence à terme, la dernière écriture gagne en cas de conflit.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+      }
+    ],
     "numbers": [
       {
         "value": "400 Ko",
@@ -1783,6 +1999,39 @@
   },
   "rds": {
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "architectures": [
+      {
+        "name": "Lambda vers une base relationnelle",
+        "flow": [
+          "Lambda",
+          "RDS Proxy",
+          "Aurora"
+        ],
+        "what": "Des milliers de fonctions épuiseraient les connexions. Le proxy les partage et accélère la reprise après une bascule.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html"
+      },
+      {
+        "name": "Analyse sans charger la base",
+        "flow": [
+          "Aurora",
+          "Intégration zero-ETL",
+          "Redshift",
+          "QuickSight"
+        ],
+        "what": "Les données arrivent dans Redshift presque en temps réel, sans pipeline à écrire. La production garde sa puissance.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
+      },
+      {
+        "name": "Base prête dans une autre Région",
+        "flow": [
+          "Aurora Région A",
+          "Aurora Global Database",
+          "Aurora Région B"
+        ],
+        "what": "La copie passe par le stockage, avec en général moins d'une seconde de retard. La Région B sert aussi les lectures locales.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+      }
+    ],
     "numbers": [
       {
         "value": "35 jours",
@@ -2073,6 +2322,43 @@
   },
   "analytique": {
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "architectures": [
+      {
+        "name": "Flux vers le data lake",
+        "flow": [
+          "Applications",
+          "Kinesis Data Streams",
+          "Data Firehose",
+          "S3",
+          "Athena"
+        ],
+        "what": "Kinesis garde le flux pour plusieurs lecteurs. Firehose écrit dans S3 par paquets, en Parquet si besoin, sans serveur.",
+        "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      },
+      {
+        "name": "Data lake gouverné",
+        "flow": [
+          "S3",
+          "Glue Data Catalog",
+          "Lake Formation",
+          "Athena et Redshift"
+        ],
+        "what": "Un seul catalogue et des droits par table, colonne ou ligne, valables pour tous les moteurs et partageables entre comptes.",
+        "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+      },
+      {
+        "name": "Bases vers l'entrepôt",
+        "flow": [
+          "Base source",
+          "DMS",
+          "S3",
+          "Glue",
+          "Redshift"
+        ],
+        "what": "DMS copie en continu, Glue nettoie et transforme, Redshift sert les rapports. Le data lake garde les données brutes.",
+        "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.S3.html"
+      }
+    ],
     "numbers": [
       {
         "value": "1 Mo/s",
@@ -2384,6 +2670,41 @@
   },
   "vpc": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "architectures": [
+      {
+        "name": "Application web à trois niveaux",
+        "flow": [
+          "Internet",
+          "ALB public",
+          "EC2 en sous-réseau privé",
+          "Base en sous-réseau isolé"
+        ],
+        "what": "Seul l'ALB est exposé. Les serveurs sortent par une NAT gateway, et chaque niveau n'accepte que le security group précédent.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html"
+      },
+      {
+        "name": "Service privé offert à d'autres VPC",
+        "flow": [
+          "VPC client",
+          "Interface endpoint",
+          "PrivateLink",
+          "NLB",
+          "Service"
+        ],
+        "what": "Le client n'atteint que ce service, pas tout le réseau. Fonctionne même si les plages d'adresses se chevauchent.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html"
+      },
+      {
+        "name": "S3 sans passer par Internet",
+        "flow": [
+          "EC2 privé",
+          "Gateway endpoint",
+          "S3"
+        ],
+        "what": "Une simple route, sans frais. Le trafic ne traverse plus la NAT gateway, qui facture chaque Go.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+      }
+    ],
     "numbers": [
       {
         "value": "/16 à /28",
@@ -2715,6 +3036,43 @@
   },
   "transit-gateway": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "architectures": [
+      {
+        "name": "Inspection centrale",
+        "flow": [
+          "VPC applicatifs",
+          "Transit Gateway",
+          "Network Firewall",
+          "VPC de destination"
+        ],
+        "what": "Network Firewall se rattache directement au Transit Gateway. Avec un pare-feu tiers, il faut un VPC d'inspection et l'appliance mode.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
+      },
+      {
+        "name": "Une seule sortie Internet",
+        "flow": [
+          "VPC privés",
+          "Transit Gateway",
+          "VPC de sortie",
+          "NAT gateway",
+          "Internet"
+        ],
+        "what": "Moins de NAT gateways à payer et un seul point à filtrer. En échange, Transit Gateway facture les données traitées.",
+        "doc": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-for-centralized-egress.html"
+      },
+      {
+        "name": "Réseau entre Régions",
+        "flow": [
+          "VPC",
+          "Transit Gateway Région A",
+          "Peering",
+          "Transit Gateway Région B",
+          "VPC"
+        ],
+        "what": "Le trafic reste sur le réseau AWS. Les routes de ce peering sont statiques : il faut les ajouter des deux côtés.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
+      }
+    ],
     "numbers": [
       {
         "value": "5 000",
@@ -3022,6 +3380,41 @@
   },
   "hybride": {
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "architectures": [
+      {
+        "name": "Liaison dédiée résiliente",
+        "flow": [
+          "Site local",
+          "Deux emplacements Direct Connect",
+          "Direct Connect gateway",
+          "Transit Gateway"
+        ],
+        "what": "Deux emplacements distincts couvrent la perte d'un site entier. Un VPN peut servir de secours moins cher, au débit plus faible.",
+        "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+      },
+      {
+        "name": "Direct Connect chiffré",
+        "flow": [
+          "Site local",
+          "Transit VIF",
+          "Transit Gateway",
+          "VPN à IP privées"
+        ],
+        "what": "Direct Connect ne chiffre pas par défaut. Un VPN par-dessus ajoute IPsec, sans passer par Internet.",
+        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html"
+      },
+      {
+        "name": "Traitement sur place",
+        "flow": [
+          "Usine",
+          "Outposts",
+          "Service link",
+          "Région AWS"
+        ],
+        "what": "Le calcul et les données restent sur site, avec les mêmes API. L'Outpost dépend de sa liaison à la Région pour sa gestion.",
+        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+      }
+    ],
     "numbers": [
       {
         "value": "1 à 400 Gbit/s",
@@ -3331,6 +3724,41 @@
   },
   "dns": {
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "architectures": [
+      {
+        "name": "Bascule entre deux Régions",
+        "flow": [
+          "Utilisateur",
+          "Route 53 failover",
+          "ALB de la Région active",
+          "Application"
+        ],
+        "what": "Un contrôle de santé surveille la Région principale. S'il échoue, le DNS répond avec la Région de secours. Garde un TTL court.",
+        "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
+      },
+      {
+        "name": "Entrée mondiale à IP fixes",
+        "flow": [
+          "Client",
+          "Global Accelerator",
+          "NLB de la Région la plus proche",
+          "Application"
+        ],
+        "what": "Deux adresses fixes et le réseau AWS. La bascule ne dépend pas du cache DNS des clients. Convient au TCP et à l'UDP.",
+        "doc": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+      },
+      {
+        "name": "DNS partagé avec le site local",
+        "flow": [
+          "Serveur local",
+          "DNS local",
+          "Resolver inbound endpoint",
+          "Zone privée"
+        ],
+        "what": "Le DNS local transmet les noms AWS à l'endpoint inbound. Dans l'autre sens : endpoint outbound et règle de transfert.",
+        "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-overview-DSN-queries-to-vpc.html"
+      }
+    ],
     "numbers": [
       {
         "value": "10 ou 30 secondes",
@@ -3616,6 +4044,42 @@
   },
   "cloudfront": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "architectures": [
+      {
+        "name": "Application dynamique protégée",
+        "flow": [
+          "Client",
+          "CloudFront et WAF",
+          "ALB",
+          "Application"
+        ],
+        "what": "WAF filtre au plus près du client. Un en-tête secret, vérifié par l'ALB, empêche de contourner CloudFront.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
+      },
+      {
+        "name": "Origine sans adresse publique",
+        "flow": [
+          "Client",
+          "CloudFront",
+          "VPC origin",
+          "ALB interne",
+          "ECS"
+        ],
+        "what": "L'ALB reste dans un sous-réseau privé : CloudFront devient la seule entrée, sans en-tête secret à gérer.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
+      },
+      {
+        "name": "Origine de secours",
+        "flow": [
+          "Client",
+          "CloudFront",
+          "Origin group",
+          "S3 principal, puis S3 répliqué"
+        ],
+        "what": "Si l'origine principale renvoie une erreur choisie, CloudFront demande à la seconde. Seulement pour GET, HEAD et OPTIONS.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
+      }
+    ],
     "numbers": [
       {
         "value": "24 heures",
@@ -3917,6 +4381,43 @@
   },
   "elb": {
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "architectures": [
+      {
+        "name": "API sans serveur",
+        "flow": [
+          "Client",
+          "API Gateway",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "Rien à payer au repos et montée en charge automatique. Le point de départ de la plupart des applications serverless.",
+        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-dynamo-db.html"
+      },
+      {
+        "name": "API publique vers des conteneurs privés",
+        "flow": [
+          "Client",
+          "API Gateway",
+          "VPC link",
+          "ALB interne",
+          "ECS"
+        ],
+        "what": "Les conteneurs n'ont aucune adresse publique. API Gateway gère l'authentification et les limites d'appels.",
+        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-private.html"
+      },
+      {
+        "name": "Pare-feu tiers devant l'application",
+        "flow": [
+          "Internet",
+          "GWLB endpoint",
+          "Gateway Load Balancer",
+          "Pare-feu",
+          "Application"
+        ],
+        "what": "Les tables de routage font passer le trafic par les pare-feu, à l'aller et au retour. L'adresse du client est conservée.",
+        "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
+      }
+    ],
     "numbers": [
       {
         "value": "60 secondes",
@@ -4232,6 +4733,42 @@
   },
   "iam": {
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "architectures": [
+      {
+        "name": "Employés vers plusieurs comptes",
+        "flow": [
+          "Annuaire d'entreprise",
+          "IAM Identity Center",
+          "Permission set",
+          "Comptes AWS"
+        ],
+        "what": "Un seul annuaire et des accès temporaires partout. Identity Center crée les rôles dans chaque compte.",
+        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "name": "Application mobile sans serveur",
+        "flow": [
+          "Application",
+          "Cognito user pool",
+          "API Gateway",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "Cognito connecte l'utilisateur et donne un jeton. API Gateway le vérifie avant d'appeler Lambda : pas de code de connexion à écrire.",
+        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html"
+      },
+      {
+        "name": "Pipeline externe sans clé",
+        "flow": [
+          "GitHub Actions",
+          "Fournisseur OIDC dans IAM",
+          "Rôle IAM",
+          "Compte AWS"
+        ],
+        "what": "Le pipeline échange son jeton contre un accès temporaire. Limite la trust policy au dépôt et à la branche.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+      }
+    ],
     "numbers": [
       {
         "value": "1 à 12 heures",
@@ -4530,6 +5067,40 @@
   },
   "kms": {
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "architectures": [
+      {
+        "name": "Mot de passe de base qui tourne seul",
+        "flow": [
+          "Application",
+          "Secrets Manager",
+          "Rotation",
+          "RDS"
+        ],
+        "what": "L'application lit le secret au lieu de le garder. La rotation change le mot de passe dans la base et dans le secret, chiffré par KMS.",
+        "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      },
+      {
+        "name": "Données chiffrées entre comptes",
+        "flow": [
+          "S3 du compte A",
+          "Clé KMS du compte A",
+          "Rôle du compte B"
+        ],
+        "what": "Il faut trois accords : bucket policy, key policy et politique IAM du rôle. Une clé gérée par AWS ne se partage pas.",
+        "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html"
+      },
+      {
+        "name": "HTTPS de bout en bout",
+        "flow": [
+          "Client",
+          "CloudFront",
+          "ALB",
+          "EC2"
+        ],
+        "what": "Un certificat ACM pour CloudFront, demandé en us-east-1, et un autre pour l'ALB, dans sa propre Région.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html"
+      }
+    ],
     "numbers": [
       {
         "value": "7 à 30 jours",
@@ -4790,6 +5361,40 @@
   },
   "organizations": {
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "architectures": [
+      {
+        "name": "Nouveaux comptes prêts à l'emploi",
+        "flow": [
+          "Control Tower",
+          "Account Factory",
+          "OU",
+          "SCP et contrôles"
+        ],
+        "what": "Chaque compte naît avec ses règles, ses journaux et ses accès. Les contrôles viennent de l'OU, pas du compte.",
+        "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html"
+      },
+      {
+        "name": "Réseau partagé",
+        "flow": [
+          "VPC du compte réseau",
+          "AWS RAM",
+          "Comptes applicatifs"
+        ],
+        "what": "Les équipes déploient dans des sous-réseaux partagés sans gérer le réseau. Moins de VPC, donc moins de liaisons à payer.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"
+      },
+      {
+        "name": "Journaux centralisés",
+        "flow": [
+          "Tous les comptes",
+          "CloudTrail d'organisation",
+          "S3 du compte d'archive",
+          "Athena"
+        ],
+        "what": "Un seul trail couvre les comptes actuels et futurs. Les comptes membres ne peuvent ni l'arrêter ni le modifier.",
+        "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+      }
+    ],
     "numbers": [
       {
         "value": "5 niveaux",
@@ -5073,6 +5678,41 @@
   },
   "detection": {
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "architectures": [
+      {
+        "name": "Réponse automatique à une menace",
+        "flow": [
+          "GuardDuty",
+          "EventBridge",
+          "Lambda ou Step Functions",
+          "Instance isolée"
+        ],
+        "what": "Une alerte grave déclenche un security group de quarantaine et un snapshot pour l'enquête. SNS prévient l'équipe.",
+        "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html"
+      },
+      {
+        "name": "Toutes les alertes au même endroit",
+        "flow": [
+          "GuardDuty, Inspector et Macie",
+          "Security Hub CSPM",
+          "EventBridge",
+          "Ticket"
+        ],
+        "what": "Un compte de sécurité délégué voit toute l'organisation. EventBridge ouvre un ticket ou lance une correction.",
+        "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cloudwatch-events.html"
+      },
+      {
+        "name": "Lac de données de sécurité",
+        "flow": [
+          "Comptes et Régions",
+          "Security Lake",
+          "S3 au format OCSF",
+          "Athena ou SIEM"
+        ],
+        "what": "Les journaux AWS et tiers prennent un format commun, gardé dans ton compte. Tu choisis l'outil d'analyse.",
+        "doc": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html"
+      }
+    ],
     "numbers": [
       {
         "value": "90 jours",
@@ -5319,6 +5959,41 @@
   },
   "audit": {
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "architectures": [
+      {
+        "name": "Correction automatique d'un écart",
+        "flow": [
+          "Ressource modifiée",
+          "Règle AWS Config",
+          "Systems Manager Automation",
+          "Ressource corrigée"
+        ],
+        "what": "Config détecte l'écart et lance un runbook. C'est une correction après coup : pour empêcher, utilise une SCP.",
+        "doc": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html"
+      },
+      {
+        "name": "Alerte sur un appel sensible",
+        "flow": [
+          "CloudTrail",
+          "CloudWatch Logs",
+          "Metric filter",
+          "Alarme",
+          "SNS"
+        ],
+        "what": "Exemple : prévenir à chaque connexion de l'utilisateur root ou à chaque changement de politique IAM.",
+        "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html"
+      },
+      {
+        "name": "Conformité de tous les comptes",
+        "flow": [
+          "Comptes et Régions",
+          "Config aggregator",
+          "Tableau unique"
+        ],
+        "what": "L'agrégateur donne une vue en lecture seule. Pour déployer les règles partout, ajoute un conformance pack d'organisation.",
+        "doc": "https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html"
+      }
+    ],
     "numbers": [
       {
         "value": "90 jours",
@@ -5585,6 +6260,41 @@
   },
   "messagerie": {
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+    "architectures": [
+      {
+        "name": "Un événement, plusieurs traitements",
+        "flow": [
+          "Application",
+          "SNS",
+          "Plusieurs files SQS",
+          "Consommateurs"
+        ],
+        "what": "Chaque équipe a sa file, son rythme et ses reprises. Ajouter un traitement ne change pas l'application.",
+        "doc": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      },
+      {
+        "name": "Bus d'événements entre comptes",
+        "flow": [
+          "Application du compte A",
+          "EventBridge",
+          "Bus du compte B",
+          "Lambda"
+        ],
+        "what": "Les règles trient selon le contenu. La politique du bus dit quels comptes peuvent envoyer.",
+        "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html"
+      },
+      {
+        "name": "Moderniser autour d'un broker existant",
+        "flow": [
+          "Application JMS",
+          "Amazon MQ",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "Amazon MQ garde les protocoles de l'application. Les nouveaux traitements se branchent avec Lambda, sans réécriture.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-mq.html"
+      }
+    ],
     "numbers": [
       {
         "value": "1 Mio",
@@ -5884,6 +6594,42 @@
   },
   "step-functions": {
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+    "architectures": [
+      {
+        "name": "Commande avec annulation",
+        "flow": [
+          "API Gateway",
+          "Step Functions",
+          "Paiement, stock, livraison",
+          "Étapes d'annulation"
+        ],
+        "what": "C'est le pattern saga. Si la livraison échoue, le workflow rembourse et remet en stock, sans transaction commune.",
+        "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html"
+      },
+      {
+        "name": "Attendre une validation humaine",
+        "flow": [
+          "Step Functions",
+          "SNS",
+          "Validation par e-mail",
+          "API Gateway",
+          "Step Functions"
+        ],
+        "what": "Le workflow s'arrête avec un jeton et ne reprend qu'à la réponse. Il ne consomme rien pendant l'attente.",
+        "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/tutorial-human-approval.html"
+      },
+      {
+        "name": "Traiter des millions de fichiers",
+        "flow": [
+          "S3",
+          "Distributed Map",
+          "Lambda",
+          "S3"
+        ],
+        "what": "Distributed Map lance de nombreux traitements en parallèle et tolère un taux d'échec que tu fixes.",
+        "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
+      }
+    ],
     "numbers": [
       {
         "value": "1 an / 5 minutes",
@@ -6125,6 +6871,41 @@
   },
   "bedrock": {
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "architectures": [
+      {
+        "name": "Assistant sur tes documents",
+        "flow": [
+          "S3",
+          "Bedrock Knowledge Bases",
+          "Base vectorielle",
+          "Modèle",
+          "Réponse avec sources"
+        ],
+        "what": "C'est le RAG géré. Il découpe, indexe et cherche pour toi. Resynchronise quand les documents changent.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "name": "Appel privé à un modèle",
+        "flow": [
+          "Application du VPC",
+          "Interface endpoint",
+          "Bedrock",
+          "Guardrails"
+        ],
+        "what": "Le trafic ne passe pas par Internet. L'endpoint policy limite les modèles et Guardrails filtre entrées et sorties.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
+      },
+      {
+        "name": "Gros volume sans urgence",
+        "flow": [
+          "S3",
+          "Batch inference Bedrock",
+          "S3"
+        ],
+        "what": "Des milliers de demandes en un seul travail, moins cher que l'appel immédiat. Lis les résultats dans S3.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
+      }
+    ],
     "numbers": [
       {
         "value": "Environ 50 %",
@@ -6410,6 +7191,41 @@
   },
   "agents": {
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "architectures": [
+      {
+        "name": "Agent relié à tes API",
+        "flow": [
+          "Utilisateur",
+          "AgentCore Runtime",
+          "AgentCore Gateway",
+          "Lambda ou API"
+        ],
+        "what": "Gateway transforme des API et des fonctions Lambda en outils MCP. L'agent les découvre au même endroit.",
+        "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"
+      },
+      {
+        "name": "Action sensible soumise à accord",
+        "flow": [
+          "Agent",
+          "Step Functions",
+          "Validation humaine",
+          "API métier"
+        ],
+        "what": "L'agent propose, une personne approuve. Le contrôle est dans le workflow, pas dans le prompt.",
+        "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+      },
+      {
+        "name": "Agir au nom de l'utilisateur",
+        "flow": [
+          "Cognito",
+          "AgentCore Runtime",
+          "AgentCore Identity",
+          "Service externe"
+        ],
+        "what": "Identity garde les jetons OAuth et ne donne à l'agent que les droits accordés par l'utilisateur.",
+        "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
+      }
+    ],
     "numbers": [
       {
         "value": "8 heures",
@@ -6666,6 +7482,41 @@
   },
   "sagemaker": {
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+    "architectures": [
+      {
+        "name": "Du jeu de données au modèle en service",
+        "flow": [
+          "S3",
+          "SageMaker Pipelines",
+          "Model Registry",
+          "Endpoint"
+        ],
+        "what": "Chaque version est évaluée, enregistrée, puis approuvée avant le déploiement.",
+        "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry.html"
+      },
+      {
+        "name": "Modèle exposé à une application",
+        "flow": [
+          "Client",
+          "API Gateway",
+          "Lambda",
+          "Endpoint SageMaker"
+        ],
+        "what": "API Gateway protège l'accès et Lambda prépare les données. Le endpoint n'est pas appelé directement par le client.",
+        "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints.html"
+      },
+      {
+        "name": "Prédiction sur de gros fichiers",
+        "flow": [
+          "S3",
+          "Asynchronous Inference",
+          "S3",
+          "SNS"
+        ],
+        "what": "Une file intégrée absorbe les demandes et le endpoint peut descendre à zéro. SNS prévient quand le résultat est prêt.",
+        "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html"
+      }
+    ],
     "numbers": [
       {
         "value": "25 Mo, 60 s",
@@ -6913,6 +7764,41 @@
   },
   "cloudformation": {
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "architectures": [
+      {
+        "name": "Socle commun à tous les comptes",
+        "flow": [
+          "Organizations",
+          "StackSets",
+          "Piles dans chaque compte et Région"
+        ],
+        "what": "Avec le déploiement automatique, un compte ajouté à l'OU reçoit le socle sans action.",
+        "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+      },
+      {
+        "name": "Infrastructure livrée par un pipeline",
+        "flow": [
+          "Dépôt Git",
+          "CodePipeline",
+          "Change set",
+          "Approbation",
+          "CloudFormation"
+        ],
+        "what": "Le change set montre ce qui va changer avant l'accord. Tout passe par Git, donc tout est relu et tracé.",
+        "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-CloudFormation.html"
+      },
+      {
+        "name": "Catalogue en libre-service",
+        "flow": [
+          "Équipe",
+          "Service Catalog",
+          "CloudFormation",
+          "Ressources conformes"
+        ],
+        "what": "Les équipes lancent des modèles approuvés sans avoir les droits sur chaque service : le rôle de lancement les porte.",
+        "doc": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html"
+      }
+    ],
     "numbers": [
       {
         "value": "500 ressources",
@@ -7185,6 +8071,42 @@
   },
   "cicd": {
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+    "architectures": [
+      {
+        "name": "Conteneurs en bleu/vert",
+        "flow": [
+          "CodePipeline",
+          "CodeBuild",
+          "ECR",
+          "CodeDeploy",
+          "ECS"
+        ],
+        "what": "La nouvelle version tourne à côté de l'ancienne. Le trafic bascule, puis revient en arrière si une alarme se déclenche.",
+        "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/tutorials-ecs-ecr-codedeploy.html"
+      },
+      {
+        "name": "Déploiement entre comptes",
+        "flow": [
+          "Compte outils",
+          "CodePipeline",
+          "S3 et clé KMS",
+          "Rôle du compte de production"
+        ],
+        "what": "Le pipeline prend un rôle dans le compte cible. La clé KMS doit être gérée par le client pour partager les artefacts.",
+        "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
+      },
+      {
+        "name": "Lambda déployée par étapes",
+        "flow": [
+          "CodeDeploy",
+          "Alias Lambda",
+          "Alarme CloudWatch",
+          "Retour arrière"
+        ],
+        "what": "L'alias envoie une petite part du trafic à la nouvelle version. Une alarme annule le déploiement toute seule.",
+        "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ],
     "numbers": [
       {
         "value": "7 jours",
@@ -7451,6 +8373,40 @@
   },
   "cloudwatch": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "architectures": [
+      {
+        "name": "Supervision de tous les comptes",
+        "flow": [
+          "Comptes sources",
+          "Observability Access Manager",
+          "Compte de supervision"
+        ],
+        "what": "Métriques, logs et traces se lisent depuis un seul compte, sans changer de console.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+      },
+      {
+        "name": "Journaux vers un compte central",
+        "flow": [
+          "CloudWatch Logs",
+          "Subscription filter",
+          "Data Firehose",
+          "S3 central"
+        ],
+        "what": "Les logs partent presque en temps réel vers un stockage peu cher et protégé, dans un autre compte.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Firehose.html"
+      },
+      {
+        "name": "Suivre une requête entre services",
+        "flow": [
+          "Application OpenTelemetry",
+          "Collecteur ADOT",
+          "X-Ray",
+          "CloudWatch"
+        ],
+        "what": "Le code reste indépendant de l'outil de traces. La carte des services montre où se perd le temps.",
+        "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html"
+      }
+    ],
     "numbers": [
       {
         "value": "15 / 63 / 455 jours",
@@ -7768,6 +8724,40 @@
   },
   "systems-manager": {
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
+    "architectures": [
+      {
+        "name": "Accès serveur sans bastion",
+        "flow": [
+          "Administrateur",
+          "Session Manager",
+          "EC2 privé"
+        ],
+        "what": "Ni port ouvert, ni clé SSH, ni bastion. IAM décide qui se connecte, et la session peut être enregistrée dans S3 ou CloudWatch Logs.",
+        "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+      },
+      {
+        "name": "Correctifs planifiés",
+        "flow": [
+          "Maintenance window",
+          "Patch Manager",
+          "EC2 et serveurs locaux",
+          "Rapport de conformité"
+        ],
+        "what": "La patch baseline dit quoi installer, la fenêtre dit quand. Le rapport montre les machines en retard.",
+        "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html"
+      },
+      {
+        "name": "Dépannage automatique",
+        "flow": [
+          "Événement",
+          "EventBridge",
+          "Runbook Automation",
+          "Ressource réparée"
+        ],
+        "what": "Le runbook suit toujours les mêmes étapes, avec un rôle limité. Ajoute une approbation pour les actions risquées.",
+        "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/running-automations-event-bridge.html"
+      }
+    ],
     "numbers": [
       {
         "value": "4 Ko / 8 Ko",
@@ -8019,6 +9009,39 @@
   },
   "couts": {
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
+    "architectures": [
+      {
+        "name": "Analyse détaillée de la facture",
+        "flow": [
+          "Data Exports",
+          "S3",
+          "Athena",
+          "QuickSight"
+        ],
+        "what": "Le détail par ressource et par étiquette, avec tes propres requêtes. Cost Explorer suffit pour une vue rapide.",
+        "doc": "https://docs.aws.amazon.com/cur/latest/userguide/cur-query-athena.html"
+      },
+      {
+        "name": "Freiner un dépassement",
+        "flow": [
+          "AWS Budgets",
+          "Budget action",
+          "SCP, politique IAM ou arrêt d'instances"
+        ],
+        "what": "Un seuil franchi applique une action, seule ou après accord. Prévois-la surtout pour les comptes de test.",
+        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
+      },
+      {
+        "name": "Éteindre hors des heures de bureau",
+        "flow": [
+          "EventBridge Scheduler",
+          "Lambda",
+          "EC2 et RDS"
+        ],
+        "what": "Idéal pour le développement. Des étiquettes disent quelles ressources arrêter. AWS propose la solution Instance Scheduler.",
+        "doc": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html"
+      }
+    ],
     "numbers": [
       {
         "value": "72 %",
@@ -8287,6 +9310,41 @@
   },
   "reprise": {
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "architectures": [
+      {
+        "name": "Pilot light entre Régions",
+        "flow": [
+          "Aurora Région A",
+          "Réplication",
+          "Aurora Région B",
+          "Serveurs créés à la bascule"
+        ],
+        "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut quelques minutes de plus pour repartir.",
+        "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      },
+      {
+        "name": "Sauvegardes à l'abri d'une attaque",
+        "flow": [
+          "Ressources",
+          "AWS Backup",
+          "Copie dans un autre compte",
+          "Vault Lock"
+        ],
+        "what": "Même un administrateur du compte touché ne peut pas effacer la copie. Teste aussi la restauration.",
+        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+      },
+      {
+        "name": "Reprise de serveurs entiers",
+        "flow": [
+          "Serveurs",
+          "Elastic Disaster Recovery",
+          "Zone de transit",
+          "EC2 à la bascule"
+        ],
+        "what": "Les disques sont copiés en continu sur des ressources légères. Tu ne paies les vrais serveurs que pendant un test ou une panne.",
+        "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      }
+    ],
     "numbers": [
       {
         "value": "24 heures ou moins",
@@ -8573,6 +9631,41 @@
   },
   "migration": {
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+    "architectures": [
+      {
+        "name": "Serveurs déplacés tels quels",
+        "flow": [
+          "Serveur source",
+          "Agent MGN",
+          "Zone de transit",
+          "Instance de test",
+          "Bascule"
+        ],
+        "what": "La copie est continue, donc l'arrêt est court. Teste avant de basculer, puis modernise dans un second temps.",
+        "doc": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
+      },
+      {
+        "name": "Oracle vers Aurora PostgreSQL",
+        "flow": [
+          "Oracle",
+          "Schema Conversion",
+          "DMS",
+          "Aurora PostgreSQL"
+        ],
+        "what": "D'abord convertir le schéma, puis copier les données. La copie continue (CDC) garde les deux bases à jour jusqu'à la bascule.",
+        "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html"
+      },
+      {
+        "name": "Remplacer un monolithe peu à peu",
+        "flow": [
+          "Client",
+          "API Gateway",
+          "Nouveau service Lambda ou ancien monolithe"
+        ],
+        "what": "C'est le pattern strangler fig. Les routes passent une à une vers les nouveaux services, avec un retour arrière facile.",
+        "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+      }
+    ],
     "numbers": [
       {
         "value": "90 jours",

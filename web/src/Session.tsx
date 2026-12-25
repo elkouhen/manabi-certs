@@ -19,10 +19,11 @@ export type Scope = {
   kind?: 'single' | 'level' | 'practice' | 'resume'
 }
 
-/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/question/{id}/{sujet}, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
+/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/parcours/{id}, session/question/{id}/{sujet}, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
 export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
   const param = encodeURIComponent(id ?? '')
   if (arg === 'sujet') return { query: `?topic=${param}`, back: `sujets/${id}` }
+  if (arg === 'parcours') return { query: `?topic=${param}`, back: 'parcours' }
   if (arg === 'question') return { query: `?question=${param}`, back: ['sujets', ...rest].join('/'), kind: 'single' }
   if (arg === 'refaire') return { query: `?ids=${param}`, back: rest.join('/'), kind: 'practice' }
   if (arg === 'niveau') return { query: '?level=true', back: '', kind: 'level' }
@@ -31,7 +32,7 @@ export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
 }
 
 const backLabel = (back: string) =>
-  back.startsWith('sujets') ? 'Revenir au sujet' : back.startsWith('domaines') ? 'Revenir aux domaines'
+  back.startsWith('parcours') ? 'Revenir au parcours' : back.startsWith('sujets') ? 'Revenir au sujet' : back.startsWith('domaines') ? 'Revenir aux domaines'
     : back.startsWith('examen') ? "Revenir au résultat de l'examen" : "Revenir à l'accueil"
 
 type Props = { scope: Scope; user: string; go: (to: string) => void }

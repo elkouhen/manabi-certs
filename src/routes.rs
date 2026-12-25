@@ -1,5 +1,6 @@
 use crate::{
     bank::{self, DOMAINS, Question},
+    path,
     score::{self, DomainScore, PASS},
     select, srs,
     store::{ApiError, Config, Db, Result, Review},
@@ -27,6 +28,7 @@ pub fn router(config: Config) -> Router {
         .route("/api/dashboard", get(dashboard))
         .route("/api/session", get(session))
         .route("/api/topics", get(topics))
+        .route("/api/path", get(learning_path))
         .route("/api/faq", get(faq))
         .route("/api/topics/{id}", get(topic))
         .route("/api/answers", post(answer))
@@ -127,6 +129,7 @@ async fn dashboard(user: User) -> Result<Json<Value>> {
             "correct": today.map_or(0, |d| d.correct),
         },
         "exam_date": exam_date,
+        "path": path::summary(&reviews),
     })))
 }
 
@@ -226,6 +229,11 @@ async fn topics(user: User) -> Result<Json<Value>> {
         })
     });
     Ok(Json(list.collect()))
+}
+
+async fn learning_path(user: User) -> Result<Json<Value>> {
+    let (reviews, exam_date) = tokio::try_join!(reviews(&user.db), exam_date(&user.db))?;
+    Ok(Json(json!({ "chapters": path::chapters(&reviews), "exam_date": exam_date })))
 }
 
 /// Toutes les FAQ d'un coup, pour chercher dedans sans autre appel.
