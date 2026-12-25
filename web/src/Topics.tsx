@@ -55,13 +55,13 @@ export function Topics() {
       {first.length > 0 && (
         <section>
           <h2>À travailler en premier</h2>
-          <ul className="rows">{first.map((t) => <TopicRow key={t.id} topic={t} />)}</ul>
+          <ul className="tile list">{first.map((t) => <TopicRow key={t.id} topic={t} />)}</ul>
         </section>
       )}
-      {groups.map((group) => (
+      {groups.map((group, i) => (
         <section key={group}>
-          <h2>{group}</h2>
-          <ul className="rows">
+          <h2>{words.length ? group : `${i + 1}. ${group}`}</h2>
+          <ul className="tile list">
             {found.filter((t) => t.group === group).map((t) => <TopicRow key={t.id} topic={t} />)}
           </ul>
         </section>
@@ -73,7 +73,7 @@ export function Topics() {
 function TopicRow({ topic: t }: { topic: Topic }) {
   return (
     <li>
-      <a className="row topic" href={`#/sujets/${t.id}`}>
+      <a className="topic" href={`#/sujets/${t.id}`}>
         <span><strong>{t.name}</strong>
           <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * t.right) / t.total}%` }} /></span>
           <span className="soft">{plural(t.right, 'réussie')} sur {t.total}{t.missed > 0 && `, ${t.missed} à revoir`}</span>

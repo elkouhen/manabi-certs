@@ -1,23 +1,11 @@
-//! Parcours d'apprentissage : les sujets dans un ordre fixe, des bases vers l'avancé.
+//! Parcours d'apprentissage : les sujets dans l'ordre de `topics.json`, des bases vers l'avancé.
+//! Le groupe d'un sujet est son chapitre.
 use crate::{
-    bank::{self, Topic},
+    bank::{TOPICS, Topic},
     store::Review,
 };
 use serde::Serialize;
 use std::collections::HashMap;
-
-pub const CHAPTERS: [(&str, &[&str]); 7] = [
-    ("Fondations", &["iam", "organizations", "vpc", "ec2", "s3"]),
-    ("Réseau avancé", &["elb", "dns", "cloudfront", "transit-gateway", "hybride"]),
-    ("Données", &["stockage", "rds", "dynamodb", "analytique"]),
-    ("Applications", &["lambda", "conteneurs", "messagerie", "step-functions"]),
-    (
-        "Sécurité et exploitation",
-        &["kms", "detection", "audit", "cloudformation", "cicd", "cloudwatch", "systems-manager"],
-    ),
-    ("Coûts, résilience et migration", &["couts", "reprise", "migration"]),
-    ("Intelligence artificielle", &["bedrock", "agents", "sagemaker"]),
-];
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -63,11 +51,11 @@ fn step(topic: &'static Topic, reviews: &HashMap<&str, &Review>) -> Step {
 
 pub fn chapters(reviews: &[Review]) -> Vec<Chapter> {
     let reviews: HashMap<_, _> = reviews.iter().map(|r| (r.question_id.as_str(), r)).collect();
-    CHAPTERS
-        .iter()
-        .map(|(name, ids)| Chapter {
-            name,
-            steps: ids.iter().filter_map(|id| bank::topic(id)).map(|t| step(t, &reviews)).collect(),
+    TOPICS
+        .chunk_by(|a, b| a.group == b.group)
+        .map(|topics| Chapter {
+            name: &topics[0].group,
+            steps: topics.iter().map(|t| step(t, &reviews)).collect(),
         })
         .collect()
 }
@@ -92,6 +80,7 @@ pub fn summary(reviews: &[Review]) -> Summary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bank;
     use std::collections::HashSet;
 
     /// Révisions des premières questions d'un sujet : (déjà réussie, réussie la dernière fois).
@@ -117,10 +106,10 @@ mod tests {
 
     #[test]
     fn every_topic_is_one_step() {
-        let ids: Vec<_> = CHAPTERS.iter().flat_map(|c| c.1).copied().collect();
-        let unique: HashSet<_> = ids.iter().copied().collect();
-        assert_eq!(ids.len(), unique.len(), "sujet en double");
-        assert_eq!(unique, bank::TOPICS.iter().map(|t| t.id.as_str()).collect());
+        let all = chapters(&[]);
+        let names: HashSet<_> = all.iter().map(|c| c.name).collect();
+        assert_eq!((all.len(), names.len()), (7, 7), "un chapitre est coupé en deux");
+        assert_eq!(all.iter().map(|c| c.steps.len()).sum::<usize>(), bank::TOPICS.len());
     }
 
     #[test]

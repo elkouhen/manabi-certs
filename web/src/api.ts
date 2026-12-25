@@ -53,7 +53,7 @@ export type TopicDetail = {
   id: string
   name: string
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { doc: string; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string }[]; items: { q: string; a: string }[] }
+  faq: { intro: string; doc: string; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
 }
 export type ExamSummary = {
   id: string
@@ -103,7 +103,8 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, day =
   } catch {
     throw new ApiError('Pas de connexion. Vérifie ton réseau, puis réessaie.', 0)
   }
-  const json = await response.json().catch(() => null)
+  // Espaces insécables du français : jamais de « : » ou de « ? » seul en début de ligne.
+  const json = await response.text().then((t) => JSON.parse(t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'))).catch(() => null)
   if (response.status === 401) await supabase.auth.signOut({ scope: 'local' })
   if (!response.ok) throw new ApiError(json?.error ?? 'Le serveur ne répond pas. Réessaie dans un instant.', response.status)
   return json as T

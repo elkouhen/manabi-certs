@@ -80,6 +80,8 @@ pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
 /// Réponses courtes aux questions fréquentes, par sujet.
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faq {
+    /// À quoi sert le sujet, en deux phrases : lu en premier.
+    pub intro: String,
     pub doc: String,
     /// Schémas d'intégration courants avec d'autres services.
     pub architectures: Vec<FaqArchitecture>,
@@ -116,8 +118,23 @@ pub struct FaqObject {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct FaqItem {
+    pub part: Part,
     pub q: String,
     pub a: String,
+}
+
+/// Les temps de l'apprentissage d'un service, dans l'ordre.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Part {
+    /// À quoi ça sert, et avec quel vocabulaire.
+    Comprendre,
+    /// Trancher entre deux solutions proches.
+    Choisir,
+    /// Relier les services et les mettre en œuvre.
+    Assembler,
+    /// Limites, chiffres et pièges.
+    Retenir,
 }
 
 pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
@@ -245,6 +262,10 @@ mod tests {
             assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
+            assert!((60..=180).contains(&faq.intro.chars().count()), "{} : introduction", t.id);
+            for part in [Part::Choisir, Part::Assembler, Part::Retenir] {
+                assert!(faq.items.iter().any(|i| i.part == part), "{} : rien pour {part:?}", t.id);
+            }
             assert!(faq.architectures.len() >= 3, "{} : architectures manquantes", t.id);
             for a in &faq.architectures {
                 assert!((3..=6).contains(&a.flow.len()), "{} : {}", t.id, a.name);

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
@@ -22,15 +22,34 @@ function FaqHead({ by }: { by: 'services' | 'architectures' }) {
   )
 }
 
-/** Toutes les architectures de référence, service par service. */
+/** Toutes les architectures de référence, dans l'ordre du parcours : des bases vers l'avancé. */
 export function Architectures() {
   const { data, error, reload } = useLoad<Entry[]>('faq')
   if (error) return <Retry message={error} retry={reload} />
+  const services = data ?? []
+  const chapters = [...new Set(services.map((e) => e.group))]
   return (
     <main className="page" aria-busy={!data}>
       <FaqHead by="architectures" />
-      <p className="lead">Les assemblages de services à reconnaître dans un énoncé.</p>
-      {data?.map((e) => <section key={e.id}><h2>{e.name}</h2><Flows architectures={e.faq.architectures} /></section>)}
+      <p className="lead">Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.</p>
+      {chapters.map((chapter, i) => (
+        <section key={chapter} className="chapter">
+          <h2>{i + 1}. {chapter}</h2>
+          {services.filter((e) => e.group === chapter).map((e) => (
+            <section key={e.id} className="family">
+              <h3>{e.name}</h3>
+              <div className="tile list">
+                {e.faq.architectures.map((a) => (
+                  <details key={a.name} className="faq">
+                    <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><Icon name="plus" /></summary>
+                    <div className="flow"><Flow architecture={a} /></div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))}
+        </section>
+      ))}
     </main>
   )
 }
@@ -42,7 +61,7 @@ export function Faq() {
   if (error) return <Retry message={error} retry={reload} />
   const words = plain(search).split(/\s+/).filter(Boolean)
   const has = (text: string) => words.every((w) => plain(text).includes(w))
-  const services = (data ?? []).filter((e) => has(`${e.name} ${e.group} ${e.keywords}`))
+  const services = (data ?? []).filter((e) => has(`${e.name} ${e.group} ${e.keywords} ${e.faq.intro}`))
   const answers = words.length === 0 ? [] : (data ?? [])
     .map((e) => ({ ...e, items: e.faq.items.filter((i) => has(`${i.q} ${i.a}`)), objects: e.faq.objects.filter((o) => has(`${o.name} ${o.what}`)),
       numbers: e.faq.numbers.filter((n) => has(`${n.value} ${n.what}`)),
@@ -64,15 +83,15 @@ export function Faq() {
         </p>
       )}
       {words.length > 0 && services.length > 0 && (
-        <section><h2>Services</h2><ul className="rows">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
+        <section><h2>Services</h2><ul className="tile list">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {answers.map((e) => (
         <section key={e.id}><h2>{e.name}</h2>{e.architectures.length > 0 && <Flows architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers numbers={e.numbers} />}{e.objects.length > 0 && <Objects objects={e.objects} />}<Items items={e.items} /></section>
       ))}
-      {words.length === 0 && groups.map((group) => (
+      {words.length === 0 && groups.map((group, i) => (
         <section key={group}>
-          <h2>{group}</h2>
-          <ul className="rows">{services.filter((e) => e.group === group).map((e) => <ServiceRow key={e.id} entry={e} />)}</ul>
+          <h2>{i + 1}. {group}</h2>
+          <ul className="tile list">{services.filter((e) => e.group === group).map((e) => <ServiceRow key={e.id} entry={e} />)}</ul>
         </section>
       ))}
     </main>
@@ -82,8 +101,8 @@ export function Faq() {
 function ServiceRow({ entry: e }: { entry: Entry }) {
   return (
     <li>
-      <a className="row topic" href={`#/faq/${e.id}`}>
-        <span><strong>{e.name}</strong><span className="soft">{plural(e.faq.architectures.length, 'architecture')}, {plural(e.faq.numbers.length, 'chiffre')}, {plural(e.faq.objects.length, 'objet')}, {plural(e.faq.items.length, 'réponse')}</span></span>
+      <a className="topic" href={`#/faq/${e.id}`}>
+        <span><strong>{e.name}</strong><span className="soft">{e.faq.intro.split('. ')[0]!.replace(/\.$/, '')}.</span></span>
         <Icon name="arrow" />
       </a>
     </li>
@@ -98,46 +117,81 @@ export function FaqTopic({ id }: { id: string }) {
     <main className="page">
       <a className="back" href="#/faq">Toutes les FAQ</a>
       <h1>{data.name}</h1>
-      <FaqList faq={data.faq} />
-      <a className="primary" href={`#/sujets/${id}`}>Voir les {data.questions.length} questions<Icon name="arrow" /></a>
+      <FaqList faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>Voir les {data.questions.length} questions<Icon name="arrow" /></a>} />
     </main>
   )
 }
 
-export function FaqList({ faq }: { faq: TopicDetail['faq'] }) {
+const PARTS = {
+  comprendre: { name: 'Comprendre', goal: 'Le vocabulaire, une famille à la fois.', questions: 'À quoi ça sert' },
+  choisir: { name: 'Choisir', goal: "Trancher entre deux solutions proches : c'est le cœur de l'examen.", questions: null },
+  assembler: { name: 'Assembler', goal: 'Relier les services entre eux.', questions: 'Comment faire' },
+  retenir: { name: 'Retenir', goal: 'Les limites et les pièges. Cherche la réponse avant de l\'ouvrir.', questions: 'Limites et pièges' },
+} as const
+type Part = keyof typeof PARTS
+const ORDER = Object.keys(PARTS) as Part[]
+
+/** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. */
+export function FaqList({ faq, then }: { faq: TopicDetail['faq']; then?: React.ReactNode }) {
+  const [part, setPart] = useState<Part>('comprendre')
+  const top = useRef<HTMLDivElement>(null)
+  const { goal, questions } = PARTS[part]
+  const items = faq.items.filter((i) => i.part === part)
+  const next = ORDER[ORDER.indexOf(part) + 1]
+  function follow(to: Part) {
+    setPart(to)
+    top.current?.scrollIntoView()
+    top.current?.focus({ preventScroll: true })
+  }
   return (
     <>
-      <h2>Architectures de référence</h2>
-      <Flows architectures={faq.architectures} />
-      <h2>Chiffres à connaître</h2>
-      <Numbers numbers={faq.numbers} />
-      <p className="hint">Relevés dans la documentation AWS en décembre 2026.</p>
-      <h2>Objets à connaître</h2>
-      {[...new Set(faq.objects.map((o) => o.group))].map((group) => (
+      <p className="intro">{faq.intro}</p>
+      <div className="segments parts" role="group" aria-label="Étapes de lecture" ref={top} tabIndex={-1}>
+        {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => setPart(p)}>{PARTS[p].name}</button>)}
+      </div>
+      <p className="lead">{goal}</p>
+      {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (
         <section key={group} className="family">
           <h3>{group}</h3>
           <Objects objects={faq.objects.filter((o) => o.group === group)} />
         </section>
       ))}
-      <h2>Questions fréquentes</h2>
-      <Items items={faq.items} />
+      {part === 'assembler' && <Flows architectures={faq.architectures} />}
+      {part === 'retenir' && <>
+        <h2>Chiffres à connaître</h2>
+        <Numbers numbers={faq.numbers} />
+        <p className="hint">Relevés dans la documentation AWS en décembre 2026.</p>
+      </>}
+      {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items items={items} /></>}
+      {next ? <button className="secondary" onClick={() => follow(next)}>Suite : {PARTS[next].name.toLowerCase()}</button> : then}
       <a className="back" href={faq.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
     </>
   )
 }
 
-function Flows({ architectures }: { architectures: TopicDetail['faq']['architectures'] }) {
+type Architecture = TopicDetail['faq']['architectures'][number]
+
+function Flows({ architectures }: { architectures: Architecture[] }) {
   return (
     <ul className="rows">
       {architectures.map((a) => (
         <li key={a.name} className="tile flow">
           <h3>{a.name}</h3>
-          <ol>{a.flow.map((step, i) => <li key={i}>{step}</li>)}</ol>
-          <p>{a.what}</p>
-          <a href={a.doc} target="_blank" rel="noreferrer" aria-label={`Documentation AWS : ${a.name}`}>Voir dans la documentation AWS</a>
+          <Flow architecture={a} />
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Les services dans l'ordre du trajet, puis la raison de cet assemblage. */
+function Flow({ architecture: a }: { architecture: Architecture }) {
+  return (
+    <>
+      <ol>{a.flow.map((step, i) => <li key={i}>{step}</li>)}</ol>
+      <p>{a.what}</p>
+      <a href={a.doc} target="_blank" rel="noreferrer" aria-label={`Documentation AWS : ${a.name}`}>Documentation AWS</a>
+    </>
   )
 }
 
@@ -162,7 +216,7 @@ function Items({ items }: { items: TopicDetail['faq']['items'] }) {
     <div className="rows">
       {items.map((item) => (
         <details key={item.q} className="row faq">
-          <summary>{item.q.replace(' ?', '\u00a0?')}<Icon name="plus" /></summary>
+          <summary>{item.q}<Icon name="plus" /></summary>
           <p>{item.a}</p>
         </details>
       ))}

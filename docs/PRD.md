@@ -1,0 +1,183 @@
+# PRD : Éclaircie
+
+État au 25 décembre 2026. En ligne : <https://eclaircie-kappa.vercel.app>
+
+Les points marqués **(à valider)** sont des propositions : ils n'ont pas encore été décidés.
+
+## 1. Résumé
+
+Éclaircie est une application web, pensée d'abord pour le téléphone, qui prépare à la
+certification **AWS Certified Solutions Architect Professional (SAP-C03)**. Elle dit quoi
+étudier, fait pratiquer avec des questions au format de l'examen, et ramène les erreurs
+au bon moment. La préparation s'affiche comme une météo : le ciel se dégage quand on progresse.
+
+## 2. Problème
+
+- Le programme est vaste : cinq domaines et une centaine de services, dont l'IA générative.
+- On ne sait pas par où commencer ni ce qu'on maîtrise vraiment.
+- Relire des fiches donne une impression de savoir, sans préparer à choisir entre plusieurs réponses plausibles.
+- Beaucoup de supports citent des chiffres ou des schémas dépassés.
+
+## 3. Utilisateurs
+
+**Principal** : une personne francophone qui prépare SAP-C03, par sessions courtes, souvent
+sur téléphone. L'examen étant en anglais, elle s'entraîne sur des énoncés en anglais et lit
+les explications en français.
+
+**Accès** : sur invitation, avec un compte Google dont l'adresse est autorisée.
+
+## 4. Objectifs et mesures
+
+| Objectif | Mesure proposée (à valider) |
+|---|---|
+| Réussir l'examen | 750 ou plus à deux examens blancs complets de suite |
+| Travailler régulièrement | 5 jours étudiés par semaine |
+| Couvrir le programme | 31 étapes du parcours validées avant l'examen |
+| Retenir | Préparation de 80 % ou plus la veille de l'examen |
+| Un contenu juste | Tout signalement traité en 7 jours |
+
+La note d'examen blanc est une **estimation** : AWS ne publie pas son barème. La préparation
+mesure la maîtrise du contenu de l'application, pas une probabilité de réussite.
+
+## 5. Principes
+
+1. **Une prochaine action claire**, plutôt qu'un menu.
+2. **Se tester avant de relire.**
+3. **Expliquer chaque option**, bonne ou mauvaise.
+4. **Ne rien bloquer** : le parcours conseille, l'utilisateur choisit.
+5. **Des faits sourcés** dans la documentation AWS.
+6. **Le ciel est le seul effet spectaculaire**, le reste est calme et lisible.
+
+## 6. Fonctions en place
+
+### 6.1 Compte
+- Connexion Google. Une adresse non autorisée ne peut pas s'inscrire, et le message le dit.
+- Date d'examen facultative, modifiable ou supprimable dans le profil.
+
+### 6.2 Accueil
+- Préparation en pourcentage, série de jours, jours restants.
+- Parcours, session du jour, rythme conseillé, maîtrise par domaine, révisions des 7 prochains jours.
+- Premier lancement : test de niveau de 10 questions, deux par domaine.
+
+### 6.3 Parcours d'apprentissage
+- 31 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.
+- Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
+  coûts, résilience et migration, intelligence artificielle.
+- Une étape propose de lire l'essentiel en quatre temps, puis de s'entraîner.
+- Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
+  redescendre, elle passe « à revoir ».
+- Rythme par semaine, calculé avec la date d'examen. Sans date, il n'est pas affiché.
+
+### 6.4 Questions et révision espacée
+- Session du jour de 10 questions, ou entraînement par service ou par domaine.
+- Correction immédiate : raison de chaque option, mots décisifs de l'énoncé, idée à retenir,
+  variante « Et si… », lien AWS et FAQ du service.
+- Une erreur revient le lendemain. Une réussite revient après 4, 8, 16, 30, puis 45 jours, et
+  jamais après la veille de l'examen.
+- Les révisions occupent au plus la moitié d'une session tant qu'il reste des questions nouvelles.
+- Une session interrompue se reprend dans la journée, sur le même appareil.
+- Un bouton permet de signaler une erreur.
+
+### 6.5 Examen blanc
+- Complet : 75 questions, 180 minutes. Court : 25 questions, 60 minutes.
+- Répartition officielle : architecture 25 %, sécurité 25 %, coûts 15 %, résilience et
+  migration 15 %, opérations 20 %.
+- Aucune correction avant la fin. Reprise possible, questions à marquer.
+- Résultat sur 1000, seuil à 750, détail par domaine, puis correction complète.
+
+### 6.6 FAQ
+- Même plan que le parcours : 7 chapitres, des bases vers l'avancé.
+- Chaque sujet s'ouvre sur deux ou trois phrases, puis se lit en quatre temps : **comprendre** (objets),
+  **choisir** (comparatifs), **assembler** (architectures), **retenir** (chiffres, limites, pièges).
+- Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
+
+## 7. Contenu
+
+| Contenu | Quantité |
+|---|---|
+| Questions originales | 243 (87, 52, 34, 30 et 40 pour les domaines 1 à 5) |
+| Sujets | 31 |
+| Réponses de FAQ | 700 |
+| Objets à connaître | 938 |
+| Chiffres à connaître | 266 |
+| Architectures de référence | 94 |
+
+Règles, vérifiées par les tests pour ce qui est mesurable :
+- Questions originales, jamais issues de l'examen réel. Quatre options pour un choix unique,
+  cinq ou plus pour un choix multiple.
+- Chaque compétence du guide officiel a au moins une question, et chaque service listé apparaît.
+- Au moins 20 réponses, 20 objets, 5 chiffres et 3 architectures par sujet.
+- Réponses courtes, en langage simple, avec les noms AWS en anglais.
+
+## 8. Exigences non fonctionnelles
+
+- **Sécurité** : chaque utilisateur ne voit que ses lignes (RLS). Aucun secret dans le dépôt.
+  Les corrections d'un examen ne sont pas envoyées avant la fin.
+- **Données personnelles** : adresse Google, date d'examen, réponses et signalements. Rien d'autre.
+- **Réseau instable** : les réponses attendent sur l'appareil et partent au retour du réseau,
+  sans double comptage. Un mode hors ligne complet n'est pas prévu.
+- **Accessibilité** : clavier, lecteur d'écran, contrastes, animations réduites, écrans dès 320 px.
+- **Affichage** : clair et sombre, selon l'appareil. Installable sur l'écran d'accueil.
+- **Qualité** : tests, analyse du code et construction à chaque envoi sur `main`.
+
+## 9. Architecture technique
+
+| Partie | Choix |
+|---|---|
+| Interface | React, TypeScript, Vite, CSS écrit à la main |
+| API | Rust (axum), une fonction Vercel à Paris (`cdg1`) |
+| Données et connexion | Supabase, Postgres avec RLS (`eu-west-3`) |
+| Contenu | Fichiers JSON versionnés, intégrés à l'API |
+
+Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `allowed_emails`.
+L'état du parcours est calculé depuis `reviews`, sans table dédiée.
+
+## 10. Prochaine version : la refonte du parcours
+
+Conception acceptée, développement non commencé.
+
+- **Un seul bouton à l'accueil**, qui enchaîne les révisions du jour et la suite de l'étape.
+- **Une étape en trois temps** : lire l'essentiel, mémoriser avec des cartes, s'entraîner sur
+  des questions. On peut s'arrêter et reprendre.
+- **Des cartes à retourner**, tirées de la FAQ et des chiffres. « À revoir » ramène la carte le
+  lendemain, « Je savais » l'espace.
+- **Un bilan utile** : ce qui vient d'être appris, les erreurs à retenir, un bouton pour la suite.
+- **Le parcours dessiné sous le ciel**, qui s'éclaircit à chaque étape validée.
+- La progression des cartes est liée au compte : elle demande une nouvelle table.
+- Les cartes aident à apprendre, mais ne valident pas une étape.
+
+Critères d'acceptation :
+1. Depuis l'accueil, un seul appui lance la bonne activité.
+2. Une activité interrompue reprend au même endroit, y compris sur un autre appareil pour les cartes.
+3. Un double envoi ne compte qu'une fois.
+4. Les progrès existants sont conservés.
+
+## 11. Pistes suivantes (à valider)
+
+1. Plus de questions dans les domaines 3 et 4, les moins fournis.
+2. Architectures de référence sous forme de cartes à mémoriser.
+3. Signaler une erreur depuis la FAQ.
+4. Revue régulière des chiffres et des limites AWS.
+
+## 12. Hors périmètre
+
+- Autres certifications, application native, mode hors ligne complet, notifications.
+- Génération de questions par IA dans l'application.
+- Questions réelles d'examen.
+- Paiement, classement et fonctions sociales.
+
+## 13. Risques
+
+| Risque | Réponse |
+|---|---|
+| AWS change un service ou une limite | Lien AWS, signalement, revue régulière |
+| Questions mémorisées au lieu d'être comprises | Questions nouvelles d'abord, variantes, plus de contenu |
+| Trop de contenu à lire | Étapes en trois temps et sessions courtes |
+| Note estimée prise pour une garantie | Le présenter clairement comme une estimation |
+| Dépendance à Vercel et Supabase | Contenu et schéma versionnés dans le dépôt |
+
+## 14. Questions ouvertes
+
+1. L'application reste-t-elle personnelle, ou d'autres candidats seront-ils invités ?
+2. Les mesures de réussite de la section 4 conviennent-elles ?
+3. Faut-il une version pour une autre certification plus tard ?

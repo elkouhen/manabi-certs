@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { api, DOMAINS, localDay, savedSession, type Dashboard } from './api'
 import { daysUntil, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
-import { pathPace } from './Path'
 import { Retry } from './Retry'
 import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
 
@@ -61,7 +60,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           <span className="tile-title">Ton parcours</span>
           {data.path.next ? `${data.path.next.state === 'review' ? 'À revoir' : 'Étape suivante'} : ${data.path.next.name}` : 'Terminé, place à l\'examen blanc'}
           <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * data.path.done) / data.path.total}%` }} /></span>
-          <span className="soft">{[`${data.path.done} sur ${data.path.total}`, pathPace(data.path.total - data.path.done, data.exam_date)].filter(Boolean).join(', ')}</span>
+          <span className="soft">{plural(data.path.done, 'étape validée', 'étapes validées')} sur {data.path.total}</span>
         </span>
         <span className="round"><Icon name="arrow" /></span>
       </button>
@@ -72,6 +71,23 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           <p><b>{plural(pace, 'nouvelle question', 'nouvelles questions')} par jour</b> pour tout voir avant le {longDate.format(new Date(`${data.exam_date}T12:00`))}. Il t'en reste {unseen}.</p>
         </section>
       )}
+
+      <section className="tile glass">
+        <h2>Révisions à venir</h2>
+        {!data.forecast.some(Boolean) ? <p>Rien à revoir cette semaine. Les questions que tu feras reviendront ici au bon moment.</p> : <ol className="week">
+          {data.forecast.map((n, i) => {
+            const day = new Date()
+            day.setDate(day.getDate() + i)
+            return (
+              <li key={i}>
+                <b>{n}</b>
+                <span className="drop" aria-hidden="true"><i style={{ height: `${(100 * n) / most}%` }} /></span>
+                {i ? weekday.format(day).replace('.', '') : 'auj.'}
+              </li>
+            )
+          })}
+        </ol>}
+      </section>
 
       <section className="tile glass">
         <h2>Prévisions par domaine</h2>
@@ -88,23 +104,6 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="tile glass">
-        <h2>Révisions à venir</h2>
-        <ol className="week">
-          {data.forecast.map((n, i) => {
-            const day = new Date()
-            day.setDate(day.getDate() + i)
-            return (
-              <li key={i}>
-                <b>{n}</b>
-                <span className="drop" aria-hidden="true"><i style={{ height: `${(100 * n) / most}%` }} /></span>
-                {i ? weekday.format(day).replace('.', '') : 'auj.'}
-              </li>
-            )
-          })}
-        </ol>
       </section>
     </main>
   )

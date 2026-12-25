@@ -56,7 +56,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
           <h2>À retenir</h2>
           <p>{q.takeaway}</p>
           <h2>Variante</h2>
-          <p>{q.twist!.replaceAll(' ?', '\u00a0?')}</p>
+          <p>{q.twist}</p>
           <div className="links">
           {q.topics?.slice(0, 2).map((t) => <FaqSheet key={t.id} {...t} />)}
           <a href={q.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
