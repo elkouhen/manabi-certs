@@ -413,7 +413,19 @@ mod tests {
             .filter(|q| q.options.iter().max_by_key(|o| o.text.len()).unwrap().ok)
             .count();
         let share = longest * 100 / single.len().max(1);
-        assert!(share <= 50, "la bonne réponse est la plus longue dans {share} % des cas");
+        assert!(share <= 33, "la bonne réponse est la plus longue dans {share} % des cas");
+    }
+
+    /// Longueurs relevées sur les questions d'exemple officielles : énoncés à plusieurs contraintes, réponses en phrases.
+    #[test]
+    fn questions_are_as_long_as_the_real_exam() {
+        for q in BANK.iter() {
+            let words = q.stem.split_whitespace().count();
+            assert!((50..=135).contains(&words), "{} : {words} mots", q.id);
+            assert!(q.options.iter().all(|o| o.text.split_whitespace().count() >= 8), "{} : réponse trop courte", q.id);
+        }
+        let several = BANK.iter().filter(|q| q.correct_ids().len() > 1).count();
+        assert!(several * 100 / BANK.len() >= 10, "{several} questions à deux réponses");
     }
 
     #[test]

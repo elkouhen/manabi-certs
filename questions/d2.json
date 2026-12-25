@@ -4,36 +4,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "IAM Identity Center et SCIM",
-    "stem": "A company with 80 AWS accounts manages its employees in an external identity provider. Access to every account must be granted by group membership, and an employee who leaves must lose access automatically. Which solution requires the LEAST operational overhead?",
+    "stem": "A company with 80 AWS accounts manages its 3,000 employees in an external SAML 2.0 identity provider that also supports SCIM. Access to every account must be granted by group membership, with different permissions in production and development. An audit found that some former employees kept their access for several weeks. An employee who leaves must now lose access automatically, and new accounts must follow the same model. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create an Amazon Cognito user pool that federates with the provider, and give employees access through an identity pool",
+        "text": "Create an Amazon Cognito user pool that federates with the identity provider. Map each group to an IAM role in an identity pool, and give the employees access to the accounts through these roles.",
         "why": "Cognito vise les utilisateurs d'applications, pas l'accès du personnel aux comptes AWS."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Connect IAM Identity Center to the provider with SAML and SCIM, and assign permission sets to groups",
+        "text": "Connect AWS IAM Identity Center to the identity provider with SAML and SCIM. Create permission sets, and assign them to the synchronized groups for the accounts of each environment.",
         "why": "SAML authentifie, SCIM synchronise utilisateurs et groupes : un départ se propage tout seul. Les permission sets couvrent les 80 comptes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Create a SAML identity provider and a set of IAM roles in each account, and manage the role mappings in the external provider",
+        "text": "Create a SAML identity provider and a set of IAM roles in each account with CloudFormation StackSets. Manage the mapping between the groups and the roles in the external identity provider.",
         "why": "Fonctionnel, mais 80 configurations à maintenir."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create IAM users in each account with a script that runs nightly against an export of the external directory",
+        "text": "Create IAM users in each account with a script that runs every night against an export of the identity provider. Add the users to IAM groups, and disable the users who have left.",
         "why": "Des utilisateurs IAM de longue durée partout, et jusqu'à un jour de retard."
       }
     ],
     "clues": [
       "by group membership",
-      "an employee who leaves must lose access automatically"
+      "An employee who leaves must now lose access automatically",
+      "new accounts must follow the same model"
     ],
     "takeaway": "Personnel vers comptes AWS : IAM Identity Center. Clients vers application : Amazon Cognito.",
     "twist": "Et s'il s'agissait des clients d'une application mobile ? Ce serait Amazon Cognito.",
@@ -44,36 +45,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "External ID",
-    "stem": "A company grants a third-party monitoring vendor access to its AWS account through an IAM role. The vendor serves many customers from one AWS account. How should the company prevent another customer of the vendor from tricking it into accessing the company's resources?",
+    "stem": "A company grants a third-party monitoring vendor read access to its AWS account through an IAM role. The vendor serves several hundred customers from one AWS account, and each customer enters the ARN of its role in the vendor's portal. The security team fears that another customer could enter the ARN of the company's role and see the company's data. The vendor's software runs without human interaction. Which solution will prevent this risk?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create an IAM user for the vendor, and rotate its access keys automatically every 30 days",
-        "why": "Clés de longue durée à éviter, sans réponse au problème posé."
+        "text": "Replace the role with an IAM user for the vendor. Limit its access keys to the vendor's IP addresses, and rotate the keys automatically every 30 days.",
+        "why": "Clés de longue durée à éviter. De plus, tous les clients passent par les mêmes adresses IP du fournisseur."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Require multi-factor authentication for the vendor's role session in the role trust policy",
+        "text": "Require multi-factor authentication in the trust policy of the role, and give the vendor a virtual MFA device that is used only for this company.",
         "why": "Un service automatisé ne peut pas saisir de MFA, et cela n'identifie pas le client concerné."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Limit the role to the vendor's account ID, and set the maximum session duration of the role to one hour",
-        "why": "Tous les clients passent par ce même compte : la condition ne les distingue pas."
+        "text": "Limit the trust policy to the ARN of the vendor's application role instead of its whole account, and set the maximum session duration of the role to one hour.",
+        "why": "C'est plus strict, mais tous les clients passent par ce même rôle applicatif : la condition ne les distingue pas."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Require a unique external ID, generated by the vendor for this customer, in the role trust policy",
+        "text": "Require an external ID in the trust policy of the role. Have the vendor generate a unique value for the company and send it in each AssumeRole call.",
         "why": "C'est la parade au « confused deputy » : le fournisseur transmet l'identifiant propre à chaque client, impossible à détourner."
       }
     ],
     "clues": [
-      "serves many customers from one AWS account",
-      "tricking it"
+      "serves several hundred customers from one AWS account",
+      "another customer could enter the ARN",
+      "without human interaction"
     ],
     "takeaway": "Tiers qui assume un rôle chez toi : toujours un external ID, contre le « confused deputy ».",
     "twist": "Et si l'autre compte appartenait à ta propre organisation ? Une condition sur aws:PrincipalOrgID suffirait.",
@@ -84,36 +86,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Permissions boundary",
-    "stem": "A platform team wants developers to create IAM roles for their own Lambda functions. Developers must never be able to create a role with more permissions than a defined maximum. Which solution meets this requirement?",
+    "stem": "A platform team manages an account that 60 developers share. The developers wait several days for IAM roles for their AWS Lambda functions, so the platform team wants them to create the roles themselves. A developer must never be able to create a role, or change one, so that it has more permissions than a defined maximum. The developers must also not be able to remove this limit. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Attach a session policy to each developer, and allow all IAM actions on roles in the account",
+        "text": "Allow the developers all IAM actions on roles in the account. Attach a session policy to their sessions that contains the maximum permissions for the functions.",
         "why": "La session policy limite la session du développeur, pas les rôles qu'il crée."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Allow role creation only when a specified permissions boundary is attached to the new role",
+        "text": "Allow the developers to create and modify roles only when a specified permissions boundary is attached to the role. Deny the deletion or the change of the boundary.",
         "why": "La condition iam:PermissionsBoundary impose la limite. Les droits effectifs sont l'intersection de la politique et de la limite."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Require developers to add a specific tag to the roles, and deny the creation of untagged roles",
+        "text": "Allow the developers to create roles only with an approved tag. Use an SCP that denies the creation of untagged roles, and review the policies of the tagged roles every week.",
         "why": "Une étiquette ne limite pas les permissions du rôle."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Enable IAM Access Analyzer, and delete roles that have excessive permissions every evening",
+        "text": "Allow the developers to create roles. Use IAM Access Analyzer and an AWS Lambda function to delete the roles that exceed the maximum permissions every evening.",
         "why": "Détection après coup : le rôle trop puissant a existé."
       }
     ],
     "clues": [
-      "developers to create IAM roles",
-      "more permissions than a defined maximum"
+      "create the roles themselves",
+      "more permissions than a defined maximum",
+      "must also not be able to remove this limit"
     ],
     "takeaway": "Déléguer la création de rôles sans escalade : permissions boundary obligatoire via une condition.",
     "twist": "Et si le plafond devait valoir pour un compte entier ? Ce serait une SCP.",
@@ -124,35 +127,36 @@
     "domain": 2,
     "task": "2.1",
     "topic": "ABAC",
-    "stem": "A company adds new projects every week. Engineers must manage only the Amazon EC2 instances of their own project. Security administrators do not want to update IAM policies for each new project. Which approach should be used?",
+    "stem": "A company runs the workloads of 150 projects in one AWS account and adds new projects every week. Engineers sign in through a federated role and must start, stop, and modify only the Amazon EC2 instances of their own project. The identity provider already knows the project of each engineer. Security administrators do not want to update IAM policies for each new project or instance. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Place each project in a separate VPC, and restrict the engineers by using security groups",
+        "text": "Place the instances of each project in a separate VPC. Create one security group for each project, and allow the engineers to connect only from the subnet of their project.",
         "why": "Un groupe de sécurité filtre le réseau, pas les appels à l'API EC2."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Create a customer managed policy for each project that lists the ARNs of all of its EC2 instances",
+        "text": "Create a customer managed policy for each project that lists the ARNs of its instances. Attach it to a federated role for the project, and update it with an Amazon EventBridge rule.",
         "why": "Il faut une politique par projet, à modifier à chaque instance : ce qu'on veut éviter."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Use an SCP to allow only the instance types that are approved for each of the projects",
+        "text": "Create one organizational unit for each project. Attach an SCP that allows only the instance types that are approved for the project, and tag the instances for the reports.",
         "why": "Une SCP sur les types d'instances n'isole pas les projets."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Allow actions when the aws:PrincipalTag project value equals the aws:ResourceTag project value",
+        "text": "Pass the project as a session tag from the identity provider. Attach one policy that allows the actions when the aws:PrincipalTag and aws:ResourceTag values of the project match.",
         "why": "Une seule politique ABAC couvre tous les projets présents et futurs : il suffit d'étiqueter."
       }
     ],
     "clues": [
       "adds new projects every week",
+      "already knows the project of each engineer",
       "do not want to update IAM policies"
     ],
     "takeaway": "ABAC passe à l'échelle par les étiquettes. Pense à protéger aussi le droit de modifier ces étiquettes.",
@@ -164,35 +168,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "EKS Pod Identity",
-    "stem": "Pods in 20 Amazon EKS clusters need different IAM permissions. The company wants temporary credentials for each service account, and wants to reuse the same IAM roles in all clusters without an OIDC provider for each cluster. Which solution meets these requirements?",
+    "stem": "A company runs 20 Amazon EKS clusters with Linux nodes on Amazon EC2, and creates a new cluster for each country. Pods that call Amazon S3 and Amazon DynamoDB use the permissions of the node role today. The company wants temporary credentials with least privilege for each service account. It wants to reuse the same IAM roles in all clusters without an OIDC provider or a change to the trust policies for each cluster. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Use IAM roles for service accounts (IRSA) with a trust policy for each cluster",
+        "text": "Use IAM roles for service accounts (IRSA). Create the identity provider of each cluster with a template, and add each new provider to the trust policies of the roles.",
         "why": "Correct pour le moindre privilège, mais IRSA exige un fournisseur OIDC par cluster et des politiques de confiance qui grossissent."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Store IAM user access keys in Kubernetes secrets that are encrypted with AWS KMS",
+        "text": "Create one IAM user for each service account. Store its access keys in Kubernetes secrets that are encrypted with AWS KMS, and rotate the keys every 90 days.",
         "why": "Même chiffrées, ce sont des clés de longue durée."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Attach all of the required permissions to the IAM role of the managed node groups",
+        "text": "Create one managed node group for each application. Attach the permissions of the application to the role of its node group, and use taints to place the pods.",
         "why": "Tous les pods d'un nœud partageraient tous les droits."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Install the EKS Pod Identity Agent, and create pod identity associations for the service accounts",
+        "text": "Install the EKS Pod Identity Agent on the clusters. Trust the pods.eks.amazonaws.com service in the roles, and associate the roles with the service accounts.",
         "why": "Le rôle fait confiance au service pods.eks.amazonaws.com : il est réutilisable partout, sans fournisseur OIDC par cluster."
       }
     ],
     "clues": [
-      "reuse the same IAM roles in all clusters without an OIDC provider"
+      "reuse the same IAM roles in all clusters without an OIDC provider",
+      "least privilege for each service account",
+      "Amazon EC2"
     ],
     "takeaway": "Droits par pod : EKS Pod Identity (simple, réutilisable entre clusters) ou IRSA (OIDC).",
     "twist": "Et si les pods tournaient sur Fargate ? Pod Identity n'y fonctionne pas : il faudrait IRSA.",
@@ -203,36 +209,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Périmètre de données",
-    "stem": "A company wants to ensure that users in its VPCs can access only Amazon S3 buckets owned by its organization, even with credentials from an external account. Which control enforces this at the network level?",
+    "stem": "A company routes all Amazon S3 traffic from its VPCs through gateway endpoints. A threat model shows that an attacker with access to an instance could use credentials from an external account to copy data to a bucket that the attacker owns. The company wants to ensure that its VPCs can access only S3 buckets that are owned by its organization, whatever credentials are used. Buckets of new accounts must be allowed without a change. Which control will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A bucket policy on every company bucket that allows only principals from the organization",
+        "text": "A bucket policy on every bucket of the company that denies the requests of principals from outside the organization with the aws:PrincipalOrgID condition key",
         "why": "Elle protège les buckets de l'entreprise, sans empêcher l'exfiltration vers un bucket externe."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An SCP that denies all S3 actions when aws:PrincipalOrgID does not match the organization",
-        "why": "Une SCP ne s'applique qu'aux identités de l'organisation : des identifiants externes y échappent."
+        "text": "An SCP on the organization root that denies all S3 actions when the aws:ResourceOrgID condition key does not match the ID of the organization",
+        "why": "Une SCP ne s'applique qu'aux identités de l'organisation : des identifiants externes y échappent, même avec la bonne condition."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "A VPC endpoint policy for S3 that allows access only when aws:ResourceOrgID matches the organization",
+        "text": "An endpoint policy on the S3 gateway endpoints that allows requests only when the aws:ResourceOrgID condition key matches the ID of the organization",
         "why": "La politique du point d'accès s'applique à toute requête qui le traverse, quelles que soient les identités utilisées."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "S3 Block Public Access that is enabled at the account level in every account of the organization",
+        "text": "S3 Block Public Access at the organization level, and an AWS Config rule that reports the buckets that are shared with another account",
         "why": "Il bloque l'exposition publique de tes buckets, rien d'autre."
       }
     ],
     "clues": [
-      "only Amazon S3 buckets owned by its organization",
-      "even with credentials from an external account"
+      "credentials from an external account",
+      "only S3 buckets that are owned by its organization",
+      "whatever credentials are used"
     ],
     "takeaway": "Périmètre de données = identités de confiance (RCP), ressources de confiance (SCP / endpoint), réseaux attendus.",
     "twist": "Et si le risque venait d'inconnus qui lisent tes buckets ? Il faudrait une RCP sur aws:PrincipalOrgID.",
@@ -243,36 +250,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Roles Anywhere",
-    "stem": "Servers in an on-premises data center run backup scripts that write to Amazon S3 by using long-term IAM access keys. The company has its own public key infrastructure and wants to eliminate the access keys. Which solution should be used?",
+    "stem": "Two hundred servers in an on-premises data center run backup scripts that write to Amazon S3. The scripts use long-term IAM access keys that are stored in configuration files, and one key was recently found in a code repository. The servers already have X.509 certificates from the company's own public key infrastructure. The security team wants to eliminate the access keys and be able to revoke the access of one server. Which solution will meet these requirements with the LEAST change?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon Cognito identity pools, with unauthenticated access for the backup scripts",
+        "text": "Create an Amazon Cognito identity pool that allows unauthenticated identities. Give the unauthenticated role write access to the bucket, and limit it to the data center's IP addresses.",
         "why": "Donner un accès non authentifié à des sauvegardes serait une faille."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "AWS IAM Roles Anywhere, with the company's certificate authority as a trust anchor",
+        "text": "Create a trust anchor in AWS IAM Roles Anywhere with the company's certificate authority. Create a profile and a role for the backups, and use the credential helper in the scripts.",
         "why": "Le serveur présente un certificat X.509 et obtient des identifiants temporaires. La PKI existante est réutilisée."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS IAM Identity Center, with one dedicated user account for each of the on-premises servers",
+        "text": "Connect the servers to AWS IAM Identity Center. Create one user for each server, assign a permission set for the backups, and sign in with the AWS CLI before each backup.",
         "why": "Prévu pour des personnes, pas pour des serveurs."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Secrets Manager, with automatic rotation of the access keys every 24 hours",
+        "text": "Store the access keys in AWS Secrets Manager with automatic rotation every 24 hours. Have the scripts read the current key from the secret before each backup.",
         "why": "Les clés existent toujours, et il faut des identifiants AWS pour les lire."
       }
     ],
     "clues": [
-      "its own public key infrastructure",
-      "eliminate the access keys"
+      "own public key infrastructure",
+      "eliminate the access keys",
+      "revoke the access of one server"
     ],
     "takeaway": "Charge de travail hors AWS + certificats : IAM Roles Anywhere. Fini les clés de longue durée.",
     "twist": "Et si ces scripts tournaient sur EC2 ? Un simple rôle d'instance suffirait.",
@@ -283,36 +291,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Verified Access",
-    "stem": "Employees reach an internal web application through a VPN. The company wants to remove the VPN and evaluate the user identity and device posture on every request before granting access. Which solution meets these requirements?",
+    "stem": "Employees reach an internal web application, which runs behind an internal Application Load Balancer, through a VPN that gives access to the whole network. After a stolen laptop was used to enter the network, the company wants to remove the VPN for this application. The user identity and the device posture must be evaluated on every request before access is granted, and each decision must be logged. The company uses an OIDC identity provider and a supported device management product. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Verified Access with an identity trust provider and a device trust provider",
+        "text": "Create an AWS Verified Access endpoint for the load balancer. Configure an identity trust provider and a device trust provider, and write access policies that use both of them.",
         "why": "Accès « zero trust » : chaque requête est évaluée selon l'identité et l'état de l'appareil, sans VPN."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon CloudFront signed cookies that are issued after a successful login to the application",
+        "text": "Create an Amazon CloudFront distribution for the application. Issue signed cookies after a successful sign-in with the identity provider, and enable the access logs of the distribution.",
         "why": "Les cookies signés protègent du contenu, sans vérifier l'appareil."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Client VPN with mutual certificate authentication and split-tunnel mode",
+        "text": "Replace the VPN with an AWS Client VPN endpoint. Use mutual certificate authentication, an authorization rule for the subnets of the application, and connection logs.",
         "why": "C'est encore un VPN, qui vérifie à la connexion et non à chaque requête."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An internet-facing Application Load Balancer with a security group for office IP ranges",
-        "why": "Une adresse IP n'est ni une identité ni un état d'appareil."
+        "text": "Move the application behind an internet-facing Application Load Balancer with OIDC authentication. Allow only the IP ranges of the offices in its security group.",
+        "why": "L'ALB vérifie l'identité, mais ne sait rien de l'état de l'appareil, et une adresse IP n'est pas une preuve."
       }
     ],
     "clues": [
       "remove the VPN",
-      "device posture on every request"
+      "device posture must be evaluated on every request",
+      "each decision must be logged"
     ],
     "takeaway": "« Sans VPN », « identité et posture de l'appareil à chaque requête » : AWS Verified Access.",
     "twist": "Et s'il fallait ouvrir tout le réseau privé, pas une seule application web ? Client VPN garderait son intérêt.",
@@ -323,42 +332,43 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Cognito pools",
-    "stem": "A mobile application lets customers sign in with email or social accounts, and then upload photos directly to their own prefix in Amazon S3. No long-term credentials may be stored on devices. Which combination should be used? (Select TWO.)",
+    "stem": "A mobile application lets 2 million customers sign in with an email address or a social account. Customers upload photos of up to 50 MB, and the company wants the application to send them directly to Amazon S3 without passing through its API. Each customer must be able to write only to their own prefix. No long-term credentials may be stored on devices. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A bucket policy that allows public write access, with S3 Object Lock in compliance mode",
+        "text": "Create a bucket policy that allows public write access to the prefixes, and protect the photos with S3 Object Lock in compliance mode.",
         "why": "N'importe qui pourrait écrire dans le bucket."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "An Amazon Cognito identity pool that exchanges tokens for temporary, scoped IAM credentials",
+        "text": "Create an Amazon Cognito identity pool that exchanges the tokens of the users for temporary credentials. Limit the role to the prefix that contains the identity ID.",
         "why": "L'identity pool échange le jeton contre des identifiants AWS temporaires, limités au préfixe de l'utilisateur."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An IAM user for each customer, with an access key that is downloaded at the first sign-in",
+        "text": "Create an IAM user for each customer at the first sign-in. Send the access key to the device over TLS, and limit its policy to the prefix of the customer.",
         "why": "Clés de longue durée sur les téléphones : interdit par l'énoncé."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "An Amazon Cognito user pool to authenticate the users and federate with the social providers",
+        "text": "Create an Amazon Cognito user pool for the sign-in with email addresses, and add the social providers to it as federated identity providers.",
         "why": "Le user pool gère l'annuaire, la connexion et la fédération, et délivre des jetons."
       },
       {
         "id": "e",
         "ok": false,
-        "text": "An IAM Identity Center instance, with a permission set that is assigned to each customer",
+        "text": "Create an AWS IAM Identity Center instance with the social providers as the identity source, and assign a permission set to each customer.",
         "why": "Réservé au personnel, pas aux clients d'une application."
       }
     ],
     "clues": [
-      "sign in with email or social accounts",
-      "directly to their own prefix in Amazon S3"
+      "email address or a social account",
+      "directly to Amazon S3",
+      "only to their own prefix"
     ],
     "takeaway": "User pool = qui es-tu (jetons). Identity pool = à quoi as-tu droit dans AWS (identifiants temporaires).",
     "twist": "Et si les photos passaient par ton API ? Le user pool seul suffirait à vérifier l'identité.",
@@ -369,42 +379,43 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Clés KMS entre comptes",
-    "stem": "An application in account B must read objects from an Amazon S3 bucket in account A. The objects are encrypted with a customer managed AWS KMS key in account A. The bucket policy already allows account B, but requests fail with an access denied error. What else is required? (Select TWO.)",
+    "stem": "An application in account B must read objects from an Amazon S3 bucket in account A. The objects are encrypted with a customer managed AWS KMS key in account A. The bucket policy already allows the role of the application to call s3:GetObject, and the IAM policy of the role allows the same action on the bucket. The requests still fail with an access denied error that mentions kms:Decrypt. The key must stay in account A. Which combination of steps will resolve the problem? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "The key must be copied to account B by using a scheduled AWS Lambda function in that account",
+        "text": "Copy the key to account B with a scheduled AWS Lambda function, and change the configuration of the application to use the copy.",
         "why": "On ne copie pas une clé KMS d'un compte à l'autre."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "The application must use an S3 gateway endpoint in the VPC with a policy that allows the bucket",
+        "text": "Create an S3 gateway endpoint in the VPC of the application, with an endpoint policy that allows the bucket and the key in account A.",
         "why": "Le chemin réseau n'est pas en cause."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "The key policy in account A must allow the principal in account B to use kms:Decrypt",
+        "text": "Add a statement to the key policy in account A that allows the role of the application in account B to use kms:Decrypt.",
         "why": "Sans autorisation dans la politique de clé, aucun compte externe ne peut utiliser la clé."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "An IAM policy in account B must allow the application role to use kms:Decrypt on the key ARN",
+        "text": "Add a statement to the IAM policy of the role in account B that allows kms:Decrypt on the ARN of the key in account A.",
         "why": "Entre comptes, il faut l'accord des deux côtés : politique de clé dans A et politique IAM dans B."
       },
       {
         "id": "e",
         "ok": false,
-        "text": "The bucket must be configured to use the AWS managed key aws/s3 for its default encryption",
+        "text": "Change the default encryption of the bucket to the AWS managed key aws/s3, and copy the objects over themselves to encrypt them again.",
         "why": "La politique d'une clé gérée par AWS n'est pas modifiable : le partage entre comptes serait impossible."
       }
     ],
     "clues": [
-      "in account B",
-      "customer managed AWS KMS key in account A"
+      "customer managed AWS KMS key in account A",
+      "mentions kms:Decrypt",
+      "The key must stay in account A"
     ],
     "takeaway": "KMS entre comptes : politique de clé ET politique IAM. Et une clé gérée par le client, jamais aws/service.",
     "twist": "Et si tout était dans le même compte ? La politique de clé par défaut et une politique IAM suffiraient.",
@@ -415,35 +426,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Clés multi-Régions",
-    "stem": "An application encrypts data on the client side in eu-west-1 and replicates the ciphertext to eu-central-1. During a failover, the application in eu-central-1 must decrypt the data without calling eu-west-1. Which solution should be used?",
+    "stem": "An application encrypts customer data on the client side with AWS KMS in eu-west-1 before it writes the data to Amazon DynamoDB global tables. The tables replicate the ciphertext to eu-central-1. During a failover test, the application in eu-central-1 could not decrypt the data, because it could not reach AWS KMS in eu-west-1. Data that is written from now on must be readable in both Regions without calling the other Region. Which solution will meet these requirements with the LEAST change to the application?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "One AWS KMS key in eu-west-1, with a grant for the role in eu-central-1",
+        "text": "Keep one KMS key in eu-west-1. Create a grant for the role of the application in eu-central-1, and cache the plaintext data keys in memory for 24 hours.",
         "why": "Le déchiffrement appellerait toujours eu-west-1, justement en panne."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Separate single-Region AWS KMS keys that use the same alias in both Regions",
+        "text": "Create a second KMS key in eu-central-1 with the same alias as the first one. Have the application refer to the key by its alias in both Regions.",
         "why": "Même alias, mais matériel différent : le déchiffrement échoue."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "AWS KMS multi-Region keys, with a replica key in eu-central-1",
+        "text": "Create a multi-Region primary key in eu-west-1 and a replica key in eu-central-1. Encrypt new data with this key, and have each Region use its local key.",
         "why": "Les clés liées partagent le même matériel : ce qui est chiffré dans une Région se déchiffre dans l'autre, sans appel croisé."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An AWS managed key in eu-west-1, with automatic key rotation enabled for it",
+        "text": "Use an AWS managed key in eu-west-1 with automatic rotation. Allow the account in the key policy, and let AWS KMS replicate the key to eu-central-1.",
         "why": "Une clé gérée par AWS reste régionale."
       }
     ],
     "clues": [
-      "decrypt the data without calling eu-west-1"
+      "could not decrypt the data",
+      "in both Regions without calling the other Region",
+      "on the client side"
     ],
     "takeaway": "Chiffrement côté client + multi-Région actif/passif : clés KMS multi-Régions.",
     "twist": "Et si S3 répliquait et rechiffrait lui-même les objets ? Une clé différente par Région conviendrait.",
@@ -454,36 +467,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "CloudHSM",
-    "stem": "A regulator requires a payment company to keep encryption keys in single-tenant hardware security modules that only the company controls. The application uses the PKCS #11 interface. Which solution meets these requirements?",
+    "stem": "A payment company must move an application that signs transactions from its data center to AWS. The application uses the PKCS #11 interface of a hardware security module. The regulator requires encryption keys to be kept in single-tenant hardware security modules that only the company controls, so that no AWS operator or service can use them. The signing service must stay available if an Availability Zone fails. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "An AWS CloudHSM cluster with HSMs in at least two Availability Zones",
+        "text": "Create an AWS CloudHSM cluster with hardware security modules in two Availability Zones. Install the client SDK on the application servers, and create the keys with a crypto user.",
         "why": "HSM dédiés, sous le seul contrôle du client, avec PKCS #11. Deux AZ assurent la disponibilité."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS KMS customer managed keys with imported key material",
+        "text": "Create AWS KMS customer managed keys with imported key material. Restrict their key policies to the application role, and replace PKCS #11 with the AWS SDK.",
         "why": "KMS repose sur des HSM mutualisés et n'offre pas PKCS #11."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Certificate Manager with an AWS Private CA in the same AWS account",
+        "text": "Create a private certificate authority with AWS Private CA. Issue one certificate for each application server, and use its private key to sign the transactions.",
         "why": "Il gère des certificats, pas des clés applicatives via PKCS #11."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Secrets Manager with a customer managed key for each secret",
+        "text": "Store the signing keys in AWS Secrets Manager with a customer managed key. Have the application load the keys into memory at startup through a VPC endpoint.",
         "why": "Il stocke des secrets comme des mots de passe. Ce n'est ni un HSM, ni une interface PKCS #11."
       }
     ],
     "clues": [
       "single-tenant hardware security modules",
-      "PKCS #11"
+      "PKCS #11",
+      "stay available if an Availability Zone fails"
     ],
     "takeaway": "« Locataire unique », « contrôle exclusif », PKCS #11 / JCE : CloudHSM. Sinon, KMS suffit presque toujours.",
     "twist": "Et si l'on demandait seulement de contrôler et de tracer l'usage des clés ? KMS suffirait.",
@@ -494,36 +508,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Certificats",
-    "stem": "Several outages were caused by expired TLS certificates on public Application Load Balancers and Amazon CloudFront distributions. The company manages its DNS in Amazon Route 53. Which solution prevents these outages with the LEAST effort?",
+    "stem": "A company runs 70 public websites on Application Load Balancers and Amazon CloudFront distributions. Three outages this year were caused by expired TLS certificates that a team renews by hand with a commercial certificate authority. The company manages all of its DNS zones in Amazon Route 53 and accepts any publicly trusted certificate. It wants renewals to happen without human action. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Store the certificates in AWS Secrets Manager, and rotate them each year with a runbook",
+        "text": "Store the current certificates in AWS Secrets Manager. Write a rotation function that requests a new certificate each year, and have the load balancers read it from the secret.",
         "why": "Processus manuel, et les ALB et CloudFront ne lisent pas les certificats dans Secrets Manager."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Use ACM certificates that are validated by email, and forward the messages to a shared team mailbox",
+        "text": "Request public certificates from AWS Certificate Manager with email validation. Forward the validation messages to a shared mailbox that the operations team reads every day.",
         "why": "La validation par email exige une action humaine à chaque renouvellement, et AWS l'abandonne au cours de 2027."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Use public AWS Certificate Manager certificates that are validated through DNS records in Route 53",
+        "text": "Request public certificates from AWS Certificate Manager with DNS validation. Keep the validation records in Route 53, and associate the certificates with the load balancers and distributions.",
         "why": "Tant que l'enregistrement DNS existe et que le certificat est utilisé, ACM renouvelle automatiquement."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Import third-party certificates into AWS Certificate Manager, and rely on its managed renewal",
+        "text": "Import the current certificates into AWS Certificate Manager. Rely on its managed renewal, and create an Amazon CloudWatch alarm on the days before the expiration of each one.",
         "why": "ACM ne renouvelle pas les certificats importés."
       }
     ],
     "clues": [
       "expired TLS certificates",
-      "manages its DNS in Amazon Route 53"
+      "manages all of its DNS zones in Amazon Route 53",
+      "without human action"
     ],
     "takeaway": "ACM + validation DNS = renouvellement automatique. Pour CloudFront, le certificat doit être en us-east-1.",
     "twist": "Et si les certificats étaient importés d'une autorité tierce ? Il faudrait surveiller leur expiration et les réimporter soi-même.",
@@ -534,36 +549,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Autorité privée",
-    "stem": "A company needs TLS certificates for thousands of internal microservices and IoT devices with private domain names. The certificates must chain to a company-controlled root and be issued through an API. Which solution should be used?",
+    "stem": "A manufacturer needs TLS certificates for 3,000 internal microservices and 40,000 IoT devices that use private domain names. The certificates must chain to a root that the company controls, be issued through an API in several accounts, and be revoked when a device is stolen. The security team does not want to operate its own certificate authority servers. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Public certificates from AWS Certificate Manager for each internal name",
+        "text": "Request public certificates from AWS Certificate Manager for each internal name with DNS validation. Export the certificates, and install them on the services and the devices.",
         "why": "Une autorité publique ne certifie pas des noms privés, et la racine n'est pas celle de l'entreprise."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "AWS Private Certificate Authority, with subordinate CAs shared through AWS RAM",
+        "text": "Create a root certificate authority and subordinate authorities in AWS Private CA. Share the subordinate authorities with the accounts through AWS RAM, and enable a revocation list.",
         "why": "Autorité privée gérée, émission par API et partage des autorités subordonnées entre comptes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Self-signed certificates that are generated by each service when the service starts",
+        "text": "Have each service and device generate a self-signed certificate when it starts. Publish the fingerprints in Amazon DynamoDB, and remove the fingerprint of each device that is stolen.",
         "why": "Aucune chaîne de confiance commune ni révocation."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS KMS asymmetric keys, with the public key distributed to each client",
+        "text": "Create an AWS KMS asymmetric key pair for each service and device. Distribute the public keys to the clients, and disable the key when a device is stolen.",
         "why": "Une paire de clés n'est pas un certificat, et il manque toute la gestion associée."
       }
     ],
     "clues": [
       "private domain names",
-      "company-controlled root"
+      "a root that the company controls",
+      "does not want to operate its own certificate authority servers"
     ],
     "takeaway": "Noms internes, racine maîtrisée, émission massive : AWS Private CA.",
     "twist": "Et pour un site public ? Un certificat public ACM, gratuit et reconnu par les navigateurs, conviendrait.",
@@ -574,36 +590,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Cryptographie post-quantique",
-    "stem": "A company fears that encrypted traffic captured today could be decrypted by future quantum computers. It wants to protect the TLS connections between its applications and AWS KMS as a first step. Which action addresses this risk?",
+    "stem": "A government contractor exchanges documents that must stay confidential for 25 years. Its security team fears that encrypted traffic captured today could be decrypted by future quantum computers. As a first step, the team wants to protect the TLS connections between its Java applications and AWS KMS and AWS Secrets Manager. Stored data is already encrypted with AES-256 data keys. Which action addresses this risk?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Rotate the symmetric KMS keys every 90 days instead of every year",
+        "text": "Enable automatic rotation of the symmetric KMS keys with a period of 90 days, so that each key protects less of the captured traffic.",
         "why": "La rotation ne protège pas un échange TLS déjà capturé."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Sign every request with an ML-DSA key that is stored in AWS KMS",
+        "text": "Sign every request to the services with an ML-DSA key that is stored in AWS KMS, and verify the signature before the documents are decrypted.",
         "why": "ML-DSA est un algorithme de signature : il prouve l'origine, sans protéger la confidentialité."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Use an up-to-date AWS SDK that negotiates hybrid post-quantum key agreement with ML-KEM",
+        "text": "Upgrade the AWS SDK for Java, and enable the hybrid post-quantum key agreement with ML-KEM for the TLS connections to the services.",
         "why": "L'échange de clés hybride (ECDH + ML-KEM) protège contre « capturer maintenant, déchiffrer plus tard »."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Replace AES-256 data keys with RSA-4096 keys for all the stored data",
+        "text": "Replace the AES-256 data keys with RSA-4096 key pairs for all of the stored documents, and encrypt the captured archives again.",
         "why": "RSA est justement vulnérable au quantique, alors qu'AES-256 est jugé résistant."
       }
     ],
     "clues": [
       "captured today could be decrypted",
-      "TLS connections"
+      "TLS connections",
+      "already encrypted with AES-256"
     ],
     "takeaway": "ML-KEM = échange de clés (confidentialité). ML-DSA = signature (authenticité). AES-256 reste solide.",
     "twist": "Et si l'on craignait une fausse signature de logiciel ? Il faudrait ML-DSA.",
@@ -614,37 +631,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Control Tower",
-    "stem": "A company with 6 AWS accounts will grow to 100 within a year. It needs a landing zone with central logging, preventive and detective guardrails, and self-service account creation with a standard baseline. Which solution requires the LEAST custom work?",
+    "stem": "A company with 6 AWS accounts will grow to 100 accounts within a year through acquisitions. It needs a landing zone with central logging in a separate account, preventive and detective guardrails, and self-service account creation with a standard baseline. The cloud team has two engineers, who already know AWS Organizations but have no time to maintain scripts. The company has no unusual network or compliance requirement. Which solution will meet these requirements with the LEAST custom work?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Use AWS Service Catalog in one account, and separate the teams with IAM policies and tags",
-        "why": "Un compte unique n'isole ni les équipes ni les quotas."
+        "text": "Keep one account for each business unit, and publish products in AWS Service Catalog. Separate the teams of a business unit with IAM policies, tags, and permissions boundaries.",
+        "why": "Un compte partagé par plusieurs équipes isole mal, et rien ne fournit la zone d'accueil ni la création de comptes."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Create the accounts manually, and apply an AWS CloudFormation baseline in each account",
+        "text": "Create the accounts by hand in the console. Apply a baseline with AWS CloudFormation in each account, and review the configuration of the accounts every quarter.",
         "why": "Ni libre-service, ni garde-fous continus à 100 comptes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Use AWS Organizations, and write the SCPs, AWS Config rules, and account scripts in-house",
+        "text": "Use AWS Organizations with all features enabled. Write the SCPs, the AWS Config rules, and the account creation pipeline in-house, and store them in a Git repository.",
         "why": "Possible, mais c'est reconstruire Control Tower à la main."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Set up AWS Control Tower, and provision accounts with Account Factory",
+        "text": "Set up AWS Control Tower in the organization. Enable the controls that the company needs, enroll the existing accounts, and create the new ones with Account Factory.",
         "why": "Zone d'accueil, comptes d'audit et de journaux, contrôles et création standardisée sont fournis d'emblée."
       }
     ],
     "clues": [
       "landing zone",
       "self-service account creation",
-      "LEAST custom work"
+      "no time to maintain scripts"
     ],
     "takeaway": "Démarrer ou industrialiser un environnement multi-compte : Control Tower + Account Factory.",
     "twist": "Et avec trois comptes sans croissance prévue ? Organizations et quelques SCP suffiraient.",
@@ -655,36 +672,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "SCP et compte de gestion",
-    "stem": "A security team attached an SCP that denies ec2:RunInstances outside eu-west-3 to the organization root. Users in one account can still launch instances in us-east-1. What is the MOST likely explanation?",
+    "stem": "A security team attached an SCP to the root of its organization. The SCP denies ec2:RunInstances when the requested Region is not eu-west-3, with no exception. Tests confirm that administrators of ten member accounts can no longer launch instances in us-east-1. However, the users of one account can still launch instances there, and AWS CloudTrail shows that they call the API directly with their own roles. What is the MOST likely explanation?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "The users belong to a group that has a permissions boundary",
+        "text": "The roles of these users have a permissions boundary that allows ec2:RunInstances in all Regions and replaces the effect of the SCP.",
         "why": "Une limite réduit les droits, elle ne contourne pas une SCP."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "The users have an IAM policy with an explicit allow for the action",
+        "text": "The roles of these users have an identity-based policy with an explicit allow for ec2:RunInstances in us-east-1, which has priority over the SCP.",
         "why": "Un refus explicite dans une SCP l'emporte sur toute autorisation IAM."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "The account uses consolidated billing with another member account",
-        "why": "La facturation n'a aucun effet sur les autorisations."
+        "text": "The account belongs to a nested organizational unit that has its own SCP with an allow statement for ec2:RunInstances.",
+        "why": "Un refus posé à la racine s'applique à toutes les unités en dessous : aucune autorisation plus bas ne l'annule."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "The account is the management account of the organization",
+        "text": "The account is the management account of the organization, in which SCPs do not restrict users or roles.",
         "why": "Les SCP ne s'appliquent jamais au compte de gestion. D'où la règle : n'y héberger aucune charge."
       }
     ],
     "clues": [
-      "attached an SCP",
-      "Users in one account can still launch"
+      "attached an SCP to the root of its organization",
+      "with no exception",
+      "users of one account can still launch"
     ],
     "takeaway": "Une SCP n'accorde rien, elle plafonne. Elle épargne le compte de gestion et les rôles liés à un service.",
     "twist": "Et si l'action refusée était faite par un rôle lié à un service AWS ? Là non plus, la SCP ne s'appliquerait pas.",
@@ -695,36 +713,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "RCP ou SCP",
-    "stem": "A company must guarantee that no Amazon S3 bucket in its organization can be accessed by identities from outside the organization, even if a developer writes a permissive bucket policy. Which control should be used?",
+    "stem": "An investigation showed that a developer had written an Amazon S3 bucket policy that allowed read access to an external account. The company wants to guarantee that no bucket in the member accounts of its organization can be accessed by identities from outside the organization, even if a developer writes a permissive bucket policy again. AWS services that write logs to the buckets must continue to work. The control must be preventive and apply to new accounts. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "A resource control policy that denies S3 access when aws:PrincipalOrgID is not the organization",
+        "text": "Attach a resource control policy to the organization root that denies S3 access when aws:PrincipalOrgID does not match the organization, with an exception for AWS service principals.",
         "why": "Une RCP plafonne l'accès aux ressources, y compris pour des identités externes. Prévoir l'exception pour les services AWS. Limite : elle ne protège pas les ressources du compte de gestion."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A service control policy that denies all S3 access when aws:PrincipalOrgID is not the organization",
+        "text": "Attach a service control policy to the organization root that denies S3 access when aws:PrincipalOrgID does not match the organization, with an exception for AWS service principals.",
         "why": "Une SCP ne touche que les identités de l'organisation : un compte externe n'y est pas soumis."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An IAM permissions boundary that is attached to every role that developers can assume",
-        "why": "Elle limite les rôles internes, pas les accès externes."
+        "text": "Attach a permissions boundary to every role that the developers can assume. Allow s3:PutBucketPolicy only when the policy contains the ID of the organization.",
+        "why": "Aucune condition IAM ne lit le contenu d'une politique de bucket, et la boundary limite les rôles internes, pas les accès externes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An AWS Config rule that sends a notification when a bucket policy allows an external account",
-        "why": "Détection seulement : l'accès a lieu."
+        "text": "Create an IAM Access Analyzer for the organization. Remove each external access with an AWS Lambda function that is started by an Amazon EventBridge rule.",
+        "why": "Détection puis correction : l'accès externe existe pendant un moment."
       }
     ],
     "clues": [
       "by identities from outside the organization",
-      "even if a developer writes a permissive bucket policy"
+      "even if a developer writes a permissive bucket policy",
+      "must be preventive"
     ],
     "takeaway": "SCP = ce que TES identités peuvent faire. RCP = qui peut toucher TES ressources.",
     "twist": "Et s'il fallait empêcher tes propres utilisateurs de supprimer un bucket ? Une SCP serait l'outil.",
@@ -735,42 +754,43 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Journalisation centralisée",
-    "stem": "Auditors require API activity from all current and future accounts to be stored centrally for 7 years. Administrators of member accounts must not be able to stop the logging or delete the logs. Which TWO actions meet these requirements? (Select TWO.)",
+    "stem": "Auditors require the API activity of all current and future accounts of an organization to be stored centrally for 7 years. During the last audit, an administrator of a member account had stopped a trail for two days, and nobody noticed. Administrators of member accounts must no longer be able to stop the logging, and nobody may delete or overwrite the logs before the end of the period, including the root user. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Enable S3 Versioning on the bucket, and give the auditors read-only access to the objects",
-        "why": "Des versions restent supprimables par qui en a le droit."
+        "text": "Enable S3 Versioning on the log bucket with MFA delete, and give the auditors read-only access to the current and previous versions of the objects.",
+        "why": "MFA delete freine une suppression, mais l'utilisateur racine peut encore supprimer une version avec son code."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Enable S3 Object Lock in compliance mode with a 7-year retention period on the bucket",
+        "text": "Enable S3 Object Lock on the log bucket in compliance mode, with a default retention period of 7 years for the new objects.",
         "why": "En mode compliance, personne, pas même l'utilisateur racine, ne peut supprimer avant l'échéance."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Create an AWS CloudTrail organization trail that delivers to a bucket in a dedicated log archive account",
+        "text": "Create an AWS CloudTrail organization trail for all Regions that delivers the logs to a bucket in a dedicated log archive account.",
         "why": "Le trail d'organisation couvre aussi les futurs comptes, et les comptes membres ne peuvent ni le modifier ni l'arrêter."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create a separate trail in every member account, and copy the logs to the central account each week",
+        "text": "Create a trail in every member account with CloudFormation StackSets, and copy the logs to a central bucket every week with S3 Batch Operations.",
         "why": "Un administrateur local pourrait arrêter son trail, et une semaine de logs serait exposée."
       },
       {
         "id": "e",
         "ok": false,
-        "text": "Increase the CloudTrail event history retention period in every account to 7 years",
+        "text": "Increase the retention period of the CloudTrail event history in every account to 7 years, and restrict its access with an SCP.",
         "why": "L'historique d'événements est fixé à 90 jours, sans réglage."
       }
     ],
     "clues": [
       "current and future accounts",
-      "must not be able to stop the logging or delete the logs"
+      "no longer be able to stop the logging",
+      "including the root user"
     ],
     "takeaway": "Preuve d'audit inaltérable : trail d'organisation + compte de logs dédié + Object Lock en mode compliance.",
     "twist": "Et si un administrateur devait pouvoir lever le verrou en cas d'erreur ? Object Lock en mode governance le permettrait.",
@@ -781,36 +801,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Agrégation Config",
-    "stem": "A compliance team needs one view of the configuration and rule compliance of resources in 120 accounts and 4 Regions. The team works from a dedicated audit account and must not use the management account. Which solution should be used?",
+    "stem": "A compliance team needs one view of the configuration history and the rule compliance of the resources in 120 accounts and 4 Regions. AWS Config is already recording in all of them. The team works from a dedicated audit account and must not use the management account of the organization. Accounts that join the organization must appear in the view without an authorization step in each account. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An Amazon CloudWatch cross-account dashboard that shows the metrics of every member account",
+        "text": "Create an Amazon CloudWatch cross-account dashboard in the audit account. Link the 120 accounts as sources, and display the metrics of their resources by Region.",
         "why": "Des métriques, pas des configurations ni une conformité."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An AWS Config recorder in the audit account that records the resources of all of the other accounts",
+        "text": "Create an AWS Config recorder in the audit account for each Region. Add the IDs of the other accounts to the recorder, and store the configuration items in a central bucket.",
         "why": "Un enregistreur ne voit que son propre compte et sa Région."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An AWS Trusted Advisor report that is emailed by each account owner to the compliance team",
-        "why": "Manuel, partiel, et sans historique de configuration."
+        "text": "Collect the AWS Trusted Advisor report of each account every week with an AWS Lambda function. Store the reports in Amazon S3, and query them with Amazon Athena.",
+        "why": "Trusted Advisor donne des conseils, sans historique de configuration ni conformité à tes règles Config."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "An AWS Config organization aggregator in the audit account, registered as a delegated administrator",
+        "text": "Register the audit account as a delegated administrator for AWS Config. Create an organization aggregator there that covers the 4 Regions.",
         "why": "L'agrégateur d'organisation réunit comptes et Régions, et la délégation évite le compte de gestion."
       }
     ],
     "clues": [
-      "configuration and rule compliance",
-      "must not use the management account"
+      "configuration history and the rule compliance",
+      "must not use the management account",
+      "without an authorization step in each account"
     ],
     "takeaway": "Services de sécurité : délègue l'administration à un compte d'audit, garde le compte de gestion vide.",
     "twist": "Et si la question était « qui a modifié cette ressource ? » ? Ce serait CloudTrail.",
@@ -821,36 +842,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Partage RAM",
-    "stem": "A network team wants 30 application accounts to launch resources in centrally managed subnets, without creating a VPC in each account. Application teams must not change route tables. Which solution meets these requirements?",
+    "stem": "A network team manages a central VPC with inspection, NAT gateways, and a connection to the data center. Thirty application accounts must launch Amazon EC2 instances and Amazon RDS databases in centrally managed subnets, without creating a VPC in each account. The resources must stay in the account of each team, for its costs and quotas. Application teams must not be able to change route tables or network ACLs. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create an IAM role in the network account, and let the teams launch their instances in that account",
+        "text": "Create an IAM role in the network account for each team. Let the teams assume it to launch their resources in the central VPC, and use tags to separate the costs.",
         "why": "Les ressources ne seraient plus dans les comptes des équipes."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Share the central route tables through AWS CloudFormation StackSets with drift detection enabled",
+        "text": "Export the route tables and the network ACLs of the central VPC as a template. Deploy them to each account with CloudFormation StackSets, and detect the drift every day.",
         "why": "Les StackSets déploient des ressources, ils ne partagent pas un VPC."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Create a VPC in each account, and connect all of them with VPC peering to the central VPC",
+        "text": "Create a VPC in each account from a template, without an internet gateway. Connect the VPCs to the central VPC with VPC peering, and deny the changes with an SCP.",
         "why": "C'est l'inverse de la demande : 30 VPC et 30 peerings."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Share the subnets of a central VPC with the accounts through AWS Resource Access Manager",
+        "text": "Share the subnets of the central VPC with the organizational unit of the teams through AWS RAM. Have each team launch its resources in the shared subnets.",
         "why": "Les comptes participants lancent leurs ressources dans les sous-réseaux partagés, et le propriétaire garde routage et ACL."
       }
     ],
     "clues": [
       "centrally managed subnets",
-      "without creating a VPC in each account"
+      "must stay in the account of each team",
+      "must not be able to change route tables"
     ],
     "takeaway": "Partage de VPC via RAM : moins de VPC, réseau centralisé, facturation et droits par compte.",
     "twist": "Et si chaque équipe devait gérer son propre réseau ? Un VPC par compte, relié à un Transit Gateway, conviendrait.",
@@ -861,37 +883,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Détection des menaces",
-    "stem": "A company wants to detect compromised credentials, communication with known malicious IP addresses, and crypto mining in all accounts, without deploying agents or log pipelines. New accounts must be covered automatically. Which solution should be used?",
+    "stem": "A company with 90 accounts discovered crypto mining on an instance only when the monthly bill arrived. It now wants to detect compromised credentials, communication with known malicious IP addresses, and crypto mining in all of its accounts within minutes. It does not want to deploy agents or to build and store log pipelines. New accounts must be covered automatically, and the security team must see all of the findings in its own account. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Amazon GuardDuty with a delegated administrator and auto-enable for the organization",
+        "text": "Designate the security account as the delegated administrator of Amazon GuardDuty, and enable GuardDuty automatically for all of the accounts of the organization.",
         "why": "GuardDuty analyse CloudTrail, les flux VPC et le DNS sans collecte à configurer, et s'active seul dans les nouveaux comptes."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Inspector with a delegated administrator and scans of all EC2 instances",
+        "text": "Designate the security account as the delegated administrator of Amazon Inspector, and scan all of the EC2 instances, container images, and functions continuously.",
         "why": "Inspector cherche des vulnérabilités, pas un comportement malveillant."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Amazon Macie with an automated discovery job for all of the S3 buckets of the organization",
+        "text": "Designate the security account as the delegated administrator of Amazon Macie, and run automated discovery on all of the S3 buckets of the organization.",
         "why": "Macie trouve des données sensibles dans S3, pas des identifiants volés ni du minage."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Config with a conformance pack that contains the operational best practices",
+        "text": "Deploy an AWS Config conformance pack with operational best practices to the organization, and aggregate the results in the security account.",
         "why": "Config évalue des configurations, pas des menaces actives."
       }
     ],
     "clues": [
       "compromised credentials",
       "crypto mining",
-      "without deploying agents"
+      "does not want to deploy agents"
     ],
     "takeaway": "GuardDuty = menaces. Inspector = vulnérabilités. Macie = données sensibles. Detective = enquête. Security Hub = vue d'ensemble.",
     "twist": "Et s'il fallait trouver les logiciels non corrigés ? Ce serait Inspector.",
@@ -902,36 +924,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Security Lake",
-    "stem": "A security operations team must analyze CloudTrail, VPC Flow Logs, and third-party firewall logs from 90 accounts with its existing SIEM. The team wants a normalized schema and ownership of the data in its own storage. Which solution requires the LEAST development?",
+    "stem": "A security operations team analyzes incidents in a SIEM from an external vendor. It must add the AWS CloudTrail events, VPC Flow Logs, and DNS query logs of 90 accounts, together with the logs of a third-party firewall. The team wants a normalized schema, so that one detection rule works for every source, and wants to keep ownership of the data in its own storage for one year. Which solution will meet these requirements with the LEAST development?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon CloudWatch Logs in each account, with a subscription to a custom Lambda function that converts the logs",
+        "text": "Send the logs of each account to Amazon CloudWatch Logs. Subscribe an AWS Lambda function that converts each source to a common format and writes it to the SIEM.",
         "why": "La normalisation serait à écrire et à maintenir pour chaque source."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Amazon Security Lake, with the SIEM configured as a subscriber",
+        "text": "Enable Amazon Security Lake for the organization with a delegated administrator. Add the firewall as a custom source, and configure the SIEM as a subscriber.",
         "why": "Security Lake collecte dans toute l'organisation, normalise en OCSF, stocke en Parquet dans ton S3 et alimente des abonnés."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Glue crawlers on one S3 bucket in each account, with a daily Amazon Athena export to the SIEM",
+        "text": "Store the logs in one S3 bucket for each account. Catalog them with AWS Glue crawlers, and export the results of Amazon Athena queries to the SIEM every day.",
         "why": "Beaucoup d'assemblage et un jour de retard."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon Detective, with an export of the behavior graph to the third-party SIEM each hour",
+        "text": "Enable Amazon Detective in all of the accounts. Send the firewall logs to its behavior graph, and export the graph to the SIEM every hour.",
         "why": "Detective sert à l'investigation, pas de source normalisée pour un SIEM."
       }
     ],
     "clues": [
-      "existing SIEM",
-      "normalized schema and ownership of the data"
+      "a normalized schema",
+      "ownership of the data in its own storage",
+      "SIEM from an external vendor"
     ],
     "takeaway": "« Schéma normalisé », OCSF, « SIEM », « tes propres données » : Amazon Security Lake.",
     "twist": "Et si l'on voulait seulement un score de conformité ? Security Hub CSPM suffirait.",
@@ -942,36 +965,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Correctifs",
-    "stem": "A company must patch 2,000 Amazon EC2 instances and on-premises servers in monthly maintenance windows, and report on patch compliance. Production must be patched 7 days after test. Which solution should be used?",
+    "stem": "A company must patch 2,000 servers in monthly maintenance windows. About 1,600 are Amazon EC2 instances and 400 are on-premises servers, with Windows and Linux. Security patches must be installed in the test environment first, and production must be patched 7 days after test with the same patches. Management wants a report on patch compliance for all of the servers. The servers cannot be replaced by new images. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Systems Manager Patch Manager with patch groups, separate baselines, and maintenance windows",
+        "text": "Register the on-premises servers in AWS Systems Manager. Use Patch Manager with a patch baseline for each environment, an approval delay, and separate maintenance windows.",
         "why": "Lignes de base par environnement, délai d'approbation, fenêtres et rapport de conformité, y compris pour les serveurs locaux."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An AWS Lambda function that connects to each server through SSH and runs the package manager",
+        "text": "Write an AWS Lambda function that connects to each server with SSH or WinRM and runs the package manager. Start it with two Amazon EventBridge schedules, and log the results.",
         "why": "À développer et exploiter, avec des clés SSH à gérer et sans rapport."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Amazon Inspector with a scan of all instances, and automatic remediation of each finding at once",
-        "why": "Inspector détecte les vulnérabilités mais n'applique pas de correctifs."
+        "text": "Enable Amazon Inspector for the instances and the on-premises servers. Configure an EventBridge rule that patches each server as soon as a finding is created.",
+        "why": "Inspector détecte les vulnérabilités sans corriger, et une réaction immédiate ignore les fenêtres et le délai de 7 jours."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "New AMIs that are built monthly with EC2 Image Builder, and deployed to all of the servers together",
-        "why": "Bonne pratique pour l'immuable, mais inapplicable aux serveurs locaux, et sans décalage test/production."
+        "text": "Build new images every month with EC2 Image Builder. Deploy them to the test servers with an instance refresh, and to the production servers one week later.",
+        "why": "Bonne pratique pour une flotte immuable, mais l'énoncé exclut le remplacement des serveurs, et les serveurs locaux n'utilisent pas d'AMI."
       }
     ],
     "clues": [
-      "on-premises servers",
-      "Production must be patched 7 days after test"
+      "400 are on-premises servers",
+      "production must be patched 7 days after test",
+      "cannot be replaced by new images"
     ],
     "takeaway": "Patch Manager : baseline (quoi), patch group (qui), maintenance window (quand), compliance (preuve).",
     "twist": "Et si toute la flotte était immuable et sur EC2 ? On remplacerait les AMI au lieu de corriger les serveurs.",
@@ -982,36 +1006,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Remédiation automatique",
-    "stem": "A policy requires all Amazon EBS volumes to be encrypted and all security groups to block SSH from 0.0.0.0/0. Noncompliant security groups must be fixed automatically within minutes, with a compliance history. Which solution should be used?",
+    "stem": "A policy requires all security groups to block SSH from 0.0.0.0/0. In 45 accounts, engineers sometimes open the port during an incident and forget to close it. Noncompliant security groups must be fixed automatically within minutes, including the groups that exist today. Auditors need the compliance history of each security group for the last year. Engineers must keep the right to create and change security groups. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Config managed rules with automatic remediation through Systems Manager Automation documents",
+        "text": "Deploy an AWS Config managed rule for unrestricted SSH to all of the accounts. Configure automatic remediation with an AWS Systems Manager Automation runbook that removes the rule.",
         "why": "Config détecte le changement, conserve l'historique et déclenche le document qui corrige."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon GuardDuty findings that are sent to an Amazon SNS topic for the security team",
+        "text": "Enable Amazon GuardDuty in all of the accounts. Send the findings about SSH brute force attacks to an Amazon SNS topic, and have the security team close the port.",
         "why": "GuardDuty détecte des menaces et ne corrige rien ici."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An SCP that denies the creation of security groups in all of the accounts of the company",
-        "why": "Trop radical : cela bloque des usages légitimes et ne répare pas l'existant."
+        "text": "Attach an SCP that denies ec2:AuthorizeSecurityGroupIngress to all of the roles except the security team, and have this team open the ports on request.",
+        "why": "Les ingénieurs perdraient un droit qu'ils doivent garder, et la SCP ne corrige pas les groupes existants."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Trusted Advisor checks that are reviewed weekly by the security team in the console",
+        "text": "Review the AWS Trusted Advisor security checks of all of the accounts every week in a central dashboard, and create a ticket for each open port.",
         "why": "Ni automatique, ni en quelques minutes."
       }
     ],
     "clues": [
       "fixed automatically within minutes",
-      "compliance history"
+      "compliance history",
+      "keep the right to create and change security groups"
     ],
     "takeaway": "Détecter + corriger + historiser une configuration : règle AWS Config + remédiation SSM Automation.",
     "twist": "Et si la création non conforme devait être impossible ? Il faudrait un contrôle préventif : SCP ou CloudFormation Hook.",
@@ -1022,35 +1047,36 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Résidence des données",
-    "stem": "A European company must ensure that customer data is stored and processed only in EU Regions across 50 accounts. Global services such as IAM must continue to work. Which solution enforces this requirement preventively?",
+    "stem": "A European company must ensure that customer data is stored and processed only in EU Regions across 50 accounts. Account administrators have full IAM permissions in their accounts and could create resources anywhere. Global services such as IAM, Amazon Route 53, and Amazon CloudFront must continue to work, and the control must also apply to accounts that are created later. Which solution enforces this requirement preventively?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An AWS Config rule in each account that reports resources that were created outside of the approved EU Regions",
-        "why": "Détection seulement : les données seraient déjà sorties."
+        "text": "Deploy an AWS Config rule to all of the accounts that reports the resources outside the EU Regions, and delete them with an automatic remediation within a few minutes.",
+        "why": "Détection puis correction : la ressource, et peut-être les données, a déjà existé hors de l'UE."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "An SCP that denies requests when aws:RequestedRegion is not an EU Region, with exemptions for global services",
+        "text": "Attach an SCP to the organizational unit of the accounts that denies requests when aws:RequestedRegion is not an EU Region, and exempt the global services with NotAction.",
         "why": "Refus préventif dans tous les comptes. Les exemptions (NotAction) laissent fonctionner IAM, Route 53 ou CloudFront."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An IAM policy that is attached to each administrator and lists the EU Regions in a condition element",
+        "text": "Attach an IAM policy to the role of each administrator that lists the EU Regions in a condition element, and deploy it to the 50 accounts with AWS CloudFormation StackSets.",
         "why": "Contournable par un autre rôle, et à maintenir dans 50 comptes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An Amazon Route 53 geolocation policy that sends the European customers to the EU endpoints only",
+        "text": "Create Amazon Route 53 geolocation records that send the European customers to the endpoints in the EU Regions, and block the other countries with AWS WAF.",
         "why": "Cela oriente les utilisateurs, sans empêcher de créer une ressource ailleurs."
       }
     ],
     "clues": [
       "only in EU Regions across 50 accounts",
+      "full IAM permissions",
       "enforces this requirement preventively"
     ],
     "takeaway": "Résidence préventive : SCP sur aws:RequestedRegion (ou le contrôle « Region deny » de Control Tower), avec les services globaux exemptés.",
@@ -1062,36 +1088,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Données sensibles S3",
-    "stem": "A company has 4,000 Amazon S3 buckets and does not know which ones contain personal data. It must identify them continuously and send high-severity findings to its ticketing system. Which solution requires the LEAST effort?",
+    "stem": "A company has 4,000 Amazon S3 buckets in 60 accounts and does not know which ones contain personal data such as names, bank account numbers, and health records. The files have many formats, and new buckets appear every week. The security team must identify the buckets that contain personal data continuously, at a controlled cost, and send high-severity findings to its ticketing system. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An AWS Glue crawler on each bucket, with a manual review of the table schemas by the data owners",
+        "text": "Run an AWS Glue crawler on each bucket every week. Have the data owners review the table schemas in the Data Catalog, and add a tag to the buckets with personal data.",
         "why": "Un schéma ne dit pas si le contenu est personnel, et 4 000 revues ne sont pas réalistes."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Athena queries with regular expressions on every bucket, scheduled by a Lambda function",
+        "text": "Create Amazon Athena queries with regular expressions for each type of personal data. Run them on every bucket with an AWS Lambda function, and store all of the results in Amazon S3.",
         "why": "À écrire et maintenir, coûteux et limité aux formats interrogeables."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Amazon Macie automated sensitive data discovery, with an EventBridge rule for the findings",
+        "text": "Enable Amazon Macie for the organization with automated sensitive data discovery. Create an Amazon EventBridge rule that sends the high-severity findings to the ticketing system.",
         "why": "Macie échantillonne les buckets en continu, repère les données personnelles, et EventBridge transmet les résultats."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "S3 Storage Lens with advanced metrics, exported daily to the security account for analysis",
+        "text": "Enable S3 Storage Lens with advanced metrics for the organization. Export the metrics every day to the security account, and flag the buckets with unusual activity.",
         "why": "Storage Lens mesure l'usage et l'activité, pas le contenu."
       }
     ],
     "clues": [
-      "which ones contain personal data",
-      "continuously"
+      "does not know which ones contain personal data",
+      "continuously, at a controlled cost",
+      "new buckets appear every week"
     ],
     "takeaway": "« Où sont mes données personnelles dans S3 ? » : Macie.",
     "twist": "Et si la question était « quels buckets sont publics ? » ? IAM Access Analyzer y répondrait.",
@@ -1102,42 +1129,43 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Preuves d'audit",
-    "stem": "Preparing for a PCI DSS audit takes a team six weeks of screenshots and exports. The company wants its AWS resources to be evaluated continuously against PCI DSS related controls in all accounts. It also needs AWS's own compliance reports. Which TWO solutions address these needs? (Select TWO.)",
+    "stem": "Preparing for a PCI DSS audit takes a team six weeks of screenshots and exports from 30 accounts. The company wants its AWS resources to be evaluated continuously against PCI DSS related controls in all of the accounts, with a history that it can show to the auditor. The auditor also asks for the compliance reports of AWS itself, for the part of the controls that AWS is responsible for. Which combination of solutions will meet these requirements with the LEAST effort? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Trusted Advisor, to certify that the workloads comply with the PCI DSS standard",
+        "text": "Use the AWS Trusted Advisor security checks to certify that the workloads comply with the PCI DSS standard, and give the auditor access to the console.",
         "why": "Trusted Advisor conseille, il ne certifie rien."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "AWS Artifact, to download the compliance reports and agreements that AWS provides",
+        "text": "Download the PCI DSS attestation and the related documents of AWS from AWS Artifact, and give them to the auditor with the applicable agreements.",
         "why": "Artifact fournit les rapports d'AWS (SOC, PCI, ISO), pour sa part du modèle partagé."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS License Manager, to record the approval of each control by the compliance officer",
+        "text": "Record the approval of each control by the compliance officer in AWS License Manager, and export the records before the audit.",
         "why": "Il suit l'usage de licences logicielles, pas des contrôles de conformité."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon Detective, to generate the list of the security controls that the auditors request",
+        "text": "Enable Amazon Detective in all of the accounts, and generate the list of the security controls that the auditor requests from its behavior graph.",
         "why": "Detective aide à enquêter sur un incident. Il ne connaît pas les contrôles PCI DSS."
       },
       {
         "id": "e",
         "ok": true,
-        "text": "AWS Config conformance packs based on the PCI DSS template, deployed across the organization",
+        "text": "Deploy an AWS Config conformance pack that is based on the PCI DSS template to the organization, and use its compliance results as evidence.",
         "why": "Un conformance pack regroupe des règles Config, évalue les ressources en continu dans tous les comptes et garde l'historique de conformité, utilisable comme preuve."
       }
     ],
     "clues": [
       "evaluated continuously against PCI DSS",
-      "AWS's own compliance reports"
+      "compliance reports of AWS itself",
+      "with a history"
     ],
     "takeaway": "Artifact = les preuves d'AWS. Conformance packs AWS Config = la conformité de tes ressources. Audit Manager, qui collectait ces preuves, est fermé aux nouveaux clients depuis le 30 avril 2026.",
     "twist": "Et si l'auditeur demandait seulement la preuve qu'AWS est certifié ? Artifact seul suffirait.",
@@ -1148,36 +1176,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Souveraineté : clés externes",
-    "stem": "A public agency must use AWS services with encryption keys that are generated, stored, and used only in its own HSM outside AWS. The agency must be able to block all decryption by disconnecting the HSM. Which solution meets this requirement?",
+    "stem": "A public agency wants to use Amazon S3 and Amazon RDS for sensitive data. A national rule requires the encryption keys to be generated, stored, and used only in the agency's own hardware security module outside AWS. The agency must be able to block all decryption by disconnecting this module, and accepts that the data is then unavailable. The AWS services must keep their native integration with AWS KMS. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Server-side encryption with S3 managed keys, and a deny statement in every bucket policy",
+        "text": "Use server-side encryption with S3 managed keys and Amazon RDS encryption. Add a deny statement to the bucket policies when the agency wants to block the decryption.",
         "why": "Avec SSE-S3, AWS crée, garde et utilise les clés : l'agence ne contrôle rien."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An AWS KMS custom key store that is backed by an AWS CloudHSM cluster in the VPC of the agency",
+        "text": "Create an AWS KMS custom key store that is backed by an AWS CloudHSM cluster in the VPC of the agency. Disconnect the key store to block the decryption.",
         "why": "HSM dédié, mais hébergé dans AWS."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "An AWS KMS external key store that is connected to the agency's key manager through a proxy",
+        "text": "Create an AWS KMS external key store that connects to the agency's module through an external key store proxy. Create the KMS keys for the services in this key store.",
         "why": "Avec XKS, les opérations passent par le HSM externe : le déconnecter rend les données indéchiffrables."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS KMS keys with key material that the agency generates and imports into each key",
-        "why": "Le matériel importé réside et sert dans KMS, donc chez AWS."
+        "text": "Generate the key material in the agency's module, and import it into AWS KMS customer managed keys. Delete the imported material to block the decryption.",
+        "why": "Le matériel importé réside et sert dans KMS, donc chez AWS, même si l'agence peut l'effacer."
       }
     ],
     "clues": [
-      "only in its own HSM outside AWS",
-      "disconnecting the HSM"
+      "used only in the agency's own hardware security module outside AWS",
+      "by disconnecting this module",
+      "native integration with AWS KMS"
     ],
     "takeaway": "Clés hors d'AWS : external key store. À mettre en balance avec la latence et la disponibilité, désormais à ta charge.",
     "twist": "Et si un HSM dédié mais hébergé chez AWS était accepté ? CloudHSM serait plus simple et plus disponible.",
@@ -1188,35 +1217,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Audit des appels Bedrock",
-    "stem": "A regulated company must retain the full prompts and responses of all Amazon Bedrock model invocations for audits. AWS CloudTrail is already enabled. What should the company do?",
+    "stem": "A regulated company uses Amazon Bedrock in 12 applications through the InvokeModel and Converse APIs. Auditors want to read the full prompts and responses of any model invocation for the last 3 years. An AWS CloudTrail trail for management events is already enabled in all of the accounts. The applications are written by different teams and should not be modified. The records must be encrypted with a key that the company controls. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Enable VPC Flow Logs on the subnets that contain the Amazon Bedrock interface endpoints",
+        "text": "Enable VPC Flow Logs on the subnets that contain the Amazon Bedrock interface endpoints. Send the logs to an encrypted S3 bucket, and keep them for 3 years.",
         "why": "Des métadonnées réseau, sans contenu, et le trafic est chiffré."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Enable model invocation logging in Amazon Bedrock, with delivery to encrypted Amazon S3 storage",
+        "text": "Enable model invocation logging in Amazon Bedrock for each account and Region. Deliver the logs to an S3 bucket with a customer managed KMS key and a lifecycle rule of 3 years.",
         "why": "C'est la fonction qui enregistre requêtes et réponses complètes. Elle est désactivée par défaut et couvre les appels passés par le point d'accès bedrock-runtime."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Use CloudTrail management events, because they already contain the prompts and responses",
+        "text": "Increase the retention of the CloudTrail logs to 3 years. Encrypt them with a customer managed KMS key, because the management events contain the full request and response of each call.",
         "why": "Ils disent qui a appelé quel modèle, pas le contenu échangé."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Enable CloudTrail Insights on the trail, and increase the retention period of all the log files",
+        "text": "Enable CloudTrail Insights on the trail. Store the Insights events in an encrypted S3 bucket for 3 years, and query them with Amazon Athena for the auditors.",
         "why": "Insights repère des anomalies de volume d'appels, sans enregistrer les prompts."
       }
     ],
     "clues": [
-      "full prompts and responses"
+      "full prompts and responses",
+      "should not be modified",
+      "a key that the company controls"
     ],
     "takeaway": "CloudTrail = qui a appelé quoi. Model invocation logging = ce qui a été dit.",
     "twist": "Et s'il suffisait de savoir quel rôle a appelé quel modèle ? CloudTrail le dit déjà.",
@@ -1227,36 +1258,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Moindre privilège",
-    "stem": "Audit findings show that hundreds of IAM roles have broad permissions. The company wants to reduce them based on actual use and to find unused access across the organization. Which solution should be used?",
+    "stem": "An audit of 70 accounts shows that several hundred IAM roles have broad permissions that were copied from examples. Nobody knows which permissions the applications need. The company wants to reduce the permissions of these roles based on their actual use, and to find roles, access keys, and permissions that have not been used for 90 days across the organization. Production must not be interrupted. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Organizations, with an SCP that allows only the read-only actions in all accounts",
+        "text": "Attach an SCP that allows only the read-only actions to all of the accounts. Add the missing actions one by one when a team reports an error.",
         "why": "Tout le monde serait bloqué, sans adapter les droits à l'usage."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Inspector, with network reachability findings for each of the IAM roles",
+        "text": "Enable Amazon Inspector for the organization. Use its network reachability findings to rank the roles, and remove the permissions of the roles that are not reachable.",
         "why": "Inspector analyse des vulnérabilités et l'exposition réseau, pas IAM."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Config, with a rule that deletes every IAM role that is older than 90 days",
+        "text": "Create an AWS Config rule that reports the IAM roles that are older than 90 days. Delete them with an automatic remediation, and recreate the roles that the teams still need afterward.",
         "why": "L'âge ne dit rien de l'usage : des rôles de production seraient supprimés."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "IAM Access Analyzer, with unused access findings and policy generation from CloudTrail activity",
+        "text": "Create an IAM Access Analyzer unused access analyzer for the organization. Generate policies for the active roles from their AWS CloudTrail activity, and replace the broad ones.",
         "why": "Il signale rôles, clés et droits inutilisés, et génère une politique à partir de l'activité réelle."
       }
     ],
     "clues": [
-      "based on actual use",
-      "find unused access"
+      "based on their actual use",
+      "have not been used for 90 days",
+      "Production must not be interrupted"
     ],
     "takeaway": "Access Analyzer : accès externes, accès inutilisés, validation et génération de politiques.",
     "twist": "Et s'il fallait plafonner les droits futurs plutôt que nettoyer l'existant ? Ce serait une permissions boundary ou une SCP.",
@@ -1267,42 +1299,43 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Protection contre les attaques",
-    "stem": "A public e-commerce site behind Amazon CloudFront suffers application-layer floods and SQL injection attempts. The company also wants expert help during attacks and protection against DDoS-related scaling charges. Which TWO services should be used? (Select TWO.)",
+    "stem": "A public ecommerce site uses Amazon CloudFront with an Application Load Balancer as the origin. In the last month, the site suffered floods of HTTP requests from thousands of addresses and SQL injection attempts on its search form. During one attack, Auto Scaling added 200 instances, which doubled the monthly bill. The company wants to filter these requests, get help from AWS experts during an attack, and be protected against scaling charges that an attack causes. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Network Firewall in the VPC of the web servers with stateful rules",
+        "text": "Deploy AWS Network Firewall in the VPC of the origin with stateful rules that drop the addresses with too many connections.",
         "why": "CloudFront termine les connexions avant le VPC : trop tard et mal placé pour ce besoin."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Inspector with continuous scans of the web server instances",
+        "text": "Enable Amazon Inspector for the instances of the origin, and patch the vulnerabilities that the attacks try to use.",
         "why": "Il repère des vulnérabilités sans stopper une attaque."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "AWS Shield Advanced for the distribution and the related resources",
+        "text": "Subscribe to AWS Shield Advanced, protect the distribution and the load balancer, and give the Shield Response Team access.",
         "why": "Il donne accès à l'équipe de réponse d'AWS et à une protection des coûts liés à une attaque."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS WAF with managed rule groups and rate-based rules on the distribution",
+        "text": "Associate an AWS WAF web ACL with the distribution, with the managed rule group for SQL injection and rate-based rules.",
         "why": "WAF filtre les injections et limite le débit par IP, au niveau applicatif."
       },
       {
         "id": "e",
         "ok": false,
-        "text": "Amazon GuardDuty with malware protection for the attached EBS volumes",
+        "text": "Enable Amazon GuardDuty with malware protection, and block the addresses of its findings in the security group of the origin.",
         "why": "Il détecte, il ne bloque pas les requêtes."
       }
     ],
     "clues": [
-      "application-layer floods and SQL injection",
-      "expert help during attacks"
+      "floods of HTTP requests",
+      "SQL injection",
+      "help from AWS experts during an attack"
     ],
     "takeaway": "WAF = couche 7. Shield Standard = gratuit, couches 3 et 4. Shield Advanced = équipe d'experts et protection des coûts.",
     "twist": "Et contre une simple attaque réseau de couche 3 ou 4 ? Shield Standard, gratuit et déjà actif, suffirait.",
@@ -1313,36 +1346,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Modélisation des menaces",
-    "stem": "A company is designing a new payment platform on AWS. The security team wants to identify and prioritize design risks before development starts, and keep the result up to date. Which activity should come FIRST?",
+    "stem": "A company is designing a new payment platform on AWS. The architecture diagrams are ready, and development starts in one month. In a previous project, a penetration test after the launch revealed a design flaw that took four months to fix. The security team wants to identify and prioritize the design risks before development starts, record the mitigation of each risk, and keep the result up to date when the design changes. Which activity should the team do FIRST?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Run a penetration test on the production environment one month after the platform is launched",
+        "text": "Plan a penetration test of the production environment one month after the launch, with a second test after each major change to the platform.",
         "why": "Utile, mais bien après les choix de conception."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Buy a third-party firewall appliance, and place it in front of the new platform's subnets",
+        "text": "Buy a third-party firewall from AWS Marketplace, place it in front of the subnets of the platform, and let its vendor propose the rules.",
         "why": "Une solution avant d'avoir identifié le risque."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Enable Amazon GuardDuty and AWS Security Hub in the accounts that will host the platform",
+        "text": "Enable Amazon GuardDuty and AWS Security Hub in the accounts that will host the platform, and review the findings every week during development.",
         "why": "Détection à l'exécution : cela n'évalue pas la conception."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Create a threat model from data flow diagrams, and rank the threats with their mitigations",
+        "text": "Create a threat model from the data flow diagrams with the development team, rank the threats, and assign a mitigation to each of them.",
         "why": "On identifie acteurs, flux, menaces et parades dès la conception, quand corriger coûte le moins, puis on fait vivre le document."
       }
     ],
     "clues": [
       "before development starts",
-      "come FIRST"
+      "prioritize the design risks",
+      "record the mitigation of each risk"
     ],
     "takeaway": "Les risques de conception se traitent à la conception : threat modeling d'abord, outils ensuite.",
     "twist": "Et si la plateforme était déjà en production ? Un test d'intrusion et GuardDuty prendraient tout leur sens.",
@@ -1353,36 +1387,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "Bedrock Guardrails",
-    "stem": "A bank's chatbot uses Amazon Bedrock. It must refuse to give investment advice, mask account numbers in answers, and reduce answers that are not supported by the source documents. Which solution meets these requirements with the LEAST development?",
+    "stem": "A bank offers its customers a chatbot that uses Amazon Bedrock and a knowledge base of product documents. The chatbot must refuse to give investment advice, whatever the wording of the question. It must mask account numbers in its answers, and block answers that are not supported by the source documents. A review showed that customers could bypass the current instructions in the system prompt. The same rules must apply if the bank changes the model. Which solution will meet these requirements with the LEAST development?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Amazon Bedrock Guardrails with denied topics, sensitive information filters, and contextual grounding checks",
+        "text": "Create an Amazon Bedrock guardrail with a denied topic, a sensitive information filter, and a contextual grounding check. Apply it to the inputs and outputs of the chatbot.",
         "why": "Les trois besoins correspondent à trois politiques des Guardrails, appliquées en entrée et en sortie."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A custom classification model on Amazon SageMaker AI that is trained on past conversations",
+        "text": "Train a classification model in Amazon SageMaker AI on past conversations. Call it before and after each invocation, and replace the answers that it rejects.",
         "why": "Faisable, mais c'est un gros développement pour refaire l'existant."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "A longer system prompt that lists forbidden topics and asks the model to hide the account numbers",
+        "text": "Write a longer system prompt that lists the forbidden topics, gives examples of the bypass attempts, and asks the model to hide the account numbers and to cite its sources.",
         "why": "Une consigne n'est pas un contrôle : elle se contourne par injection de prompt."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An AWS WAF web ACL with regular expression rules in front of the chatbot's public API endpoint",
+        "text": "Associate an AWS WAF web ACL with the API of the chatbot. Use regular expressions that match the forbidden topics and the account numbers in the requests.",
         "why": "WAF inspecte des requêtes HTTP, sans comprendre un sujet ni vérifier une réponse."
       }
     ],
     "clues": [
-      "refuse to give investment advice, mask account numbers",
-      "not supported by the source documents"
+      "refuse to give investment advice",
+      "not supported by the source documents",
+      "could bypass the current instructions"
     ],
     "takeaway": "Guardrails : sujets interdits, filtres de contenu, données sensibles, mots, ancrage contextuel.",
     "twist": "Et s'il fallait bloquer des injections SQL vers l'API du chatbot ? Ce serait WAF.",
@@ -1393,36 +1428,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "Identité des agents",
-    "stem": "An AI agent on Amazon Bedrock AgentCore must read a user's files in a third-party SaaS application on behalf of that user. The agent must not see the user's password, and the tokens must be stored securely. Which approach should be used?",
+    "stem": "A company builds an AI agent on Amazon Bedrock AgentCore that summarizes the files of each employee in a third-party SaaS application. The SaaS application supports OAuth 2.0. The agent must act on behalf of the employee who calls it, with the consent of that employee, and must not see any password. The tokens must be stored securely and must not be shared between employees. Which solution will meet these requirements with the LEAST development?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A shared administrator account of the SaaS application whose password is stored in the agent's prompt",
-        "why": "Droits excessifs, secret exposé et aucune traçabilité par utilisateur."
+        "text": "Create an administrator account in the SaaS application for the agent. Store its password in AWS Secrets Manager, and have the agent filter the files by employee name.",
+        "why": "Droits excessifs sur tous les fichiers, et aucun consentement ni traçabilité par employé."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An IAM role with administrator permissions that is attached to the runtime of the agent",
+        "text": "Attach an IAM role with administrator permissions to the runtime of the agent. Add the SaaS application as a principal in the trust policy of the role.",
         "why": "IAM ne donne pas accès à un SaaS tiers, et le privilège est démesuré."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An Amazon S3 bucket where the users upload an export of their files for the agent once a week",
+        "text": "Have the employees upload an export of their files to an Amazon S3 bucket every week. Give the agent read access to the prefix of each employee.",
         "why": "Données périmées et dupliquées, sans accès délégué."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AgentCore Identity with an OAuth 2.0 credential provider and user-delegated access",
+        "text": "Configure an OAuth 2.0 credential provider in AgentCore Identity. Use the authorization code flow, so that the agent receives a token that the employee has authorized.",
         "why": "L'utilisateur donne son consentement, et AgentCore Identity obtient et conserve les jetons dans un coffre, limités à cet usage."
       }
     ],
     "clues": [
-      "on behalf of that user",
-      "must not see the user's password"
+      "on behalf of the employee",
+      "must not see any password",
+      "must not be shared between employees"
     ],
     "takeaway": "Un agent agit avec des droits délégués, limités et traçables. Jamais avec un compte partagé.",
     "twist": "Et si l'agent agissait en son propre nom, sans utilisateur ? AgentCore Identity gère aussi l'accès de machine à machine.",
@@ -1433,36 +1469,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "Validation humaine",
-    "stem": "An AI agent proposes refunds. Refunds above 500 EUR must be approved by a manager, who may respond hours later, and each decision must be auditable. Which design meets these requirements?",
+    "stem": "An AI agent reads customer complaints and proposes refunds. Refunds of up to 500 EUR are paid automatically. Refunds above 500 EUR must be approved by a manager, who may respond hours later or the next day. Each decision must be auditable for one year, with the name of the manager and the proposal of the agent. The company does not want to pay for compute while a refund waits for approval. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "An AWS Step Functions Standard workflow that pauses with a task token until the manager responds",
+        "text": "Start an AWS Step Functions Standard Workflow for each proposal. Send the large refunds to the manager with a task token, resume with the decision, and store the result with the execution data.",
         "why": "Le workflow attend sans coût de calcul, reprend avec la décision et garde l'historique complet."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A second AI model that reviews and approves each refund that is proposed by the first agent",
+        "text": "Call a second foundation model that reviews each large refund with the policy of the company. Store its reasoning in Amazon S3, and pay the refund when the two models agree.",
         "why": "Ce n'est pas une validation humaine."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An AWS Lambda function that checks a mailbox in a loop until the approval message is received",
+        "text": "Run an AWS Lambda function for each large refund that sends an email to the manager. Have the function check a mailbox every minute until the answer of the manager arrives.",
         "why": "Limité à 30 minutes (longtemps 15), et l'attente est facturée."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An instruction in the prompt that asks the agent to wait for the manager before it makes a large refund",
+        "text": "Tell the agent in its system prompt to ask the manager for approval before a large refund, and to write the answer to a log file. Review the log file every month.",
         "why": "Un prompt ne garantit pas l'application d'une règle métier."
       }
     ],
     "clues": [
       "approved by a manager, who may respond hours later",
-      "auditable"
+      "must be auditable",
+      "does not want to pay for compute"
     ],
     "takeaway": "Humain dans la boucle : le contrôle se place dans l'orchestration (Step Functions + task token), pas dans le prompt.",
     "twist": "Et si la décision suivait une règle fixe, sans jugement humain ? AgentCore Policy pourrait trancher seul.",
@@ -1473,31 +1510,31 @@
     "domain": 2,
     "task": "2.1",
     "topic": "CI/CD sans clés",
-    "stem": "A company deploys to AWS from GitHub Actions. The workflows use an IAM user's access keys that are stored as repository secrets. The company wants to remove long-term credentials and limit deployments to the main branch of one repository. Which solution should be used?",
+    "stem": "A company deploys its infrastructure to AWS from GitHub Actions. The workflows use the access keys of an IAM user that are stored as repository secrets. A contractor copied the keys and deployed from a personal branch. The company wants to remove long-term credentials from GitHub. Only workflows of the main branch of one repository must be able to deploy to production, and AWS CloudTrail must show the origin of each deployment. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Create an IAM OIDC identity provider for GitHub, and a role whose trust policy restricts the token subject to that repository and branch",
+        "text": "Create an IAM OIDC identity provider for GitHub. Create a deployment role whose trust policy accepts only tokens with the subject of this repository and branch, and have the workflows assume it.",
         "why": "Le workflow échange son jeton OIDC contre des identifiants temporaires, et la condition sur « sub » limite dépôt et branche."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Store the access keys in AWS Secrets Manager, and have the workflow read them at the start of each deployment",
+        "text": "Store the access keys in AWS Secrets Manager. Have the workflows read the secret at the start of each deployment, and allow only the main branch in the resource policy of the secret.",
         "why": "Il faudrait déjà des identifiants AWS pour lire le secret, et les clés existent toujours."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Create one IAM user for each developer, and require multi-factor authentication for all deployments",
+        "text": "Create one IAM user with multi-factor authentication for each developer. Have the developers enter their code in the workflow, and store their access keys in the repository environments.",
         "why": "Encore des clés, et un pipeline ne saisit pas de MFA."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Rotate the access keys every week with an AWS Lambda function that updates the repository secrets automatically",
-        "why": "Les clés de longue durée restent, et rien ne limite la branche."
+        "text": "Rotate the access keys of the IAM user every day with an AWS Lambda function that updates the repository secrets, and limit their use to the IP ranges of GitHub.",
+        "why": "Les clés de longue durée restent, ces adresses servent à tous les clients de GitHub, et rien ne limite la branche."
       }
     ],
     "clues": [
@@ -1513,42 +1550,43 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Imposer TLS sur S3",
-    "stem": "A compliance rule states that all access to an Amazon S3 bucket must use encryption in transit, and that all objects must be encrypted with one specific customer managed KMS key. Which TWO actions enforce this rule? (Select TWO.)",
+    "stem": "A compliance rule applies to an Amazon S3 bucket that receives files from several applications. All access to the bucket must use encryption in transit. All objects must be encrypted with one specific customer managed KMS key, even when an application sends no encryption header or asks for another key. Some applications belong to partners and cannot be modified. The rule must be enforced, not only reported. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Set the key as the default encryption, and deny uploads that specify a different KMS key",
+        "text": "Set the key as the default encryption of the bucket, and add a bucket policy statement that denies uploads that specify a different KMS key.",
         "why": "Le chiffrement par défaut couvre les envois sans en-tête, et le refus bloque ceux qui demandent une autre clé."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Enable S3 Versioning with MFA delete, and replicate the objects to a second bucket",
+        "text": "Enable S3 Versioning with MFA delete on the bucket, and replicate the objects to a second bucket that uses the key.",
         "why": "Protège des suppressions, sans rapport avec le chiffrement."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Enable S3 Transfer Acceleration on the bucket so that all of the traffic uses edge locations",
+        "text": "Enable S3 Transfer Acceleration on the bucket, and give the partners the accelerated endpoint so that their traffic uses the edge locations.",
         "why": "C'est une option de performance, pas un contrôle."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Add a bucket policy statement that denies requests when aws:SecureTransport is false",
+        "text": "Add a bucket policy statement that denies all S3 actions on the bucket and its objects when the aws:SecureTransport condition key is false.",
         "why": "Tout accès en HTTP simple est refusé, quel que soit l'appelant."
       },
       {
         "id": "e",
         "ok": false,
-        "text": "Rely on the default S3 encryption settings, which already use the customer managed key",
-        "why": "Par défaut, S3 chiffre avec SSE-S3, pas avec ta clé KMS."
+        "text": "Keep the encryption that Amazon S3 applies to new objects by default, and enable an AWS Config rule that reports the unencrypted buckets.",
+        "why": "Par défaut, S3 chiffre avec SSE-S3, pas avec ta clé KMS, et une règle Config signale sans imposer."
       }
     ],
     "clues": [
       "encryption in transit",
-      "one specific customer managed KMS key"
+      "one specific customer managed KMS key",
+      "sends no encryption header or asks for another key"
     ],
     "takeaway": "Transit : refuser aws:SecureTransport = false. Repos : chiffrement par défaut + refus des autres clés.",
     "twist": "Et si n'importe quel chiffrement au repos convenait ? Il n'y aurait rien à faire : SSE-S3 est actif par défaut.",
@@ -1559,35 +1597,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "Guardrails imposés à toute l'organisation",
-    "stem": "A company has 60 AWS accounts that use Amazon Bedrock. Compliance requires the same content filters and sensitive data filters on every model invocation, even when a developer does not specify a guardrail. Which solution requires the LEAST operational overhead?",
+    "stem": "A company has 60 AWS accounts in which teams build applications with Amazon Bedrock. Compliance requires the same content filters and sensitive data filters on every model invocation, even when a developer does not specify a guardrail. Teams must still be able to add stricter guardrails of their own. The compliance team wants to manage the common filters in one place, without a component in the path of the requests. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Publish a standard guardrail configuration in a wiki, and ask each team to add it to its application",
+        "text": "Publish a standard guardrail as a CloudFormation template. Ask each team to deploy it and to add its identifier to the application, and record the exceptions in a wiki.",
         "why": "Rien n'est imposé : un oubli suffit à contourner la règle."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Deploy a guardrail to each account with CloudFormation StackSets, and review the application code quarterly",
+        "text": "Deploy the guardrail to each account with CloudFormation StackSets. Review the code of the applications every quarter, and report the invocations without a guardrail.",
         "why": "Le guardrail existe partout, mais rien n'oblige les applications à l'utiliser entre deux revues."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Attach an Amazon Bedrock policy in AWS Organizations that references a guardrail version in the management account",
+        "text": "Create the guardrail and a version of it in the management account. Attach an Amazon Bedrock policy in AWS Organizations that enforces this version in the accounts of the teams.",
         "why": "La politique applique le guardrail à tous les appels des comptes ciblés, même si l'application n'en précise aucun."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Route all of the model invocations through a central AWS Lambda function that filters text with regular expressions",
+        "text": "Route all of the model invocations through an API in a central account. Have an AWS Lambda function filter the text with regular expressions and call the model on behalf of the teams.",
         "why": "Un composant critique à exploiter, et des expressions régulières ne remplacent pas des filtres de contenu."
       }
     ],
     "clues": [
-      "even when a developer does not specify a guardrail"
+      "even when a developer does not specify a guardrail",
+      "in one place",
+      "without a component in the path of the requests"
     ],
     "takeaway": "Un guardrail par application, c'est un choix du développeur. Une politique Bedrock dans Organizations, c'est une obligation. Le guardrail est régional : prévois-en un par Région utilisée.",
     "twist": "Et si chaque application avait besoin de filtres différents ? Un guardrail par application, choisi dans le code, conviendrait.",
@@ -1598,36 +1638,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "Limiter les actions des agents",
-    "stem": "An AI agent calls internal tools through Amazon Bedrock AgentCore Gateway. Security requires that the agent can call the refund tool only for amounts under 200 EUR and only for users in the support group. The rule must hold even if a prompt injection manipulates the agent. Which solution should be used?",
+    "stem": "An AI agent calls internal tools through Amazon Bedrock AgentCore Gateway. One tool issues refunds. Security requires that the agent can call this tool only for amounts under 200 EUR, and only when the user who talks to the agent belongs to the support group. In a test, a prompt injection convinced the agent to issue a refund of 5,000 EUR. The rule must be enforced before the call, outside the code of the agent. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Add the rule to the agent's system prompt, and lower the temperature of the model to zero",
+        "text": "Add the rule and examples of prompt injections to the system prompt of the agent. Lower the temperature of the model to zero, so that it follows the rule every time.",
         "why": "Une instruction reste contournable par injection, quelle que soit la température."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Turn on AgentCore Observability, and send an alert when a refund above the limit is executed",
+        "text": "Turn on AgentCore Observability. Create an Amazon CloudWatch alarm on the refunds above the limit, and cancel them with an AWS Lambda function.",
         "why": "Détection après coup : le remboursement est déjà parti."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Apply an Amazon Bedrock guardrail with a denied topic that describes refunds of large amounts",
+        "text": "Apply an Amazon Bedrock guardrail to the agent. Add a denied topic that describes refunds of large amounts, and enable the prompt attack filter.",
         "why": "Un guardrail analyse du texte, il n'autorise pas un appel d'outil selon un montant et un groupe."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Associate the gateway with a policy engine in AgentCore, and write Cedar policies on the user and the tool input",
+        "text": "Associate the gateway with a policy engine in AgentCore. Write Cedar policies that evaluate the group of the user and the amount in the tool input for each call.",
         "why": "Chaque appel d'outil est intercepté à la passerelle et évalué de façon déterministe, hors du code et du prompt de l'agent."
       }
     ],
     "clues": [
       "only for amounts under 200 EUR",
-      "even if a prompt injection manipulates the agent"
+      "a prompt injection convinced the agent",
+      "enforced before the call, outside the code of the agent"
     ],
     "takeaway": "Guardrails = ce que le modèle peut dire. AgentCore Policy = ce que l'agent peut faire. AgentCore Identity = au nom de qui il agit.",
     "twist": "Et s'il fallait empêcher l'agent d'aborder un sujet ? Un guardrail avec un sujet interdit suffirait.",
@@ -1638,36 +1679,37 @@
     "domain": 2,
     "task": "2.5",
     "topic": "RAG et droits sur les documents",
-    "stem": "An internal assistant uses one Amazon Bedrock knowledge base for all departments. Employees must receive answers based only on documents that their department is allowed to read. The company wants to keep a single knowledge base. Which solution meets the requirement?",
+    "stem": "An internal assistant uses one Amazon Bedrock knowledge base that contains the documents of eight departments. Employees sign in with the corporate identity provider. A test showed that an employee of the sales department received an answer based on a confidential document of human resources. Employees must receive answers based only on documents that their department is allowed to read. The company wants to keep a single knowledge base. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Tell the model in the system prompt to ignore passages that belong to the other departments",
+        "text": "Send the department of the employee in the system prompt. Tell the model to ignore the passages that belong to the other departments, and add a guardrail to the answers.",
         "why": "Les passages interdits arrivent quand même au modèle, et une injection peut les faire ressortir."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Store the department as document metadata, and have the backend apply a metadata filter from the authenticated identity",
+        "text": "Store the department of each document as metadata. Have the backend add a metadata filter to each query, based on the department in the verified token of the employee.",
         "why": "Le filtre s'applique avant la génération : le modèle ne reçoit jamais un passage interdit. Il vient du backend, pas de l'utilisateur."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Encrypt the knowledge base with a customer managed AWS KMS key, and share the key with each department",
-        "why": "Le chiffrement protège le stockage : l'assistant déchiffre tout pour tout le monde."
+        "text": "Encrypt the documents of each department with a separate customer managed AWS KMS key. Allow the knowledge base role to use the eight keys, and audit the decrypt calls.",
+        "why": "Le chiffrement protège le stockage : la base de connaissances déchiffre tout pour tout le monde."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Let each employee select a department in the user interface, and send the selection as the filter value",
+        "text": "Add a list of the departments to the user interface. Have each employee choose a department, and send the choice as the value of a metadata filter.",
         "why": "L'utilisateur pourrait choisir n'importe quel service : le filtre doit venir de son identité vérifiée."
       }
     ],
     "clues": [
       "only on documents that their department is allowed to read",
-      "single knowledge base"
+      "single knowledge base",
+      "sign in with the corporate identity provider"
     ],
     "takeaway": "En RAG, le contrôle d'accès se fait à la recherche, pas dans le prompt. Ce que le modèle n'a pas reçu, il ne peut pas le divulguer.",
     "twist": "Et si la loi imposait une séparation physique des données ? Une base de connaissances par service serait plus sûre.",
@@ -1678,36 +1720,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Autorisations dans une application",
-    "stem": "A document-sharing application authenticates its users with Amazon Cognito. Authorization rules such as \"editors can update documents in their own team\" are scattered in the code. The company wants to centralize and audit these rules outside of the code. Which service should it use?",
+    "stem": "A document-sharing application authenticates its 200,000 users with Amazon Cognito. Authorization rules such as \"editors can update documents in their own team\" are scattered over the code of 14 microservices, and an auditor could not determine who may read a given document. The company wants to centralize and audit these rules outside of the code, and to change a rule without a new deployment of the services. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS IAM policies, with one IAM user for each application user",
+        "text": "Create an IAM user for each user of the application. Express the rules as IAM policies on the S3 objects, and review them with IAM Access Analyzer.",
         "why": "IAM gère l'accès aux services AWS, pas les utilisateurs finaux d'une application."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Amazon Verified Permissions, with policies written in Cedar",
+        "text": "Create a policy store in Amazon Verified Permissions with the rules written in Cedar. Have the services ask it for a decision with the user, the action, and the document.",
         "why": "L'application demande « autorisé ou non ? », et les règles vivent dans un magasin central."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS IAM Identity Center, with one permission set for each document",
+        "text": "Add the users to AWS IAM Identity Center. Create one permission set for each team, and assign the permission sets to the groups of editors and readers.",
         "why": "Fait pour l'accès des employés aux comptes et applications."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon Cognito user pool groups, with one group for each document",
+        "text": "Create one Amazon Cognito user pool group for each team and document. Add the groups to the tokens, and have each microservice compare them with its own rules.",
         "why": "Un groupe par document ne tient pas à l'échelle et n'exprime pas les règles."
       }
     ],
     "clues": [
       "\"editors can update documents in their own team\"",
-      "outside of the code"
+      "outside of the code",
+      "without a new deployment"
     ],
     "takeaway": "Qui es-tu ? Cognito. Qu'as-tu le droit de faire dans l'application ? Verified Permissions.",
     "twist": "Et si la règle portait sur l'accès des équipes à un bucket S3 ? Ce serait le rôle d'IAM.",
@@ -1718,36 +1761,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Active Directory dans AWS",
-    "stem": "A company migrates SQL Server and .NET applications that need domain join and group policies. Users must sign in with their on-premises Active Directory accounts. The applications must keep working if the link to the data center is down for resources in AWS. Which solution should it use?",
+    "stem": "A company migrates SQL Server databases and .NET applications to Amazon EC2. The servers need domain join and group policies. Employees must sign in with their existing on-premises Active Directory accounts, which must not be duplicated. The AWS Direct Connect link to the data center has failed twice this year, and the servers and service accounts in AWS must keep working if the link to the data center is down. The team does not want to manage domain controllers in AWS. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AD Connector, pointing to the on-premises domain controllers",
+        "text": "Create an AD Connector in two subnets that points to the on-premises domain controllers, and join the servers to the on-premises domain.",
         "why": "Simple relais : sans le lien, plus d'authentification."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An Amazon Cognito user pool that is federated with the directory",
+        "text": "Create an Amazon Cognito user pool that is federated with the on-premises directory, and have the applications use its tokens.",
         "why": "Pour les utilisateurs d'applications web, sans jonction au domaine."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "AWS Managed Microsoft AD, with a trust to the on-premises domain",
+        "text": "Create an AWS Managed Microsoft AD directory for the servers and service accounts, with a trust to the on-premises domain for the employees.",
         "why": "Un vrai Active Directory dans AWS, relié par une relation d'approbation."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "IAM Identity Center with its built-in identity store and permission sets",
+        "text": "Enable AWS IAM Identity Center with its built-in directory, and synchronize the employees and the servers from the on-premises directory.",
         "why": "Ne fournit ni domaine Windows, ni stratégies de groupe."
       }
     ],
     "clues": [
       "domain join and group policies",
-      "keep working if the link to the data center is down"
+      "keep working if the link to the data center is down",
+      "does not want to manage domain controllers"
     ],
     "takeaway": "AD Connector relaie. Managed Microsoft AD héberge un vrai domaine et accepte les approbations.",
     "twist": "Et s'il suffisait de relayer les connexions vers l'annuaire local, lien toujours actif ? AD Connector serait plus léger.",
@@ -1758,36 +1802,37 @@
     "domain": 2,
     "task": "2.2",
     "topic": "Rotation des clés KMS",
-    "stem": "A regulation requires encryption keys to be rotated every 180 days. An application uses a symmetric customer managed AWS KMS key to encrypt several terabytes of data. The company wants no change in the application, and no re-encryption. What should it do?",
+    "stem": "A new regulation requires encryption keys to be rotated every 180 days. An application uses a symmetric customer managed AWS KMS key to encrypt several terabytes of data in Amazon S3 and Amazon EBS. The key ARN is written in the configuration of 40 services. The company wants no change in the services, no re-encryption of the existing data, and evidence of each rotation for the auditors. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create a new KMS key every 180 days, and delete the previous key",
+        "text": "Create a new KMS key every 180 days with an AWS Lambda function. Point an alias to the new key, and schedule the deletion of the previous key after 30 days.",
         "why": "Les anciennes données deviendraient illisibles."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Use an AWS managed key, and change its rotation period to 180 days",
+        "text": "Replace the key with the AWS managed keys of Amazon S3 and Amazon EBS. Set their rotation period to 180 days, and list the rotations with the AWS CLI.",
         "why": "La rotation d'une clé gérée par AWS ne se règle pas."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Import new key material every 180 days, and re-encrypt all of the data",
+        "text": "Create a key with imported key material. Import new material every 180 days, run a job that encrypts all of the data again, and record the date in a ticket.",
         "why": "Travail manuel et rechiffrement, justement exclus."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Enable automatic key rotation with a custom rotation period of 180 days",
+        "text": "Enable automatic rotation on the existing key with a custom period of 180 days. Use the list of key rotations and the AWS CloudTrail events as evidence.",
         "why": "Même identifiant de clé. KMS garde l'ancien matériel pour déchiffrer les données existantes."
       }
     ],
     "clues": [
       "rotated every 180 days",
-      "no re-encryption"
+      "no re-encryption",
+      "no change in the services"
     ],
     "takeaway": "Rotation automatique : même clé, ancien matériel conservé, rien à rechiffrer. Période réglable, un an par défaut.",
     "twist": "Et si la clé elle-même avait été compromise ? La rotation ne suffirait pas : il faudrait une nouvelle clé et rechiffrer les données.",
@@ -1798,36 +1843,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Vue unique de la conformité",
-    "stem": "A security team wants one dashboard with a security score for 80 accounts, based on the CIS and AWS Foundational Security Best Practices standards. It should also collect the findings of Amazon GuardDuty and Amazon Inspector. Which service should it use?",
+    "stem": "A security team wants one dashboard with a security score for 80 accounts. The score must be based on the CIS AWS Foundations Benchmark and the AWS Foundational Security Best Practices standards, and show the controls that fail in each account. The dashboard must also collect the findings of Amazon GuardDuty and Amazon Inspector in one format. New accounts must be added without manual work. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Security Hub CSPM with a delegated administrator",
+        "text": "Designate a delegated administrator for AWS Security Hub CSPM. Use central configuration to enable the two standards and the integrations in all of the accounts.",
         "why": "Contrôles par norme, score et résultats des autres services réunis pour l'organisation."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Detective with a behavior graph for all accounts",
+        "text": "Designate a delegated administrator for Amazon Detective. Enable the behavior graph for all of the accounts, and group the entities by security standard.",
         "why": "Sert à enquêter sur un incident, pas à noter la conformité."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Artifact with a notification for each new report",
+        "text": "Download the reports of the two standards from AWS Artifact for each account. Build a dashboard in Amazon QuickSight, and refresh it when a new report is available.",
         "why": "Fournit les rapports d'AWS, pas l'état de tes comptes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS CloudTrail with an organization trail and Amazon Athena",
+        "text": "Create an AWS CloudTrail organization trail. Query the events with Amazon Athena, and compute a score for each account from the number of denied calls.",
         "why": "Dit qui a fait quoi, sans norme ni score."
       }
     ],
     "clues": [
       "one dashboard with a security score",
-      "CIS and AWS Foundational Security Best Practices"
+      "CIS AWS Foundations Benchmark",
+      "findings of Amazon GuardDuty and Amazon Inspector"
     ],
     "takeaway": "Score, normes CIS ou FSBP, résultats centralisés : Security Hub CSPM.",
     "twist": "Et s'il fallait comprendre le déroulé d'une attaque précise ? Ce serait Detective.",
@@ -1838,36 +1884,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Vulnérabilités à l'échelle",
-    "stem": "A company must continuously find software vulnerabilities in the EC2 instances, container images, and Lambda functions of all accounts in its organization. New accounts must be covered automatically. Which solution has the LEAST operational overhead?",
+    "stem": "A company must continuously find software vulnerabilities in the Amazon EC2 instances, the container images in Amazon ECR, and the AWS Lambda functions of all of the accounts in its organization. A newly published vulnerability must be detected on existing resources without waiting for a weekly scan. New accounts must be covered automatically, and the security team must see the results of all of the accounts in one place. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon GuardDuty with a delegated administrator and malware protection",
+        "text": "Enable Amazon GuardDuty with a delegated administrator and automatic activation. Turn on malware protection for the instances, the containers, and the functions.",
         "why": "Détecte des menaces actives, pas des paquets vulnérables."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Open source scanners that are run every night by AWS Systems Manager Run Command",
+        "text": "Run open source vulnerability scanners every night on the instances with AWS Systems Manager Run Command. Add the same scanners to the pipelines of the images and the functions.",
         "why": "À maintenir soi-même, sans couvrir images et fonctions."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Amazon Inspector with a delegated administrator and automatic activation for new members",
+        "text": "Enable Amazon Inspector with a delegated administrator. Activate the scans of the instances, images, and functions automatically for the new members of the organization.",
         "why": "Analyse continue des trois types de ressources, activée seule pour les nouveaux comptes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Config managed rules that check the version of each of the AMIs in use",
+        "text": "Deploy AWS Config managed rules that compare the AMI, the image tag, and the runtime of each resource with an approved list. Aggregate the results in one account.",
         "why": "Vérifie une configuration, pas les vulnérabilités des logiciels."
       }
     ],
     "clues": [
       "software vulnerabilities",
-      "New accounts must be covered automatically"
+      "New accounts must be covered automatically",
+      "without waiting for a weekly scan"
     ],
     "takeaway": "Vulnérabilités (CVE) : Inspector trouve, Patch Manager corrige.",
     "twist": "Et s'il fallait aussi installer les correctifs ? Patch Manager prendrait le relais.",
@@ -1878,36 +1925,37 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Fuite de données par DNS",
-    "stem": "A threat model shows that malware on Amazon EC2 instances could send stolen data inside DNS queries to a domain owned by an attacker. The instances use the DNS resolver of the VPC. Which control blocks this path with the LEAST effort?",
+    "stem": "A threat model shows that malware on Amazon EC2 instances could send stolen data inside DNS queries to a domain that an attacker owns. The instances run in private subnets of 25 VPCs without internet access, but they use the DNS resolver of the VPC, which resolves public names. The company wants to allow only a list of approved domains, log the blocked queries, and apply the same rules to all of the VPCs. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Security groups that deny outbound traffic on port 53",
+        "text": "Add outbound rules to the security groups of the instances that deny the traffic on port 53, and allow it only to the addresses of the approved domains.",
         "why": "Les security groups ne filtrent pas les requêtes vers le résolveur du VPC, et ne savent pas refuser."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "VPC Flow Logs that are sent to a central bucket",
+        "text": "Enable VPC Flow Logs in all of the VPCs with a central S3 bucket. Create an alarm that is triggered when an instance sends many small packets.",
         "why": "Ils ne montrent pas les noms demandés et ne bloquent rien."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Route 53 Resolver DNS Firewall rules that block unapproved domains",
+        "text": "Create Route 53 Resolver DNS Firewall rules that allow the approved domains and block all others. Share the rule group with the VPCs, and enable query logging.",
         "why": "Il filtre les requêtes faites au résolveur du VPC : le nom interdit n'est jamais résolu."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS WAF on the load balancer of the application",
+        "text": "Associate an AWS WAF web ACL with the load balancers of the applications. Add a rule that inspects the requests for the names of the known malicious domains.",
         "why": "WAF regarde les requêtes web entrantes, pas le DNS sortant."
       }
     ],
     "clues": [
       "inside DNS queries",
-      "the DNS resolver of the VPC"
+      "the DNS resolver of the VPC",
+      "only a list of approved domains"
     ],
     "takeaway": "Fuite par DNS : Resolver DNS Firewall.",
     "twist": "Et si le logiciel contournait le résolveur en appelant un autre serveur DNS ? AWS Network Firewall bloquerait cette sortie.",
@@ -1918,36 +1966,37 @@
     "domain": 2,
     "task": "2.3",
     "topic": "Partager un Transit Gateway",
-    "stem": "A network account owns an AWS Transit Gateway. Teams in 50 workload accounts must connect their own VPCs to it, while only the network team controls the routing between VPCs. Which solution should be used?",
+    "stem": "A network account owns an AWS Transit Gateway that connects 50 workload accounts to the data center. Today the network team creates each VPC attachment by hand after a ticket, which takes a week. Teams must be able to connect their own VPCs from their own accounts. Only the network team may control which VPCs can communicate with each other, and an unexpected attachment must not be able to reach anything before a review. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create one transit gateway in each account and peer them all",
+        "text": "Have each account create its own transit gateway for its VPCs. Peer the 50 transit gateways with the one in the network account, and exchange static routes.",
         "why": "50 Transit Gateways à relier entre eux : le routage central disparaît."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Give the teams a cross-account role with full access to the network account",
+        "text": "Create a role in the network account that the teams can assume with permissions on the transit gateway. Record the changes that they make with AWS CloudTrail.",
         "why": "Les équipes pourraient modifier le routage, ce qui est justement interdit."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Attach a resource-based policy to the transit gateway route table",
+        "text": "Attach a resource-based policy to the transit gateway route table that lists the 50 accounts. Allow each account to add the association and the routes of its VPC.",
         "why": "Le partage d'un Transit Gateway passe par AWS RAM, pas par une politique sur sa table."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Share the transit gateway through AWS RAM, and let each account create its VPC attachment",
-        "why": "Chaque équipe raccorde son VPC, et les tables de routage restent dans le compte réseau."
+        "text": "Share the transit gateway through AWS RAM, and let the teams create the attachments. Turn off the default association and propagation, and keep the route tables in the network account.",
+        "why": "Chaque équipe raccorde son VPC, et les tables de routage restent dans le compte réseau. Sans association par défaut, un nouvel attachment ne joint rien avant la revue."
       }
     ],
     "clues": [
-      "connect their own VPCs",
-      "only the network team controls the routing"
+      "connect their own VPCs from their own accounts",
+      "Only the network team may control",
+      "before a review"
     ],
     "takeaway": "Transit Gateway partagé : AWS RAM pour l'accès, attachments dans les comptes, routage au centre.",
     "twist": "Et si les équipes ne devaient gérer aucun VPC ? On partagerait des sous-réseaux par AWS RAM.",
@@ -1958,36 +2007,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Un bucket, des centaines d'applications",
-    "stem": "A shared Amazon S3 bucket is used by 300 applications, and each one needs different permissions on its own prefix. The bucket policy is close to its size limit and is difficult to review. Some applications must have access only from their VPC. Which solution is the MOST manageable?",
+    "stem": "A shared Amazon S3 bucket is used by 300 applications in 20 accounts, and each application needs different permissions on its own prefix. The bucket policy is close to its size limit, and a recent error in it interrupted all of the applications. Some applications must have access only from their VPC. The company wants the permissions of each application to be managed and reviewed separately, without moving the data. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Copy the data into 300 buckets, one for each application",
-        "why": "Les données seraient dupliquées et à synchroniser."
+        "text": "Copy the data of each application to its own bucket with S3 Batch Operations. Write one short policy for each of the 300 buckets, and delete the shared bucket.",
+        "why": "Les données seraient déplacées, ce que l'énoncé exclut, et 300 buckets sont à gérer."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Create an S3 access point for each application, with its own policy",
+        "text": "Delegate the access control of the bucket to its access points. Create an access point with its own policy for each application, and limit some of them to a VPC.",
         "why": "Chaque application a son nom d'accès et sa politique ; un access point peut être limité à un VPC."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Replace the bucket policy with object ACLs",
+        "text": "Replace the bucket policy with access control lists on the objects. Give each account the permissions on the objects of its prefix when the objects are uploaded.",
         "why": "Les ACL sont déconseillées et encore plus dures à relire."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Generate presigned URLs for every object",
+        "text": "Remove the permissions of the applications from the bucket policy. Have a central service generate presigned URLs for every object that an application requests.",
         "why": "Des liens temporaires ne remplacent pas des droits permanents."
       }
     ],
     "clues": [
       "close to its size limit",
-      "only from their VPC"
+      "only from their VPC",
+      "managed and reviewed separately"
     ],
     "takeaway": "Beaucoup de consommateurs sur un bucket partagé : un access point par application.",
     "twist": "Et si les droits devaient suivre les groupes de l'annuaire d'entreprise ? Ce serait S3 Access Grants.",
@@ -1998,36 +2048,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Administrer sans port ouvert",
-    "stem": "Administrators connect with SSH to private Amazon EC2 instances through a bastion host. The security team wants to remove the bastion, close all inbound ports, stop managing SSH keys, and record the sessions. Which solution meets these requirements?",
+    "stem": "Forty administrators connect with SSH to 600 private Amazon EC2 instances through a bastion host. The keys are shared, and an audit could not determine who ran a command that deleted data. The security team wants to remove the bastion host, close all inbound ports, stop managing SSH keys, and record the commands of each session with the identity of the administrator. The administrators already sign in to AWS with federated roles. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An EC2 Instance Connect Endpoint with a security group that allows port 22",
+        "text": "Create an EC2 Instance Connect Endpoint in the VPC. Allow port 22 from the endpoint in the security groups, and push a temporary key for each connection.",
         "why": "Le bastion disparaît, mais le port 22 reste ouvert et la session n'est pas enregistrée."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An AWS Client VPN endpoint in the private subnets",
+        "text": "Create an AWS Client VPN endpoint that is associated with the private subnets. Authenticate the administrators with SAML, and allow SSH from the VPN address range.",
         "why": "Le réseau devient accessible, mais SSH, ses clés et son port restent."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "AWS Systems Manager Session Manager, with session logs sent to Amazon S3",
+        "text": "Use AWS Systems Manager Session Manager with an instance profile for the agent. Control the access with IAM, and send the session logs to an encrypted S3 bucket.",
         "why": "L'agent ouvre une connexion sortante : ni port entrant, ni clé, et les sessions sont journalisées."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "A Network Load Balancer that forwards SSH to the instances",
+        "text": "Place an internal Network Load Balancer in front of the instances. Forward SSH to them on separate ports, and record the connections with VPC Flow Logs.",
         "why": "C'est un nouvel accès entrant, l'inverse de la demande."
       }
     ],
     "clues": [
       "close all inbound ports",
-      "record the sessions"
+      "stop managing SSH keys",
+      "record the commands of each session"
     ],
     "takeaway": "Accès aux serveurs sans port, sans clé et avec journal : Session Manager.",
     "twist": "Et sans accès internet dans le sous-réseau ? Il faudrait des interface endpoints pour Systems Manager.",
@@ -2038,39 +2089,40 @@
     "domain": 2,
     "task": "2.4",
     "topic": "Bloquer internet pour tous les VPC",
-    "stem": "A company wants to prevent every VPC in a Region from being reached from the internet, even if a developer adds an internet gateway and a permissive security group. Workloads must still start outbound connections through NAT gateways. Which solution requires the LEAST operational effort?",
+    "stem": "A company has 300 VPCs in one Region. A developer recently attached an internet gateway to a private VPC and opened a security group, which exposed a database. The company wants to prevent every VPC in the Region from being reached from the internet, even if a developer makes the same mistake. Workloads must still start outbound connections through NAT gateways, and two VPCs that host public websites must keep working. Which solution will meet these requirements with the LEAST operational effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A network ACL that denies inbound traffic on each subnet",
+        "text": "Add a network ACL that denies the inbound traffic from the internet to each subnet, except in the two public VPCs. Restore the rules every night with AWS Lambda.",
         "why": "Il faut la maintenir sur chaque sous-réseau, et un développeur peut la changer."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Network Firewall in each VPC",
+        "text": "Deploy AWS Network Firewall in each VPC. Create a policy that drops the connections that start on the internet, and manage it with AWS Firewall Manager.",
         "why": "Efficace, mais coûteux et long à déployer partout."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "VPC Flow Logs with an alarm on inbound traffic",
+        "text": "Enable VPC Flow Logs for all of the VPCs. Create an alarm on the inbound traffic from public addresses, and have the security team detach the internet gateway.",
         "why": "C'est une détection, pas un blocage."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "VPC Block Public Access in ingress-only mode",
-        "why": "Un seul réglage bloque l'entrée depuis internet et laisse sortir par les NAT gateways."
+        "text": "Turn on VPC Block Public Access in ingress-only mode for the Region in each account, and create an exclusion for the two VPCs that host the public websites.",
+        "why": "Un seul réglage bloque l'entrée depuis internet et laisse sortir par les NAT gateways. L'exclusion garde ouverts les deux VPC publics."
       }
     ],
     "clues": [
-      "every VPC in a Region",
-      "still start outbound connections"
+      "every VPC in the Region",
+      "still start outbound connections",
+      "two VPCs that host public websites"
     ],
     "takeaway": "Interdire l'entrée internet partout : VPC Block Public Access, mode ingress-only.",
-    "twist": "Et si un seul VPC devait rester public ? Il suffirait de créer une exclusion pour lui.",
+    "twist": "Et s'il fallait aussi couper toute sortie vers internet ? Le mode bidirectionnel de VPC Block Public Access bloquerait les deux sens.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html"
   },
   {
@@ -2078,36 +2130,37 @@
     "domain": 2,
     "task": "2.1",
     "topic": "Vidéos réservées aux abonnés",
-    "stem": "A streaming site delivers videos through Amazon CloudFront. Each video consists of thousands of small segment files. Only subscribers may watch them, for a limited time, and the existing file URLs must not change. Which solution should the company use?",
+    "stem": "A streaming site delivers videos through Amazon CloudFront from a private Amazon S3 bucket. Each video consists of several thousand small segment files that the player requests one after another. Only subscribers may watch the videos, and their access must end after 6 hours. The player and the manifest files come from a vendor, so the existing file URLs must not change. The company wants to keep the cache hit ratio high. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "CloudFront signed cookies",
+        "text": "Issue CloudFront signed cookies after the sign-in of the subscriber, with a custom policy that covers the path of the video and expires after 6 hours.",
         "why": "Un cookie ouvre l'accès à de nombreux fichiers sans modifier leurs URL."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "CloudFront signed URLs for each segment",
+        "text": "Generate CloudFront signed URLs for each segment when the player starts, with an expiration of 6 hours, and rewrite the manifest files with these URLs.",
         "why": "Il faudrait signer des milliers d'URL, qui changeraient toutes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Amazon S3 presigned URLs",
+        "text": "Generate Amazon S3 presigned URLs for each segment with an expiration of 6 hours, and have the player read the segments directly from the bucket.",
         "why": "Elles mènent à S3 et contournent CloudFront et son cache."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "CloudFront geo restriction",
+        "text": "Configure a CloudFront geographic restriction for the countries of the subscribers, and invalidate the files of a video 6 hours after its first request.",
         "why": "Elle filtre par pays, pas par abonné."
       }
     ],
     "clues": [
-      "thousands of small segment files",
-      "URLs must not change"
+      "several thousand small segment files",
+      "file URLs must not change",
+      "must end after 6 hours"
     ],
     "takeaway": "Beaucoup de fichiers : signed cookies. Un seul fichier : signed URL.",
     "twist": "Et pour un seul installeur à télécharger ? Une signed URL suffirait.",

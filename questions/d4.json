@@ -4,36 +4,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Vagues de migration",
-    "stem": "A company plans to migrate 900 servers. Nobody knows the dependencies between the applications, and a previous attempt failed because related servers moved separately. What should the solutions architect do FIRST?",
+    "stem": "A company plans to migrate 900 servers from two data centers to AWS in 18 months. A first attempt failed, because a billing application was moved without the reporting servers and the file share that it depends on. Nobody knows the dependencies between the applications, and the inventory is a spreadsheet that is three years old. Management wants a plan with groups of servers that can move together. What should the solutions architect do FIRST?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Migrate the 50 smallest servers immediately, and discover the dependencies when an application fails",
+        "text": "Migrate the 50 smallest servers immediately to show progress. Discover their dependencies when an application fails, and update the spreadsheet after each incident.",
         "why": "On reproduirait l'échec précédent."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Collect utilization and network dependency data with discovery tooling, then group the applications into waves",
+        "text": "Collect utilization and network connection data from the servers with discovery tooling, and use the dependencies to group the applications into waves.",
         "why": "Les dépendances réelles déterminent les groupes à déplacer ensemble. AWS Transform couvre aujourd'hui la découverte, l'analyse des dépendances et les vagues."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Order an AWS Direct Connect connection, and replicate all of the 900 servers in a single weekend",
+        "text": "Order an AWS Direct Connect connection, replicate all of the 900 servers during the first months, and cut over the two data centers in a single weekend.",
         "why": "Un « big bang » sans connaissance des dépendances."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Refactor all of the applications to serverless so that the dependencies between servers disappear",
+        "text": "Refactor the applications to AWS Lambda and Amazon DynamoDB before the migration, so that the dependencies between the servers disappear.",
         "why": "Énorme projet, et les dépendances fonctionnelles demeurent."
       }
     ],
     "clues": [
       "Nobody knows the dependencies",
-      "do FIRST"
+      "groups of servers that can move together",
+      "three years old"
     ],
     "takeaway": "Évaluer, mobiliser, migrer. On découvre d'abord, on regroupe par dépendances, on commence par une vague simple. Application Discovery Service est fermé aux nouveaux clients depuis novembre 2025 : AWS Transform prend le relais.",
     "twist": "Et si les dépendances étaient déjà documentées ? On passerait directement à une première vague, petite et simple.",
@@ -44,36 +45,43 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Rehost avec MGN",
-    "stem": "A company must move 200 physical and virtual servers to Amazon EC2 in three months, without application changes. Cutover downtime must be measured in minutes, and tests must not affect the source servers. Which solution should be used?",
+    "stem": "A company must move 200 physical and virtual servers to Amazon EC2 within three months, because the lease of its data center ends. The applications cannot be changed. The cutover downtime of each server must be measured in minutes, and every server must be tested on AWS before the cutover without any effect on the source server. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Transform MGN (formerly AWS Application Migration Service), with continuous replication and test launches",
-        "why": "Réplication continue par blocs, instances de test isolées, puis bascule en quelques minutes."
+        "text": "Install the agent of AWS Transform MGN (formerly AWS Application Migration Service) on the servers, and replicate their disks continuously to a staging area.",
+        "why": "Réplication continue par blocs pendant que le serveur source travaille : à la bascule, il ne reste que les dernières écritures."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Elastic Beanstalk, with a new environment for each of the applications to migrate",
+        "text": "Create an AWS Elastic Beanstalk environment for each application, and deploy the application packages from the source servers to it.",
         "why": "Il faudrait reconditionner chaque application."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "VM Import/Export, with an image export of each of the servers during the cutover weekend",
+        "text": "Export an image of each server with VM Import/Export during the cutover weekend, and create an AMI from each of the images.",
         "why": "L'export hors ligne impose des heures d'arrêt."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS DataSync, with a scheduled task that copies the system disks to Amazon S3 buckets",
+        "text": "Copy the system disks to Amazon S3 with scheduled AWS DataSync tasks, and start the instances from the copied files.",
         "why": "DataSync copie des fichiers, il ne crée pas de serveur démarrable."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Launch test instances from the replicated data in an isolated subnet, and launch the cutover instances after the tests are successful.",
+        "why": "Les instances de test partent des données répliquées, sans toucher à la source. La bascule prend ensuite quelques minutes."
       }
     ],
     "clues": [
-      "without application changes",
-      "Cutover downtime must be measured in minutes"
+      "The applications cannot be changed",
+      "measured in minutes",
+      "without any effect on the source server"
     ],
     "takeaway": "Rehost de serveurs entiers : MGN. Fichiers : DataSync. Bases de données : DMS.",
     "twist": "Et s'il s'agissait d'une seule machine virtuelle, avec un week-end d'arrêt possible ? VM Import/Export suffirait.",
@@ -84,42 +92,43 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Base hétérogène",
-    "stem": "A company migrates a 6 TB Oracle database with many PL/SQL procedures to Amazon Aurora PostgreSQL. Downtime must be under 30 minutes. Which TWO steps should be part of the plan? (Select TWO.)",
+    "stem": "A company migrates a 6 TB on-premises Oracle database to Amazon Aurora PostgreSQL to stop paying for licenses. The database contains 400 PL/SQL procedures and receives writes 24 hours a day. The business accepts a downtime of less than 30 minutes. The network link can transfer the full database in about two days. Which combination of steps should be part of the migration plan? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create an Aurora read replica of the on-premises Oracle database, and promote it at the cutover",
+        "text": "Create an Aurora read replica of the on-premises Oracle database over the network link, and promote the replica during the cutover.",
         "why": "Aurora PostgreSQL ne peut pas répliquer une base Oracle."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Use AWS DMS for a full load followed by change data capture until the cutover",
+        "text": "Create an AWS DMS task that performs a full load and then change data capture, and stop the source when the target has caught up.",
         "why": "La copie initiale tourne pendant que la source vit, puis la CDC réduit l'arrêt à la bascule finale."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Export all of the tables to CSV files on the cutover day, and load them with a parallel job",
+        "text": "Export the tables to CSV files on the day of the cutover, upload them to Amazon S3, and load them into Aurora with parallel jobs.",
         "why": "Exporter et charger 6 To ne tient pas en 30 minutes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Restore an Oracle RMAN backup directly to the Aurora PostgreSQL cluster during the cutover",
+        "text": "Take an Oracle RMAN backup during the night, and restore it directly to the Aurora PostgreSQL cluster from Amazon S3.",
         "why": "Un format de sauvegarde Oracle n'est pas lisible par PostgreSQL."
       },
       {
         "id": "e",
         "ok": true,
-        "text": "Convert the schema and the procedures with the AWS schema conversion tooling, and fix the remaining objects manually",
+        "text": "Convert the schema and the procedures with the AWS schema conversion tooling, and rewrite by hand the objects that it cannot convert.",
         "why": "Les moteurs diffèrent : schéma et code doivent être convertis, et une partie reste toujours à la main."
       }
     ],
     "clues": [
-      "Oracle database with many PL/SQL procedures",
-      "Downtime must be under 30 minutes"
+      "400 PL/SQL procedures",
+      "receives writes 24 hours a day",
+      "downtime of less than 30 minutes"
     ],
     "takeaway": "Migration hétérogène : convertir le schéma d'abord, puis DMS full load + CDC pour un arrêt minimal.",
     "twist": "Et si la cible était aussi Oracle ? Aucune conversion de schéma : les outils natifs ou DMS suffiraient.",
@@ -130,30 +139,30 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Lien trop lent",
-    "stem": "A company must move 400 TB of archives to Amazon S3 within 6 weeks. Its internet link offers 200 Mbps of usable bandwidth, and new connectivity takes 3 months to install. How should the architect determine the approach?",
+    "stem": "A film archive must move 400 TB of digitized reels to Amazon S3 within 6 weeks, before its storage contract ends. The internet link offers 200 Mbps of usable bandwidth, and the provider needs 3 months to install a faster connection. The files are already compressed. An AWS Data Transfer Terminal is located in the same city, and the archive owns enough fast portable drives for the data. Which solution will meet the deadline?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Enable S3 Transfer Acceleration, which removes the bandwidth limit of the local internet link",
+        "text": "Enable S3 Transfer Acceleration on the bucket, and upload the files in parallel with multipart uploads through the nearest CloudFront edge location.",
         "why": "Il optimise le trajet, pas la capacité de ton lien."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Estimate the transfer time, about 185 days on this link, and select an offline or physical transfer option",
-        "why": "400 To à 200 Mbit/s = 3,2 x 10^15 bits / 2 x 10^8, soit environ 185 jours. Il faut un transfert physique, par exemple apporter ses disques dans un AWS Data Transfer Terminal."
+        "text": "Copy the files to the portable drives, reserve a session at the AWS Data Transfer Terminal, and upload the files to Amazon S3 from there.",
+        "why": "400 To à 200 Mbit/s = 3,2 x 10^15 bits / 2 x 10^8, soit environ 185 jours. Il faut un transfert physique : on apporte ses disques à un lieu relié à AWS à très haut débit."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Start an AWS DataSync task on the current link, because compression will reduce the time to 6 weeks",
+        "text": "Deploy an AWS DataSync agent, and start a task on the current link with compression enabled and without a bandwidth limit.",
         "why": "Il faudrait diviser le volume par plus de quatre : illusoire pour des archives."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Order a Direct Connect connection, and start the copy as soon as the connection is available",
+        "text": "Order an AWS Direct Connect connection with 10 Gbps, and start the copy with AWS DataSync as soon as the connection is available.",
         "why": "Trois mois d'attente dépassent déjà l'échéance."
       }
     ],
@@ -171,36 +180,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Strangler fig",
-    "stem": "A company wants to replace a large monolithic application with microservices over 18 months. Business features must keep shipping, and each change must be reversible. Which approach should be used?",
+    "stem": "A retailer wants to replace a large monolithic application with microservices over 18 months. The application receives new business features every two weeks, and this pace must be maintained. The company wants to deliver value during the project, and each change must be reversible within minutes if a new service does not work as expected. Which approach should the company use?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Copy the monolith into 12 containers, and give each container the name of a microservice",
+        "text": "Package the monolith as a container image. Run 12 copies of it on Amazon ECS, and give each copy the name and the URL of a future microservice.",
         "why": "Même code couplé, multiplié par douze."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Put a routing layer in front of the monolith, and move one capability at a time to new services",
+        "text": "Put a routing layer in front of the monolith. Move one capability at a time to a new service, and route its requests to the service when it is ready.",
         "why": "C'est le « strangler fig » : on détourne le trafic fonction par fonction, avec un retour arrière simple."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Freeze the features for 18 months, rewrite the whole application, and switch over in one night",
+        "text": "Stop the development of new features. Rewrite the application as microservices in a separate environment, and switch all of the users in one night.",
         "why": "Gel des fonctionnalités et bascule risquée : exactement à éviter."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Split the database first into 12 databases, and let the monolith use distributed transactions",
+        "text": "Split the database of the monolith into 12 databases first. Use distributed transactions in the monolith, and extract the services when the data is stable.",
         "why": "On commence par le plus risqué, sans valeur livrée."
       }
     ],
     "clues": [
-      "must keep shipping",
-      "each change must be reversible"
+      "this pace must be maintained",
+      "deliver value during the project",
+      "reversible within minutes"
     ],
     "takeaway": "Moderniser sans tout arrêter : façade de routage + extraction progressive + retour arrière.",
     "twist": "Et pour une petite application que deux personnes réécrivent en un mois ? Une bascule unique serait raisonnable.",
@@ -211,36 +221,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Choisir la stratégie",
-    "stem": "During a portfolio review, a company finds an internal HR application on aging servers. It is customized very little, its license expires in 6 months, and a leading SaaS product offers the same features. Which migration strategy is the MOST appropriate?",
+    "stem": "During a portfolio review, a company finds an internal HR application that runs on servers at the end of their life. The application is customized very little, and its license expires in 6 months. A leading SaaS product offers the same features and can import the data. The IT team wants to stop operating servers for functions that do not differentiate the company. Which migration strategy is the MOST appropriate for this application?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Repurchase",
+        "text": "Repurchase: subscribe to the SaaS product, import the data, and decommission the servers before the license expires",
         "why": "On remplace par un produit SaaS équivalent (« drop and shop ») : ni serveur ni licence à renouveler."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Retain",
+        "text": "Retain: keep the application in the data center, renew the license for one year, and review the decision after the other migrations",
         "why": "Garder l'existant laisse entiers le vieux matériel et la licence."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Refactor",
+        "text": "Refactor: rewrite the application as serverless functions with the same features, and migrate the data to Amazon DynamoDB",
         "why": "Réécrire une application RH standard n'apporte aucun avantage."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Rehost",
+        "text": "Rehost: replicate the servers to Amazon EC2 with block-level replication, and renew the license of the application there",
         "why": "L'application serait déplacée telle quelle, avec une licence à renouveler."
       }
     ],
     "clues": [
       "customized very little",
-      "leading SaaS product offers the same features"
+      "A leading SaaS product offers the same features",
+      "stop operating servers"
     ],
     "takeaway": "Les 7 R : retire, retain, rehost, relocate, repurchase, replatform, refactor.",
     "twist": "Et si plus personne n'utilisait l'application ? Ce serait Retire : on l'arrête.",
@@ -251,36 +262,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Replatform",
-    "stem": "A company migrates a web application that uses a self-managed MySQL database on virtual machines. The team spends hours each week on backups, patches, and failover tests. It wants to reduce this work without rewriting the application. Which target should be used?",
+    "stem": "A company migrates a web application with a self-managed MySQL 8.0 database from virtual machines to AWS. The database team spends 15 hours each week on backups, patches, and failover tests, and wants to reduce this work as much as possible. The application uses standard MySQL drivers, needs automatic failover between Availability Zones, and must not be rewritten. The team does not need access to the operating system. Which database target will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon Redshift Serverless with a scheduled query",
+        "text": "Amazon Redshift Serverless, with the tables loaded from Amazon S3 and a scheduled query that replaces the current backups",
         "why": "Un entrepôt analytique, inadapté au transactionnel."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Amazon RDS for MySQL in a Multi-AZ deployment",
+        "text": "Amazon RDS for MySQL in a Multi-AZ deployment, with automated backups and a weekly maintenance window",
         "why": "Même moteur : on ne change que la chaîne de connexion. Sauvegardes, correctifs et bascule sont gérés."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "MySQL on Amazon EC2 instances in two Availability Zones",
+        "text": "MySQL 8.0 on Amazon EC2 instances in two Availability Zones, with asynchronous replication and a failover script that the team maintains",
         "why": "Toute l'exploitation reste à ta charge."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon DynamoDB with global tables in two Regions",
+        "text": "Amazon DynamoDB with point-in-time recovery, and one table for each of the tables of the current database",
         "why": "Il faudrait réécrire l'accès aux données."
       }
     ],
     "clues": [
       "backups, patches, and failover tests",
-      "without rewriting the application"
+      "must not be rewritten",
+      "does not need access to the operating system"
     ],
     "takeaway": "Replatform = « lift, tinker and shift » : un service géré compatible, presque aucun changement de code.",
     "twist": "Et si l'équipe avait besoin d'un accès au système d'exploitation ? MySQL sur EC2 redeviendrait nécessaire.",
@@ -291,36 +303,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Mainframe",
-    "stem": "An insurance company wants to modernize a COBOL mainframe application. The original developers have retired, and little documentation exists. The company wants to accelerate code analysis, documentation, and transformation to Java. Which AWS offering is designed for this?",
+    "stem": "An insurance company wants to modernize a COBOL application with 8 million lines of code that runs on an IBM mainframe. The original developers have retired, and little documentation exists. The company wants to understand the business rules first, then divide the application into domains and transform the code to Java in phases. It wants to accelerate the analysis, the documentation, and the transformation. Which AWS offering is designed for this work?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Transform MGN",
+        "text": "AWS Transform MGN, with an agent on the mainframe that replicates its disks to Amazon EC2 instances",
         "why": "Il réplique des serveurs x86, pas des mainframes."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "AWS Transform for mainframe",
+        "text": "AWS Transform for mainframe, with its agents for code analysis, documentation, decomposition, and refactoring",
         "why": "Ses agents analysent le code, produisent la documentation, découpent en domaines et transforment le COBOL en Java."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Database Migration Service",
+        "text": "AWS Database Migration Service, with a homogeneous migration of the Db2 tables to Amazon Aurora PostgreSQL",
         "why": "Il déplace des données, sans toucher au code COBOL."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon WorkSpaces Applications with a terminal emulator",
+        "text": "Amazon WorkSpaces Applications, with a terminal emulator that gives the employees access to the current screens from a browser",
         "why": "On modernise l'accès à l'écran, pas l'application."
       }
     ],
     "clues": [
-      "COBOL mainframe application",
-      "transformation to Java"
+      "COBOL application",
+      "little documentation exists",
+      "transform the code to Java"
     ],
     "takeaway": "AWS Transform : mainframe, VMware et .NET, avec l'aide d'agents IA.",
     "twist": "Et s'il s'agissait de serveurs x86 à déplacer tels quels ? Ce serait AWS Transform MGN.",
@@ -331,36 +344,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Stratégies de reprise",
-    "stem": "A company needs a disaster recovery plan in a second Region with an RTO of 15 minutes and an RPO of 1 minute. Costs must be as low as possible, but a reduced copy of the workload may run at all times. Which strategy fits BEST?",
+    "stem": "A company needs a disaster recovery plan in a second Region for an order application on Amazon ECS and Amazon Aurora. The business requires an RTO of 15 minutes and an RPO of 1 minute. The costs must be as low as possible, but a reduced copy of the application may run in the second Region at all times. The team wants to test the copy with real requests every week. Which strategy will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Pilot light without automation",
+        "text": "Pilot light: replicate the Aurora data to the second Region, and create the ECS services and load balancers by hand from a runbook during a disaster.",
         "why": "Les serveurs sont éteints ou à créer : 15 minutes sans automatisation, c'est trop risqué."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Backup and restore",
+        "text": "Backup and restore: copy the Aurora snapshots to the second Region every hour, and deploy the infrastructure from templates during a disaster.",
         "why": "Peu coûteux, mais recréer l'infrastructure et restaurer les données prend des heures, pas 15 minutes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Multi-site active/active",
+        "text": "Multi-site active/active: run the application at full capacity in the two Regions, and serve half of the users from each of them all the time.",
         "why": "RTO proche de zéro, mais le coût est maximal, plus que nécessaire."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Warm standby",
+        "text": "Warm standby: replicate the Aurora data, run a small copy of the application in the second Region, and scale it out during a disaster.",
         "why": "Une version réduite mais fonctionnelle tourne en permanence : il suffit d'augmenter la capacité et de basculer, en quelques minutes."
       }
     ],
     "clues": [
       "RTO of 15 minutes",
-      "a reduced copy of the workload may run at all times"
+      "a reduced copy of the application may run",
+      "with real requests every week"
     ],
     "takeaway": "Du moins cher au plus rapide : backup and restore, pilot light, warm standby, active/active.",
     "twist": "Et avec un RTO de 8 heures ? Sauvegarde et restauration suffiraient, pour bien moins cher.",
@@ -371,36 +385,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Elastic Disaster Recovery",
-    "stem": "A company runs 150 servers on premises, some with legacy databases. It wants to use AWS as a recovery site with an RPO of seconds and an RTO of minutes, without paying for full-size standby servers. Which solution meets these requirements?",
+    "stem": "A manufacturer runs 150 on-premises servers, some of them with legacy databases that have no replication feature. It wants to use AWS as a recovery site with an RPO of seconds and an RTO of minutes. The recovery must be tested twice per year without stopping production. The company does not want to pay for servers of full size while no disaster occurs. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon EC2 instances of the same size that run at all times behind a Network Load Balancer",
+        "text": "Run Amazon EC2 instances of the same size for all of the servers behind a Network Load Balancer, and synchronize the files with a scheduled script every minute.",
         "why": "Il faut payer 150 serveurs en permanence."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Backup with a daily backup plan and a copy to a vault in the recovery Region",
+        "text": "Create an AWS Backup plan for the servers through a backup gateway, with a daily backup and a copy to a vault in the recovery Region.",
         "why": "Un RPO d'un jour, et une restauration en heures."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Storage Gateway with a Tape Gateway that stores the server images on virtual tapes",
+        "text": "Write images of the servers to virtual tapes with an AWS Storage Gateway Tape Gateway, and restore them to Amazon EC2 during a disaster.",
         "why": "Restaurer des images depuis des bandes prend des heures."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS Elastic Disaster Recovery with continuous replication to a low-cost staging area",
+        "text": "Replicate the servers continuously with AWS Elastic Disaster Recovery to a low-cost staging area, and launch full instances only for drills or a disaster.",
         "why": "Réplication par blocs vers une zone d'attente légère. Les instances complètes ne démarrent qu'en test ou en sinistre."
       }
     ],
     "clues": [
       "RPO of seconds",
-      "without paying for full-size standby servers"
+      "without stopping production",
+      "does not want to pay for servers of full size"
     ],
     "takeaway": "RPO en secondes, RTO en minutes, coût d'attente minimal, serveurs entiers : AWS Elastic Disaster Recovery.",
     "twist": "Et si une perte d'un jour de données était acceptée ? AWS Backup coûterait moins.",
@@ -411,36 +426,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Bascule contrôlée",
-    "stem": "A trading application runs in two Regions. During an impairment, operators need to shift traffic with a highly reliable manual switch, with safety rules that prevent turning off both Regions. The switch must not depend on the control plane of the impaired Region. Which solution should be used?",
+    "stem": "A trading application runs active/active in two Regions behind Amazon Route 53. During a partial impairment, operators must be able to stop the traffic to one Region with a manual switch. The switch must not depend on the control plane of the impaired Region. Last year, an operator turned off both Regions by mistake during an exercise, and the company wants to make this impossible. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon Route 53 weighted records that operators edit in the console during the event",
+        "text": "Use Route 53 weighted records. Have the operators set the weight of the impaired Region to zero in the console, after a second operator has approved the change.",
         "why": "On dépendrait du plan de contrôle, sans garde-fou contre une erreur."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Amazon Application Recovery Controller routing controls with safety rules",
+        "text": "Use routing controls in Amazon Application Recovery Controller, linked to Route 53 health checks, with a safety rule that keeps at least one Region on.",
         "why": "Des interrupteurs hébergés sur un plan de données réparti sur cinq Régions, avec des règles qui interdisent l'état dangereux."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An Auto Scaling group in each Region with a scheduled action that starts at midnight",
+        "text": "Use an Auto Scaling group in each Region. Have the operators set the desired capacity of the impaired Region to zero with a scheduled action.",
         "why": "Sans rapport avec un aiguillage du trafic."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An AWS Lambda function in the primary Region that updates the DNS records on demand",
+        "text": "Use an AWS Lambda function in the primary Region that updates the Route 53 records, with a check of the state of the other Region in its code.",
         "why": "Elle est dans la Région en panne."
       }
     ],
     "clues": [
+      "with a manual switch",
       "must not depend on the control plane of the impaired Region",
-      "safety rules"
+      "turned off both Regions by mistake"
     ],
     "takeaway": "En crise, appuie-toi sur le plan de données, jamais sur le plan de contrôle.",
     "twist": "Et si une bascule automatique sur panne franche suffisait ? Des enregistrements failover Route 53 feraient l'affaire.",
@@ -451,35 +467,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Bascule DNS",
-    "stem": "A website runs in a primary Region behind an Application Load Balancer. A static maintenance page is hosted in Amazon S3. Users must be sent to the static page automatically if the primary endpoint is unhealthy. Which configuration should be used?",
+    "stem": "A website runs in one Region behind an Application Load Balancer. A static maintenance page is hosted in an Amazon S3 bucket in another Region. When the website is unavailable, users must see the maintenance page without any action from the operators, and they must return to the website when it works again. In normal operation, no user may see the maintenance page. Which Amazon Route 53 configuration will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Route 53 weighted records, with equal weights and no health check on either of the records",
+        "text": "Weighted records with the same weight for the load balancer and the static site, and a short TTL so that the users change quickly",
         "why": "La moitié des visiteurs verrait la page de maintenance en temps normal."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An Application Load Balancer listener rule that forwards to the S3 bucket when targets fail",
+        "text": "A simple record for the load balancer, and a listener rule that forwards the requests to the S3 bucket when all of the targets are unhealthy",
         "why": "Un ALB n'a pas S3 comme cible, et il serait lui aussi touché par la panne régionale."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Route 53 failover records, with a health check on the primary record and the static site as the secondary",
+        "text": "Failover records with the load balancer as the primary and the static site as the secondary, and a health check on the primary",
         "why": "Quand le contrôle de santé échoue, Route 53 répond avec l'enregistrement secondaire."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Route 53 geolocation records, with a default record that points to the primary load balancer",
+        "text": "Geolocation records with a default record that points to the load balancer, and a record for each country that points to the static site",
         "why": "Le routage selon la position ignore la santé, sauf contrôle associé."
       }
     ],
     "clues": [
-      "automatically if the primary endpoint is unhealthy"
+      "without any action from the operators",
+      "no user may see the maintenance page",
+      "return to the website when it works again"
     ],
     "takeaway": "Actif/passif : failover + health check. N'oublie pas un TTL court.",
     "twist": "Et si les deux sites devaient servir du trafic en même temps ? Un routage pondéré ou par latence, avec contrôles de santé.",
@@ -490,36 +508,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Évaluer la résilience",
-    "stem": "A company defined RTO and RPO targets for 25 applications on AWS. It wants to assess whether each architecture can meet its targets, receive recommendations, and detect when a change degrades the resilience. Which service should be used?",
+    "stem": "A company has defined RTO and RPO targets for 25 applications on AWS. An audit asks whether the architecture of each application can meet its targets if an Availability Zone or a Region fails. The company wants recommendations to close the gaps, and an alert when a later change degrades the resilience of an application. The three architects of the company do not have time for manual reviews. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Resilience Hub, with a resiliency policy for each application",
+        "text": "Describe the applications in AWS Resilience Hub, attach a resiliency policy with the targets, and schedule the assessments with drift notifications.",
         "why": "Il compare l'architecture aux objectifs RTO/RPO, propose alarmes, procédures et tests, et signale les dérives."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Inspector, with continuous scans of all instances and container images",
+        "text": "Enable Amazon Inspector in the accounts of the applications, and rank the applications by the number of critical findings on their instances and images.",
         "why": "Il cherche des vulnérabilités logicielles, sans notion de RTO ni de RPO."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Trusted Advisor, with the fault tolerance checks enabled for each account",
+        "text": "Enable the fault tolerance checks of AWS Trusted Advisor for all of the accounts, and send a weekly summary to the owners of the applications.",
         "why": "Des vérifications utiles, mais sans lien avec tes objectifs par application."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Well-Architected Tool, with a review of each workload every two years",
+        "text": "Create a workload in the AWS Well-Architected Tool for each application, answer the questions of the reliability pillar, and review the answers every year.",
         "why": "Questionnaire déclaratif, sans évaluation continue."
       }
     ],
     "clues": [
-      "assess whether each architecture can meet its targets",
-      "detect when a change degrades"
+      "can meet its targets",
+      "a later change degrades the resilience",
+      "do not have time for manual reviews"
     ],
     "takeaway": "Resilience Hub évalue par rapport à RTO/RPO. Fault Injection Service prouve par l'expérience.",
     "twist": "Et s'il fallait prouver la reprise par une vraie panne provoquée ? Ce serait Fault Injection Service.",
@@ -530,35 +549,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "EKS multi-clusters",
-    "stem": "A payment platform on Amazon EKS must survive the loss of a Region and also a failed cluster upgrade. Workloads are stateless, and the data is in Amazon Aurora Global Database. Which design meets the requirements?",
+    "stem": "A payment platform runs on one Amazon EKS cluster. Last month, a failed upgrade of the cluster stopped all of the payments for two hours. The platform must survive a failed cluster upgrade and also the loss of a Region. The workloads are stateless, and the data is already stored in an Amazon Aurora Global Database. The configuration must stay identical everywhere, without manual deployments. Which design will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Run two node groups in one cluster, and upgrade the control plane of each of the groups separately",
+        "text": "Run two managed node groups in the cluster. Upgrade the control plane for one node group at a time, and move the pods after each upgrade.",
         "why": "Le plan de contrôle est commun à tout le cluster."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Run one cluster in three Availability Zones, and take a daily backup of the control plane",
-        "why": "Protège d'une panne d'AZ, pas de la perte d'une Région, et AWS gère le plan de contrôle."
+        "text": "Run the cluster in three Availability Zones with topology spread constraints, and take a daily backup of the control plane with AWS Backup.",
+        "why": "Protège d'une panne d'AZ, pas de la perte d'une Région, et une sauvegarde ne ramène pas un cluster à sa version d'avant."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Run one cluster whose worker nodes are distributed across subnets in two different Regions",
+        "text": "Extend the cluster with worker nodes in the subnets of a second Region, and connect the two VPCs with inter-Region VPC peering.",
         "why": "Un cluster EKS est régional : ses nœuds ne peuvent pas s'étendre à deux Régions ainsi."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Run a cluster in each of two Regions, deploy to both with GitOps, and shift traffic with health checks",
+        "text": "Run a cluster in each of two Regions. Deploy to both of them from one Git repository with GitOps, and shift the traffic with Route 53 health checks.",
         "why": "Deux clusters indépendants limitent l'impact d'une panne ou d'une mise à jour, et GitOps les garde identiques."
       }
     ],
     "clues": [
-      "loss of a Region and also a failed cluster upgrade"
+      "a failed cluster upgrade and also the loss of a Region",
+      "stateless",
+      "without manual deployments"
     ],
     "takeaway": "Le cluster est un domaine de panne : pour survivre à une Région ou à une mise à jour, il en faut plusieurs.",
     "twist": "Et si seule la perte d'une AZ était à craindre ? Un cluster réparti sur trois zones suffirait.",
@@ -569,36 +590,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Tester la reprise",
-    "stem": "A company has a documented disaster recovery plan that has never been executed. Management wants evidence that the RTO of 1 hour can be met. What is the MOST reliable way to provide this evidence?",
+    "stem": "A company wrote a disaster recovery plan two years ago for an application on Amazon EC2 and Amazon RDS. The plan has never been executed, and the application has changed since then. Management must show a regulator evidence that the RTO of 1 hour can be met. The recovery Region contains replicated data and infrastructure templates. What is the MOST reliable way to provide this evidence?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Run regular recovery drills in the recovery Region, measure the actual times, and fix the gaps found",
+        "text": "Run a recovery drill in the recovery Region on a regular basis, measure the real duration of each step, and correct the plan after each drill.",
         "why": "Seul un exercice réel mesure le RTO et révèle quotas, droits ou étapes oubliés."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Verify that the backup jobs of the last 12 months are reported as successful in the console",
+        "text": "Export the reports of AWS Backup for the last 12 months, and show that all of the backup jobs and the copies to the recovery Region were successful.",
         "why": "Une sauvegarde réussie n'est pas une restauration réussie."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Ask each application owner to review the plan and to sign it at the beginning of every year",
+        "text": "Ask the owner of each component to review the plan, to update the parts that have changed, and to sign the document every year.",
         "why": "Une signature ne prouve pas que la reprise fonctionne."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Compute the RTO from the published restore throughput of the AWS services that are used",
+        "text": "Calculate the recovery time from the size of the data and the published throughput of the services, and add a safety margin of 50%.",
         "why": "Une théorie qui ignore les étapes humaines et les dépendances."
       }
     ],
     "clues": [
       "has never been executed",
-      "MOST reliable way"
+      "the application has changed since then",
+      "evidence that the RTO of 1 hour can be met"
     ],
     "takeaway": "Un plan jamais testé n'est qu'une hypothèse. Teste, mesure, corrige, recommence.",
     "twist": "Et si l'équipe découvrait à peine le plan ? Un exercice sur table serait une bonne première étape, pas une preuve.",
@@ -609,36 +631,43 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Sauvegardes centralisées",
-    "stem": "A company must apply the same backup policy to databases, file systems, and volumes in 60 accounts. Copies must be stored in an isolated account so that a compromised workload account cannot delete them. Which solution meets these requirements with the LEAST effort?",
+    "stem": "A company must apply the same backup policy to Amazon RDS databases, Amazon EFS file systems, and Amazon EBS volumes in 60 accounts of an organization. New accounts must be covered automatically. Copies must be stored in a dedicated account, so that an attacker who controls a workload account cannot delete them. The databases and the volumes are encrypted with AWS managed keys today, and the first test of a cross-account copy failed. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A cron job on an instance in each account that creates snapshots and shares them with the other accounts",
+        "text": "Create a scheduled script on an instance in each account that takes snapshots, shares them with the other accounts, and deletes the old ones.",
         "why": "60 scripts à maintenir, et des snapshots partagés restent supprimables par leur propriétaire."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "S3 Cross-Region Replication from the application buckets to one bucket in the management account",
+        "text": "Replicate the application buckets with S3 Cross-Region Replication to one bucket in the management account, and enable versioning on it.",
         "why": "Cela ne couvre que S3, et le compte de gestion doit rester vide."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "AWS Backup policies in AWS Organizations, with cross-account copies to a vault in a dedicated account",
+        "text": "Attach AWS Backup policies to the organization, with a rule that copies the recovery points to a vault in the dedicated account.",
         "why": "Une politique unique s'applique à tous les comptes, et la copie isolée survit à la compromission d'un compte."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon Data Lifecycle Manager in each account, with policies for the EBS volumes and EFS file systems",
+        "text": "Create Amazon Data Lifecycle Manager policies in each account for the volumes and the file systems, and share the snapshots with the dedicated account.",
         "why": "DLM gère les snapshots EBS et les AMI, pas EFS ni les bases de données."
+      },
+      {
+        "id": "e",
+        "ok": true,
+        "text": "Encrypt the databases and the volumes with customer managed KMS keys, and allow the dedicated account to use these keys.",
+        "why": "Une clé gérée par AWS ne se partage pas : la copie d'un snapshot RDS ou EBS vers un autre compte échoue. Une clé gérée par le client peut autoriser le compte de sauvegarde."
       }
     ],
     "clues": [
-      "60 accounts",
-      "a compromised workload account cannot delete them"
+      "New accounts must be covered automatically",
+      "cannot delete them",
+      "encrypted with AWS managed keys"
     ],
     "takeaway": "AWS Backup + Organizations + compte de coffre isolé : le trio de la sauvegarde d'entreprise.",
     "twist": "Et pour des snapshots EBS dans un seul compte ? Data Lifecycle Manager suffirait.",
@@ -649,36 +678,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Rançongiciel",
-    "stem": "After a ransomware incident at a competitor, a company wants backups that nobody can delete or shorten for 90 days, including an administrator with root access. Which solution meets this requirement?",
+    "stem": "After a ransomware incident at a competitor, a company reviews its AWS Backup vaults. For 90 days after their creation, nobody may delete the recovery points or shorten their retention. This rule also applies to an administrator with root access and to an attacker who has stolen the credentials of the security team. The company has tested the retention settings and accepts that they cannot be corrected later. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Backup Vault Lock in compliance mode with a minimum retention of 90 days",
+        "text": "Apply AWS Backup Vault Lock in compliance mode to the vaults with a minimum retention of 90 days, and let the grace period end.",
         "why": "Passé le délai de réflexion, le verrou est définitif : ni l'administrateur, ni le root, ni AWS ne peuvent supprimer avant terme."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A vault access policy that denies the deletion of recovery points to all principals",
+        "text": "Attach an access policy to the vaults that denies the deletion of recovery points to all principals, including the root user of the account.",
         "why": "Un administrateur peut modifier cette politique."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Backup Vault Lock in governance mode with a minimum retention of 90 days",
+        "text": "Apply AWS Backup Vault Lock in governance mode to the vaults with a minimum retention of 90 days, and remove the permission to change it from the administrators.",
         "why": "Un utilisateur disposant des droits nécessaires peut retirer ce verrou."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS KMS encryption of the vault with a key that is deleted after the backup is done",
-        "why": "Les sauvegardes deviendraient illisibles pour tout le monde."
+        "text": "Encrypt the vaults with a customer managed AWS KMS key, and schedule the deletion of the key after each backup, with a waiting period of 30 days.",
+        "why": "Une fois la clé supprimée, les sauvegardes deviendraient illisibles pour tout le monde."
       }
     ],
     "clues": [
-      "nobody can delete or shorten",
-      "including an administrator with root access"
+      "nobody may delete the recovery points or shorten their retention",
+      "an administrator with root access",
+      "accepts that they cannot be corrected later"
     ],
     "takeaway": "Compliance = irrévocable. Governance = contournable avec les bons droits. Pareil pour S3 Object Lock.",
     "twist": "Et si l'on voulait garder une porte de sortie pour quelques administrateurs ? Le mode governance conviendrait.",
@@ -689,36 +719,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Chaos engineering",
-    "stem": "A team wants to verify that its application stays available when one Availability Zone loses power. The experiment must stop automatically if customers are affected. Which approach should be used?",
+    "stem": "A team claims that its application on Amazon EC2, Amazon RDS Multi-AZ, and an Application Load Balancer stays available when one Availability Zone loses power. The company wants to verify this claim in production, during office hours. The experiment must reproduce the effects of such an event on all of the resources in the zone, and it must stop automatically if the error rate for customers rises. Which solution will meet these requirements with the LEAST development?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "An AWS Fault Injection Service experiment with the AZ scenario and a CloudWatch alarm as a stop condition",
+        "text": "Run the Availability Zone power interruption scenario of AWS Fault Injection Service, with an Amazon CloudWatch alarm on the error rate as a stop condition.",
         "why": "FIS fournit le scénario de perte d'AZ, et l'alarme interrompt l'expérience si l'état stable n'est plus respecté."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A script that terminates random instances in all of the zones until a customer reports a problem",
+        "text": "Write a script that terminates random instances in the three zones, and have an operator stop it when the first customer reports a problem.",
         "why": "Ni hypothèse, ni limite, ni arrêt automatique."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "A tabletop exercise in which the team describes what it would do after the loss of a zone",
+        "text": "Organize a workshop in which the team describes its actions after the loss of a zone, and compare the answers with the architecture diagram.",
         "why": "Utile pour les procédures, mais ne prouve rien techniquement."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "A load test that sends ten times the usual traffic to the application during a night",
+        "text": "Send ten times the usual traffic to the application with a load testing solution, and stop the test when the CPU utilization reaches 90%.",
         "why": "On teste la charge, pas la perte d'une zone."
       }
     ],
     "clues": [
       "one Availability Zone loses power",
-      "stop automatically"
+      "must stop automatically",
+      "on all of the resources in the zone"
     ],
     "takeaway": "Expérience : état stable, hypothèse, injection limitée, condition d'arrêt, enseignements.",
     "twist": "Et si l'on doutait plutôt de tenir un pic de trafic ? Il faudrait un test de charge.",
@@ -729,36 +760,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Haute disponibilité SQL",
-    "stem": "An Amazon RDS for PostgreSQL database needs automatic failover, typically in under 35 seconds, and additional read capacity. The company wants to remain on Amazon RDS and minimize the number of instances. Which option should be used?",
+    "stem": "An application uses an Amazon RDS for PostgreSQL Multi-AZ DB instance. Failovers take up to two minutes, but the business now requires an automatic failover that typically takes less than 35 seconds. The reporting queries also slow down the primary instance and must be moved to another instance. The company wants to remain on Amazon RDS and use the smallest possible number of instances. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A Single-AZ DB instance with automated backups and point-in-time recovery",
+        "text": "Replace the deployment with a Single-AZ DB instance, and use point-in-time recovery to a new instance when the first instance fails.",
         "why": "Une restauration crée une nouvelle instance, en bien plus longtemps."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A Multi-AZ DB instance with one standby instance in another Availability Zone",
-        "why": "L'instance de secours n'est pas lisible, et la bascule prend plutôt 60 à 120 secondes."
+        "text": "Keep the Multi-AZ DB instance deployment, double the size of the instances, and send the reporting queries to the standby instance.",
+        "why": "Dans ce type de déploiement, l'instance de secours n'est pas lisible, et la bascule prend plutôt 60 à 120 secondes."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "A Multi-AZ DB cluster with one writer and two readable standby instances",
+        "text": "Migrate to a Multi-AZ DB cluster deployment, and send the reporting queries to the reader endpoint of its two readable standby instances.",
         "why": "Deux instances de secours lisibles dans deux autres AZ, avec une bascule en général sous 35 secondes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "A Single-AZ DB instance with two read replicas in other Availability Zones",
+        "text": "Replace the deployment with a Single-AZ DB instance and two read replicas, and promote one of the replicas with a script during a failure.",
         "why": "Promouvoir un réplica est manuel, avec une perte de données possible."
       }
     ],
     "clues": [
-      "in under 35 seconds",
-      "additional read capacity"
+      "less than 35 seconds",
+      "reporting queries",
+      "the smallest possible number of instances"
     ],
     "takeaway": "Multi-AZ instance = secours non lisible. Multi-AZ cluster = deux secours lisibles et bascule plus rapide.",
     "twist": "Et si aucune lecture supplémentaire n'était utile et que 2 minutes convenaient ? Une instance Multi-AZ classique suffirait.",
@@ -769,36 +801,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Stabilité statique",
-    "stem": "An application needs 6 instances to serve its peak load and must keep serving it during the loss of one Availability Zone, without launching new instances. The Region has three Availability Zones in use. How many instances should run, at a minimum?",
+    "stem": "An application on Amazon EC2 needs 6 instances to serve its peak load. It runs in three Availability Zones behind an Application Load Balancer with cross-zone load balancing. During the loss of one zone, the application must keep serving the peak load without launching new instances, because launches may fail or be slow during such an event. The company wants the lowest cost that meets this requirement. How many instances should run at the peak?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "6 instances, with 2 in each zone",
+        "text": "6 instances, with 2 instances in each of the three zones",
         "why": "Si une zone tombe, il n'en reste que 4 sur les 6 nécessaires."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "8 instances, with 3, 3, and 2 in the zones",
+        "text": "8 instances, with 3 instances in two zones and 2 in the third zone",
         "why": "Si l'une des zones à 3 instances tombe, il en reste 5 : une de moins que le besoin."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "12 instances, with 4 in each zone",
+        "text": "12 instances, with 4 instances in each of the three zones",
         "why": "Cela tient, mais avec 3 instances de trop."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "9 instances, with 3 in each zone",
+        "text": "9 instances, with 3 instances in each of the three zones",
         "why": "Si une zone tombe, il en reste 6 : la charge tient sans rien lancer. C'est la stabilité statique."
       }
     ],
     "clues": [
       "6 instances to serve its peak load",
-      "without launching new instances"
+      "without launching new instances",
+      "three Availability Zones"
     ],
     "takeaway": "Avec N zones, répartis pour que N-1 zones portent le pic : besoin / (N-1) par zone. Ici 6 / 2 = 3.",
     "twist": "Et avec deux zones seulement ? Il faudrait 6 instances par zone, donc 12 au total.",
@@ -809,42 +842,43 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Découplage",
-    "stem": "An order API calls a warehouse system synchronously. When the warehouse system is down, orders are lost. Some malformed orders also crash the consumer repeatedly. Which TWO changes improve the resilience? (Select TWO.)",
+    "stem": "An order API on AWS Lambda calls a warehouse system synchronously for each order. When the warehouse system is down, which can last up to six hours, the calls fail and orders are lost. The customers only need a confirmation that their order was received. In addition, some malformed orders make the component that calls the warehouse fail again and again, which delays the valid orders. Which combination of changes will solve these problems? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Increase the timeout of the API to 5 minutes so that the warehouse system has time to recover",
+        "text": "Increase the timeout of the API and of the function to 15 minutes, so that the warehouse system has more time to recover during a call.",
         "why": "Les clients attendent, et les commandes se perdent toujours si la panne dure."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Place an Amazon SQS queue between the API and the component that calls the warehouse system",
+        "text": "Store the orders in an Amazon SQS queue with a retention of several days, and call the warehouse system from a separate consumer.",
         "why": "Les commandes attendent dans la file pendant la panne au lieu d'être perdues."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Run the API and the warehouse connector on the same instance to avoid any network failure",
+        "text": "Run the API and the component that calls the warehouse on the same Amazon EC2 instance, to avoid network failures between them.",
         "why": "Le couplage empire : si l'instance ou l'entrepôt tombe, tout s'arrête et les commandes se perdent encore."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Reduce the message retention period of the queue to 60 seconds to avoid a large backlog",
+        "text": "Reduce the retention period of the messages to 60 seconds, so that a large number of orders cannot accumulate during an outage.",
         "why": "Les commandes seraient effacées pendant la panne."
       },
       {
         "id": "e",
         "ok": true,
-        "text": "Configure a dead-letter queue with a maximum receive count on the source queue",
+        "text": "Configure a dead-letter queue with a maximum receive count, and create an alarm on the number of messages that it contains.",
         "why": "Les messages empoisonnés sont mis de côté après N échecs, sans bloquer le reste."
       }
     ],
     "clues": [
       "orders are lost",
-      "malformed orders also crash the consumer repeatedly"
+      "only need a confirmation that their order was received",
+      "fail again and again"
     ],
     "takeaway": "File = amortisseur. DLQ = mise à l'écart des messages empoisonnés. Pense à l'alarme sur la DLQ.",
     "twist": "Et si le client devait connaître tout de suite la réponse de l'entrepôt ? L'appel resterait synchrone, avec un disjoncteur.",
@@ -855,36 +889,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Suppression accidentelle",
-    "stem": "An operator accidentally deleted thousands of objects from an Amazon S3 bucket. The company wants to recover from such mistakes quickly in the same bucket, at a controlled cost. Which solution should be used?",
+    "stem": "An operator deleted 40,000 objects from an Amazon S3 bucket by mistake with a script. The company had to ask its partners to send the files again. It wants to recover from such a mistake within an hour, in the same bucket and with the same object names. Many objects are overwritten every day, and the company does not want to pay for old copies for longer than one month. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Enable S3 server access logging, and rebuild the deleted objects from the log records",
+        "text": "Enable S3 server access logging to a second bucket, and rebuild the deleted objects from the log records with an S3 Batch Operations job.",
         "why": "Les journaux ne contiennent pas les données."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Enable S3 Versioning, with a lifecycle rule that expires noncurrent versions after 30 days",
+        "text": "Enable S3 Versioning on the bucket, with a lifecycle rule that permanently deletes the noncurrent versions after 30 days.",
         "why": "Une suppression ajoute un simple marqueur : on le retire pour restaurer. La règle limite le coût des anciennes versions."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Enable S3 Transfer Acceleration, and upload the objects again from the original source",
+        "text": "Enable S3 Transfer Acceleration on the bucket, so that the partners can upload the deleted files again in less than one hour.",
         "why": "Cela suppose de posséder encore les originaux."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Enable S3 Cross-Region Replication, with delete marker replication, to a bucket with no versioning",
+        "text": "Replicate the bucket to another Region with delete marker replication, and leave versioning disabled on the destination bucket to limit the cost.",
         "why": "La réplication exige le versioning des deux côtés."
       }
     ],
     "clues": [
-      "accidentally deleted",
-      "in the same bucket"
+      "by mistake",
+      "in the same bucket and with the same object names",
+      "for longer than one month"
     ],
     "takeaway": "Versioning = filet de sécurité contre l'erreur. Object Lock = protection contre la malveillance.",
     "twist": "Et si la suppression pouvait être volontaire et malveillante ? Il faudrait ajouter Object Lock.",
@@ -895,36 +930,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Mesurer une bascule RDS",
-    "stem": "A company runs an Amazon RDS Multi-AZ DB instance. Before an audit, it must prove how long the application takes to recover from the loss of the primary instance, in a repeatable and controlled test. What should it do?",
+    "stem": "A company runs an application on an Amazon RDS for MySQL Multi-AZ DB instance. Before an audit, it must prove how long the application takes to recover after the loss of the primary instance, including the time that the connection pools need to reconnect. The test must be repeatable every quarter, controlled by IAM permissions, and must stop if an alarm goes off. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Delete the primary instance, and restore the latest snapshot in another Availability Zone",
+        "text": "Delete the primary instance during the night, restore the latest snapshot in another Availability Zone, and measure the total duration of the restore.",
         "why": "Teste une restauration, avec perte de données, et non une bascule."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Run an AWS Fault Injection Service experiment that reboots the instance with failover",
+        "text": "Run an AWS Fault Injection Service experiment that reboots the DB instance with failover, and measure the errors of the application until it recovers.",
         "why": "Bascule réelle, répétable, avec une condition d'arrêt. On mesure alors le vrai délai."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Read the recovery time in the Amazon RDS service level agreement and add it to the report",
+        "text": "Read the failover time in the documentation and the service level agreement of Amazon RDS, and add the timeout of the connection pools to it.",
         "why": "Un engagement de service n'est pas une mesure de ton application."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create a read replica in another Availability Zone, and compare the replica lag with the target",
+        "text": "Create a read replica in another Availability Zone, and record the maximum replica lag for one week as the recovery time of the application.",
         "why": "Le retard d'un réplica ne dit rien du délai de bascule."
       }
     ],
     "clues": [
-      "recover from the loss of the primary instance",
-      "repeatable and controlled test"
+      "including the time that the connection pools need to reconnect",
+      "repeatable every quarter",
+      "must stop if an alarm goes off"
     ],
     "takeaway": "Un RTO se mesure par un vrai test : bascule forcée avec FIS ou un redémarrage avec failover.",
     "twist": "Et s'il fallait mesurer la récupération après une corruption de données ? On testerait une restauration, pas une bascule.",
@@ -935,36 +971,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Replatform d'une application web",
-    "stem": "A small team migrates a Java web application to AWS. It wants to upload its code and let AWS handle the capacity, load balancing, scaling, and health monitoring, while keeping access to the underlying EC2 instances. Which service should it use?",
+    "stem": "A team of three developers migrates a Java web application from an on-premises Tomcat server to AWS. They want to upload the application package and let AWS create and manage the load balancer, the scaling, the platform updates, and the health monitoring. A native library requires a change to the operating system, so the developers must keep access to the Amazon EC2 instances. The code must not be redesigned. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Transform MGN with a launch template for the web servers",
+        "text": "Replicate the Tomcat server to Amazon EC2 with AWS Transform MGN, and add a load balancer and an Auto Scaling group to the launched instance.",
         "why": "Copie les serveurs tels quels : tout reste à administrer."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Lambda functions behind an Amazon API Gateway REST API",
+        "text": "Move the code to AWS Lambda functions behind an Amazon API Gateway REST API, and package the native library as a layer.",
         "why": "Demande de refondre l'application, sans accès aux instances."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Amazon EC2 instances that are configured by hand behind a load balancer",
+        "text": "Create the instances with a launch template and user data that installs Tomcat, and configure the load balancer and the alarms by hand.",
         "why": "Toute l'exploitation reste à la charge de l'équipe."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS Elastic Beanstalk with a load-balanced environment",
+        "text": "Create a load-balanced AWS Elastic Beanstalk environment with the Tomcat platform, and customize the instances with configuration files.",
         "why": "Tu fournis le code, Beanstalk crée et gère l'environnement, instances accessibles."
       }
     ],
     "clues": [
-      "upload its code",
-      "keeping access to the underlying EC2 instances"
+      "upload the application package",
+      "keep access to the Amazon EC2 instances",
+      "must not be redesigned"
     ],
     "takeaway": "« Déposer le code », « garder la main sur les instances » : Elastic Beanstalk.",
     "twist": "Et si l'équipe livrait des conteneurs sans vouloir d'instances ? ECS avec Fargate conviendrait mieux.",
@@ -975,36 +1012,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Une adresse S3 pour deux Régions",
-    "stem": "An application reads and writes objects in Amazon S3. Its data is replicated in both directions between buckets in two Regions. During a Regional disruption, operators must redirect all S3 requests to the other Region within minutes, without changing the application. Which solution should be used?",
+    "stem": "An application reads and writes objects in an Amazon S3 bucket in us-east-1. Two-way replication keeps a bucket in us-west-2 identical. The bucket name is compiled into client software that the company updates only once more, next month. After this update, operators must be able to redirect all of the S3 requests to the other Region within minutes during a disruption, without another change to the clients. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "S3 Transfer Acceleration on both buckets",
+        "text": "Enable S3 Transfer Acceleration on both of the buckets, and put the accelerated endpoint of the first bucket in the client software.",
         "why": "Il accélère les envois lointains vers un bucket précis, sans bascule."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "An S3 Multi-Region Access Point with failover controls",
+        "text": "Create an S3 Multi-Region Access Point for the two buckets, put its ARN in the client software, and use its failover controls.",
         "why": "L'application garde une seule adresse, et les opérateurs changent la Région active."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "An Amazon Route 53 failover record that points to the two bucket names",
+        "text": "Create an Amazon Route 53 failover record that points to the endpoints of the two buckets, and put this name in the client software.",
         "why": "Un nom de bucket fait partie de la requête S3 : changer le DNS ne suffit pas à viser l'autre bucket."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "One S3 access point in each Region",
+        "text": "Create an S3 access point with the same name in each Region, and put the ARN of the access point of us-east-1 in the client software.",
         "why": "Chaque access point reste lié à un seul bucket : l'application devrait changer d'adresse."
       }
     ],
     "clues": [
-      "redirect all S3 requests to the other Region",
-      "without changing the application"
+      "redirect all of the S3 requests to the other Region",
+      "without another change to the clients",
+      "Two-way replication"
     ],
     "takeaway": "Bascule S3 entre Régions : Multi-Region Access Point, avec réplication bidirectionnelle.",
     "twist": "Et si l'on voulait seulement une copie de secours, sans bascule rapide ? La réplication entre Régions suffirait.",
@@ -1015,36 +1053,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "S'éloigner d'une AZ en panne",
-    "stem": "A stateless application runs behind an Application Load Balancer in three Availability Zones, with enough capacity to lose one. AWS must move traffic away from an impaired zone automatically, and the company wants regular practice of this event. Which feature should be enabled?",
+    "stem": "A stateless application runs behind an Application Load Balancer in three Availability Zones, with enough capacity to lose one of them. In a recent incident, a zone had a high packet loss, but the health checks of the load balancer still passed for most of the targets. The company wants AWS to move the traffic away from an impaired zone automatically, and wants to practice this event every week. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Cross-zone load balancing on the target group",
+        "text": "Enable cross-zone load balancing on the target groups, and lower the number of failed health checks that make a target unhealthy.",
         "why": "Il répartit entre toutes les zones, y compris celle qui va mal."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon Route 53 latency-based routing",
-        "why": "Il choisit entre des Régions selon la latence, pas entre les zones d'un load balancer."
+        "text": "Create one load balancer in each zone, and distribute the users between them with Amazon Route 53 latency-based routing.",
+        "why": "Le routage par latence choisit entre des Régions, pas entre les zones d'une même Région."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Zonal autoshift in Amazon Application Recovery Controller",
+        "text": "Enable zonal autoshift in Amazon Application Recovery Controller for the load balancer, and configure its practice runs with an alarm.",
         "why": "AWS éloigne le trafic de la zone en difficulté, et des essais réguliers sont prévus."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An EC2 Auto Scaling scheduled action",
+        "text": "Create a scheduled action in the Auto Scaling group that replaces the instances of one zone every week, and review the metrics afterward.",
         "why": "Elle change la capacité à une heure prévue, sans rapport avec une panne."
       }
     ],
     "clues": [
+      "still passed for most of the targets",
       "away from an impaired zone automatically",
-      "regular practice"
+      "practice this event every week"
     ],
     "takeaway": "Quitter une AZ dégradée : zonal shift à la main, autoshift en automatique.",
     "twist": "Et si toute la Région était touchée ? Il faudrait les routing controls entre Régions.",
@@ -1055,36 +1094,37 @@
     "domain": 4,
     "task": "4.2",
     "topic": "Prouver que les sauvegardes marchent",
-    "stem": "AWS Backup protects hundreds of databases and volumes. An auditor asks for regular proof that the backups can be restored, and for the time each restore takes. The team has no time for manual tests. Which solution should be used?",
+    "stem": "AWS Backup protects 600 databases and volumes in one Region, and all of the backup jobs are successful. An auditor asks for regular proof that the backups can be restored, and for the time that each restore takes. The operations team has no time for manual tests and does not want to pay for the restored resources longer than necessary. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Backup Vault Lock in compliance mode",
+        "text": "Apply AWS Backup Vault Lock in compliance mode to the vaults, and give the auditor a copy of the lock configuration every quarter.",
         "why": "Il empêche de supprimer les sauvegardes, sans prouver qu'elles se restaurent."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Backup Audit Manager reports on completed backup jobs",
+        "text": "Create an AWS Backup Audit Manager framework, and send the daily report of the completed backup jobs to the auditor.",
         "why": "Une sauvegarde terminée ne prouve pas qu'elle est utilisable."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Cross-Region copies of all the recovery points",
+        "text": "Copy all of the recovery points to a vault in a second Region, and compare the number of recovery points in the two vaults.",
         "why": "Une copie de plus protège d'une panne de Région, mais n'est pas testée."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS Backup restore testing plans",
+        "text": "Create an AWS Backup restore testing plan with a weekly schedule, and give the auditor the results and the restore times.",
         "why": "Elles restaurent des sauvegardes à intervalle régulier, mesurent la durée, puis suppriment les copies d'essai."
       }
     ],
     "clues": [
       "regular proof that the backups can be restored",
-      "no time for manual tests"
+      "no time for manual tests",
+      "longer than necessary"
     ],
     "takeaway": "Preuve de restauration automatique : AWS Backup restore testing.",
     "twist": "Et s'il fallait prouver la bascule de toute l'application ? Il faudrait un exercice de reprise complet.",
@@ -1095,36 +1135,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Un coffre isolé et partageable",
-    "stem": "A company fears that an attacker could take over its production accounts. Backups must be immutable and isolated by default. During an incident, a clean account must be able to restore directly from them, without first copying the data. Which solution should be used?",
+    "stem": "A company fears that an attacker could take over its production accounts and delete the backups. It wants a second copy of its AWS Backup recovery points that is immutable and isolated by default, without managing the encryption keys of this copy. During an incident, a clean recovery account must be able to restore directly from the copy, without copying the data to its own vault first. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "An AWS Backup logically air-gapped vault shared through AWS RAM",
+        "text": "Copy the recovery points to a logically air-gapped vault in AWS Backup, and share the vault with the recovery account through AWS Resource Access Manager (AWS RAM).",
         "why": "Le coffre est verrouillé et isolé, et le partage permet de restaurer directement dans un compte sain."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Amazon EBS snapshots kept in the production accounts",
+        "text": "Create additional Amazon EBS snapshots in the production accounts, and share each of them with the recovery account after its creation.",
         "why": "Un attaquant qui tient ces comptes peut les supprimer."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "A standard backup vault with a restrictive access policy",
+        "text": "Copy the recovery points to a standard vault in the production accounts, with an access policy that allows only the backup role to delete them.",
         "why": "Un administrateur compromis peut changer la politique, et le coffre n'est pas verrouillé."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Amazon S3 versioning on the buckets that hold exports",
+        "text": "Export the databases to an Amazon S3 bucket with versioning in the production accounts, and give the recovery account read access.",
         "why": "Le versioning protège d'une erreur, mais les versions restent supprimables par un administrateur."
       }
     ],
     "clues": [
       "immutable and isolated by default",
-      "restore directly from them"
+      "restore directly from the copy",
+      "without managing the encryption keys"
     ],
     "takeaway": "Sauvegardes isolées et restauration rapide ailleurs : logically air-gapped vault.",
     "twist": "Et s'il suffisait d'empêcher la suppression dans un coffre existant ? Vault Lock conviendrait.",
@@ -1135,36 +1176,37 @@
     "domain": 4,
     "task": "4.1",
     "topic": "Remplacer des bandes physiques",
-    "stem": "A company runs nightly backups to a physical tape library with a commercial backup application. The company wants to stop buying tapes and store the archives in AWS at a low cost, without changing its backup application or its jobs. Which solution should the company use?",
+    "stem": "A company runs nightly backups to a physical tape library with a commercial backup application. The tapes are stored by a third party for 10 years. The company wants to stop buying tapes and keep the archives in AWS at a low cost. The backup application supports iSCSI tape libraries, and its jobs and its catalog must not be changed. Recent backups must be restored quickly from the data center. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Storage Gateway, deployed as a Tape Gateway",
+        "text": "Deploy an AWS Storage Gateway Tape Gateway in the data center, and archive the virtual tapes in the S3 Glacier storage classes.",
         "why": "Le logiciel voit une bibliothèque de bandes virtuelle, archivée dans les classes S3 Glacier."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Storage Gateway, deployed as a Volume Gateway",
+        "text": "Deploy an AWS Storage Gateway Volume Gateway in the data center, and store the backups on cached volumes with daily EBS snapshots.",
         "why": "Elle présente des disques iSCSI, pas des bandes."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS DataSync with an on-premises agent",
+        "text": "Deploy an AWS DataSync agent in the data center, and copy the files of the servers to S3 Glacier Deep Archive every night.",
         "why": "DataSync copie des fichiers ; il ne remplace pas une bibliothèque de bandes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Backup with an on-premises vault",
+        "text": "Create an AWS Backup plan for the servers with a retention of 10 years, and connect the tape library to the backup vault.",
         "why": "AWS Backup ne pilote pas les jobs du logiciel existant."
       }
     ],
     "clues": [
       "physical tape library",
-      "without changing its backup application"
+      "must not be changed",
+      "supports iSCSI tape libraries"
     ],
     "takeaway": "Bandes physiques et logiciel inchangé : Tape Gateway.",
     "twist": "Et pour des partages de fichiers SMB conservés dans S3 ? Ce serait S3 File Gateway.",
@@ -1175,36 +1217,37 @@
     "domain": 4,
     "task": "4.3",
     "topic": "Répliquer en 15 minutes",
-    "stem": "A financial company replicates an Amazon S3 bucket to a second Region. An auditor asks for proof that new objects are replicated within 15 minutes, and for an alert when an object misses this target. Which solution meets these requirements?",
+    "stem": "A financial company replicates the objects of an Amazon S3 bucket to a second Region. A regulator asks for proof that new objects are replicated within 15 minutes, and for an alert when an object misses this target. Up to 2,000 objects per second are written during the day, with sizes from 1 KB to 5 GB. The company does not want to write code to follow the objects. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "S3 Transfer Acceleration on both buckets",
+        "text": "Enable S3 Transfer Acceleration on both of the buckets, and create an alarm on the first byte latency of the source bucket.",
         "why": "Elle accélère les envois des clients, pas la réplication."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An S3 Batch Operations job every 15 minutes",
+        "text": "Run an S3 Batch Operations copy job every 15 minutes for the new objects, and send the completion report of each job to the regulator.",
         "why": "Il recopie des lots, sans engagement ni alerte par objet."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "S3 Replication Time Control on the replication rule",
+        "text": "Enable S3 Replication Time Control on the replication rule, and create notifications for the objects that exceed the threshold.",
         "why": "Il vise 15 minutes et fournit métriques et événements de dépassement."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "S3 Versioning with a lifecycle rule",
+        "text": "Enable S3 Versioning on both of the buckets, and compare the number of versions every 15 minutes with Amazon S3 Storage Lens.",
         "why": "Le versioning est requis pour répliquer, mais ne donne aucun délai."
       }
     ],
     "clues": [
       "within 15 minutes",
-      "an alert when an object misses this target"
+      "an alert when an object misses this target",
+      "does not want to write code"
     ],
     "takeaway": "Délai de réplication S3 mesuré et suivi : Replication Time Control.",
     "twist": "Et pour les objets présents avant la règle ? Ce serait S3 Batch Replication.",

@@ -4,36 +4,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Compute Savings Plans",
-    "stem": "A company has steady compute usage across Amazon EC2, AWS Fargate, and AWS Lambda. Over the next three years it plans to change instance families and move workloads between Regions. Which purchase option offers savings with the MOST flexibility?",
+    "stem": "A company has steady compute usage across Amazon EC2, AWS Fargate, and AWS Lambda, with at least 120 USD per hour at any time. Over the next three years it plans to move from x86 to Graviton instances, change instance families, and move some workloads from us-east-1 to eu-west-1. Finance accepts a three-year commitment but does not want to exchange or resell anything when the architecture changes. Which purchase option will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "EC2 Instance Savings Plans",
+        "text": "EC2 Instance Savings Plans for the instance families that are in use today, with a three-year term and a commitment for each Region",
         "why": "Remise plus forte, mais liée à une famille d'instances dans une Région, et sans Fargate ni Lambda."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Compute Savings Plans",
+        "text": "Compute Savings Plans with a three-year term and an hourly commitment that is slightly below the lowest hourly usage",
         "why": "L'engagement porte sur un montant horaire et couvre EC2, Fargate et Lambda, quels que soient la famille ou la Région."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "On-Demand Capacity Reservations",
+        "text": "On-Demand Capacity Reservations in both Regions, combined with an AWS Budgets alert that adapts the reservations every month",
         "why": "Elles garantissent de la capacité, sans remise par elles-mêmes."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Standard Reserved Instances",
+        "text": "Standard Reserved Instances with a three-year term and the All Upfront option for the current number of instances in each Region",
         "why": "Elles visent EC2 seul, pour une famille et une Région données : le projet de changement les rendrait inutiles."
       }
     ],
     "clues": [
       "Amazon EC2, AWS Fargate, and AWS Lambda",
-      "change instance families and move workloads between Regions"
+      "change instance families",
+      "from us-east-1 to eu-west-1"
     ],
     "takeaway": "Flexibilité maximale : Compute Savings Plans. Remise maximale sur un usage figé : EC2 Instance Savings Plans.",
     "twist": "Et si tout restait sur une seule famille, dans une seule Région ? EC2 Instance Savings Plans ferait gagner plus.",
@@ -44,36 +45,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Spot pour le batch",
-    "stem": "A company renders video frames in a nightly batch that can be interrupted and resumed. The job must be as cheap as possible and must not stall when one type of capacity becomes scarce. Which strategy should be used?",
+    "stem": "A studio renders video frames in a nightly batch on up to 400 Amazon EC2 instances. Each frame takes 5 minutes, and a job that is interrupted can be resumed from the last frame. The renderer runs on any recent x86 instance with 16 GB of memory. The job must finish before 07:00 and be as cheap as possible. Last month it stalled for hours, because the only instance type that the studio uses became scarce. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Reserved Instances with a one-year term that are sized for the peak of the nightly batch",
+        "text": "Purchase Reserved Instances with a one-year term for the 400 instances that the nightly peak needs. Use them for other batch work during the day.",
         "why": "On paierait 24 h sur 24 pour quelques heures par nuit."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Spot Instances across many instance types and Availability Zones, with the price-capacity-optimized allocation strategy",
+        "text": "Use an Auto Scaling group with Spot Instances across many instance types and all of the Availability Zones, with the price-capacity-optimized allocation strategy.",
         "why": "La diversification réduit les interruptions, et la stratégie vise les pools à la fois disponibles et peu chers."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "On-Demand Instances in an Auto Scaling group with a scheduled action that starts them every night",
+        "text": "Use an Auto Scaling group with On-Demand Instances of two instance types. Start the group every night with a scheduled action, and stop it when the last frame is ready.",
         "why": "Fiable, mais bien plus cher pour une tâche interruptible."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Spot Instances of one instance type in one Availability Zone, with the lowest-price allocation strategy",
-        "why": "Un seul pool : si la capacité manque, tout s'arrête."
+        "text": "Use a Spot Fleet with the current instance type in the cheapest Availability Zone, the lowest-price allocation strategy, and a maximum price above the On-Demand price.",
+        "why": "Un seul pool : si la capacité manque, tout s'arrête, quel que soit le prix maximum."
       }
     ],
     "clues": [
-      "can be interrupted and resumed",
-      "must not stall when one type of capacity becomes scarce"
+      "can be resumed from the last frame",
+      "runs on any recent x86 instance",
+      "became scarce"
     ],
     "takeaway": "Interruptible = Spot. Le secret d'un bon Spot : diversifier types et AZ, et savoir reprendre.",
     "twist": "Et si le rendu ne pouvait pas être repris après une coupure ? Il faudrait des instances à la demande.",
@@ -84,37 +86,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Graviton",
-    "stem": "A company runs 300 Linux instances with a containerized Java application at 15% average CPU utilization. It wants data-driven recommendations to lower the cost, including a move to a different processor architecture. What should it do FIRST?",
+    "stem": "A company runs a containerized Java application on 300 Linux instances with an average CPU utilization of 15%. Finance wants to sign a three-year commitment this month to lower the cost. The architects also want to know if a move to a different processor architecture is worthwhile, with an idea of the savings and of the migration effort. The recommendations must be based on real usage data. What should the company do FIRST?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Convert the instances to the next larger size of the same family so that fewer instances are required",
+        "text": "Convert the instances to the next larger size of the same family, and reduce their number by half, so that the average utilization doubles.",
         "why": "Sans données, on risque d'aggraver la sous-utilisation."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Move all of the instances to Dedicated Hosts to obtain better visibility on the physical processor cores",
+        "text": "Move all of the instances to Dedicated Hosts, and use the visibility on the physical cores to decide how many of them are needed.",
         "why": "Plus cher, et utile surtout pour des licences liées au matériel."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Purchase three-year Compute Savings Plans that cover the current usage of all of the 300 instances",
+        "text": "Purchase three-year Compute Savings Plans that cover the current usage, because they also apply to other sizes, families, and architectures.",
         "why": "S'engager avant d'ajuster la taille, c'est figer le gaspillage pour trois ans."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Use AWS Compute Optimizer with the Graviton architecture preference to review the rightsizing recommendations",
+        "text": "Enable AWS Compute Optimizer with the Graviton architecture preference, and review its rightsizing recommendations before any commitment.",
         "why": "Compute Optimizer s'appuie sur les métriques réelles et estime aussi l'effort de migration vers Graviton."
       }
     ],
     "clues": [
-      "data-driven recommendations",
+      "average CPU utilization of 15%",
       "different processor architecture",
-      "do FIRST"
+      "based on real usage data"
     ],
     "takeaway": "Ordre à respecter : mesurer, ajuster la taille, moderniser (Graviton), et seulement ensuite s'engager.",
     "twist": "Et si la taille était déjà ajustée et l'usage stable ? Ce serait le moment d'acheter des Savings Plans.",
@@ -125,36 +127,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Express ou Standard : coût",
-    "stem": "An IoT company runs an AWS Step Functions Standard workflow for each of 400 million events per month. Each workflow has 8 steps, lasts 3 seconds, and is idempotent. State transitions dominate the bill. Which change reduces the cost the MOST with little rework?",
+    "stem": "An IoT company runs an AWS Step Functions Standard Workflow for each of 400 million events per month. Each workflow has 8 steps that call AWS Lambda functions, lasts about 3 seconds, and can safely run twice for the same event. State transitions account for 80% of the bill of the platform. The team wants to keep the workflow definition and its visual editor, and needs the logs for only 7 days. Which change will reduce the cost the MOST with little rework?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Move the workflow to AWS Lambda durable functions with one invocation for each step",
+        "text": "Move the workflow to an AWS Lambda durable function, with one durable step for each of the 8 steps and the state stored by the service.",
         "why": "Il faudrait réécrire le workflow, pour un gain incertain."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Keep Standard Workflows, and reduce the retention period of the execution history",
+        "text": "Keep Standard Workflows. Reduce the retention of the execution history to 7 days, and disable the logging of the input and output data.",
         "why": "La rétention ne change pas le prix des transitions."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Switch the workflow to Express Workflows, which are billed by requests, duration, and memory",
+        "text": "Switch the state machine to Express Workflows, which are billed by requests, duration, and memory, and send their logs to Amazon CloudWatch Logs.",
         "why": "Standard facture chaque transition. Pour des exécutions courtes, idempotentes et massives, Express coûte bien moins cher."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Keep Standard Workflows, and purchase a Compute Savings Plan for the state transitions",
+        "text": "Keep Standard Workflows. Purchase a Compute Savings Plan with a three-year term that covers both the state transitions and the Lambda functions.",
         "why": "Les Savings Plans ne couvrent pas Step Functions."
       }
     ],
     "clues": [
       "400 million events per month",
-      "lasts 3 seconds, and is idempotent"
+      "lasts about 3 seconds, and can safely run twice",
+      "State transitions"
     ],
     "takeaway": "Step Functions Standard = prix par transition. Express = prix par exécution et durée, 5 minutes maximum.",
     "twist": "Et si chaque étape devait s'exécuter une seule fois, sans être rejouable ? Il faudrait garder Standard.",
@@ -165,36 +168,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Fargate Spot",
-    "stem": "An Amazon ECS service on AWS Fargate processes messages from an Amazon SQS queue. Tasks finish in 30 seconds and can be retried. The company wants lower cost but must always keep a minimum processing capacity. Which configuration should be used?",
+    "stem": "An Amazon ECS service on AWS Fargate processes messages from an Amazon SQS queue. Each task finishes a message in 30 seconds, and a message can be retried if a task stops. The service runs between 10 and 80 tasks. The company wants to lower the cost, but at least 10 tasks must always be running, even when AWS reclaims spare capacity. The team does not want to manage instances. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An Amazon EC2 launch type with one Reserved Instance for each of the tasks in the service",
+        "text": "Move the service to the EC2 launch type. Purchase Reserved Instances for the peak of 80 tasks, and place the tasks with a binpack strategy.",
         "why": "Retour à la gestion de serveurs, dimensionnés au pic."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A larger task size with more vCPU so that fewer tasks are required to process the messages",
+        "text": "Double the CPU and the memory of each task, so that the service needs half as many tasks, and keep the FARGATE capacity provider.",
         "why": "Le coût de Fargate suit les ressources : pas de gain évident."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "A capacity provider strategy with a base on FARGATE and the remaining weight on FARGATE_SPOT",
+        "text": "Use a capacity provider strategy with a base of 10 on FARGATE and all of the remaining weight on FARGATE_SPOT.",
         "why": "La « base » garantit un minimum à la demande, et le reste profite du rabais Spot. Un message interrompu revient dans la file."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "A capacity provider strategy that uses only FARGATE_SPOT, with a higher desired count of tasks",
+        "text": "Use a capacity provider strategy with FARGATE_SPOT only, and raise the minimum number of tasks of the service from 10 to 20.",
         "why": "Rien ne garantit alors une capacité minimale."
       }
     ],
     "clues": [
       "can be retried",
-      "always keep a minimum processing capacity"
+      "at least 10 tasks must always be running",
+      "does not want to manage instances"
     ],
     "takeaway": "base + weight : socle garanti sur FARGATE, élasticité sur FARGATE_SPOT.",
     "twist": "Et si l'arrêt complet du traitement était acceptable quelques heures ? FARGATE_SPOT seul coûterait encore moins.",
@@ -205,36 +209,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Coût Bedrock",
-    "stem": "A company summarizes 3 million archived support tickets with Amazon Bedrock. The results are needed within a few days. The on-demand cost is too high. Which option reduces the cost with the LEAST effort?",
+    "stem": "A company wants to summarize 3 million archived support tickets with a foundation model on Amazon Bedrock. The tickets are stored in Amazon S3 as JSON Lines files. The summaries are needed within a few days, and the job runs only once. A test with on-demand inference gave good results, but the estimated cost is about twice the budget. The team does not want to change the model or manage infrastructure. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Enable cross-Region inference so that the requests use several Regions",
+        "text": "Call the model through a cross-Region inference profile, so that the requests use the capacity and the prices of several Regions.",
         "why": "Meilleur débit, mais peu d'économie : même prix avec un profil géographique, environ 10 % de moins avec un profil global, contre environ 50 % pour l'inférence par lots."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Purchase Provisioned Throughput with a six-month commitment for the model",
+        "text": "Purchase Provisioned Throughput with a six-month commitment for the model, and send the tickets at the maximum rate.",
         "why": "Fait pour un débit constant et garanti, pas pour un traitement ponctuel."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Submit the tickets as Amazon Bedrock batch inference jobs from Amazon S3",
+        "text": "Submit the files as Amazon Bedrock batch inference jobs that read the tickets from Amazon S3 and write the summaries to it.",
         "why": "L'inférence par lots coûte moins cher que l'usage à la demande (environ moitié prix pour les modèles compatibles) et accepte le délai."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Deploy an open-weight model on a real-time Amazon SageMaker AI endpoint",
+        "text": "Deploy an open-weight model of a similar size on an Amazon SageMaker AI endpoint, and delete the endpoint after the job.",
         "why": "Il faut dimensionner et exploiter des GPU, et valider la qualité."
       }
     ],
     "clues": [
       "within a few days",
-      "LEAST effort"
+      "runs only once",
+      "about twice the budget"
     ],
     "takeaway": "IA et coûts : différé = batch, interactif mais tolérant = niveau Flex, préfixe répété = prompt caching, tâche simple = modèle plus petit, débit constant = capacité réservée.",
     "twist": "Et si un utilisateur attendait chaque résumé à l'écran ? Le batch serait exclu : modèle plus petit, ou niveau Flex.",
@@ -245,35 +250,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Prompt caching",
-    "stem": "An assistant on Amazon Bedrock sends the same 20,000-token policy document at the start of every request, followed by a short user question. Requests arrive every few seconds. Which change reduces both the input cost and the latency, without affecting quality?",
+    "stem": "An assistant on Amazon Bedrock helps agents of an insurance company. Each request starts with a short user question, followed by the same 20,000-token policy document. Requests arrive every few seconds during the day. The input tokens account for 90% of the cost, and the time to the first token is 6 seconds. The company wants to reduce both without affecting the quality of the answers. The model supports prompt caching. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Truncate the policy document to its first 2,000 tokens in every request",
+        "text": "Summarize the policy document to 2,000 tokens with the same model once per day, and send the summary instead of the document in every request.",
         "why": "Moins cher, mais le modèle perd l'essentiel des règles."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Place the user question before the policy document in each of the requests",
-        "why": "Le préfixe changerait à chaque fois : aucun cache possible."
+        "text": "Keep the current order of the parts of the prompt, and enable prompt caching with a cache checkpoint at the end of each request, after the policy document.",
+        "why": "Le cache compare le début du prompt : la question change à chaque fois, donc le préfixe n'est jamais identique."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Increase the maximum number of output tokens of each of the requests",
-        "why": "Cela n'agit pas sur l'entrée et peut coûter plus cher."
+        "text": "Set a low maximum number of output tokens, and stream the response, so that the agents see the beginning of the answer earlier.",
+        "why": "Le streaming n'agit pas sur l'entrée, qui fait 90 % du coût et l'essentiel de l'attente."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Enable prompt caching with a cache checkpoint after the policy document",
+        "text": "Move the policy document to the start of the prompt, before the user question, and enable prompt caching with a cache checkpoint after the document.",
         "why": "Le préfixe identique est relu depuis le cache à prix réduit, et n'est pas retraité à chaque appel."
       }
     ],
     "clues": [
-      "same 20,000-token policy document at the start of every request"
+      "starts with a short user question, followed by the same 20,000-token policy document",
+      "every few seconds",
+      "without affecting the quality"
     ],
     "takeaway": "Le cache porte sur le préfixe : contenu stable d'abord, contenu variable à la fin.",
     "twist": "Et si chaque requête portait sur un document différent ? Le cache ne servirait à rien : un RAG réduirait l'entrée.",
@@ -284,35 +291,37 @@
     "domain": 3,
     "task": "3.2",
     "topic": "Coût de la NAT Gateway",
-    "stem": "Instances in private subnets download 200 TB each month from Amazon S3 in the same Region through a NAT gateway. NAT data processing is the largest item on the bill. Which change removes this charge with the LEAST effort?",
+    "stem": "Amazon EC2 instances in private subnets of three Availability Zones download 200 TB each month from Amazon S3 buckets in the same Region. The traffic goes through NAT gateways, and their data processing is the largest item on the bill. The instances also download a few gigabytes of updates from the internet. A security rule forbids public IP addresses on the instances. Which change will remove the data processing charge for the Amazon S3 traffic with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create an interface VPC endpoint for Amazon S3 in every Availability Zone",
+        "text": "Create an interface endpoint for Amazon S3 in every Availability Zone. Enable private DNS, and allow HTTPS from the instances in its security group.",
         "why": "Cela évite la NAT, mais facture à l'heure et au Go traité."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Replace the NAT gateway with NAT instances that use a larger instance type",
+        "text": "Replace the NAT gateways with NAT instances of a network optimized type in each Availability Zone, and disable the source/destination check on them.",
         "why": "Plus de frais de traitement, mais des serveurs à gérer et à payer."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Move the instances to public subnets, and assign a public IPv4 address to each",
+        "text": "Move the instances to public subnets with a public IPv4 address, and block all of the inbound traffic in the security groups and network ACLs.",
         "why": "Les instances seraient exposées et chaque IPv4 publique est facturée."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Create a gateway VPC endpoint for Amazon S3, and add it to the private route tables",
+        "text": "Create a gateway endpoint for Amazon S3, and associate it with the route tables of the private subnets. Keep the NAT gateways for the updates.",
         "why": "Le point d'accès de type gateway pour S3 est gratuit et contourne la NAT."
       }
     ],
     "clues": [
-      "from Amazon S3 in the same Region through a NAT gateway"
+      "Amazon S3 buckets in the same Region",
+      "through NAT gateways",
+      "forbids public IP addresses"
     ],
     "takeaway": "S3 et DynamoDB ont un endpoint gateway gratuit. Premier réflexe face à une grosse facture NAT.",
     "twist": "Et si l'accès à S3 devait aussi venir du site local, par Direct Connect ? Il faudrait un interface endpoint.",
@@ -323,36 +332,36 @@
     "domain": 3,
     "task": "3.2",
     "topic": "CloudFront et l'origine",
-    "stem": "A global news site uses Amazon CloudFront with an origin that is expensive to scale. Many Regions request the same new articles at the same time, and the origin receives duplicate requests. Which change reduces the load on the origin the MOST with little effort?",
+    "stem": "A global news site uses Amazon CloudFront in front of an origin in eu-west-1 that is expensive to scale. When an article is published, viewers on every continent request it within the same seconds. The logs of the origin show 10 to 15 identical requests for each new article, one from each regional edge cache. The cache hit ratio is otherwise high, and the articles are the same for all viewers. Which change will reduce the load on the origin the MOST with little effort?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Enable CloudFront Origin Shield in the Region that is closest to the origin",
+        "text": "Enable CloudFront Origin Shield for the origin in the AWS Region that is closest to it, so that all of the regional caches go through one more cache layer.",
         "why": "Une couche de cache supplémentaire regroupe les demandes identiques de tous les caches régionaux en une seule."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Set the cache time to live to zero so that viewers always receive the latest article",
+        "text": "Set the time to live of the articles to zero and enable compression, so that each viewer receives the latest version of the article in a smaller file.",
         "why": "L'inverse : toutes les requêtes iraient à l'origine."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Add a second origin in another Region, and configure an origin group for failover",
+        "text": "Add a second origin in us-east-1 with a copy of the articles, and create an origin group that uses it when the first origin returns errors.",
         "why": "C'est de la disponibilité, pas une réduction des requêtes en double."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Forward all headers and cookies to the origin so that each response is personalized",
+        "text": "Forward all of the headers, cookies, and query strings to the origin, so that it can tell identical requests apart and answer them from its own cache.",
         "why": "La clé de cache éclaterait et le taux de cache s'effondrerait."
       }
     ],
     "clues": [
-      "Many Regions request the same new articles",
-      "duplicate requests"
+      "viewers on every continent request it within the same seconds",
+      "one from each regional edge cache"
     ],
     "takeaway": "Améliorer le taux de cache : clé de cache minimale, TTL adapté, puis Origin Shield.",
     "twist": "Et si le problème était une panne de l'origine ? Un origin group avec bascule serait la réponse.",
@@ -363,36 +372,37 @@
     "domain": 3,
     "task": "3.2",
     "topic": "Trafic entre AZ",
-    "stem": "A company runs a chatty microservices application in three Availability Zones. Cross-AZ data transfer has become a major cost. Each zone has enough healthy capacity for its own traffic. Which approach lowers the cost while keeping the Multi-AZ design?",
+    "stem": "A company runs a microservices application on Amazon EKS in three Availability Zones. The services exchange many small messages through internal Network Load Balancers, and two thirds of the calls cross a zone. Cross-AZ data transfer now represents 25% of the bill. Each zone has enough healthy capacity for its own traffic. The application must still survive the loss of a zone. Which solution will lower the cost and meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Connect the services through a transit gateway so that the traffic avoids the VPC router",
+        "text": "Attach the subnets of each zone to a transit gateway, and route the calls between the services through it, so that they do not use the VPC router.",
         "why": "Cela ajoute des frais de traitement par Go."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Move all of the services to one Availability Zone, and keep backups in the other two zones",
+        "text": "Move all of the services to one Availability Zone. Keep a scaled-down copy in the other two zones, and start it when the first zone fails.",
         "why": "Le transfert disparaît, mais la haute disponibilité aussi."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Replace the private IP addresses with public IP addresses for the calls between the services",
+        "text": "Give each service a public IP address, and use these addresses for the calls between the zones, so that the traffic is billed as internet traffic.",
         "why": "Le trafic par IP publique est aussi facturé, et moins sûr."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Keep requests in the same zone with zone-aware routing, and disable cross-zone load balancing on the target groups",
+        "text": "Keep the calls in the zone of the caller with topology-aware routing, and disable cross-zone load balancing. Keep the replicas in all three zones.",
         "why": "Le trafic reste dans l'AZ d'origine quand elle a la capacité, et l'architecture reste répartie sur trois zones."
       }
     ],
     "clues": [
+      "two thirds of the calls cross a zone",
       "enough healthy capacity for its own traffic",
-      "keeping the Multi-AZ design"
+      "must still survive the loss of a zone"
     ],
     "takeaway": "Entre AZ, chaque Go se paie dans les deux sens. Garde le trafic local quand chaque zone a la capacité suffisante.",
     "twist": "Et si une zone manquait souvent de capacité ? Garder l'équilibrage entre zones éviterait de la saturer.",
@@ -403,36 +413,37 @@
     "domain": 3,
     "task": "3.2",
     "topic": "Transit Gateway ou peering",
-    "stem": "Two VPCs in the same Region exchange 500 TB each month through an AWS Transit Gateway that also connects 40 other VPCs. The company wants to lower the data processing charges for this flow without changing the rest of the network. What should it do?",
+    "stem": "Forty-two VPCs in one Region are connected through an AWS Transit Gateway. The data processing charges doubled after a new analytics platform started to copy data between two of these VPCs, at a rate of 500 TB each month. The CIDR ranges of the two VPCs do not overlap. The company wants to lower the data processing charges for this flow, without changing the routing or the isolation of the 40 other VPCs. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Create a VPC peering connection between the two VPCs, and route only their mutual traffic through it",
+        "text": "Create a VPC peering connection between the two VPCs. Add a route for the CIDR range of the other VPC to their route tables, and keep the routes to the transit gateway for the rest.",
         "why": "Le peering ne facture pas de traitement par Go : seul le transfert entre AZ reste facturé. Une route plus précise y envoie ce seul flux."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Replace the transit gateway with a full mesh of peering connections among the 42 VPCs",
+        "text": "Replace the transit gateway with a full mesh of VPC peering connections between the 42 VPCs, and use security groups to reproduce the current isolation.",
         "why": "861 peerings pour régler un seul flux."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Create an AWS PrivateLink endpoint for each server so that the traffic stays private",
+        "text": "Publish the servers of the analytics platform as an endpoint service with AWS PrivateLink, and create an interface endpoint in the VPC that sends the data.",
         "why": "PrivateLink facture aussi à l'heure et au Go."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Attach both of the VPCs to a second transit gateway that is dedicated to this traffic",
+        "text": "Create a second transit gateway for the two VPCs. Attach both of them to it, and keep the first transit gateway for the 40 other VPCs.",
         "why": "Les mêmes frais de traitement s'appliqueraient."
       }
     ],
     "clues": [
-      "exchange 500 TB each month",
-      "without changing the rest of the network"
+      "500 TB each month",
+      "without changing the routing or the isolation of the 40 other VPCs",
+      "do not overlap"
     ],
     "takeaway": "Transit Gateway pour la simplicité, peering ciblé pour les très gros flux entre deux VPC.",
     "twist": "Et si le flux était de quelques Go par mois ? Le peering ne vaudrait pas la complexité ajoutée.",
@@ -443,36 +454,37 @@
     "domain": 3,
     "task": "3.2",
     "topic": "Réplication sélective",
-    "stem": "A company replicates a 900 TB Amazon S3 bucket to another Region for disaster recovery. Only the objects under the prefix contracts/ are required after a disaster, and they are rarely read. How should the company reduce the cost while meeting the requirement?",
+    "stem": "A company replicates a 900 TB Amazon S3 bucket to another Region for disaster recovery. Both buckets use S3 Standard. A review with the business shows that only the objects under the prefix contracts/, about 60 TB, are required after a disaster. The replicas are read once or twice a year, but must then be available within milliseconds. A replication delay of one hour is acceptable. Which solution will reduce the cost the MOST and meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Replace the replication with S3 Transfer Acceleration between the two Regions",
+        "text": "Replace the replication with a nightly copy that uses S3 Transfer Acceleration between the two Regions, and keep the copies in S3 Standard.",
         "why": "Cela accélère les envois des clients, contre un supplément."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Replicate the whole bucket, and delete the unneeded objects in the destination every week",
+        "text": "Keep the replication of the whole bucket. Add a lifecycle rule in the destination bucket that deletes all of the objects outside the prefix every week.",
         "why": "Le transfert et le stockage auraient déjà été payés."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Enable S3 Replication Time Control for all of the objects in the source bucket",
+        "text": "Enable S3 Replication Time Control for the prefix, and move the objects of both buckets to S3 Intelligent-Tiering with a lifecycle rule.",
         "why": "RTC garantit un délai, moyennant un coût supplémentaire."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Limit the replication rule to the contracts/ prefix, and store the replicas in S3 Standard-IA or a Glacier class",
-        "why": "On paie moins de transfert inter-Régions et un stockage adapté à des données rarement lues."
+        "text": "Limit the replication rule to the prefix, and store the replicas in S3 Glacier Instant Retrieval. Delete the other replicas in the destination bucket.",
+        "why": "On paie moins de transfert inter-Régions, et Glacier Instant Retrieval convient à des données lues une ou deux fois par an, avec un accès en millisecondes."
       }
     ],
     "clues": [
-      "Only the objects under the prefix contracts/",
-      "rarely read"
+      "only the objects under the prefix contracts/",
+      "once or twice a year",
+      "within milliseconds"
     ],
     "takeaway": "Réplique ce dont tu as besoin, dans la classe adaptée à la fréquence de lecture.",
     "twist": "Et si un délai de réplication de 15 minutes devait être garanti ? Il faudrait ajouter Replication Time Control.",
@@ -483,36 +495,37 @@
     "domain": 3,
     "task": "3.2",
     "topic": "Inférence inter-Régions",
-    "stem": "A company's application on Amazon Bedrock is throttled during traffic peaks. The company wants higher throughput without a capacity commitment, without building its own routing, and without additional routing charges. Data may be processed anywhere in the EU. What should it use?",
+    "stem": "An application calls a foundation model on Amazon Bedrock on demand from eu-west-1. It is throttled for about 20 minutes during the peak of each morning. The company wants a higher throughput without a capacity commitment, without building its own routing, and without additional charges for the routing. A legal review states that data may be processed anywhere in the EU, but not outside it. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "A geographic cross-Region inference profile for the EU",
+        "text": "Replace the model ID in the calls with the geographic cross-Region inference profile for the EU, and allow its destination Regions in the SCPs.",
         "why": "Bedrock répartit les requêtes entre Régions de l'UE sans frais de routage, au prix de la Région appelante, et reste dans la zone."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An Amazon SQS queue that delays the requests until the quota is available",
+        "text": "Put the requests in an Amazon SQS queue, and process them at a constant rate that stays below the quota of the model in eu-west-1.",
         "why": "Cela lisse la charge sans augmenter le débit, et ajoute de la latence."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Provisioned Throughput in three EU Regions with an Amazon Route 53 policy",
+        "text": "Purchase Provisioned Throughput in three EU Regions, and distribute the requests with an Amazon Route 53 weighted routing policy.",
         "why": "Il y aurait un engagement et un routage à construire."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "A global cross-Region inference profile for all commercial Regions",
+        "text": "Replace the model ID in the calls with the global cross-Region inference profile, which can use the available capacity of all of the commercial Regions.",
         "why": "Bon débit et environ 10 % moins cher, mais les données pourraient être traitées hors de l'UE."
       }
     ],
     "clues": [
       "without a capacity commitment",
-      "anywhere in the EU"
+      "anywhere in the EU, but not outside it",
+      "without building its own routing"
     ],
     "takeaway": "Profils d'inférence : géographiques si la résidence des données compte, globaux si seuls le débit et le prix comptent (environ 10 % d'économie).",
     "twist": "Et si les données pouvaient être traitées partout dans le monde ? Le profil global serait moins cher.",
@@ -523,42 +536,43 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Étiquettes imposées",
-    "stem": "Finance cannot allocate 35% of the AWS spend because resources lack a CostCenter tag or use inconsistent values. New resources without a valid tag must be prevented across the organization. Which TWO controls should be combined? (Select TWO.)",
+    "stem": "Finance cannot allocate 35% of the AWS spend of an organization, because resources lack a CostCenter tag or use values such as \"mkt\", \"Marketing\", and \"MARKETING\". From next quarter, new resources without the tag, or with a value outside the official list, must be prevented in all of the member accounts. The teams use CloudFormation, Terraform, and the console. Which combination of controls will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Tag policies that define the allowed key capitalization and values for CostCenter",
+        "text": "Create a tag policy that defines the capitalization of the key and the allowed values of CostCenter, and enforce it for the supported resource types.",
         "why": "Les tag policies normalisent clé et valeurs, et peuvent bloquer les valeurs non conformes pour certains types de ressources."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A monthly report from AWS Cost Explorer that lists all of the untagged resources",
+        "text": "Schedule a monthly report from AWS Cost Explorer that lists the spend without the tag by account, and send it to the owners of the accounts.",
         "why": "Constat après coup."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Budgets alerts that notify each team when its untagged spend exceeds a threshold",
+        "text": "Create an AWS Budgets budget for the untagged spend of each account, with an alert that notifies the team when a threshold is exceeded.",
         "why": "Une alerte n'empêche pas de créer sans étiquette."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "An AWS Trusted Advisor check that adds the missing tag to resources automatically",
+        "text": "Enable the AWS Trusted Advisor check for tags, which adds the missing tag to a resource from the name of the user who created it.",
         "why": "Cette fonction n'existe pas."
       },
       {
         "id": "e",
         "ok": true,
-        "text": "An SCP that denies resource creation when the request does not include the CostCenter tag",
+        "text": "Attach an SCP that denies the creation of the main resource types when the request does not include the CostCenter tag, with the aws:RequestTag condition key.",
         "why": "La tag policy ne bloque pas une création sans étiquette, sauf contrôle dédié à l'infrastructure as code. C'est la SCP avec aws:RequestTag qui refuse l'appel, quel que soit l'outil."
       }
     ],
     "clues": [
-      "lack a CostCenter tag or use inconsistent values",
-      "must be prevented"
+      "lack a CostCenter tag or use values such as",
+      "must be prevented",
+      "CloudFormation, Terraform, and the console"
     ],
     "takeaway": "Tag policy = valeurs correctes. SCP = présence obligatoire. Et pense à activer l'étiquette de répartition des coûts.",
     "twist": "Et si l'on voulait corriger les ressources existantes ? Une règle Config avec remédiation, ou Tag Editor, serait utile.",
@@ -569,36 +583,37 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Refacturation",
-    "stem": "A company must report AWS costs by business unit. Units own a mix of whole accounts and tagged resources in shared accounts. The cost of a shared networking account must be split among units in proportion to their spend. Which solution requires the LEAST custom work?",
+    "stem": "A company must report its AWS costs by business unit every month. Some units own whole accounts, and others share three accounts in which their resources are tagged. A networking account, with transit gateways and Direct Connect, serves all of the units, and its cost must be split among them in proportion to their spend. Finance wants to see the result in AWS Cost Explorer without exporting data. Which solution will meet these requirements with the LEAST custom work?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Budgets with one cost budget for each of the units and a shared budget for networking",
+        "text": "Create one AWS Budgets cost budget for each unit with filters on its accounts and tags, and a shared budget for the networking account.",
         "why": "Un budget surveille un seuil, il ne répartit pas des coûts."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "A spreadsheet that combines the monthly invoice with the list of the tags of every resource",
+        "text": "Export the bill to a spreadsheet each month. Combine it with the list of the tags of every resource, and compute the share of the networking account.",
         "why": "Manuel et source d'erreurs."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "A separate organization for each business unit, each with its own management account",
+        "text": "Create an organization for each unit with its own management account. Move the shared resources to the new accounts, and bill the network by unit.",
         "why": "On perd la gouvernance et les remises communes."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS Cost Categories with rules on accounts and tags, and a split charge rule for the shared account",
+        "text": "Create an AWS Cost Categories category with rules on the accounts and the tags, and a split charge rule with the proportional method for the networking account.",
         "why": "Les Cost Categories combinent comptes et étiquettes, et les règles de partage répartissent les coûts communs au prorata."
       }
     ],
     "clues": [
-      "mix of whole accounts and tagged resources",
-      "split among units in proportion"
+      "own whole accounts",
+      "their resources are tagged",
+      "split among them in proportion to their spend"
     ],
     "takeaway": "Showback ou chargeback : Cost Categories + split charge. Détail par conteneur : split cost allocation data.",
     "twist": "Et si les unités partageaient un cluster EKS ? Il faudrait ajouter split cost allocation data.",
@@ -609,35 +624,36 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Détail de facturation",
-    "stem": "A FinOps team wants to query hourly, resource-level AWS costs with SQL, including Savings Plans amortization and Kubernetes pod costs. The team wants to join the results with internal data. Which solution should be used?",
+    "stem": "A FinOps team wants to query the AWS costs of an organization with SQL. It needs hourly data for each resource, the amortized cost of the Savings Plans, and the cost of each pod in its Amazon EKS clusters. The team will join the results with internal data that is stored in Amazon S3, and keep three years of history. The solution should not require a server. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Use AWS Trusted Advisor cost checks, and export the recommendations once every week",
+        "text": "Enable the cost optimization checks of AWS Trusted Advisor for all of the accounts. Export the recommendations to Amazon S3 every week, and query them with Amazon Athena.",
         "why": "Des recommandations, pas des données de coût."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Use the AWS Pricing Calculator to estimate the hourly price of each of the resources",
+        "text": "Rebuild the architecture in the AWS Pricing Calculator. Export the hourly estimate of each resource to Amazon S3, and compare it with the invoice.",
         "why": "Il estime un projet, il ne mesure pas le réel."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Export AWS Cost and Usage Reports data to Amazon S3, and query it with Amazon Athena",
+        "text": "Create a data export of the AWS Cost and Usage Report with resource IDs and split cost allocation data to Amazon S3, and query it with Amazon Athena.",
         "why": "C'est la source la plus détaillée : heure, ressource, amortissement et, avec split cost allocation, coût par pod EKS."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Download the monthly invoices as PDF files, and extract the tables with Amazon Textract",
+        "text": "Download the monthly invoices of the accounts as PDF files. Extract the tables with Amazon Textract, and load them into Amazon Redshift Serverless.",
         "why": "Une facture n'a ni détail horaire ni ressources."
       }
     ],
     "clues": [
-      "hourly, resource-level",
+      "hourly data for each resource",
+      "cost of each pod",
       "with SQL"
     ],
     "takeaway": "Exploration visuelle : Cost Explorer. Analyse SQL fine et jointures : CUR / Data Exports + Athena.",
@@ -649,35 +665,37 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Anomalies de coût",
-    "stem": "A misconfigured job increased the spend of one service tenfold over a weekend, and nobody noticed until the invoice. The company cannot define a fixed threshold for each service because usage varies. Which solution detects such events with the LEAST setup?",
+    "stem": "A misconfigured job increased the spend of one small service tenfold during a weekend. Nobody noticed until the invoice, because the total of the account changed by only 3%. The company uses 60 services in 25 accounts, and the usage of most of them varies from week to week, so it cannot define a fixed threshold for each service. The FinOps team wants to receive an alert within about a day, with the probable cause. Which solution will meet these requirements with the LEAST setup?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "AWS Cost Explorer reports that are opened by the finance team at the end of the month",
-        "why": "C'est la situation actuelle : on découvre l'écart en fin de mois, après la dépense."
+        "text": "Create AWS Cost Explorer reports for each service and account. Have the FinOps team open them at the end of each week, and compare them with the previous one.",
+        "why": "Contrôle manuel : un écart du vendredi soir ne serait vu qu'une semaine plus tard."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Budgets with a fixed monthly budget and an alert at 100% of the total amount",
+        "text": "Create one AWS Budgets budget for the organization with a fixed monthly amount, and send alerts at 50%, 80%, and 100% of this amount.",
         "why": "L'alerte arriverait tard, et noierait un petit service dans le total."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Amazon CloudWatch alarms on CPU utilization for all of the instances in the account",
+        "text": "Create Amazon CloudWatch alarms on the CPU utilization of the instances in all of the accounts, with a composite alarm for each service.",
         "why": "Le CPU ne reflète pas la dépense de tous les services."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "AWS Cost Anomaly Detection with monitors for services and an alert subscription",
+        "text": "Create an AWS Cost Anomaly Detection monitor for the AWS services, with an alert subscription that notifies the FinOps team above a small impact.",
         "why": "Un modèle apprend le profil de dépense normal et alerte sur les écarts, sans seuil par service."
       }
     ],
     "clues": [
-      "cannot define a fixed threshold"
+      "changed by only 3%",
+      "cannot define a fixed threshold",
+      "with the probable cause"
     ],
     "takeaway": "Seuil connu : Budgets. Comportement inhabituel : Cost Anomaly Detection.",
     "twist": "Et si le plafond mensuel était connu et ferme ? AWS Budgets serait plus direct.",
@@ -688,37 +706,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "S3 Intelligent-Tiering",
-    "stem": "A company stores 2 PB of research images, mostly larger than 1 MB. Access patterns are unknown and change over time. Any object may suddenly be needed with millisecond access. Which storage option minimizes the cost without operational effort or retrieval charges?",
+    "stem": "A research institute stores 2 PB of images in Amazon S3 Standard. Most of the files are larger than 1 MB. Some projects read their images every day for months and then stop, and others come back to images that are five years old, without notice. Any image must be available within milliseconds. The institute wants to lower the storage cost without analyzing the access patterns, and without a retrieval charge when an old project starts again. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "S3 Intelligent-Tiering, without the optional archive access tiers",
+        "text": "Move the images to S3 Intelligent-Tiering with a lifecycle rule, and leave the optional archive access tiers turned off.",
         "why": "Les objets changent de niveau selon l'usage, sans frais de récupération, avec un accès en millisecondes."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "S3 Standard-IA, with a lifecycle rule that applies after 30 days",
+        "text": "Move the images to S3 Standard-IA with a lifecycle rule 30 days after their creation, and move them back when a project starts again.",
         "why": "Chaque lecture est facturée : risqué quand l'accès est imprévisible."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "S3 One Zone-IA, with replication to a second bucket in the Region",
+        "text": "Move the images to S3 One Zone-IA, and replicate them to a second bucket of the same class in another Region for the durability.",
         "why": "Frais de récupération et double stockage."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "S3 Glacier Flexible Retrieval, with expedited retrievals on demand",
+        "text": "Move the images to S3 Glacier Flexible Retrieval after 90 days, and use expedited retrievals with provisioned capacity for the old projects.",
         "why": "Récupération en minutes, pas en millisecondes."
       }
     ],
     "clues": [
-      "Access patterns are unknown",
-      "millisecond access",
-      "retrieval charges"
+      "without notice",
+      "within milliseconds",
+      "without a retrieval charge"
     ],
     "takeaway": "Accès inconnu ou changeant : Intelligent-Tiering. Accès connu et décroissant : règles de cycle de vie.",
     "twist": "Et si l'on savait que rien n'est lu après 90 jours ? Une règle de cycle de vie vers Glacier coûterait moins.",
@@ -729,36 +747,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "gp2 vers gp3",
-    "stem": "A company has 800 Amazon EBS gp2 volumes of 1 TB. Each needs about 3,000 IOPS and 125 MB/s. Finance wants lower storage cost without downtime or loss of performance. What should the solutions architect recommend?",
+    "stem": "A company has 800 Amazon EBS gp2 volumes of 1 TB that are attached to production instances. Amazon CloudWatch metrics show that each volume needs about 3,000 IOPS and 125 MB/s at peak. Finance wants to lower the storage cost this month. The instances cannot be stopped, and the performance must not decrease. The operations team wants to apply the change with a script. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Migrate the volumes to io2 Block Express, and provision 3,000 IOPS for each",
+        "text": "Modify the volumes to io2 Block Express with 3,000 provisioned IOPS, and reduce the size of each volume to the space that is in use.",
         "why": "Excellentes performances, mais bien plus cher."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Modify the volumes to gp3 in place, with the baseline performance settings",
+        "text": "Modify the volumes to gp3 with the baseline of 3,000 IOPS and 125 MB/s, while they stay attached to the running instances.",
         "why": "gp3 coûte environ 20 % de moins par Go et inclut 3 000 IOPS et 125 Mo/s. La conversion se fait à chaud."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Migrate the volumes to sc1, and add instance store volumes as a read cache",
+        "text": "Modify the volumes to sc1, and use the instance store of the instances as a read cache for the files that are read most often.",
         "why": "Des disques HDD froids ne tiennent pas 3 000 IOPS."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create snapshots, delete the volumes, and restore them only during office hours",
+        "text": "Create a snapshot of each volume and archive it. Delete the volumes that are not used at night, and restore them every morning.",
         "why": "Interruption de service et exploitation lourde."
       }
     ],
     "clues": [
       "about 3,000 IOPS and 125 MB/s",
-      "without downtime"
+      "cannot be stopped",
+      "lower the storage cost"
     ],
     "takeaway": "gp3 dissocie taille, IOPS et débit. Passer de gp2 à gp3 est souvent le gain le plus facile.",
     "twist": "Et avec 100 000 IOPS et une latence très stable exigées ? io2 Block Express se justifierait.",
@@ -769,35 +788,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Modes de capacité DynamoDB",
-    "stem": "A DynamoDB table in on-demand mode has served steady, predictable traffic for a year, with a small daily variation. The cost is higher than expected. Which change lowers the cost the MOST at the same performance?",
+    "stem": "An Amazon DynamoDB table in on-demand mode has served an internal application for a year. The traffic varies by only 15% during the day, never drops to zero, and is expected to stay at this level for the next three years. The table costs more than the rest of the application. The latency must not change, and the team does not want to adjust the capacity by hand when the traffic moves slightly. Which change will lower the cost the MOST?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Stay in on-demand mode, and split the data into several tables with the same traffic",
+        "text": "Keep the on-demand mode. Split the table into four tables by customer range, so that each table receives a quarter of the traffic.",
         "why": "Le même nombre de requêtes, donc le même coût."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Stay in on-demand mode, and add a DAX cluster in front of the table for all of the writes",
+        "text": "Keep the on-demand mode. Add a DynamoDB Accelerator (DAX) cluster in front of the table, and send all of the writes through it.",
         "why": "DAX n'économise pas les écritures et ajoute un cluster."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Switch to provisioned capacity with auto scaling, and buy reserved capacity for the baseline",
+        "text": "Switch to the provisioned mode with auto scaling around the usual level, and purchase reserved capacity for the constant part of the traffic.",
         "why": "Pour un trafic stable, le provisionné coûte moins cher, et la capacité réservée réduit encore le socle."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Switch to provisioned capacity, fixed at three times the average traffic of the table",
+        "text": "Switch to the provisioned mode with a fixed capacity of three times the average traffic, so that a peak is never throttled.",
         "why": "Le surdimensionnement mangerait l'économie."
       }
     ],
     "clues": [
-      "steady, predictable traffic"
+      "varies by only 15%",
+      "for the next three years",
+      "does not want to adjust the capacity by hand"
     ],
     "takeaway": "À la demande : trafic imprévisible ou nouveau. Provisionné + réservé : trafic stable et connu.",
     "twist": "Et si le trafic pouvait passer de zéro à un pic sans prévenir ? Le mode à la demande serait le bon.",
@@ -808,35 +829,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Aurora I/O-Optimized",
-    "stem": "An Amazon Aurora cluster runs an I/O-intensive order system. I/O request charges account for 45% of the total Aurora bill, and the amount varies every month. Which change lowers and stabilizes the cost with the LEAST effort?",
+    "stem": "An order system runs on an Amazon Aurora MySQL cluster with the Standard storage configuration. Over the last six months, I/O request charges account for 45% of the total Aurora bill, and the amount varies so much that finance cannot plan it. The queries have already been optimized, and the business does not accept a migration or a longer outage. Which change will lower and stabilize the cost with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Take manual snapshots more often, and shorten the backup retention period",
+        "text": "Reduce the backup retention period from 14 days to 1 day, and replace the automated backups with a manual snapshot every week.",
         "why": "Les sauvegardes n'agissent pas sur les E/S facturées par les requêtes de l'application."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Switch the cluster storage configuration to Aurora I/O-Optimized",
+        "text": "Change the storage configuration of the cluster to Aurora I/O-Optimized, and compare the bill of the next months with the previous ones.",
         "why": "Plus de frais par E/S, contre un prix d'instance et de stockage plus élevé. Avantageux au-delà d'environ 25 % de la facture en E/S."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Migrate the database to Amazon RDS for MySQL in a Single-AZ deployment",
+        "text": "Restore a snapshot of the cluster to Amazon RDS for MySQL in a Single-AZ deployment with a gp3 volume, and switch the application to it.",
         "why": "Une migration, et une disponibilité dégradée."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Add four Aurora Replicas, and send all of the write traffic to them",
+        "text": "Add four Aurora Replicas to the cluster, and send the read and the write traffic of the application to the reader endpoint.",
         "why": "Les réplicas ne reçoivent pas d'écritures, et coûtent en plus."
       }
     ],
     "clues": [
-      "I/O request charges account for 45%"
+      "I/O request charges account for 45%",
+      "cannot plan it",
+      "does not accept a migration"
     ],
     "takeaway": "Règle pratique : E/S au-dessus de 25 % de la facture Aurora, étudie I/O-Optimized.",
     "twist": "Et si les E/S pesaient 10 % de la facture ? La configuration Standard resterait moins chère.",
@@ -847,41 +870,42 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Coût de l'observabilité",
-    "stem": "A company ingests 30 TB of logs each month into Amazon CloudWatch Logs with no expiration. Debug logs are rarely read and never used for alarms. Audit logs must be kept for 5 years. Which TWO actions reduce the cost and meet the requirements? (Select TWO.)",
+    "stem": "A company sends 30 TB of logs each month to Amazon CloudWatch Logs, and the log groups never expire. Two thirds of the volume are debug logs that engineers search a few times per month and that no alarm or metric filter uses. The audit logs must be kept for 5 years, but are read only during an investigation, which can wait for some hours. The company wants to reduce the cost without changing the applications. Which combination of steps will meet these requirements? (Select TWO.)",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Set retention periods, and export the audit logs to Amazon S3 with a lifecycle to a Glacier class",
+        "text": "Set a retention period on the audit log groups after an export to Amazon S3, with a lifecycle rule that moves the exported files to a Glacier storage class.",
         "why": "On conserve 5 ans à très bas coût, au lieu de payer CloudWatch indéfiniment."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Raise the log level of every application to debug so that fewer support cases are needed",
+        "text": "Raise the log level of every application to debug, so that the engineers find the cause of an incident faster and open fewer support cases.",
         "why": "Le volume ingéré, donc la facture, augmenterait."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Duplicate all of the log groups in a second Region to benefit from volume discounts",
+        "text": "Copy all of the log groups to a second Region with a subscription, so that the total volume reaches the next pricing tier.",
         "why": "Double ingestion, double coût."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create one metric filter for each log line so that the original logs can be ignored",
-        "why": "Les logs restent ingérés, et les métriques s'ajoutent."
+        "text": "Create a metric filter for each type of debug message, and set the retention of the debug log groups to the maximum value.",
+        "why": "Les logs restent ingérés et gardés longtemps, et les métriques s'ajoutent à la facture."
       },
       {
         "id": "e",
         "ok": true,
-        "text": "Send the debug logs to log groups that use the Essentials (formerly Infrequent Access) log class, with a short retention",
+        "text": "Send the debug logs to new log groups that use the Essentials (formerly Infrequent Access) log class, with a retention period of a few weeks.",
         "why": "L'ingestion y coûte environ moitié moins, et une rétention courte limite le stockage."
       }
     ],
     "clues": [
-      "Debug logs are rarely read",
+      "debug logs that engineers search a few times per month",
+      "no alarm or metric filter uses",
       "kept for 5 years"
     ],
     "takeaway": "Logs : filtrer à la source, choisir la classe, fixer une rétention, archiver dans S3.",
@@ -893,35 +917,35 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Niveaux de service Bedrock",
-    "stem": "An application on Amazon Bedrock has two workloads that use the same model. A customer chat must stay fast during peaks, but does not justify a capacity reservation. An internal agent enriches records through synchronous calls and tolerates longer responses. Which configuration optimizes the cost and meets both needs?",
+    "stem": "A company runs two workloads on Amazon Bedrock with the same model. A customer chat must stay fast during the peaks of the afternoon, but its volume does not justify a capacity reservation. An internal agent enriches product records through synchronous calls. It needs each answer before the next step, but tolerates responses that take several times longer. The company wants to keep the same model and the lowest total cost that meets both needs. Which configuration should be used?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Use the Priority tier for the chat and the Flex tier for the internal agent",
+        "text": "Use the Priority service tier for the requests of the chat, and the Flex service tier for the requests of the internal agent.",
         "why": "Priority passe devant les autres requêtes, contre un supplément et sans réservation. Flex accepte plus d'attente, contre une remise."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Use the Reserved tier for both workloads, with a commitment of three months",
+        "text": "Use the Reserved service tier for both of the workloads, with a commitment of three months that covers the peaks of the chat.",
         "why": "Un engagement mensuel que la conversation ne justifie pas, et que l'agent interne justifie encore moins."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Use the Flex tier for both workloads, and add retries to the chat application",
+        "text": "Use the Flex service tier for both of the workloads, and add retries with exponential backoff to the requests of the chat.",
         "why": "Le client subirait des réponses plus lentes, justement pendant les pics."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Use the Standard tier for the chat and batch inference for the internal agent",
+        "text": "Use the Standard service tier for the chat, and submit the records of the internal agent as batch inference jobs every night.",
         "why": "Le batch est asynchrone : il ne convient pas à un agent qui attend chaque réponse."
       }
     ],
     "clues": [
-      "must stay fast during peaks",
+      "must stay fast during the peaks",
       "does not justify a capacity reservation",
       "synchronous calls"
     ],
@@ -934,36 +958,37 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Refacturer l'usage de Bedrock",
-    "stem": "Six applications in one AWS account call the same Amazon Bedrock model with on-demand inference through the Converse API. Finance wants the model cost of each application in AWS Cost Explorer. Which solution requires the LEAST development?",
+    "stem": "Six applications in one AWS account call the same Amazon Bedrock model with on-demand inference through the Converse API. They share one VPC and one deployment pipeline, so the company does not want to separate them into accounts. Finance wants to see the model cost of each application in AWS Cost Explorer, with the CostCenter tag that the company uses for its other services. Which solution will meet these requirements with the LEAST development?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create a tag on the foundation model for each application, and filter the costs by this tag",
+        "text": "Add the CostCenter tag of each application to the foundation model in the Amazon Bedrock console, and filter the costs by this tag.",
         "why": "Un modèle de fondation est partagé et géré par AWS : on ne l'étiquette pas par application."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Store the token counts of each response in Amazon DynamoDB, and compute the prices in a nightly job",
+        "text": "Have each application store the token counts of its responses in Amazon DynamoDB. Compute the costs with a nightly job, and publish them in a dashboard.",
         "why": "Faisable, mais il faut développer et tenir les tarifs à jour, hors de Cost Explorer."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Create a tagged application inference profile for each application, and activate the cost allocation tags",
+        "text": "Create an application inference profile with the CostCenter tag for each application. Use its ARN as the model ID, and activate the cost allocation tag.",
         "why": "L'application appelle l'ARN de son profil au lieu de l'identifiant du modèle, et le coût remonte avec l'étiquette dans Cost Explorer et le CUR."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Create an AWS Budgets budget for the Amazon Bedrock service, with six different alert thresholds",
+        "text": "Create an AWS Budgets budget for Amazon Bedrock with one alert threshold for each application, and compare the dates of the alerts with the deployments.",
         "why": "Un budget surveille un total, il ne répartit pas le coût entre applications."
       }
     ],
     "clues": [
       "model cost of each application",
-      "LEAST development"
+      "in AWS Cost Explorer",
+      "does not want to separate them into accounts"
     ],
     "takeaway": "Coût Bedrock par application : profils d'inférence applicatifs étiquetés. Active les étiquettes dès le départ : un rattrapage de 12 mois existe, mais seulement pour l'usage déjà étiqueté.",
     "twist": "Et si chaque application avait son propre compte AWS ? Le coût serait déjà séparé, sans profil.",
@@ -974,36 +999,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Database Savings Plans",
-    "stem": "A company runs a steady load on Amazon Aurora with current-generation instances. During the next year it will change instance families, move one database to another Region, and migrate part of the data to Amazon DynamoDB. It wants a discount that survives these changes. Which option should be used?",
+    "stem": "A company runs a steady load on Amazon Aurora with current-generation provisioned instances. During the next year it plans to change instance families, move one database to another Region, and migrate part of the data to Amazon DynamoDB. Finance wants a discount in exchange for a one-year commitment, and does not want to manage several commitments or lose a part of the discount after each change. Which option will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Amazon Aurora reserved DB instances",
+        "text": "Aurora reserved DB instances for the current instance families, with a one-year term and size flexibility within each family",
         "why": "Liées à un moteur, une famille et une Région : les changements prévus feraient perdre la remise."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Compute Savings Plans",
+        "text": "Compute Savings Plans with a one-year term and an hourly commitment that is based on the current cost of the Aurora instances",
         "why": "Elles couvrent EC2, Fargate et Lambda, pas les bases de données."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "DynamoDB reserved capacity",
+        "text": "DynamoDB reserved capacity in the new Region with a one-year term, purchased before the migration of the data starts",
         "why": "Elle ne concerne que DynamoDB, alors que l'essentiel de la charge est encore sur Aurora."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Database Savings Plans",
+        "text": "Database Savings Plans with a one-year term and an hourly commitment that is based on the steady part of the database usage",
         "why": "L'engagement horaire suit l'usage entre moteurs, familles, Régions et services de bases de données, DynamoDB compris."
       }
     ],
     "clues": [
       "change instance families, move one database to another Region",
-      "migrate part of the data to Amazon DynamoDB"
+      "migrate part of the data to Amazon DynamoDB",
+      "does not want to manage several commitments"
     ],
     "takeaway": "Base figée : instances réservées. Base qui évolue : Database Savings Plans, jusqu'à 35 % sur les générations récentes et le serverless.",
     "twist": "Et si rien ne devait bouger pendant trois ans ? Des instances réservées offriraient une remise plus forte.",
@@ -1014,36 +1040,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Coût des sauvegardes longues",
-    "stem": "A company uses AWS Backup to keep monthly backups of Amazon EFS file systems for 7 years. Restores of backups older than one month are very rare and can take hours. The storage cost of the backups keeps growing. Which change reduces the cost and keeps the same retention?",
+    "stem": "A company uses AWS Backup to create monthly backups of its Amazon EFS file systems and must keep them for 7 years. In three years, only one backup that was older than a month has been restored, and that restore was allowed to take a day. All of the recovery points stay in warm storage, and their cost grows every month. The auditors do not accept a shorter retention. Which change will reduce the cost the MOST and keep the same retention?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Delete the backups that are older than one year, and keep a list of the deleted recovery points",
+        "text": "Delete the recovery points that are older than one year, and keep a signed list of the deleted recovery points in Amazon S3 Glacier Deep Archive.",
         "why": "La conservation de 7 ans n'est plus respectée."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Add a lifecycle to the backup rule that moves recovery points to cold storage after 30 days",
+        "text": "Add a lifecycle to the backup rule that moves the recovery points to cold storage after 30 days and expires them after 7 years.",
         "why": "Le stockage froid coûte moins cher et EFS le prend en charge. Le minimum de 90 jours au froid est largement respecté."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Copy every backup to a second Region, and keep the original recovery points in warm storage",
+        "text": "Copy each recovery point to a second Region with a lower storage price, and keep the original recovery points in warm storage for 7 years.",
         "why": "On paierait deux fois le stockage, plus le transfert."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Increase the backup frequency to daily so that each of the incremental backups becomes smaller",
+        "text": "Change the backup frequency from monthly to daily, so that each incremental backup becomes smaller and the total volume decreases.",
         "why": "Plus de points de restauration à conserver, sans baisse du coût."
       }
     ],
     "clues": [
       "monthly backups",
-      "very rare and can take hours"
+      "must keep them for 7 years",
+      "allowed to take a day"
     ],
     "takeaway": "AWS Backup : passage au froid + expiration dans la même règle. Au moins 90 jours au froid, et vérifie que le service sauvegardé le permet.",
     "twist": "Et si les sauvegardes n'étaient gardées que 60 jours ? Le froid serait exclu : il impose au moins 90 jours.",
@@ -1054,36 +1081,37 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Coût par équipe sur EKS",
-    "stem": "Ten teams share one Amazon EKS cluster on Amazon EC2, with one namespace for each team. Finance wants to charge back the cluster cost by namespace, and to include unused capacity. The billing data must be exported to Amazon S3. Which solution has the LEAST effort?",
+    "stem": "Ten teams share one Amazon EKS cluster that runs on Amazon EC2 managed node groups, with one namespace for each team. The pods of several teams run on the same nodes. Finance wants to charge back the cost of the cluster by namespace every month, and to include the unused capacity of the nodes in the result. The billing data must be exported to Amazon S3, where finance queries it. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Cost allocation tags on the EC2 instances, with one tag for each of the teams",
+        "text": "Add a cost allocation tag for each team to the instances of the node groups. Activate the tags, and group the costs by tag in AWS Cost Explorer.",
         "why": "Les pods de plusieurs équipes partagent la même instance."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Split cost allocation data for Amazon EKS in the AWS Cost and Usage Reports",
+        "text": "Enable split cost allocation data for Amazon EKS, and include it in an AWS Cost and Usage Report that is delivered to Amazon S3.",
         "why": "Répartit le coût des instances par pod et par namespace, part inutilisée comprise."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "One dedicated EKS cluster for each team, in ten separate member accounts",
+        "text": "Create a separate EKS cluster for each team in its own member account. Read the cost of each cluster from the consolidated bill of the organization.",
         "why": "Répartition claire, mais dix clusters à gérer et à payer."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Budgets, with one cost budget for each of the namespaces in the cluster",
+        "text": "Create an AWS Budgets cost budget for each namespace of the cluster, and send the budget reports to the finance team every month.",
         "why": "Un budget alerte sur des coûts déjà attribués, il ne les répartit pas."
       }
     ],
     "clues": [
-      "charge back the cluster cost by namespace",
-      "include unused capacity"
+      "run on the same nodes",
+      "cost of the cluster by namespace",
+      "include the unused capacity"
     ],
     "takeaway": "Conteneurs partagés : split cost allocation data dans le CUR.",
     "twist": "Et si chaque équipe avait son propre compte ? Le coût se lirait directement par compte.",
@@ -1094,36 +1122,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Snapshots EBS automatisés",
-    "stem": "Old Amazon EBS snapshots that were created by hand are never deleted and increase costs. The company wants daily snapshots of tagged volumes, kept for 14 days, without custom code and at no additional service charge. Which solution should it use?",
+    "stem": "An audit finds 14,000 Amazon EBS snapshots that engineers created by hand over five years and never deleted. The company wants daily snapshots of the volumes that have the tag Backup=daily, in one account and one Region, and wants to keep each snapshot for 14 days. New volumes with the tag must be included automatically. The team does not want custom code or an additional service charge beyond the snapshot storage. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "An AWS Lambda function that creates and deletes snapshots on a schedule",
+        "text": "Create an AWS Lambda function that creates a snapshot of each tagged volume and deletes the snapshots that are older than 14 days. Start it with an EventBridge schedule.",
         "why": "Fonctionne, mais c'est du code à maintenir."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "An Amazon S3 Lifecycle rule that expires the snapshots after 14 days",
+        "text": "Create an Amazon S3 Lifecycle rule that expires the snapshots 14 days after their creation, and schedule the snapshots in the settings of the volumes.",
         "why": "Les snapshots EBS ne sont pas dans un bucket à toi."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Compute Optimizer recommendations for the EBS volumes",
-        "why": "Conseille sur le dimensionnement, pas sur les snapshots."
+        "text": "Follow the recommendations of AWS Compute Optimizer for the volumes, and enable its automatic deletion of the snapshots that are not used.",
+        "why": "Compute Optimizer conseille sur le dimensionnement et les volumes inactifs. Il ne planifie pas de snapshots."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "An Amazon Data Lifecycle Manager policy that targets the volume tags",
+        "text": "Create an Amazon Data Lifecycle Manager policy that targets the tag, with a daily schedule and a retention of 14 days.",
         "why": "Création et suppression automatiques selon l'étiquette. Seul le stockage est facturé."
       }
     ],
     "clues": [
-      "snapshots of tagged volumes",
-      "without custom code"
+      "volumes that have the tag",
+      "does not want custom code",
+      "additional service charge"
     ],
     "takeaway": "Snapshots et AMI EBS seuls : Data Lifecycle Manager. Plusieurs services ou comptes : AWS Backup.",
     "twist": "Et s'il fallait aussi sauvegarder RDS et EFS, dans plusieurs comptes ? Ce serait AWS Backup.",
@@ -1134,35 +1163,37 @@
     "domain": 3,
     "task": "3.3",
     "topic": "Agir quand le budget est dépassé",
-    "stem": "Developers use a sandbox account. When the monthly cost reaches 500 USD, their Amazon EC2 instances must be stopped automatically, and new launches must be blocked. Which solution has the LEAST operational overhead?",
+    "stem": "A company gives its developers a sandbox account in its organization. When the monthly cost of the account reaches 500 USD, the running Amazon EC2 instances must be stopped automatically, and the developers must not be able to launch new ones until the next month. The company cannot predict which services the developers use, and the platform team does not want to write or maintain code. Which solution will meet these requirements with the LEAST operational overhead?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "AWS Budgets with budget actions that stop the instances and apply a restrictive IAM policy",
+        "text": "Create an AWS Budgets cost budget with budget actions that stop the instances and apply a restrictive IAM policy to the role of the developers.",
         "why": "Les actions de budget se déclenchent au seuil, automatiquement ou après accord."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Cost Anomaly Detection with an alert that is sent to the developers by email",
+        "text": "Create an AWS Cost Anomaly Detection monitor for the account with an alert at 500 USD, and ask the developers to stop their instances.",
         "why": "Signale un écart inhabituel, sans rien arrêter."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "AWS Cost Explorer with a saved report that the account owner reviews every single day",
+        "text": "Save a report of the monthly cost in AWS Cost Explorer. Have the owner of the account open it every day, and stop the instances above the limit.",
         "why": "Contrôle manuel, et trop tardif."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Service Quotas with a very low limit on the number of running instances in the account",
+        "text": "Request a low limit on the number of running On-Demand vCPUs in Service Quotas, so that the cost of the account cannot exceed 500 USD.",
         "why": "Limite le nombre d'instances, pas la dépense."
       }
     ],
     "clues": [
-      "must be stopped automatically"
+      "must be stopped automatically",
+      "must not be able to launch new ones",
+      "does not want to write or maintain code"
     ],
     "takeaway": "Budgets alerte et peut agir : politique IAM, SCP, arrêt d'instances EC2 ou RDS.",
     "twist": "Et si le seuil était inconnu, car l'usage varie sans cesse ? Cost Anomaly Detection serait plus adapté, mais il alerte sans agir.",
@@ -1173,36 +1204,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Fichiers EFS peu consultés",
-    "stem": "An Amazon EFS file system holds 60 TB. Only 5% of the files are read each month, but any file must stay accessible through the same path. The company wants to lower the storage cost with no application change. What should it do?",
+    "stem": "An Amazon EFS file system with the Regional storage class holds 60 TB for a document management application. Reports show that only 5% of the files are read each month, but any file can be opened at any time through its current path. The application is no longer maintained and cannot be modified. The company wants to lower the storage cost, and accepts a slightly higher latency for the files that are rarely read. Which solution will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Move the old files to Amazon S3 Glacier Deep Archive with a nightly script",
+        "text": "Move the files that have not been read for 90 days to Amazon S3 Glacier Deep Archive with a script, and leave a text file with their new location.",
         "why": "Les fichiers quittent leur chemin, et la lecture prend des heures."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Change the file system to Provisioned Throughput with a lower value",
+        "text": "Switch the file system from elastic to provisioned throughput, and set a value that matches the low number of reads per month.",
         "why": "Règle le débit, pas le prix du stockage."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "Enable EFS lifecycle management to move cold files to Infrequent Access and Archive",
+        "text": "Enable lifecycle management, so that files without recent access move to the Infrequent Access and Archive storage classes.",
         "why": "Les fichiers froids changent de classe, au même chemin."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Copy the files to Amazon EBS gp3 volumes that are attached to each instance",
+        "text": "Copy the files to Amazon EBS gp3 volumes that are attached to each instance of the application, and delete the file system.",
         "why": "Perd le partage et duplique les données."
       }
     ],
     "clues": [
-      "accessible through the same path",
-      "no application change"
+      "only 5% of the files",
+      "through its current path",
+      "cannot be modified"
     ],
     "takeaway": "EFS a aussi ses classes froides : Infrequent Access et Archive, par politique de cycle de vie.",
     "twist": "Et si les fichiers froids n'étaient plus jamais lus par l'application ? Les archiver dans S3 Glacier coûterait encore moins.",
@@ -1213,37 +1245,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Réunir les économies possibles",
-    "stem": "A company has 90 accounts. Its FinOps team wants one list of savings opportunities for the whole organization, including rightsizing, idle resources, and Savings Plans, ranked by estimated savings and without double counting. Which solution requires the LEAST effort?",
+    "stem": "A company has 90 accounts in one organization. Its FinOps team collects savings ideas from several consoles, account by account, and counts some of them twice, for example a smaller instance and a Savings Plan for the same instance. The team wants one list of savings opportunities for the whole organization, with rightsizing, idle resources, and Savings Plans, ranked by estimated savings after its own discounts. Which solution will meet these requirements with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": true,
-        "text": "Cost Optimization Hub",
+        "text": "Enable AWS Cost Optimization Hub for the organization, and review its consolidated recommendations from the management account or a delegated administrator.",
         "why": "Il réunit les recommandations de tous les comptes, les classe et retire les doublons."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "AWS Budgets with an alert for each account",
+        "text": "Create an AWS Budgets budget for each account, and rank the accounts by the difference between the forecast and the budget of the month.",
         "why": "Un budget prévient d'un dépassement, sans dire où économiser."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "A script that calls AWS Compute Optimizer in each account",
+        "text": "Run a script that calls AWS Compute Optimizer in each account, removes the duplicates, and writes the results to a table in Amazon DynamoDB.",
         "why": "Il faudrait l'entretenir, et gérer soi-même les doublons et les Savings Plans."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "AWS Cost Anomaly Detection with one monitor for each service",
+        "text": "Create an AWS Cost Anomaly Detection monitor for each account, and add the estimated impact of the anomalies of the last 12 months.",
         "why": "Il repère une hausse inhabituelle, pas un gaspillage stable."
       }
     ],
     "clues": [
       "one list of savings opportunities",
       "for the whole organization",
-      "without double counting"
+      "counts some of them twice"
     ],
     "takeaway": "Toutes les économies en une liste : Cost Optimization Hub.",
     "twist": "Et s'il fallait analyser une seule flotte EC2 en détail ? Compute Optimizer suffirait.",
@@ -1254,36 +1286,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Trop d'appels à KMS",
-    "stem": "A data lake in Amazon S3 uses server-side encryption with a customer managed AWS KMS key. Analytics jobs read billions of objects each month, and AWS KMS requests are now a large part of the bill. The company must keep its customer managed key. Which change reduces the cost with the LEAST effort?",
+    "stem": "A data lake in Amazon S3 uses server-side encryption with a customer managed AWS KMS key. Analytics jobs read 4 billion small objects each month, and the AWS KMS requests now cost more than the storage. A regulation requires the company to control the key policy and to be able to disable the key. The jobs and the applications must not change. Which solution will reduce the cost with the LEAST effort?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Switch the bucket to server-side encryption with S3 managed keys",
+        "text": "Change the default encryption of the bucket to server-side encryption with S3 managed keys, and copy the existing objects over themselves.",
         "why": "Les frais KMS disparaissent, mais la clé gérée par le client aussi."
       },
       {
         "id": "b",
         "ok": true,
-        "text": "Enable S3 Bucket Keys, and re-encrypt the existing objects with a copy",
+        "text": "Enable S3 Bucket Keys on the bucket for the same KMS key, and re-encrypt the existing objects with an S3 Batch Operations copy.",
         "why": "Une clé de bucket temporaire réduit fortement les appels à KMS."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Create a gateway VPC endpoint for Amazon S3",
+        "text": "Create a gateway endpoint for Amazon S3 in the VPC of the jobs, so that the requests to decrypt the objects stay on the AWS network.",
         "why": "Il réduit les frais de NAT gateway, pas les appels à KMS."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Request a higher AWS KMS quota",
-        "why": "Le quota évite la limitation, sans baisser la facture."
+        "text": "Request a higher quota for the cryptographic operations of AWS KMS, and purchase a Compute Savings Plan for the analytics jobs.",
+        "why": "Le quota évite la limitation, sans baisser la facture, et les Savings Plans ne couvrent pas KMS."
       }
     ],
     "clues": [
-      "must keep its customer managed key",
-      "AWS KMS requests"
+      "control the key policy",
+      "AWS KMS requests",
+      "must not change"
     ],
     "takeaway": "SSE-KMS trop cher en requêtes : S3 Bucket Keys, jusqu'à 99 % d'appels en moins.",
     "twist": "Et si la clé pouvait être gérée par S3 ? SSE-S3 n'entraîne aucun frais KMS.",
@@ -1294,37 +1327,37 @@
     "domain": 3,
     "task": "3.1",
     "topic": "Garantir la capacité une semaine",
-    "stem": "A retailer needs 200 specific Amazon EC2 instances in one Availability Zone during a one-week sale. The capacity must be guaranteed. The company does not want any long-term commitment. Which option should the company use?",
+    "stem": "A retailer needs 200 Amazon EC2 instances of a specific type in one Availability Zone during a one-week sale that starts in ten days. Last year, some of the launches failed on the first morning because of insufficient capacity. The capacity must be guaranteed for the whole week, and the software license requires this instance type. Finance does not accept any long-term commitment. Which option will meet these requirements?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "A Compute Savings Plan",
+        "text": "Compute Savings Plans with a one-year term that cover the 200 instances during the week of the sale",
         "why": "Il baisse le prix avec un engagement d'un ou trois ans, sans garantir la capacité."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Zonal Reserved Instances",
-        "why": "La capacité est réservée, mais l'engagement dure un ou trois ans."
+        "text": "Zonal Reserved Instances with a one-year term for the instance type, listed on the marketplace after the sale",
+        "why": "La capacité est réservée, mais l'engagement dure un ou trois ans, et la revente n'est pas garantie."
       },
       {
         "id": "c",
         "ok": true,
-        "text": "On-Demand Capacity Reservations",
+        "text": "On-Demand Capacity Reservations for the instance type in the Availability Zone, canceled after the sale",
         "why": "La capacité est garantie dans l'AZ, et la réservation s'annule après la vente."
       },
       {
         "id": "d",
         "ok": false,
-        "text": "Spot Instances with a capacity-optimized strategy",
+        "text": "Spot Instances with the capacity-optimized allocation strategy and a maximum price above the On-Demand price",
         "why": "Le prix est bas, mais AWS peut reprendre les instances."
       }
     ],
     "clues": [
-      "must be guaranteed",
+      "insufficient capacity",
       "one-week sale",
-      "any long-term commitment"
+      "does not accept any long-term commitment"
     ],
     "takeaway": "Capacité garantie sans engagement : On-Demand Capacity Reservation.",
     "twist": "Et pour des GPU pendant quelques jours d'entraînement ? Ce serait un Capacity Block for ML.",
@@ -1335,36 +1368,37 @@
     "domain": 3,
     "task": "3.4",
     "topic": "Des copies de test moins chères",
-    "stem": "A team restores a 20 TB Amazon Aurora production snapshot every morning into three test clusters in the same Region. The tests change less than 1% of the data. The restores take hours, and storage costs are high. Which solution is the MOST cost-effective?",
+    "stem": "A team restores a snapshot of a 20 TB production Amazon Aurora PostgreSQL cluster every morning into three test clusters in the same Region and account. Each restore takes several hours, and the three copies cost as much as the production storage. The tests write to the databases but change less than 1% of the data, and the clusters are deleted in the evening. The tests must not affect the performance of production queries. Which solution will meet these requirements MOST cost-effectively?",
     "options": [
       {
         "id": "a",
         "ok": false,
-        "text": "Create three Aurora Replicas for the tests",
+        "text": "Add three Aurora Replicas to the production cluster. Give each test its own replica, and restart the replicas every evening to remove the changes.",
         "why": "Un replica est en lecture seule et partage la charge de la production."
       },
       {
         "id": "b",
         "ok": false,
-        "text": "Create an Aurora global database with three secondary clusters",
+        "text": "Create an Aurora Global Database with three secondary clusters. Detach them every morning for the tests, and attach them again in the evening.",
         "why": "Les données seraient copiées en entier dans d'autres Régions."
       },
       {
         "id": "c",
         "ok": false,
-        "text": "Export the snapshot to Amazon S3 in Parquet format",
+        "text": "Export the snapshot to Amazon S3 in Parquet format every night. Create an external table for each test, and query the files with Amazon Athena.",
         "why": "Le résultat n'est plus une base Aurora utilisable par les tests."
       },
       {
         "id": "d",
         "ok": true,
-        "text": "Create three Aurora clones of the production cluster",
+        "text": "Create three Aurora clones of the production cluster every morning. Run the tests on the clones, and delete the clones in the evening.",
         "why": "Le clone partage les pages et ne stocke que les changements : rapide et peu coûteux."
       }
     ],
     "clues": [
       "change less than 1% of the data",
-      "same Region"
+      "same Region and account",
+      "write to the databases"
     ],
     "takeaway": "Copie de test rapide et modifiable : Aurora clone, en copy-on-write.",
     "twist": "Et pour tester une montée de version avant de basculer ? Ce serait un Blue/Green Deployment.",

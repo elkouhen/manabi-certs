@@ -135,6 +135,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 Règles, vérifiées par les tests pour ce qui est mesurable :
 - Questions originales, jamais issues de l'examen réel. Quatre options pour un choix unique,
   cinq ou plus pour un choix multiple.
+- Niveau de l'examen réel, calé sur les questions d'exemple publiques d'AWS : énoncé de 50 à 135 mots avec
+  plusieurs contraintes, réponses rédigées en phrases. La bonne réponse n'est la plus longue que dans un tiers des cas au plus.
 - Chaque compétence du guide officiel a au moins une question, et chaque service listé apparaît.
 - Au moins 20 réponses, 20 objets, 5 chiffres et 3 architectures par sujet.
 - Réponses courtes, en langage simple, avec les noms AWS en anglais.
