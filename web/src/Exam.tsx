@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, DOMAINS, type Exam, type ExamSummary } from './api'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
-import { QuestionCard } from './QuestionCard'
+import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
 import { Corrections, isRight } from './Session'
-import { Sky } from './Sky'
 import { locale, t } from './lang'
+import { Horizon, Meter, Scale } from './ui'
 
 const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -33,8 +33,8 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       {data && (open
         ? <>
             <button className="tile session" onClick={() => go(`examen/${open.id}`)}>
-              <span className="tile-title">{t('Reprendre', 'Resume')}<br />{t("l'examen", 'the exam')}</span>
-              <span className="session-foot"><span>{open.total} questions<br />{minutes(open)}</span><span className="round"><Icon name="arrow" /></span></span>
+              <span><span className="tile-title">{t("Reprendre l'examen", 'Resume the exam')}</span><span>{open.total} questions, {minutes(open)}</span></span>
+              <span className="round"><Icon name="arrow" /></span>
             </button>
             <p className="hint">{outOf(open.answered, open.total, 'réponse', 'réponses', 'answered')}. {t("Le temps continue de s'écouler.", 'The clock keeps running.')}</p>
           </>
@@ -42,12 +42,13 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             {next && <p className="hint">{next.fresh === next.total
               ? t(`Les ${next.total} questions de l'examen complet sont nouvelles pour toi : la note sera plus juste.`, `All ${next.total} questions of the full exam are new to you, so the score will be more accurate.`)
               : t(`Prochain examen complet : ${plural(next.fresh, 'question nouvelle', 'questions nouvelles')} sur ${next.total}. Tu connais déjà les autres, la note sera plus flatteuse.`, `Next full exam: ${next.fresh} of ${next.total} questions are new. You already know the others, so the score will look better than it should.`)}</p>}
-            {[false, true].map((s) => (
-              <button key={String(s)} className={`tile session ${s ? 'compact' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
-                <span className="tile-title">{s ? t('Format court', 'Short format') : <>{t('Examen', 'Full')}<br />{t('complet', 'exam')}</>}</span>
-                <span className="session-foot"><span>{s ? '25 questions' : '75 questions'}<br />{s ? t('1 heure', '1 hour') : t('3 heures', '3 hours')}</span><span className="round"><Icon name="arrow" /></span></span>
+            <div className="formats">{[false, true].map((s) => (
+              <button key={String(s)} className={`tile session ${s ? 'quiet' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
+                <span><span className="tile-title">{s ? t('Format court', 'Short format') : t('Examen complet', 'Full exam')}</span>
+                  <span>{s ? '25 questions' : '75 questions'}<br />{s ? t('1 heure', '1 hour') : t('3 heures', '3 hours')}</span></span>
+                <span className="round"><Icon name="arrow" /></span>
               </button>
-            ))}
+            ))}</div>
             <dialog ref={ready} className="sheet" aria-label={t('Avant de commencer', 'Before you start')}>
               <h2>{short ? t('25 questions en 1 heure', '25 questions in 1 hour') : t('75 questions en 3 heures', '75 questions in 3 hours')}</h2>
               <ul className="plain">
@@ -64,16 +65,17 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       {past.length > 0 && (
         <section>
           <h2>{t('Tes résultats', 'Your results')}</h2>
-          <ul className="rows">
+          <ul className="tile list">
             {past.map((e) => (
               <li key={e.id}>
-                <button className="row row-line" onClick={() => go(`examen/${e.id}`)}>
-                  <strong>{dateFormat.format(new Date(e.started_at))}{e.total < 75 && t(', court', ', short')}</strong>
-                  <span className={e.passed ? 'good' : 'bad'}>{e.score}, {e.passed ? t('réussi', 'passed') : t('sous le seuil', 'below the pass mark')}</span>
+                <button className="attempt" onClick={() => go(`examen/${e.id}`)}>
+                  <span className="between"><strong>{e.score}, {e.passed ? t('réussi', 'passed') : t('sous le seuil', 'below the pass mark')}</strong><span className="soft">{dateFormat.format(new Date(e.started_at))}{e.total < 75 && t(', court', ', short')}</span></span>
+                  <Scale score={e.score ?? 100} passed={!!e.passed} />
                 </button>
               </li>
             ))}
           </ul>
+          <p className="hint">{t('Le trait marque le seuil de 750 sur 1000.', 'The line marks the pass mark, 750 out of 1000.')}</p>
         </section>
       )}
     </main>
@@ -168,6 +170,14 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
   }, [over, submit])
   useEffect(() => { scrollTo(0, 0) }, [index])
 
+  // Entrée passe à la question suivante. Rendre l'examen demande toujours un geste explicite.
+  const last = index + 1 === exam.questions.length
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { if (e.key === 'Enter' && !last && !shortcutBlocked(e)) setIndex((i) => i + 1) }
+    addEventListener('keydown', down)
+    return () => removeEventListener('keydown', down)
+  }, [last])
+
   if (over) return (
     <main className="page center">
       <h1>{t('Temps écoulé', "Time's up")}</h1>
@@ -180,7 +190,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
   const isFlagged = flagged.includes(q.id)
   const clock = `${Math.floor(left / 3600)}:${String(Math.floor(left / 60) % 60).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`
   return (
-    <main className="page focus-page">
+    <main className="page player">
       <div className="player-top">
         <button className="close" onClick={() => { void save(); go('examen') }} aria-label={t('Quitter, le temps continue', 'Leave, the clock keeps running')}>
           <Icon name="close" />
@@ -192,13 +202,13 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
         onClick={() => change(answers, isFlagged ? flagged.filter((f) => f !== q.id) : [...flagged, q.id])}>
         <Icon name="flag" />{isFlagged ? t('Marquée à revoir, retirer', 'Flagged for review, remove') : t('Marquer à revoir', 'Flag for review')}
       </button>
-      <QuestionCard question={q} selected={answers[q.id] ?? []} revealed={false} onSelect={(ids) => {
+      <QuestionCard key={q.id} question={q} selected={answers[q.id] ?? []} revealed={false} onSelect={(ids) => {
         const { [q.id]: _, ...rest } = answers
         change(ids.length ? { ...rest, [q.id]: ids } : rest, flagged)
       }} />
       <div className="dock dock-pair">
         <button className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>{t('Précédente', 'Previous')}</button>
-        {index + 1 < exam.questions.length
+        {!last
           ? <button className="primary" onClick={() => setIndex(index + 1)}>{t('Suivante', 'Next')}</button>
           : <button className="primary" onClick={() => grid.current?.showModal()}>{t('Terminer', 'Finish')}</button>}
       </div>
@@ -244,11 +254,9 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   const weak = [...(exam.by_domain ?? [])].sort((a, b) => b.total - b.correct - (a.total - a.correct))[0]
   return (
     <main className="page">
-      <div className="hero">
-        <Sky clear={((exam.score ?? 100) - 100) / 9} />
-        <h1>{exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}</h1>
+      <Horizon clear={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
         <p><b className="figure">{exam.score}</b> {t('sur 1000, pour 750 requis', 'out of 1000, with 750 required')}</p>
-      </div>
+      </Horizon>
       <p className="hint">{t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.')}</p>
       {weak && weak.correct < weak.total && (
         <section>
@@ -263,12 +271,11 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
       )}
       <section>
         <h2>{t('Par domaine', 'By domain')}</h2>
-        <ul className="stack">
+        <ul className="tile list">
           {exam.by_domain?.map((d) => (
-            <li key={d.domain} className="tile domain">
-              <strong>{DOMAINS[d.domain]!.name}</strong>
-              <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * d.correct) / d.total}%` }} /></span>
-              <span>{d.correct} {t('sur', 'of')} {d.total}</span>
+            <li key={d.domain} className="attempt">
+              <span className="between"><strong>{DOMAINS[d.domain]!.name}</strong><span className="soft">{d.correct} {t('sur', 'of')} {d.total}</span></span>
+              <Meter value={(100 * d.correct) / d.total} />
             </li>
           ))}
         </ul>

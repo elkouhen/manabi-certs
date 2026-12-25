@@ -5,6 +5,7 @@ import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
 import { t } from './lang'
+import { Horizon, LinkRow, Meter } from './ui'
 
 const STATES = { missed: t('À revoir', 'To review'), new: t('Nouvelle', 'New'), right: t('Réussie', 'Right') }
 const FILTERS = { all: t('Toutes', 'All'), missed: t('À revoir', 'To review'), new: t('Nouvelles', 'New'), right: t('Réussies', 'Right') }
@@ -30,7 +31,7 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
         <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
         <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>{t('Par domaine', 'By domain')}</a>
       </nav>
-      <a className="row topic" href="#/session"><span><strong>{t('Session mélangée', 'Mixed session')}</strong><span className="soft">{t('10 questions de tous les sujets', '10 questions from every topic')}</span></span><Icon name="arrow" /></a>
+      <LinkRow alone to="session" title={t('Session mélangée', 'Mixed session')} note={t('10 questions de tous les sujets', '10 questions from every topic')} />
     </>
   )
 }
@@ -47,7 +48,7 @@ export function Topics() {
   const groups = [...new Set(found.map((t) => t.group))]
   const first = words.length ? [] : found.filter((t) => t.missed > 0).sort((a, b) => b.missed - a.missed).slice(0, 3)
   return (
-    <main className="page" aria-busy={!data}>
+    <main className="page wide" aria-busy={!data}>
       <TrainingHead by="topics" />
       <label className="search">
         <Icon name="search" />
@@ -60,14 +61,14 @@ export function Topics() {
           <ul className="tile list">{first.map((t) => <TopicRow key={t.id} topic={t} />)}</ul>
         </section>
       )}
-      {groups.map((group, i) => (
+      <div className="chapters">{groups.map((group, i) => (
         <section key={group}>
           <h2>{words.length ? group : `${i + 1}. ${group}`}</h2>
           <ul className="tile list">
             {found.filter((t) => t.group === group).map((t) => <TopicRow key={t.id} topic={t} />)}
           </ul>
         </section>
-      ))}
+      ))}</div>
     </main>
   )
 }
@@ -75,14 +76,23 @@ export function Topics() {
 function TopicRow({ topic }: { topic: Topic }) {
   return (
     <li>
-      <a className="topic" href={`#/sujets/${topic.id}`}>
-        <span><strong>{topic.name}</strong>
-          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * topic.right) / topic.total}%` }} /></span>
-          <span className="soft">{outOf(topic.right, topic.total, 'réussie', 'réussies', 'right')}{topic.missed > 0 && `, ${topic.missed} ${t('à revoir', 'to review')}`}</span>
-        </span>
-        <Icon name="arrow" />
-      </a>
+      <LinkRow to={`sujets/${topic.id}`} title={topic.name}
+        note={<>{outOf(topic.right, topic.total, 'réussie', 'réussies', 'right')}{topic.missed > 0 && `, ${topic.missed} ${t('à revoir', 'to review')}`}</>}>
+        <Meter value={(100 * topic.right) / topic.total} />
+      </LinkRow>
     </li>
+  )
+}
+
+/** Le ciel d'un service : la part de ses questions réussies la dernière fois. */
+export function TopicHorizon({ topic, back }: { topic: TopicDetail; back: { to: string; label: string } }) {
+  const right = topic.questions.filter((q) => q.state === 'right').length
+  const clear = (100 * right) / topic.questions.length
+  return (
+    <Horizon clear={clear} title={topic.name} back={back}>
+      <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
+      <Meter value={clear} />
+    </Horizon>
   )
 }
 
@@ -100,8 +110,7 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
   }
   return (
     <main className="page">
-      <a className="back" href="#/sujets">{t('Tous les services', 'All services')}</a>
-      <h1>{data.name}</h1>
+      <TopicHorizon topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }} />
       <nav className="segments" aria-label={t('Contenu du sujet', 'Topic content')}>
         <a href={`#/sujets/${id}`} aria-current={faq ? undefined : 'page'}>{plural(data.questions.length, 'question')}</a>
         <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} {t('réponses', 'answers')}</a>
@@ -110,14 +119,14 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>{t(`Session de ${size} questions`, `${size}-question session`)}<Icon name="arrow" /></button>
       <div className="filters" role="group" aria-label={t('Filtrer les questions', 'Filter the questions')}>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (
-          <button key={f} aria-pressed={filter === f} disabled={!count(f)} onClick={() => choose(f)}>{FILTERS[f]} {count(f)}</button>
+          <button key={f} aria-pressed={filter === f} disabled={!count(f)} onClick={() => choose(f)}><b>{count(f)}</b>{FILTERS[f]}</button>
         ))}
       </div>
       {!shown.length && <p className="lead" role="status">{t('Plus aucune question ici. Choisis un autre filtre.', 'No questions left here. Pick another filter.')}</p>}
-      <ul className="rows">
+      <ul className="tile list">
         {shown.map((q) => (
           <li key={q.id}>
-            <a className="row topic" href={`#/session/question/${q.id}/${id}`} onClick={() => { listed = shown.map((x) => x.id) }}>
+            <a className="topic" href={`#/session/question/${q.id}/${id}`} onClick={() => { listed = shown.map((x) => x.id) }}>
               <span>
                 <span className={`state ${q.state}`}>{STATES[q.state]}</span>
                 <span className="excerpt" lang="en">{q.stem}</span>

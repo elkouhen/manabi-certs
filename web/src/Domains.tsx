@@ -4,6 +4,7 @@ import { Retry } from './Retry'
 import { weather, WeatherIcon } from './Sky'
 import { TrainingHead } from './Topics'
 import { percent, t } from './lang'
+import { Meter } from './ui'
 
 export function Domains({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
@@ -18,9 +19,9 @@ export function Domains({ go }: { go: (to: string) => void }) {
             <span className="domain-head">
               <WeatherIcon mastery={d.mastery} />
               <span><strong>{DOMAINS[d.domain]!.name}</strong>{weather(d.mastery)}</span>
-              <b className="figure-small">{percent(d.mastery)}</b>
+              <b>{percent(d.mastery)}</b>
             </span>
-            <span className="meter" aria-hidden="true"><i style={{ width: `${d.mastery}%` }} /></span>
+            <Meter value={d.mastery} />
             <span className="between soft"><span>{t(`${d.seen} sur ${d.total} vues`, `${d.seen} of ${d.total} seen`)}</span><span>{percent(d.weight)} {t("de l'examen", 'of the exam')}</span></span>
           </button>
         ))}

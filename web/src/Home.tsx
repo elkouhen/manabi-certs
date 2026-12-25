@@ -6,6 +6,7 @@ import { nextMove, STAGES } from './Next'
 import { Retry } from './Retry'
 import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
 import { locale, percent, t } from './lang'
+import { Meter } from './ui'
 
 const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
 
@@ -23,66 +24,72 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
       <Sky clear={data.readiness} />
       <header>
         <p className="between">
-          <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : t('Commence une série', 'Start a streak')}</span>
+          <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>
           <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>
         </p>
         <h1><span className="degree">{data.readiness}<small>%</small></span>{forecastTitle(data.readiness)}</h1>
         <p>{data.readiness ? t(`Tu maîtrises ${data.readiness} % du programme`, `You have mastered ${data.readiness}% of the syllabus`) : t('Chaque bonne réponse dégage le ciel', 'Every right answer clears the sky')}</p>
       </header>
 
-      {!begun && <Welcome date={data.exam_date} saved={reload} go={go} />}
-      {saved && (
-        <button className="tile session" onClick={() => go('session/reprise')}>
-          <span>
-            <span className="tile-title">{t('Reprendre', 'Resume')}</span>
-            Question {saved.answers.length + 1} {t('sur', 'of')} {saved.questions.length}
-          </span>
-          <span className="round"><Icon name="arrow" /></span>
-        </button>
-      )}
-      <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
-      <button className="tile session quiet" onClick={() => go('parcours')}>
-        <span>
-          <span className="tile-title">{t('Ton parcours', 'Your path')}</span>
-          {outOf(data.plan.done, data.plan.total, 'étape validée', 'étapes validées', 'steps passed')}
-          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * data.plan.done) / data.plan.total}%` }} /></span>
-        </span>
-        <span className="round"><Icon name="arrow" /></span>
-      </button>
+      <div className="cols">
+        <div className="home-col">
+          {!begun && <Welcome date={data.exam_date} saved={reload} go={go} />}
+          {saved && (
+            <button className="tile glass session" onClick={() => go('session/reprise')}>
+              <span>
+                <span className="tile-title">{t('Reprendre', 'Resume')}</span>
+                Question {saved.answers.length + 1} {t('sur', 'of')} {saved.questions.length}
+              </span>
+              <span className="round"><Icon name="arrow" /></span>
+            </button>
+          )}
+          <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
+          <button className="tile glass session quiet" onClick={() => go('parcours')}>
+            <span>
+              <span className="tile-title">{t('Ton parcours', 'Your path')}</span>
+              {outOf(data.plan.done, data.plan.total, 'étape validée', 'étapes validées', 'steps passed')}
+              <Meter value={(100 * data.plan.done) / data.plan.total} />
+            </span>
+            <span className="round"><Icon name="arrow" /></span>
+          </button>
+        </div>
 
-      <section className="tile glass">
-        <h2>{t('Révisions à venir', 'Upcoming reviews')}</h2>
-        {!data.forecast.some(Boolean) ? <p>{t('Rien à revoir cette semaine. Les questions que tu feras reviendront ici au bon moment.', 'Nothing to review this week. The questions you answer will come back here at the right time.')}</p> : <ol className="week">
-          {data.forecast.map((n, i) => {
-            const day = new Date()
-            day.setDate(day.getDate() + i)
-            return (
-              <li key={i}>
-                <b>{n}</b>
-                <span className="drop" aria-hidden="true"><i style={{ height: `${(100 * n) / most}%` }} /></span>
-                {i ? weekday.format(day).replace('.', '') : t('auj.', 'today')}
-              </li>
-            )
-          })}
-        </ol>}
-      </section>
+        <div className="home-col">
+          <section className="tile glass">
+            <h2>{t('Révisions à venir', 'Upcoming reviews')}</h2>
+            {!data.forecast.some(Boolean) ? <p>{t('Rien à revoir cette semaine. Les questions que tu feras reviendront ici au bon moment.', 'Nothing to review this week. The questions you answer will come back here at the right time.')}</p> : <ol className="week">
+              {data.forecast.map((n, i) => {
+                const day = new Date()
+                day.setDate(day.getDate() + i)
+                return (
+                  <li key={i}>
+                    <b>{n}</b>
+                    <span className="drop" aria-hidden="true"><i style={{ height: `${(100 * n) / most}%` }} /></span>
+                    {i ? weekday.format(day).replace('.', '') : t('auj.', 'today')}
+                  </li>
+                )
+              })}
+            </ol>}
+          </section>
 
-      <section className="tile glass">
-        <h2>{t('Prévisions par domaine', 'Forecast by domain')}</h2>
-        <ul>
-          {data.domains.map((d) => (
-            <li key={d.domain}>
-              <button className="outlook" onClick={() => go(`session/${d.domain}`)}
-                aria-label={t(`S'entraîner : ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery}% mastered`)}>
-                <WeatherIcon mastery={d.mastery} />
-                <span>{DOMAINS[d.domain]!.short}</span>
-                <span className="meter"><i style={{ width: `${d.mastery}%` }} /></span>
-                <b>{percent(d.mastery)}</b>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <section className="tile glass">
+            <h2>{t('Prévisions par domaine', 'Forecast by domain')}</h2>
+            <ul>
+              {data.domains.map((d) => (
+                <li key={d.domain}>
+                  <button className="outlook" onClick={() => go(`session/${d.domain}`)}
+                    aria-label={t(`S'entraîner : ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery}% mastered`)}>
+                    <WeatherIcon mastery={d.mastery} />
+                    <span>{DOMAINS[d.domain]!.short}</span>
+                    <Meter value={d.mastery} />
+                    <b>{percent(d.mastery)}</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </main>
   )
 }
@@ -95,7 +102,7 @@ function Today({ plan, quiet, go }: { plan: Plan; quiet: boolean; go: (to: strin
   const move = nextMove(plan)
   return (
     <section className="tile today">
-      <h2 className="between"><span className="tile-title small">{t("Aujourd'hui", 'Today')}</span>{minutes > 0 && <span className="soft">{t('environ', 'about')} {Math.max(5, 5 * Math.round(minutes / 5))} min</span>}</h2>
+      <h2 className="between"><span className="tile-title">{t("Aujourd'hui", 'Today')}</span>{minutes > 0 && <span className="soft">{t('environ', 'about')} {Math.max(5, 5 * Math.round(minutes / 5))} min</span>}</h2>
       <ol>
         <li className={reviews ? 'now' : 'done'}><strong>{t('Réviser', 'Review')}</strong><span>{reviews || t('Rien à revoir', 'Nothing to review')}</span></li>
         <li className={reviews ? '' : 'now'}><strong>{t('Avancer', 'Continue')}</strong><span>{next ? <>{next.name}<br />{STAGES[next.stage].name}</> : t('Passer un examen blanc', 'Take a practice exam')}</span></li>

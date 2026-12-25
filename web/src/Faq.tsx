@@ -3,9 +3,10 @@ import type { Topic, TopicDetail } from './api'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
-import { plain } from './Topics'
+import { plain, TopicHorizon } from './Topics'
 import { useWanted, WantMore } from './Wanted'
 import { t } from './lang'
+import { LinkRow } from './ui'
 
 type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords'> & { faq: TopicDetail['faq'] }
 
@@ -31,13 +32,13 @@ export function Architectures() {
   const services = data ?? []
   const chapters = [...new Set(services.map((e) => e.group))]
   return (
-    <main className="page" aria-busy={!data}>
+    <main className="page wide" aria-busy={!data}>
       <FaqHead by="architectures" />
       <p className="lead">{t("Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.", 'The combinations of services to recognize in a question, from basics to advanced.')}</p>
       {chapters.map((chapter, i) => (
         <section key={chapter} className="chapter">
           <h2>{i + 1}. {chapter}</h2>
-          {services.filter((e) => e.group === chapter).map((e) => (
+          <div className="chapters">{services.filter((e) => e.group === chapter).map((e) => (
             <section key={e.id} className="family">
               <h3>{e.name}</h3>
               <div className="tile list">
@@ -49,7 +50,7 @@ export function Architectures() {
                 ))}
               </div>
             </section>
-          ))}
+          ))}</div>
         </section>
       ))}
     </main>
@@ -72,7 +73,7 @@ export function Faq() {
   const total = answers.reduce((n, e) => n + e.items.length + e.objects.length + e.numbers.length + e.architectures.length, 0)
   const groups = [...new Set(services.map((e) => e.group))]
   return (
-    <main className="page" aria-busy={!data}>
+    <main className="page wide" aria-busy={!data}>
       <FaqHead by="services" />
       <label className="search">
         <Icon name="search" />
@@ -90,12 +91,12 @@ export function Faq() {
       {answers.map((e) => (
         <section key={e.id}><h2>{e.name}</h2>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></section>
       ))}
-      {words.length === 0 && groups.map((group, i) => (
+      {words.length === 0 && <div className="chapters">{groups.map((group, i) => (
         <section key={group}>
           <h2>{i + 1}. {group}</h2>
           <ul className="tile list">{services.filter((e) => e.group === group).map((e) => <ServiceRow key={e.id} entry={e} />)}</ul>
         </section>
-      ))}
+      ))}</div>}
     </main>
   )
 }
@@ -103,10 +104,7 @@ export function Faq() {
 function ServiceRow({ entry: e }: { entry: Entry }) {
   return (
     <li>
-      <a className="topic" href={`#/faq/${e.id}`}>
-        <span><strong>{e.name}</strong><span className="soft">{e.faq.intro.split('. ')[0]!.replace(/\.$/, '')}.</span></span>
-        <Icon name="arrow" />
-      </a>
+      <LinkRow to={`faq/${e.id}`} title={e.name} note={`${e.faq.intro.split('. ')[0]!.replace(/\.$/, '')}.`} />
     </li>
   )
 }
@@ -117,8 +115,7 @@ export function FaqTopic({ id }: { id: string }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <a className="back" href="#/faq">{t('Toutes les FAQ', 'All FAQs')}</a>
-      <h1>{data.name}</h1>
+      <TopicHorizon topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} />
       <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
     </main>
   )
@@ -182,7 +179,7 @@ type Architecture = TopicDetail['faq']['architectures'][number]
 
 function Flows({ topic, architectures }: { topic: string; architectures: Architecture[] }) {
   return (
-    <ul className="rows">
+    <ul className="stack">
       {architectures.map((a) => (
         <li key={a.name} className="tile flow">
           <h3>{a.name}</h3>
@@ -234,9 +231,9 @@ function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) 
 
 function Items({ topic, items }: { topic: string; items: TopicDetail['faq']['items'] }) {
   return (
-    <div className="rows">
+    <div className="tile list">
       {items.map((item) => (
-        <details key={item.q} className="row faq">
+        <details key={item.q} className="faq">
           <summary>{item.q}<Icon name="plus" /></summary>
           <p>{item.a}</p>
           <WantMore topic={topic} label={item.q} text />

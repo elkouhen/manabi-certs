@@ -1,0 +1,34 @@
+// Le CSS ne contient ni couleur, ni taille de texte, ni rayon hors de tokens.css.
+import { readdirSync, readFileSync } from 'node:fs'
+
+const dir = new URL('./src/styles/', import.meta.url)
+const tokens = new Set(readFileSync(new URL('tokens.css', dir), 'utf8').match(/--[\w-]+(?=:)/g))
+const rules = [
+  ['couleur', /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i],
+  ['taille de texte', /font-size:(?!\s*(var\(|0\.\d+em))[^;]+/],
+  ['rayon', /border-radius:(?!\s*(var\(|50%|inherit|0[;\s]|0\.25em))[^;]+/],
+]
+let bad = 0
+const report = (file, line, what, text) => { bad++; console.error(`${file}:${line} ${what} : ${text}`) }
+for (const file of readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'tokens.css')) {
+  readFileSync(new URL(file, dir), 'utf8').split('\n').forEach((text, i) => {
+    for (const name of text.match(/(?<=var\()--[\w-]+/g) ?? []) if (!tokens.has(name) && !text.includes(`var(${name},`)) report(file, i + 1, 'token inconnu', name)
+    if (text.startsWith('.google {')) return // Charte de Google.
+    const plain = text.replace(/mask(-image)?:[^;]+;/g, '') // Un masque n'a pas de couleur visible.
+    for (const [what, rule] of rules) { const hit = plain.match(rule); if (hit) report(file, i + 1, what, hit[0]) }
+  })
+}
+// La barre du navigateur prend la couleur du fond.
+const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
+for (const color of readFileSync(new URL('tokens.css', dir), 'utf8').match(/--bg: light-dark\((#\w+), (#\w+)\)/).slice(1)) if (!page.includes(`content="${color}"`)) report('index.html', 1, 'theme-color absent', color)
+// Contraste du texte : 4,5 au moins, dans les deux thèmes (WCAG AA).
+const css = readFileSync(new URL('tokens.css', dir), 'utf8')
+const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+const pairs = 'ink/bg ink/surface ink/sunken ink/bar soft/bg soft/surface soft/sunken soft/bar action/bg action/surface on-action/action good/bg good/surface bad/bg bad/surface on-good/good-bg on-bad/bad-bg on-note/note on-danger/bad ink/mark on-note/mark'
+for (const pair of pairs.split(' ')) for (const theme of [1, 2]) {
+  const [text, under] = pair.split('/').map((name) => light(css.match(new RegExp(`--${name}: light-dark\\((#\\w+), (#\\w+)\\)`))[theme])).sort((a, b) => b - a)
+  const ratio = (text + 0.05) / (under + 0.05)
+  if (ratio < 4.5) report('tokens.css', 1, `contraste ${theme === 1 ? 'clair' : 'sombre'} de ${pair}`, ratio.toFixed(2))
+}
+if (bad) process.exit(1)
+console.log('Design system respecté.')

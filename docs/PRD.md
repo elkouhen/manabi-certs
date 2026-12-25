@@ -155,7 +155,8 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 - **Données personnelles** : adresse Google, date d'examen, réponses, cartes et signalements. Rien d'autre.
 - **Réseau instable** : les réponses attendent sur l'appareil et partent au retour du réseau,
   sans double comptage. Un mode hors ligne complet n'est pas prévu.
-- **Accessibilité** : clavier, lecteur d'écran, contrastes, animations réduites, écrans dès 320 px.
+- **Design** : règles et composants dans `docs/DESIGN.md`, contrôlés à chaque build.
+- **Accessibilité** : clavier (A à E, Entrée), lecteur d'écran, contrastes, animations réduites, écrans dès 320 px.
 - **Affichage** : clair et sombre, selon l'appareil. Installable sur l'écran d'accueil.
 - **Qualité** : tests, analyse du code et construction à chaque envoi sur `main`.
 

@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Confirm } from './Admin'
 import { api, flushAnswers, localDay, saveSession, supabase, type Dashboard } from './api'
 import { useLoad } from './hooks'
-import { Icon } from './Icon'
 import { t } from './lang'
 import { LangPicker } from './LangPicker'
 import { Retry } from './Retry'
+import { LinkRow } from './ui'
 
 export function Profile({ email, admin }: { email: string; admin: boolean }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
@@ -24,7 +24,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
     <main className="page" aria-busy={!data}>
       <h1>{t('Profil', 'Profile')}</h1>
       <p className="lead">{email}</p>
-      {admin && <a className="row topic" href="#/admin"><span><strong>{t('Administration', 'Administration')}</strong><span className="soft">{t('Utilisateurs et signalements', 'Users and reports')}</span></span><Icon name="arrow" /></a>}
+      {admin && <LinkRow alone to="admin" title="Administration" note={t('Utilisateurs et signalements', 'Users and reports')} />}
       {data && (
         <form key={data.exam_date ?? ''} onSubmit={(e) => { e.preventDefault(); save(String(new FormData(e.currentTarget).get('date'))) }}>
           <label className="field">{t('Date de ton examen', 'Date of your exam')}

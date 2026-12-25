@@ -4,8 +4,10 @@ import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { STAGES } from './Next'
 import { Retry } from './Retry'
-import { Sky, WeatherIcon } from './Sky'
+import { WeatherIcon } from './Sky'
+import { TopicHorizon } from './Topics'
 import { t } from './lang'
+import { Horizon, LinkRow, Meter } from './ui'
 
 const STATES: Record<Step['state'], string> = { new: t('À faire', 'To do'), started: t('En cours', 'In progress'), done: t('Validée', 'Passed'), review: t('À revoir', 'To review') }
 
@@ -28,21 +30,19 @@ export function Path() {
   const next = steps.find((s) => s.state !== 'done')
   const pace = pathPace(steps.length - done, data.exam_date)
   return (
-    <main className="page">
-      <a className="back" href="#/">{t('Accueil', 'Home')}</a>
-      <header className="hero path-hero">
-        <Sky clear={(100 * done) / steps.length} />
-        <h1>{t('Ton parcours', 'Your path')}</h1>
-        <p><b>{outOf(done, steps.length, 'étape validée', 'étapes validées', 'steps passed')}</b>{pace}</p>
-      </header>
+    <main className="page wide">
+      <Horizon clear={(100 * done) / steps.length} title={t('Ton parcours', 'Your path')} back={{ to: '', label: t('Accueil', 'Home') }}>
+        <p>{outOf(done, steps.length, 'étape validée', 'étapes validées', 'steps passed')}{pace && <><br />{pace}</>}</p>
+        <Meter value={(100 * done) / steps.length} />
+      </Horizon>
       <section className="tile next-step">
-        <h2>{!next ? t('Parcours terminé', 'Path complete') : next.state === 'review' ? t('Étape à revoir', 'Step to review') : t('Prochaine étape', 'Next step')}</h2>
-        <p className="tile-title small">{next ? next.name : t('Passe un examen blanc', 'Take a practice exam')}</p>
-        {next ? <>
-          <Stages step={next} />
-        </> : <a className="primary" href="#/examen">{t('Voir les examens', 'See the exams')}<Icon name="arrow" /></a>}
+        <div>
+          <h2 className="soft">{!next ? t('Parcours terminé', 'Path complete') : next.state === 'review' ? t('Étape à revoir', 'Step to review') : t('Prochaine étape', 'Next step')}</h2>
+          <p className="tile-title">{next ? next.name : t('Passe un examen blanc', 'Take a practice exam')}</p>
+        </div>
+        {next ? <Stages step={next} /> : <a className="primary" href="#/examen">{t('Voir les examens', 'See the exams')}<Icon name="arrow" /></a>}
       </section>
-      {data.chapters.map((c, i) => (
+      <div className="chapters">{data.chapters.map((c, i) => (
         <section key={c.name}>
           <h2 className="between"><span>{i + 1}. {c.name}</span><span>{c.steps.filter((s) => s.state === 'done').length}/{c.steps.length}</span></h2>
           <ul className="tile trail">
@@ -56,13 +56,10 @@ export function Path() {
             ))}
           </ul>
         </section>
-      ))}
+      ))}</div>
       <section>
         <h2>{data.chapters.length + 1}. {t('Examen blanc', 'Practice exam')}</h2>
-        <a className="row topic" href="#/examen">
-          <span><strong>{t('Te mettre en conditions', 'Get into exam conditions')}</strong><span className="soft">{t('À la fin, ou plus tôt pour te situer', 'At the end, or earlier to see where you stand')}</span></span>
-          <Icon name="arrow" />
-        </a>
+        <LinkRow alone to="examen" title={t('Te mettre en conditions', 'Get into exam conditions')} note={t('À la fin, ou plus tôt pour te situer', 'At the end, or earlier to see where you stand')} />
       </section>
       <p className="hint">{t("Une étape est validée quand trois questions sur quatre sont réussies. Tu peux les faire dans l'ordre que tu veux.", 'A step is passed when three questions out of four are right. You can take them in any order.')}</p>
     </main>
@@ -106,12 +103,11 @@ export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <a className="back" href="#/parcours">{t('Ton parcours', 'Your path')}</a>
-      <h1>{data.name}</h1>
+      <TopicHorizon topic={data} back={{ to: 'parcours', label: t('Ton parcours', 'Your path') }} />
       <FaqList topic={id} faq={data.faq} then={
         <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>{t("J'ai lu, mémoriser", 'Done reading, memorize')}<Icon name="arrow" /></button>
       } />
-      <a className="back" href={`#/session/parcours/${id}`}>{t('Tu connais déjà ? Passe aux questions', 'Know it already? Go to the questions')}</a>
+      <a className="link" href={`#/session/parcours/${id}`}>{t('Tu connais déjà ? Passe aux questions', 'Know it already? Go to the questions')}</a>
     </main>
   )
 }

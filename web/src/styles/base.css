@@ -1,0 +1,50 @@
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 var(--t-m)/1.5 'Onest Variable', system-ui, sans-serif; }
+h1 { font-size: var(--t-2xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+h2 { font-size: var(--t-l); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: var(--t-m); line-height: 1.3; font-weight: 600; }
+p { text-wrap: pretty; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: 0.45; cursor: default; }
+a { color: inherit; text-underline-offset: 0.2em; }
+ul, ol { list-style: none; padding: 0; }
+b, strong { font-weight: 600; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 0.0625em 0.125em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[tabindex='-1']:focus { outline: none; }
+
+/* Texte */
+.lead { color: var(--soft); }
+.soft, .hint, small { color: var(--soft); font-size: var(--t-s); }
+.good { color: var(--good); }
+.bad, .error { color: var(--bad); }
+.between { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); }
+
+/* Page : une colonne de lecture centrée, et la possibilité de la déborder. */
+.page, .home, .auth { display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--measure)) minmax(var(--gutter), 1fr); align-content: start; gap: var(--s3) 0; }
+.page > *, .home > *, .auth > * { grid-column: 2; min-width: 0; }
+.page { padding-block: calc(var(--s5) + env(safe-area-inset-top)) calc(var(--nav) + var(--s6)); }
+.page:has(> .horizon) { padding-top: 0; }
+.page:has(+ .tabs), .home { margin-left: var(--rail); }
+.page > h1 { margin-block: var(--s1); }
+.page > section:not(.tile) { display: grid; gap: var(--s3); margin-top: var(--s5); }
+.page > .segments, .page > .primary { margin-block: var(--s1); }
+.page form { display: grid; gap: var(--s3); }
+.page.wide { --measure: 68rem; }
+.center { min-height: 80svh; align-content: center; text-align: center; }
+.stack { display: grid; gap: var(--s3); }
+
+/* Chapitres : une colonne sur mobile, deux sur grand écran. */
+.chapters { columns: 26rem 2; column-gap: var(--s5); }
+.chapters > section { break-inside: avoid; display: grid; gap: var(--s3); padding-top: var(--s5); }
+.page.wide > :is(.search, .segments, .lead) { max-width: var(--reading, 40rem); }
+
+/* Attente : une surface qui respire, seulement si l'attente se remarque. */
+.page[aria-busy='true']::before { content: ''; order: 1; grid-column: 2; height: 14rem; border-radius: var(--r-m); background: var(--sunken); animation: wait 0.9s 0.25s ease-in-out infinite alternate both; }
+@keyframes wait { from { opacity: 0; } to { opacity: 0.7; } }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

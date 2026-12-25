@@ -45,6 +45,8 @@ puis pousser sur `main` et déployer avec `vercel deploy --prod`. Une question r
 Le contenu s'écrit en français. Sa version anglaise est dans `questions/en.json`, qui associe chaque texte français,
 mot pour mot, à sa traduction : après avoir ajouté ou changé un texte, y mettre à jour la ligne correspondante.
 `cargo test` signale les textes sans traduction, les traductions qui ne servent plus et les chiffres différents.
+Le design system est décrit dans `docs/DESIGN.md` ; `/design.html` le montre en développement.
+
 Les textes de l'interface s'écrivent dans les deux langues au même endroit : `t('français', 'English')`.
 
 ## Base de données

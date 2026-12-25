@@ -43,7 +43,7 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
     setAnswers([...answers, known])
   }
   return (
-    <main className="page focus-page">
+    <main className="page player">
       <div className="player-top" ref={top} tabIndex={-1} aria-label={t(`Carte ${index + 1} sur ${cards.length}`, `Card ${index + 1} of ${cards.length}`)}>
         <button className="close" onClick={() => go(topic ? 'parcours' : '')} aria-label={t('Quitter les cartes', 'Leave the cards')}><Icon name="close" /></button>
         <div className="dots" aria-hidden="true">

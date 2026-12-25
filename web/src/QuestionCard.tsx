@@ -5,6 +5,13 @@ import { Icon } from './Icon'
 import { FaqList } from './Faq'
 import { t } from './lang'
 
+const LETTERS = 'ABCDEFGHI'
+
+/** Vrai quand une touche a déjà un sens là où est le curseur, ou qu'une feuille est ouverte. */
+export const shortcutBlocked = (e: KeyboardEvent) =>
+  e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !!document.querySelector('dialog[open]')
+  || (e.target instanceof Element && !!e.target.closest(e.key === 'Enter' ? 'button, a, summary, textarea' : 'textarea, input:not([type=radio], [type=checkbox])'))
+
 type Props = {
   question: Question
   selected: string[]
@@ -24,18 +31,32 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
     setTooMany(full)
     if (!full) onSelect(already ? selected.filter((s) => s !== id) : [...selected, id])
   }
+  // Au clavier : une lettre ou un chiffre choisit la réponse de même rang.
+  const press = useRef<(key: string) => void>(() => {})
+  press.current = (key) => {
+    const at = /^[1-9]$/.test(key) ? Number(key) - 1 : key.length === 1 ? key.toLowerCase().charCodeAt(0) - 97 : -1
+    const option = q.options[at]
+    if (option) toggle(option.id)
+  }
+  useEffect(() => {
+    if (revealed) return
+    const down = (e: KeyboardEvent) => { if (!shortcutBlocked(e)) press.current(e.key) }
+    addEventListener('keydown', down)
+    return () => removeEventListener('keydown', down)
+  }, [revealed])
   return (
     <article className="question">
       <p className="stem" lang="en">{highlight(q.stem, clues)}</p>
-      {clues.length > 0 && <p className="hint clue-note"><mark>{t('Surligné', 'Highlighted')}</mark>{t(' : ce qui désigne la bonne réponse.', ': what points to the right answer.')}</p>}
+      {clues.length > 0 && <p className="hint"><mark>{t('Surligné', 'Highlighted')}</mark>{t(' : ce qui désigne la bonne réponse.', ': what points to the right answer.')}</p>}
       <fieldset disabled={revealed}>
-        <legend>{several ? t(`Choisis ${q.pick} réponses`, `Choose ${q.pick} answers`) : t('Choisis une réponse', 'Choose one answer')}</legend>
-        {q.options.map((o) => {
+        {!revealed && <legend>{several ? t(`Choisis ${q.pick} réponses`, `Choose ${q.pick} answers`) : t('Choisis une réponse', 'Choose one answer')}<span className="keys">{t(`Au clavier : ${LETTERS[0]} à ${LETTERS[q.options.length - 1]}, puis Entrée`, `Keyboard: ${LETTERS[0]} to ${LETTERS[q.options.length - 1]}, then Enter`)}</span></legend>}
+        {q.options.map((o, i) => {
           const chosen = selected.includes(o.id)
           const state = !revealed ? '' : o.ok ? 'right' : chosen ? 'wrong' : 'other'
           return (
             <label key={o.id} className={`option ${state}`}>
               <input type={several ? 'checkbox' : 'radio'} name={q.id} checked={chosen} onChange={() => toggle(o.id)} />
+              <span className="letter" aria-hidden="true">{state === 'right' ? <Icon name="check" /> : state === 'wrong' ? <Icon name="close" /> : LETTERS[i]}</span>
               <span className="option-body">
                 <span lang="en">{o.text}</span>
                 {revealed && (
@@ -45,8 +66,6 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
                   </span>
                 )}
               </span>
-              {state === 'right' && <Icon name="check" />}
-              {state === 'wrong' && <Icon name="close" />}
             </label>
           )
         })}

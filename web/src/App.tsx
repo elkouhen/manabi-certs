@@ -75,6 +75,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" aria-label={t('Navigation principale', 'Main navigation')}>
+        <span className="brand" aria-hidden="true">Éclaircie</span>
         {TABS.map((tab) => (
           <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' ? 'profil' : page ?? '') === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} />{tab.label}
