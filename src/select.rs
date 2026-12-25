@@ -67,6 +67,17 @@ pub fn session(
     picked
 }
 
+/// Questions à revoir aujourd'hui, les plus en retard d'abord. Une session au plus.
+pub fn due(reviews: &[Review], today: NaiveDate) -> Vec<&'static Question> {
+    let mut list: Vec<_> = reviews
+        .iter()
+        .filter(|r| r.due_on <= today)
+        .filter_map(|r| bank::get(&r.question_id).map(|q| (r, q)))
+        .collect();
+    list.sort_by_key(|(r, _)| (r.due_on, r.level));
+    list.into_iter().map(|(_, q)| q).take(10).collect()
+}
+
 /// Examen et test de niveau : les questions jamais vues d'abord, puis les moins vues.
 pub fn mixed(mix: [usize; 5], reviews: &[Review], rng: &mut Rng) -> Vec<&'static Question> {
     let seen: HashMap<&str, u32> =

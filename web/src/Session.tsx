@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DOMAINS, flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question } from './api'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { NextUp } from './Next'
 import { QuestionCard } from './QuestionCard'
 import { Retry } from './Retry'
 import { Sky } from './Sky'
@@ -19,11 +20,12 @@ export type Scope = {
   kind?: 'single' | 'level' | 'practice' | 'resume'
 }
 
-/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/parcours/{id}, session/question/{id}/{sujet}, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
+/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/parcours/{id}, session/question/{id}/{sujet}, session/revision, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
 export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
   const param = encodeURIComponent(id ?? '')
   if (arg === 'sujet') return { query: `?topic=${param}`, back: `sujets/${id}` }
   if (arg === 'parcours') return { query: `?topic=${param}`, back: 'parcours' }
+  if (arg === 'revision') return { query: '?due=true', back: '' }
   if (arg === 'question') return { query: `?question=${param}`, back: ['sujets', ...rest].join('/'), kind: 'single' }
   if (arg === 'refaire') return { query: `?ids=${param}`, back: rest.join('/'), kind: 'practice' }
   if (arg === 'niveau') return { query: '?level=true', back: '', kind: 'level' }
@@ -51,6 +53,7 @@ function Loader(props: Props & { again: () => void }) {
   const { data, error, reload } = useLoad<{ questions: Question[] }>(`session${props.scope.query}`)
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true"><p className="lead">Préparation des questions…</p></main>
+  if (!data.questions.length) return <main className="page"><h1>Rien à revoir</h1><p className="lead">Tes questions sont à jour.</p><NextUp go={props.go} again={props.again} /></main>
   return <Round {...props} questions={data.questions} start={[]} />
 }
 
@@ -78,7 +81,7 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
     setAnswers(all)
     navigator.vibrate?.(isRight(q!, selected) ? 20 : [30, 60, 30])
     if (kind === 'practice') return
-    void recordAnswer(q!.id, selected, scope.query ? 'domain' : 'daily')
+    void recordAnswer(q!.id, selected, scope.query && scope.query !== '?due=true' ? 'domain' : 'daily')
     if (!kind) saveSession(all.length < questions.length ? { user, query: scope.query, back: scope.back, questions, answers: all } : null)
   }
   function next() {
@@ -150,6 +153,8 @@ function Done({ questions, answers, scope, again, go }: {
   })
   const weak = domains.filter((x) => x.right < x.total).sort((a, b) => a.right - b.right)[0]
   const level = scope.kind === 'level'
+  // Activité du parcours : la suite est proposée d'elle-même.
+  const guided = !scope.kind && (scope.back === '' || scope.back === 'parcours')
   return (
     <main className="page">
       <div className="hero">
@@ -170,15 +175,18 @@ function Done({ questions, answers, scope, again, go }: {
       )}
       {missed.length > 0 && (
         <section>
+          <h2>À retenir</h2>
+          <ul className="tile list keep">{missed.map((r) => <li key={r.q.id}>{r.q.takeaway}</li>)}</ul>
           <h2>Tes erreurs</h2>
           <Corrections items={missed.map((r) => ({ ...r, label: r.q.topic!, note: 'Revoir' }))} />
         </section>
       )}
+      {guided && <NextUp go={go} again={again} />}
       {level && weak
         ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>Commencer par : {DOMAINS[weak.d]!.short}<Icon name="arrow" /></button>
-        : missed.length > 0 && <button className="primary" onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>Refaire {missed.length > 1 ? `mes ${missed.length} erreurs` : 'mon erreur'}<Icon name="arrow" /></button>}
-      <button className={missed.length ? 'secondary' : 'primary'} onClick={() => go(scope.back)}>{backLabel(scope.back)}</button>
-      {!level && scope.kind !== 'practice' && <button className="link" onClick={again}>{questions.length < 10 ? 'Recommencer' : 'Faire dix questions de plus'}</button>}
+        : missed.length > 0 && <button className={guided ? 'link' : 'primary'} onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>Refaire {missed.length > 1 ? `mes ${missed.length} erreurs` : 'mon erreur'}{!guided && <Icon name="arrow" />}</button>}
+      {!guided && <button className={missed.length ? 'secondary' : 'primary'} onClick={() => go(scope.back)}>{backLabel(scope.back)}</button>}
+      {!level && !guided && scope.kind !== 'practice' && <button className="link" onClick={again}>{questions.length < 10 ? 'Recommencer' : 'Faire dix questions de plus'}</button>}
     </main>
   )
 }

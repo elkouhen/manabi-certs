@@ -40,6 +40,7 @@ impl Config {
 #[derive(Debug)]
 pub enum ApiError {
     Unauthorized,
+    Forbidden,
     Bad(&'static str),
     NotFound,
     Conflict(&'static str),
@@ -50,6 +51,7 @@ impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let (status, message) = match self {
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "Session expirée. Reconnecte-toi."),
+            Self::Forbidden => (StatusCode::FORBIDDEN, "Accès refusé."),
             Self::Bad(m) => (StatusCode::BAD_REQUEST, m),
             Self::NotFound => (StatusCode::NOT_FOUND, "Introuvable."),
             Self::Conflict(m) => (StatusCode::CONFLICT, m),
@@ -81,6 +83,17 @@ pub struct Review {
     pub last_correct: bool,
 }
 
+/// Une carte retournée, ou une lecture faite (sans niveau ni date de révision).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Learned {
+    pub item_id: String,
+    #[serde(rename = "box")]
+    pub level: Option<u8>,
+    pub due_on: Option<NaiveDate>,
+    pub known: bool,
+    pub seen_on: NaiveDate,
+}
+
 pub struct Db {
     config: Config,
     token: String,
@@ -101,6 +114,10 @@ impl Db {
         if status == StatusCode::UNAUTHORIZED {
             return Err(ApiError::Unauthorized);
         }
+        // Compte suspendu, ou console demandée par quelqu'un d'autre que l'administrateur.
+        if status == StatusCode::FORBIDDEN {
+            return Err(ApiError::Forbidden);
+        }
         let body = response.text().await?;
         if !status.is_success() {
             return Err(ApiError::Upstream(format!("{status} {body}")));
@@ -110,6 +127,25 @@ impl Db {
 
     pub async fn select<T: DeserializeOwned>(&self, path: &str) -> Result<Vec<T>> {
         self.send(self.request(Method::GET, path)).await
+    }
+
+    /// Toutes les lignes, au-delà des 1000 que PostgREST renvoie par appel. `path` doit être trié.
+    pub async fn select_all<T: DeserializeOwned>(&self, path: &str) -> Result<Vec<T>> {
+        const PAGE: usize = 1000;
+        let mut all = Vec::new();
+        loop {
+            let page: Vec<T> = self.select(&format!("{path}&limit={PAGE}&offset={}", all.len())).await?;
+            let last = page.len() < PAGE;
+            all.extend(page);
+            if last {
+                return Ok(all);
+            }
+        }
+    }
+
+    /// Appelle une fonction de la base.
+    pub async fn rpc<T: DeserializeOwned>(&self, function: &str, args: &serde_json::Value) -> Result<T> {
+        self.send(self.request(Method::POST, &format!("rpc/{function}")).json(args)).await
     }
 
     /// Insère et renvoie les lignes écrites. `resolution` : `ignore-duplicates`

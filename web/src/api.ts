@@ -30,9 +30,14 @@ export type Dashboard = {
   forecast: number[]
   today: { answers: number; correct: number }
   exam_date: string | null
-  path: { done: number; total: number; next: Step | null }
+  plan: Plan
 }
-export type Step = { id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
+/** Le programme du jour. */
+export type Plan = { cards: number; questions: number; next: Step | null; done: number; total: number }
+export type Card = { id: string; topic: string; name: string; kind: 'question' | 'number' | 'architecture'; front: string; back: string[] }
+export type Access = { admin: boolean; suspended: boolean }
+export type Step = {
+  stage: 'read' | 'memorize' | 'train'; read: boolean; known: number; cards: number; id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
 export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }
 export type Option = { id: string; text: string; ok?: boolean; why?: string }
 export type Question = {
@@ -112,7 +117,9 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, day =
 
 // Réponses en attente : gardées sur l'appareil jusqu'à confirmation du serveur.
 // L'identifiant est créé ici, donc un renvoi n'est jamais compté deux fois.
-type Pending = { user: string; day: string; id: string; question_id: string; selected: string[]; mode: string }
+type Pending = { user: string; day: string; id: string } & (
+  | { path?: undefined; question_id: string; selected: string[]; mode: string }
+  | { path: 'learning'; item: string; known: boolean })
 const KEY = 'eclaircie.pending'
 const readPending = (): Pending[] => {
   try {
@@ -131,9 +138,9 @@ export function flushAnswers(): Promise<void> {
     for (;;) {
       const next = readPending().find((p) => p.user === user)
       if (!next) return
-      const { user: _, day, ...body } = next
+      const { user: _, day, path = 'answers', ...body } = next
       try {
-        await api('answers', 'POST', body, day)
+        await api(path, 'POST', body, day)
       } catch (e) {
         // Refus définitif : inutile d'insister. Sinon, on réessaiera plus tard.
         if (!(e instanceof ApiError) || ![400, 404, 422].includes(e.status)) return
@@ -147,10 +154,17 @@ export function flushAnswers(): Promise<void> {
 export async function recordAnswer(question_id: string, selected: string[], mode: string) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) return
-  const entry = { user: data.session.user.id, day: localDay(), id: crypto.randomUUID(), question_id, selected, mode }
+  const entry: Pending = { user: data.session.user.id, day: localDay(), id: crypto.randomUUID(), question_id, selected, mode }
   writePending([...readPending(), entry])
   await flushAnswers()
   if (readPending().some((p) => p.id === entry.id)) await flushAnswers()
+}
+/** Une carte retournée, ou une lecture finie. Même file d'attente que les réponses. */
+export async function recordLearning(item: string, known: boolean) {
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) return
+  writePending([...readPending(), { user: data.session.user.id, day: localDay(), id: crypto.randomUUID(), path: 'learning', item, known }])
+  await flushAnswers()
 }
 export const pendingCount = () => readPending().length
 

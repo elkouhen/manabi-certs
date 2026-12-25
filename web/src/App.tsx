@@ -1,7 +1,9 @@
 import type { Session as AuthSession } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
-import { flushAnswers, supabase } from './api'
+import { Admin } from './Admin'
+import { api, flushAnswers, supabase, type Access } from './api'
 import { Auth } from './Auth'
+import { Cards } from './Cards'
 import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
 import { Architectures, Faq, FaqTopic } from './Faq'
@@ -38,31 +40,51 @@ export function App() {
     return () => removeEventListener('online', online)
   }, [user])
 
+  // Droits du compte. En cas d'échec, on continue : la base refuse de toute façon ce qui doit l'être.
+  const [access, setAccess] = useState<Access | null>(null)
+  useEffect(() => {
+    setAccess(null)
+    if (user) api<Access>('me').then(setAccess, () => {})
+  }, [user])
+
   if (auth === undefined) return null
   if (!auth) return <Auth />
+  if (access?.suspended) return <Suspended />
 
   const [page, arg, id, ...rest] = route.split('/')
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
+  if (page === 'cartes') return <Cards key={route} topic={arg === 'jour' ? undefined : arg} go={go} />
   if (page === 'examen' && arg) return <ExamView key={arg} id={arg} go={go} />
 
   return (
     <>
       {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
         : page === 'faq' ? (arg === 'architectures' ? <Architectures /> : arg ? <FaqTopic key={arg} id={arg} /> : <Faq />)
-        : page === 'parcours' ? (arg ? <PathStep key={arg} id={arg} /> : <Path />)
+        : page === 'parcours' ? (arg ? <PathStep key={arg} id={arg} go={go} /> : <Path />)
         : page === 'domaines' ? <Domains go={go} />
         : page === 'examen' ? <ExamHome go={go} />
-        : page === 'profil' ? <Profile email={auth.user.email ?? ''} />
+        : page === 'admin' && access?.admin ? <Admin />
+        : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" aria-label="Navigation principale">
         {TABS.map((tab) => (
-          <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page ?? '') === tab.to ? 'page' : undefined}>
+          <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' ? 'profil' : page ?? '') === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} />{tab.label}
           </a>
         ))}
       </nav>
     </>
+  )
+}
+
+function Suspended() {
+  return (
+    <main className="page">
+      <h1>Accès suspendu</h1>
+      <p className="lead">Ton compte a été suspendu par l'administrateur. Ta progression est conservée.</p>
+      <button className="secondary" onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Se déconnecter</button>
+    </main>
   )
 }

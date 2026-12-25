@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { api, DOMAINS, localDay, savedSession, type Dashboard } from './api'
+import { api, DOMAINS, localDay, savedSession, type Dashboard, type Plan } from './api'
 import { daysUntil, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { nextMove, STAGES } from './Next'
 import { Retry } from './Retry'
 import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
 
 const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })
-
-const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
@@ -15,16 +14,9 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   if (!data) return <main className="home" aria-busy="true"><div className="sky" /></main>
 
   const left = data.exam_date ? daysUntil(data.exam_date) : null
-  const done = data.today.answers
-  const unseen = data.domains.reduce((n, d) => n + d.total - d.seen, 0)
-  const fresh = Math.min(10 - Math.min(data.due, 5), unseen)
-  const reviews = 10 - fresh
-  const mix = [reviews && plural(reviews, 'révision'), fresh && (reviews ? plural(fresh, 'nouvelle') : '10 nouvelles questions')]
-    .filter(Boolean).join(', ')
   const most = Math.max(...data.forecast, 1)
   const saved = savedSession(user)
   const begun = data.domains.some((d) => d.seen > 0)
-  const pace = left !== null && left > 1 && unseen > 0 ? Math.ceil(unseen / (left - 1)) : null
   return (
     <main className="home">
       <Sky clear={data.readiness} />
@@ -47,30 +39,15 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           <span className="round"><Icon name="arrow" /></span>
         </button>
       )}
-      <button className={`tile session ${saved || !begun ? 'quiet' : ''}`} onClick={() => go('session')}>
-        <span>
-          <span className="tile-title">{done >= 10 ? 'Encore dix questions' : 'Session du jour'}</span>
-          {mix}, 15 min
-        </span>
-        <span className="round"><Icon name="arrow" /></span>
-      </button>
-
+      <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
       <button className="tile session quiet" onClick={() => go('parcours')}>
         <span>
           <span className="tile-title">Ton parcours</span>
-          {data.path.next ? `${data.path.next.state === 'review' ? 'À revoir' : 'Étape suivante'} : ${data.path.next.name}` : 'Terminé, place à l\'examen blanc'}
-          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * data.path.done) / data.path.total}%` }} /></span>
-          <span className="soft">{plural(data.path.done, 'étape validée', 'étapes validées')} sur {data.path.total}</span>
+          {plural(data.plan.done, 'étape validée', 'étapes validées')} sur {data.plan.total}
+          <span className="meter" aria-hidden="true"><i style={{ width: `${(100 * data.plan.done) / data.plan.total}%` }} /></span>
         </span>
         <span className="round"><Icon name="arrow" /></span>
       </button>
-
-      {pace !== null && (
-        <section className="tile glass">
-          <h2>Ton rythme</h2>
-          <p><b>{plural(pace, 'nouvelle question', 'nouvelles questions')} par jour</b> pour tout voir avant le {longDate.format(new Date(`${data.exam_date}T12:00`))}. Il t'en reste {unseen}.</p>
-        </section>
-      )}
 
       <section className="tile glass">
         <h2>Révisions à venir</h2>
@@ -106,6 +83,24 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
         </ul>
       </section>
     </main>
+  )
+}
+
+/** Une seule action : les révisions dues, puis la suite du parcours. */
+function Today({ plan, quiet, go }: { plan: Plan; quiet: boolean; go: (to: string) => void }) {
+  const { cards, questions, next } = plan
+  const reviews = [cards && plural(cards, 'carte'), questions && plural(questions, 'question')].filter(Boolean).join(', ')
+  const minutes = cards / 2 + questions * 1.5 + (next ? STAGES[next.stage].minutes : 0)
+  const move = nextMove(plan)
+  return (
+    <section className="tile today">
+      <h2 className="between"><span className="tile-title small">Aujourd'hui</span>{minutes > 0 && <span className="soft">environ {Math.max(5, 5 * Math.round(minutes / 5))} min</span>}</h2>
+      <ol>
+        <li className={reviews ? 'now' : 'done'}><strong>Réviser</strong><span>{reviews || 'Rien à revoir'}</span></li>
+        <li className={reviews ? '' : 'now'}><strong>Avancer</strong><span>{next ? <>{next.name}<br />{STAGES[next.stage].name}</> : 'Passer un examen blanc'}</span></li>
+      </ol>
+      <button className={quiet ? 'secondary' : 'primary'} onClick={() => go(move.to)}>Commencer{!quiet && <Icon name="arrow" />}</button>
+    </section>
   )
 }
 

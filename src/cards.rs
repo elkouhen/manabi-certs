@@ -1,0 +1,201 @@
+//! Cartes à retourner, tirées de la FAQ, et leur révision espacée.
+use crate::{
+    bank::{self, FAQ, Part, TOPICS},
+    srs,
+    store::Learned,
+};
+use chrono::NaiveDate;
+use serde::Serialize;
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+/// Cartes par série.
+pub const ROUND: usize = 10;
+/// Cartes à savoir pour passer aux questions d'un sujet.
+pub const GOAL: usize = 10;
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Question,
+    Number,
+    Architecture,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Card {
+    pub id: String,
+    pub topic: &'static str,
+    pub name: &'static str,
+    pub kind: Kind,
+    pub front: &'static str,
+    /// Une ligne par élément : plusieurs pour une architecture.
+    pub back: Vec<&'static str>,
+}
+
+/// L'identifiant suit le texte : réordonner la FAQ ne mélange pas les progrès.
+fn id(topic: &str, text: &str) -> String {
+    let hash = text
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
+    format!("{topic}:{hash:016x}")
+}
+
+/// Marque « j'ai lu l'essentiel » d'un sujet.
+pub fn read_id(topic: &str) -> String {
+    format!("{topic}:lu")
+}
+
+/// Cartes par sujet. Les comparatifs dominent, mêlés aux chiffres et aux architectures.
+pub static CARDS: LazyLock<HashMap<&'static str, Vec<Card>>> = LazyLock::new(|| {
+    TOPICS.iter().map(|t| (t.id.as_str(), deck(t))).collect()
+});
+
+fn deck(t: &'static bank::Topic) -> Vec<Card> {
+    let card = |kind, front: &'static str, back: Vec<&'static str>| Card {
+        id: id(&t.id, front),
+        topic: &t.id,
+        name: &t.name,
+        kind,
+        front,
+        back,
+    };
+    let faq = &FAQ[&t.id];
+    let (choose, other): (Vec<_>, Vec<_>) = faq
+        .items
+        .iter()
+        .map(|i| (i.part, card(Kind::Question, &i.q, vec![&i.a])))
+        .partition(|(part, _)| *part == Part::Choisir);
+    let strip = |list: Vec<(Part, Card)>| list.into_iter().map(|(_, c)| c).collect::<Vec<_>>().into_iter();
+    let mut choose = strip(choose);
+    let mut other = strip(other);
+    let mut numbers = faq.numbers.iter().map(|n| card(Kind::Number, &n.what, vec![&n.value]));
+    let mut flows = faq
+        .architectures
+        .iter()
+        .map(|a| card(Kind::Architecture, &a.name, a.flow.iter().map(String::as_str).collect()));
+    let mut out = Vec::new();
+    loop {
+        let before = out.len();
+        out.extend(choose.by_ref().take(2));
+        out.extend(numbers.by_ref().take(1));
+        out.extend(flows.by_ref().take(1));
+        out.extend(other.by_ref().take(1));
+        if out.len() == before {
+            return out;
+        }
+    }
+}
+
+pub fn get(id: &str) -> Option<&'static Card> {
+    CARDS.get(id.split(':').next()?)?.iter().find(|c| c.id == id)
+}
+
+/// Une carte, ou la marque de lecture d'un sujet.
+pub fn exists(item: &str) -> bool {
+    get(item).is_some() || TOPICS.iter().any(|t| read_id(&t.id) == item)
+}
+
+fn is_due(l: &Learned, today: NaiveDate) -> bool {
+    l.due_on.is_some_and(|d| d <= today) && get(&l.item_id).is_some()
+}
+
+/// Cartes à revoir aujourd'hui, les plus en retard d'abord.
+pub fn due(learned: &[Learned], today: NaiveDate) -> Vec<&'static Card> {
+    let mut list: Vec<_> = learned.iter().filter(|l| is_due(l, today)).collect();
+    list.sort_by_key(|l| (l.due_on, l.level));
+    list.into_iter().filter_map(|l| get(&l.item_id)).take(ROUND).collect()
+}
+
+/// Une série sur un sujet : jamais vues, puis ratées, puis les plus anciennes.
+pub fn round(topic: &str, learned: &[Learned]) -> Vec<&'static Card> {
+    let seen: HashMap<_, _> = learned.iter().map(|l| (l.item_id.as_str(), l)).collect();
+    let mut deck: Vec<_> = CARDS.get(topic).into_iter().flatten().collect();
+    // Tri stable : à rang égal, l'ordre pédagogique du paquet reste.
+    deck.sort_by_key(|c| match seen.get(c.id.as_str()) {
+        None => (0, None),
+        Some(l) if !l.known => (1, None),
+        Some(l) => (2, l.due_on),
+    });
+    deck.truncate(ROUND);
+    deck
+}
+
+/// Suite donnée à une réponse. Une carte ne monte que d'un cran par jour : revoir dix fois
+/// la même le même soir, ou un double envoi, ne la rend pas mieux sue.
+pub fn learn(item: &str, old: Option<&Learned>, known: bool, today: NaiveDate, exam: Option<NaiveDate>) -> Learned {
+    let mut new = Learned { item_id: item.to_string(), level: None, due_on: None, known, seen_on: today };
+    if get(item).is_none() {
+        return new;
+    }
+    let before = old.and_then(|o| o.level);
+    let level = match old {
+        Some(o) if o.seen_on == today && known => before.unwrap_or(0),
+        _ => srs::next_box(before, known),
+    };
+    new.level = Some(level);
+    new.due_on = Some(srs::due_on(level, today, exam));
+    new
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    fn day(s: &str) -> NaiveDate {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn every_topic_has_a_deck_with_unique_ids() {
+        let all: Vec<_> = CARDS.values().flatten().collect();
+        let ids: HashSet<_> = all.iter().map(|c| &c.id).collect();
+        assert_eq!(ids.len(), all.len());
+        let expected: usize =
+            FAQ.values().map(|f| f.items.len() + f.numbers.len() + f.architectures.len()).sum();
+        assert_eq!(all.len(), expected);
+        for t in TOPICS.iter() {
+            let first: HashSet<_> = CARDS[t.id.as_str()][..ROUND].iter().map(|c| format!("{:?}", c.kind)).collect();
+            assert_eq!(first.len(), 3, "{} : première série peu variée", t.id);
+            assert!(exists(&read_id(&t.id)) && get(&read_id(&t.id)).is_none());
+        }
+        assert!(all.iter().all(|c| c.id.len() <= 80));
+        assert!(!exists("iam:inconnu") && !exists("") && !exists("rien:lu"));
+    }
+
+    #[test]
+    fn a_card_climbs_once_a_day() {
+        let (monday, tuesday) = (day("2026-12-28"), day("2026-12-29"));
+        let id = &CARDS["iam"][0].id;
+        let first = learn(id, None, true, monday, None);
+        assert_eq!((first.level, first.due_on), (Some(1), Some(day("2027-01-01"))));
+        assert_eq!(learn(id, Some(&first), true, monday, None).level, Some(1));
+        assert_eq!(learn(id, Some(&first), true, tuesday, None).level, Some(2));
+
+        let missed = learn(id, Some(&first), false, monday, None);
+        assert_eq!((missed.level, missed.due_on, missed.known), (Some(0), Some(tuesday), false));
+        let retry = learn(id, Some(&missed), true, monday, None);
+        assert_eq!((retry.level, retry.due_on, retry.known), (Some(0), Some(tuesday), true));
+    }
+
+    #[test]
+    fn reading_is_never_due() {
+        let read = learn(&read_id("iam"), None, true, day("2026-12-28"), None);
+        assert_eq!((read.level, read.due_on), (None, None));
+        assert!(due(&[read], day("2027-12-28")).is_empty());
+    }
+
+    #[test]
+    fn rounds_bring_new_cards_then_missed_ones() {
+        let today = day("2026-12-28");
+        let deck = &CARDS["sagemaker"];
+        let seen: Vec<_> = deck.iter().enumerate().map(|(i, c)| learn(&c.id, None, i != 3, today, None)).collect();
+        assert_eq!(round("sagemaker", &seen)[0].id, deck[3].id);
+        assert_eq!(round("sagemaker", &seen[..ROUND])[0].id, deck[ROUND].id);
+        assert!(round("inconnu", &[]).is_empty());
+        assert_eq!(due(&seen, today).len(), 0);
+        assert_eq!(due(&seen, day("2026-12-29"))[0].id, deck[3].id);
+        assert_eq!(due(&seen, day("2027-02-01")).len(), ROUND);
+    }
+}

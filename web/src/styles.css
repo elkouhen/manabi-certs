@@ -68,7 +68,7 @@ button.tile:active, .primary:active, .secondary:active { transform: scale(0.975)
 .degree { display: block; margin-bottom: 0.625rem; font-size: 7.5rem; line-height: 0.86; font-weight: 300; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
 .degree small { font-size: 2.75rem; font-weight: 400; letter-spacing: 0; margin-left: 0.5rem; vertical-align: 2.9rem; color: inherit; }
 .home h1 + p { margin-top: 0.125rem; }
-.glass { background: light-dark(rgb(255 255 255 / 0.8), rgb(16 25 52 / 0.72)); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5); }
+.glass { background: light-dark(rgb(255 255 255 / 0.8), rgb(16 25 52 / 0.72)); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
 .session { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.125rem 1.125rem 1.125rem 1.375rem; }
 .session .tile-title { display: block; margin-bottom: 0.25rem; font-size: 1.5rem; line-height: 1.15; }
 .home .session { background: light-dark(#ffffff, #f3f7ff); color: #0c1f3d; }
@@ -229,7 +229,7 @@ legend { margin: 0 0.5rem 0.625rem; color: var(--soft); font-size: 0.9375rem; }
 
 .tabs { position: fixed; z-index: 3; inset: auto 1rem calc(0.75rem + env(safe-area-inset-bottom)); max-width: 34rem; margin-inline: auto; padding: 0.375rem; display: flex; border-radius: 2rem; background: light-dark(#ffffff, #2a3860); box-shadow: 0 0.25rem 1.5rem rgb(8 24 60 / 0.2); }
 /* Le contenu s'efface avant la barre : aucun mot ne dépasse autour d'elle. */
-.page:not(.focus-page)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + 1.25rem); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
+.page:has(+ .tabs)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + 1.25rem); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
 .tabs a { flex: 1; min-width: 0; height: 3.5rem; display: grid; place-content: center; justify-items: center; gap: 0.125rem; border-radius: 1.625rem; color: var(--soft); font-size: 0.75rem; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 @media (max-width: 23rem) { .tabs { inset-inline: 0.5rem; } .tabs a { font-size: 0.6875rem; } }
 .tabs [aria-current] { background: var(--blue); color: var(--on-blue); }
@@ -285,3 +285,43 @@ a.back[href^='#/']::before { content: ''; width: 0.5rem; height: 0.5rem; border:
 @media (max-width: 23rem) { .numbers > div { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }
 /* Le bas du ciel est clair par beau temps : un voile garde le texte blanc lisible. */
 .hero .sky::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(8 24 60 / 0.55)); }
+
+/* Programme du jour */
+.today { background: light-dark(#ffffff, #f3f7ff); color: #0c1f3d; --soft: #51627d; --well: #d8e2ee; --blue: #1557cf; --on-blue: #ffffff; gap: 1rem; padding: 1.25rem; }
+.today ol { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.today li { position: relative; display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.5rem; padding-left: 1.75rem; }
+.today li::before { content: ''; position: absolute; left: 0.125rem; top: 0.3125rem; width: 0.875rem; height: 0.875rem; border-radius: 50%; border: 2px solid #9fb2cc; }
+.today .now::before { border-color: #1557cf; background: radial-gradient(#1557cf 40%, transparent 45%); }
+.today .done::before { border-color: #0a6a41; background: #0a6a41; }
+.today .done { color: #51627d; }
+
+/* Les trois temps d'une étape */
+.stages { display: grid; gap: 0.5rem; }
+.stages a { min-height: 3.75rem; padding: 0.625rem 1.125rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 1.5rem; background: var(--well); text-decoration: none; }
+.stages a > span { display: grid; }
+.stages a > span > span { font-size: 0.9375rem; }
+.stages [aria-current] { background: var(--blue); color: var(--on-blue); }
+
+/* Carte à retourner */
+.card { min-height: min(100dvh - 12.5rem, 36rem); margin-top: 0.5rem; padding: 1.5rem; border-radius: 1.875rem; background: var(--tile); display: grid; align-content: space-between; gap: 1.5rem; }
+.card h1 { font-size: 1.625rem; line-height: 1.25; }
+.card.turned { align-content: start; }
+.card.turned h1 { font-size: 1.25rem; }
+.card-back { padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 1.125rem; line-height: 1.5; animation: turn 0.22s ease-out; }
+.card-back.number p { font-size: 2.25rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
+@keyframes turn { from { opacity: 0; transform: translateY(0.375rem); } }
+
+.next-up { display: grid; gap: 0.625rem; }
+.next-up small { display: block; color: inherit; font-weight: 400; }
+.keep li { padding-block: 0.75rem; }
+.mini { min-height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--well); font-weight: 600; font-size: 0.9375rem; }
+.danger { background: light-dark(#a8330f, #ffb09c); color: light-dark(#ffffff, #431307); justify-content: center; }
+.account, .report { padding-block: 0.875rem; display: grid; gap: 0.375rem; }
+.account strong { overflow-wrap: anywhere; }
+.account .between > span { flex: none; }
+.actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+.report .mini { justify-self: start; }
+.report summary { cursor: pointer; min-height: 2.75rem; align-content: center; overflow-wrap: anywhere; }
+
+/* À l'accueil, le ciel reste visible derrière la barre, mais plus aucun mot lisible. */
+.home::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + 0.5rem); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); mask-image: linear-gradient(transparent, #000 35%); -webkit-mask-image: linear-gradient(transparent, #000 35%); pointer-events: none; }

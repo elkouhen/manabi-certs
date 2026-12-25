@@ -5,8 +5,9 @@
 Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)**.
 Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que tu maîtrises le programme.
 
-- Session du jour de 10 questions, corrigée option par option
-- Parcours d'apprentissage en 31 étapes, des bases vers l'avancé, au rythme de la date d'examen
+- Un programme du jour : réviser ce qui est dû, puis avancer dans le parcours
+- Parcours en 31 étapes, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
+- Séries de 10 questions, corrigées option par option
 - Révision espacée, calée sur la date de l'examen
 - Examen blanc : 75 questions, 180 minutes, répartition officielle
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
@@ -38,7 +39,7 @@ npm run dev --prefix web          # interface sur :5173
 ## Corriger ou ajouter une question
 
 Modifier `questions/dN.json`, classer toute nouvelle question dans `questions/topics.json` (FAQ dans `questions/faq.json`) et `questions/coverage.json` (compétences du guide officiel), lancer `cargo test` (format, répartition, longueur des réponses),
-puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements sont dans la table `reports`.
+puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements se lisent dans la console d'administration.
 
 ## Base de données
 
@@ -47,10 +48,15 @@ supabase db push --remote=<ref>
 supabase config push --remote=<ref>
 ```
 
-## Autoriser une adresse à s'inscrire
+## Administrer
 
-Les inscriptions sont limitées à la table `allowed_emails` (adresse en minuscules) :
+L'app est ouverte à toute personne ayant un compte Google. Une seule personne l'administre : la console
+(profil, puis Administration) liste les comptes, permet de les suspendre ou de les supprimer, et montre les
+signalements. Les droits sont vérifiés par la base. Pour désigner l'administrateur, une fois son compte créé :
 
 ```bash
-supabase db query --remote=<ref> --yes "insert into public.allowed_emails values ('adresse@exemple.fr')"
+supabase db query --remote=<ref> "insert into private.admin (user_id) select id from auth.users where email = 'adresse@exemple.fr'"
 ```
+
+Pour réserver les inscriptions à la table `allowed_emails`, activer `auth.hook.before_user_created` dans
+`supabase/config.toml`, puis `supabase config push`.

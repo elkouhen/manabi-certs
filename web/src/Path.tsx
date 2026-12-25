@@ -1,7 +1,8 @@
-import type { LearningPath, Step, TopicDetail } from './api'
+import { recordLearning, type LearningPath, type Step, type TopicDetail } from './api'
 import { FaqList } from './Faq'
 import { daysUntil, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { STAGES } from './Next'
 import { Retry } from './Retry'
 import { Sky, WeatherIcon } from './Sky'
 
@@ -37,10 +38,7 @@ export function Path() {
         <h2>{!next ? 'Parcours terminé' : next.state === 'review' ? 'Étape à revoir' : 'Prochaine étape'}</h2>
         <p className="tile-title small">{next ? next.name : 'Passe un examen blanc'}</p>
         {next ? <>
-          <span className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * next.right) / next.goal)}%` }} /></span>
-          <p className="soft">{plural(next.right, 'question réussie', 'questions réussies')} sur {next.goal} pour la valider</p>
-          <a className="primary" href={`#/parcours/${next.id}`}>Lire l'essentiel<Icon name="arrow" /></a>
-          <a className="secondary" href={`#/session/parcours/${next.id}`}>S'entraîner</a>
+          <Stages step={next} />
         </> : <a className="primary" href="#/examen">Voir les examens<Icon name="arrow" /></a>}
       </section>
       {data.chapters.map((c, i) => (
@@ -73,22 +71,45 @@ export function Path() {
 /** Couvert au départ, soleil une fois l'étape validée. La pluie ne signale qu'une étape à revoir. */
 const sky = (s: Step) => (s.state === 'done' ? 100 : s.state === 'review' ? 10 : s.right * 2 >= s.goal ? 60 : 30)
 
+/** Les trois temps d'une étape. Le premier à faire est mis en avant, les autres restent ouverts. */
+function Stages({ step: s }: { step: Step }) {
+  const finished = { read: s.read, memorize: s.known >= s.cards, train: s.state === 'done' }
+  const note = {
+    read: s.read ? 'Lu' : 'En quatre temps',
+    memorize: `${plural(Math.min(s.known, s.cards), 'carte sue', 'cartes sues')} sur ${s.cards}`,
+    train: `${plural(s.right, 'question réussie', 'questions réussies')} sur ${s.goal}`,
+  }
+  return (
+    <ul className="stages">
+      {(['read', 'memorize', 'train'] as const).map((stage) => (
+        <li key={stage}>
+          <a href={`#/${STAGES[stage].to(s.id)}`} aria-current={stage === s.stage ? 'step' : undefined}>
+            <span><strong>{STAGES[stage].name}</strong><span>{note[stage]}</span></span>
+            <Icon name={finished[stage] ? 'check' : 'arrow'} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Status({ step: s }: { step: Step }) {
   const color = s.state === 'done' ? 'right' : s.state === 'review' ? 'missed' : ''
   return <span className="soft"><span className={`state ${color}`}>{STATES[s.state]}</span>{s.state !== 'new' && `, ${s.right} sur ${s.state === 'done' ? s.total : s.goal}`}</span>
 }
 
-/** Une étape : lire l'essentiel, puis s'entraîner. */
-export function PathStep({ id }: { id: string }) {
+/** Premier temps d'une étape : lire l'essentiel, puis passer aux cartes. */
+export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<TopicDetail>(`topics/${encodeURIComponent(id)}`)
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true" />
-  const train = <a className="primary" href={`#/session/parcours/${id}`}>S'entraîner : {Math.min(data.questions.length, 10)} questions<Icon name="arrow" /></a>
   return (
     <main className="page">
       <a className="back" href="#/parcours">Ton parcours</a>
       <h1>{data.name}</h1>
-      <FaqList faq={data.faq} then={train} />
+      <FaqList faq={data.faq} then={
+        <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>J'ai lu, mémoriser<Icon name="arrow" /></button>
+      } />
       <a className="back" href={`#/session/parcours/${id}`}>Tu connais déjà ? Passe aux questions</a>
     </main>
   )

@@ -13,6 +13,7 @@ enabled = true
 client_id = "1060779728004-d1hau09vmdtgno1o8st0ao3nf0p4c5bp.apps.googleusercontent.com"
 secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
 
+# Inscriptions ouvertes à tous. Passer à true pour les réserver à la table allowed_emails.
 [auth.hook.before_user_created]
-enabled = true
+enabled = false
 uri = "pg-functions://postgres/public/restrict_signup"

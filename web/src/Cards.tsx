@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState } from 'react'
+import { recordLearning, type Card } from './api'
+import { plural, useLoad } from './hooks'
+import { Icon } from './Icon'
+import { NextUp } from './Next'
+import { Retry } from './Retry'
+
+const ASK = { question: 'Réponds de tête', number: 'Quel chiffre ?', architecture: 'Quels services, dans quel ordre ?' }
+
+type Props = { topic?: string; go: (to: string) => void }
+
+/** Une série de cartes : celles d'un sujet, ou celles à revoir aujourd'hui. */
+export function Cards(props: Props) {
+  const [round, setRound] = useState(0)
+  return <Loader key={round} {...props} again={() => setRound(round + 1)} />
+}
+
+function Loader(props: Props & { again: () => void }) {
+  const { topic, go, again } = props
+  const { data, error, reload } = useLoad<{ cards: Card[] }>(topic ? `cards?topic=${encodeURIComponent(topic)}` : 'cards')
+  // La série chargée ne change plus : une réponse ne doit pas remplacer les cartes en cours.
+  if (error) return <Retry message={error} retry={reload} />
+  if (!data) return <main className="page" aria-busy="true" />
+  if (!data.cards.length) return <main className="page"><h1>Rien à revoir</h1><p className="lead">Tes cartes sont à jour.</p><NextUp go={go} again={again} /></main>
+  return <Round {...props} cards={data.cards} />
+}
+
+function Round({ cards, topic, go, again }: Props & { again: () => void; cards: Card[] }) {
+  const [answers, setAnswers] = useState<boolean[]>([])
+  const [shown, setShown] = useState(false)
+  const top = useRef<HTMLDivElement>(null)
+  const back = useRef<HTMLDivElement>(null)
+  const index = answers.length
+  const card = cards[index]
+  useEffect(() => { scrollTo(0, 0); top.current?.focus({ preventScroll: true }) }, [index])
+  useEffect(() => { if (shown) back.current?.focus({ preventScroll: true }) }, [shown])
+  if (!card) return <Done cards={cards} answers={answers} go={go} again={again} />
+
+  function answer(known: boolean) {
+    void recordLearning(card!.id, known)
+    setShown(false)
+    setAnswers([...answers, known])
+  }
+  return (
+    <main className="page focus-page">
+      <div className="player-top" ref={top} tabIndex={-1} aria-label={`Carte ${index + 1} sur ${cards.length}`}>
+        <button className="close" onClick={() => go(topic ? 'parcours' : '')} aria-label="Quitter les cartes"><Icon name="close" /></button>
+        <div className="dots" aria-hidden="true">
+          {cards.map((c, i) => <i key={c.id} className={i < index ? (answers[i] ? 'right' : 'wrong') : i === index ? 'now' : ''} />)}
+        </div>
+        <span className="position" aria-hidden="true">{index + 1} sur {cards.length}</span>
+      </div>
+      <article className={`card ${shown ? 'turned' : ''}`} key={card.id}>
+        <p className="soft">{card.name}</p>
+        <h1>{card.front}</h1>
+        {shown
+          ? <div className={`card-back ${card.kind}`} ref={back} tabIndex={-1}>
+              {card.kind === 'architecture' ? <div className="flow"><ol>{card.back.map((step, i) => <li key={i}>{step}</li>)}</ol></div> : <p>{card.back[0]}</p>}
+            </div>
+          : <p className="soft">{ASK[card.kind]}</p>}
+      </article>
+      <div className={`dock ${shown ? 'dock-pair' : ''}`}>
+        {shown ? <>
+          <button className="secondary" onClick={() => answer(false)}>À revoir</button>
+          <button className="primary" onClick={() => answer(true)}>Je savais</button>
+        </> : <button className="primary" onClick={() => setShown(true)}>Voir la réponse</button>}
+      </div>
+    </main>
+  )
+}
+
+function Done({ cards, answers, go, again }: { cards: Card[]; answers: boolean[]; go: (to: string) => void; again: () => void }) {
+  const missed = cards.filter((_, i) => !answers[i])
+  const known = cards.length - missed.length
+  return (
+    <main className="page">
+      <h1>{plural(known, 'carte sue', 'cartes sues')} sur {cards.length}</h1>
+      <p className="lead">{missed.length ? `${plural(missed.length, 'carte reviendra', 'cartes reviendront')} demain. Relis-les une fois maintenant.` : 'Tout est su. Ces cartes reviendront plus tard, de moins en moins souvent.'}</p>
+      {missed.length > 0 && (
+        <section>
+          <h2>À relire</h2>
+          <dl className="tile objects">
+            {missed.map((c) => <div key={c.id}><dt>{c.front}</dt><dd>{c.back.join(', puis ')}</dd></div>)}
+          </dl>
+        </section>
+      )}
+      <NextUp go={go} again={again} />
+    </main>
+  )
+}

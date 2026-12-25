@@ -24,7 +24,9 @@ au bon moment. La préparation s'affiche comme une météo : le ciel se dégage 
 sur téléphone. L'examen étant en anglais, elle s'entraîne sur des énoncés en anglais et lit
 les explications en français.
 
-**Accès** : sur invitation, avec un compte Google dont l'adresse est autorisée.
+**Accès** : ouvert à toute personne ayant un compte Google, sans validation.
+
+**Administrateur** : une seule personne, le propriétaire de l'application.
 
 ## 4. Objectifs et mesures
 
@@ -51,25 +53,28 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ## 6. Fonctions en place
 
 ### 6.1 Compte
-- Connexion Google. Une adresse non autorisée ne peut pas s'inscrire, et le message le dit.
+- Connexion Google, ouverte à tous.
 - Date d'examen facultative, modifiable ou supprimable dans le profil.
+- Chacun voit quelles données sont gardées, et peut supprimer son compte.
 
 ### 6.2 Accueil
 - Préparation en pourcentage, série de jours, jours restants.
-- Parcours, session du jour, rythme conseillé, maîtrise par domaine, révisions des 7 prochains jours.
+- **Un seul bouton, « Commencer »** : les cartes à revoir, puis les questions à revoir, puis la suite du parcours.
+- Avancement du parcours, révisions des 7 prochains jours, maîtrise par domaine.
 - Premier lancement : test de niveau de 10 questions, deux par domaine.
 
 ### 6.3 Parcours d'apprentissage
 - 31 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
-- Une étape propose de lire l'essentiel en quatre temps, puis de s'entraîner.
+- **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
+- Le parcours est dessiné sous un ciel qui se dégage à chaque étape validée.
 - Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
   redescendre, elle passe « à revoir ».
 - Rythme par semaine, calculé avec la date d'examen. Sans date, il n'est pas affiché.
 
 ### 6.4 Questions et révision espacée
-- Session du jour de 10 questions, ou entraînement par service ou par domaine.
+- Session mélangée de 10 questions, ou entraînement par service ou par domaine.
 - Correction immédiate : raison de chaque option, mots décisifs de l'énoncé, idée à retenir,
   variante « Et si… », lien AWS et FAQ du service.
 - Une erreur revient le lendemain. Une réussite revient après 4, 8, 16, 30, puis 45 jours, et
@@ -78,14 +83,29 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Une session interrompue se reprend dans la journée, sur le même appareil.
 - Un bouton permet de signaler une erreur.
 
-### 6.5 Examen blanc
+### 6.5 Cartes à retourner
+- Tirées de la FAQ : comparatifs, chiffres et architectures, par séries de 10.
+- « À revoir » ramène la carte le lendemain. « Je savais » l'espace, d'un cran par jour au plus.
+- Progression liée au compte, donc partagée entre les appareils.
+- Les cartes aident à apprendre, mais ne valident pas une étape.
+
+### 6.6 Bilan
+- Ce qu'il faut retenir des erreurs, puis un seul bouton pour la suite, et une sortie.
+
+### 6.7 Administration
+- Console visible du seul administrateur : comptes, dernière activité, préparation, recherche.
+- Suspendre (la progression est gardée), rétablir, supprimer après confirmation.
+- Signalements en attente, avec l'énoncé, à marquer comme traités.
+- L'administrateur ne peut être ni suspendu ni supprimé. Un compte suspendu perd l'accès aussitôt.
+
+### 6.8 Examen blanc
 - Complet : 75 questions, 180 minutes. Court : 25 questions, 60 minutes.
 - Répartition officielle : architecture 25 %, sécurité 25 %, coûts 15 %, résilience et
   migration 15 %, opérations 20 %.
 - Aucune correction avant la fin. Reprise possible, questions à marquer.
 - Résultat sur 1000, seuil à 750, détail par domaine, puis correction complète.
 
-### 6.6 FAQ
+### 6.9 FAQ
 - Même plan que le parcours : 7 chapitres, des bases vers l'avancé.
 - Chaque sujet s'ouvre sur deux ou trois phrases, puis se lit en quatre temps : **comprendre** (objets),
   **choisir** (comparatifs), **assembler** (architectures), **retenir** (chiffres, limites, pièges).
@@ -111,9 +131,10 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 
 ## 8. Exigences non fonctionnelles
 
-- **Sécurité** : chaque utilisateur ne voit que ses lignes (RLS). Aucun secret dans le dépôt.
+- **Sécurité** : chaque utilisateur ne voit que ses lignes (RLS). Les droits d'administration sont
+  vérifiés par la base, pas par l'interface. Aucun secret dans le dépôt.
   Les corrections d'un examen ne sont pas envoyées avant la fin.
-- **Données personnelles** : adresse Google, date d'examen, réponses et signalements. Rien d'autre.
+- **Données personnelles** : adresse Google, date d'examen, réponses, cartes et signalements. Rien d'autre.
 - **Réseau instable** : les réponses attendent sur l'appareil et partent au retour du réseau,
   sans double comptage. Un mode hors ligne complet n'est pas prévu.
 - **Accessibilité** : clavier, lecteur d'écran, contrastes, animations réduites, écrans dès 320 px.
@@ -129,37 +150,17 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 | Données et connexion | Supabase, Postgres avec RLS (`eu-west-3`) |
 | Contenu | Fichiers JSON versionnés, intégrés à l'API |
 
-Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `allowed_emails`.
-L'état du parcours est calculé depuis `reviews`, sans table dédiée.
+Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (cartes et lectures),
+`allowed_emails` (inutilisée tant que les inscriptions sont ouvertes). Hors de l'API : `private.admin` et
+`private.suspensions`. L'état du parcours est calculé depuis `reviews` et `learning`.
 
-## 10. Prochaine version : la refonte du parcours
-
-Conception acceptée, développement non commencé.
-
-- **Un seul bouton à l'accueil**, qui enchaîne les révisions du jour et la suite de l'étape.
-- **Une étape en trois temps** : lire l'essentiel, mémoriser avec des cartes, s'entraîner sur
-  des questions. On peut s'arrêter et reprendre.
-- **Des cartes à retourner**, tirées de la FAQ et des chiffres. « À revoir » ramène la carte le
-  lendemain, « Je savais » l'espace.
-- **Un bilan utile** : ce qui vient d'être appris, les erreurs à retenir, un bouton pour la suite.
-- **Le parcours dessiné sous le ciel**, qui s'éclaircit à chaque étape validée.
-- La progression des cartes est liée au compte : elle demande une nouvelle table.
-- Les cartes aident à apprendre, mais ne valident pas une étape.
-
-Critères d'acceptation :
-1. Depuis l'accueil, un seul appui lance la bonne activité.
-2. Une activité interrompue reprend au même endroit, y compris sur un autre appareil pour les cartes.
-3. Un double envoi ne compte qu'une fois.
-4. Les progrès existants sont conservés.
-
-## 11. Pistes suivantes (à valider)
+## 10. Pistes suivantes (à valider)
 
 1. Plus de questions dans les domaines 3 et 4, les moins fournis.
-2. Architectures de référence sous forme de cartes à mémoriser.
-3. Signaler une erreur depuis la FAQ.
-4. Revue régulière des chiffres et des limites AWS.
+2. Signaler une erreur depuis la FAQ.
+3. Revue régulière des chiffres et des limites AWS.
 
-## 12. Hors périmètre
+## 11. Hors périmètre
 
 - Autres certifications, application native, mode hors ligne complet, notifications.
 - Génération de questions par IA dans l'application.

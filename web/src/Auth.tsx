@@ -6,7 +6,7 @@ const FAILED = 'Connexion impossible. Vérifie ton réseau, puis réessaie.'
 
 function explain(reason: string | null): string | null {
   if (!reason) return null
-  if (reason.includes('signup_not_allowed')) return 'Les inscriptions sont réservées aux adresses autorisées.'
+  if (reason.includes('signup_not_allowed')) return 'Les inscriptions sont fermées pour le moment.'
   if (reason.includes('access_denied')) return 'Connexion annulée.'
   return FAILED
 }
@@ -54,6 +54,7 @@ export function Auth() {
           </svg>
           Continuer avec Google
         </button>
+        <p className="hint">Gratuit. L'app garde ton adresse et ta progression, que tu peux supprimer dans ton profil.</p>
       </section>
     </main>
   )

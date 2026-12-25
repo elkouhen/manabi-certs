@@ -21,16 +21,19 @@ pub struct DomainState {
 }
 
 pub fn domain_states(reviews: &[Review]) -> Vec<DomainState> {
+    masteries(reviews.iter().filter_map(|r| Some((bank::get(&r.question_id)?.domain, srs::mastery(r.level)))))
+}
+
+/// État des domaines d'après la maîtrise (0 à 1) de chaque question vue.
+pub fn masteries(seen: impl Iterator<Item = (u8, f64)>) -> Vec<DomainState> {
+    let seen: Vec<_> = seen.collect();
     DOMAINS
         .iter()
         .zip(WEIGHTS)
         .map(|(&domain, weight)| {
             let total = bank::domain_size(domain);
-            let mine: Vec<_> = reviews
-                .iter()
-                .filter(|r| bank::get(&r.question_id).is_some_and(|q| q.domain == domain))
-                .collect();
-            let sum: f64 = mine.iter().map(|r| srs::mastery(r.level)).sum();
+            let mine: Vec<_> = seen.iter().filter(|(d, _)| *d == domain).map(|(_, m)| m).collect();
+            let sum: f64 = mine.iter().copied().sum();
             DomainState {
                 domain,
                 weight,

@@ -29,6 +29,7 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
         <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>Par service</a>
         <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>Par domaine</a>
       </nav>
+      <a className="row topic" href="#/session"><span><strong>Session mélangée</strong><span className="soft">10 questions de tous les sujets</span></span><Icon name="arrow" /></a>
     </>
   )
 }
