@@ -1,13 +1,45 @@
 // Outils de la relecture : ordre de passage, lecture d'une page AWS, contrôle des preuves.
 import { createHash } from 'node:crypto'
 
-export const hash = (q) => createHash('sha256').update(JSON.stringify(q)).digest('hex').slice(0, 16)
+// La traduction jointe à une question n'entre pas dans son empreinte.
+export const hash = ({ anglais, ...q }) => createHash('sha256').update(JSON.stringify(q)).digest('hex').slice(0, 16)
 
 /** Les modifiées et les jamais lues d'abord, puis les plus anciennes au-delà du délai. */
 export function choose(questions, state, today, days = 90) {
   const limit = new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10)
   const age = (q) => (state[q.id]?.hash === hash(q) ? state[q.id].date : '')
   return questions.filter((q) => age(q) <= limit).sort((a, b) => age(a).localeCompare(age(b)))
+}
+
+const KINDS = { numbers: 'what', items: 'q', objects: 'name', architectures: 'name' }
+/** Chaque élément de la FAQ, avec sa traduction et un identifiant qui survit à un changement d'ordre. */
+export function entries(faq, en) {
+  const english = (v) => (Array.isArray(v) ? v.map(english) : en[v] ?? v)
+  const entry = (id, service, nature, doc, texte) =>
+    ({ id, service, nature, doc, texte, traduction: Object.fromEntries(Object.entries(texte).map(([k, v]) => [k, english(v)])) })
+  return Object.entries(faq).flatMap(([service, topic]) => [
+    entry(`faq/${service}/intro`, service, 'intro', topic.doc, { intro: topic.intro }),
+    ...Object.entries(KINDS).flatMap(([nature, key]) => topic[nature].map(({ doc, part, group, ...texte }) =>
+      entry(`faq/${service}/${nature}/${texte[key]}`, service, nature, doc, texte))),
+  ])
+}
+
+/** Les nombres d'un texte, écrits de la même façon : « 1 769,5 » et « 1,769.5 » donnent 1769.5. Ceux des noms (S3, AES-256) sont ignorés. */
+export const figures = (text) => [...new Set([...text.matchAll(/(?<![\p{L}\d_-]|\d[.,])\d+(?:[ \u00a0\u202f,]\d{3}(?!\d))*(?:[.,]\d+)?(?![\p{L}\d])/gu)]
+  .map(([n]) => n.replace(/[ \u00a0\u202f,](?=\d{3}(?!\d))/g, '').replace(',', '.')))]
+
+/** Les chiffres affirmés qu'aucune preuve ne reprend. Ceux de l'énoncé et des options d'une question sont des données. */
+export function uncovered(x, proofs) {
+  const given = new Set(x.stem ? figures([x.stem, ...x.options.map((o) => o.text)].join('\n')) : [])
+  const said = x.stem ? [...x.options.map((o) => o.why), x.takeaway, x.twist] : Object.values(x.texte).flat()
+  const claimed = new Set(figures(proofs.map((p) => p.claim).join('\n')))
+  return figures(said.join('\n')).filter((n) => !given.has(n) && !claimed.has(n))
+}
+
+/** Les textes qui contiennent tous les termes : là où la même erreur peut se cacher. */
+export function search(texts, terms, except) {
+  const wanted = (terms ?? []).map((t) => t.toLowerCase()).filter(Boolean)
+  return wanted.length ? texts.filter(({ id, text }) => id !== except && wanted.every((t) => text.toLowerCase().includes(t))).map(({ id }) => id) : []
 }
 
 export function allowed(url) {

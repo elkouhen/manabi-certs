@@ -1,0 +1,875 @@
+{
+ "d1-39": [
+  {
+   "claim": "Une microVM isolée par session",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Each session in AgentCore Runtime receives its own dedicated microVM with isolated compute, memory, and filesystem resources."
+  },
+  {
+   "claim": "Une session dure jusqu'à 8 heures",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Sessions last up to 8 hours for each lifecycle on microVMs"
+  },
+  {
+   "claim": "Le disque est éphémère par défaut",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "By default, the compute (microVM) associated with a session is ephemeral."
+  },
+  {
+   "claim": "La mémoire à long terme garde les préférences entre les sessions",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html",
+   "quote": "Long-term memory automatically extracts and stores key insights from conversations across multiple sessions, including user preferences"
+  },
+  {
+   "claim": "Une fonction Lambda classique s'arrête à 30 minutes",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  },
+  {
+   "claim": "La limite Lambda a été de 15 minutes",
+   "url": "https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/",
+   "quote": "Lambda launched in 2014 with a 60-second function timeout, which we extended to 5 minutes in 2015 and to 15 minutes in 2018."
+  }
+ ],
+ "d2-15": [
+  {
+   "claim": "L'échange hybride ECDH + ML-KEM existe pour KMS",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html",
+   "quote": "AWS KMS now supports a hybrid post-quantum key exchange option for TLS which combines Elliptic Curve Diffie-Hellman (ECDH) with ML-KEM."
+  },
+  {
+   "claim": "Il répond à « capturer maintenant, déchiffrer plus tard »",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html",
+   "quote": "Otherwise, an adversary might be able to capture data encrypted with classic cipher suites today and decrypt it once quantum computers become available."
+  },
+  {
+   "claim": "Secrets Manager le prend aussi en charge",
+   "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/data-protection.html",
+   "quote": "Secrets Manager also supports a hybrid post-quantum key exchange option for TLS (PQTLS) network encryption protocol."
+  },
+  {
+   "claim": "Il faut un SDK Java récent pour ML-KEM",
+   "url": "https://aws.amazon.com/blogs/security/ml-kem-post-quantum-tls-now-supported-in-aws-kms-acm-and-secrets-manager/",
+   "quote": "Customers using previous versions of the AWS SDK for Java with CRYSTALS-Kyber support should upgrade to the latest SDK versions that have ML-KEM support."
+  },
+  {
+   "claim": "AES-256 est jugé résistant au quantique",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html",
+   "quote": "it uses symmetric cryptography with 256-bit keys and the Advanced Encryption Standard in Galois Counter Mode (AES-GCM) algorithm, which is already quantum resistant."
+  },
+  {
+   "claim": "ML-DSA sert à signer",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html",
+   "quote": "Choose these keys when you need post-quantum digital signatures."
+  }
+ ],
+ "d2-25": [
+  {
+   "claim": "Une règle gérée détecte le SSH ouvert à 0.0.0.0/0",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/restricted-ssh.html",
+   "quote": "Checks if the incoming SSH traffic for the security groups is accessible."
+  },
+  {
+   "claim": "Remédiation par Systems Manager Automation",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html",
+   "quote": "AWS Config allows you to remediate noncompliant resources that are evaluated by AWS Config Rules."
+  },
+  {
+   "claim": "La remédiation peut être automatique",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/setup-autoremediation.html",
+   "quote": "you can either choose to automatically remediate noncompliant resources"
+  },
+  {
+   "claim": "Un runbook existant ferme SSH",
+   "url": "https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-aws-disablepublicaccessforsecuritygroup.html",
+   "quote": "This runbook disables default SSH and RDP ports that are opened to all IP addresses."
+  },
+  {
+   "claim": "L'historique est conservé plus d'un an (7 ans par défaut)",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/delete-config-data-with-retention-period.html",
+   "quote": "continues to store ConfigurationItems for the default period of 7 years"
+  }
+ ],
+ "d3-05": [
+  {
+   "claim": "base = nombre minimal de tâches sur FARGATE (10)",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_CapacityProviderStrategyItem.html",
+   "quote": "The base value designates how many tasks, at a minimum, to run on the specified capacity provider for each service."
+  },
+  {
+   "claim": "Fargate Spot est moins cher et convient aux tâches interruptibles",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html",
+   "quote": "With Fargate Spot, you can run interruption tolerant Amazon ECS tasks at a rate that's discounted compared to the Fargate price."
+  },
+  {
+   "claim": "FARGATE_SPOT seul ne garantit pas de capacité minimale",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html",
+   "quote": "Fargate doesn't replace Spot capacity with on-demand capacity."
+  }
+ ],
+ "d3-12": [
+  {
+   "claim": "Une règle de réplication se limite à un préfixe",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-add-config.html",
+   "quote": "In the filter, you specify an object key prefix, tags, or a combination of both to identify the subset of objects that the rule applies to."
+  },
+  {
+   "claim": "La classe de stockage des répliques peut différer de la source",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-add-config.html",
+   "quote": "For example, you might choose to use a storage class for object replicas that differs from the class for the source object."
+  },
+  {
+   "claim": "Glacier Instant Retrieval : accès immédiat aux objets",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html",
+   "quote": "S3 Glacier Instant Retrieval storage class offers real-time access to your objects with the same latency and throughput performance as the S3 Standard-IA storage class."
+  },
+  {
+   "claim": "Replication Time Control vise 15 minutes",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+   "quote": "S3 RTC replicates 99.99 percent of new objects stored in Amazon S3 within 15 minutes (backed by a service-level agreement)."
+  }
+ ],
+ "d3-28": [
+  {
+   "claim": "DLM crée et supprime les snapshots automatiquement",
+   "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html",
+   "quote": "You can use Amazon Data Lifecycle Manager to automate the creation, retention, and deletion of EBS snapshots"
+  },
+  {
+   "claim": "Aucun coût de service en plus du stockage",
+   "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html",
+   "quote": "solution for Amazon EC2 instances and EBS volumes at no additional cost."
+  },
+  {
+   "claim": "Ciblage des volumes par étiquette",
+   "url": "https://docs.aws.amazon.com/ebs/latest/userguide/dlm-elements.html",
+   "quote": "Amazon Data Lifecycle Manager custom policies use resource tags to identify the resources to back up."
+  },
+  {
+   "claim": "Conservation selon l'âge (14 jours)",
+   "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-ami-policy.html",
+   "quote": "You can retain snapshots based on either their total count or their age."
+  }
+ ],
+ "d4-31": [
+  {
+   "claim": "Les actions tournent en test comme en bascule",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/post-launch-settings.html",
+   "quote": "Use this setting to choose whether to execute the post-launch actions on your cutover instances, on your test instances, or on both cutover and test instances."
+  },
+  {
+   "claim": "Actions prédéfinies et personnalisées sur les nouvelles instances",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/post-launch-settings.html",
+   "quote": "The post-launch actions table includes both predefined actions and custom actions that are executed on your new Amazon EC2 instances."
+  },
+  {
+   "claim": "Les actions personnalisées reposent sur des documents Systems Manager",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/post-launch-settings.html",
+   "quote": "Custom post-launch actions are based on SSM documents that you create and upload to your account."
+  },
+  {
+   "claim": "Une action prédéfinie installe l'agent CloudWatch",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/predefined-post-launch-actions.html",
+   "quote": "Use the CloudWatch agent installation feature to install and configure the CloudWatch Agent and Application Insights."
+  }
+ ],
+ "d5-08": [
+  {
+   "claim": "Le canary Lambda envoie d'abord 10 % du trafic",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "Shifts 10 percent of traffic in the first increment."
+  },
+  {
+   "claim": "Les 90 % restants suivent 5 minutes plus tard",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "The remaining 90 percent is deployed five minutes later."
+  },
+  {
+   "claim": "Une alarme CloudWatch déclenche le retour arrière, sans humain",
+   "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
+   "quote": "However, if your pre-traffic or post-traffic tests fail, or if a CloudWatch alarm is triggered, CodeDeploy rolls back your deployment."
+  },
+  {
+   "claim": "Linear : 10 % toutes les minutes",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "Shifts 10 percent of traffic every minute until all traffic is shifted."
+  }
+ ],
+ "d5-12": [
+  {
+   "claim": "Un travail d'évaluation accepte un jeu de questions propre à l'équipe",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+   "quote": "You can either provide your own custom prompt dataset that you've tailored to a specific use case, or you can use an available built-in dataset."
+  },
+  {
+   "claim": "L'évaluation automatique calcule des scores, comparables à un seuil",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+   "quote": "produce computed scores and metrics that help you assess the effectiveness of a model and knowledge base"
+  },
+  {
+   "claim": "Les réponses de référence servent au calcul des scores",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-prompt-datasets-judge.html",
+   "quote": "If you choose to supply a ground truth response (referenceResponse), Amazon Bedrock will use this parameter when calculating the Completeness (Builtin.Completeness) and Correctness (Builtin.Correctness) metrics."
+  }
+ ],
+ "e1-15": [
+  {
+   "claim": "Le périmètre MatchPaths décrit les chemins contraires à la règle",
+   "url": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html",
+   "quote": "Typically, you specify network paths that you consider to be a violation of your security or compliance requirements."
+  },
+  {
+   "claim": "L'outil trouve les ressources accessibles depuis une internet gateway",
+   "url": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html",
+   "quote": "Identify resources in your environment that can be accessed from internet gateways"
+  },
+  {
+   "claim": "Analyse statique, sans envoi de paquets",
+   "url": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/how-network-access-analyzer-works.html",
+   "quote": "Network Access Analyzer performs a static analysis of a network configuration, meaning that no packets are transmitted in the network as part of this analysis."
+  },
+  {
+   "claim": "Reachability Analyzer teste un couple source et destination",
+   "url": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html",
+   "quote": "Reachability Analyzer is a configuration analysis tool that enables you to perform connectivity testing between a source resource and a destination resource in your virtual private clouds (VPCs)."
+  }
+ ],
+ "e4-12": [
+  {
+   "claim": "Batch Replication traite les objets existants, à la demande",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html",
+   "quote": "Instead, S3 Batch Replication occurs on demand on existing objects."
+  },
+  {
+   "claim": "Batch Replication retraite les objets au statut FAILED",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html",
+   "quote": "Indicates that Amazon S3 has attempted, but failed, to replicate the object before."
+  },
+  {
+   "claim": "La réplication conserve les métadonnées et les identifiants de version",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+   "quote": "You can use replication to make copies of your objects that retain all metadata, such as the original object creation times and version IDs."
+  },
+  {
+   "claim": "Un rapport de fin est fourni",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html",
+   "quote": "When the Batch Replication job finishes, you receive a completion report."
+  },
+  {
+   "claim": "Option c : RTC vise les objets que l'on envoie, 15 minutes pour 99,9 % d'entre eux",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html",
+   "quote": "S3 RTC replicates most objects that you upload to Amazon S3 in seconds, and 99.9 percent of those objects within 15 minutes."
+  }
+ ],
+ "e4-14": [
+  {
+   "claim": "MSK Replicator accepte un cluster Kafka sur site comme source",
+   "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator.html",
+   "quote": "MSK Replicator also supports data replication from self-managed Apache Kafka clusters (including on-premises, self-hosted on AWS, or other cloud providers) to Amazon MSK Provisioned clusters."
+  },
+  {
+   "claim": "Il copie les positions des groupes de consommateurs",
+   "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator.html",
+   "quote": "MSK Replicator also replicates the necessary Kafka metadata including topic configurations, Access Control Lists (ACLs), and consumer group offsets."
+  },
+  {
+   "claim": "Service géré, sans outil à exploiter",
+   "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator.html",
+   "quote": "MSK Replicator automatically scales the underlying resources so that you can replicate data on-demand without having to monitor or scale capacity."
+  }
+ ],
+ "e5-16": [
+  {
+   "claim": "Guard valide du JSON ou du YAML en ligne de commande",
+   "url": "https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html",
+   "quote": "In addition, you can use CLI commands to validate structured hierarchical JSON or YAML data against those rules."
+  },
+  {
+   "claim": "Guard couvre CloudFormation et Terraform en JSON",
+   "url": "https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html",
+   "quote": "For example, you can validate CloudFormation templates, CloudFormation change sets, JSON-based Terraform configuration files, or Kubernetes configurations."
+  },
+  {
+   "claim": "Les règles se testent comme du code",
+   "url": "https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html",
+   "quote": "Guard also provides a built-in unit testing framework to verify that your rules work as intended."
+  },
+  {
+   "claim": "Un Hook peut exécuter des règles Guard côté serveur",
+   "url": "https://docs.aws.amazon.com/cfn-guard/latest/ug/what-is-guard.html",
+   "quote": "You can use the CloudFormation Hooks to perform server-side validation and enforcement, where you can block or warn an operation."
+  }
+ ],
+ "faq/agents/objects/AgentCore Browser": [
+  {
+   "claim": "Un navigateur isolé que l'agent peut piloter.",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+   "quote": "provides a secure, isolated browser environment for your agents to interact with web applications"
+  },
+  {
+   "claim": "Il sert quand un site n'a pas d'API.",
+   "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-agentcore-browser-tool/",
+   "quote": "particularly from websites and web applications that don’t offer APIs or where API integration would be complex"
+  },
+  {
+   "claim": "L'agent clique, remplit un formulaire.",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+   "quote": "navigating to websites, clicking elements, filling out forms, taking screenshots, and more"
+  },
+  {
+   "claim": "Le navigateur tourne dans une machine isolée.",
+   "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
+   "quote": "It includes enterprise-grade security features including VM-level isolation and federated identity integration."
+  },
+  {
+   "claim": "Loin de ton réseau : un environnement séparé de ton système.",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+   "quote": "It runs in a containerized environment, keeping web activity separate from your system."
+  },
+  {
+   "claim": "Une personne peut regarder ou reprendre la main.",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+   "quote": "the Live View endpoint allows an end user to watch the browser session in real time and interact with it directly through the live stream"
+  },
+  {
+   "claim": "Une page peut contenir un piège pour l'agent.",
+   "url": "https://aws.amazon.com/blogs/machine-learning/securing-amazon-bedrock-agents-a-guide-to-safeguarding-against-indirect-prompt-injections/",
+   "quote": "embed hidden instructions or malicious prompts within seemingly innocent external content such as documents, emails, or websites that your AI system processes"
+  },
+  {
+   "claim": "Limite ses droits.",
+   "url": "https://aws.amazon.com/blogs/machine-learning/securing-amazon-bedrock-agents-a-guide-to-safeguarding-against-indirect-prompt-injections/",
+   "quote": "only have access to the specific resources and actions necessary for their intended functions"
+  }
+ ],
+ "faq/bedrock/items/Comment limiter le RAG aux documents permis ?": [
+  {
+   "claim": "Ajoute des métadonnées aux documents et un filtre",
+   "url": "https://aws.amazon.com/blogs/machine-learning/access-control-for-vector-stores-using-metadata-filtering-with-knowledge-bases-for-amazon-bedrock/",
+   "quote": "Metadata filtering in knowledge bases enables access control for your data."
+  },
+  {
+   "claim": "un filtre calculé par ton backend selon l'utilisateur",
+   "url": "https://aws.amazon.com/blogs/machine-learning/access-control-for-vector-stores-using-metadata-filtering-with-knowledge-bases-for-amazon-bedrock/",
+   "quote": "This allows you to filter the search results based on the authenticated user’s identity."
+  },
+  {
+   "claim": "jamais par le prompt",
+   "url": "https://aws.amazon.com/blogs/security/implement-effective-data-authorization-mechanisms-to-secure-your-data-used-in-generative-ai-applications/",
+   "quote": "Advanced prompting and guardrails are built to filter and pattern match, but they are not authorization mechanisms."
+  }
+ ],
+ "faq/bedrock/items/RAG ou fine-tuning ?": [
+  {
+   "claim": "RAG pour des connaissances privées qui changent",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-vs-fine-tuning.html",
+   "quote": "RAG can incorporate the latest documents in a few minutes."
+  },
+  {
+   "claim": "RAG pour des connaissances privées",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-vs-fine-tuning.html",
+   "quote": "If you need to build a question-answering solution that references your custom documents, then we recommend that you start from a RAG-based approach."
+  },
+  {
+   "claim": "avec citations",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-vs-fine-tuning.html",
+   "quote": "In its response, a RAG model provides a reference to the information source."
+  },
+  {
+   "claim": "Fine-tuning pour un style, un format",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-vs-fine-tuning.html",
+   "quote": "If a fine-tuned model is trained using the unsupervised approach, then it is able to create content that more closely matches your organization's style."
+  },
+  {
+   "claim": "Fine-tuning pour une tâche très spécifique",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-vs-fine-tuning.html",
+   "quote": "Use fine-tuning if you need the model to perform additional tasks, such as summarization."
+  }
+ ],
+ "faq/bedrock/objects/Automated Reasoning check": [
+  {
+   "claim": "il le transforme en règles logiques",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html",
+   "quote": "Automated Reasoning checks extract the rules and variables from your document and translates them into formal logic that can be mathematically verified"
+  },
+  {
+   "claim": "Il prouve ensuite que la réponse les suit",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html",
+   "quote": "Provide mathematically verifiable explanations for why accurate statements are correct, citing the specific policy rules"
+  },
+  {
+   "claim": "ou montre laquelle est violée",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html",
+   "quote": "mathematically proving that generated content contradicts your policy rules"
+  },
+  {
+   "claim": "Il convient à l'assurance, aux ressources humaines",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html",
+   "quote": "Complex rule sets such as mortgage approvals, zoning laws, insurance eligibility, or employee benefits"
+  },
+  {
+   "claim": "un règlement, comme « congé possible après 6 mois » (exemple de règle d'ancienneté)",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html",
+   "quote": "If the employee is full-time AND has worked for more than 12 months"
+  },
+  {
+   "claim": "Il ne sert pas pour un texte libre ou créatif",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html",
+   "quote": "Avoid designing a policy that depends on unsupported data — such as raw strings or free-form text"
+  },
+  {
+   "claim": "Fais relire les règles par un expert",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html",
+   "quote": "The fidelity report is designed to help non-technical subject matter experts explore and validate a policy"
+  }
+ ],
+ "faq/bedrock/objects/Prompt management": [
+  {
+   "claim": "Des prompts versionnés, réutilisables hors du code",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+   "quote": "create, edit, and save your own prompts using Prompt management so that you can save time by applying the same prompt to different workflows"
+  },
+  {
+   "claim": "avec des variables",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+   "quote": "You can include variables in the prompt so that you can adjust the prompt for different use cases."
+  },
+  {
+   "claim": "L'application appelle une version précise, et on revient à la précédente si besoin",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html",
+   "quote": "Versions allow you to easily switch between different configurations for your prompt and update your application with the most appropriate version for your use-case."
+  },
+  {
+   "claim": "On compare deux variantes côte à côte",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+   "quote": "You can create variants of your prompt and compare the outputs of different variants to choose the best one for your use case."
+  }
+ ],
+ "faq/cloudformation/items/Comment lire un secret dans un modèle ?": [
+  {
+   "claim": "Avec une dynamic reference vers Secrets Manager ou Parameter Store",
+   "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/security-best-practices.html",
+   "quote": "reference external values that are stored and managed in other services, such as the AWS Systems Manager Parameter Store or AWS Secrets Manager"
+  },
+  {
+   "claim": "La valeur n'apparaît pas dans le modèle",
+   "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references-ssm-secure-strings.html",
+   "quote": "you can use sensitive data like passwords or license keys without exposing them directly in your templates"
+  },
+  {
+   "claim": "La valeur n'apparaît pas dans le modèle",
+   "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/security-best-practices.html",
+   "quote": "CloudFormation never stores the actual reference value"
+  }
+ ],
+ "faq/cloudfront/numbers/La fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes.": [
+  {
+   "claim": "5 minutes : la fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html",
+   "quote": "Valid settings are 60 (1 minute), 120 (2 minutes), 300 (5 minutes), and 600 (10 minutes), and 300 (5 minutes) is the default."
+  }
+ ],
+ "faq/cloudwatch/items/Sur quoi faut-il alerter ?": [
+  {
+   "claim": "Sur ce que vit l'utilisateur : latence, erreurs, SLO",
+   "url": "https://aws.amazon.com/blogs/mt/how-to-monitor-application-health-using-slos-with-amazon-cloudwatch-application-signals/",
+   "quote": "SLIs represent the actual experience that users are having, such as latency or availability and use a threshold to determine if that is a tolerable experience or not."
+  },
+  {
+   "claim": "Sur quoi faut-il alerter ? latence, erreurs, SLO",
+   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html",
+   "quote": "We recommend that you set both latency and availability SLOs on your critical applications."
+  },
+  {
+   "claim": "Le CPU et la mémoire servent surtout à chercher la cause",
+   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Best_Practice_Recommended_Alarms_AWS_Services.html",
+   "quote": "But if performance is degraded, and the application is not constrained by disk I/O, memory, or network resources, then a maxed-out CPU might indicate a resource bottleneck or application performance problems."
+  }
+ ],
+ "faq/couts/architectures/Freiner un dépassement": [
+  {
+   "claim": "Un seuil franchi applique une action, seule ou après accord",
+   "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html",
+   "quote": "configure a budget action to run either automatically or after your manual approval"
+  },
+  {
+   "claim": "SCP, politique IAM",
+   "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html",
+   "quote": "Your available actions include applying an IAM policy or a service control policy (SCP)."
+  },
+  {
+   "claim": "SCP, politique IAM ou arrêt d'instances",
+   "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html",
+   "quote": "If a budget action is used to stop an Amazon EC2 instance in an Auto Scaling Group (ASG)"
+  }
+ ],
+ "faq/detection/architectures/Réponse automatique à une menace": [
+  {
+   "claim": "GuardDuty envoie ses alertes à EventBridge.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "GuardDuty automatically publishes (sends) findings as events to Amazon EventBridge"
+  },
+  {
+   "claim": "EventBridge déclenche Lambda.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "enables EventBridge to send events for all findings that GuardDuty generates to an AWS Lambda"
+  },
+  {
+   "claim": "EventBridge déclenche Step Functions.",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html",
+   "quote": "Amazon EC2 instances, Amazon Kinesis streams, Amazon ECS tasks, AWS Step Functions state machines"
+  },
+  {
+   "claim": "Un security group de quarantaine isole l'instance.",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Move the instance into the created quarantine security group for isolation."
+  },
+  {
+   "claim": "Un snapshot pour l'enquête.",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Initiate an Amazon Elastic Block Store (Amazon EBS) snapshot of all persistent block storage volumes."
+  },
+  {
+   "claim": "SNS prévient l'équipe.",
+   "url": "https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/",
+   "quote": "Send an administrative notification through the configured Amazon Simple Notification Service (Amazon SNS) topic."
+  }
+ ],
+ "faq/detection/objects/Trusted IP list": [
+  {
+   "claim": "Les adresses pour lesquelles GuardDuty n'alerte pas. GuardDuty se tait alors tout à fait pour elles",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html",
+   "quote": "GuardDuty does not generate findings for entries listed in trusted sources."
+  },
+  {
+   "claim": "même en cas de vraie attaque",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html",
+   "quote": "If you include the same IP address or domain in both trusted and threat lists, then this entry in the trusted list will take precedence."
+  },
+  {
+   "claim": "Pour ne faire taire qu'un type d'alerte précis, une suppression rule est plus sûre",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "You can configure suppression rules to suppress entire finding types, or define more granular filter criteria to suppress only specific instances of a particular finding type."
+  },
+  {
+   "claim": "une suppression rule est plus sûre",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html",
+   "quote": "GuardDuty continues to generate findings even when they match your suppression rules, however, those findings are automatically marked as archived."
+  }
+ ],
+ "faq/kms/objects/Envelope encryption": [
+  {
+   "claim": "Une data key chiffre les données, et la clé KMS chiffre la data key",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+   "quote": "Envelope encryption is the practice of encrypting your plain text data with a data key, and then encrypting that data key with a KMS key."
+  },
+  {
+   "claim": "Les services AWS comme S3 le font pour toi",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+   "quote": "S3 uses the AWS KMS features for envelope encryption to further protect your data."
+  },
+  {
+   "claim": "Les services AWS comme EBS le font pour toi",
+   "url": "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html",
+   "quote": "The data key is generated by AWS KMS and then encrypted by AWS KMS with a AWS KMS key prior to being stored with your volume information."
+  },
+  {
+   "claim": "Dans ton code, utilise l'AWS Encryption SDK",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html",
+   "quote": "the AWS Encryption SDK provides client-side envelope encryption libraries"
+  },
+  {
+   "claim": "Pour lire, on déchiffre d'abord la data key avec KMS",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html",
+   "quote": "When you are ready to decrypt the data, you first ask AWS KMS to decrypt the encrypted data key."
+  },
+  {
+   "claim": "Rapide, sans envoyer les données sur le réseau",
+   "url": "https://aws.amazon.com/kms/faqs/",
+   "quote": "avoiding the need to send the entire block of data to AWS KMS and suffer network latency"
+  },
+  {
+   "claim": "Pour lire, un seul droit KMS à contrôler",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+   "quote": "To download an object encrypted with an AWS KMS key, you need kms:Decrypt permissions for the key."
+  }
+ ],
+ "faq/lambda/objects/Environment variable": [
+  {
+   "claim": "Un paramètre lu par le code, chiffré au repos avec KMS",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars-encryption.html",
+   "quote": "Lambda always provides server-side encryption at rest with an AWS KMS key."
+  },
+  {
+   "claim": "Elle change un réglage sans toucher au code",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "You can use environment variables to adjust your function's behavior without updating code."
+  },
+  {
+   "claim": "Dans la limite de 4 Ko au total",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "The total size of all environment variables doesn't exceed 4 KB."
+  },
+  {
+   "claim": "Toute personne qui peut lire la configuration de la fonction la voit",
+   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_EnvironmentResponse.html",
+   "quote": "The results of an operation to update or read environment variables. If the operation succeeds, the response contains the environment variables."
+  },
+  {
+   "claim": "N'y mets donc pas de mot de passe : lis-le dans Secrets Manager",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "we recommend that you use AWS Secrets Manager instead of environment variables to store database credentials"
+  },
+  {
+   "claim": "Elle est figée avec chaque version publiée",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "When you publish a version, the environment variables are locked for that version along with other version-specific configuration settings."
+  }
+ ],
+ "faq/lambda/objects/Extension": [
+  {
+   "claim": "Un processus ajouté à l'environnement, souvent pour la supervision",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
+   "quote": "use Lambda extensions to integrate Event Functions with your preferred monitoring, observability, security, and governance tools"
+  },
+  {
+   "claim": "L'extension Parameters and Secrets garde les secrets en cache, ce qui évite un appel à Secrets Manager à chaque exécution",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-secrets-manager.html",
+   "quote": "Both approaches maintain local caches of secrets, eliminating the need for your function to call Secrets Manager for every invocation."
+  },
+  {
+   "claim": "D'autres envoient les logs à un outil tiers",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/telemetry-api.html",
+   "quote": "You then have the flexibility to process, filter, and dispatch the data to your preferred destination, such as an Amazon Simple Storage Service (Amazon S3) bucket or a third-party observability tools provider."
+  },
+  {
+   "claim": "Elle s'ajoute sous forme de layer",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/extensions-configuration.html",
+   "quote": "You can add an extension to your Lambda Event Function as a Lambda layer."
+  },
+  {
+   "claim": "Elle utilise la mémoire de la fonction",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
+   "quote": "because they share Event Function resources such as CPU, memory, and storage"
+  },
+  {
+   "claim": "Elle peut allonger le démarrage",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
+   "quote": "an extension that consumes significant initialization time can increase the latency of the Event Function invocation"
+  },
+  {
+   "claim": "Elle peut allonger la facture",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
+   "quote": "You are charged for the execution time that the extension consumes"
+  }
+ ],
+ "faq/lambda/objects/Response streaming": [
+  {
+   "claim": "Sans streaming, 6 Mo au plus ; avec le streaming, jusqu'à 200 Mo.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "response streaming functions can return payloads up to 200 MB, compared to the 6 MB maximum for buffered responses"
+  },
+  {
+   "claim": "Le premier octet arrive plus tôt.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "streaming can benefit latency sensitive applications by improving time to first byte (TTFB) performance"
+  },
+  {
+   "claim": "La fonction garde moins de choses en mémoire.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "Streaming a response also means that your function doesn't need to fit the entire response in memory."
+  },
+  {
+   "claim": "Le client passe par une function URL ou par l'API InvokeWithResponseStream.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "Lambda functions can natively stream response payloads back to clients through Lambda function URLs or by using the InvokeWithResponseStream API"
+  },
+  {
+   "claim": "Le client passe par API Gateway.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "Your Lambda function can also stream response payloads through the Amazon API Gateway proxy integration"
+  },
+  {
+   "claim": "Node.js le gère d'origine.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "Lambda supports response streaming on Node.js managed runtimes."
+  },
+  {
+   "claim": "Les autres langages demandent un runtime personnalisé ou le Lambda Web Adapter.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "For other languages, including Python, you can use a custom runtime with a custom Runtime API integration to stream responses or use the Lambda Web Adapter."
+  },
+  {
+   "claim": "Si le client coupe, la fonction continue et reste facturée.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "streamed responses are not interrupted or stopped when the invoking client connection is broken. Customers are billed for the full function duration"
+  }
+ ],
+ "faq/messagerie/architectures/Moderniser autour d'un broker existant": [
+  {
+   "claim": "Amazon MQ garde les protocoles de l'application, sans réécriture",
+   "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html",
+   "quote": "migrate existing message brokers to Amazon MQ without rewriting messaging code"
+  },
+  {
+   "claim": "Les nouveaux traitements se branchent avec Lambda",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-mq.html",
+   "quote": "You can use a Lambda Event Function to process records from your Amazon MQ message broker."
+  },
+  {
+   "claim": "Application JMS, Amazon MQ, Lambda",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-mq.html",
+   "quote": "For ActiveMQ integrations, Lambda consumes messages using the OpenWire/Java Message Service (JMS) protocol."
+  }
+ ],
+ "faq/messagerie/numbers/La conservation d'un message SQS : par défaut, puis au maximum.": [
+  {
+   "claim": "La conservation d'un message SQS par défaut : 4 jours.",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "By default, a message is retained for 4 days."
+  },
+  {
+   "claim": "La conservation d'un message SQS au maximum : 14 jours.",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+   "quote": "The maximum is 1,209,600 seconds (14 days)."
+  }
+ ],
+ "faq/messagerie/objects/Redrive policy": [
+  {
+   "claim": "Le nombre d'essais avant l'envoi en dead-letter queue, avec maxReceiveCount",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+   "quote": "The maxReceiveCount is the number of times a consumer can receive a message from a source queue before it is moved to a dead-letter queue."
+  },
+  {
+   "claim": "Une valeur de 1 écarte un message à la première erreur passagère",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+   "quote": "if the maxReceiveCount is set to a low value such as 1, one failure to receive a message would cause the message to move to the dead-letter queue"
+  },
+  {
+   "claim": "Elle se règle sur la file source ; 5 est souvent raisonnable avec Lambda",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "We recommend setting the maxReceiveCount on your source queue's redrive policy to at least 5."
+  },
+  {
+   "claim": "La redrive allow policy dit quelles files ont le droit d'utiliser la dead-letter queue",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+   "quote": "The redrive allow policy specifies which source queues can access the dead-letter queue."
+  }
+ ],
+ "faq/reprise/numbers/Le RTO de pilot light. Le RPO se compte en minutes.": [
+  {
+   "claim": "Dizaines de minutes : le RTO de pilot light. Le RPO se compte en minutes.",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_disaster_recovery.html",
+   "quote": "Pilot light (RPO in minutes, RTO in tens of minutes)"
+  }
+ ],
+ "faq/reprise/objects/Static stability": [
+  {
+   "claim": "Le système tient une panne sans créer de ressource à ce moment-là",
+   "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+   "quote": "it would continue operating correctly without having to launch any new EC2 instances, even if an Availability Zone were to become impaired"
+  },
+  {
+   "claim": "Avec 3 AZ, surdimensionner pour qu'il reste assez d'instances si une AZ tombe",
+   "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+   "quote": "when we use three Availability Zones, we overprovision by 50 percent"
+  },
+  {
+   "claim": "Pendant une panne, tout le monde demande des machines en même temps",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regional-services.html",
+   "quote": "other customers might also be failing over and competing for similar capacity requirements"
+  },
+  {
+   "claim": "C'est plus cher",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html",
+   "quote": "It's less expensive to provision less compute capacity and rely on launching new instances in the case of a failure"
+  }
+ ],
+ "faq/s3/items/SSE-S3 ou SSE-KMS ?": [
+  {
+   "claim": "SSE-S3 est le chiffrement par défaut, sans réglage",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+   "quote": "Server-side encryption with Amazon S3 managed keys (SSE-S3) is the default encryption configuration for every bucket in Amazon S3."
+  },
+  {
+   "claim": "SSE-KMS ajoute le contrôle d'accès par clé",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+   "quote": "You can also define access controls and audit the customer managed key that you use to protect your data."
+  },
+  {
+   "claim": "et l'audit",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+   "quote": "To audit the usage of your AWS KMS keys for your SSE-KMS encrypted data, you can use AWS CloudTrail logs."
+  },
+  {
+   "claim": "Les Bucket Keys réduisent les appels à KMS",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html",
+   "quote": "Using a bucket-level key for SSE-KMS can reduce AWS KMS request costs by up to 99 percent by decreasing the request traffic from Amazon S3 to AWS KMS."
+  }
+ ],
+ "faq/s3/numbers/La durée maximale d'une URL présignée ; 12 heures depuis la console.": [
+  {
+   "claim": "7 jours : la durée maximale d'une URL présignée",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+   "quote": "If you use the AWS CLI or AWS SDKs, the expiration time can be set as high as 7 days."
+  },
+  {
+   "claim": "12 heures depuis la console",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+   "quote": "If you create a presigned URL with the Amazon S3 console, the expiration time can be set between 1 minute and 12 hours."
+  }
+ ],
+ "faq/transit-gateway/items/Quand choisir Cloud WAN ?": [
+  {
+   "claim": "Pour un réseau sur de nombreuses Régions",
+   "url": "https://aws.amazon.com/cloud-wan/faqs/",
+   "quote": "Although you can create your own global network by interconnecting multiple Transit Gateways across Regions, Cloud WAN provides built-in automation, segmentation, and configuration management features designed specifically for building and operating global networks."
+  },
+  {
+   "claim": "décrit par une seule politique avec des segments",
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "The core network policy is a declarative language that defines segments, AWS Region routing, and how attachments should map to segments."
+  },
+  {
+   "claim": "Dans une ou deux Régions, Transit Gateway suffit",
+   "url": "https://aws.amazon.com/cloud-wan/faqs/",
+   "quote": "Transit Gateway is a Regional network connectivity hub and is optimal if you operate in a few AWS Regions"
+  }
+ ],
+ "faq/transit-gateway/items/Que faire si deux VPC ont les mêmes adresses ?": [
+  {
+   "claim": "Le Transit Gateway ne peut pas les router normalement",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+   "quote": "A transit gateway doesn't support routing between VPCs with identical CIDRs"
+  },
+  {
+   "claim": "Expose le service par PrivateLink",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/aws-privatelink.html",
+   "quote": "If the VPC is different, the consumer and service provider VPCs can have overlapping IP address ranges."
+  },
+  {
+   "claim": "change les adresses avec une NAT gateway privée",
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-scenarios.html",
+   "quote": "You can use a private NAT gateway to enable communication between networks even if they have overlapping CIDR ranges."
+  }
+ ],
+ "faq/transit-gateway/items/Que faut-il modifier côté VPC ?": [
+  {
+   "claim": "La table de routage du sous-réseau : ajoute une route vers le Transit Gateway. L'attachment seul ne suffit pas",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "When you attach a VPC to a transit gateway, you must add a route to your subnet route table in order for traffic to route through the transit gateway."
+  }
+ ],
+ "faq/vpc/numbers/Le quota par security group et par sens. 5 groupes par interface réseau.": [
+  {
+   "claim": "60 règles : le quota par security group et par sens",
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html",
+   "quote": "For an account with the default quota of 60 rules, a security group can have 60 inbound rules and 60 outbound rules."
+  },
+  {
+   "claim": "5 groupes par interface réseau",
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html",
+   "quote": "To reduce the security groups per network interface quota below the default value of 5, see Request a service quota increase in the AWS Support User Guide."
+  }
+ ]
+}

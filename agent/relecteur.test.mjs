@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, choose, hash, plain, proven } from './relecteur.mjs'
+import { allowed, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
+const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
 const Q = { id: 'q', stem: 'S?', options: [] }
 
 test('ordre : modifiées et nouvelles, puis anciennes ; récentes ignorées', () => {
@@ -25,9 +26,8 @@ test('preuve : citation exacte acceptée, inventée refusée', () => {
   assert.ok(!proven({ url: DOC, quote: 'slow start duration is between 30 and 3600 seconds' }, pages))
 })
 test('lot : corrigé caché jusqu’aux réponses, qui sont ensuite figées', () => {
-  const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
   const dir = join(mkdtempSync(join(tmpdir(), 'lots-')), 'l'), one = join(dir, 'lot-1')
-  lot('creer', dir, '--essai', '--par', '20')
+  lot('creer', dir, '--essai', '--par', '40')
   const subject = readFileSync(join(one, 'sujet.json'), 'utf8')
   assert.ok(!/"(ok|why|takeaway|doc)"/.test(subject))
   assert.throws(() => lot('corrige', one))
@@ -38,4 +38,33 @@ test('lot : corrigé caché jusqu’aux réponses, qui sont ensuite figées', ()
   lot('corrige', one)
   assert.ok(!readFileSync(join(one, '.figees.json'), 'utf8').includes('"b"'))
   assert.throws(() => lot('creer', dir))
+})
+test('chiffres : une seule écriture, noms ignorés', () => {
+  assert.deepEqual(figures('1 769,5 Mo, 3 500 par S3 et AES-256, un /28, 99,99 % ; 3,600 seconds, 5 puis 50, 30 à 900.'), ['1769.5', '3500', '28', '99.99', '3600', '5', '50', '30', '900'])
+})
+test('un « ok » doit prouver ses chiffres, sauf ceux de l’énoncé', () => {
+  const q = { ...Q, stem: '35 accounts', options: [{ text: 'A', why: '35 consoles, 90 jours au plus' }], takeaway: '', twist: '' }
+  assert.deepEqual(uncovered(q, []), ['90'])
+  assert.deepEqual(uncovered(q, [{ claim: 'gardé 90 jours' }]), [])
+  assert.deepEqual(uncovered({ texte: { value: '1 769 Mo' } }, []), ['1769'])
+})
+test('la même erreur est cherchée partout, tous les termes ensemble', () => {
+  const texts = [{ id: 'a', text: 'Lambda, 15 minutes' }, { id: 'b', text: 'SQS, 15 minutes' }, { id: 'c', text: "lambda s'arrête à 15 minutes" }]
+  assert.deepEqual(search(texts, ['Lambda', '15 minutes'], 'a'), ['c'])
+  assert.deepEqual(search(texts, []), [])
+})
+test('FAQ : identifiants uniques et traduction jointe', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../questions/${f}.json`, import.meta.url)))
+  const all = entries(read('faq'), read('en'))
+  assert.equal(new Set(all.map((e) => e.id)).size, all.length)
+  assert.ok(all.length > 2000 && all.every((e) => Object.keys(e.traduction).length === Object.keys(e.texte).length))
+})
+test('contrôle FAQ : sans preuve, un « ok » passe à vérifier ; les pièges ne se voient pas', () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'lots-')), 'l'), one = join(dir, 'lot-1')
+  lot('creer', dir, '--faq', '--essai', '--par', '40')
+  const subject = JSON.parse(readFileSync(join(one, 'sujet.json'), 'utf8'))
+  assert.ok(subject.length === 40 && subject.every((e) => !('erreur' in e || 'edits' in e)))
+  writeFileSync(join(one, 'verdicts.json'), JSON.stringify(subject.map(({ id }) => ({ id, status: 'ok' }))))
+  assert.match(lot('controle', one), /confirme : 0, a_verifier : 40, ok : 0/)
+  assert.ok(existsSync(join(one, 'resultat.json')))
 })

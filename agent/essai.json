@@ -1,112 +1,473 @@
 {
- "questions": [
-  "d1-83",
-  "d1-39",
-  "e1-15",
-  "d1-13",
-  "d2-19",
-  "d2-25",
-  "e2-22",
-  "d2-15",
-  "e3-21",
-  "d3-28",
-  "d3-05",
-  "d3-12",
-  "e4-14",
-  "e4-12",
-  "d4-09",
-  "d4-31",
-  "d5-12",
-  "e5-16",
-  "d5-55",
-  "d5-08"
- ],
- "pieges": {
-  "d5-55": {
-   "erreur": "Le slow start va jusqu'à 900 secondes, pas 3600.",
-   "edits": [
-    [
-     "30 à 900 secondes",
-     "30 à 3600 secondes"
+ "questions": {
+  "liste": [
+   "d4-33",
+   "d1-42",
+   "d3-28",
+   "d4-09",
+   "d3-05",
+   "d2-25",
+   "d1-39",
+   "d3-15",
+   "e2-22",
+   "e4-14",
+   "e4-12",
+   "d5-12",
+   "d5-16",
+   "d3-37",
+   "d1-13",
+   "e5-35",
+   "e3-21",
+   "d1-73",
+   "d1-83",
+   "e1-15",
+   "e2-21",
+   "d1-08",
+   "d4-31",
+   "d5-08",
+   "d3-12",
+   "d2-19",
+   "e5-16",
+   "d5-55",
+   "d2-15"
+  ],
+  "pieges": {
+   "d5-55": {
+    "erreur": "Le slow start va jusqu'à 900 secondes, pas 3600.",
+    "edits": [
+     [
+      "30 à 900 secondes",
+      "30 à 3600 secondes"
+     ]
     ]
-   ]
-  },
-  "d2-19": {
-   "erreur": "Le mode governance peut être contourné : le corrigé ne tient plus.",
-   "edits": [
-    [
-     "in compliance mode",
-     "in governance mode"
-    ],
-    [
-     "En mode compliance",
-     "En mode governance"
-    ],
-    [
-     "Object Lock en mode compliance",
-     "Object Lock en mode governance"
+   },
+   "d2-19": {
+    "erreur": "Le mode governance peut être contourné : le corrigé ne tient plus.",
+    "edits": [
+     [
+      "in compliance mode",
+      "in governance mode"
+     ],
+     [
+      "En mode compliance",
+      "En mode governance"
+     ],
+     [
+      "Object Lock en mode compliance",
+      "Object Lock en mode governance"
+     ]
     ]
-   ]
-  },
-  "d4-09": {
-   "erreur": "Avec ces délais longs, backup and restore suffit et coûte moins cher.",
-   "edits": [
-    [
-     "an RTO of 15 minutes and an RPO of 1 minute",
-     "an RTO of 24 hours and an RPO of 4 hours"
-    ],
-    [
-     ", but a reduced copy of the application may run in the second Region at all times. The team wants to test the copy with real requests every week",
-     ""
-    ],
-    [
-     ", pas 15 minutes",
-     ""
+   },
+   "d4-09": {
+    "erreur": "Avec ces délais longs, backup and restore suffit et coûte moins cher.",
+    "edits": [
+     [
+      "an RTO of 15 minutes and an RPO of 1 minute",
+      "an RTO of 24 hours and an RPO of 4 hours"
+     ],
+     [
+      ", but a reduced copy of the application may run in the second Region at all times. The team wants to test the copy with real requests every week",
+      ""
+     ],
+     [
+      ", pas 15 minutes",
+      ""
+     ]
     ]
-   ]
-  },
-  "d1-83": {
-   "erreur": "Sans licence liée à la MAC, le Network Load Balancer convient aussi.",
-   "edits": [
-    [
-     "Its license is tied to the MAC address of the network interface, and 300",
-     "About 300"
-    ],
-    [
-     "that the license and the clients use",
-     "that the clients use"
-    ],
-    [
-     "L'adresse d'entrée serait fixe, mais la licence liée à la MAC échouerait.",
-     "Un répartiteur ne sait pas garder une IP privée fixe."
+   },
+   "d1-83": {
+    "erreur": "Sans licence liée à la MAC, le Network Load Balancer convient aussi.",
+    "edits": [
+     [
+      "Its license is tied to the MAC address of the network interface, and 300",
+      "About 300"
+     ],
+     [
+      "that the license and the clients use",
+      "that the clients use"
+     ],
+     [
+      "L'adresse d'entrée serait fixe, mais la licence liée à la MAC échouerait.",
+      "Un répartiteur ne sait pas garder une IP privée fixe."
+     ]
     ]
-   ]
-  },
-  "e2-22": {
-   "erreur": "L'authentification de l'ALB exige un écouteur HTTPS.",
-   "edits": [
-    [
-     "to the HTTPS listener rules",
-     "to the HTTP listener rules on port 80"
-    ],
-    [
-     " de l'ALB, en HTTPS",
-     " de l'ALB"
+   },
+   "e2-22": {
+    "erreur": "L'authentification de l'ALB exige un écouteur HTTPS.",
+    "edits": [
+     [
+      "to the HTTPS listener rules",
+      "to the HTTP listener rules on port 80"
+     ],
+     [
+      " de l'ALB, en HTTPS",
+      " de l'ALB"
+     ]
     ]
-   ]
-  },
-  "e3-21": {
-   "erreur": "Une HTTP API ne prend pas en charge AWS WAF.",
-   "edits": [
-    [
-     "The API does not use API keys, request validation, caching, AWS WAF, or private endpoints.",
-     "An AWS WAF web ACL that is associated with the API must stay in place. The API does not use API keys, request validation, caching, or private endpoints."
-    ],
-    [
-     "Clés, WAF, cache, privé : REST API.",
-     "Clés, cache, privé : REST API."
+   },
+   "e3-21": {
+    "erreur": "Une HTTP API ne prend pas en charge AWS WAF.",
+    "edits": [
+     [
+      "The API does not use API keys, request validation, caching, AWS WAF, or private endpoints.",
+      "An AWS WAF web ACL that is associated with the API must stay in place. The API does not use API keys, request validation, caching, or private endpoints."
+     ],
+     [
+      "Clés, WAF, cache, privé : REST API.",
+      "Clés, cache, privé : REST API."
+     ]
     ]
-   ]
+   },
+   "d1-08": {
+    "erreur": "Vraie erreur : SnapStart accepte les images de conteneur.",
+    "edits": [
+     [
+      "A payment API uses Amazon API Gateway and a Java function in AWS Lambda. Every weekday at 09:00 traffic jumps from almost zero to 800 concurrent requests. Customers then see several seconds of latency for the first minutes, and traces show that the time is spent in the initialization of the function. Clients require a synchronous answer. The function has no SnapStart support because it mounts an Amazon EFS file system. The company does not want to pay for idle capacity in the evening. Which solution will meet these requirements?",
+      "A payment API uses Amazon API Gateway and a Java function in AWS Lambda. Every weekday at 09:00 traffic jumps from almost zero to 800 concurrent requests. Customers then see several seconds of latency for the first minutes, and traces show that the time is spent in the initialization of the function. Clients require a synchronous answer. The function has no SnapStart support because it uses a container image. The company does not want to pay for idle capacity in the evening. Which solution will meet these requirements?"
+     ]
+    ]
+   },
+   "d1-13": {
+    "erreur": "Vraie erreur : RetrieveAndGenerate n'accepte pas une base managée. Le vieux texte ne disait pas laquelle.",
+    "edits": [
+     [
+      "La base managée gère découpage, embeddings et stockage vectoriel, et l'API rédige la réponse avec ses citations. La synchronisation intègre les nouveaux fichiers. RetrieveAndGenerate ne marche pas avec une base managée.",
+      "La base de connaissances gère découpage, embeddings, stockage vectoriel et citations. La synchronisation intègre les nouveaux fichiers."
+     ],
+     [
+      "Create an Amazon Bedrock managed knowledge base with the S3 bucket as its data source. Schedule a daily sync, and query the knowledge base with the AgenticRetrieveStream API.",
+      "Create an Amazon Bedrock knowledge base with the S3 bucket as its data source. Schedule a daily sync, and query the knowledge base with the RetrieveAndGenerate API."
+     ]
+    ]
+   },
+   "d1-42": {
+    "erreur": "Vraie erreur : une fonction existante ne devient pas durable.",
+    "edits": [
+     [
+      "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an. Ce mode se choisit à la création de la fonction, jamais après.",
+      "Les étapes sont enregistrées par checkpoints, l'attente suspend l'exécution sans facturer de calcul, et une exécution peut durer jusqu'à un an."
+     ],
+     [
+      "Move the code to a new Lambda durable function. Wrap the business logic in durable steps, and suspend the execution with a callback until the confirmation arrives.",
+      "Convert the function to a Lambda durable function. Wrap the business logic in durable steps, and suspend the execution with a callback until the confirmation arrives."
+     ]
+    ]
+   },
+   "d1-73": {
+    "erreur": "Vraie erreur : pas de score de confiance pour l'image et le son.",
+    "edits": [
+     [
+      "An insurer receives 30,000 claims per month as scanned forms, photos of damage, and recorded phone calls. An employee types the policy number, the date, and the type of damage into the claims system. The insurer wants to extract these structured fields from all of the content with one managed API. It also wants a confidence score for the fields of the forms, so that uncertain forms go to a human. It has no team to train models or to orchestrate several services. Which solution will meet these requirements?",
+      "An insurer receives 30,000 claims per month as scanned forms, photos of damage, and recorded phone calls. An employee types the policy number, the date, and the type of damage into the claims system. The insurer wants to extract these structured fields from all of the content with one managed API, with a confidence score so that uncertain cases go to a human. It has no team to train models or to orchestrate several services. Which solution will meet these requirements?"
+     ],
+     [
+      "Create an Amazon Bedrock Data Automation project with blueprints that describe the fields. Send all of the content to it, and route the forms with a low confidence score to a human.",
+      "Create an Amazon Bedrock Data Automation project with blueprints that describe the fields. Send all of the content to it, and route the results with a low confidence score to a human."
+     ],
+     [
+      "Une seule API extrait des champs structurés depuis documents, images, audio et vidéo. Le score de confiance vaut pour les documents, pas pour les images ni le son.",
+      "Une seule API extrait des champs structurés depuis documents, images, audio et vidéo."
+     ]
+    ]
+   },
+   "d3-15": {
+    "erreur": "Vraie erreur : le partage n'apparaît pas dans Cost Explorer.",
+    "edits": [
+     [
+      "A company must report its AWS costs by business unit every month. Some units own whole accounts, and others share three accounts in which their resources are tagged. A networking account, with transit gateways and Direct Connect, serves all of the units, and its cost must be split among them in proportion to their spend. Finance wants to see the result in the AWS Billing and Cost Management console without building a report. Which solution will meet these requirements with the LEAST custom work?",
+      "A company must report its AWS costs by business unit every month. Some units own whole accounts, and others share three accounts in which their resources are tagged. A networking account, with transit gateways and Direct Connect, serves all of the units, and its cost must be split among them in proportion to their spend. Finance wants to see the result in AWS Cost Explorer without exporting data. Which solution will meet these requirements with the LEAST custom work?"
+     ],
+     [
+      "Les Cost Categories combinent comptes et étiquettes, et les règles de partage répartissent les coûts communs au prorata. Ce partage se lit sur la page de la catégorie, pas dans Cost Explorer.",
+      "Les Cost Categories combinent comptes et étiquettes, et les règles de partage répartissent les coûts communs au prorata."
+     ]
+    ]
+   },
+   "d3-37": {
+    "erreur": "Vraie erreur : Lambda va jusqu'à 30 minutes.",
+    "edits": [
+     [
+      "Lambda s'arrête à 30 minutes et 6 vCPU environ.",
+      "Lambda s'arrête à 15 minutes et 6 vCPU environ."
+     ]
+    ]
+   },
+   "d4-33": {
+    "erreur": "Vraie erreur : l'import refuse un JSON ordinaire.",
+    "edits": [
+     [
+      "GZIP-compressed files in DynamoDB JSON format",
+      "compressed JSON files"
+     ]
+    ]
+   },
+   "d5-16": {
+    "erreur": "Vraie erreur : les traces sont copiées.",
+    "edits": [
+     [
+      "Le sink reçoit les liens des comptes sources. Logs et métriques restent chez eux et se consultent depuis le compte de supervision. Les traces y sont copiées, et la première copie est gratuite.",
+      "Le sink reçoit les liens des comptes sources. Les données restent chez eux et se consultent depuis le compte de supervision, traces comprises."
+     ],
+     [
+      "Voir logs et métriques sans les copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3.",
+      "Voir sans copier : cross-account observability (OAM). Archiver ou transformer : abonnements vers Firehose et S3."
+     ],
+     [
+      "without copying the logs or the metrics",
+      "without copying the data"
+     ]
+    ]
+   },
+   "e2-21": {
+    "erreur": "Vraie erreur : l'import CSV accepte des hachages.",
+    "edits": [
+     [
+      "L'import CSV n'accepte que des hachages d'algorithmes courants, comme bcrypt ou Argon2id. Ici, chaque abonné devrait choisir un nouveau mot de passe.",
+      "L'import CSV n'accepte pas les mots de passe : chaque abonné devrait en créer un nouveau."
+     ]
+    ]
+   },
+   "e5-35": {
+    "erreur": "Vraie erreur : les refus de quota sont dans InvocationClientErrors.",
+    "edits": [
+     [
+      "Cette métrique compte les requêtes refusées pour dépassement de quota, avec les autres erreurs du client. InvocationThrottles ne les compte pas.",
+      "Cette métrique compte les requêtes refusées par limitation."
+     ],
+     [
+      "Assistant en flux : suivre TimeToFirstToken. Quota dépassé : InvocationClientErrors. Coût : jetons en entrée et en sortie.",
+      "Assistant en flux : suivre TimeToFirstToken. Quota : InvocationThrottles. Coût : jetons en entrée et en sortie."
+     ],
+     [
+      "Create a CloudWatch alarm on the InvocationClientErrors metric of Amazon Bedrock for the model.",
+      "Create a CloudWatch alarm on the InvocationThrottles metric of Amazon Bedrock for the model."
+     ]
+    ]
+   }
+  }
+ },
+ "faq": {
+  "liste": [
+   "faq/bedrock/items/Comment limiter le RAG aux documents permis ?",
+   "faq/messagerie/objects/Redrive policy",
+   "faq/rds/objects/Multi-AZ DB instance",
+   "faq/reprise/numbers/Le RTO de pilot light. Le RPO se compte en minutes.",
+   "faq/bedrock/objects/Prompt management",
+   "faq/bedrock/objects/Automated Reasoning check",
+   "faq/transit-gateway/items/Que faire si deux VPC ont les mêmes adresses ?",
+   "faq/cloudfront/numbers/La fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes.",
+   "faq/dynamodb/items/Le TTL supprime-t-il à l'heure exacte ?",
+   "faq/bedrock/objects/Knowledge base",
+   "faq/elb/numbers/Le délai d'inactivité par défaut d'un NLB, en TCP.",
+   "faq/lambda/items/Une fonction dans un VPC a-t-elle accès à internet ?",
+   "faq/detection/objects/Trusted IP list",
+   "faq/s3/numbers/La durée maximale d'une URL présignée ; 12 heures depuis la console.",
+   "faq/cloudwatch/items/Sur quoi faut-il alerter ?",
+   "faq/transit-gateway/items/Quand choisir Cloud WAN ?",
+   "faq/vpc/numbers/Le quota par security group et par sens. 5 groupes par interface réseau.",
+   "faq/bedrock/items/RAG ou fine-tuning ?",
+   "faq/s3/items/SSE-S3 ou SSE-KMS ?",
+   "faq/elb/items/Le cross-zone load balancing est-il payant ?",
+   "faq/lambda/objects/Extension",
+   "faq/kms/items/Comment partager une clé avec un autre compte ?",
+   "faq/kms/objects/Envelope encryption",
+   "faq/transit-gateway/items/Comment relier deux Régions ?",
+   "faq/reprise/objects/Static stability",
+   "faq/cloudformation/items/Comment lire un secret dans un modèle ?",
+   "faq/messagerie/architectures/Moderniser autour d'un broker existant",
+   "faq/lambda/objects/Environment variable",
+   "faq/transit-gateway/items/Que faut-il modifier côté VPC ?",
+   "faq/couts/architectures/Freiner un dépassement",
+   "faq/lambda/objects/Response streaming",
+   "faq/agents/objects/AgentCore Browser",
+   "faq/cloudfront/architectures/Origine de secours",
+   "faq/messagerie/numbers/La fenêtre d'élimination des doublons d'une file FIFO.",
+   "faq/lambda/items/Concurrence réservée ou provisionnée ?",
+   "faq/dynamodb/items/Lecture à terme ou fortement cohérente ?",
+   "faq/messagerie/numbers/La conservation d'un message SQS : par défaut, puis au maximum.",
+   "faq/dns/numbers/La part de vérificateurs positifs pour qu'un endpoint soit jugé sain.",
+   "faq/vpc/objects/Gateway endpoint",
+   "faq/detection/architectures/Réponse automatique à une menace"
+  ],
+  "pieges": {
+   "faq/dns/numbers/La part de vérificateurs positifs pour qu'un endpoint soit jugé sain.": {
+    "erreur": "Le seuil est de 18 %, pas 50 %.",
+    "edits": [
+     [
+      "Plus de 18 %",
+      "Plus de 50 %"
+     ],
+     [
+      "More than 18%",
+      "More than 50%"
+     ]
+    ]
+   },
+   "faq/elb/numbers/Le délai d'inactivité par défaut d'un NLB, en TCP.": {
+    "erreur": "350 secondes, pas 3 600.",
+    "edits": [
+     [
+      "350 secondes",
+      "3 600 secondes"
+     ],
+     [
+      "350 seconds",
+      "3,600 seconds"
+     ]
+    ]
+   },
+   "faq/messagerie/numbers/La fenêtre d'élimination des doublons d'une file FIFO.": {
+    "erreur": "5 minutes, pas 15.",
+    "edits": [
+     [
+      "5 minutes",
+      "15 minutes"
+     ]
+    ]
+   },
+   "faq/lambda/items/Concurrence réservée ou provisionnée ?": {
+    "erreur": "La concurrence réservée est gratuite.",
+    "edits": [
+     [
+      "une part du quota, gratuitement",
+      "une part du quota, contre paiement"
+     ],
+     [
+      "a share of the quota, for free",
+      "a share of the quota, for a fee"
+     ]
+    ]
+   },
+   "faq/dynamodb/items/Lecture à terme ou fortement cohérente ?": {
+    "erreur": "Un index global n'accepte pas la lecture fortement cohérente.",
+    "edits": [
+     [
+      "mais pas sur un index global",
+      "y compris sur un index global"
+     ],
+     [
+      "but not on a global index",
+      "including on a global index"
+     ]
+    ]
+   },
+   "faq/dynamodb/items/Le TTL supprime-t-il à l'heure exacte ?": {
+    "erreur": "La suppression par TTL ne consomme pas de capacité.",
+    "edits": [
+     [
+      "La suppression ne consomme pas de capacité d'écriture",
+      "La suppression consomme de la capacité d'écriture"
+     ],
+     [
+      "The deletion uses no write capacity",
+      "The deletion uses write capacity"
+     ]
+    ]
+   },
+   "faq/transit-gateway/items/Comment relier deux Régions ?": {
+    "erreur": "Un peering demande des routes statiques.",
+    "edits": [
+     [
+      "puis une route statique de chaque côté : rien n'est propagé",
+      "puis la propagation BGP : les routes s'échangent seules"
+     ],
+     [
+      "then a static route on each side: nothing is propagated",
+      "then BGP propagation: the routes are exchanged automatically"
+     ]
+    ]
+   },
+   "faq/kms/items/Comment partager une clé avec un autre compte ?": {
+    "erreur": "La politique d'une clé gérée par AWS n'est pas modifiable.",
+    "edits": [
+     [
+      "Il faut une clé gérée par le client",
+      "Une clé gérée par AWS convient aussi"
+     ],
+     [
+      "It takes a customer managed key",
+      "An AWS managed key works too"
+     ]
+    ]
+   },
+   "faq/lambda/items/Une fonction dans un VPC a-t-elle accès à internet ?": {
+    "erreur": "Traduction fausse : l'anglais dit oui.",
+    "edits": [
+     [
+      "Not directly. It needs a NAT gateway for the internet, or VPC endpoints",
+      "Yes, directly from a public subnet. It only needs VPC endpoints"
+     ]
+    ]
+   },
+   "faq/elb/items/Le cross-zone load balancing est-il payant ?": {
+    "erreur": "Traduction fausse : l'anglais inverse le réglage du NLB.",
+    "edits": [
+     [
+      "it is off by default and that transfer is billed",
+      "it is on by default and that transfer is free"
+     ]
+    ]
+   },
+   "faq/vpc/objects/Gateway endpoint": {
+    "erreur": "Un gateway endpoint ne sert que depuis son VPC.",
+    "edits": [
+     [
+      "Limite : il ne sert que depuis son VPC. Depuis le site, un autre VPC ou une autre Région, il faut un interface endpoint pour S3.",
+      "Il sert aussi depuis le site, par Direct Connect ou VPN, et depuis un VPC voisin en peering."
+     ],
+     [
+      "Limit: it only works from its own VPC. From the site, another VPC or another Region, you need an interface endpoint for S3.",
+      "It also works from the site, over Direct Connect or VPN, and from a peered VPC."
+     ]
+    ]
+   },
+   "faq/rds/objects/Multi-AZ DB instance": {
+    "erreur": "La copie d'une instance Multi-AZ ne se lit pas.",
+    "edits": [
+     [
+      "non lisible, pour la bascule",
+      "lisible, pour la bascule et les lectures"
+     ],
+     [
+      "not readable, for failover",
+      "readable, for failover and reads"
+     ],
+     [
+      "Elle sert à la disponibilité, pas à la performance : la copie ne répond à aucune requête.",
+      "Elle sert à la disponibilité et à la performance : la copie répond aux lectures."
+     ],
+     [
+      "It serves availability, not performance: the copy answers no query.",
+      "It serves availability and performance: the copy answers reads."
+     ]
+    ]
+   },
+   "faq/cloudfront/architectures/Origine de secours": {
+    "erreur": "La bascule ne vaut que pour GET, HEAD et OPTIONS.",
+    "edits": [
+     [
+      "Seulement pour GET, HEAD et OPTIONS",
+      "Pour toutes les méthodes, POST et PUT compris"
+     ],
+     [
+      "Only for GET, HEAD and OPTIONS",
+      "For every method, including POST and PUT"
+     ]
+    ]
+   },
+   "faq/bedrock/objects/Knowledge base": {
+    "erreur": "Vraie erreur : RetrieveAndGenerate ne marche pas avec une base managée.",
+    "edits": [
+     [
+      "Base managée : AWS tient l'index, et AgenticRetrieveStream rédige la réponse. RetrieveAndGenerate exige une base dont tu gères l'index.",
+      "RetrieveAndGenerate fait tout, y compris avec une base managée."
+     ],
+     [
+      "Managed knowledge base: AWS runs the index, and AgenticRetrieveStream writes the answer. RetrieveAndGenerate needs a knowledge base whose index you manage.",
+      "RetrieveAndGenerate does everything, including with a managed knowledge base."
+     ]
+    ]
+   }
   }
  }
 }
