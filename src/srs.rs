@@ -1,7 +1,7 @@
 //! Révision espacée (boîtes de Leitner).
 use chrono::{Days, NaiveDate};
 
-const INTERVALS: [u64; 6] = [1, 2, 4, 8, 16, 30];
+const INTERVALS: [u64; 6] = [1, 4, 8, 16, 30, 45];
 /// Part de maîtrise accordée à chaque boîte.
 const MASTERY: [f64; 6] = [0.0, 0.4, 0.6, 0.8, 0.9, 1.0];
 
@@ -46,7 +46,8 @@ mod tests {
     #[test]
     fn a_mistake_comes_back_tomorrow() {
         assert_eq!(due_on(0, day("2026-12-31"), None), day("2027-01-01"));
-        assert_eq!(due_on(5, day("2026-12-01"), None), day("2026-12-31"));
+        assert_eq!(due_on(1, day("2026-12-01"), None), day("2026-12-05"));
+        assert_eq!(due_on(5, day("2026-12-01"), None), day("2027-01-15"));
     }
 
     #[test]
@@ -55,6 +56,6 @@ mod tests {
         assert_eq!(due_on(5, today, Some(day("2026-12-10"))), day("2026-12-09"));
         // Examen demain, aujourd'hui ou passé : plus rien à avancer.
         assert_eq!(due_on(0, today, Some(day("2026-12-02"))), day("2026-12-02"));
-        assert_eq!(due_on(1, today, Some(day("2026-11-01"))), day("2026-12-03"));
+        assert_eq!(due_on(1, today, Some(day("2026-11-01"))), day("2026-12-05"));
     }
 }

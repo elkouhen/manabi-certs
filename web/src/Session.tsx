@@ -103,7 +103,7 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
       <QuestionCard key={q.id} question={q} selected={answers[index] ?? selected} onSelect={setSelected} revealed={revealed} />
       <div className="dock">
         {revealed && (
-          <p role="status">{ok ? 'Exact.' : kind === 'practice' ? 'Pas cette fois. Relis la correction.' : 'Pas cette fois. La question reviendra demain.'}</p>
+          <p role="status">{ok ? 'Exact.' : kind === 'practice' ? 'Pas cette fois. Relis la correction.' : 'Pas cette fois. La question reviendra bientôt.'}</p>
         )}
         {!revealed ? <button className="primary" disabled={selected.length !== q.pick} onClick={check}>Valider</button>
           : kind !== 'single' ? <button className="primary" onClick={next}>{last ? 'Voir le bilan' : 'Question suivante'}<Icon name="arrow" /></button>
@@ -160,7 +160,7 @@ function Done({ questions, answers, scope, again, go }: {
         ? 'Deux questions par domaine donnent une première idée, pas une note. La suite s\'adapte à tes réponses.'
         : missed.length === 0 ? 'Aucune erreur, bravo.'
         : scope.kind === 'practice' ? 'Cet entraînement ne modifie pas tes révisions.'
-        : `${plural(missed.length, 'question ratée reviendra', 'questions ratées reviendront')} dès demain.`}</p>
+        : `${plural(missed.length, 'question ratée reviendra', 'questions ratées reviendront')} à partir de demain.`}</p>
       {waiting > 0 && <p className="error" role="status">Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.</p>}
       {level && (
         <ul className="rows">

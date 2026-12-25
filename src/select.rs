@@ -15,7 +15,7 @@ pub const SHORT_MIX: [usize; 5] = [6, 6, 4, 4, 5];
 /// Test de niveau : deux questions par domaine.
 pub const LEVEL_MIX: [usize; 5] = [2; 5];
 
-/// Les révisions dues d'abord (70 % au plus s'il reste du neuf), puis des questions
+/// Les révisions dues d'abord (la moitié au plus s'il reste du neuf), puis des questions
 /// nouvelles tirées surtout dans les domaines faibles, puis le reste.
 pub fn session(
     reviews: &[Review],
@@ -39,7 +39,7 @@ pub fn session(
     rng.shuffle(&mut fresh);
 
     let mut due = due.into_iter().map(|(_, q)| q);
-    let mut picked: Vec<_> = due.by_ref().take((size * 7).div_ceil(10)).collect();
+    let mut picked: Vec<_> = due.by_ref().take(size.div_ceil(2)).collect();
 
     let need: HashMap<u8, f64> = domain_states(reviews)
         .iter()
@@ -67,11 +67,15 @@ pub fn session(
     picked
 }
 
-pub fn mixed(mix: [usize; 5], rng: &mut Rng) -> Vec<&'static Question> {
+/// Examen et test de niveau : les questions jamais vues d'abord, puis les moins vues.
+pub fn mixed(mix: [usize; 5], reviews: &[Review], rng: &mut Rng) -> Vec<&'static Question> {
+    let seen: HashMap<&str, u32> =
+        reviews.iter().map(|r| (r.question_id.as_str(), r.seen)).collect();
     let mut out = Vec::with_capacity(mix.iter().sum());
     for (domain, count) in DOMAINS.into_iter().zip(mix) {
         let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain).collect();
         rng.shuffle(&mut pool);
+        pool.sort_by_key(|q| seen.get(q.id.as_str()).copied().unwrap_or(0));
         out.extend(pool.into_iter().take(count));
     }
     rng.shuffle(&mut out);
@@ -111,7 +115,7 @@ mod tests {
     #[test]
     fn exam_follows_official_weights() {
         for (mix, size) in [(EXAM_MIX, 75), (SHORT_MIX, 25), (LEVEL_MIX, 10)] {
-            let e = mixed(mix, &mut Rng::with_seed(1));
+            let e = mixed(mix, &[], &mut Rng::with_seed(1));
             assert_eq!((e.len(), unique(&e)), (size, size));
             for (d, n) in DOMAINS.into_iter().zip(mix) {
                 assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
@@ -125,7 +129,25 @@ mod tests {
         let reviews: Vec<_> = BANK.iter().take(20).map(|q| review(q, 0, "2026-12-22")).collect();
         let s = session(&reviews, today, |_| true, 10, &mut Rng::with_seed(2));
         let old = s.iter().filter(|q| reviews.iter().any(|r| r.question_id == q.id)).count();
-        assert_eq!((s.len(), unique(&s), old), (10, 10, 7));
+        assert_eq!((s.len(), unique(&s), old), (10, 10, 5));
+    }
+
+    #[test]
+    fn exams_avoid_questions_already_seen() {
+        let mut reviews: Vec<Review> = Vec::new();
+        for seed in 0..3 {
+            let e = mixed(SHORT_MIX, &reviews, &mut Rng::with_seed(seed));
+            assert!(e.iter().all(|q| reviews.iter().all(|r| r.question_id != q.id)));
+            reviews.extend(e.iter().map(|q| review(q, 1, "2026-12-27")));
+        }
+        // Tout a été vu : les moins vues passent devant.
+        let all: Vec<_> = BANK
+            .iter()
+            .enumerate()
+            .map(|(i, q)| Review { seen: 1 + (i % 2) as u32, ..review(q, 1, "2026-12-27") })
+            .collect();
+        let e = mixed(LEVEL_MIX, &all, &mut Rng::with_seed(9));
+        assert!(e.iter().all(|q| all.iter().any(|r| r.question_id == q.id && r.seen == 1)));
     }
 
     #[test]

@@ -17,7 +17,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const left = data.exam_date ? daysUntil(data.exam_date) : null
   const done = data.today.answers
   const unseen = data.domains.reduce((n, d) => n + d.total - d.seen, 0)
-  const fresh = Math.min(10 - Math.min(data.due, 7), unseen)
+  const fresh = Math.min(10 - Math.min(data.due, 5), unseen)
   const reviews = 10 - fresh
   const mix = [reviews && plural(reviews, 'révision'), fresh && (reviews ? plural(fresh, 'nouvelle') : '10 nouvelles questions')]
     .filter(Boolean).join(', ')

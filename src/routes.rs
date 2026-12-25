@@ -191,7 +191,7 @@ async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<V
             .take(75)
             .map(|id| bank::get(id).ok_or(ApiError::NotFound))
             .collect::<Result<Vec<_>>>()?,
-        None if query.level => select::mixed(select::LEVEL_MIX, &mut rng),
+        None if query.level => select::mixed(select::LEVEL_MIX, &reviews(&user.db).await?, &mut rng),
         None => {
             let in_scope = |q: &Question| {
                 query.domain.is_none_or(|d| q.domain == d)
@@ -413,7 +413,7 @@ async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<
         true => (select::SHORT_MIX, SHORT_EXAM_MINUTES),
         false => (select::EXAM_MIX, EXAM_MINUTES),
     };
-    let ids: Vec<_> = select::mixed(mix, &mut fastrand::Rng::new())
+    let ids: Vec<_> = select::mixed(mix, &reviews(&user.db).await?, &mut fastrand::Rng::new())
         .into_iter()
         .map(|q| q.id.as_str())
         .collect();
