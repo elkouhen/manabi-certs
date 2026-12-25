@@ -1,6 +1,40 @@
 {
   "ec2": {
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "numbers": [
+      {
+        "value": "2 minutes",
+        "what": "Le préavis avant l'interruption d'une instance Spot. Aucun préavis avec l'hibernation."
+      },
+      {
+        "value": "7 par AZ",
+        "what": "Le maximum d'instances d'un spread placement group."
+      },
+      {
+        "value": "7 par AZ",
+        "what": "Le maximum de partitions d'un partition placement group."
+      },
+      {
+        "value": "10 Gbit/s",
+        "what": "Le débit d'un seul flux dans un cluster placement group, contre 5 Gbit/s ailleurs."
+      },
+      {
+        "value": "1 heure",
+        "what": "L'attente par défaut d'un lifecycle hook d'Auto Scaling."
+      },
+      {
+        "value": "300 secondes",
+        "what": "Le délai de grâce des contrôles de santé, si tu crées le groupe dans la console."
+      },
+      {
+        "value": "24 heures",
+        "what": "L'historique minimal pour que le predictive scaling fasse une prévision."
+      },
+      {
+        "value": "5 par Région",
+        "what": "Le quota d'Elastic IP par défaut, que l'on peut relever."
+      }
+    ],
     "objects": [
       {
         "group": "Lancer et configurer",
@@ -91,6 +125,11 @@
         "group": "Auto Scaling",
         "name": "Instance refresh",
         "what": "Le remplacement progressif des instances après un changement de modèle."
+      },
+      {
+        "group": "Auto Scaling",
+        "name": "Simple scaling policy",
+        "what": "L'ancienne politique : un seul ajustement par alarme, puis une attente (cooldown)."
       },
       {
         "group": "Réseau et placement",
@@ -261,11 +300,73 @@
       {
         "q": "Pourquoi une instance est-elle remplacée en boucle ?",
         "a": "Souvent un health check trop tôt ou une application qui démarre mal. Allonge le délai de grâce et lis les journaux."
+      },
+      {
+        "q": "Target tracking, step ou simple scaling ?",
+        "a": "Target tracking d'abord : tu fixes une cible, comme 50 % de CPU. Step : des paliers selon l'écart. Simple : un seul ajustement, puis une attente. AWS conseille target tracking."
+      },
+      {
+        "q": "Beanstalk, CloudFormation ou CodeDeploy ?",
+        "a": "Beanstalk : une application web et son infrastructure, clé en main. CloudFormation : toute infrastructure, décrite en code. CodeDeploy : seulement la nouvelle version, sur des serveurs existants."
+      },
+      {
+        "q": "Contrôle de santé EC2 ou ELB ?",
+        "a": "EC2 : la machine répond-elle ? ELB : l'application répond-elle ? Auto Scaling ne suit que EC2 par défaut. Active ELB pour qu'il remplace aussi une instance dont l'application est bloquée."
       }
     ]
   },
   "lambda": {
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+    "numbers": [
+      {
+        "value": "30 minutes",
+        "what": "La durée maximale d'un appel. L'ancienne limite de 15 minutes circule encore."
+      },
+      {
+        "value": "10 240 Mo",
+        "what": "La mémoire maximale d'une fonction."
+      },
+      {
+        "value": "1 769 Mo",
+        "what": "La mémoire qui donne l'équivalent d'un vCPU."
+      },
+      {
+        "value": "1 000",
+        "what": "Les exécutions simultanées par défaut, par compte et par Région."
+      },
+      {
+        "value": "+1 000 / 10 s",
+        "what": "La montée en charge maximale de chaque fonction."
+      },
+      {
+        "value": "6 Mo / 1 Mo",
+        "what": "La charge utile maximale : appel synchrone, puis asynchrone."
+      },
+      {
+        "value": "250 Mo / 10 Go",
+        "what": "La taille maximale du code : zip décompressé avec layers, puis image de conteneur."
+      },
+      {
+        "value": "512 Mo à 10 Go",
+        "what": "La taille du dossier temporaire /tmp."
+      },
+      {
+        "value": "5",
+        "what": "Le maximum de layers par fonction."
+      },
+      {
+        "value": "4 Ko",
+        "what": "La taille totale des variables d'environnement."
+      },
+      {
+        "value": "2 nouveaux essais",
+        "what": "Les tentatives après l'erreur d'un appel asynchrone."
+      },
+      {
+        "value": "6 fois",
+        "what": "Le délai de visibilité SQS conseillé, par rapport au timeout de la fonction."
+      }
+    ],
     "objects": [
       {
         "group": "Code et configuration",
@@ -491,6 +592,32 @@
   },
   "conteneurs": {
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+    "numbers": [
+      {
+        "value": "0,25 à 32 vCPU",
+        "what": "La puissance d'une tâche Fargate sous Linux."
+      },
+      {
+        "value": "20 à 200 Gio",
+        "what": "Le stockage temporaire d'une tâche Fargate."
+      },
+      {
+        "value": "2 minutes",
+        "what": "Le préavis avant l'arrêt d'une tâche Fargate Spot."
+      },
+      {
+        "value": "30 secondes",
+        "what": "Le stopTimeout par défaut ; 120 secondes au plus sur Fargate."
+      },
+      {
+        "value": "14 + 12 mois",
+        "what": "Le support d'une version d'EKS : standard, puis étendu et payant."
+      },
+      {
+        "value": "100 000",
+        "what": "Le quota d'images par dépôt ECR, que l'on peut relever."
+      }
+    ],
     "objects": [
       {
         "group": "ECS",
@@ -741,6 +868,56 @@
   },
   "s3": {
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "numbers": [
+      {
+        "value": "50 To",
+        "what": "La taille maximale d'un objet. L'ancienne limite de 5 To circule encore."
+      },
+      {
+        "value": "100 Mo",
+        "what": "La taille à partir de laquelle l'envoi en plusieurs parties est conseillé."
+      },
+      {
+        "value": "10 000 parties",
+        "what": "Le maximum par envoi, de 5 Mio à 5 Gio chacune."
+      },
+      {
+        "value": "3 500 / 11 000",
+        "what": "Les écritures et les lectures par seconde, au moins, pour chaque préfixe."
+      },
+      {
+        "value": "11 neuf",
+        "what": "La durabilité visée : 99,999999999 % sur un an."
+      },
+      {
+        "value": "99,99 %",
+        "what": "La disponibilité de S3 Standard. Standard-IA : 99,9 %. One Zone-IA : 99,5 %."
+      },
+      {
+        "value": "30 / 90 / 180 jours",
+        "what": "La durée minimale facturée : IA, puis Glacier Instant et Flexible, puis Deep Archive."
+      },
+      {
+        "value": "128 Ko",
+        "what": "La taille minimale facturée en Standard-IA, et suivie par Intelligent-Tiering."
+      },
+      {
+        "value": "12 / 48 heures",
+        "what": "La lecture d'un objet Deep Archive : mode standard, puis mode économique."
+      },
+      {
+        "value": "15 minutes",
+        "what": "Le délai de Replication Time Control, pour 99,9 % des objets."
+      },
+      {
+        "value": "7 jours",
+        "what": "La durée maximale d'une URL présignée ; 12 heures depuis la console."
+      },
+      {
+        "value": "99 %",
+        "what": "La baisse maximale des appels à KMS avec une S3 Bucket Key."
+      }
+    ],
     "objects": [
       {
         "group": "Accès",
@@ -1011,6 +1188,48 @@
   },
   "stockage": {
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "numbers": [
+      {
+        "value": "3 000 IOPS",
+        "what": "La performance de base de gp3, avec 125 Mio/s, incluse dans le prix."
+      },
+      {
+        "value": "80 000 IOPS",
+        "what": "Le maximum de gp3, avec 2 000 Mio/s et 64 Tio."
+      },
+      {
+        "value": "256 000 IOPS",
+        "what": "Le maximum d'io2 Block Express, avec 4 000 Mio/s et 64 Tio."
+      },
+      {
+        "value": "99,999 %",
+        "what": "La durabilité d'un volume io2."
+      },
+      {
+        "value": "500 / 250 Mio/s",
+        "what": "Le débit maximal d'un volume st1, puis d'un volume sc1."
+      },
+      {
+        "value": "16 instances",
+        "what": "Le maximum pour un volume en Multi-Attach, dans la même AZ."
+      },
+      {
+        "value": "90 jours",
+        "what": "La durée minimale facturée dans EBS Snapshots Archive."
+      },
+      {
+        "value": "72 heures",
+        "what": "Le temps maximal pour restaurer un snapshot archivé."
+      },
+      {
+        "value": "30 / 90 jours",
+        "what": "Le passage par défaut des fichiers EFS vers IA, puis vers Archive."
+      },
+      {
+        "value": "90 jours",
+        "what": "La durée maximale des sauvegardes automatiques de FSx for Windows."
+      }
+    ],
     "objects": [
       {
         "group": "EBS",
@@ -1236,6 +1455,60 @@
   },
   "dynamodb": {
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
+    "numbers": [
+      {
+        "value": "400 Ko",
+        "what": "La taille maximale d'un élément, noms d'attributs compris."
+      },
+      {
+        "value": "4 Ko",
+        "what": "Ce que lit une unité de lecture fortement cohérente. Deux fois plus en cohérence à terme."
+      },
+      {
+        "value": "1 Ko",
+        "what": "Ce qu'écrit une unité d'écriture."
+      },
+      {
+        "value": "x 2",
+        "what": "Le coût en capacité d'une opération transactionnelle."
+      },
+      {
+        "value": "3 000 / 1 000",
+        "what": "Les unités de lecture et d'écriture par seconde, au plus, pour une partition."
+      },
+      {
+        "value": "100 éléments",
+        "what": "Le maximum d'une transaction."
+      },
+      {
+        "value": "24 heures",
+        "what": "La conservation des DynamoDB Streams."
+      },
+      {
+        "value": "35 jours",
+        "what": "La fenêtre maximale de restauration à un instant précis."
+      },
+      {
+        "value": "10 Go",
+        "what": "La taille maximale d'une collection d'éléments, si la table a un index local."
+      },
+      {
+        "value": "Quelques jours",
+        "what": "Le délai de suppression après l'expiration du TTL : filtre les éléments expirés."
+      },
+      {
+        "value": "99,999 %",
+        "what": "Le SLA d'une table globale, contre 99,99 % dans une seule Région."
+      },
+      {
+        "value": "Microsecondes",
+        "what": "Le temps de réponse avec DAX, au lieu de quelques millisecondes."
+      },
+      {
+        "value": "500 shards",
+        "what": "Le maximum d'un cluster ElastiCache en cluster mode activé, avec 5 réplicas par shard."
+      }
+    ],
     "objects": [
       {
         "group": "Clés et index",
@@ -1386,6 +1659,11 @@
         "group": "Caches et autres bases",
         "name": "Keyspaces table",
         "what": "Une table compatible Cassandra, sans serveur à gérer."
+      },
+      {
+        "group": "Caches et autres bases",
+        "name": "Timestream for InfluxDB",
+        "what": "Une base de séries temporelles compatible InfluxDB : capteurs, mesures, supervision."
       }
     ],
     "items": [
@@ -1476,11 +1754,85 @@
       {
         "q": "ElastiCache ou MemoryDB ?",
         "a": "ElastiCache : un cache devant une base. MemoryDB : la base principale en mémoire, avec journal durable sur plusieurs AZ."
+      },
+      {
+        "q": "Quand choisir DocumentDB ?",
+        "a": "Pour une application MongoDB à garder presque telle quelle : mêmes pilotes et mêmes outils. Le stockage couvre trois AZ, avec jusqu'à 15 réplicas. DynamoDB convient mieux à une application neuve et sans serveur."
+      },
+      {
+        "q": "Quand choisir Neptune ?",
+        "a": "Quand les liens comptent plus que les données : fraude, réseau social, recommandations. Il parcourt des milliards de relations en millisecondes, avec Gremlin, openCypher ou SPARQL."
+      },
+      {
+        "q": "Quand choisir Keyspaces ?",
+        "a": "Pour migrer une base Apache Cassandra sans gérer de cluster. C'est serverless : la capacité suit le trafic et tu gardes le langage CQL."
+      },
+      {
+        "q": "Que choisir pour des séries temporelles ?",
+        "a": "Timestream for InfluxDB, pour des capteurs ou des mesures. Timestream for LiveAnalytics est fermé aux nouveaux clients depuis juin 2025."
+      },
+      {
+        "q": "ElastiCache : cluster mode activé ou non ?",
+        "a": "Désactivé : un seul shard, donc un seul nœud d'écriture, et 5 réplicas au plus. Activé : jusqu'à 500 shards, pour répartir les écritures et de gros volumes."
+      },
+      {
+        "q": "ElastiCache peut-il garder les données durablement ?",
+        "a": "Oui, avec Valkey sur des nœuds : un journal sur plusieurs AZ. Synchrone : aucune perte visée. Asynchrone : écriture plus rapide. Un réplica seul protège la disponibilité, pas toutes les écritures."
       }
     ]
   },
   "rds": {
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
+    "numbers": [
+      {
+        "value": "35 jours",
+        "what": "La durée maximale des sauvegardes automatiques. Zéro les désactive."
+      },
+      {
+        "value": "5 minutes",
+        "what": "L'intervalle d'envoi des journaux vers S3, donc la perte possible à la restauration."
+      },
+      {
+        "value": "60 à 120 s",
+        "what": "La bascule habituelle d'une instance RDS Multi-AZ."
+      },
+      {
+        "value": "Moins de 60 s",
+        "what": "La reprise habituelle d'Aurora s'il existe un réplica, souvent sous 30 secondes."
+      },
+      {
+        "value": "15",
+        "what": "Le maximum de réplicas Aurora par cluster."
+      },
+      {
+        "value": "6 copies, 3 AZ",
+        "what": "La réplication du stockage Aurora."
+      },
+      {
+        "value": "256 Tio",
+        "what": "La taille maximale d'un cluster Aurora ; 128 Tio sur les versions plus anciennes."
+      },
+      {
+        "value": "10 Régions",
+        "what": "Le maximum de Régions secondaires d'une Aurora Global Database."
+      },
+      {
+        "value": "Secondes / minutes",
+        "what": "Le RPO et le RTO habituels d'une Aurora Global Database."
+      },
+      {
+        "value": "0 à 384 ACU",
+        "what": "La plage de capacité d'Aurora serverless. Une ACU donne environ 2 Gio de mémoire."
+      },
+      {
+        "value": "72 heures",
+        "what": "La fenêtre maximale de retour en arrière avec Aurora Backtrack, pour MySQL."
+      },
+      {
+        "value": "15 minutes",
+        "what": "La durée du jeton de connexion IAM."
+      }
+    ],
     "objects": [
       {
         "group": "Instance et configuration",
@@ -1721,6 +2073,44 @@
   },
   "analytique": {
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "numbers": [
+      {
+        "value": "1 Mo/s",
+        "what": "L'écriture maximale d'un shard Kinesis, ou 1 000 enregistrements par seconde."
+      },
+      {
+        "value": "2 Mo/s",
+        "what": "La lecture maximale d'un shard, partagée entre ses consommateurs."
+      },
+      {
+        "value": "2 Mo/s chacun",
+        "what": "La lecture par shard de chaque consommateur en enhanced fan-out."
+      },
+      {
+        "value": "20",
+        "what": "Les consommateurs enregistrés par flux ; 50 en mode On-demand Advantage."
+      },
+      {
+        "value": "24 h à 365 jours",
+        "what": "La conservation des données dans Kinesis Data Streams."
+      },
+      {
+        "value": "4 vCPU, 16 Go",
+        "what": "Ce que vaut un DPU, l'unité de capacité de Glue."
+      },
+      {
+        "value": "8 heures",
+        "what": "La durée maximale par défaut d'un job Glue 5.0 ; 48 heures jusqu'à la version 4.0."
+      },
+      {
+        "value": "1 à 35 jours",
+        "what": "La conservation des snapshots automatiques de Redshift."
+      },
+      {
+        "value": "90 brokers",
+        "what": "Le quota Amazon MSK par compte, que l'on peut relever."
+      }
+    ],
     "objects": [
       {
         "group": "Flux",
@@ -1981,11 +2371,65 @@
       {
         "q": "À quoi sert SPICE dans QuickSight ?",
         "a": "À garder les données en mémoire pour des tableaux de bord rapides, sans interroger la source à chaque vue."
+      },
+      {
+        "q": "Quand choisir Clean Rooms ?",
+        "a": "Quand des entreprises veulent croiser leurs données sans se les montrer. Les données restent chez chacun, et des règles limitent les requêtes permises."
+      },
+      {
+        "q": "AppFlow ou Glue ?",
+        "a": "AppFlow : échanger sans code avec une application SaaS comme Salesforce, sur horaire ou événement, en privé avec PrivateLink. Glue : transformer de gros volumes avec du code."
       }
     ]
   },
   "vpc": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "numbers": [
+      {
+        "value": "/16 à /28",
+        "what": "La taille d'un VPC ou d'un sous-réseau en IPv4."
+      },
+      {
+        "value": "5 adresses",
+        "what": "Les adresses réservées par AWS dans chaque sous-réseau."
+      },
+      {
+        "value": "5",
+        "what": "Les VPC par Région par défaut, un quota que l'on peut relever."
+      },
+      {
+        "value": "5 puis 50",
+        "what": "Les plages IPv4 d'un VPC : par défaut, puis au maximum."
+      },
+      {
+        "value": "60 règles",
+        "what": "Le quota par security group et par sens. 5 groupes par interface réseau."
+      },
+      {
+        "value": "20 règles",
+        "what": "Le quota par sens d'une network ACL, 40 au plus."
+      },
+      {
+        "value": "500 routes",
+        "what": "Le quota d'une table de routage ; 100 routes propagées au plus."
+      },
+      {
+        "value": "50 puis 125",
+        "what": "Les peerings actifs par VPC : par défaut, puis au maximum."
+      },
+      {
+        "value": "5 à 100 Gbit/s",
+        "what": "Le débit d'une NAT gateway, qui s'adapte seule."
+      },
+      {
+        "value": "55 000",
+        "what": "Les connexions simultanées par IP de NAT gateway vers une même destination."
+      },
+      {
+        "value": "10 à 100 Gbit/s",
+        "what": "Le débit d'un interface endpoint par AZ, qui s'adapte seul."
+      }
+    ],
     "objects": [
       {
         "group": "Bases du réseau",
@@ -2271,6 +2715,44 @@
   },
   "transit-gateway": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "numbers": [
+      {
+        "value": "5 000",
+        "what": "Les attachements par Transit Gateway, par défaut."
+      },
+      {
+        "value": "100 Gbit/s",
+        "what": "Le débit maximal d'un attachement VPC, par AZ et par sens."
+      },
+      {
+        "value": "10 000 routes",
+        "what": "Le total de toutes les tables de routage d'un Transit Gateway."
+      },
+      {
+        "value": "20",
+        "what": "Les tables de routage par Transit Gateway, par défaut."
+      },
+      {
+        "value": "5",
+        "what": "Les Transit Gateways par compte, par défaut. Un VPC peut en joindre 5 au plus."
+      },
+      {
+        "value": "50",
+        "what": "Les peerings par Transit Gateway, par défaut."
+      },
+      {
+        "value": "6",
+        "what": "Le maximum de Transit Gateways par Direct Connect gateway."
+      },
+      {
+        "value": "5 Gbit/s",
+        "what": "Le débit maximal d'un Connect peer, un tunnel GRE. 4 peers par attachement Connect."
+      },
+      {
+        "value": "200 préfixes",
+        "what": "Le quota annoncé par un Transit Gateway vers le site, sur une transit VIF."
+      }
+    ],
     "objects": [
       {
         "group": "Transit Gateway",
@@ -2540,6 +3022,44 @@
   },
   "hybride": {
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "numbers": [
+      {
+        "value": "1 à 400 Gbit/s",
+        "what": "Les ports dédiés Direct Connect : 1, 10, 100 ou 400."
+      },
+      {
+        "value": "50 Mbit/s à 25 Gbit/s",
+        "what": "Les débits d'une hosted connection."
+      },
+      {
+        "value": "51 VIF",
+        "what": "Le maximum par connexion dédiée, dont 4 transit VIF au plus."
+      },
+      {
+        "value": "9001 / 8500",
+        "what": "Le MTU maximal d'une private VIF, puis d'une transit VIF."
+      },
+      {
+        "value": "100 préfixes",
+        "what": "Les routes annoncées par le site sur une private ou transit VIF, 1 000 sur demande."
+      },
+      {
+        "value": "20",
+        "what": "Le maximum de virtual private gateways par Direct Connect gateway."
+      },
+      {
+        "value": "99,99 % / 99,9 %",
+        "what": "Le SLA des modèles Maximum resiliency et High resiliency."
+      },
+      {
+        "value": "2 tunnels",
+        "what": "Dans chaque connexion VPN, chacun dans une AZ différente."
+      },
+      {
+        "value": "1,25 / 5 Gbit/s",
+        "what": "Le débit d'un tunnel VPN : standard, puis à large bande passante."
+      }
+    ],
     "objects": [
       {
         "group": "Direct Connect : la liaison",
@@ -2811,6 +3331,36 @@
   },
   "dns": {
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "numbers": [
+      {
+        "value": "10 ou 30 secondes",
+        "what": "L'intervalle des contrôles de santé. Le mode rapide coûte plus cher."
+      },
+      {
+        "value": "Plus de 18 %",
+        "what": "La part de vérificateurs positifs pour qu'un endpoint soit jugé sain."
+      },
+      {
+        "value": "500",
+        "what": "Les zones hébergées par compte, un quota que l'on peut relever."
+      },
+      {
+        "value": "10 000",
+        "what": "Les enregistrements par zone hébergée, avant demande de quota."
+      },
+      {
+        "value": "300",
+        "what": "Les VPC par zone privée. Au-delà, utilise les Route 53 Profiles."
+      },
+      {
+        "value": "10 000 par seconde",
+        "what": "Les requêtes UDP par adresse IP d'un endpoint Resolver."
+      },
+      {
+        "value": "1 024 par seconde",
+        "what": "Les paquets vers le Resolver par interface réseau, non modifiable."
+      }
+    ],
     "objects": [
       {
         "group": "Zones et enregistrements",
@@ -3057,11 +3607,57 @@
       {
         "q": "Zonal shift ou routing control ?",
         "a": "Zonal shift : écarte une AZ derrière un load balancer. Routing control : bascule entre Régions, avec des règles de sécurité."
+      },
+      {
+        "q": "Contrôle de santé Route 53 ou ELB ?",
+        "a": "ELB écarte une cible en panne dans une Région. Route 53 écarte un point d'entrée entier et dirige le DNS vers une autre Région. On combine souvent les deux."
       }
     ]
   },
   "cloudfront": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "numbers": [
+      {
+        "value": "24 heures",
+        "what": "La durée de cache par défaut, sans règle de cache ni en-tête."
+      },
+      {
+        "value": "50 Go",
+        "what": "La taille maximale d'un fichier mis en cache."
+      },
+      {
+        "value": "30 secondes",
+        "what": "L'attente par défaut avant de passer à l'origine de secours : 3 essais de 10 secondes."
+      },
+      {
+        "value": "75",
+        "what": "Les cache behaviors par distribution, un quota que l'on peut relever."
+      },
+      {
+        "value": "1 000 par mois",
+        "what": "Les chemins d'invalidation gratuits."
+      },
+      {
+        "value": "10 Ko / 50 Mo",
+        "what": "La taille du code : CloudFront Functions, puis Lambda@Edge."
+      },
+      {
+        "value": "2",
+        "what": "Les adresses IP fixes données par Global Accelerator."
+      },
+      {
+        "value": "5 000 WCU",
+        "what": "La capacité maximale d'une web ACL WAF. 1 500 sont incluses dans le prix de base."
+      },
+      {
+        "value": "5 minutes",
+        "what": "La fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes."
+      },
+      {
+        "value": "64 Ko",
+        "what": "Le corps de requête inspecté au plus par WAF pour CloudFront ; 16 Ko par défaut."
+      }
+    ],
     "objects": [
       {
         "group": "Distribution et cache",
@@ -3308,11 +3904,65 @@
       {
         "q": "Comment tester une nouvelle configuration CloudFront ?",
         "a": "Avec un déploiement continu : une distribution de test reçoit une part du trafic avant la mise en production."
+      },
+      {
+        "q": "URL présignée S3 ou URL signée CloudFront ?",
+        "a": "S3 : accès direct au bucket, avec les droits du créateur, aussi pour envoyer un fichier. CloudFront : passe par le cache et peut limiter les IP et les dates."
+      },
+      {
+        "q": "SNI ou IP dédiée pour le HTTPS ?",
+        "a": "SNI, conseillé et sans supplément, pour tous les clients depuis 2010 environ. IP dédiée, seulement pour de très vieux clients, avec un coût mensuel en plus."
       }
     ]
   },
   "elb": {
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+    "numbers": [
+      {
+        "value": "60 secondes",
+        "what": "Le délai d'inactivité par défaut d'un ALB."
+      },
+      {
+        "value": "350 secondes",
+        "what": "Le délai d'inactivité par défaut d'un NLB, en TCP."
+      },
+      {
+        "value": "300 secondes",
+        "what": "L'attente par défaut avant de retirer une cible (deregistration delay)."
+      },
+      {
+        "value": "30 secondes",
+        "what": "L'intervalle par défaut des contrôles de santé d'un ALB."
+      },
+      {
+        "value": "100 règles",
+        "what": "Le quota par ALB, que l'on peut relever."
+      },
+      {
+        "value": "25 certificats",
+        "what": "Le quota par ALB, en plus du certificat par défaut."
+      },
+      {
+        "value": "29 secondes",
+        "what": "Le délai par défaut d'une REST API. Une HTTP API s'arrête à 30 secondes."
+      },
+      {
+        "value": "10 Mo",
+        "what": "La charge utile maximale d'API Gateway."
+      },
+      {
+        "value": "10 000 par seconde",
+        "what": "Les requêtes par compte et par Région sur API Gateway, avec une pointe de 5 000."
+      },
+      {
+        "value": "300 secondes",
+        "what": "La durée du cache d'API Gateway par défaut, 1 heure au plus."
+      },
+      {
+        "value": "2 heures",
+        "what": "La durée maximale d'une connexion WebSocket ; 10 minutes sans activité."
+      }
+    ],
     "objects": [
       {
         "group": "Types de load balancers",
@@ -3573,11 +4223,53 @@
       {
         "q": "Quand choisir AppSync ?",
         "a": "Pour une API GraphQL qui réunit plusieurs sources, avec mises à jour en temps réel vers les clients."
+      },
+      {
+        "q": "Comment inspecter le trafic avec un GWLB ?",
+        "a": "Pose un GWLB endpoint dans le VPC de l'application, puis fais passer les routes par lui, à l'aller comme au retour. Il envoie le trafic aux pare-feu du VPC de sécurité."
       }
     ]
   },
   "iam": {
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "numbers": [
+      {
+        "value": "1 à 12 heures",
+        "what": "La durée d'une session de rôle : par défaut, puis au maximum."
+      },
+      {
+        "value": "1 heure",
+        "what": "La limite d'une session obtenue en enchaînant deux rôles."
+      },
+      {
+        "value": "15 minutes",
+        "what": "La durée minimale d'une session temporaire."
+      },
+      {
+        "value": "6 144 caractères",
+        "what": "La taille maximale d'une politique gérée, sans compter les espaces."
+      },
+      {
+        "value": "20 puis 25",
+        "what": "Les politiques gérées par rôle : par défaut, puis au maximum."
+      },
+      {
+        "value": "1 000",
+        "what": "Les rôles par compte ; 10 000 au maximum."
+      },
+      {
+        "value": "2 048 caractères",
+        "what": "La taille maximale d'une session policy."
+      },
+      {
+        "value": "50",
+        "what": "Les session tags que l'on peut transmettre au plus."
+      },
+      {
+        "value": "3 500",
+        "what": "Les permission sets d'IAM Identity Center, par défaut."
+      }
+    ],
     "objects": [
       {
         "group": "Identités",
@@ -3838,6 +4530,40 @@
   },
   "kms": {
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "numbers": [
+      {
+        "value": "7 à 30 jours",
+        "what": "Le délai obligatoire avant la suppression d'une clé."
+      },
+      {
+        "value": "4 096 octets",
+        "what": "Ce que KMS chiffre directement. Au-delà : chiffrement par enveloppe."
+      },
+      {
+        "value": "365 jours",
+        "what": "La rotation automatique par défaut, réglable de 90 à 2 560 jours."
+      },
+      {
+        "value": "10 000 à 100 000",
+        "what": "Les opérations symétriques par seconde, selon la Région."
+      },
+      {
+        "value": "198 jours",
+        "what": "La validité d'un certificat public ACM."
+      },
+      {
+        "value": "65 536 octets",
+        "what": "La taille maximale d'un secret dans Secrets Manager."
+      },
+      {
+        "value": "4 h à 999 jours",
+        "what": "L'intervalle de rotation possible d'un secret."
+      },
+      {
+        "value": "28 HSM",
+        "what": "Le maximum par cluster CloudHSM."
+      }
+    ],
     "objects": [
       {
         "group": "Clés",
@@ -4064,6 +4790,40 @@
   },
   "organizations": {
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
+    "numbers": [
+      {
+        "value": "5 niveaux",
+        "what": "La profondeur maximale des OU sous la racine."
+      },
+      {
+        "value": "10 comptes",
+        "what": "Le quota par défaut d'une organisation. AWS peut le relever jusqu'à 50 000."
+      },
+      {
+        "value": "10",
+        "what": "Le maximum de SCP attachées à une racine, une OU ou un compte. Le minimum est 1."
+      },
+      {
+        "value": "10 240 caractères",
+        "what": "La taille maximale d'une SCP."
+      },
+      {
+        "value": "5 120 caractères",
+        "what": "La taille maximale d'une RCP."
+      },
+      {
+        "value": "4 jours",
+        "what": "L'âge minimal d'un compte créé dans l'organisation avant de pouvoir le retirer."
+      },
+      {
+        "value": "90 jours",
+        "what": "La période pendant laquelle un compte fermé peut être rouvert."
+      },
+      {
+        "value": "5",
+        "what": "Les comptes que l'on peut créer en même temps."
+      }
+    ],
     "objects": [
       {
         "group": "Structure",
@@ -4099,6 +4859,11 @@
         "group": "Structure",
         "name": "Trusted access",
         "what": "L'autorisation donnée à un service AWS d'agir dans toute l'organisation."
+      },
+      {
+        "group": "Structure",
+        "name": "AWS Cloud Adoption Framework (CAF)",
+        "what": "Un guide d'adoption du cloud en six perspectives, du métier aux opérations."
       },
       {
         "group": "Politiques d'autorisation",
@@ -4299,11 +5064,41 @@
       {
         "q": "Comment augmenter les quotas des nouveaux comptes ?",
         "a": "Avec un modèle de demande Service Quotas : chaque nouveau compte reçoit les mêmes demandes d'augmentation."
+      },
+      {
+        "q": "À quoi sert le Cloud Adoption Framework ?",
+        "a": "À préparer une entreprise au cloud selon six perspectives : métier, personnes, gouvernance, plateforme, sécurité et opérations. Le Well-Architected, lui, évalue une application."
       }
     ]
   },
   "detection": {
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+    "numbers": [
+      {
+        "value": "90 jours",
+        "what": "La conservation des résultats de GuardDuty."
+      },
+      {
+        "value": "6 heures",
+        "what": "L'envoi par défaut des mises à jour GuardDuty vers EventBridge, réglable à 15 minutes."
+      },
+      {
+        "value": "90 / 30 jours",
+        "what": "La conservation dans Security Hub CSPM : résultats actifs, puis archivés."
+      },
+      {
+        "value": "1 an",
+        "what": "L'historique consultable dans Detective."
+      },
+      {
+        "value": "50 000",
+        "what": "Les comptes membres GuardDuty, au plus, avec Organizations."
+      },
+      {
+        "value": "5 To par mois",
+        "what": "Le quota d'analyse des jobs Macie par compte, que l'on peut relever."
+      }
+    ],
     "objects": [
       {
         "group": "GuardDuty",
@@ -4524,6 +5319,40 @@
   },
   "audit": {
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "numbers": [
+      {
+        "value": "90 jours",
+        "what": "L'historique d'événements CloudTrail, gratuit."
+      },
+      {
+        "value": "Environ 5 minutes",
+        "what": "Le délai moyen entre un appel d'API et son journal dans S3."
+      },
+      {
+        "value": "5",
+        "what": "Le maximum de trails par Région."
+      },
+      {
+        "value": "1 heure",
+        "what": "L'intervalle des fichiers digest, qui prouvent l'intégrité des journaux."
+      },
+      {
+        "value": "30 minutes",
+        "what": "Le délai habituel d'un événement CloudTrail Insights."
+      },
+      {
+        "value": "30 jours à 7 ans",
+        "what": "La conservation réglable de l'historique AWS Config."
+      },
+      {
+        "value": "1 000 règles",
+        "what": "Le maximum AWS Config par Région et par compte."
+      },
+      {
+        "value": "30 / 15 minutes",
+        "what": "La réponse à un incident critique : Business Support+, puis Enterprise."
+      }
+    ],
     "objects": [
       {
         "group": "CloudTrail",
@@ -4644,6 +5473,11 @@
         "group": "Preuves et analyse",
         "name": "Well-Architected workload",
         "what": "Une application évaluée sur les six piliers, avec ses risques."
+      },
+      {
+        "group": "Preuves et analyse",
+        "name": "Pilier durabilité",
+        "what": "Le sixième pilier Well-Architected : réduire l'impact environnemental d'une application."
       }
     ],
     "items": [
@@ -4734,11 +5568,69 @@
       {
         "q": "Comment interroger des années de journaux CloudTrail ?",
         "a": "Garde-les dans S3 et interroge-les avec Athena. CloudTrail Lake est fermé aux nouveaux clients."
+      },
+      {
+        "q": "Que demande le pilier durabilité ?",
+        "a": "Mesurer l'impact, bien remplir les machines, préférer les services gérés et le matériel récent, et supprimer données et capacité inutiles."
+      },
+      {
+        "q": "Quelle offre de support AWS choisir ?",
+        "a": "Business Support+ : ingénieurs 24 h/24, moins de 30 minutes en cas critique. Enterprise : un TAM attitré et 15 minutes. Unified Operations : un suivi renforcé des applications critiques."
+      },
+      {
+        "q": "Quelles offres de support disparaissent ?",
+        "a": "Developer, Business et Enterprise On-Ramp s'arrêtent le 1er janvier 2027. Restent Basic, Business Support+, Enterprise et Unified Operations."
       }
     ]
   },
   "messagerie": {
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
+    "numbers": [
+      {
+        "value": "1 Mio",
+        "what": "La taille maximale d'un message SQS. L'ancienne limite de 256 Kio circule encore."
+      },
+      {
+        "value": "4 à 14 jours",
+        "what": "La conservation d'un message SQS : par défaut, puis au maximum."
+      },
+      {
+        "value": "30 s à 12 h",
+        "what": "Le délai de visibilité SQS : par défaut, puis au maximum."
+      },
+      {
+        "value": "20 secondes",
+        "what": "L'attente maximale du long polling."
+      },
+      {
+        "value": "15 minutes",
+        "what": "Le retard maximal d'un nouveau message."
+      },
+      {
+        "value": "120 000",
+        "what": "Les messages SQS reçus mais pas encore supprimés, au plus."
+      },
+      {
+        "value": "5 minutes",
+        "what": "La fenêtre d'élimination des doublons d'une file FIFO."
+      },
+      {
+        "value": "256 Kio",
+        "what": "La taille d'un message SNS par défaut. Elle peut être relevée."
+      },
+      {
+        "value": "12,5 millions",
+        "what": "Les abonnements par topic SNS standard ; 100 pour un topic FIFO."
+      },
+      {
+        "value": "5 cibles",
+        "what": "Le maximum par règle EventBridge."
+      },
+      {
+        "value": "24 h, 185 essais",
+        "what": "Les nouvelles tentatives par défaut d'EventBridge vers une cible."
+      }
+    ],
     "objects": [
       {
         "group": "SQS",
@@ -4979,11 +5871,45 @@
       {
         "q": "EventBridge Scheduler ou règle planifiée ?",
         "a": "Scheduler : fuseaux horaires, date unique, fenêtres souples et des millions de tâches. C'est le choix conseillé."
+      },
+      {
+        "q": "Qu'est-ce que le pattern CQRS ?",
+        "a": "Séparer les écritures des lectures, chacune avec sa base. Exemple : écrire dans DynamoDB, puis alimenter OpenSearch par un flux. La lecture a un léger retard."
+      },
+      {
+        "q": "Qu'est-ce que l'event sourcing ?",
+        "a": "Garder chaque changement comme un événement que l'on ne modifie jamais, puis recalculer l'état en les rejouant. Utile pour l'audit. S'associe souvent à CQRS."
       }
     ]
   },
   "step-functions": {
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+    "numbers": [
+      {
+        "value": "1 an / 5 minutes",
+        "what": "La durée maximale : workflow Standard, puis Express."
+      },
+      {
+        "value": "256 Kio",
+        "what": "Les données transmises au plus entre deux étapes."
+      },
+      {
+        "value": "25 000 événements",
+        "what": "L'historique maximal d'une exécution Standard."
+      },
+      {
+        "value": "40 / 10 000",
+        "what": "Les itérations en parallèle : Map simple, puis Distributed Map."
+      },
+      {
+        "value": "90 jours",
+        "what": "La conservation de l'historique après la fin d'une exécution Standard."
+      },
+      {
+        "value": "14 jours",
+        "what": "Le délai pour relancer une exécution en échec avec redrive."
+      }
+    ],
     "objects": [
       {
         "group": "Workflow",
@@ -5199,6 +6125,36 @@
   },
   "bedrock": {
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "numbers": [
+      {
+        "value": "Environ 50 %",
+        "what": "L'économie du mode batch par rapport à la demande."
+      },
+      {
+        "value": "24 heures",
+        "what": "Le délai par défaut avant l'expiration d'un job batch, réglable jusqu'à 7 jours."
+      },
+      {
+        "value": "5 min ou 1 h",
+        "what": "La durée du prompt caching, selon le modèle."
+      },
+      {
+        "value": "Environ 300 tokens",
+        "what": "La taille d'un morceau avec le découpage par défaut d'une knowledge base."
+      },
+      {
+        "value": "Environ 10 %",
+        "what": "L'économie du profil d'inférence Global par rapport au profil géographique."
+      },
+      {
+        "value": "4 niveaux",
+        "what": "Reserved, Priority, Standard et Flex : du plus garanti au plus économique."
+      },
+      {
+        "value": "0,7",
+        "what": "Un bon seuil de départ pour l'ancrage au contexte dans Guardrails (tier Standard)."
+      }
+    ],
     "objects": [
       {
         "group": "Modèles et inférence",
@@ -5454,6 +6410,32 @@
   },
   "agents": {
     "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "numbers": [
+      {
+        "value": "8 heures",
+        "what": "La durée maximale d'une session AgentCore Runtime sur microVM."
+      },
+      {
+        "value": "14 jours",
+        "what": "La durée maximale d'une session sur Instances."
+      },
+      {
+        "value": "15 minutes",
+        "what": "L'inactivité qui ferme une session, par défaut."
+      },
+      {
+        "value": "15 minutes",
+        "what": "La durée maximale d'une requête synchrone ou d'un appel par la Gateway."
+      },
+      {
+        "value": "2 vCPU, 8 Go",
+        "what": "Les ressources par défaut d'une session ; 8 vCPU et 32 Go au plus."
+      },
+      {
+        "value": "3 à 365 jours",
+        "what": "La conservation des événements bruts dans Memory, 30 jours par défaut."
+      }
+    ],
     "objects": [
       {
         "group": "Exécution",
@@ -5684,6 +6666,32 @@
   },
   "sagemaker": {
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+    "numbers": [
+      {
+        "value": "25 Mo, 60 s",
+        "what": "Les limites d'un appel en temps réel."
+      },
+      {
+        "value": "4 Mo, 60 s",
+        "what": "Les limites d'un appel serverless, sans GPU."
+      },
+      {
+        "value": "1 Go, 1 heure",
+        "what": "Les limites d'un appel asynchrone."
+      },
+      {
+        "value": "0 instance",
+        "what": "Le minimum possible en asynchrone, ou en temps réel avec des inference components."
+      },
+      {
+        "value": "90 %",
+        "what": "L'économie maximale de l'entraînement sur Spot."
+      },
+      {
+        "value": "60 min / 28 jours",
+        "what": "Un warm pool : attente entre deux jobs, puis durée totale, au maximum."
+      }
+    ],
     "objects": [
       {
         "group": "Inférence",
@@ -5905,6 +6913,28 @@
   },
   "cloudformation": {
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "numbers": [
+      {
+        "value": "500 ressources",
+        "what": "Le maximum par modèle."
+      },
+      {
+        "value": "200",
+        "what": "Le maximum de paramètres, de sorties et de mappings par modèle."
+      },
+      {
+        "value": "51 200 octets",
+        "what": "Le modèle envoyé directement ; 1 Mo s'il est lu depuis S3."
+      },
+      {
+        "value": "12 heures",
+        "what": "L'attente maximale d'une WaitCondition."
+      },
+      {
+        "value": "4 096 octets",
+        "what": "La taille maximale d'une valeur de paramètre."
+      }
+    ],
     "objects": [
       {
         "group": "Modèle",
@@ -6155,6 +7185,32 @@
   },
   "cicd": {
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+    "numbers": [
+      {
+        "value": "7 jours",
+        "what": "Le délai d'une approbation manuelle CodePipeline. Ensuite, elle échoue."
+      },
+      {
+        "value": "36 heures",
+        "what": "La durée maximale d'un build CodeBuild."
+      },
+      {
+        "value": "10 % puis 90 %",
+        "what": "Canary10Percent5Minutes : une petite part, puis tout le reste 5 minutes après."
+      },
+      {
+        "value": "10 % par minute",
+        "what": "Linear10PercentEvery1Minute : la bascule prend environ 10 minutes."
+      },
+      {
+        "value": "12 heures",
+        "what": "La durée maximale d'un déploiement CodeDeploy sur place, sur EC2."
+      },
+      {
+        "value": "48 heures",
+        "what": "L'écart maximal entre la première et la dernière bascule de trafic Lambda."
+      }
+    ],
     "objects": [
       {
         "group": "CodePipeline",
@@ -6395,6 +7451,48 @@
   },
   "cloudwatch": {
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "numbers": [
+      {
+        "value": "15 / 63 / 455 jours",
+        "what": "La conservation des métriques par minute, par 5 minutes, puis par heure."
+      },
+      {
+        "value": "1 seconde",
+        "what": "La résolution la plus fine d'une métrique personnalisée."
+      },
+      {
+        "value": "10 secondes",
+        "what": "L'évaluation la plus rapide d'une alarme, en haute résolution."
+      },
+      {
+        "value": "Sans limite",
+        "what": "La conservation des logs par défaut : fixe une durée pour payer moins."
+      },
+      {
+        "value": "1 Mo",
+        "what": "La taille maximale d'un événement de log."
+      },
+      {
+        "value": "5",
+        "what": "Les subscription filters par log group, au plus."
+      },
+      {
+        "value": "60 minutes",
+        "what": "La durée maximale d'une requête Logs Insights."
+      },
+      {
+        "value": "1 par s, puis 5 %",
+        "what": "L'échantillonnage X-Ray par défaut."
+      },
+      {
+        "value": "30 jours",
+        "what": "La conservation des traces X-Ray."
+      },
+      {
+        "value": "1 minute",
+        "what": "La fréquence la plus élevée d'un canary Synthetics."
+      }
+    ],
     "objects": [
       {
         "group": "Métriques et alarmes",
@@ -6670,6 +7768,28 @@
   },
   "systems-manager": {
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html",
+    "numbers": [
+      {
+        "value": "4 Ko / 8 Ko",
+        "what": "La taille d'un paramètre : standard, puis avancé."
+      },
+      {
+        "value": "40 par seconde",
+        "what": "Le débit par défaut de Parameter Store ; 10 000 en débit élevé, payant."
+      },
+      {
+        "value": "20 minutes",
+        "what": "L'inactivité qui ferme une session Session Manager ; réglable de 1 à 60."
+      },
+      {
+        "value": "7 jours",
+        "what": "L'approbation automatique des correctifs dans la plupart des baselines d'AWS."
+      },
+      {
+        "value": "0 port ouvert",
+        "what": "Ce qu'exige Session Manager en entrée."
+      }
+    ],
     "objects": [
       {
         "group": "Machines gérées",
@@ -6890,11 +8010,53 @@
       {
         "q": "Pourquoi une instance n'apparaît-elle pas ?",
         "a": "Il manque souvent l'agent, le rôle IAM ou l'accès réseau aux endpoints de Systems Manager."
+      },
+      {
+        "q": "SSM Agent ou agent CloudWatch ?",
+        "a": "SSM Agent : agir sur la machine, comme une commande, un correctif ou une session. Agent CloudWatch : mesurer, avec mémoire, disque et logs. On installe souvent le second grâce au premier."
       }
     ]
   },
   "couts": {
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
+    "numbers": [
+      {
+        "value": "72 %",
+        "what": "La remise maximale d'un EC2 Instance Savings Plan."
+      },
+      {
+        "value": "66 %",
+        "what": "La remise maximale d'un Compute Savings Plan."
+      },
+      {
+        "value": "35 %",
+        "what": "La remise maximale d'un Database Savings Plan."
+      },
+      {
+        "value": "1 ou 3 ans",
+        "what": "L'engagement d'un Savings Plan ou d'une instance réservée."
+      },
+      {
+        "value": "3 fois par jour",
+        "what": "La mise à jour d'AWS Budgets, au plus."
+      },
+      {
+        "value": "24 heures",
+        "what": "Le délai pour voir une nouvelle étiquette ou détecter une anomalie de coût."
+      },
+      {
+        "value": "13 / 18 mois",
+        "what": "L'historique, puis la prévision de Cost Explorer."
+      },
+      {
+        "value": "14 jours, 30 h",
+        "what": "Les métriques requises par Compute Optimizer pour EC2 ; 93 jours en option payante."
+      },
+      {
+        "value": "12 mois",
+        "what": "Le rattrapage maximal des étiquettes de coût."
+      }
+    ],
     "objects": [
       {
         "group": "S'engager",
@@ -7125,6 +8287,52 @@
   },
   "reprise": {
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "numbers": [
+      {
+        "value": "24 heures ou moins",
+        "what": "Le RTO de backup and restore. Le RPO se compte en heures."
+      },
+      {
+        "value": "Dizaines de minutes",
+        "what": "Le RTO de pilot light. Le RPO se compte en minutes."
+      },
+      {
+        "value": "Minutes",
+        "what": "Le RTO de warm standby. Le RPO se compte en secondes."
+      },
+      {
+        "value": "99,9 %",
+        "what": "Une panne de 8 h 45 par an."
+      },
+      {
+        "value": "99,99 %",
+        "what": "Une panne de 52 minutes par an."
+      },
+      {
+        "value": "99,999 %",
+        "what": "Une panne de 5 minutes par an."
+      },
+      {
+        "value": "35 jours",
+        "what": "La restauration à un instant précis avec AWS Backup, au plus."
+      },
+      {
+        "value": "90 jours",
+        "what": "La durée minimale d'une sauvegarde en stockage froid."
+      },
+      {
+        "value": "72 heures",
+        "what": "Le délai minimal avant qu'un Vault Lock en mode compliance soit définitif."
+      },
+      {
+        "value": "5 Régions",
+        "what": "Les points d'accès d'un cluster ARC pour basculer un routing control."
+      },
+      {
+        "value": "Secondes / minutes",
+        "what": "Le RPO, inférieur à une seconde en général, et le RTO d'Elastic Disaster Recovery."
+      }
+    ],
     "objects": [
       {
         "group": "Objectifs et stratégies",
@@ -7365,6 +8573,32 @@
   },
   "migration": {
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+    "numbers": [
+      {
+        "value": "90 jours",
+        "what": "La réplication gratuite de chaque serveur avec MGN."
+      },
+      {
+        "value": "150 serveurs",
+        "what": "Le quota de réplication simultanée de MGN, que l'on peut relever."
+      },
+      {
+        "value": "9 à 10 jours",
+        "what": "Le transfert de 100 To à 1 Gbit/s."
+      },
+      {
+        "value": "22 heures",
+        "what": "Le transfert de 1 To à 100 Mbit/s."
+      },
+      {
+        "value": "50 millions",
+        "what": "Les fichiers par exécution d'une tâche DataSync en mode Basic, vers AWS."
+      },
+      {
+        "value": "60",
+        "what": "Les instances de réplication DMS par compte, un quota que l'on peut relever."
+      }
+    ],
     "objects": [
       {
         "group": "Évaluer et planifier",

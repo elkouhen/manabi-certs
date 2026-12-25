@@ -81,9 +81,17 @@ pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faq {
     pub doc: String,
+    /// Durées, tailles, quotas et taux à retenir, relevés dans la documentation AWS.
+    pub numbers: Vec<FaqNumber>,
     /// Les composants à savoir nommer (Transit Gateway : attachment, association…).
     pub objects: Vec<FaqObject>,
     pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct FaqNumber {
+    pub value: String,
+    pub what: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -224,6 +232,11 @@ mod tests {
             assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
             assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
+            assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
+            for n in &faq.numbers {
+                assert!((1..=24).contains(&n.value.chars().count()), "{} : {}", t.id, n.value);
+                assert!((15..=110).contains(&n.what.chars().count()), "{} : {}", t.id, n.what);
+            }
             let names: HashSet<_> = faq.objects.iter().map(|o| &o.name).collect();
             assert_eq!(names.len(), faq.objects.len(), "{} : objet en double", t.id);
             for o in &faq.objects {

@@ -19,9 +19,10 @@ export function Faq() {
   const has = (text: string) => words.every((w) => plain(text).includes(w))
   const services = (data ?? []).filter((e) => has(`${e.name} ${e.group} ${e.keywords}`))
   const answers = words.length === 0 ? [] : (data ?? [])
-    .map((e) => ({ ...e, items: e.faq.items.filter((i) => has(`${i.q} ${i.a}`)), objects: e.faq.objects.filter((o) => has(`${o.name} ${o.what}`)) }))
-    .filter((e) => e.items.length + e.objects.length)
-  const total = answers.reduce((n, e) => n + e.items.length + e.objects.length, 0)
+    .map((e) => ({ ...e, items: e.faq.items.filter((i) => has(`${i.q} ${i.a}`)), objects: e.faq.objects.filter((o) => has(`${o.name} ${o.what}`)),
+      numbers: e.faq.numbers.filter((n) => has(`${n.value} ${n.what}`)) }))
+    .filter((e) => e.items.length + e.objects.length + e.numbers.length)
+  const total = answers.reduce((n, e) => n + e.items.length + e.objects.length + e.numbers.length, 0)
   const groups = [...new Set(services.map((e) => e.group))]
   return (
     <main className="page" aria-busy={!data}>
@@ -40,7 +41,7 @@ export function Faq() {
         <section><h2>Services</h2><ul className="rows">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {answers.map((e) => (
-        <section key={e.id}><h2>{e.name}</h2>{e.objects.length > 0 && <Objects objects={e.objects} />}<Items items={e.items} /></section>
+        <section key={e.id}><h2>{e.name}</h2>{e.numbers.length > 0 && <Numbers numbers={e.numbers} />}{e.objects.length > 0 && <Objects objects={e.objects} />}<Items items={e.items} /></section>
       ))}
       {words.length === 0 && groups.map((group) => (
         <section key={group}>
@@ -56,7 +57,7 @@ function ServiceRow({ entry: e }: { entry: Entry }) {
   return (
     <li>
       <a className="row topic" href={`#/faq/${e.id}`}>
-        <span><strong>{e.name}</strong><span className="soft">{plural(e.faq.objects.length, 'objet')}, {plural(e.faq.items.length, 'réponse')}</span></span>
+        <span><strong>{e.name}</strong><span className="soft">{plural(e.faq.numbers.length, 'chiffre')}, {plural(e.faq.objects.length, 'objet')}, {plural(e.faq.items.length, 'réponse')}</span></span>
         <Icon name="arrow" />
       </a>
     </li>
@@ -80,6 +81,9 @@ export function FaqTopic({ id }: { id: string }) {
 export function FaqList({ faq }: { faq: TopicDetail['faq'] }) {
   return (
     <>
+      <h2>Chiffres à connaître</h2>
+      <Numbers numbers={faq.numbers} />
+      <p className="hint">Relevés dans la documentation AWS en décembre 2026.</p>
       <h2>Objets à connaître</h2>
       {[...new Set(faq.objects.map((o) => o.group))].map((group) => (
         <section key={group} className="family">
@@ -91,6 +95,14 @@ export function FaqList({ faq }: { faq: TopicDetail['faq'] }) {
       <Items items={faq.items} />
       <a className="back" href={faq.doc} target="_blank" rel="noreferrer">Lire la documentation AWS</a>
     </>
+  )
+}
+
+function Numbers({ numbers }: { numbers: TopicDetail['faq']['numbers'] }) {
+  return (
+    <dl className="tile numbers">
+      {numbers.map((n) => <div key={n.value + n.what}><dt>{n.value}</dt><dd>{n.what}</dd></div>)}
+    </dl>
   )
 }
 
