@@ -203,12 +203,14 @@ mod tests {
     }
 
     #[test]
-    fn a_second_full_exam_does_not_repeat_the_first() {
-        let first: Vec<String> =
-            full_exam(&HashMap::new(), &mut Rng::with_seed(1)).iter().map(|q| q.id.clone()).collect();
-        // Rendu sans aucune réponse : rien dans les révisions, mais les corrections ont été lues.
-        let second = full_exam(&times_seen(&[], &first), &mut Rng::with_seed(2));
-        assert!(second.len() == 75 && second.iter().all(|q| !first.contains(&q.id)));
+    fn three_full_exams_never_repeat_a_question() {
+        // Rendus sans aucune réponse : rien dans les révisions, mais les corrections ont été lues.
+        let mut past: Vec<String> = vec![];
+        for seed in 0..3 {
+            let exam = full_exam(&times_seen(&[], &past), &mut Rng::with_seed(seed));
+            assert!(exam.len() == 75 && exam.iter().all(|q| q.reserved() && !past.contains(&q.id)));
+            past.extend(exam.iter().map(|q| q.id.clone()));
+        }
     }
 
     #[test]

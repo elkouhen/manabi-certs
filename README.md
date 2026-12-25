@@ -9,12 +9,12 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Parcours en 31 étapes, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
 - Séries de 10 questions, corrigées option par option
 - Révision espacée, calée sur la date de l'examen
-- Examen blanc : 75 questions réservées, 180 minutes, répartition officielle
+- Examen blanc : trois examens de 75 questions réservées, 180 minutes, répartition officielle
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
-- 318 questions originales (243 d'entraînement, 75 d'examen), sans lien avec AWS
+- 525 questions originales (300 d'entraînement, 225 d'examen), sans lien avec AWS
 
 ## Organisation
 

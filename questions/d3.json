@@ -1403,5 +1403,415 @@
     "takeaway": "Copie de test rapide et modifiable : Aurora clone, en copy-on-write.",
     "twist": "Et pour tester une montée de version avant de basculer ? Ce serait un Blue/Green Deployment.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html"
+  },
+  {
+    "id": "d3-35",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Plus de mémoire, moins cher",
+    "stem": "A company has an AWS Lambda function that resizes images 40 million times a month. The function has 512 MB of memory, uses 180 MB, and runs for 4 seconds, during which the CPU is at 100%. The finance team asks for a lower cost, and the product team asks for a shorter duration. An engineer proposes to reduce the memory to 256 MB. The code cannot change this quarter. Which solution will meet the requirements of both teams?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Keep the memory size, and buy a Compute Savings Plan for one year with a commitment that matches the current cost of the function per hour.",
+        "why": "Le coût baisse un peu, mais pas la durée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Turn on provisioned concurrency for the average number of concurrent executions, so that the environments are ready and each image is processed more quickly.",
+        "why": "Seul le démarrage à froid changerait, pas les quatre secondes de calcul."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Measure the duration and the cost at several memory sizes with AWS Lambda Power Tuning, and select the size with the lowest cost and an acceptable duration.",
+        "why": "La mémoire apporte aussi du CPU : un traitement limité par le CPU peut finir plus vite et coûter moins."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Reduce the memory to 256 MB as proposed, because the function uses only 180 MB, and because the price of each millisecond is divided by two.",
+        "why": "Deux fois moins de CPU : la durée doublerait au moins, sans économie."
+      }
+    ],
+    "clues": [
+      "CPU is at 100%",
+      "requirements of both teams",
+      "code cannot change this quarter"
+    ],
+    "takeaway": "Lambda limité par le CPU : augmenter la mémoire peut réduire la durée et le coût. Mesurer avant de choisir.",
+    "twist": "Et si la fonction attendait surtout une API externe ? Réduire la mémoire serait alors logique.",
+    "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
+  },
+  {
+    "id": "d3-36",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Garder ses licences par cœur",
+    "stem": "A company moves a database with software licenses that it already owns to AWS. The contract of the vendor counts the physical cores and sockets of the server, and it requires that the software stays on the same physical server for at least 90 days. The auditor of the vendor asks for a report on the use of the physical cores. The workload runs all the time for three years. Which solution will meet these requirements at the LOWEST cost?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Use Amazon RDS with the license-included option for the same engine, and buy reserved instances for three years with the all upfront payment option.",
+        "why": "Les licences déjà achetées seraient payées une seconde fois."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Launch instances with default tenancy in a cluster placement group, and disable a part of the vCPUs to match the number of cores in the contract.",
+        "why": "Le serveur physique reste partagé et inconnu."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Allocate EC2 Dedicated Hosts with a Dedicated Host Reservation for three years, turn on host affinity, and track the licenses with AWS License Manager.",
+        "why": "Seul un hôte dédié montre les sockets et les cœurs, et garde l'instance sur le même serveur."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Launch EC2 Dedicated Instances with an EC2 Instance Savings Plan for three years, and record the instance IDs in AWS License Manager for the auditor.",
+        "why": "Le matériel est isolé, mais les cœurs ne sont pas visibles et le serveur peut changer."
+      }
+    ],
+    "clues": [
+      "physical cores and sockets",
+      "same physical server",
+      "licenses that it already owns"
+    ],
+    "takeaway": "Licence liée au matériel (cœurs, sockets) : Dedicated Hosts. Isolement seul : Dedicated Instances.",
+    "twist": "Et si la licence comptait les vCPU ? Une instance partagée, avec les options de CPU, suffirait.",
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html"
+  },
+  {
+    "id": "d3-37",
+    "domain": 3,
+    "task": "3.1",
+    "topic": "Une ferme de calcul inactive le jour",
+    "stem": "An engineering office runs simulations in containers. Each night, it submits between 50 and 9,000 jobs. A job needs from 2 to 64 vCPUs and from 10 minutes to 3 hours, and it can restart after a failure. The office uses a fixed cluster of 300 On-Demand Instances with an open-source scheduler, and the cluster is idle during the day. The office wants to pay only during the calculations and to stop the administration of the scheduler. Which solution will meet these requirements at the LOWEST cost?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Submit the jobs to AWS Batch, with a managed compute environment of Spot Instances with zero minimum vCPUs, and a retry strategy for the interrupted jobs.",
+        "why": "Batch gère la file, choisit les instances et revient à zéro quand il n'y a plus de travail."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Keep the scheduler and the cluster, and buy a Compute Savings Plan for three years that covers the 300 instances during the day and during the night.",
+        "why": "Le cluster inactif serait toujours payé."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Run each job as an Amazon ECS service on AWS Fargate with a desired count of one, and delete the service with a script when the job has finished.",
+        "why": "Un service relance la tâche à la fin, et la file resterait à gérer."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Rewrite each simulation as an AWS Lambda function with 10,240 MB of memory, and start the functions from an Amazon SQS queue every evening.",
+        "why": "Lambda s'arrête à 15 minutes et 6 vCPU environ."
+      }
+    ],
+    "clues": [
+      "idle during the day",
+      "can restart after a failure",
+      "stop the administration of the scheduler"
+    ],
+    "takeaway": "Travaux par lots en conteneurs : AWS Batch, en Spot si les travaux peuvent recommencer.",
+    "twist": "Et pour des travaux qui communiquent entre eux (MPI) ? Des tâches multi-nœuds ou AWS ParallelCluster.",
+    "doc": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html"
+  },
+  {
+    "id": "d3-38",
+    "domain": 3,
+    "task": "3.2",
+    "topic": "Faire payer celui qui télécharge",
+    "stem": "A space agency publishes 2 PB of satellite images in an Amazon S3 bucket. Research groups with their own AWS accounts download hundreds of terabytes every month, and the agency pays for all of the data transfer. The agency wants to continue to pay for the storage only. The groups accept to pay for what they download, and they can change a parameter in their tools. Public anonymous access is no longer necessary. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Replicate the bucket to the account of each research group with cross-account replication, and let the groups download the images from their own copy.",
+        "why": "Chaque groupe stockerait 2 Po, et l'agence paierait la réplication."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add cost allocation tags for each research group to the images, and send an invoice each month that is based on the AWS Cost and Usage Report.",
+        "why": "Les étiquettes d'objets ne montrent pas qui télécharge, et la facture serait à gérer."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on Requester Pays for the bucket, and tell the groups to include the request payer parameter in their authenticated requests.",
+        "why": "Le demandeur paie les requêtes et le transfert, le propriétaire garde le coût du stockage."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Put an Amazon CloudFront distribution in front of the bucket, and allow only the research groups with signed URLs that are valid for one month.",
+        "why": "Le transfert coûterait moins, mais l'agence le paierait toujours."
+      }
+    ],
+    "clues": [
+      "with their own AWS accounts",
+      "pay for the storage only",
+      "Public anonymous access is no longer necessary"
+    ],
+    "takeaway": "Partage de gros volumes entre comptes AWS : Requester Pays, sans accès anonyme.",
+    "twist": "Et pour vendre l'accès aux données ? AWS Data Exchange gère abonnements et facturation.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html"
+  },
+  {
+    "id": "d3-39",
+    "domain": 3,
+    "task": "3.2",
+    "topic": "Des fichiers texte trop lourds",
+    "stem": "A news website delivers JavaScript, CSS, and JSON files with Amazon CloudFront from an Amazon S3 bucket. The files are between 40 KB and 3 MB, and they are not compressed. The data transfer out of CloudFront is the largest part of the cost, and mobile readers complain that the pages are slow. The team cannot change the build process this month. The cache behavior uses legacy cache settings. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn on S3 Transfer Acceleration for the bucket, so that the files travel from the bucket to the edge locations of CloudFront more quickly.",
+        "why": "Les fichiers gardent la même taille vers les lecteurs."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Turn on automatic compression in the cache behavior, and use a cache policy that has both Gzip and Brotli enabled.",
+        "why": "CloudFront compresse les fichiers texte à la volée : moins d'octets facturés et des pages plus rapides."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Reduce the price class of the distribution to the cheapest Regions, so that the readers in all of the countries use less expensive edge locations.",
+        "why": "Les pages deviendraient plus lentes pour certains, et la taille ne change pas."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the default TTL of the cache behavior to one year, so that the edge locations ask the origin for the files as rarely as possible.",
+        "why": "Moins de requêtes à l'origine, mais autant d'octets vers les lecteurs."
+      }
+    ],
+    "clues": [
+      "they are not compressed",
+      "data transfer out of CloudFront",
+      "cannot change the build process"
+    ],
+    "takeaway": "Fichiers texte : compression CloudFront (Gzip et Brotli), activée dans le comportement et la politique de cache.",
+    "twist": "Et pour des images JPEG ? Déjà compressées : CloudFront ne les compresse pas.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html"
+  },
+  {
+    "id": "d3-40",
+    "domain": 3,
+    "task": "3.3",
+    "topic": "Une facture différente pour chaque filiale",
+    "stem": "A managed service provider has 50 customers, and each of them has several accounts in the organization of the provider. The provider wants to show to each customer its costs with its own prices: public prices minus 5%, plus a fixed monthly support fee. The customers must not see the discounts that the provider negotiated with AWS. The invoice that AWS sends to the provider must not change. The provider does not want to calculate the prices in spreadsheets. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Give each customer read access to AWS Cost Explorer in its accounts, and add the support fee with a monthly budget that has a fixed amount.",
+        "why": "Les clients verraient les vraies remises, et un budget n'ajoute pas de frais."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create one organization for each of the 50 customers, and negotiate separate prices with AWS so that each customer receives its own invoice.",
+        "why": "Le fournisseur perdrait le volume commun, et AWS ne facture pas ses frais de support."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a billing group for each customer in AWS Billing Conductor, with a pricing plan and a custom line item for the support fee.",
+        "why": "Billing Conductor calcule des coûts pro forma par groupe, sans toucher à la facture d'AWS."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create one cost category for each customer in AWS Cost Management, with split charge rules that add the support fee to the accounts of the customer.",
+        "why": "Une catégorie regroupe des coûts, elle ne change pas les prix."
+      }
+    ],
+    "clues": [
+      "with its own prices",
+      "must not see the discounts",
+      "must not change"
+    ],
+    "takeaway": "Montrer d'autres prix que ceux d'AWS : Billing Conductor (coûts pro forma). Répartir les vrais coûts : Cost Categories.",
+    "twist": "Et pour le détail exporté ? Un rapport de coûts pro forma par groupe de facturation.",
+    "doc": "https://docs.aws.amazon.com/billingconductor/latest/userguide/what-is-billingconductor.html"
+  },
+  {
+    "id": "d3-41",
+    "domain": 3,
+    "task": "3.3",
+    "topic": "Quelle ressource, à quelle heure ?",
+    "stem": "The Amazon EC2 cost of an account increased by 40% for some hours last night. The finance analyst can use only the billing console, and does not know SQL. The analyst must find which instances caused the increase and at what time, and also wants to be able to do this for future incidents of the last two weeks. No export of billing data exists, and nothing should be built. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create an AWS Budgets daily cost budget with an alert at 100%, and read the name of the instances in the notification that the budget sends.",
+        "why": "Une alerte de budget donne un montant, pas les instances."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Turn on hourly and resource-level data in AWS Cost Explorer, and group the hourly cost of EC2 by resource for the period of the incident.",
+        "why": "Cost Explorer donne le détail par heure et par instance sur les 14 derniers jours."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create an AWS Cost and Usage Report with resource IDs, load it into Amazon Redshift, and give the analyst a set of queries for the next incidents.",
+        "why": "Le détail existe, mais il faut construire et connaître SQL."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use the monthly invoice in PDF format to compare the EC2 usage of the account with the invoice of the previous month for each instance type.",
+        "why": "La facture n'a ni heures ni instances."
+      }
+    ],
+    "clues": [
+      "which instances caused the increase and at what time",
+      "does not know SQL",
+      "nothing should be built"
+    ],
+    "takeaway": "Heure et ressource, sans rien construire : données granulaires de Cost Explorer (14 jours). Au-delà : CUR.",
+    "twist": "Et pour être prévenu la prochaine fois ? Cost Anomaly Detection.",
+    "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-granular-data.html"
+  },
+  {
+    "id": "d3-42",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Des instantanés gardés « au cas où »",
+    "stem": "At the end of each project, a company keeps the last Amazon EBS snapshot of each volume for seven years for legal reasons. These snapshots are full copies that are almost never read. If a judge asks for one, the company has a week to answer. There are now 800 TB of these snapshots in the standard tier. The daily snapshots of active volumes, which are deleted after 14 days, must not change. Which solution will meet these requirements at the LOWEST cost?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Copy the final snapshots to a Region with a lower price, and delete the originals, because snapshots have the same function in all of the Regions.",
+        "why": "Le transfert entre Régions se paie, pour une faible économie."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Move the final snapshots to the EBS Snapshots Archive tier, and leave the daily snapshots in the standard tier.",
+        "why": "L'archive coûte jusqu'à 75 % de moins pour des copies gardées 90 jours ou plus, rendues en 72 heures au plus."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create a volume from each final snapshot, copy the files to S3 Glacier Deep Archive with a script, and delete the snapshots after a check of the files.",
+        "why": "Des milliers de volumes à recréer et à contrôler, et on perd les volumes démarrables."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Move all of the snapshots, final and daily, to the EBS Snapshots Archive tier with an Amazon Data Lifecycle Manager policy for the whole account.",
+        "why": "Les copies quotidiennes deviendraient complètes et seraient facturées 90 jours."
+      }
+    ],
+    "clues": [
+      "almost never read",
+      "has a week to answer",
+      "deleted after 14 days"
+    ],
+    "takeaway": "Instantané complet, rarement lu, gardé 90 jours ou plus : EBS Snapshots Archive. Jamais pour les copies quotidiennes.",
+    "twist": "Et si la réponse était due en une heure ? Rester au niveau standard : l'archive demande 24 à 72 heures.",
+    "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html"
+  },
+  {
+    "id": "d3-43",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Une table grande mais peu lue",
+    "stem": "A social network keeps old messages in an Amazon DynamoDB table of 40 TB. The storage is 80% of the cost of the table, and the reads and writes are 20%. Users still open an old message sometimes, and they expect the same latency as for recent ones. The team does not want to change the application or the keys of the table, and it does not accept an interruption. Which solution will meet these requirements at the LOWEST cost?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Export the table to Amazon S3 in Parquet format every month, delete the old messages, and let the users read them with Amazon Athena.",
+        "why": "L'application changerait, et la latence serait bien plus forte."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Change the table to provisioned mode with auto scaling, and buy reserved capacity for three years for the average number of reads and writes.",
+        "why": "Cela réduit les 20 % de lectures et écritures, pas les 80 % de stockage."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a DynamoDB Accelerator (DAX) cluster in front of the table, so that the repeated reads of the old messages do not consume read capacity.",
+        "why": "On ajoute un coût, pour des messages rarement relus."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Change the table class to DynamoDB Standard-Infrequent Access.",
+        "why": "Le stockage coûte bien moins, les lectures un peu plus : avantageux quand le stockage domine."
+      }
+    ],
+    "clues": [
+      "storage is 80% of the cost",
+      "same latency",
+      "does not want to change the application"
+    ],
+    "takeaway": "DynamoDB où le stockage domine : classe Standard-IA, sans changement de code ni de latence.",
+    "twist": "Et si les lectures devenaient dominantes ? Revenir à la classe Standard, au plus deux changements par période de 30 jours.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html"
+  },
+  {
+    "id": "d3-44",
+    "domain": 3,
+    "task": "3.4",
+    "topic": "Une réservation qui change de taille",
+    "stem": "A company bought four one-year reserved DB instances for db.r6g.large with Amazon RDS for PostgreSQL in one Region. Six months later, the team replaces the four Single-AZ databases with one db.r6g.xlarge database in a Multi-AZ deployment. The finance manager thinks that the reservations are lost and wants to buy new ones. The company wants the lowest cost for the remaining six months. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Make no new purchase, because the size-flexible reservations of the same family and engine cover the new database completely.",
+        "why": "Quatre « large » valent 16 unités : un « xlarge » Multi-AZ en consomme 8 + 8."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Move the new database to Amazon Aurora PostgreSQL, because the reservations of a DB instance class apply to all of the database engines.",
+        "why": "Une réservation est liée à un moteur."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Go back to four db.r6g.large databases until the end of the year, because a reservation applies only to the exact size that was purchased.",
+        "why": "La remise s'applique à toutes les tailles d'une même famille pour ce moteur."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Buy one reserved DB instance for a Multi-AZ db.r6g.xlarge, and sell the four old reservations on the Reserved Instance Marketplace.",
+        "why": "L'achat est inutile, et ce marché ne reprend pas les réservations RDS."
+      }
+    ],
+    "clues": [
+      "db.r6g.large",
+      "one db.r6g.xlarge database in a Multi-AZ deployment",
+      "remaining six months"
+    ],
+    "takeaway": "Réservations RDS : flexibles en taille dans une famille, liées au moteur et à la Région. Multi-AZ compte double.",
+    "twist": "Et pour changer de famille ou de moteur ? Les Database Savings Plans le permettent.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
   }
 ]

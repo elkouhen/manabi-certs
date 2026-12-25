@@ -5127,7 +5127,7 @@
         "group": "Connexion et exploitation",
         "name": "DB snapshot",
         "what": "Une sauvegarde manuelle, gardée jusqu'à sa suppression et partageable.",
-        "more": "Il survit à la suppression de la base, contrairement aux sauvegardes automatiques par défaut. Restaurer crée toujours une nouvelle instance, avec une nouvelle adresse. Pour chiffrer une base existante : snapshot, copie chiffrée, restauration. Pour le partager avec un autre compte, il faut une clé KMS gérée par toi.",
+        "more": "Il survit à la suppression de la base, contrairement aux sauvegardes automatiques par défaut. Restaurer crée toujours une nouvelle instance, avec une nouvelle adresse. Pour chiffrer une base existante : restaure-le avec une clé KMS, ou passe par un déploiement bleu/vert pour limiter l'arrêt. Pour le partager avec un autre compte, il faut une clé KMS gérée par toi.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
       },
       {
@@ -5178,7 +5178,7 @@
       {
         "part": "assembler",
         "q": "Comment chiffrer une base existante non chiffrée ?",
-        "a": "Sur RDS, copie un snapshot en activant le chiffrement, puis restaure-le. On ne chiffre pas une instance RDS en place."
+        "a": "Pas en place. Sur RDS : un déploiement bleu/vert avec une clé KMS, presque sans arrêt, ou la restauration chiffrée d'un snapshot si un arrêt est accepté."
       },
       {
         "part": "comprendre",

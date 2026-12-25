@@ -2165,5 +2165,823 @@
     "takeaway": "Beaucoup de fichiers : signed cookies. Un seul fichier : signed URL.",
     "twist": "Et pour un seul installeur à télécharger ? Une signed URL suffirait.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html"
+  },
+  {
+    "id": "d2-53",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Une session qui s'arrête au bout d'une heure",
+    "stem": "A data team signs in to a tools account with a role, and from this session it assumes an \"Export\" role in a production account. The maximum session duration of the \"Export\" role is 12 hours. However, the export jobs, which run for five hours, always lose their access after one hour. When the engineers request a longer duration, the call to AWS STS fails. The company does not allow long-term access keys. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create an IAM user with an access key in the production account for the export jobs, and rotate this access key every day with a scheduled Lambda function.",
+        "why": "Les clés de longue durée sont interdites."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the maximum session duration of the role in the tools account to 12 hours, and keep the two steps with a request of six hours for the second role.",
+        "why": "L'enchaînement de rôles reste limité à une heure, même si les deux durées sont longues."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Let the engineers assume the \"Export\" role directly from their federated identity instead of from the first role, and request a duration of six hours.",
+        "why": "Assumer un rôle depuis un autre rôle limite la session à une heure, quelle que soit la durée du rôle."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add the sts:SetSourceIdentity permission to the trust policy of the \"Export\" role, so that the first session gives its remaining duration to the second one.",
+        "why": "L'identité source sert à l'audit, elle ne change pas la durée."
+      }
+    ],
+    "clues": [
+      "from this session it assumes",
+      "always lose their access after one hour",
+      "does not allow long-term access keys"
+    ],
+    "takeaway": "Enchaînement de rôles : une heure au plus, quelle que soit la durée maximale du rôle.",
+    "twist": "Et si l'enchaînement était obligatoire ? Le travail devrait renouveler ses identifiants avant chaque heure.",
+    "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+  },
+  {
+    "id": "d2-54",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Un accès refusé entre deux comptes",
+    "stem": "An application in account A uses an IAM role to read objects from a bucket in account B. The bucket policy in account B allows s3:GetObject for this role. The objects use SSE-S3 encryption, and account B owns all of them. The application receives an AccessDenied error. There are no SCPs, no permissions boundaries, and no VPC endpoint policies that deny the request. Which solution will allow the access with the LEAST privilege?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Attach the AmazonS3ReadOnlyAccess managed policy to the role in account A, and remove the bucket policy in account B, which is no longer necessary.",
+        "why": "L'accès serait trop large, et sans politique de bucket la demande serait refusée."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a statement to the policy of the role in account A that allows s3:GetObject on the objects of this bucket.",
+        "why": "Entre deux comptes, la politique de la ressource et celle de l'identité doivent toutes deux autoriser."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Change the principal in the bucket policy to the root of account A, so that all of the identities in account A receive the access from the bucket policy alone.",
+        "why": "Le rôle aurait encore besoin d'une autorisation dans son propre compte."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a customer managed KMS key in account B, encrypt the objects with this key, and allow the role to use the key in its key policy.",
+        "why": "Le chiffrement SSE-S3 n'est pas en cause."
+      }
+    ],
+    "clues": [
+      "bucket policy in account B allows",
+      "in account A uses an IAM role",
+      "LEAST privilege"
+    ],
+    "takeaway": "Même compte : une des deux politiques suffit. Comptes différents : il faut les deux.",
+    "twist": "Et si les objets utilisaient une clé KMS ? La politique de la clé devrait aussi autoriser le rôle.",
+    "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+  },
+  {
+    "id": "d2-55",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Protéger les identifiants d'une instance",
+    "stem": "A penetration test shows that an attacker can use a web application on Amazon EC2 to send requests to the instance metadata service and to read the credentials of the instance role. The application runs directly on the instance. Containers on the same instance use their own task roles, and they must not be able to read the credentials of the instance either. The company wants to reduce this risk on 900 instances without a change in the application. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn off the metadata service on all of the instances, and store an access key of an IAM user in a configuration file that only the application can read.",
+        "why": "Des clés permanentes seraient pires, et l'application devrait changer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Require IMDSv2 on all of the instances, and set the hop limit of the metadata response to 3 so that the containers can renew their credentials.",
+        "why": "Une limite élevée ouvrirait l'accès aux conteneurs."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a rule to the security groups of the instances that denies the traffic to the address 169.254.169.254 from the port of the web application.",
+        "why": "Un groupe de sécurité ne filtre pas ce trafic et n'a pas de règle de refus."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Require IMDSv2 on all of the instances, and set the hop limit of the metadata response to 1.",
+        "why": "IMDSv2 exige un jeton obtenu par PUT, et une limite d'un saut arrête la réponse avant les conteneurs en réseau pont."
+      }
+    ],
+    "clues": [
+      "send requests to the instance metadata service",
+      "must not be able to read the credentials of the instance",
+      "without a change in the application"
+    ],
+    "takeaway": "Vol d'identifiants par SSRF : IMDSv2 obligatoire. Conteneurs : limite de saut à 1.",
+    "twist": "Et pour l'imposer aux futures instances ? Une politique déclarative EC2 ou une SCP.",
+    "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+  },
+  {
+    "id": "d2-56",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Se connecter à la base sans mot de passe",
+    "stem": "A company runs 40 internal tools on Amazon ECS. Each tool opens a few connections per hour to an Amazon RDS for PostgreSQL database with a password that is shared by all of the tools. The security team wants to remove the shared password, to give each tool its own database user, and to control the access with IAM. The connections must be encrypted, and there must be no password to store or to rotate. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Join the database to an AWS Managed Microsoft AD directory, and create a service account with a Kerberos ticket for each of the 40 tools.",
+        "why": "Il faudrait gérer un annuaire et ses comptes de service, hors d'IAM."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Store a different password for each tool in AWS Secrets Manager with automatic rotation, and allow each task role to read only its own secret.",
+        "why": "L'isolation est bonne, mais il reste des mots de passe à stocker et à renouveler."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on IAM database authentication, create one database user for each tool, and allow each task role to connect as its own user.",
+        "why": "Chaque tâche obtient un jeton de 15 minutes à la place d'un mot de passe, sur une connexion TLS."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Allow only the security groups of the tools to reach the database, and configure the database to accept the connections from these addresses without a password.",
+        "why": "Le réseau n'identifie pas un outil, et RDS ne permet pas cette ouverture."
+      }
+    ],
+    "clues": [
+      "a few connections per hour",
+      "no password to store or to rotate",
+      "control the access with IAM"
+    ],
+    "takeaway": "Pas de mot de passe, peu de nouvelles connexions : authentification IAM. Beaucoup : RDS Proxy devant.",
+    "twist": "Et avec des milliers de connexions par seconde ? RDS Proxy, qui réutilise les connexions.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+  },
+  {
+    "id": "d2-57",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Un refus au hasard dans l'API",
+    "stem": "A company protects an Amazon API Gateway REST API with a token-based Lambda authorizer. To reduce the cost, the team turned on the authorization cache with a TTL of five minutes. Since then, a user who calls GET /orders and then GET /invoices receives a 403 error on the second call, although the user has access to both. If the user waits five minutes, the second call works. The team wants to keep the cache. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Change the authorizer so that the policy it returns covers all of the methods and resources that the user may call, not only the current one.",
+        "why": "La politique mise en cache pour ce jeton sert à tous les chemins : elle doit donc tous les couvrir."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Return an \"Allow\" policy for all of the resources of the API to every user with a valid token, and check the detailed permissions in the browser.",
+        "why": "Un contrôle dans le navigateur se contourne facilement."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the TTL of the authorization cache to one hour, so that the policy of the user stays available for the calls to the other resources of the API.",
+        "why": "La même politique trop étroite serait réutilisée plus longtemps."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Turn on the API cache of the stage with the Authorization header as a cache key, so that the responses are stored separately for each user of the API.",
+        "why": "Ce cache garde des réponses, il ne corrige pas les autorisations."
+      }
+    ],
+    "clues": [
+      "authorization cache with a TTL of five minutes",
+      "access to both",
+      "wants to keep the cache"
+    ],
+    "takeaway": "Cache d'un autorisateur : la politique renvoyée doit valoir pour toute l'API, pas pour un seul chemin.",
+    "twist": "Et sans pouvoir élargir la politique ? Un autorisateur REQUEST, avec le chemin dans la clé du cache.",
+    "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-use-lambda-authorizer.html"
+  },
+  {
+    "id": "d2-58",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Utiliser l'annuaire sur site sans le copier",
+    "stem": "A public agency uses Microsoft Active Directory in its data center, which is connected to AWS with AWS Direct Connect. It wants Amazon WorkSpaces users to sign in with their existing accounts. The rules of the agency do not allow any copy of the directory data in the cloud. The agency also does not want to manage domain controllers in AWS, and it does not need a trust relationship with another domain. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Launch two domain controllers on Amazon EC2 as members of the existing domain, and place them in different Availability Zones for the sign-in requests.",
+        "why": "L'agence devrait les gérer, et l'annuaire serait répliqué dans AWS."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Create an AD Connector in two subnets of the VPC, and connect it to the on-premises domain with a service account.",
+        "why": "AD Connector transmet les demandes à l'annuaire existant, sans rien garder dans le cloud."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create an AWS Managed Microsoft AD directory in the VPC, and add a one-way trust from this directory to the on-premises domain of the agency.",
+        "why": "Cela ajoute un nouvel annuaire et une relation d'approbation, dont l'agence ne veut pas."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a Simple AD directory in the VPC, and import the accounts of the agency from a file that is exported from Active Directory every night.",
+        "why": "Les comptes seraient copiés dans le cloud."
+      }
+    ],
+    "clues": [
+      "do not allow any copy of the directory data",
+      "does not want to manage domain controllers",
+      "does not need a trust relationship"
+    ],
+    "takeaway": "AD Connector : simple relais vers l'annuaire sur site. Managed Microsoft AD : un vrai annuaire dans AWS.",
+    "twist": "Et si le lien vers le site tombait ? Plus de connexion possible : le relais dépend entièrement de l'annuaire.",
+    "doc": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html"
+  },
+  {
+    "id": "d2-59",
+    "domain": 2,
+    "task": "2.1",
+    "topic": "Deux rôles pour une tâche ECS",
+    "stem": "An Amazon ECS task on AWS Fargate must download its image from Amazon ECR, receive a database password from AWS Secrets Manager as an environment variable at startup, and write files to an Amazon S3 bucket while it runs. In an audit, the security team finds one role with all of these permissions, which the application code can use. The application code must have access to the bucket only. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Give the ECR and Secrets Manager permissions to the task execution role, and give the S3 permissions to the task role.",
+        "why": "Le rôle d'exécution sert à ECS pour démarrer la tâche, le rôle de tâche sert au code."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Attach the ECR and Secrets Manager permissions to an instance profile of the Fargate platform, and attach the S3 permissions to the service-linked role of ECS.",
+        "why": "Fargate n'a pas de profil d'instance, et un rôle lié au service ne se modifie pas."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Keep one role, and add a condition to the ECR and Secrets Manager statements that allows them only in the first minute after the start of the task.",
+        "why": "Le code aurait toujours ces droits au démarrage, et le contrôle est fragile."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Give the ECR and Secrets Manager permissions to the task role, and give the S3 permissions to the task execution role that runs the application.",
+        "why": "C'est l'inverse : le code pourrait lire le secret, et pas écrire dans S3."
+      }
+    ],
+    "clues": [
+      "at startup",
+      "while it runs",
+      "application code must have access to the bucket only"
+    ],
+    "takeaway": "ECS : rôle d'exécution = image, secrets, journaux. Rôle de tâche = ce que fait l'application.",
+    "twist": "Et si le code lisait lui-même le secret pendant l'exécution ? Ce droit irait alors au rôle de tâche.",
+    "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-iam-roles.html"
+  },
+  {
+    "id": "d2-60",
+    "domain": 2,
+    "task": "2.2",
+    "topic": "Une clé utilisable seulement par un service",
+    "stem": "A company encrypts its Amazon S3 data with an AWS KMS customer managed key. Analysts need kms:Decrypt to read the objects. The security team found that the analysts also use the key in scripts to decrypt other data that they copied. The analysts must be able to use the key only when they read objects through Amazon S3 in eu-west-3, and direct calls to AWS KMS must be refused. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Add a condition to the statement of the analysts in the key policy that requires aws:SourceVpce to equal the ID of the S3 gateway endpoint.",
+        "why": "Un appel de S3 vers KMS ne passe pas par l'endpoint de l'analyste."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a condition to the statement of the analysts in the key policy that requires kms:ViaService to equal s3.eu-west-3.amazonaws.com.",
+        "why": "La clé n'accepte alors que les demandes qui passent par S3 dans cette Région."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Remove kms:Decrypt from the analysts, and give the permission to the service principal s3.amazonaws.com in the key policy without a condition.",
+        "why": "S3 déchiffre au nom de l'appelant, qui a besoin de cette autorisation."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a grant on the key for the bucket, and require the analysts to send the grant token in each GetObject request that they make to Amazon S3.",
+        "why": "Une autorisation KMS vise un principal IAM, pas un bucket."
+      }
+    ],
+    "clues": [
+      "only when they read objects through Amazon S3",
+      "direct calls to AWS KMS must be refused"
+    ],
+    "takeaway": "kms:ViaService : une clé utilisable seulement à travers un service et une Région.",
+    "twist": "Et pour limiter à une seule organisation ? Une condition sur aws:PrincipalOrgID.",
+    "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html"
+  },
+  {
+    "id": "d2-61",
+    "domain": 2,
+    "task": "2.2",
+    "topic": "Chiffrer une base qui ne l'est pas",
+    "stem": "An audit finds an Amazon RDS for MySQL database of 6 TB that is not encrypted at rest. The database must be encrypted with a customer managed KMS key within a month. The application writes to it all day, and it can stop for only a few minutes. The company wants to test the encrypted database before the change, to lose no data, and to keep the same endpoint name in the application. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn on the encryption by default for Amazon EBS in the account, and restart the database so that its volumes are encrypted with the KMS key at startup.",
+        "why": "Ce réglage ne touche pas les volumes déjà créés de RDS."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Create an Amazon RDS Blue/Green Deployment with the KMS key for the green environment, test it, and switch over when it is in sync.",
+        "why": "Le chiffrement ne s'active pas sur place : l'environnement vert est créé chiffré et reste synchronisé jusqu'à la bascule."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Modify the database instance to turn on storage encryption with the KMS key, and apply the change in the next maintenance window of the instance.",
+        "why": "Une instance existante ne peut pas être modifiée pour activer le chiffrement."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Take a snapshot during the day, copy it with the KMS key, restore a new instance from the copy, and change the name of the endpoint in the application.",
+        "why": "Les écritures faites après l'instantané seraient perdues, ou l'arrêt durerait des heures."
+      }
+    ],
+    "clues": [
+      "not encrypted at rest",
+      "stop for only a few minutes",
+      "keep the same endpoint name"
+    ],
+    "takeaway": "Chiffrer une base RDS existante : bleu/vert ou réplica avec une clé KMS, ou restauration chiffrée si l'arrêt est accepté.",
+    "twist": "Et si la base pouvait s'arrêter toute une nuit ? Restaurer un instantané en indiquant la clé KMS serait plus simple.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+  },
+  {
+    "id": "d2-62",
+    "domain": 2,
+    "task": "2.2",
+    "topic": "Supprimer une clé sans perdre de données",
+    "stem": "A company has 700 AWS KMS customer managed keys, and it thinks that 200 of them are no longer used. It wants to delete them to reduce the cost. After a deletion, all of the data that is encrypted with the key is lost permanently, and the company has already had one such accident. It needs a careful process that can be reversed until the last moment. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn on the automatic rotation for the 200 keys, so that the old key material is removed by AWS KMS after one year if no application uses it.",
+        "why": "La rotation conserve toutes les anciennes versions."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Check the last use of each key, disable it for a period, then schedule its deletion with a 30-day waiting period and an alarm on any attempt to use it.",
+        "why": "La désactivation se défait tout de suite, et l'alarme laisse le temps d'annuler la suppression."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Delete the aliases of the 200 keys, wait for one week, and delete at once all of the keys for which no team has asked to get the alias back.",
+        "why": "Les données chiffrées gardent l'identifiant de la clé, pas son alias, et la suppression n'est jamais immédiate."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Schedule the deletion of the keys with the minimum waiting period of seven days, and restore the keys from a backup if an application reports an error.",
+        "why": "Une clé supprimée ne se restaure pas."
+      }
+    ],
+    "clues": [
+      "lost permanently",
+      "can be reversed until the last moment"
+    ],
+    "takeaway": "Avant de supprimer une clé KMS : vérifier l'usage, désactiver, puis planifier (7 à 30 jours) avec une alarme.",
+    "twist": "Et pour interdire toute suppression hâtive ? Une SCP qui limite kms:ScheduleKeyDeletion et le délai minimal.",
+    "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+  },
+  {
+    "id": "d2-63",
+    "domain": 2,
+    "task": "2.2",
+    "topic": "Refuser les anciennes versions de TLS",
+    "stem": "An insurance company has a public API behind an Application Load Balancer. The listener was created with AWS CloudFormation several years ago, and a scan shows that it still accepts TLS 1.0 and 1.1. The new standard of the company requires TLS 1.2 as the minimum, TLS 1.3 for the clients that support it, and only ciphers with forward secrecy. The application servers must not change. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Replace the certificate of the listener in AWS Certificate Manager with a new certificate that has an ECDSA key and that allows only TLS 1.2 and TLS 1.3.",
+        "why": "Un certificat ne fixe pas la version de TLS."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Change the protocol of the listener from HTTPS to TCP, and install the certificate and a strict TLS configuration on each of the application servers.",
+        "why": "Un ALB n'a pas d'écouteur TCP, et les serveurs changeraient."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add an AWS WAF rule that reads the TLS version of the client in a header and blocks the requests of the clients with TLS 1.0 and TLS 1.1.",
+        "why": "WAF agit après la négociation, sans changer ce que l'écouteur accepte."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Change the security policy of the HTTPS listener to a restricted policy for TLS 1.3 and TLS 1.2, and set this policy in the CloudFormation template.",
+        "why": "La politique de sécurité de l'écouteur fixe les versions et les chiffrements acceptés."
+      }
+    ],
+    "clues": [
+      "still accepts TLS 1.0 and 1.1",
+      "only ciphers with forward secrecy",
+      "application servers must not change"
+    ],
+    "takeaway": "Versions et chiffrements TLS acceptés : politique de sécurité de l'écouteur, à fixer dans le modèle.",
+    "twist": "Et pour le vérifier partout ? Une règle AWS Config sur les politiques des écouteurs.",
+    "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+  },
+  {
+    "id": "d2-64",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Appliquer une SCP sans casser la production",
+    "stem": "A company has 150 production accounts in one OU. The security team wants to attach an SCP that denies 60 services that it believes nobody uses. Last year, a similar change stopped the billing application for a day, because one service was used only at the end of the month. The team wants to know the real use of the services before the change, and it wants to limit the effect of a mistake. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Review the service last accessed data of the accounts, then move a few accounts to a test OU with the SCP, and extend the SCP step by step.",
+        "why": "Les dernières utilisations révèlent les services oubliés, et une OU de test limite l'effet d'une erreur."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Attach the SCP to the production OU in audit mode for one month, and read the list of the requests that it would have refused in the console of AWS Organizations.",
+        "why": "Les SCP n'ont pas de mode audit."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Attach the SCP to the root of the organization during a weekend, watch the errors of the applications in Amazon CloudWatch, and detach the SCP on Monday.",
+        "why": "Toute l'organisation serait touchée, et un week-end ne montre pas la fin de mois."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Test the SCP with the IAM policy simulator in the management account, and attach it to the production OU if the simulator returns no error for an administrator.",
+        "why": "Le simulateur ne sait pas quels services sont réellement utilisés, et les SCP ignorent le compte de gestion."
+      }
+    ],
+    "clues": [
+      "used only at the end of the month",
+      "real use of the services before the change",
+      "limit the effect of a mistake"
+    ],
+    "takeaway": "Avant une SCP de refus : données de dernier accès, OU de test, puis extension progressive.",
+    "twist": "Et pour repérer les refus ensuite ? Une recherche des erreurs AccessDenied dans CloudTrail.",
+    "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+  },
+  {
+    "id": "d2-65",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Trier les alertes sans écrire de code",
+    "stem": "A company sends the findings of 100 accounts to AWS Security Hub CSPM. The security team changes the same fields by hand every day: findings from the test accounts must become informational, and findings on resources with the tag \"pci\" must become critical. The changes must be made as soon as a finding arrives, before it reaches the ticket system. The team does not want to maintain code for this work. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create an Amazon EventBridge rule that sends each new finding to a Lambda function, which updates the severity with the BatchUpdateFindings operation.",
+        "why": "Le résultat est le même, mais avec du code à maintenir."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a suppression rule in Amazon GuardDuty for the test accounts, and add the resources with the \"pci\" tag to a trusted list of the service.",
+        "why": "GuardDuty n'est qu'une des sources, et une liste de confiance cacherait des alertes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create automation rules in the administrator account that change the severity according to the account ID and the resource tag.",
+        "why": "Les règles d'automatisation modifient les résultats dès leur arrivée, sans code."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Turn off the security standards in the test accounts, and create a custom insight that groups the findings on the resources with the \"pci\" tag.",
+        "why": "Les alertes de test disparaîtraient, et une vue ne change pas la gravité."
+      }
+    ],
+    "clues": [
+      "same fields by hand every day",
+      "as soon as a finding arrives",
+      "does not want to maintain code"
+    ],
+    "takeaway": "Modifier ou supprimer des résultats selon des critères : règles d'automatisation de Security Hub.",
+    "twist": "Et pour réparer la ressource en cause ? EventBridge avec un runbook Systems Manager.",
+    "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html"
+  },
+  {
+    "id": "d2-66",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Changer un compte d'organisation",
+    "stem": "A group buys a company that has 25 AWS accounts in its own organization. The group must bring these accounts into its organization, with its SCPs and its consolidated billing. The applications in the accounts must continue to run. The purchased company uses some policies with the aws:PrincipalOrgID condition key, and it shares subnets between its accounts with AWS RAM. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "List the organization-dependent policies and shares, adapt them for both organizations, then send invitations from the group and accept them in each account.",
+        "why": "Un compte change d'organisation par invitation, mais tout ce qui dépend de l'ID d'organisation doit être préparé."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Merge the two organizations by making the management account of the purchased company a delegated administrator in the organization of the group.",
+        "why": "Deux organisations ne fusionnent pas ainsi."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create 25 new accounts in the organization of the group, copy the resources with AWS CloudFormation, and close the old accounts after the switch of the DNS.",
+        "why": "Ce serait une migration complète, inutile et risquée."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Move the 25 accounts at once with the MoveAccount operation from their current root to an OU in the organization of the group during a weekend.",
+        "why": "MoveAccount agit à l'intérieur d'une seule organisation."
+      }
+    ],
+    "clues": [
+      "must continue to run",
+      "aws:PrincipalOrgID condition key",
+      "shares subnets between its accounts"
+    ],
+    "takeaway": "Migration de comptes : invitation, après inventaire de tout ce qui cite l'ID de l'organisation.",
+    "twist": "Et le compte de gestion racheté ? Il ne peut partir qu'après avoir supprimé son organisation.",
+    "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_account_migration.html"
+  },
+  {
+    "id": "d2-67",
+    "domain": 2,
+    "task": "2.3",
+    "topic": "Interroger l'inventaire de tous les comptes",
+    "stem": "A security vulnerability affects one version of a database engine. The security team must find within minutes all of the Amazon RDS databases with this version in 200 accounts and 6 Regions. AWS Config records all of the resources, and an aggregator already exists in the security account. The team does not want to deploy anything new or to assume a role in each account. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run a script that assumes a role in each account, calls the DescribeDBInstances operation in each of the six Regions, and writes the results to a file.",
+        "why": "L'équipe ne veut pas assumer un rôle dans chaque compte."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a custom AWS Config rule for the engine version, and deploy it to all of the accounts and Regions with an organization rule to see the results.",
+        "why": "Il faudrait écrire et déployer une règle avant d'avoir une réponse."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Run an advanced query in AWS Config on the aggregator, with a SELECT statement that filters on the resource type and the engine version.",
+        "why": "Une requête avancée lit l'état actuel des ressources de tous les comptes agrégés, en SQL."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Search the CreateDBInstance events in the AWS CloudTrail logs of the organization with Amazon Athena, and read the engine version in the parameters.",
+        "why": "Les journaux montrent la version à la création, pas après les mises à niveau."
+      }
+    ],
+    "clues": [
+      "within minutes",
+      "an aggregator already exists",
+      "does not want to deploy anything new"
+    ],
+    "takeaway": "« Quelles ressources ont telle propriété ? » : requête avancée AWS Config, sur un agrégateur.",
+    "twist": "Et pour savoir qui a changé la ressource ? CloudTrail.",
+    "doc": "https://docs.aws.amazon.com/config/latest/developerguide/querying-AWS-resources.html"
+  },
+  {
+    "id": "d2-68",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Reconstituer l'histoire d'un incident",
+    "stem": "Amazon GuardDuty reports that an IAM role made unusual API calls from an unknown address. The security team must find out when the activity began, which other resources and accounts the address contacted, and if the behavior is new compared with the last months. Today an analyst joins AWS CloudTrail logs, VPC Flow Logs, and findings by hand with Amazon Athena, and this takes two days. Which solution will meet these requirements in the LEAST time per investigation?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create saved queries in Amazon Athena for the most common questions of the analysts, and convert the logs to Parquet with a daily AWS Glue job.",
+        "why": "Les requêtes seraient plus rapides, mais l'analyste relierait toujours les données lui-même."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Turn on Amazon Macie for all of the accounts, and search its findings for the unknown address and for the role that made the unusual API calls.",
+        "why": "Macie cherche des données sensibles dans S3."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on Amazon Detective for the accounts, and start the investigation from the finding to see the linked entities and their activity over time.",
+        "why": "Detective relie déjà journaux et alertes dans un graphe, avec un historique d'un an au plus."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use the AWS Config timeline of the IAM role to see all of the API calls that the role made, and compare them with the timeline of the other roles.",
+        "why": "Config montre les changements de configuration du rôle, pas ses appels."
+      }
+    ],
+    "clues": [
+      "when the activity began",
+      "which other resources and accounts",
+      "new compared with the last months"
+    ],
+    "takeaway": "Détecter : GuardDuty. Enquêter et relier : Detective. Données sensibles : Macie.",
+    "twist": "Et pour garder les journaux bruts pendant sept ans ? Security Lake ou S3 : Detective n'archive pas.",
+    "doc": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html"
+  },
+  {
+    "id": "d2-69",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Geler des documents pour un procès",
+    "stem": "A company keeps contracts in an Amazon S3 bucket with Object Lock turned on and a default retention of two years. A court orders the company to keep 1.2 million specific contracts until the end of a lawsuit, and nobody knows how long it will last. Some of these contracts reach the end of their retention next month. When the lawsuit ends, the normal rules must apply again. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Extend the retention period of the listed objects by ten years in compliance mode with an S3 Batch Operations job, and shorten it when the lawsuit ends.",
+        "why": "En mode conformité, personne ne peut raccourcir une durée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Copy the listed objects to S3 Glacier Deep Archive in the same bucket with a lifecycle rule, and turn on MFA delete for the versions of the contracts.",
+        "why": "Une classe de stockage ne protège pas d'une suppression, et une règle de cycle de vie ne suit pas une liste."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Place a legal hold on the listed objects with an S3 Batch Operations job, and remove the holds with a second job when the lawsuit ends.",
+        "why": "Une mise en suspens légale n'a pas de date de fin et s'ajoute à la durée de rétention."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Change the default retention of the bucket to ten years in governance mode, so that all of the contracts are kept until the end of the lawsuit at least.",
+        "why": "La valeur par défaut ne change pas les objets déjà présents."
+      }
+    ],
+    "clues": [
+      "nobody knows how long",
+      "end of their retention next month",
+      "normal rules must apply again"
+    ],
+    "takeaway": "Object Lock : durée connue = période de rétention. Durée inconnue = legal hold.",
+    "twist": "Et qui peut retirer un legal hold ? Tout principal qui a s3:PutObjectLegalHold : restreindre ce droit.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+  },
+  {
+    "id": "d2-70",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Inspecter un trafic chiffré",
+    "stem": "A bank sends all of the outbound traffic of its VPCs through AWS Network Firewall. The firewall filters domain names, but almost all of the traffic uses HTTPS, so the intrusion rules cannot see the content of the requests. The security team must detect card numbers and malicious commands in this traffic. The connections to two medical partners must not be decrypted. The bank can install a private root certificate on all of its servers. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Replace the firewall with a NAT gateway and a set of security groups, and require the applications to send a copy of each request to a central logging service.",
+        "why": "On perdrait l'inspection, et un programme malveillant n'enverrait pas sa copie."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add a stateful domain list rule group that allows only approved domains, and turn on the inspection of the server name in the TLS handshake for all traffic.",
+        "why": "Le nom du serveur est visible, pas le contenu des requêtes."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Add a TLS inspection configuration for outbound traffic with a certificate authority in AWS Certificate Manager, and limit its scope to exclude the two partners.",
+        "why": "Le pare-feu déchiffre, applique les règles, puis chiffre de nouveau, sauf hors du périmètre défini."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Turn on VPC Flow Logs for all of the subnets, and search the logs for card numbers with a CloudWatch Logs data protection policy and an alarm.",
+        "why": "Les Flow Logs ne contiennent pas le contenu des échanges."
+      }
+    ],
+    "clues": [
+      "cannot see the content of the requests",
+      "must not be decrypted",
+      "install a private root certificate"
+    ],
+    "takeaway": "Contenu HTTPS sortant : inspection TLS de Network Firewall, avec une autorité reconnue par les serveurs.",
+    "twist": "Et si une application n'acceptait que son propre certificat ? L'exclure du périmètre, sinon la connexion échoue.",
+    "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-configurations.html"
+  },
+  {
+    "id": "d2-71",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Une revue d'architecture selon ses propres règles",
+    "stem": "A bank uses the AWS Well-Architected Tool to review its workloads. In addition to the AWS best practices, each review must include 25 questions about the internal rules of the bank, with a risk level and an improvement plan for each answer. The same questions must be available in 70 accounts, and the bank wants to see all of the high risks in one report. Reviews in spreadsheets were abandoned because nobody updated them. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Write the 25 rules as AWS Config custom rules, and deploy them to the 70 accounts as a conformance pack with an aggregator for the results.",
+        "why": "Config vérifie des ressources, pas des réponses sur l'organisation et les choix."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Create a custom lens with the 25 questions, share it with the other accounts, and apply it to the workloads next to the AWS lens.",
+        "why": "Une lentille personnalisée ajoute ses questions, ses risques et ses plans aux revues existantes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Create an application for each workload in AWS Resilience Hub, and enter the internal rules of the bank as a resiliency policy for the 70 accounts.",
+        "why": "Resilience Hub évalue des objectifs de reprise, pas des règles générales."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add the 25 questions as notes in the operational excellence pillar of each review, and export the PDF reports to one shared Amazon S3 bucket every month.",
+        "why": "Des notes n'ont ni niveau de risque ni plan d'amélioration."
+      }
+    ],
+    "clues": [
+      "25 questions about the internal rules",
+      "risk level and an improvement plan",
+      "available in 70 accounts"
+    ],
+    "takeaway": "Règles internes dans une revue Well-Architected : lentille personnalisée, partagée entre comptes.",
+    "twist": "Et pour des bonnes pratiques d'IA générative ? AWS fournit déjà une lentille dédiée.",
+    "doc": "https://docs.aws.amazon.com/wellarchitected/latest/userguide/lenses-custom.html"
+  },
+  {
+    "id": "d2-72",
+    "domain": 2,
+    "task": "2.4",
+    "topic": "Des fichiers que le propriétaire du bucket ne peut pas lire",
+    "stem": "A company receives files from 30 partner accounts in one Amazon S3 bucket that was created in 2019. The company cannot read some of the files, because they belong to the partner accounts that uploaded them. The company wants to own all of the objects, the existing ones and the new ones, and it wants to control the access only with policies. The partners must not need to change their upload scripts more than necessary. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Set S3 Object Ownership to \"Object writer\", and ask each partner to give the full control of each file to the company with an ACL after the upload.",
+        "why": "Les fichiers resteraient aux partenaires."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Turn on S3 Versioning and S3 Block Public Access for the bucket, so that the new versions of the files belong to the account of the bucket.",
+        "why": "Ces réglages ne changent pas le propriétaire."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Set S3 Object Ownership to \"Bucket owner enforced\", after a check that the policies give the access that the ACLs gave before.",
+        "why": "Les ACL sont désactivées, et le propriétaire du bucket possède tous les objets, anciens et nouveaux."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add a bucket policy that allows the root of the company account to read all of the objects of the bucket, including the objects of the partners.",
+        "why": "Une politique de bucket ne s'applique pas aux objets d'un autre propriétaire quand les ACL sont actives."
+      }
+    ],
+    "clues": [
+      "belong to the partner accounts",
+      "the existing ones and the new ones",
+      "only with policies"
+    ],
+    "takeaway": "Objets déposés par d'autres comptes : « Bucket owner enforced » désactive les ACL et rend le propriétaire unique.",
+    "twist": "Et si un partenaire envoie encore une ACL ? Seule bucket-owner-full-control est acceptée, les autres échouent.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
   }
 ]

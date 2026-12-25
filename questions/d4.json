@@ -1252,5 +1252,497 @@
     "takeaway": "Délai de réplication S3 mesuré et suivi : Replication Time Control.",
     "twist": "Et pour les objets présents avant la règle ? Ce serait S3 Batch Replication.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
+  },
+  {
+    "id": "d4-31",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Préparer chaque serveur juste après la migration",
+    "stem": "A company migrates 900 servers with AWS Transform MGN. After each launch in AWS, an engineer connects to the server, installs the CloudWatch agent, joins the server to the domain, removes the old backup software, and checks a list of services. This takes 40 minutes for each server, and some steps are forgotten. The company wants the same steps to run automatically on the test instances and on the cutover instances. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Write the steps in the user data of the launch template of each source server, so that they run each time that the replicated server starts in AWS.",
+        "why": "Un serveur répliqué n'a pas forcément l'outil qui lit les données utilisateur, et rien ne rend compte du résultat."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Turn on post-launch actions in the MGN launch settings, with the predefined and custom Systems Manager documents for these steps.",
+        "why": "MGN installe l'agent SSM puis exécute les documents choisis à chaque lancement, en test comme en bascule."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Install the tools on the 900 source servers in the data center before the replication, and remove the old software on the last day before the cutover.",
+        "why": "Les serveurs en production changeraient avant la bascule, à la main."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a golden image with all of the tools, launch the 900 servers from this image, and copy the applications with AWS DataSync after the launch.",
+        "why": "Il faudrait réinstaller chaque application : ce n'est plus un rehost."
+      }
+    ],
+    "clues": [
+      "After each launch",
+      "some steps are forgotten",
+      "on the test instances and on the cutover instances"
+    ],
+    "takeaway": "Étapes répétées après un rehost : actions post-lancement de MGN, basées sur Systems Manager.",
+    "twist": "Et si une étape doit suivre l'ordre de toute une vague ? Un runbook Automation pour l'ensemble de la vague.",
+    "doc": "https://docs.aws.amazon.com/mgn/latest/ug/post-launch-settings.html"
+  },
+  {
+    "id": "d4-32",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Prouver que chaque ligne est arrivée",
+    "stem": "A bank migrates an Oracle database of 5 TB to Amazon Aurora PostgreSQL with AWS DMS. The full load is complete, and change data capture has run for two weeks. Before the switch, the auditor asks for proof that the rows in the source and in the target are the same, including the rows that changed during the replication. All of the tables have a primary key. The bank cannot stop the source database for a long comparison. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run a premigration assessment for the task in the DMS console, and send the report with the state of each table and each data type to the auditor.",
+        "why": "L'évaluation cherche des problèmes avant la migration, pas des écarts après."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Compare the number of rows of each table in the source and in the target every night, and accept the migration when the numbers are the same for a week.",
+        "why": "Un même nombre de lignes peut cacher des valeurs différentes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Read the CloudWatch metrics of the replication latency, and accept the migration when the latency of the source and of the target is zero for one day.",
+        "why": "Une latence nulle dit que tout est appliqué, pas que c'est identique."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Turn on data validation for the DMS task, and correct the rows that the validation failure table reports before the switch.",
+        "why": "DMS compare les lignes des deux côtés, suit les changements en cours et note chaque écart."
+      }
+    ],
+    "clues": [
+      "rows in the source and in the target are the same",
+      "rows that changed during the replication",
+      "have a primary key"
+    ],
+    "takeaway": "Preuve d'une migration de base : validation des données de DMS, qui exige une clé primaire ou unique.",
+    "twist": "Et une fois la migration finie ? Une tâche de validation seule peut encore comparer les deux bases.",
+    "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+  },
+  {
+    "id": "d4-33",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Charger des milliards de lignes dans DynamoDB",
+    "stem": "A company exported 3 TB from an old database to compressed JSON files in Amazon S3. The data must go to a new Amazon DynamoDB table before a launch in two weeks. A test with a script that uses BatchWriteItem consumed a large amount of write capacity, and it stopped many times. The company wants the lowest cost for the load, without code or servers. The table does not exist yet, and nobody will write to it during the load. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Load the files into Amazon Redshift with the COPY command, and send the rows to DynamoDB with an UNLOAD command that writes to the new table.",
+        "why": "UNLOAD écrit dans S3, pas dans DynamoDB."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create the table with a DynamoDB stream, and configure an S3 event notification that starts a Lambda function for each file to write its rows.",
+        "why": "Il faudrait du code, et chaque écriture serait facturée."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Use the DynamoDB import from S3 feature to create the table and load the files, with the keys and indexes defined in the import.",
+        "why": "L'import crée une nouvelle table, sans consommer de capacité d'écriture ni demander de code."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create the table in provisioned mode with 40,000 write capacity units, and run the same script on a larger Amazon EC2 instance with more threads.",
+        "why": "C'est le même script, avec la capacité au prix fort."
+      }
+    ],
+    "clues": [
+      "does not exist yet",
+      "lowest cost for the load",
+      "without code or servers"
+    ],
+    "takeaway": "Grand chargement initial : import DynamoDB depuis S3, vers une nouvelle table seulement.",
+    "twist": "Et vers une table qui existe déjà ? Un job Glue ou EMR, avec un débit d'écriture limité.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataImport.HowItWorks.html"
+  },
+  {
+    "id": "d4-34",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Déplacer un partage Windows avec ses droits",
+    "stem": "A company has a Windows file server with 60 TB in its data center. It moves the files to Amazon FSx for Windows File Server. The NTFS permissions, the audit settings, the owners, and the dates of the files must stay the same. Users change files all day, so the final switch must take less than one hour. The company has a Direct Connect connection, and it wants to limit the bandwidth during working hours. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Take a backup of the server with its current backup software on virtual tapes, and restore the 60 TB to the FSx file system during the switch.",
+        "why": "Restaurer 60 To dépasse largement une heure."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use an AWS DataSync agent to copy the files with their NTFS metadata, run the task again every night, and run it a last time at the switch.",
+        "why": "DataSync garde les listes de contrôle d'accès, ne recopie que les différences et limite le débit."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Deploy an Amazon S3 File Gateway next to the file server, move the users to its SMB share, and create the FSx file system from the bucket later.",
+        "why": "Un système FSx for Windows ne se crée pas depuis un bucket."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Upload the files to Amazon S3 with the AWS CLI, link the bucket to the FSx for Windows file system, and let the users open the files from there.",
+        "why": "S3 ne garde pas les droits NTFS, et cette liaison existe pour FSx for Lustre."
+      }
+    ],
+    "clues": [
+      "NTFS permissions, the audit settings",
+      "less than one hour",
+      "limit the bandwidth"
+    ],
+    "takeaway": "Partage Windows vers FSx : DataSync par passes successives, avec les métadonnées NTFS.",
+    "twist": "Et pour que les utilisateurs gardent le même chemin ? Un espace de noms DFS ou un alias DNS.",
+    "doc": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/migrate-files-to-fsx-datasync.html"
+  },
+  {
+    "id": "d4-35",
+    "domain": 4,
+    "task": "4.1",
+    "topic": "Réutiliser une image de machine virtuelle",
+    "stem": "A software vendor delivers its product to customers as a virtual machine image in the OVA format. The vendor wants to offer the same hardened image as an Amazon Machine Image for customers on AWS. There is one image for each version, four times a year, and no running server to replicate. The build pipeline must create the AMI from the file without manual steps. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Install the replication agent of AWS Transform MGN in the image, and create the AMI from the test instance that MGN launches for each version.",
+        "why": "MGN réplique un serveur allumé : c'est trop pour un simple fichier."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Rename the OVA file with the AMI extension, upload it to Amazon S3, and register it as an Amazon EBS-backed image with the AWS CLI.",
+        "why": "Une AMI repose sur des instantanés EBS, pas sur un fichier renommé."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Install the product by hand on a new Amazon Linux instance for each version, and create the AMI from this instance after a security review.",
+        "why": "Ce serait manuel, et l'image ne serait plus la même."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Upload the OVA file to Amazon S3, and import it with VM Import/Export in the pipeline to create the AMI.",
+        "why": "VM Import/Export convertit un fichier d'image en AMI, sans serveur source allumé."
+      }
+    ],
+    "clues": [
+      "in the OVA format",
+      "no running server to replicate",
+      "without manual steps"
+    ],
+    "takeaway": "Fichier d'image vers AMI : VM Import/Export. Serveur en marche vers EC2 : MGN.",
+    "twist": "Et pour construire l'AMI depuis une recette ? EC2 Image Builder.",
+    "doc": "https://docs.aws.amazon.com/vm-import/latest/userguide/vmimport-image-import.html"
+  },
+  {
+    "id": "d4-36",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Revenir dix minutes en arrière",
+    "stem": "A game company uses an Amazon Aurora MySQL cluster of 15 TB. During a release, a wrong script deletes rows in many tables. In the last incident, a restore to a point in time created a new cluster after four hours, and the application had to be connected to it. The company wants to return the same cluster to a moment before an error within minutes. It accepts to lose the changes that were made after this moment. Which solution will meet these requirements for future releases?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Create the cluster with Aurora Backtrack turned on and a target window of 24 hours, and backtrack the cluster to the time before the error.",
+        "why": "Backtrack ramène le même cluster en arrière en quelques minutes, sans restauration."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Convert the cluster to an Aurora Global Database, and fail over to the secondary Region when the release script makes an error in the tables.",
+        "why": "La suppression est répliquée en moins d'une seconde environ."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add an Aurora Replica in another Availability Zone, and promote it to writer when a script deletes rows in the tables of the primary instance.",
+        "why": "Les réplicas partagent le même stockage : les lignes y manquent aussi."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Take a manual snapshot before each release, and restore the snapshot to the same cluster if the release script makes an error in the tables.",
+        "why": "Une restauration crée un nouveau cluster et prend des heures."
+      }
+    ],
+    "clues": [
+      "return the same cluster",
+      "within minutes",
+      "accepts to lose the changes"
+    ],
+    "takeaway": "Erreur logique récente sur Aurora MySQL : Backtrack (72 heures au plus). Ailleurs : restauration ou clone.",
+    "twist": "Et si une seule table était touchée ? Backtrack ramène tout le cluster : restaurer un clone et recopier la table.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Backtrack.html"
+  },
+  {
+    "id": "d4-37",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Écrire depuis la Région secondaire",
+    "stem": "A company runs its application in two Regions, with an Aurora MySQL global database. The application in the second Region mostly reads, but it also makes a few writes per minute. Today its code opens a second connection to the writer in the primary Region, and this makes the code and the recovery procedure more complex. The company accepts a higher latency for these few writes. It wants the application to use only the local cluster endpoint. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Send the writes of the second Region to an Amazon SQS queue, and let a Lambda function in the primary Region write them to the database.",
+        "why": "L'application changerait et devrait gérer une écriture différée."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add an Amazon RDS Proxy in the second Region with the primary cluster as its target, and use the proxy endpoint for reads and writes.",
+        "why": "Un proxy vise une base de sa Région, et les lectures partiraient au loin."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Promote the secondary cluster to a second writer, so that both of the Regions accept writes and exchange their changes in both directions.",
+        "why": "Une base globale Aurora n'a qu'une Région d'écriture."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Turn on write forwarding for the secondary cluster, and set the read consistency that the sessions of the application need.",
+        "why": "Le cluster secondaire transmet l'écriture au principal, puis la reçoit par la réplication."
+      }
+    ],
+    "clues": [
+      "a few writes per minute",
+      "only the local cluster endpoint",
+      "accepts a higher latency"
+    ],
+    "takeaway": "Quelques écritures depuis une Région secondaire Aurora : transfert d'écriture. Beaucoup : revoir l'architecture.",
+    "twist": "Et s'il fallait écrire vite dans les deux Régions ? Aurora DSQL ou des tables globales DynamoDB.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html"
+  },
+  {
+    "id": "d4-38",
+    "domain": 4,
+    "task": "4.2",
+    "topic": "Des fichiers partagés dans deux Régions",
+    "stem": "A company stores 30 TB of shared files on Amazon EFS for an application in eu-west-1. The recovery plan requires a copy in eu-west-3 with a loss of at most 30 minutes of changes. During a recovery, the application must be able to write to the copy, and afterward the changes must return to the first Region. The company does not want to manage servers or scripts. The amount of small changes per minute is moderate. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Mount the file system of eu-west-1 on the instances in eu-west-3 through inter-Region VPC peering, so that both of the Regions use the same files.",
+        "why": "Il n'y a qu'une copie : la perte de la Région perd tout."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a second file system in eu-west-3, and run an \"rsync\" command every 15 minutes from an Amazon EC2 instance with both file systems mounted.",
+        "why": "C'est un serveur et un script à gérer."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on EFS replication to eu-west-3, fail over to the replica during a recovery, and reverse the replication for the return.",
+        "why": "EFS réplique avec un RPO de 15 minutes dans la plupart des cas et sait inverser le sens."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an AWS Backup plan with an hourly backup of the file system and a copy to eu-west-3, and restore the copy during a recovery.",
+        "why": "Une sauvegarde par heure peut perdre plus de 30 minutes."
+      }
+    ],
+    "clues": [
+      "at most 30 minutes of changes",
+      "write to the copy",
+      "changes must return to the first Region"
+    ],
+    "takeaway": "EFS dans deux Régions : réplication native, RPO de 15 minutes en général, retour possible.",
+    "twist": "Et contre une suppression par erreur ? La réplication copie aussi l'erreur : garder AWS Backup.",
+    "doc": "https://docs.aws.amazon.com/efs/latest/ug/efs-replication.html"
+  },
+  {
+    "id": "d4-39",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Retraiter les messages en échec",
+    "stem": "A bug in a consumer sent 90,000 messages of an Amazon SQS queue to its dead-letter queue. The bug is now corrected, and the messages must be processed by the normal consumer. The consumer calls an external service that accepts only 100 requests per second, and the queue already receives 40 new messages per second. The team wrote a script for this once, and the script lost messages. Which solution will meet these requirements without custom code?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Start a dead-letter queue redrive to the source queue with the system optimized velocity, so that the messages return as fast as possible.",
+        "why": "Le service externe serait dépassé, et les messages échoueraient encore."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Change the event source of the normal consumer to the dead-letter queue until it is empty, and then change it back to the source queue.",
+        "why": "Les nouveaux messages attendraient, et un nouvel échec n'aurait plus de file de secours."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Increase the message retention period of the dead-letter queue to 14 days, and set the maximum receive count of the source queue to 1,000.",
+        "why": "Les messages resteraient dans la file d'échecs."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Start a dead-letter queue redrive to the source queue, with a custom maximum velocity of 50 messages per second.",
+        "why": "SQS remet lui-même les messages dans la file source, au rythme choisi."
+      }
+    ],
+    "clues": [
+      "only 100 requests per second",
+      "already receives 40 new messages per second",
+      "without custom code"
+    ],
+    "takeaway": "Après correction du bug : redrive de la file d'échecs, avec un débit limité.",
+    "twist": "Et si quelques messages sont définitivement invalides ? Ils reviendront dans la file d'échecs après le nombre d'essais.",
+    "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html"
+  },
+  {
+    "id": "d4-40",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Raccourcir l'effet d'une bascule de base",
+    "stem": "An application on Amazon ECS uses an Amazon RDS for MySQL Multi-AZ database. During a failover, the database is available again after about 60 seconds, but the application has errors for five minutes. The connections stay open to the old address, and the DNS answer is stored by the runtime. After the failover, 3,000 tasks open new connections at the same time, and the database becomes slow. The team can change the connection string only. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Increase the maximum number of connections in the parameter group, and move the database to an instance class with twice the amount of memory.",
+        "why": "Les connexions resteraient liées à l'ancienne adresse."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Put an Amazon RDS Proxy in front of the database, and use the endpoint of the proxy in the connection string.",
+        "why": "Le proxy garde les connexions des clients, suit la nouvelle instance sans DNS et limite l'afflux."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Replace the Multi-AZ deployment with a read replica in another zone, and promote the replica with a script when the primary database fails.",
+        "why": "La reprise serait manuelle, plus lente, et l'adresse changerait."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Decrease the TTL of the DNS record of the database endpoint to one second in Amazon Route 53, so that the tasks find the new address earlier.",
+        "why": "AWS gère ce nom, et le problème vient du cache de l'application."
+      }
+    ],
+    "clues": [
+      "DNS answer is stored by the runtime",
+      "open new connections at the same time",
+      "change the connection string only"
+    ],
+    "takeaway": "Bascule RDS plus discrète : RDS Proxy, qui garde les connexions et évite la dépendance au DNS.",
+    "twist": "Et pour réduire la durée de la bascule elle-même ? Un déploiement Multi-AZ en cluster, avec deux secours.",
+    "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+  },
+  {
+    "id": "d4-41",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Réparer une table après un mauvais déploiement",
+    "stem": "A deployment wrote wrong values to thousands of items in an Amazon DynamoDB table between 14:05 and 14:20. Point-in-time recovery is on. Other items received correct changes until 15:00, when the error was found, and these changes must not be lost. The application must continue to use the same table. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Read DynamoDB Streams from the last seven days, and apply the old image of each damaged item to the current table with a Lambda function.",
+        "why": "Le flux ne garde que 24 heures et doit avoir été activé avant."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Restore the table to 14:04 as a new table, and copy only the damaged items from the new table to the current one with a script.",
+        "why": "La restauration crée toujours une nouvelle table : on n'y prend que les éléments abîmés."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Restore the current table in place to 14:04 with point-in-time recovery, and ask the users to enter the changes that were made after this time again.",
+        "why": "La restauration sur place n'existe pas, et les bons changements seraient perdus."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Restore the table to 14:04 as a new table, and change the application so that it uses the new table instead of the current one from now on.",
+        "why": "Les bons changements jusqu'à 15 h 00 seraient perdus."
+      }
+    ],
+    "clues": [
+      "Other items received correct changes",
+      "must continue to use the same table",
+      "Point-in-time recovery is on"
+    ],
+    "takeaway": "PITR de DynamoDB : à la seconde près, sur 35 jours, toujours vers une nouvelle table.",
+    "twist": "Et si la table entière avait été supprimée ? DynamoDB garde une sauvegarde système pendant 35 jours si PITR était actif.",
+    "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Point-in-time-recovery.html"
+  },
+  {
+    "id": "d4-42",
+    "domain": 4,
+    "task": "4.3",
+    "topic": "Un fichier supprimé qui reste dans la copie",
+    "stem": "A company replicates an Amazon S3 bucket to a second Region with a replication rule for the whole bucket. During a recovery test, the team sees that files that users deleted in the first Region are still visible in the second one, and the application shows old documents. The deletions of the users must appear in the second Region too. However, if an attacker deletes a specific version permanently in the first Region, the copy of this version must stay. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run an S3 Batch Operations job every night that deletes from the second bucket the objects that are missing from an inventory of the first bucket.",
+        "why": "Le retard irait jusqu'à un jour, et une attaque serait recopiée."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Turn on delete marker replication in the replication rule.",
+        "why": "Les marqueurs de suppression sont répliqués, jamais la suppression définitive d'une version."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Turn off S3 Versioning in the two buckets, so that a deletion removes the object in the source and then in the destination of the rule.",
+        "why": "La réplication exige le versioning, et les copies protégées disparaîtraient."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add a lifecycle rule to the destination bucket that expires the objects after 30 days, so that the deleted files disappear from the second Region.",
+        "why": "La règle supprimerait aussi les fichiers valides."
+      }
+    ],
+    "clues": [
+      "still visible in the second one",
+      "deletes a specific version permanently",
+      "copy of this version must stay"
+    ],
+    "takeaway": "Réplication S3 : marqueurs de suppression en option, suppressions de versions jamais répliquées.",
+    "twist": "Et avec une règle filtrée par étiquette ? La réplication des marqueurs n'y est pas possible.",
+    "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/delete-marker-replication.html"
   }
 ]

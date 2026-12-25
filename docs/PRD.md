@@ -103,8 +103,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Complet : 75 questions, 180 minutes. Court : 25 questions, 60 minutes.
 - Répartition officielle : architecture 25 %, sécurité 25 %, coûts 15 %, résilience et
   migration 15 %, opérations 20 %.
-- 75 questions sont **réservées** à l'examen complet : elles n'apparaissent ni dans l'entraînement, ni dans le format
-  court, ni dans la liste d'un sujet. Le premier examen complet ne contient donc que des questions jamais vues.
+- 225 questions sont **réservées** à l'examen complet : elles n'apparaissent ni dans l'entraînement, ni dans le format
+  court, ni dans la liste d'un sujet. Les trois premiers examens complets ne contiennent donc que des questions jamais vues.
 - Les examens suivants prennent d'abord les questions jamais vues, puis les moins vues. L'écran annonce combien sont nouvelles.
 - Une question réservée ratée entre ensuite dans la révision espacée. Elle ne compte pas dans la préparation.
 - Aucune correction avant la fin. Reprise possible, questions à marquer.
@@ -129,8 +129,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 | Contenu | Quantité |
 |---|---|
-| Questions d'entraînement | 243 (87, 52, 34, 30 et 40 pour les domaines 1 à 5) |
-| Questions réservées à l'examen complet | 75 (19, 19, 11, 11 et 15) |
+| Questions d'entraînement | 300 (87, 72, 44, 42 et 55 pour les domaines 1 à 5) |
+| Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) |
 | Sujets | 31 |
 | Réponses de FAQ | 700 |
 | Objets à connaître | 938 |
@@ -175,7 +175,7 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 
 ## 10. Pistes suivantes (à valider)
 
-1. Deux autres examens complets réservés, puis plus de questions d'entraînement dans les domaines 2 et 5.
+1. Relecture des questions par une personne certifiée, puis correction de celles qui sont signalées.
 2. Signaler une erreur depuis la FAQ.
 3. Revue régulière des chiffres et des limites AWS.
 

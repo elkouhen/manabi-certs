@@ -417,11 +417,11 @@ mod tests {
         }
     }
 
-    /// Un premier examen complet ne contient que des questions jamais vues.
+    /// Les trois premiers examens complets ne contiennent que des questions jamais vues.
     #[test]
-    fn the_reserve_is_one_full_exam() {
+    fn the_reserve_is_three_full_exams() {
         for (d, need) in DOMAINS.iter().zip(crate::select::EXAM_MIX) {
-            assert_eq!(BANK.iter().filter(|q| q.domain == *d && q.reserved()).count(), need, "domaine {d}");
+            assert_eq!(BANK.iter().filter(|q| q.domain == *d && q.reserved()).count(), need * 3, "domaine {d}");
         }
     }
 

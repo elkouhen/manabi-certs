@@ -171,7 +171,7 @@ mod tests {
         assert_eq!((start.done, start.total, start.cards, start.questions), (0, 31, 0, 0));
         assert_eq!(start.next.unwrap().id, "iam");
 
-        let iam = answered("iam", &[(true, true); 15]);
+        let iam = answered("iam", &[(true, true); 40]);
         assert_eq!(plan(&iam, &[], today()).next.unwrap().id, "organizations");
 
         let all: Vec<_> = bank::TOPICS.iter().flat_map(|t| answered(&t.id, &[(true, true); 40])).collect();

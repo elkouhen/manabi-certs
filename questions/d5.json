@@ -1692,5 +1692,620 @@
     "takeaway": "Métriques en continu vers un outil tiers : metric stream avec Firehose.",
     "twist": "Et pour envoyer des logs ? Ce serait un subscription filter vers Firehose.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html"
+  },
+  {
+    "id": "d5-41",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Deux piles trop liées",
+    "stem": "A network stack exports the ID of a subnet, and 25 application stacks import it with Fn::ImportValue. The network team must replace the subnet, but the update fails, because the export is in use. The teams do not deploy at the same time, and the network team wants to change such values without waiting for 25 other teams. Each application must use the new value at its next deployment. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Convert the 25 application stacks and the network stack into nested stacks of one parent stack, and update the parent stack for each change.",
+        "why": "Toutes les équipes dépendraient d'un même déploiement."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add a DependsOn attribute for the network stack to each application stack, so that CloudFormation updates the stacks in the correct order.",
+        "why": "DependsOn ne vaut qu'à l'intérieur d'une pile."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Write the subnet ID to an AWS Systems Manager parameter in the network stack, and read this parameter in the application stacks.",
+        "why": "Un paramètre peut changer à tout moment, alors qu'un export utilisé est verrouillé."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Delete the export with a change set that ignores the dependencies, replace the subnet, and create the export again with the same name afterward.",
+        "why": "CloudFormation refuse de supprimer un export importé."
+      }
+    ],
+    "clues": [
+      "the export is in use",
+      "without waiting for 25 other teams",
+      "at its next deployment"
+    ],
+    "takeaway": "Export CloudFormation : lien fort, verrouillé tant qu'il sert. Paramètre SSM : lien souple.",
+    "twist": "Et si changer la valeur par surprise était dangereux ? L'export devient alors une protection utile.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-exports.html"
+  },
+  {
+    "id": "d5-42",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "« Créé » ne veut pas dire « prêt »",
+    "stem": "An AWS CloudFormation stack creates an Amazon EC2 instance that installs software for ten minutes with its user data. CloudFormation marks the instance as complete as soon as it runs, and creates the next resources, which fail because the software is not ready. Sometimes the installation itself fails, but the stack still has the status CREATE_COMPLETE. The stack must wait for a successful installation, and it must roll back if the installation fails. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Add a DependsOn attribute for the instance to the next resources, so that CloudFormation creates them only when the instance is ready to be used.",
+        "why": "DependsOn attend que l'instance existe, pas que le logiciel soit installé."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Add a CreationPolicy with a timeout to the instance, and send a success or failure signal with cfn-signal at the end of the installation.",
+        "why": "CloudFormation attend le signal : un échec ou un délai dépassé annule la création."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a Lambda function that waits for 15 minutes as a custom resource between the instance and the next resources of the stack in the template.",
+        "why": "Une attente fixe ne détecte pas un échec, et Lambda s'arrête à 15 minutes."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add a stack policy that protects the instance during the installation, and increase the timeout of the stack creation to 60 minutes in the console.",
+        "why": "Une politique de pile limite les mises à jour, elle n'attend rien."
+      }
+    ],
+    "clues": [
+      "as soon as it runs",
+      "installation itself fails",
+      "must roll back"
+    ],
+    "takeaway": "Attendre un logiciel, pas seulement une instance : CreationPolicy et cfn-signal.",
+    "twist": "Et pour un groupe Auto Scaling mis à jour ? Une UpdatePolicy qui attend les signaux des instances.",
+    "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-creationpolicy.html"
+  },
+  {
+    "id": "d5-43",
+    "domain": 5,
+    "task": "5.1",
+    "topic": "Ranger mille paramètres",
+    "stem": "A company stores 1,200 configuration values in AWS Systems Manager Parameter Store with names such as \"dbhost_prod2\". Applications read each value with a separate call, and they reach the API rate limit at startup. The IAM policies list hundreds of parameter names. The company wants each application to read all of its own values with few calls, for one environment only, and it wants short policies that also work for future values. Passwords must be encrypted. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Move the values to the environment variables of the tasks in the infrastructure templates, and encrypt the templates with an AWS KMS key in the repository.",
+        "why": "Chaque changement demanderait un déploiement, avec des mots de passe dans le code."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Name the parameters as paths such as /app/prod/db/host, read them with GetParametersByPath, allow each role its own path, and use SecureString for passwords.",
+        "why": "Une hiérarchie se lit par lot et s'autorise par préfixe, valeurs futures comprises."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Keep the names, increase the throughput limit of Parameter Store, and generate the policies with a script that reads the list of the names each night.",
+        "why": "Les appels et les politiques resteraient aussi nombreux."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Store all of the values of the company in one advanced parameter of 8 KB in JSON format, and give all of the applications read access to this parameter.",
+        "why": "Chaque application verrait tout, et la taille ne suffirait pas."
+      }
+    ],
+    "clues": [
+      "separate call",
+      "for one environment only",
+      "also work for future values"
+    ],
+    "takeaway": "Parameter Store : noms en chemins, lecture et droits par préfixe, SecureString pour les secrets.",
+    "twist": "Et pour renouveler les mots de passe seuls ? Secrets Manager, avec sa rotation.",
+    "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-paramstore-hierarchies.html"
+  },
+  {
+    "id": "d5-44",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Des builds qui recommencent tout",
+    "stem": "An AWS CodeBuild project builds a container image 80 times a day. Each build downloads 1.5 GB of libraries, although they change once a month, and builds again all of the layers of the image. A build takes 14 minutes. The builds often run one after the other during working hours. The team wants shorter and cheaper builds without a change of the build service. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Run the project in a private subnet of a VPC with a NAT gateway, so that the downloads of the libraries use the private network of AWS.",
+        "why": "Le téléchargement demeure, avec des frais de NAT en plus."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the compute type of the project to the largest size, so that the downloads and the build of the layers use more CPU and more memory.",
+        "why": "Plus cher par minute, et tout serait encore téléchargé."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Store the libraries in the Git repository next to the code, so that they are already present in the source of each build of the image.",
+        "why": "Le dépôt grossirait de 1,5 Go, téléchargés à chaque build."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Turn on caching for the project, with the Docker layer cache mode and a custom cache for the folder of the libraries.",
+        "why": "Les couches et les bibliothèques inchangées sont réutilisées d'un build à l'autre."
+      }
+    ],
+    "clues": [
+      "they change once a month",
+      "layers of the image",
+      "one after the other"
+    ],
+    "takeaway": "Build CodeBuild lent et répétitif : cache local (couches Docker, dossiers) ou cache S3.",
+    "twist": "Et si les builds sont espacés de plusieurs heures ? Le cache S3 : le cache local ne dure pas.",
+    "doc": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-caching.html"
+  },
+  {
+    "id": "d5-45",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Un jeton personnel dans le pipeline",
+    "stem": "AWS CodePipeline reads the code of a company from GitHub with the personal access token of an employee. The employee left the company, the token was deleted, and all of the pipelines stopped. The company wants an access that does not depend on a person, that starts the pipeline at each push without polling, and that is limited to some repositories. It does not want to store or rotate a secret. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Create a shared GitHub user for the company, and store its SSH key in an Amazon S3 bucket that is encrypted with a customer managed KMS key.",
+        "why": "Il y aurait toujours un secret de longue durée à gérer."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a personal access token with the account of a manager, and store it in AWS Secrets Manager with a reminder to renew it every 90 days.",
+        "why": "Le même problème reviendrait au départ de cette personne."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Copy the repositories to an Amazon S3 bucket every five minutes with a scheduled AWS CodeBuild project, and use the bucket as the pipeline source.",
+        "why": "C'est de l'interrogation répétée, et la copie a besoin d'un accès aussi."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create an AWS CodeConnections connection to GitHub, install its app on the chosen repositories, and use it as the source of the pipelines.",
+        "why": "La connexion repose sur une application GitHub, sans jeton personnel ni secret à gérer."
+      }
+    ],
+    "clues": [
+      "does not depend on a person",
+      "without polling",
+      "does not want to store or rotate a secret"
+    ],
+    "takeaway": "Relier CodePipeline ou CodeBuild à GitHub, GitLab ou Bitbucket : AWS CodeConnections.",
+    "twist": "Et dans l'autre sens, GitHub Actions vers AWS ? OIDC avec un rôle IAM.",
+    "doc": "https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html"
+  },
+  {
+    "id": "d5-46",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Une étiquette qui change de contenu",
+    "stem": "A company deploys containers with the image tag \"v2.4\". During an incident, the team finds that two tasks with the same tag run different code, because a developer pushed a new image with the same tag to Amazon ECR. The company must be sure that a version tag always points to the same image, and that each running task uses exactly the image that was tested. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn on enhanced scanning for the repository, and compare the findings of the two images to detect that the content of a tag has changed.",
+        "why": "L'analyse trouve des vulnérabilités, elle n'interdit pas une réécriture."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add a lifecycle policy to the repository that deletes the untagged images after one day, so that only the latest image of each tag remains.",
+        "why": "On effacerait l'ancienne image sans empêcher la réécriture."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on tag immutability for the repository, and deploy the images by their digest in the task definitions.",
+        "why": "Une étiquette ne peut plus être réécrite, et le condensé désigne un contenu unique."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use the tag \"latest\" for all of the deployments, and force a new deployment of the service after each push so that all of the tasks are identical.",
+        "why": "Rien ne dirait plus quelle version a été testée."
+      }
+    ],
+    "clues": [
+      "two tasks with the same tag run different code",
+      "always points to the same image",
+      "exactly the image that was tested"
+    ],
+    "takeaway": "Image fiable : étiquettes immuables dans ECR, déploiement par condensé (digest).",
+    "twist": "Et pour prouver que l'image vient du pipeline ? La signer avec AWS Signer.",
+    "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+  },
+  {
+    "id": "d5-47",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Compter une erreur dans les journaux",
+    "stem": "An old application writes text logs to Amazon CloudWatch Logs. When a payment fails, the log contains the words \"PAYMENT_DECLINED\" and a code. The code of the application cannot change. The team wants an alarm when there are more than 50 of these errors in five minutes, and a graph of the next months. It wants the lowest cost and no server or function. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Schedule a CloudWatch Logs Insights query every minute with Amazon EventBridge, and send an email when the result of the query is higher than 50.",
+        "why": "Chaque requête relit et facture les données."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Add a subscription filter that sends all of the log lines to a Lambda function, which counts the errors and publishes a metric with the AWS SDK.",
+        "why": "C'est une fonction à écrire et à payer."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create a metric filter on the log group that counts the pattern, and create an alarm on this metric.",
+        "why": "Le filtre transforme chaque nouvelle ligne trouvée en point de métrique, sans code."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Change the application so that it writes its logs in the embedded metric format, and let CloudWatch create the metric from each line of the log.",
+        "why": "Le code ne peut pas changer."
+      }
+    ],
+    "clues": [
+      "code of the application cannot change",
+      "more than 50 of these errors in five minutes",
+      "no server or function"
+    ],
+    "takeaway": "Texte dans un journal vers métrique : filtre de métrique. Il ne compte que les événements à venir.",
+    "twist": "Et pour connaître le nombre du mois passé ? Une requête Logs Insights : le filtre n'est pas rétroactif.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html"
+  },
+  {
+    "id": "d5-48",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Trop de traces, et pas les bonnes",
+    "stem": "A company sends 100% of its requests to AWS X-Ray, and the cost is too high. Most of the traces are health checks, which nobody reads. The team wants to keep all of the traces of the payment path, 5% of the other requests, and no health checks. It wants to change these values during an incident without a new deployment of its 60 services, which use the X-Ray SDK and the AWS Distro for OpenTelemetry. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Add a local sampling file with the three rates to the code of each of the 60 services, and update the file when an incident requires more traces.",
+        "why": "Chaque changement demanderait 60 déploiements."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Keep all of the traces, and delete the traces of the health checks every night with a scheduled Lambda function to reduce the cost of the storage.",
+        "why": "On paie l'enregistrement, et X-Ray ne supprime pas de traces à la demande."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Use X-Ray groups with a filter expression for the payment path, and turn off the tracing of the services that are not part of a group.",
+        "why": "Un groupe filtre l'affichage, pas la collecte."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create X-Ray sampling rules with priorities for the payment path, the health checks, and the default traffic.",
+        "why": "Les services lisent ces règles centrales, modifiables à tout moment sans déploiement."
+      }
+    ],
+    "clues": [
+      "all of the traces of the payment path",
+      "no health checks",
+      "without a new deployment"
+    ],
+    "takeaway": "Coût des traces : règles d'échantillonnage centrales de X-Ray, par chemin et par priorité.",
+    "twist": "Et pour garder plus de traces pendant une anomalie ? Augmenter le taux de la règle, puis le réduire.",
+    "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html"
+  },
+  {
+    "id": "d5-49",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Une alarme muette quand tout s'arrête",
+    "stem": "A script sends a custom metric \"OrdersProcessed\" to Amazon CloudWatch every minute. An alarm must notify the team when fewer than ten orders are processed in five minutes. Last night, the server with the script stopped completely. No data arrived, the alarm stayed in the INSUFFICIENT_DATA state, and nobody was notified. The team must be notified in this situation too. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Set the alarm to treat missing data as breaching.",
+        "why": "L'absence de données compte alors comme un dépassement, et l'alarme se déclenche."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Change the statistic of the alarm from \"Sum\" to \"Average\", so that the minutes without data have a value of zero.",
+        "why": "Une statistique ne crée pas de valeurs manquantes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Set the alarm to treat missing data as not breaching, and reduce the period of the alarm from five minutes to one minute.",
+        "why": "L'alarme resterait verte pendant la panne."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Turn on detailed monitoring for the server, so that CloudWatch receives the custom metric every minute even if the script stops.",
+        "why": "La surveillance détaillée concerne les métriques d'EC2, pas celles du script."
+      }
+    ],
+    "clues": [
+      "No data arrived",
+      "INSUFFICIENT_DATA",
+      "notified in this situation too"
+    ],
+    "takeaway": "Alarme sur un signal régulier : traiter l'absence de données comme un dépassement.",
+    "twist": "Et pour une métrique d'erreurs, publiée seulement en cas d'erreur ? L'inverse : absence = pas de dépassement.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html"
+  },
+  {
+    "id": "d5-50",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Être prévenu d'une action sensible",
+    "stem": "The security team of a company must receive a message within minutes when someone changes an IAM policy or a security group in any of its 40 accounts. An organization trail in AWS CloudTrail already sends its events to one log group in Amazon CloudWatch Logs in the security account. The team wants a solution in this one account, without a deployment in the others and without a function to maintain. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": true,
+        "text": "Create metric filters for these API calls on the central log group, with CloudWatch alarms that notify an Amazon SNS topic.",
+        "why": "Les événements de tous les comptes arrivent déjà dans ce groupe : un filtre et une alarme suffisent."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Run an Amazon Athena query on the bucket of the trail every morning, and send the list of the changes of the previous day to the security team.",
+        "why": "Un jour de retard, au lieu de quelques minutes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Turn on AWS Config in the 40 accounts, and read the timeline of the IAM policies and of the security groups in the aggregator each hour.",
+        "why": "Il faudrait déployer dans chaque compte et lire à la main."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create an Amazon EventBridge rule for these API calls in the default event bus of the security account, with an Amazon SNS topic as the target.",
+        "why": "Ce bus ne reçoit que les appels de son propre compte."
+      }
+    ],
+    "clues": [
+      "any of its 40 accounts",
+      "already sends its events to one log group",
+      "without a deployment in the others"
+    ],
+    "takeaway": "Alerte sur un appel d'API : filtre de métrique sur le journal de CloudTrail, puis alarme et SNS.",
+    "twist": "Et pour corriger aussitôt ? Une règle EventBridge dans chaque compte, qui transmet au bus central.",
+    "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html"
+  },
+  {
+    "id": "d5-51",
+    "domain": 5,
+    "task": "5.3",
+    "topic": "Des recherches lentes et chères dans les journaux",
+    "stem": "A company keeps 20 TB of JSON logs from 300 services in Amazon CloudWatch Logs in a central account. During an incident, the engineers search a request ID in all of the log groups with CloudWatch Logs Insights. Each search reads all of the data, takes minutes, and costs a lot. The engineers want to keep the same tool and all of the data. Almost all of the searches use the same two fields, requestId and customerId. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Move all of the log groups to the Infrequent Access log class, because the price of the ingestion of the logs in this class is lower.",
+        "why": "L'ingestion baisse, mais chaque recherche lit toujours tout."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Create a metric filter for each request ID, and search the metric with this name in CloudWatch before the search in the log groups.",
+        "why": "Une métrique par requête est impossible et ruineuse."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Reduce the retention of the log groups to three days, so that each query has less data to read, and export the older logs to Amazon S3.",
+        "why": "Les ingénieurs veulent garder toutes les données dans l'outil."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create a field index policy for the two fields at the account level, and use these fields in the queries.",
+        "why": "L'index évite de lire les événements qui n'ont pas la valeur cherchée : plus rapide et moins cher."
+      }
+    ],
+    "clues": [
+      "reads all of the data",
+      "same two fields",
+      "keep the same tool and all of the data"
+    ],
+    "takeaway": "Recherches répétées sur les mêmes champs : index de champs dans CloudWatch Logs.",
+    "twist": "Et les journaux arrivés avant la création de l'index ? Ils ne sont pas indexés : créer l'index tôt.",
+    "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+  },
+  {
+    "id": "d5-52",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Ne plus choisir les types d'instances",
+    "stem": "A company uses an Auto Scaling group with Spot and On-Demand Instances. The launch configuration lists six instance types that were chosen three years ago. The group often cannot launch enough instances, because these types have no capacity, and the team never adds the new generations. The application runs on any x86 instance with 8 to 16 vCPUs and at least 32 GB of memory. The company wants the group to use new types automatically. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Use only the largest instance type of the current generation, and reduce the number of instances, because larger instances always have more capacity.",
+        "why": "Un seul type augmente le risque de manque de capacité."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Buy On-Demand Capacity Reservations for the maximum size of the group, so that the six current types are available at any time in each zone.",
+        "why": "On paierait la capacité maximale en permanence, avec d'anciens types."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Use attribute-based instance type selection in the mixed instances policy, with the required vCPUs, memory, and CPU manufacturers.",
+        "why": "Le groupe utilise tous les types qui correspondent aux critères, nouvelles générations comprises."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Add twenty more instance types to the list by hand, and create a reminder for the team to review the list at the start of each year.",
+        "why": "La liste vieillirait encore."
+      }
+    ],
+    "clues": [
+      "these types have no capacity",
+      "8 to 16 vCPUs and at least 32 GB",
+      "use new types automatically"
+    ],
+    "takeaway": "Décrire le besoin plutôt que les types : sélection d'instances par attributs.",
+    "twist": "Et pour accepter aussi Graviton ? Il faut une AMI Arm : un second modèle de lancement dans la politique mixte.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html"
+  },
+  {
+    "id": "d5-53",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Des événements perdus en silence",
+    "stem": "An Amazon EventBridge rule sends orders to a Lambda function in another team's account. After a change of the permissions of the function, EventBridge could not deliver the events. Nobody noticed for two days, and the orders were lost. The company must keep each event that cannot be delivered, know why it failed, and be warned. The events must be delivered again after the correction. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Send the events of the rule to an Amazon CloudWatch Logs log group as a second target, and read the log group every morning to compare the orders.",
+        "why": "Les commandes sont gardées, mais rien ne dit lesquelles ont échoué."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Configure an Amazon SQS dead-letter queue on the target of the rule, and create an alarm on the number of messages in the queue.",
+        "why": "La file garde l'événement et la cause de l'échec, au-delà des 24 heures d'essais."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Configure a dead-letter queue on the Lambda function, and create an alarm on the errors of the function in the account of the other team.",
+        "why": "La fonction n'a jamais été appelée : sa file resterait vide."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Increase the maximum age of the event and the number of retries in the retry policy of the target to the highest values that EventBridge accepts.",
+        "why": "Le maximum est de 24 heures, et une erreur de droits n'est pas réessayée."
+      }
+    ],
+    "clues": [
+      "could not deliver the events",
+      "know why it failed",
+      "delivered again after the correction"
+    ],
+    "takeaway": "Deux échecs, deux files : cible EventBridge injoignable, puis fonction en erreur.",
+    "twist": "Et pour rejouer aussi des événements bien livrés ? Une archive sur le bus.",
+    "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+  },
+  {
+    "id": "d5-54",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Un pic connu deux mois à l'avance",
+    "stem": "An online exam platform runs in an Auto Scaling group with a target tracking policy at 50% CPU. Exams start at 8:00 in the local time of Paris on some days that the company knows two months before. The number of users goes from 100 to 30,000 in two minutes, and new instances need six minutes to be ready. After the start, the load changes in a way that is difficult to know. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Replace the target tracking policy with a predictive scaling policy, which learns the exam days from the load of the last 14 days of the group.",
+        "why": "Des jours irréguliers ne forment pas un cycle à prévoir."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Reduce the target value of the policy to 20% CPU, so that the group starts to launch new instances earlier when the users arrive on the platform.",
+        "why": "Le pic dure deux minutes, et les instances en demandent six."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Add a step scaling policy that launches 50 instances when the CPU exceeds 80%, and reduce the cooldown of the group to zero seconds.",
+        "why": "La réaction arriverait encore après le début."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Add scheduled actions in the Paris time zone that increase the minimum capacity at 7:45 on exam days, and keep the target tracking policy.",
+        "why": "L'action planifiée prépare le début connu, le suivi de cible gère la suite."
+      }
+    ],
+    "clues": [
+      "knows two months before",
+      "in two minutes",
+      "difficult to know"
+    ],
+    "takeaway": "Pic connu d'avance : action planifiée. Cycle régulier : prédictif. Imprévu : suivi de cible. Ils se combinent.",
+    "twist": "Et pour revenir ensuite à la normale ? Une seconde action qui réduit le minimum après le début.",
+    "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html"
+  },
+  {
+    "id": "d5-55",
+    "domain": 5,
+    "task": "5.4",
+    "topic": "Une instance neuve aussitôt débordée",
+    "stem": "A Java application runs behind an Application Load Balancer. When a new instance passes its health check, it immediately receives the same number of requests as the others. For about three minutes, its caches are empty and its answers are very slow, and some requests fail. After this time, the instance works normally. The load balancer uses the round robin algorithm. The team cannot change the application. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Turn on sticky sessions for the target group with a duration of 180 seconds, so that the current users stay on the instances that are already warm.",
+        "why": "Les nouveaux utilisateurs arriveraient toujours en masse sur la nouvelle instance."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the deregistration delay of the target group to 180 seconds, so that the new instance has more time before it receives requests.",
+        "why": "Ce délai concerne les cibles qui partent."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Turn on slow start mode for the target group with a duration of 180 seconds.",
+        "why": "La part de trafic augmente peu à peu pendant l'échauffement de la nouvelle cible."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Reduce the interval of the health checks to five seconds, so that the load balancer removes the new instance quickly when its answers are slow.",
+        "why": "L'instance serait retirée, puis remise, sans jamais s'échauffer."
+      }
+    ],
+    "clues": [
+      "caches are empty",
+      "round robin",
+      "cannot change the application"
+    ],
+    "takeaway": "Nouvelle cible à échauffer : slow start du groupe cible (30 à 900 secondes).",
+    "twist": "Et avec l'algorithme des requêtes en attente les plus faibles ? Slow start n'y est pas disponible.",
+    "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
   }
 ]
