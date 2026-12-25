@@ -148,6 +148,10 @@ impl Db {
         self.send(self.request(Method::POST, &format!("rpc/{function}")).json(args)).await
     }
 
+    pub async fn delete<T: DeserializeOwned>(&self, path: &str) -> Result<Vec<T>> {
+        self.send(self.request(Method::DELETE, path).header("Prefer", "return=representation")).await
+    }
+
     /// Insère et renvoie les lignes écrites. `resolution` : `ignore-duplicates`
     /// (une ligne déjà présente n'est pas renvoyée) ou `merge-duplicates`.
     pub async fn insert<B: Serialize + ?Sized, T: DeserializeOwned>(

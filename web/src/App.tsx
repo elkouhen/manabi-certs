@@ -14,6 +14,7 @@ import { Path, PathStep } from './Path'
 import { Profile } from './Profile'
 import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
+import { WantedProvider } from './Wanted'
 
 const TABS = [
   { to: '', label: 'Accueil', icon: 'home' },
@@ -25,7 +26,6 @@ const TABS = [
 
 export function App() {
   const [auth, setAuth] = useState<AuthSession | null | undefined>(undefined)
-  const [route, go] = useRoute()
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, session) => setAuth(session))
@@ -50,6 +50,11 @@ export function App() {
   if (auth === undefined) return null
   if (!auth) return <Auth />
   if (access?.suspended) return <Suspended />
+  return <WantedProvider admin={access?.admin ?? false}><Pages auth={auth} access={access} /></WantedProvider>
+}
+
+function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
+  const [route, go] = useRoute()
 
   const [page, arg, id, ...rest] = route.split('/')
   if (page === 'session') {

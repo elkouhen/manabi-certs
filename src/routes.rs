@@ -37,6 +37,8 @@ pub fn router(config: Config) -> Router {
         .route("/api/me", get(me).delete(delete_me))
         .route("/api/admin/users", get(admin_users))
         .route("/api/admin/users/{id}", put(admin_suspend).delete(admin_delete))
+        .route("/api/admin/details", get(wanted).post(want))
+        .route("/api/admin/details/{id}", delete(unwant))
         .route("/api/admin/reports", get(admin_reports))
         .route("/api/admin/reports/{id}", delete(admin_resolve))
         .route("/api/topics/{id}", get(topic))
@@ -328,6 +330,39 @@ async fn admin_suspend(user: User, Path(id): Path<String>, Json(body): Json<Susp
 
 async fn admin_delete(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
     admin::act(&user.db, "admin_delete", json!({ "target": check_uuid(&id)? })).await.map(Json)
+}
+
+/// Éléments de la FAQ à mieux documenter. La base ne les montre qu'à l'administrateur.
+async fn wanted(user: User) -> Result<Json<Vec<Value>>> {
+    let mut rows: Vec<Value> =
+        user.db.select("doc_requests?select=id,topic,label&order=created_at,id").await?;
+    for row in &mut rows {
+        row["name"] = json!(row["topic"].as_str().and_then(bank::topic).map(|t| &t.name));
+    }
+    Ok(Json(rows))
+}
+
+#[derive(Deserialize)]
+struct WantBody {
+    topic: String,
+    label: String,
+}
+
+async fn want(user: User, Json(body): Json<WantBody>) -> Result<Json<Value>> {
+    // L'interface affiche des espaces insécables, absentes du contenu.
+    let label = body.label.replace('\u{a0}', " ");
+    if !bank::has_entry(&body.topic, &label) {
+        return Err(ApiError::NotFound);
+    }
+    let row = json!({ "topic": body.topic, "label": label });
+    let _: Vec<Value> =
+        user.db.insert("doc_requests?on_conflict=topic,label", &row, "merge-duplicates").await?;
+    Ok(Json(json!({ "ok": true })))
+}
+
+async fn unwant(user: User, Path(id): Path<i64>) -> Result<Json<Value>> {
+    let _: Vec<Value> = user.db.delete(&format!("doc_requests?id=eq.{id}")).await?;
+    Ok(Json(json!({ "ok": true })))
 }
 
 /// Signalements en attente, avec l'énoncé pour les comprendre sans chercher.

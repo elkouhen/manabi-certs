@@ -95,6 +95,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ### 6.7 Administration
 - Console visible du seul administrateur : comptes, dernière activité, préparation, recherche.
 - Suspendre (la progression est gardée), rétablir, supprimer après confirmation.
+- Un drapeau sur chaque élément de la FAQ demande plus de détails. La liste des demandes guide les mises à jour.
 - Signalements en attente, avec l'énoncé, à marquer comme traités.
 - L'administrateur ne peut être ni suspendu ni supprimé. Un compte suspendu perd l'accès aussitôt.
 
@@ -151,6 +152,7 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 | Contenu | Fichiers JSON versionnés, intégrés à l'API |
 
 Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (cartes et lectures),
+`doc_requests` (éléments à mieux documenter),
 `allowed_emails` (inutilisée tant que les inscriptions sont ouvertes). Hors de l'API : `private.admin` et
 `private.suspensions`. L'état du parcours est calculé depuis `reviews` et `learning`.
 

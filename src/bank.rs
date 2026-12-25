@@ -141,6 +141,16 @@ pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../questions/faq.json")).expect("FAQ JSON valide")
 });
 
+/// L'élément de la FAQ d'un sujet qui porte ce nom : objet, question, chiffre ou architecture.
+pub fn has_entry(topic: &str, label: &str) -> bool {
+    FAQ.get(topic).is_some_and(|f| {
+        f.objects.iter().any(|o| o.name == label)
+            || f.items.iter().any(|i| i.q == label)
+            || f.numbers.iter().any(|n| n.what == label)
+            || f.architectures.iter().any(|a| a.name == label)
+    })
+}
+
 pub fn topic(id: &str) -> Option<&'static Topic> {
     TOPICS.iter().find(|t| t.id == id)
 }
@@ -159,6 +169,20 @@ pub fn domain_size(domain: u8) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_faq_entry_can_be_flagged() {
+        for (topic, f) in FAQ.iter() {
+            let labels = f.objects.iter().map(|o| &o.name)
+                .chain(f.items.iter().map(|i| &i.q))
+                .chain(f.numbers.iter().map(|n| &n.what))
+                .chain(f.architectures.iter().map(|a| &a.name));
+            for label in labels {
+                assert!(has_entry(topic, label) && !label.contains('\u{a0}') && label.chars().count() <= 300, "{label}");
+            }
+        }
+        assert!(!has_entry("iam", "inconnu") && !has_entry("inconnu", "Role"));
+    }
     use std::collections::HashSet;
 
     #[test]

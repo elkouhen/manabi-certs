@@ -58,5 +58,13 @@ signalements. Les droits sont vérifiés par la base. Pour désigner l'administr
 supabase db query --remote=<ref> "insert into private.admin (user_id) select id from auth.users where email = 'adresse@exemple.fr'"
 ```
 
+Dans la FAQ, l'administrateur touche le drapeau d'un élément pour demander plus de détails. Pour lire les demandes
+avant d'enrichir `questions/faq.json`, puis les retirer une fois la mise à jour en ligne :
+
+```bash
+supabase db query --remote=<ref> --read-only "select id, topic, label from public.doc_requests order by topic, id"
+supabase db query --remote=<ref> "delete from public.doc_requests where id in (…)"
+```
+
 Pour réserver les inscriptions à la table `allowed_emails`, activer `auth.hook.before_user_created` dans
 `supabase/config.toml`, puis `supabase config push`.

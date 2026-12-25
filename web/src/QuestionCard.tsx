@@ -100,7 +100,7 @@ function FaqDialog({ id, name, close }: { id: string; name: string; close: () =>
     <dialog ref={box} className="sheet" aria-label={`FAQ : ${name}`} onClose={close}>
       <h2>{name}</h2>
       {error ? <><p role="alert">{error}</p><button className="secondary" onClick={reload}>Réessayer</button></>
-        : data ? <FaqList faq={data.faq} /> : <p className="hint">Chargement…</p>}
+        : data ? <FaqList topic={id} faq={data.faq} /> : <p className="hint">Chargement…</p>}
       <button className="primary" onClick={() => box.current?.close()}>Revenir à la correction</button>
     </dialog>
   )

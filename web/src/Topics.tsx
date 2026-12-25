@@ -105,7 +105,7 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
         <a href={`#/sujets/${id}`} aria-current={faq ? undefined : 'page'}>{plural(data.questions.length, 'question')}</a>
         <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} réponses</a>
       </nav>
-      {faq ? <FaqList faq={data.faq} /> : <>
+      {faq ? <FaqList topic={id} faq={data.faq} /> : <>
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>Session de {size} questions<Icon name="arrow" /></button>
       <div className="filters" role="group" aria-label="Filtrer les questions">
         {(Object.keys(FILTERS) as Filter[]).map((f) => (

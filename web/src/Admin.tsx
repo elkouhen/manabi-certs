@@ -3,6 +3,7 @@ import { api } from './api'
 import { daysUntil, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
+import { WantedList } from './Wanted'
 
 type Account = { id: string; email: string | null; created_at: string; last_day: string | null; suspended: boolean; is_admin: boolean; readiness: number }
 type Report = { id: number; email: string; question_id: string; message: string; created_at: string; stem: string | null }
@@ -22,6 +23,7 @@ export function Admin() {
     <main className="page">
       <a className="back" href="#/profil">Profil</a>
       <h1>Administration</h1>
+      <WantedList />
       <Reports />
       <Users />
     </main>

@@ -107,7 +107,7 @@ export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
     <main className="page">
       <a className="back" href="#/parcours">Ton parcours</a>
       <h1>{data.name}</h1>
-      <FaqList faq={data.faq} then={
+      <FaqList topic={id} faq={data.faq} then={
         <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>J'ai lu, mémoriser<Icon name="arrow" /></button>
       } />
       <a className="back" href={`#/session/parcours/${id}`}>Tu connais déjà ? Passe aux questions</a>

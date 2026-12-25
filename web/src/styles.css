@@ -204,7 +204,7 @@ legend { margin: 0 0.5rem 0.625rem; color: var(--soft); font-size: 0.9375rem; }
 .faq summary { min-height: 3.5rem; padding-block: 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq .icon { color: var(--soft); transition: transform 0.15s ease-out; }
-.faq[open] .icon { transform: rotate(45deg); }
+.faq[open] > summary .icon { transform: rotate(45deg); }
 .faq p { padding-bottom: 1rem; }
 .search { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding-inline: 1.125rem; border-radius: 1.625rem; background: var(--tile); color: var(--soft); }
 .search input { flex: 1; min-width: 0; min-height: 3.25rem; border: 0; background: none; color: var(--ink); outline: none; }
@@ -325,3 +325,17 @@ a.back[href^='#/']::before { content: ''; width: 0.5rem; height: 0.5rem; border:
 
 /* À l'accueil, le ciel reste visible derrière la barre, mais plus aucun mot lisible. */
 .home::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + 0.5rem); -webkit-backdrop-filter: blur(1.25rem); backdrop-filter: blur(1.25rem); mask-image: linear-gradient(transparent, #000 35%); -webkit-mask-image: linear-gradient(transparent, #000 35%); pointer-events: none; }
+
+/* Drapeau de l'administrateur : discret au repos, plein une fois la demande faite. */
+.want { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; border-radius: 1.375rem; color: var(--soft); }
+.want .icon { width: 1.125rem; height: 1.125rem; }
+.want[aria-pressed='true'] { color: var(--blue); }
+.want[aria-pressed='true'] .icon { fill: currentColor; }
+.objects > div:has(.want), .numbers > div:has(.want) { position: relative; padding-right: 2.5rem; }
+.objects .want, .numbers .want { position: absolute; top: -0.625rem; right: -0.75rem; }
+.numbers .want { top: 0.125rem; }
+.flow .want, details .want { justify-self: start; }
+details.row .want { margin-bottom: 0.875rem; }
+.wanted { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.375rem; }
+.wanted .want { flex: none; margin-right: -0.75rem; }
+.wanted > span { display: grid; min-width: 0; }
