@@ -16,15 +16,19 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 4. **Une liste est une surface**, avec des filets. Pas une pile de cartes.
 5. **Un seul bouton principal par écran.**
 6. **Cible tactile de 44 px au moins**, contraste de 4,5 au moins, animations coupées si le système le demande.
+7. **Un mouvement répond à un geste.** Une page se fond dans la suivante, la pastille glisse vers l'onglet touché, une fiche
+   s'ouvre, le signe juste ou faux tombe. Un seul moment plus ample : le ciel qui se dégage, au bilan et quand tu progresses.
+   Rien ne bouge seul, à part les nuages.
 
 ## Fichiers
 
 | Fichier (`web/src`) | Contenu |
 |---|---|
 | `styles/tokens.css` | Couleurs des deux thèmes, tailles, espacements, rayons, commandes |
-| `styles/base.css` | Éléments HTML, grille de page |
+| `styles/base.css` | Éléments HTML, grille de page, passage d'une page à l'autre |
 | `styles/components.css` | Horizon, surfaces, lignes, jauges, boutons, champs, navigation |
 | `styles/screens.css` | Ce qui ne sert qu'à un écran |
+| `hooks.ts` | Navigation en fondu, et dernière version connue des pages de lecture, affichée tout de suite puis mise à jour |
 | `ui.tsx` | `Horizon`, `Meter`, `Scale`, `LinkRow` |
 
 ## Écrans

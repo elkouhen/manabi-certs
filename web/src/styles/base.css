@@ -14,6 +14,11 @@ b, strong { font-weight: 600; }
 summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 0.0625em 0.125em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Une réponse s'ouvre, elle n'apparaît pas d'un coup. */
+:root { interpolate-size: allow-keywords; }
+::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.25s ease-out, content-visibility 0.25s allow-discrete; }
+/* À l'ouverture, le texte est là tout de suite : seule la hauteur s'anime. */
+[open]::details-content { block-size: auto; transition: block-size 0.25s ease-out; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 [tabindex='-1']:focus { outline: none; }
 
@@ -43,8 +48,15 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 .chapters > section { break-inside: avoid; display: grid; gap: var(--s3); padding-top: var(--s5); }
 .page.wide > :is(.search, .segments, .lead) { max-width: var(--reading, 40rem); }
 
+/* Passage d'une page à l'autre : un fondu court. La navigation reste en place. */
+::view-transition-old(root) { animation: 0.09s ease-in both leave; }
+::view-transition-new(root) { animation: 0.2s 0.05s ease-out both appear; }
+::view-transition-old(tabs) { display: none; }
+::view-transition-new(tabs) { animation: none; }
+@keyframes leave { to { opacity: 0; } }
+
 /* Attente : une surface qui respire, seulement si l'attente se remarque. */
 .page[aria-busy='true']::before { content: ''; order: 1; grid-column: 2; height: 14rem; border-radius: var(--r-m); background: var(--sunken); animation: wait 0.9s 0.25s ease-in-out infinite alternate both; }
 @keyframes wait { from { opacity: 0; } to { opacity: 0.7; } }
 
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::details-content { animation: none !important; transition: none !important; } }

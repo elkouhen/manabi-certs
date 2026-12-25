@@ -108,6 +108,11 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .option.wrong .letter { background: var(--bad); border-color: var(--bad); color: var(--bad-bg); }
 .option:is(.right, .wrong) [lang] { font-weight: 500; }
 .option.other [lang] { color: var(--soft); }
+/* La réponse tombe : le signe d'abord, l'explication ensuite. */
+.player .option:is(.right, .wrong) .letter { animation: stamp 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.player .why, .player .takeaway { animation: appear 0.35s 0.1s ease-out backwards; }
+.player .question { animation: appear 0.2s ease-out; }
+@keyframes stamp { from { transform: scale(0.5); } }
 .why { display: block; margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); font-size: var(--t-s); }
 .takeaway { background: var(--note); color: var(--on-note); }
 .takeaway > p:first-of-type { font-size: var(--t-l); line-height: 1.45; font-weight: 500; }

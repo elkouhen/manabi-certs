@@ -8,7 +8,7 @@ import { Retry } from './Retry'
 import { LinkRow } from './ui'
 
 export function Profile({ email, admin }: { email: string; admin: boolean }) {
-  const { data, error, reload } = useLoad<Dashboard>('dashboard')
+  const { data, error, reload } = useLoad<Dashboard>('dashboard', true)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [leaving, setLeaving] = useState(false)
   if (error) return <Retry message={error} retry={reload} />

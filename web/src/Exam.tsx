@@ -254,7 +254,7 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   const weak = [...(exam.by_domain ?? [])].sort((a, b) => b.total - b.correct - (a.total - a.correct))[0]
   return (
     <main className="page">
-      <Horizon clear={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
+      <Horizon from={0} clear={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
         <p><b className="figure">{exam.score}</b> {t('sur 1000, pour 750 requis', 'out of 1000, with 750 required')}</p>
       </Horizon>
       <p className="hint">{t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.')}</p>

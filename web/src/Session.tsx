@@ -171,7 +171,7 @@ function Done({ questions, answers, scope, again, go }: {
   const guided = !scope.kind && (scope.back === '' || scope.back === 'parcours')
   return (
     <main className="page">
-      <Horizon clear={(100 * score) / questions.length} title={level ? t('Ton point de départ', 'Your starting point') : title}>
+      <Horizon from={0} clear={(100 * score) / questions.length} title={level ? t('Ton point de départ', 'Your starting point') : title}>
         <p><b className="figure">{score}</b> {t('sur', 'of')} {questions.length}</p>
       </Horizon>
       <p className="lead">{level

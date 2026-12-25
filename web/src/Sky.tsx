@@ -46,8 +46,16 @@ void main(){
   gl_FragColor = vec4(col + (hash(gl_FragCoord.xy) - .5) / 128., 1.);
 }`
 
-export function Sky({ clear }: { clear: number }) {
+/** `from` : le ciel d'où l'on part. Quand `clear` change, le ciel s'y rend en douceur. */
+export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const goal = useRef(clear)
+  const shown = useRef(from)
+  const wake = useRef(() => {})
+  useEffect(() => {
+    goal.current = clear
+    wake.current()
+  }, [clear])
   useEffect(() => {
     const el = canvas.current!
     const gl = el.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' })
@@ -83,12 +91,16 @@ export function Sky({ clear }: { clear: number }) {
       gl!.viewport(0, 0, w, h)
       gl!.uniform2f(size, w, h)
       gl!.uniform1f(time, 40 + (still.matches ? 0 : (now - start) / 1000))
-      gl!.uniform1f(level, Math.min(1, Math.max(0, clear / 100)))
+      gl!.uniform1f(level, Math.min(1, Math.max(0, shown.current / 100)))
       gl!.uniform1f(night, dark.matches ? 1 : 0)
       gl!.drawArrays(gl!.TRIANGLES, 0, 3)
     }
     function loop(now: number) {
-      if (now - previous > 48) {
+      const gap = goal.current - shown.current
+      if (still.matches || Math.abs(gap) < 0.3) shown.current = goal.current
+      // Vingt images par seconde suffisent aux nuages ; une éclaircie en veut davantage.
+      if (now - previous > (gap ? 15 : 48)) {
+        shown.current += gap && shown.current !== goal.current ? gap * (1 - Math.exp(-Math.min(now - previous, 100) / 700)) : 0
         previous = now
         draw(now)
       }
@@ -99,6 +111,7 @@ export function Sky({ clear }: { clear: number }) {
       previous = -Infinity
       frame = requestAnimationFrame(loop)
     }
+    wake.current = restart
     const resize = new ResizeObserver(restart)
     resize.observe(el)
     still.addEventListener('change', restart)
@@ -109,7 +122,7 @@ export function Sky({ clear }: { clear: number }) {
       still.removeEventListener('change', restart)
       dark.removeEventListener('change', restart)
     }
-  }, [clear])
+  }, [])
   return <div className="sky" aria-hidden="true"><canvas ref={canvas} /></div>
 }
 

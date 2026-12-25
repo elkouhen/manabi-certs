@@ -22,11 +22,11 @@ export function LinkRow({ to, title, note, children, alone }: { to: string; titl
   )
 }
 
-/** Tête d'une page qui parle d'une chose mesurée : `clear` (0 à 100) règle le ciel. */
-export function Horizon({ clear, title, back, children }: { clear: number; title: string; back?: { to: string; label: string }; children?: ReactNode }) {
+/** Tête d'une page qui parle d'une chose mesurée : `clear` (0 à 100) règle le ciel, `from` son point de départ. */
+export function Horizon({ clear, from, title, back, children }: { clear: number; from?: number; title: string; back?: { to: string; label: string }; children?: ReactNode }) {
   return (
     <header className="horizon">
-      <Sky clear={clear} />
+      <Sky clear={clear} from={from} />
       {back && <a className="back" href={`#/${back.to}`}>{back.label}</a>}
       <div><h1>{title}</h1>{children}</div>
     </header>

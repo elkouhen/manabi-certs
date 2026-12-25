@@ -1,5 +1,5 @@
 import type { Session as AuthSession } from '@supabase/supabase-js'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { About } from './About'
 import { Admin } from './Admin'
 import { api, flushAnswers, supabase, type Access } from './api'
@@ -9,7 +9,7 @@ import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
 import { Architectures, Faq, FaqTopic } from './Faq'
 import { Home } from './Home'
-import { useRoute } from './hooks'
+import { forget, useRoute } from './hooks'
 import { Icon } from './Icon'
 import { Path, PathStep } from './Path'
 import { Profile } from './Profile'
@@ -31,7 +31,12 @@ export function App() {
   const [auth, setAuth] = useState<AuthSession | null | undefined>(undefined)
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_, session) => setAuth(session))
+    let owner: string | undefined
+    const { data } = supabase.auth.onAuthStateChange((_, session) => {
+      if (session?.user.id !== owner) forget()
+      owner = session?.user.id
+      setAuth(session)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
   const user = auth?.user.id
@@ -60,6 +65,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   const [route, go] = useRoute()
 
   const [page, arg, id, ...rest] = route.split('/')
+  const tab = page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
@@ -77,11 +83,11 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'admin' && access?.admin ? <Admin />
         : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
-      <nav className="tabs" aria-label={t('Navigation principale', 'Main navigation')}>
+      <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
         <span className="brand" aria-hidden="true">Éclaircie</span>
-        {TABS.map((tab) => (
-          <a key={tab.to} href={`#/${tab.to}`} aria-current={(page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? '') === tab.to ? 'page' : undefined}>
-            <Icon name={tab.icon} />{tab.label}
+        {TABS.map((item) => (
+          <a key={item.to} href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
+            <Icon name={item.icon} />{item.label}
           </a>
         ))}
       </nav>
