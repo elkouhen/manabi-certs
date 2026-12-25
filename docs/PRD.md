@@ -110,8 +110,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Même plan que le parcours : 7 chapitres, des bases vers l'avancé.
 - Chaque sujet s'ouvre sur deux ou trois phrases, puis se lit en quatre temps : **comprendre** (objets),
   **choisir** (comparatifs), **assembler** (architectures), **retenir** (chiffres, limites, pièges).
-- Un objet peut avoir une explication plus longue, repliée, avec la page AWS qui l'appuie. Elle est écrite
-  quand l'administrateur la demande.
+- Chaque objet a une section repliée « En savoir plus » : à quoi il sert, le détail qui compte, le piège ou
+  l'indice d'examen, et la page AWS qui l'appuie.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.
 

@@ -203,10 +203,8 @@ mod tests {
     }
 
     #[test]
-    fn details_come_with_their_source() {
-        let detailed: Vec<_> = FAQ.values().flat_map(|f| &f.objects).filter(|o| o.more.is_some() || o.doc.is_some()).collect();
-        assert!(detailed.len() >= 48);
-        for o in detailed {
+    fn every_object_has_details_and_a_source() {
+        for o in FAQ.values().flat_map(|f| &f.objects) {
             let (more, doc) = (o.more.as_deref().unwrap_or(""), o.doc.as_deref().unwrap_or(""));
             assert!(more.len() > 150 && more.len() < 1500, "{} : {}", o.name, more.len());
             assert!(doc.starts_with("https://docs.aws.amazon.com/"), "{} : {doc}", o.name);
