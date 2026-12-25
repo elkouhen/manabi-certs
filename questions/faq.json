@@ -585,7 +585,7 @@
         "group": "Politiques d'autorisation",
         "name": "Resource control policy (RCP)",
         "what": "Le plafond d'accès aux ressources, même pour l'extérieur.",
-        "more": "Elle complète la SCP : la SCP limite tes identités, la RCP limite tes ressources, quel que soit l'appelant. Exemple : aucun bucket de l'organisation n'est accessible par une identité extérieure, même si sa bucket policy l'autorise. Elle ne couvre que certains services, dont S3, STS, KMS, SQS et Secrets Manager. Prévois une exception pour les services AWS.",
+        "more": "Elle complète la SCP : la SCP limite tes identités, la RCP limite les ressources des comptes membres, même face à un appelant extérieur. Exemple : aucun bucket de ces comptes n'est accessible par une identité extérieure, même si sa bucket policy l'autorise. Elle ne couvre que certains services, dont S3, STS, KMS, SQS et Secrets Manager. Elle épargne le compte de gestion et les service-linked roles. Prévois une exception pour les services AWS.",
         "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
       },
       {
@@ -599,14 +599,14 @@
         "group": "Politiques de gestion",
         "name": "Declarative policy",
         "what": "Un réglage de service imposé partout, comme bloquer les AMI publiques.",
-        "more": "Tu déclares l'état voulu pour EC2, VPC et EBS, et AWS le maintient partout, même quand de nouvelles API apparaissent. Une SCP refuse des appels d'API ; ici, c'est le réglage du service lui-même qui est imposé. Tu peux afficher un message d'erreur qui renvoie vers ton wiki, et sortir un rapport de l'état des comptes avant de l'appliquer.",
+        "more": "La plus connue s'appelle maintenant EC2 policy : tu déclares l'état voulu pour EC2, VPC et EBS, et AWS le maintient partout, même quand de nouvelles API apparaissent. Une SCP refuse des appels d'API ; ici, c'est le réglage du service lui-même qui est imposé. Tu peux afficher un message d'erreur qui renvoie vers ton wiki, et sortir un rapport de l'état des comptes avant de l'appliquer. AWS range aussi dans cette famille les politiques d'étiquettes et de sauvegarde.",
         "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ec2.html"
       },
       {
         "group": "Politiques de gestion",
         "name": "Tag policy",
         "what": "Les étiquettes et valeurs admises.",
-        "more": "Elle fixe l'écriture des clés et les valeurs admises, par exemple CostCenter et non costcenter. Par défaut, elle signale les écarts. Avec l'option enforced, elle refuse une étiquette non conforme sur les types de ressources choisis. Piège : elle n'oblige pas à mettre une étiquette. Pour refuser une création sans étiquette, utilise une SCP avec la condition aws:RequestTag.",
+        "more": "Elle fixe l'écriture des clés et les valeurs admises, par exemple CostCenter et non costcenter. Par défaut, elle signale les écarts. Avec l'option enforced, elle refuse une étiquette non conforme sur les types de ressources choisis. Piège : elle n'oblige pas à mettre une étiquette, sauf avec CloudFormation, Terraform ou Pulumi si tu règles Required tag keys. Pour refuser toute création sans étiquette, utilise une SCP avec la condition aws:RequestTag.",
         "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html"
       },
       {
@@ -634,7 +634,7 @@
         "group": "Control Tower",
         "name": "Landing zone",
         "what": "L'ensemble de comptes sécurisés posé par Control Tower.",
-        "more": "C'est le point de départ d'un environnement multi-comptes : organisation, comptes de journaux et d'audit, Identity Center, CloudTrail et contrôles de base. Control Tower l'installe et le met à jour. Il signale une dérive si quelqu'un modifie une OU ou une SCP à la main. À choisir quand l'énoncé veut démarrer vite, avec les bonnes pratiques et peu d'effort.",
+        "more": "C'est le point de départ d'un environnement multi-comptes : organisation, comptes de journaux et d'audit, Identity Center, CloudTrail et contrôles de base. Control Tower l'installe ; c'est toi qui lances les mises à jour proposées par la console. Il signale une dérive si quelqu'un modifie une OU ou une SCP à la main. À choisir quand l'énoncé veut démarrer vite, avec les bonnes pratiques et peu d'effort.",
         "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html"
       },
       {
@@ -647,7 +647,7 @@
       {
         "group": "Control Tower",
         "name": "Preventive control",
-        "what": "Bloque une action interdite, avec une SCP ou une RCP.",
+        "what": "Bloque une action interdite, avec une SCP, une RCP ou une politique déclarative.",
         "more": "Il refuse l'appel d'API, quel que soit l'outil : console, CLI, Terraform. Son état est « appliqué » ou non, sans notion de ressource conforme. Limite : il ne dit rien des ressources qui existaient avant. Pour les trouver, ajoute un contrôle de détection. Exemple type : interdire de désactiver CloudTrail.",
         "doc": "https://docs.aws.amazon.com/controltower/latest/controlreference/preventive-controls.html"
       },
@@ -655,7 +655,7 @@
         "group": "Control Tower",
         "name": "Detective control",
         "what": "Signale une ressource non conforme, avec AWS Config.",
-        "more": "Il repose sur une règle AWS Config et montre chaque ressource conforme ou non, y compris les anciennes. Il n'empêche rien : la ressource existe déjà quand l'alerte arrive. Pour corriger seul, ajoute une remédiation Config. Exemple : signaler les volumes EBS non chiffrés. L'enregistrement Config est facturé.",
+        "more": "Il repose sur une règle AWS Config et montre chaque ressource conforme ou non, y compris les anciennes. Il n'empêche rien : la ressource existe déjà quand l'alerte arrive. Pour corriger automatiquement, crée ta propre règle Config avec remédiation : celle que pose Control Tower n'en accepte pas. Exemple : signaler les volumes EBS non chiffrés. L'enregistrement Config est facturé.",
         "doc": "https://docs.aws.amazon.com/controltower/latest/controlreference/detective-controls.html"
       },
       {
@@ -683,14 +683,14 @@
         "group": "Control Tower",
         "name": "Log archive account",
         "what": "Le compte qui réunit les journaux, appelé « CloudTrail administrator » depuis la version 4.0.",
-        "more": "Il garde dans S3 les journaux CloudTrail et Config de tous les comptes. Presque personne n'y entre, pour qu'un attaquant ne puisse pas effacer ses traces. Un contrôle empêche de modifier les buckets. À l'examen : les journaux centraux vont dans ce compte dédié, pas dans le compte de gestion ni dans celui de l'application.",
+        "more": "Il garde dans S3 les journaux CloudTrail de tous les comptes. Ceux de Config y étaient aussi avant la version 4.0 ; ils vont maintenant dans le compte d'audit. Presque personne n'entre dans le compte des journaux, pour qu'un attaquant ne puisse pas effacer ses traces. Un contrôle empêche de modifier les buckets. À l'examen : les journaux centraux vont dans ce compte dédié, pas dans le compte de gestion ni dans celui de l'application.",
         "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html"
       },
       {
         "group": "Control Tower",
         "name": "Audit account",
         "what": "Le compte de l'équipe sécurité, appelé « Config aggregator » depuis la version 4.0.",
-        "more": "L'équipe sécurité y travaille : elle a des rôles de lecture vers les autres comptes et reçoit les alertes. C'est un bon candidat pour être l'administrateur délégué de GuardDuty, Security Hub ou Config. Il est séparé du compte des journaux : celui qui enquête ne peut pas modifier les preuves.",
+        "more": "L'équipe sécurité y travaille : elle a des rôles de lecture et d'administration vers les autres comptes et reçoit les alertes. C'est un bon candidat pour être l'administrateur délégué de GuardDuty, Security Hub ou Config. Il est séparé du compte des journaux CloudTrail, pour ne pas mêler l'enquête et la garde des preuves.",
         "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html"
       },
       {
@@ -711,7 +711,7 @@
         "group": "Partage et self-service",
         "name": "Service Catalog product",
         "what": "Un modèle prêt à déployer, avec ses contraintes de lancement.",
-        "more": "C'est un modèle CloudFormation, ou Terraform, avec des versions. Des contraintes l'encadrent : le rôle de lancement, les valeurs permises (par exemple seulement de petites instances), le déploiement par StackSets. Quand une nouvelle version sort, l'utilisateur met à jour son produit. L'administrateur peut retirer une version trop ancienne.",
+        "more": "C'est un modèle CloudFormation, ou Terraform, avec des versions. Des contraintes l'encadrent : le rôle de lancement, les valeurs permises (par exemple seulement de petites instances), le déploiement par StackSets. Les valeurs permises ne marchent pas avec Terraform, ni StackSets avec Terraform Open Source. Quand une nouvelle version sort, l'utilisateur met à jour son produit. L'administrateur peut retirer une version trop ancienne.",
         "doc": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/productmgmt-cloudresource.html"
       },
       {
@@ -725,7 +725,7 @@
         "group": "Partage et self-service",
         "name": "Service Quotas request template",
         "what": "Demande les mêmes quotas pour chaque nouveau compte.",
-        "more": "Les quotas sont propres à chaque compte et à chaque Région : un compte neuf repart des valeurs par défaut. Ce modèle envoie automatiquement jusqu'à 10 demandes d'augmentation à la création d'un compte de l'organisation. Il ne s'applique pas aux comptes déjà créés. Pour être prévenu avant la limite, ajoute une alarme CloudWatch.",
+        "more": "Les quotas sont propres à chaque compte et, le plus souvent, à chaque Région (ceux d'IAM valent pour tout le compte) : un compte neuf repart des valeurs par défaut. Ce modèle envoie automatiquement jusqu'à 10 demandes d'augmentation à la création d'un compte de l'organisation. Il ne s'applique pas aux comptes déjà créés. Pour être prévenu avant la limite, ajoute une alarme CloudWatch.",
         "doc": "https://docs.aws.amazon.com/servicequotas/latest/userguide/organization-templates.html"
       }
     ],
@@ -733,7 +733,7 @@
       {
         "part": "retenir",
         "q": "Une SCP donne-t-elle des droits ?",
-        "a": "Non, elle fixe un plafond. Il faut toujours une politique IAM pour autoriser."
+        "a": "Non, elle fixe un plafond. Il faut encore une politique IAM ou une politique de ressource pour autoriser."
       },
       {
         "part": "choisir",
@@ -748,7 +748,7 @@
       {
         "part": "choisir",
         "q": "Organizations ou Control Tower ?",
-        "a": "Organizations fournit les comptes, les OU et les politiques. Control Tower s'appuie dessus et ajoute zone d'accueil, contrôles et création de comptes."
+        "a": "Organizations fournit les comptes, les OU et les politiques. Control Tower s'appuie dessus et ajoute zone d'accueil, contrôles et création de comptes préconfigurés (Account Factory)."
       },
       {
         "part": "assembler",
@@ -7817,7 +7817,7 @@
           "ALB",
           "EC2"
         ],
-        "what": "Un certificat ACM pour CloudFront, demandé en us-east-1, et un autre pour l'ALB, dans sa propre Région.",
+        "what": "Deux certificats ACM : CloudFront en us-east-1, l'ALB dans sa Région. Jusqu'à EC2, il faut un groupe cible HTTPS et un certificat sur l'instance, même auto-signé.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html"
       },
       {
@@ -7881,14 +7881,14 @@
         "group": "Clés",
         "name": "Customer managed key",
         "what": "Une clé KMS dont tu gères la politique et la rotation.",
-        "more": "Prends-la dès qu'il faut partager des données chiffrées avec un autre compte, limiter qui déchiffre, choisir la rotation ou couper l'accès d'un geste. Elle est payante, au mois et à l'usage. Désactiver la clé rend tout de suite les données illisibles : utile en incident, dangereux par erreur.",
+        "more": "Prends-la dès qu'il faut partager des données chiffrées avec un autre compte, limiter qui déchiffre, choisir la rotation ou couper l'accès d'un geste. Elle est payante, au mois et à l'usage. Désactiver la clé bloque les nouveaux appels à KMS : utile en incident, dangereux par erreur. Un volume EBS déjà attaché marche jusqu'à son détachement.",
         "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
       },
       {
         "group": "Clés",
         "name": "AWS managed key",
         "what": "Une clé gérée par un service, impossible à partager entre comptes.",
-        "more": "Son nom commence par aws/, comme aws/ebs. Sa politique ne se modifie pas : un snapshot ou un objet chiffré avec elle ne peut pas être lu depuis un autre compte. C'est un piège classique de l'examen. La solution : copier la ressource en la chiffrant avec une clé à toi. Elle tourne seule chaque année.",
+        "more": "Son nom commence par aws/, comme aws/ebs. Sa politique ne se modifie pas : un snapshot ou un objet chiffré avec elle ne peut pas être lu tel quel depuis un autre compte. C'est un piège classique de l'examen. La solution : copier la ressource en la chiffrant avec une clé à toi, ou, pour un snapshot EBS, lui associer une clé à toi. Elle tourne seule chaque année.",
         "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
       },
       {
@@ -7958,7 +7958,7 @@
         "group": "Droits et cycle de vie",
         "name": "Grant",
         "what": "Un droit temporaire et précis sur une clé, souvent pour un service AWS.",
-        "more": "Quand EBS ou RDS utilise ta clé, il crée un grant pour pouvoir déchiffrer plus tard sans toi. On le crée et on le retire par l'API, sans toucher à la key policy. Il peut être limité à un encryption context. Avec la condition kms:GrantIsForAWSResource, seuls des services AWS peuvent en recevoir.",
+        "more": "Quand EBS ou RDS utilise ta clé, il crée un grant pour pouvoir déchiffrer plus tard sans toi. On le crée et on le retire par l'API, sans toucher à la key policy. Il peut être limité à un encryption context. Avec la condition kms:GrantIsForAWSResource, seul un service AWS peut en créer, au nom de l'utilisateur.",
         "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/grants.html"
       },
       {
@@ -7992,7 +7992,7 @@
       {
         "group": "Stockage des clés",
         "name": "Custom key store",
-        "what": "Des clés KMS gardées dans ton cluster CloudHSM.",
+        "what": "Des clés KMS gardées dans ton cluster CloudHSM. L'autre type est l'external key store, hors d'AWS.",
         "more": "Tu gardes l'API KMS et les services intégrés, mais la matière reste dans des HSM à toi seul. À choisir si une règle impose des HSM dédiés et que l'on veut quand même chiffrer S3 ou EBS. Le prix : un cluster CloudHSM à payer et à garder actif. S'il tombe, les clés ne répondent plus.",
         "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html"
       },
@@ -8021,7 +8021,7 @@
         "group": "Secrets",
         "name": "Rotation schedule",
         "what": "La fréquence de renouvellement du secret, avec ou sans fonction Lambda.",
-        "more": "RDS, Aurora et Redshift peuvent gérer eux-mêmes le secret de leur administrateur, sans Lambda. Pour le reste, une fonction Lambda crée, applique et teste le nouveau mot de passe. Placée dans un VPC, elle doit joindre la base et Secrets Manager. La stratégie à deux utilisateurs évite une coupure pendant le changement.",
+        "more": "RDS, Aurora, Redshift et DocumentDB peuvent gérer eux-mêmes le secret de leur administrateur, sans Lambda. Les secrets externes gérés avec un partenaire s'en passent aussi. Pour la plupart des autres, une fonction Lambda crée, applique et teste le nouveau mot de passe. Placée dans un VPC, elle doit joindre la base et Secrets Manager. La stratégie à deux utilisateurs évite une coupure pendant le changement.",
         "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
       },
       {
@@ -8063,7 +8063,7 @@
         "group": "Certificats",
         "name": "Certificate revocation list (CRL)",
         "what": "La liste des certificats retirés avant leur expiration.",
-        "more": "AWS Private CA l'écrit dans un bucket S3, que les clients doivent pouvoir lire. Elle n'est pas immédiate : le client garde une copie jusqu'à la prochaine mise à jour. OCSP répond, lui, certificat par certificat, plus vite. Une autre voie est d'émettre des certificats de quelques jours, qui n'ont pas besoin d'être révoqués.",
+        "more": "AWS Private CA l'écrit dans un bucket S3. Les clients doivent pouvoir lire la liste : garde le bucket privé et sers-la par CloudFront. Elle n'est pas immédiate : le client garde une copie jusqu'à la prochaine mise à jour. OCSP répond, lui, certificat par certificat, plus vite. Une autre voie est d'émettre des certificats de quelques jours, qui n'ont pas besoin d'être révoqués.",
         "doc": "https://docs.aws.amazon.com/privateca/latest/userguide/crl-planning.html"
       }
     ],
@@ -8130,8 +8130,8 @@
       },
       {
         "part": "choisir",
-        "q": "Custom key store ou external key store ?",
-        "a": "Custom key store : clés dans ton cluster CloudHSM. External key store : clés dans ton propre système, hors d'AWS."
+        "q": "CloudHSM key store ou external key store ?",
+        "a": "CloudHSM key store : clés dans ton cluster CloudHSM. External key store : clés dans ton propre système, hors d'AWS."
       },
       {
         "part": "comprendre",
@@ -10621,11 +10621,11 @@
       },
       {
         "value": "1 ou 3 ans",
-        "what": "L'engagement d'un Savings Plan ou d'une instance réservée."
+        "what": "L'engagement d'un Savings Plan ou d'une instance réservée ; 1 an seulement pour un Database Savings Plan."
       },
       {
         "value": "3 fois par jour",
-        "what": "La mise à jour d'AWS Budgets, au plus."
+        "what": "La mise à jour d'AWS Budgets, au plus ; quelques minutes pour un AI cost budget."
       },
       {
         "value": "24 heures",
@@ -10691,14 +10691,14 @@
         "group": "S'engager",
         "name": "Zonal Reserved Instance",
         "what": "Une réservation liée à une AZ, qui garantit aussi la capacité.",
-        "more": "Deux portées possibles. Régionale : la remise suit toutes les AZ et tailles, mais sans garantie de place. Zonale : la place est gardée dans une AZ, pour une taille précise. Si tu veux la place sans t'engager un an, prends une On-Demand Capacity Reservation, et couvre-la avec un Savings Plan.",
+        "more": "Deux portées possibles. Régionale : la remise suit toutes les AZ, et toutes les tailles de la famille sous Linux en tenancy partagée, mais sans garantie de place. Zonale : la place est gardée dans une AZ, pour une taille précise. Si tu veux la place sans t'engager un an, prends une On-Demand Capacity Reservation, et couvre-la avec un Savings Plan.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
       },
       {
         "group": "S'engager",
         "name": "On-Demand Capacity Reservation",
-        "what": "Garantit la capacité dans une AZ, sans remise ni engagement de durée.",
-        "more": "Elle sert à un événement prévu ou à une Région de secours : les machines seront là. Tu paies le prix à la demande, que tu les lances ou non ; un Savings Plan peut s'y appliquer. On la crée et on l'annule quand on veut, et on la partage avec AWS RAM. Pour des GPU sur une courte durée, vois les Capacity Blocks.",
+        "what": "Garantit la capacité dans une AZ, sans remise, ni engagement de durée si elle est immédiate.",
+        "more": "Elle sert à un événement prévu ou à une Région de secours : les machines seront là. Tu paies le prix à la demande, que tu les lances ou non ; un Savings Plan peut s'y appliquer. Immédiate, elle se crée et s'annule quand tu veux ; à date future, elle impose une durée minimale. On la partage avec AWS RAM. Pour des GPU sur une courte durée, vois les Capacity Blocks.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
       },
       {
@@ -10712,7 +10712,7 @@
         "group": "Suivre",
         "name": "Cost Explorer",
         "what": "Les graphiques de dépenses passées et leur prévision.",
-        "more": "Il répond à « pourquoi la facture a monté en mars ? », en triant par service, compte ou étiquette. Il propose aussi des Savings Plans. L'affichage est gratuit, son API est payante à l'appel. Pour le détail ligne par ligne ou un rapport sur mesure, il faut Data Exports et Athena. Il ne prévient pas : c'est Budgets.",
+        "more": "Il répond à « pourquoi la facture a monté en mars ? », en triant par service, compte ou étiquette. Il propose aussi des Savings Plans. L'affichage est gratuit, son API est payante à l'appel. Pour le détail ligne par ligne ou une analyse en SQL, il faut Data Exports et Athena. Il ne prévient pas : c'est Budgets.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
       },
       {
@@ -10733,14 +10733,14 @@
         "group": "Suivre",
         "name": "Budget",
         "what": "Un seuil de coût ou d'usage qui alerte.",
-        "more": "Il peut alerter sur le réel ou sur la prévision : la prévision prévient avant qu'il soit trop tard. Il suit un coût, un usage, ou le taux d'utilisation des engagements. Il se filtre par compte, service ou étiquette. Les données ont quelques heures de retard : ce n'est pas un coupe-circuit immédiat.",
+        "more": "Il peut alerter sur le réel ou sur la prévision : la prévision prévient avant qu'il soit trop tard. Il suit un coût, un usage, ou le taux d'utilisation des engagements. Il se filtre par compte, service ou étiquette. Les données ont quelques heures de retard : ce n'est pas un coupe-circuit immédiat. Seul l'AI cost budget suit en quelques minutes.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
       },
       {
         "group": "Suivre",
         "name": "Budget action",
         "what": "La réaction au seuil : politique IAM, SCP ou arrêt d'instances.",
-        "more": "Exemple : à 100 % du budget d'un compte d'essai, poser une SCP qui interdit de lancer des instances. L'action part seule ou après l'accord d'une personne. Elle n'arrête que des instances EC2 et RDS précises. Pour autre chose, envoie l'alerte vers SNS puis Lambda. À éviter sur la production.",
+        "more": "Exemple : à 100 % du budget d'un compte d'essai, poser une SCP qui interdit de lancer des instances. L'action part seule ou après l'accord d'une personne. Elle n'arrête que des instances EC2 et RDS précises. Un AI cost budget peut aussi bloquer Bedrock. Pour autre chose, envoie l'alerte vers SNS puis Lambda. À éviter sur la production.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
       },
       {
@@ -10768,7 +10768,7 @@
         "group": "Répartir",
         "name": "Cost Category",
         "what": "Le regroupement des coûts selon tes règles.",
-        "more": "Exemple : « Produit A » réunit deux comptes, une étiquette et une part du support. Elle rattrape des étiquettes mal posées sans toucher aux ressources. Elle apparaît ensuite dans Cost Explorer, Budgets et les exports. À choisir quand l'organisation de l'entreprise ne suit pas celle des comptes.",
+        "more": "Exemple : « Produit A » réunit deux comptes, une étiquette et une part du support. Elle rattrape des étiquettes mal posées sans toucher aux ressources. Elle apparaît ensuite dans Cost Explorer, Budgets et les exports ; la part de support répartie, elle, ne se lit que sur la page de la catégorie. À choisir quand l'organisation de l'entreprise ne suit pas celle des comptes.",
         "doc": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html"
       },
       {
@@ -10803,14 +10803,14 @@
         "group": "Optimiser",
         "name": "Compute Optimizer",
         "what": "Les conseils de taille, selon l'usage réel.",
-        "more": "Il étudie 14 jours de mesures et propose une taille pour EC2, Auto Scaling, EBS, Lambda, ECS sur Fargate et RDS, avec le risque. Sans le CloudWatch agent, il ignore la mémoire : installe-le avant de réduire. Une option payante regarde 93 jours. Fais ce tri avant d'acheter un Savings Plan, sinon tu t'engages sur du gaspillage.",
+        "more": "Il étudie 14 jours de mesures et propose une taille pour EC2, Auto Scaling, EBS, Lambda, ECS sur Fargate et RDS, avec le risque. Sur EC2, il ne voit pas la mémoire sans le CloudWatch agent ou un outil tiers comme Datadog : règle ce point avant de réduire. Une option payante regarde 93 jours. Fais ce tri avant d'acheter un Savings Plan, sinon tu t'engages sur du gaspillage.",
         "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
       },
       {
         "group": "Optimiser",
         "name": "Cost Optimization Hub",
         "what": "Toutes les économies possibles, réunies et sans doublon.",
-        "more": "Compute Optimizer propose de réduire une instance, Cost Explorer de l'engager : le total serait faux. Le Hub retire ces doublons et donne une vraie somme, avec tes remises, pour tous les comptes et Régions. Il est gratuit, mais il faut l'activer. Il conseille, il ne change rien lui-même.",
+        "more": "Compute Optimizer propose de réduire une instance, Cost Explorer de l'engager : le total serait faux. Le Hub retire ces doublons et donne une vraie somme, avec tes remises, pour tous les comptes et Régions. Il est gratuit, mais il faut l'activer. Il conseille ; depuis le Hub, tu peux seulement arrêter une instance EC2 inactive.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html"
       },
       {
@@ -10884,7 +10884,7 @@
       {
         "part": "retenir",
         "q": "Un budget peut-il bloquer une dépense ?",
-        "a": "Il peut agir au seuil : appliquer une politique IAM ou une SCP, arrêter des instances EC2 ou RDS. Les données de coût sont rafraîchies au moins une fois par jour, pas en direct."
+        "a": "Il peut agir au seuil : politique IAM, SCP, arrêt d'instances EC2 ou RDS. Mais ses données ont des heures de retard. Exception : un AI cost budget suit en quelques minutes et peut bloquer Bedrock."
       },
       {
         "part": "choisir",
@@ -10914,7 +10914,7 @@
       {
         "part": "choisir",
         "q": "Compute Optimizer ou Trusted Advisor ?",
-        "a": "Compute Optimizer : bonne taille d'après l'usage mesuré. Trusted Advisor : contrôles généraux, dont les ressources inactives."
+        "a": "Compute Optimizer : bonne taille et ressources inactives, d'après l'usage mesuré. Trusted Advisor : contrôles généraux sur les coûts, la sécurité, la résilience et les quotas."
       },
       {
         "part": "comprendre",
@@ -10929,7 +10929,7 @@
       {
         "part": "retenir",
         "q": "Pourquoi les adresses IPv4 coûtent-elles ?",
-        "a": "AWS facture chaque adresse IPv4 publique à l'heure. Réduis-les avec IPv6, des load balancers partagés ou des sous-réseaux privés."
+        "a": "AWS facture à l'heure chaque adresse IPv4 publique qu'il fournit, pas celles que tu apportes (BYOIP). Réduis-les avec IPv6, des load balancers partagés ou des sous-réseaux privés."
       },
       {
         "part": "assembler",
@@ -10996,7 +10996,7 @@
           "Aurora Région B",
           "Serveurs créés à la bascule"
         ],
-        "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut quelques minutes de plus pour repartir.",
+        "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut des dizaines de minutes pour repartir, au lieu de quelques minutes.",
         "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
       }
     ],
@@ -11100,7 +11100,7 @@
         "group": "AWS Backup",
         "name": "Backup plan",
         "what": "Le calendrier, la durée de garde et les copies.",
-        "more": "Un seul plan couvre EBS, RDS, DynamoDB, EFS, S3, FSx et d'autres, au lieu d'un réglage par service. Avec une backup policy d'Organizations, il s'impose à tous les comptes, et les équipes ne peuvent pas le retirer. Active d'abord les types de ressources voulus dans chaque Région : l'oubli est fréquent.",
+        "more": "Un seul plan couvre EBS, RDS, DynamoDB, EFS, S3, FSx et d'autres, au lieu d'un réglage par service. Avec une backup policy d'Organizations, il s'impose à tous les comptes, et les équipes ne peuvent pas le retirer. Au premier usage dans une Région, tous les types de ressources sont activés d'office ; ceux qu'AWS ajoute ensuite sont à activer toi-même.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/about-backup-plans.html"
       },
       {
@@ -11149,14 +11149,14 @@
         "group": "AWS Backup",
         "name": "Logically air-gapped vault",
         "what": "Un coffre verrouillé et isolé, partageable pour restaurer.",
-        "more": "Il est verrouillé d'office en mode compliance, et ses sauvegardes sont stockées dans un compte tenu par AWS. Même si ton compte est pris ou fermé, un compte propre peut restaurer, grâce à un partage AWS RAM. On n'a pas à recopier d'abord : la reprise est plus rapide. À choisir contre un rançongiciel.",
+        "more": "Il est verrouillé d'office en mode compliance, et ses sauvegardes sont stockées dans un compte tenu par AWS. Un partage AWS RAM laisse un compte propre restaurer. Si ton compte est inaccessible ou vient d'être fermé, c'est Multi-party approval qui ouvre l'accès. On n'a pas à recopier d'abord : la reprise est plus rapide. À choisir contre un rançongiciel.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
       },
       {
         "group": "AWS Backup",
         "name": "Cross-account copy",
         "what": "Une copie gardée dans un autre compte, à l'abri d'une compromission.",
-        "more": "Un attaquant administrateur du compte de production ne peut pas toucher au compte de sauvegarde. Conditions : la même organisation, l'option activée, la politique du vault cible, et une ressource chiffrée avec une customer managed key, car la clé gérée par AWS ne se partage pas. Combine avec une autre Région si le RPO le permet.",
+        "more": "Un attaquant administrateur du compte de production ne peut pas toucher au compte de sauvegarde. Conditions : la même organisation, l'option activée, la politique du vault cible, et, si une ressource comme EBS ou RDS est chiffrée, une customer managed key, car la clé gérée par AWS ne se partage pas. Combine avec une autre Région si le RPO le permet.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
       },
       {
@@ -11177,7 +11177,7 @@
         "group": "Bascule",
         "name": "Elastic Disaster Recovery",
         "what": "La copie continue de serveurs, relancés en cas de sinistre.",
-        "more": "Un agent copie chaque bloc vers AWS : le RPO est de quelques secondes, le RTO de quelques minutes, sans payer de serveurs allumés. Il protège des serveurs sur site, d'un autre cloud, ou d'une autre Région. On peut revenir à un point avant l'attaque. MGN déplace une fois ; lui protège en continu.",
+        "more": "Un agent copie chaque bloc vers AWS : le RPO est de quelques secondes, le RTO de quelques minutes, en ne payant en attente que de petits serveurs de réplication et leurs disques. Il protège des serveurs sur site, d'un autre cloud, ou d'une autre Région. On peut revenir à un point avant l'attaque. MGN déplace une fois ; lui protège en continu.",
         "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
       },
       {
@@ -11191,7 +11191,7 @@
         "group": "Bascule",
         "name": "Recovery instance",
         "what": "Le serveur lancé dans AWS lors d'un exercice ou d'un sinistre.",
-        "more": "Son type et son réseau viennent d'un launch template réglé d'avance. Fais un exercice plusieurs fois par an : il ne coupe pas la réplication et ne touche pas à la production. Pense aux dépendances, comme le DNS et l'annuaire. Efface les machines d'exercice ensuite, car elles sont payées comme des instances normales.",
+        "more": "Son réseau vient d'un launch template réglé d'avance. Son type est choisi selon le serveur source, sauf si tu coupes le right-sizing. Fais un exercice plusieurs fois par an : il ne coupe pas la réplication et ne touche pas à la production. Pense aux dépendances, comme le DNS et l'annuaire. Efface les machines d'exercice ensuite, car elles sont payées comme des instances normales.",
         "doc": "https://docs.aws.amazon.com/drs/latest/userguide/failback.html"
       },
       {
@@ -11205,7 +11205,7 @@
         "group": "Bascule",
         "name": "Zonal shift",
         "what": "Le trafic éloigné d'une AZ en difficulté.",
-        "more": "Tu décides toi-même d'éloigner le trafic d'une AZ, par exemple après un mauvais déploiement ou une panne partielle. Il concerne les ALB, les NLB, les Auto Scaling groups et EKS, une fois la ressource inscrite. C'est temporaire : d'une minute à 3 jours, prolongeable, et annulable à tout moment. Prévois assez de capacité dans les autres zones avant de commencer. Pour changer de Région, l'outil est routing control, pas zonal shift.",
+        "more": "Tu décides toi-même d'éloigner le trafic d'une AZ, par exemple après un mauvais déploiement ou une panne partielle. Il concerne les ALB, les NLB, les Auto Scaling groups et EKS, une fois la ressource inscrite. C'est temporaire : d'une minute à 3 jours, prolongeable, et annulable à tout moment. Prévois assez de capacité dans les autres zones avant de commencer. Pour changer de Région, prends Region switch (toute la bascule) ou routing control (le DNS), pas zonal shift.",
         "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
       },
       {
@@ -11265,7 +11265,7 @@
       {
         "part": "choisir",
         "q": "Pilot light ou warm standby ?",
-        "a": "Pilot light : seules les données tournent, le reste est à démarrer. Warm standby : une version réduite sert déjà du trafic."
+        "a": "Pilot light : seules les données tournent, le reste est à démarrer. Warm standby : une version réduite tourne déjà, prête à recevoir le trafic."
       },
       {
         "part": "assembler",
@@ -11300,7 +11300,7 @@
       {
         "part": "retenir",
         "q": "Pourquoi tester la restauration ?",
-        "a": "Une sauvegarde réussie ne prouve rien. Seul un exercice révèle un droit manquant, un quota trop bas ou un délai trop long."
+        "a": "Une sauvegarde réussie ne prouve rien. Un exercice révèle un droit manquant, un quota trop bas ou un délai trop long."
       },
       {
         "part": "choisir",
@@ -11389,7 +11389,7 @@
           "Agent MGN",
           "Zone de transit",
           "Instance de test",
-          "Bascule"
+          "Cutover"
         ],
         "what": "La copie est continue, donc l'arrêt est court. Teste avant de basculer, puis modernise dans un second temps.",
         "doc": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
@@ -11419,7 +11419,7 @@
     "numbers": [
       {
         "value": "90 jours",
-        "what": "La réplication gratuite de chaque serveur avec MGN."
+        "what": "Le service MGN sans frais pour chaque serveur, hors EC2 et EBS utilisés pour la copie."
       },
       {
         "value": "150 serveurs",
@@ -11454,7 +11454,7 @@
         "group": "Évaluer et planifier",
         "name": "Discovery agent",
         "what": "Mesure charge et connexions des serveurs sur site. Fermé aux nouveaux clients : voir AWS Transform.",
-        "more": "L'agent, installé sur chaque serveur, voit les processus et les connexions réseau. Le collecteur sans agent lit VMware vCenter : plus simple, mais moins de détail. Les questions d'examen peuvent encore l'opposer au collecteur : « dépendances entre serveurs » mène à l'agent. Pour un nouveau projet, AWS Transform prend la suite.",
+        "more": "L'agent, installé sur chaque serveur, voit les processus et les connexions réseau. Le collecteur sans agent lit VMware vCenter et, avec un module, les connexions entre serveurs : plus simple, mais moins de détail. À l'examen, les processus de chaque serveur ou des serveurs physiques mènent à l'agent. Pour un nouveau projet, AWS Transform prend la suite.",
         "doc": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html"
       },
       {
@@ -11468,7 +11468,7 @@
         "group": "Évaluer et planifier",
         "name": "Application dependency map",
         "what": "Les liens entre serveurs, pour les déplacer ensemble.",
-        "more": "Déplacer le serveur web en laissant sa base à 30 ms de distance rend l'application inutilisable. La carte montre qui parle à qui, et sur quel port. Elle vient des connexions mesurées pendant quelques semaines, pour voir aussi les tâches de fin de mois. Elle sert ensuite à former les vagues.",
+        "more": "Déplacer le serveur web en laissant sa base à 30 ms de distance peut rendre l'application très lente. La carte montre qui parle à qui, et sur quel port. Elle vient des connexions mesurées pendant quelques semaines, pour voir aussi les tâches de fin de mois. Elle sert ensuite à former les vagues.",
         "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/introduction.html"
       },
       {
@@ -11482,7 +11482,7 @@
         "group": "Évaluer et planifier",
         "name": "AWS Transform",
         "what": "Des agents d'IA qui accélèrent les migrations Windows, VMware et mainframe.",
-        "more": "Il analyse le code et le parc, propose un plan, puis fait une grande part du travail : .NET Framework vers .NET moderne sur Linux, COBOL vers Java, réseaux VMware vers VPC. Une personne valide à chaque étape. Il réduit le coût des licences. Il faut toujours tester : le code produit doit être relu.",
+        "more": "Il analyse le code et le parc, propose un plan, puis fait une grande part du travail : .NET Framework vers .NET moderne sur Linux, COBOL vers Java, réseaux VMware vers VPC. Une personne valide les décisions importantes, comme le plan. Il réduit le coût des licences. Il faut toujours tester : le code produit doit être relu.",
         "doc": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html"
       },
       {
@@ -11510,7 +11510,7 @@
         "group": "Serveurs",
         "name": "Test puis cutover",
         "what": "Le lancement d'essai, puis la bascule réelle.",
-        "more": "Le test lance une copie sans arrêter la source : fais-le au moins deux semaines avant. Le jour venu, on arrête l'application, on attend que le retard soit nul, on lance le cutover, puis on change le DNS. Garde l'ancien serveur éteint quelques jours. « Finalize » arrête la copie et la facturation.",
+        "more": "Le test lance une copie sans arrêter la source : fais-le au moins deux semaines avant. Le jour venu, on arrête l'application, on attend que le retard soit nul, on lance le cutover, puis on change le DNS. Garde l'ancien serveur éteint quelques jours. « Finalize » arrête la copie et ses coûts ; les instances lancées restent facturées.",
         "doc": "https://docs.aws.amazon.com/mgn/latest/ug/migration-workflow-gs.html"
       },
       {
@@ -11552,7 +11552,7 @@
         "group": "Bases de données",
         "name": "Endpoint DMS",
         "what": "La connexion à la base source ou à la base cible.",
-        "more": "Il contient l'adresse, le port, le moteur et les accès, à garder dans Secrets Manager. Teste la connexion avant tout : la plupart des échecs viennent d'un security group ou d'un droit manquant. La source ou la cible peut aussi être S3, Kinesis, DynamoDB ou OpenSearch. Un des deux côtés doit être dans AWS.",
+        "more": "Il contient l'adresse, le port, le moteur et les accès, à garder dans Secrets Manager. Teste la connexion avant tout : la plupart des échecs viennent d'un security group ou d'un droit manquant. La cible peut aussi être S3, Kinesis, DynamoDB ou OpenSearch ; de ces quatre, seul S3 peut être une source. Un des deux côtés doit être dans AWS.",
         "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Endpoints.html"
       },
       {
@@ -11594,14 +11594,14 @@
         "group": "Données",
         "name": "Tâche DataSync",
         "what": "Un transfert de fichiers planifié et vérifié.",
-        "more": "Lance une première copie complète, puis des passages qui ne prennent que les changements, et bascule après le dernier. On règle le débit par heure, pour ne pas gêner les bureaux. Les droits et les dates des fichiers sont gardés. Pour un accès permanent depuis le site, c'est Storage Gateway.",
+        "more": "Lance une première copie complète, puis des passages qui ne prennent que les changements, et bascule après le dernier. On fixe un débit maximal, modifiable pendant la copie, pour ne pas gêner les bureaux. Les droits et les dates des fichiers sont gardés. Pour un accès permanent depuis le site, c'est Storage Gateway.",
         "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/create-task-how-to.html"
       },
       {
         "group": "Données",
         "name": "Data Transfer Terminal",
         "what": "Un lieu AWS où tu branches tes disques pour un envoi très rapide.",
-        "more": "Tu réserves un créneau, tu viens avec tes disques et tu envoies vers S3 par fibre à très haut débit. Les disques ne quittent pas tes mains. Il remplace l'envoi d'un appareil par transporteur. Les lieux sont peu nombreux : vérifie la distance. Calcule d'abord le temps par ta ligne : 1 To à 1 Gbit/s prend moins de 3 heures.",
+        "more": "Tu réserves un créneau, tu viens avec tes disques et tu envoies vers S3 par fibre à très haut débit. Les disques ne quittent pas tes mains. Il remplace l'envoi d'un appareil par transporteur. Les lieux sont peu nombreux : vérifie la distance. Calcule d'abord le temps par ta ligne : 1 To à 1 Gbit/s prend moins de 3 heures. Il est réservé aux clients du support Enterprise.",
         "doc": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
       },
       {
@@ -11614,7 +11614,7 @@
       {
         "group": "Données",
         "name": "Transfer Family server",
-        "what": "La réception de fichiers en SFTP, FTPS ou AS2, vers S3 ou EFS.",
+        "what": "La réception de fichiers en SFTP ou FTPS vers S3 ou EFS, ou en AS2 vers S3 seulement.",
         "more": "Dans une migration, il remplace le vieux serveur SFTP sans prévenir les partenaires : même nom de domaine, mêmes utilisateurs, et même clé d'hôte, que l'on importe. Les fichiers arrivent ensuite dans S3 et peuvent lancer une fonction Lambda. DataSync convient à un transfert interne, lui à des tiers.",
         "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
       },
@@ -11654,7 +11654,7 @@
       {
         "part": "assembler",
         "q": "Comment migrer une base avec peu d'arrêt ?",
-        "a": "DMS copie tout, puis suit les changements (CDC) jusqu'à la bascule. Si le moteur change, convertis d'abord le schéma avec AWS SCT ou DMS Schema Conversion."
+        "a": "DMS copie les données, puis suit les changements (CDC) jusqu'à la bascule. Si le moteur change, convertis d'abord le schéma avec AWS SCT ou DMS Schema Conversion."
       },
       {
         "part": "choisir",
@@ -11679,7 +11679,7 @@
       {
         "part": "comprendre",
         "q": "Qu'est-ce que le strangler fig ?",
-        "a": "Une façade devant l'ancienne application, puis les fonctions remplacées une par une. Chaque étape reste réversible."
+        "a": "Une façade devant l'ancienne application, puis les fonctions remplacées une par une. Garde l'ancienne version et un plan de retour jusqu'au retrait."
       },
       {
         "part": "comprendre",
@@ -11739,7 +11739,7 @@
       {
         "part": "choisir",
         "q": "Quand garder une application sur site ?",
-        "a": "Si elle va bientôt disparaître, dépend d'un matériel, ou demande une latence locale. C'est la stratégie retain."
+        "a": "Si elle n'est pas prête à migrer, dépend d'un matériel, ou demande une latence locale. C'est la stratégie retain."
       },
       {
         "part": "assembler",
