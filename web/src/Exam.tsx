@@ -12,6 +12,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'lon
 
 export function ExamHome({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<ExamSummary[]>('exams')
+  const next = useLoad<{ fresh: number; total: number }>('exams/next').data
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [short, setShort] = useState(false)
@@ -38,6 +39,9 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             <p className="hint">{outOf(open.answered, open.total, 'réponse', 'réponses', 'answered')}. {t("Le temps continue de s'écouler.", 'The clock keeps running.')}</p>
           </>
         : <>
+            {next && <p className="hint">{next.fresh === next.total
+              ? t(`Les ${next.total} questions de l'examen complet sont nouvelles pour toi : la note sera plus juste.`, `All ${next.total} questions of the full exam are new to you, so the score will be more accurate.`)
+              : t(`Prochain examen complet : ${plural(next.fresh, 'question nouvelle', 'questions nouvelles')} sur ${next.total}. Tu connais déjà les autres, la note sera plus flatteuse.`, `Next full exam: ${next.fresh} of ${next.total} questions are new. You already know the others, so the score will look better than it should.`)}</p>}
             {[false, true].map((s) => (
               <button key={String(s)} className={`tile session ${s ? 'compact' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
                 <span className="tile-title">{s ? t('Format court', 'Short format') : <>{t('Examen', 'Full')}<br />{t('complet', 'exam')}</>}</span>
@@ -49,6 +53,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
               <ul className="plain">
                 <li>{t("Le chronomètre ne s'arrête pas, même si tu fermes l'app.", 'The timer does not stop, even if you close the app.')}</li>
                 <li>{t('Tu peux marquer une question et y revenir.', 'You can flag a question and come back to it.')}</li>
+                {short && <li>{t("Ce format reprend les questions de l'entraînement. L'examen complet garde les siennes.", 'This format uses the training questions. The full exam keeps its own.')}</li>}
                 <li>{t('Une question sans réponse compte comme fausse.', 'A question with no answer counts as wrong.')}</li>
               </ul>
               {problem && <p className="error" role="alert">{problem}</p>}

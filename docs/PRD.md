@@ -103,6 +103,10 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Complet : 75 questions, 180 minutes. Court : 25 questions, 60 minutes.
 - Répartition officielle : architecture 25 %, sécurité 25 %, coûts 15 %, résilience et
   migration 15 %, opérations 20 %.
+- 75 questions sont **réservées** à l'examen complet : elles n'apparaissent ni dans l'entraînement, ni dans le format
+  court, ni dans la liste d'un sujet. Le premier examen complet ne contient donc que des questions jamais vues.
+- Les examens suivants prennent d'abord les questions jamais vues, puis les moins vues. L'écran annonce combien sont nouvelles.
+- Une question réservée ratée entre ensuite dans la révision espacée. Elle ne compte pas dans la préparation.
 - Aucune correction avant la fin. Reprise possible, questions à marquer.
 - Résultat sur 1000, seuil à 750, détail par domaine, puis correction complète.
 
@@ -125,7 +129,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 | Contenu | Quantité |
 |---|---|
-| Questions originales | 243 (87, 52, 34, 30 et 40 pour les domaines 1 à 5) |
+| Questions d'entraînement | 243 (87, 52, 34, 30 et 40 pour les domaines 1 à 5) |
+| Questions réservées à l'examen complet | 75 (19, 19, 11, 11 et 15) |
 | Sujets | 31 |
 | Réponses de FAQ | 700 |
 | Objets à connaître | 938 |
@@ -170,7 +175,7 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 
 ## 10. Pistes suivantes (à valider)
 
-1. Plus de questions dans les domaines 3 et 4, les moins fournis.
+1. Deux autres examens complets réservés, puis plus de questions d'entraînement dans les domaines 2 et 5.
 2. Signaler une erreur depuis la FAQ.
 3. Revue régulière des chiffres et des limites AWS.
 
@@ -186,7 +191,7 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 | Risque | Réponse |
 |---|---|
 | AWS change un service ou une limite | Lien AWS, signalement, revue régulière |
-| Questions mémorisées au lieu d'être comprises | Questions nouvelles d'abord, variantes, plus de contenu |
+| Questions mémorisées au lieu d'être comprises | Examen complet réservé, questions nouvelles d'abord, variantes |
 | Trop de contenu à lire | Étapes en trois temps et sessions courtes |
 | Note estimée prise pour une garantie | Le présenter clairement comme une estimation |
 | Dépendance à Vercel et Supabase | Contenu et schéma versionnés dans le dépôt |

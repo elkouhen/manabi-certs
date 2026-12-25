@@ -1,7 +1,7 @@
 //! Console d'administration. Les droits sont vérifiés par la base, dans chaque fonction
 //! appelée : cette API ne fait que transmettre le jeton de l'utilisateur.
 use crate::{
-    bank, score, srs,
+    score,
     store::{ApiError, Db, Result},
 };
 use chrono::{DateTime, NaiveDate, Utc};
@@ -23,8 +23,7 @@ struct Account {
 
 /// Préparation en pourcentage, comme sur l'accueil de l'utilisateur.
 fn readiness(boxes: &HashMap<String, u8>) -> u32 {
-    let levels = boxes.iter().filter_map(|(id, level)| Some((bank::get(id)?.domain, srs::mastery(*level))));
-    score::overall(&score::masteries(levels))
+    score::overall(&score::masteries(boxes.iter().map(|(id, level)| (id.as_str(), *level))))
 }
 
 pub async fn users(db: &Db, search: &str, page: u32) -> Result<Value> {
@@ -57,7 +56,7 @@ mod tests {
     #[test]
     fn readiness_matches_the_home_page() {
         assert_eq!(readiness(&HashMap::new()), 0);
-        let all = bank::BANK.iter().map(|q| (q.id.clone(), 5)).collect();
+        let all = crate::bank::BANK.iter().map(|q| (q.id.clone(), 5)).collect();
         assert_eq!(readiness(&all), 100);
         assert_eq!(readiness(&HashMap::from([("inconnue".into(), 5)])), 0);
     }

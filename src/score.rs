@@ -21,12 +21,15 @@ pub struct DomainState {
 }
 
 pub fn domain_states(reviews: &[Review]) -> Vec<DomainState> {
-    masteries(reviews.iter().filter_map(|r| Some((bank::get(&r.question_id)?.domain, srs::mastery(r.level)))))
+    masteries(reviews.iter().map(|r| (r.question_id.as_str(), r.level)))
 }
 
-/// État des domaines d'après la maîtrise (0 à 1) de chaque question vue.
-pub fn masteries(seen: impl Iterator<Item = (u8, f64)>) -> Vec<DomainState> {
-    let seen: Vec<_> = seen.collect();
+/// État des domaines d'après le niveau de chaque question vue. L'examen ne compte pas :
+/// ses questions réservées ne font pas partie de l'entraînement.
+pub fn masteries<'a>(levels: impl Iterator<Item = (&'a str, u8)>) -> Vec<DomainState> {
+    let seen: Vec<_> = levels
+        .filter_map(|(id, level)| Some((bank::get(id).filter(|q| !q.reserved())?.domain, srs::mastery(level))))
+        .collect();
     DOMAINS
         .iter()
         .zip(WEIGHTS)

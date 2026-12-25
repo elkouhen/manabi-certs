@@ -46,6 +46,7 @@ pub fn router(config: Config) -> Router {
         .route("/api/profile", put(save_profile))
         .route("/api/reports", post(report))
         .route("/api/exams", get(list_exams).post(start_exam))
+        .route("/api/exams/next", get(next_exam))
         .route("/api/exams/{id}", get(show_exam).put(save_exam))
         .route("/api/exams/{id}/submit", post(submit_exam))
         .layer(axum::middleware::from_fn(lang::layer))
@@ -175,7 +176,7 @@ fn present(q: &Question, seed: &str, reveal: bool) -> Value {
         out["clues"] = json!(q.clues);
         out["topics"] = bank::TOPICS
             .iter()
-            .filter(|t| t.questions.contains(&q.id))
+            .filter(|t| t.questions.contains(&q.id) || q.topics.contains(&t.id))
             .map(|t| json!({ "id": t.id, "name": t.name }))
             .collect();
     }
@@ -215,7 +216,9 @@ async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<V
             .map(|id| bank::get(id).ok_or(ApiError::NotFound))
             .collect::<Result<Vec<_>>>()?,
         None if query.due => select::due(&reviews(&user.db).await?, user.today),
-        None if query.level => select::mixed(select::LEVEL_MIX, &reviews(&user.db).await?, &mut rng),
+        None if query.level => {
+            select::mixed(select::LEVEL_MIX, &select::times_seen(&reviews(&user.db).await?, &[]), &mut rng)
+        }
         None => {
             let in_scope = |q: &Question| {
                 query.domain.is_none_or(|d| q.domain == d)
@@ -551,6 +554,25 @@ async fn list_exams(user: User) -> Result<Json<Value>> {
     Ok(Json(rows.iter().map(Exam::summary).collect()))
 }
 
+/// Les questions des examens déjà rendus.
+async fn past_questions(db: &Db) -> Result<Vec<String>> {
+    #[derive(Deserialize)]
+    struct Past {
+        question_ids: Vec<String>,
+    }
+    let rows: Vec<Past> = db.select("exams?select=question_ids&submitted_at=not.is.null").await?;
+    Ok(rows.into_iter().flat_map(|p| p.question_ids).collect())
+}
+
+/// Le prochain examen complet : combien de questions jamais vues, donc quel crédit donner à la note.
+async fn next_exam(user: User) -> Result<Json<Value>> {
+    let (reviews, past) = tokio::try_join!(reviews(&user.db), past_questions(&user.db))?;
+    let seen = select::times_seen(&reviews, &past);
+    let exam = select::full_exam(&seen, &mut fastrand::Rng::new());
+    let fresh = exam.iter().filter(|q| !seen.contains_key(q.id.as_str())).count();
+    Ok(Json(json!({ "fresh": fresh, "total": exam.len() })))
+}
+
 #[derive(Deserialize)]
 struct StartQuery {
     #[serde(default)]
@@ -562,14 +584,13 @@ async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<
     if let Some(exam) = open.first() {
         return Ok(Json(exam.detail()));
     }
-    let (mix, minutes) = match query.short {
-        true => (select::SHORT_MIX, SHORT_EXAM_MINUTES),
-        false => (select::EXAM_MIX, EXAM_MINUTES),
+    let (reviews, past) = tokio::try_join!(reviews(&user.db), past_questions(&user.db))?;
+    let (seen, mut rng) = (select::times_seen(&reviews, &past), fastrand::Rng::new());
+    let (picked, minutes) = match query.short {
+        true => (select::mixed(select::SHORT_MIX, &seen, &mut rng), SHORT_EXAM_MINUTES),
+        false => (select::full_exam(&seen, &mut rng), EXAM_MINUTES),
     };
-    let ids: Vec<_> = select::mixed(mix, &reviews(&user.db).await?, &mut fastrand::Rng::new())
-        .into_iter()
-        .map(|q| q.id.as_str())
-        .collect();
+    let ids: Vec<_> = picked.into_iter().map(|q| q.id.as_str()).collect();
     let deadline = Utc::now() + TimeDelta::minutes(minutes);
     let body = json!({ "question_ids": ids, "deadline": deadline });
     let rows: Vec<Exam> = user.db.insert("exams", &body, "merge-duplicates").await?;

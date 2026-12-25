@@ -32,9 +32,17 @@ pub struct Question {
     /// « Et si… » : ce qui, dans l'énoncé, changerait la réponse (français).
     pub twist: String,
     pub doc: String,
+    /// Sujets d'une question réservée. Les autres sont classées dans `topics.json`.
+    #[serde(default)]
+    pub topics: Vec<String>,
 }
 
 impl Question {
+    /// Gardée pour l'examen complet (`exam.json`) : jamais montrée avant.
+    pub fn reserved(&self) -> bool {
+        self.id.starts_with('e')
+    }
+
     pub fn correct_ids(&self) -> Vec<&str> {
         self.options.iter().filter(|o| o.ok).map(|o| o.id.as_str()).collect()
     }
@@ -57,6 +65,7 @@ pub static BANK: LazyLock<Vec<Question>> = LazyLock::new(|| {
         include_str!("../questions/d3.json"),
         include_str!("../questions/d4.json"),
         include_str!("../questions/d5.json"),
+        include_str!("../questions/exam.json"),
     ]
     .iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Question>>(raw).expect("questions JSON valides"))
@@ -182,8 +191,9 @@ pub fn get(id: &str) -> Option<&'static Question> {
     INDEX.get(id).copied()
 }
 
+/// Questions d'entraînement du domaine, sans celles réservées à l'examen.
 pub fn domain_size(domain: u8) -> usize {
-    BANK.iter().filter(|q| q.domain == domain).count()
+    BANK.iter().filter(|q| q.domain == domain && !q.reserved()).count()
 }
 
 #[cfg(test)]
@@ -268,11 +278,15 @@ mod tests {
             let unique: HashSet<_> = t.questions.iter().collect();
             assert_eq!(unique.len(), t.questions.len(), "{} : doublon", t.id);
             for id in &t.questions {
-                assert!(get(id).is_some(), "{} : question inconnue {id}", t.id);
+                let q = get(id).unwrap_or_else(|| panic!("{} : question inconnue {id}", t.id));
+                assert!(!q.reserved(), "{id} : réservée à l'examen");
                 filed.insert(id.as_str());
             }
         }
-        for q in BANK.iter() {
+        for q in BANK.iter().filter(|q| q.reserved()) {
+            assert!(!q.topics.is_empty() && q.topics.iter().all(|t| names.contains(t)), "{} : sujets", q.id);
+        }
+        for q in BANK.iter().filter(|q| !q.reserved()) {
             assert!(filed.contains(q.id.as_str()), "{} : sans sujet (questions/topics.json)", q.id);
         }
     }
@@ -400,6 +414,14 @@ mod tests {
     fn bank_covers_a_full_exam_with_margin() {
         for (d, need) in DOMAINS.iter().zip(crate::select::EXAM_MIX) {
             assert!(domain_size(*d) >= need * 2, "domaine {d} : {} questions", domain_size(*d));
+        }
+    }
+
+    /// Un premier examen complet ne contient que des questions jamais vues.
+    #[test]
+    fn the_reserve_is_one_full_exam() {
+        for (d, need) in DOMAINS.iter().zip(crate::select::EXAM_MIX) {
+            assert_eq!(BANK.iter().filter(|q| q.domain == *d && q.reserved()).count(), need, "domaine {d}");
         }
     }
 

@@ -35,7 +35,7 @@ pub fn session(
 
     let seen: HashSet<&str> = reviews.iter().map(|r| r.question_id.as_str()).collect();
     let mut fresh: Vec<_> =
-        BANK.iter().filter(|q| in_scope(q) && !seen.contains(q.id.as_str())).collect();
+        BANK.iter().filter(|q| in_scope(q) && !q.reserved() && !seen.contains(q.id.as_str())).collect();
     rng.shuffle(&mut fresh);
 
     let mut due = due.into_iter().map(|(_, q)| q);
@@ -78,15 +78,35 @@ pub fn due(reviews: &[Review], today: NaiveDate) -> Vec<&'static Question> {
     list.into_iter().map(|(_, q)| q).take(10).collect()
 }
 
-/// Examen et test de niveau : les questions jamais vues d'abord, puis les moins vues.
-pub fn mixed(mix: [usize; 5], reviews: &[Review], rng: &mut Rng) -> Vec<&'static Question> {
-    let seen: HashMap<&str, u32> =
-        reviews.iter().map(|r| (r.question_id.as_str(), r.seen)).collect();
+/// Combien de fois chaque question a été vue. Une question laissée sans réponse dans un examen
+/// rendu n'est pas dans les révisions, mais sa correction a été montrée.
+pub fn times_seen<'a>(reviews: &'a [Review], past_exams: &'a [String]) -> HashMap<&'a str, u32> {
+    let mut seen: HashMap<&str, u32> = past_exams.iter().map(|id| (id.as_str(), 1)).collect();
+    seen.extend(reviews.iter().map(|r| (r.question_id.as_str(), r.seen)));
+    seen
+}
+
+/// Format court et test de niveau : les questions d'entraînement jamais vues d'abord, puis les moins vues.
+pub fn mixed(mix: [usize; 5], seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
+    draw(mix, seen, rng, |q| !q.reserved())
+}
+
+/// Examen complet : de même, mais les questions réservées passent devant.
+pub fn full_exam(seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
+    draw(EXAM_MIX, seen, rng, |_| true)
+}
+
+fn draw(
+    mix: [usize; 5],
+    seen: &HashMap<&str, u32>,
+    rng: &mut Rng,
+    allowed: impl Fn(&Question) -> bool,
+) -> Vec<&'static Question> {
     let mut out = Vec::with_capacity(mix.iter().sum());
     for (domain, count) in DOMAINS.into_iter().zip(mix) {
-        let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain).collect();
+        let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain && allowed(q)).collect();
         rng.shuffle(&mut pool);
-        pool.sort_by_key(|q| seen.get(q.id.as_str()).copied().unwrap_or(0));
+        pool.sort_by_key(|q| (seen.get(q.id.as_str()).copied().unwrap_or(0), !q.reserved()));
         out.extend(pool.into_iter().take(count));
     }
     rng.shuffle(&mut out);
@@ -125,8 +145,12 @@ mod tests {
 
     #[test]
     fn exam_follows_official_weights() {
-        for (mix, size) in [(EXAM_MIX, 75), (SHORT_MIX, 25), (LEVEL_MIX, 10)] {
-            let e = mixed(mix, &[], &mut Rng::with_seed(1));
+        let none = HashMap::new();
+        for (mix, size, e) in [
+            (EXAM_MIX, 75, full_exam(&none, &mut Rng::with_seed(1))),
+            (SHORT_MIX, 25, mixed(SHORT_MIX, &none, &mut Rng::with_seed(1))),
+            (LEVEL_MIX, 10, mixed(LEVEL_MIX, &none, &mut Rng::with_seed(1))),
+        ] {
             assert_eq!((e.len(), unique(&e)), (size, size));
             for (d, n) in DOMAINS.into_iter().zip(mix) {
                 assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
@@ -147,18 +171,44 @@ mod tests {
     fn exams_avoid_questions_already_seen() {
         let mut reviews: Vec<Review> = Vec::new();
         for seed in 0..3 {
-            let e = mixed(SHORT_MIX, &reviews, &mut Rng::with_seed(seed));
+            let e = mixed(SHORT_MIX, &times_seen(&reviews, &[]), &mut Rng::with_seed(seed));
             assert!(e.iter().all(|q| reviews.iter().all(|r| r.question_id != q.id)));
             reviews.extend(e.iter().map(|q| review(q, 1, "2026-12-27")));
         }
         // Tout a été vu : les moins vues passent devant.
         let all: Vec<_> = BANK
             .iter()
+            .filter(|q| !q.reserved())
             .enumerate()
             .map(|(i, q)| Review { seen: 1 + (i % 2) as u32, ..review(q, 1, "2026-12-27") })
             .collect();
-        let e = mixed(LEVEL_MIX, &all, &mut Rng::with_seed(9));
+        let e = mixed(LEVEL_MIX, &times_seen(&all, &[]), &mut Rng::with_seed(9));
         assert!(e.iter().all(|q| all.iter().any(|r| r.question_id == q.id && r.seen == 1)));
+    }
+
+    #[test]
+    fn reserved_questions_first_appear_in_a_full_exam() {
+        let today = "2026-12-23".parse().unwrap();
+        let none = HashMap::new();
+        for seed in 0..50 {
+            let rng = &mut Rng::with_seed(seed);
+            assert!(session(&[], today, |_| true, 10, rng).iter().all(|q| !q.reserved()));
+            assert!(mixed(SHORT_MIX, &none, rng).iter().all(|q| !q.reserved()));
+            assert!(full_exam(&none, rng).iter().all(|q| q.reserved()));
+        }
+        // Tout l'entraînement est vu : même un court ne touche pas à la réserve.
+        let all: Vec<_> = BANK.iter().filter(|q| !q.reserved()).map(|q| review(q, 1, "2026-12-27")).collect();
+        assert!(session(&all, today, |_| true, 10, &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
+        assert!(mixed(SHORT_MIX, &times_seen(&all, &[]), &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
+    }
+
+    #[test]
+    fn a_second_full_exam_does_not_repeat_the_first() {
+        let first: Vec<String> =
+            full_exam(&HashMap::new(), &mut Rng::with_seed(1)).iter().map(|q| q.id.clone()).collect();
+        // Rendu sans aucune réponse : rien dans les révisions, mais les corrections ont été lues.
+        let second = full_exam(&times_seen(&[], &first), &mut Rng::with_seed(2));
+        assert!(second.len() == 75 && second.iter().all(|q| !first.contains(&q.id)));
     }
 
     #[test]

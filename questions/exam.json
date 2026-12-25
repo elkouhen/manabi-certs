@@ -1,0 +1,3396 @@
+[
+ {
+  "id": "e1-01",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Un enregistrement qui bloque un flux",
+  "topics": [
+   "lambda",
+   "analytique"
+  ],
+  "stem": "A logistics company sends vehicle telemetry to an Amazon Kinesis data stream. An AWS Lambda function reads the stream in batches of 500 records. Last week, one malformed record made the function return an error. The same batch was retried for hours, the iterator age of the shard grew, and valid records from hundreds of vehicles were delayed. The company must isolate malformed records quickly, keep the order of records in each shard, and be able to investigate the rejected records later. The code of the function should change as little as possible. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Increase the number of shards and the parallelization factor of the event source mapping, so that the valid records of the shard can overtake the batch that contains the malformed record.",
+    "why": "Plus de parallélisme ne débloque pas le lot en échec : il est toujours rejoué jusqu'à l'expiration des données."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Turn on batch splitting on error for the event source mapping, limit the number of retry attempts, and configure an Amazon S3 bucket as the on-failure destination.",
+    "why": "Le lot est coupé en deux à chaque échec jusqu'à isoler l'enregistrement fautif. Après quelques essais, il part vers S3 et le shard avance, dans l'ordre."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replace the data stream with an Amazon SQS standard queue that has a dead-letter queue, and set the maximum receive count to 3 so that malformed messages leave the main queue.",
+    "why": "La file de rebut isolerait le message, mais une file standard ne garantit pas l'ordre."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Set the reserved concurrency of the function to 1, increase its timeout to 15 minutes, and extend the retention of the data stream to 7 days so that no record expires.",
+    "why": "Le même lot échoue toujours : on retarde la perte de données sans lever le blocage."
+   }
+  ],
+  "clues": [
+   "one malformed record",
+   "keep the order of records in each shard",
+   "investigate the rejected records later"
+  ],
+  "takeaway": "Flux Kinesis bloqué par un enregistrement : couper le lot en cas d'erreur, limiter les essais, envoyer les rejets vers une destination d'échec.",
+  "twist": "Et si l'ordre n'avait aucune importance ? Une file SQS avec une file de rebut serait plus simple.",
+  "doc": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html"
+ },
+ {
+  "id": "e1-02",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Des millions d'objets en parallèle",
+  "topics": [
+   "step-functions",
+   "lambda"
+  ],
+  "stem": "A media archive holds 6 million images in an Amazon S3 bucket. Each image must be processed once by an AWS Lambda function that runs for about 20 seconds. The current AWS Step Functions workflow uses an inline Map state. It fails, because the execution history becomes too long and only a few iterations run at the same time. The new solution must process several thousand images in parallel, accept up to 1% of failed images without stopping, and provide a list of the failures. The team wants to keep Step Functions and avoid managing servers. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Keep the inline Map state, raise its maximum concurrency to 5,000, and store the list of images in the workflow input so that no Lambda function has to read the bucket.",
+    "why": "Le Map en ligne plafonne à une quarantaine d'itérations simultanées, l'historique reste commun et l'entrée est limitée en taille."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Start one Standard Workflow execution for each image from an S3 inventory report, and count the failed executions with an Amazon CloudWatch alarm that stops the job at 1%.",
+    "why": "Six millions d'exécutions à lancer, limiter et compter soi-même : c'est ce que le mode distribué fait déjà."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Use a Map state in distributed mode that reads the objects from the bucket, set a tolerated failure percentage of 1, and write the results to an S3 bucket.",
+    "why": "Chaque lot devient une exécution enfant avec son propre historique, jusqu'à 10 000 en parallèle. Le seuil d'échec et l'export des résultats sont intégrés."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Send an S3 event notification for each image to an Amazon SQS queue, and process the messages with a Lambda function that has a reserved concurrency of 5,000.",
+    "why": "Les notifications ne concernent que les nouveaux objets, pas les images déjà stockées, et on sort de Step Functions."
+   }
+  ],
+  "clues": [
+   "the execution history becomes too long",
+   "several thousand images in parallel",
+   "accept up to 1% of failed images"
+  ],
+  "takeaway": "Traiter des millions d'éléments avec Step Functions : Map en mode distribué, avec un pourcentage d'échecs toléré.",
+  "twist": "Et s'il n'y avait que 30 images à traiter ? Un Map en ligne suffirait, sans exécutions enfants.",
+  "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
+ },
+ {
+  "id": "e1-03",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Dimensionner des tâches sur une file",
+  "topics": [
+   "conteneurs",
+   "messagerie"
+  ],
+  "stem": "An insurance company runs a document conversion service on Amazon ECS with AWS Fargate. The tasks read jobs from an Amazon SQS queue. Each job takes about 30 seconds and spends most of that time waiting for an external API. The service scales on average CPU utilization, which stays near 15% even when 40,000 jobs are waiting. The business requires that every job start within 5 minutes of its arrival, and that the service shrink when the queue is empty. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Lower the CPU target of the scaling policy to 10%, and add a second target tracking policy on memory utilization so that the service reacts earlier when jobs accumulate in the queue.",
+    "why": "Le travail attend une API : ni le processeur ni la mémoire ne reflètent la longueur de la file."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a scheduled action that doubles the desired number of tasks every morning, and return to the minimum capacity in the evening when the business closes.",
+    "why": "Un horaire fixe ne suit pas l'arrivée réelle des travaux et ne garantit pas le délai de 5 minutes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the tasks to Amazon EC2 instances with the ECS cluster auto scaling feature, and let the capacity provider add instances when the queue contains messages.",
+    "why": "Le capacity provider ajoute des instances pour les tâches demandées. Il ne regarde pas la file."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Publish the number of waiting messages for each running task as a metric, and create a target tracking policy that keeps this value under the acceptable backlog for each task.",
+    "why": "Le retard par tâche relie la file au délai visé : à 30 secondes par travail, une tâche peut en absorber 10 en 5 minutes."
+   }
+  ],
+  "clues": [
+   "stays near 15% even when 40,000 jobs are waiting",
+   "start within 5 minutes",
+   "shrink when the queue is empty"
+  ],
+  "takeaway": "Consommateurs d'une file : dimensionner sur le retard par tâche, pas sur le processeur.",
+  "twist": "Et si chaque travail saturait le processeur ? Le suivi de l'utilisation CPU redeviendrait un bon signal.",
+  "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+ },
+ {
+  "id": "e1-04",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Adresses fixes et routage par chemin",
+  "topics": [
+   "elb",
+   "vpc"
+  ],
+  "stem": "A bank exposes a set of microservices to 60 corporate customers. Requests must be routed to a different target group according to the URL path, and AWS WAF must inspect them. The customers open their firewalls only for fixed IPv4 addresses, and each change of address takes them several months. The microservices run behind an internet-facing Application Load Balancer, whose addresses change over time. The bank wants static addresses in a single Region and does not want to operate proxy instances. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create an internet-facing Network Load Balancer with one Elastic IP address for each Availability Zone, and register an internal Application Load Balancer as its target.",
+    "why": "Le NLB apporte les adresses fixes, l'ALB garde le routage par chemin et WAF. Les deux sont gérés."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Associate Elastic IP addresses with the network interfaces of the Application Load Balancer, and update the association with a Lambda function when the interfaces change.",
+    "why": "On ne peut pas attacher ses propres Elastic IP aux interfaces d'un ALB."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replace the Application Load Balancer with a Network Load Balancer that has Elastic IP addresses, and create one TCP listener for each microservice behind it.",
+    "why": "Un NLB travaille au niveau 4 : pas de routage par chemin, et pas de WAF."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the customers to allow the published IP ranges of the elastic load balancing service in the Region, and subscribe to the notifications of range changes.",
+    "why": "Des plages larges et changeantes, partagées avec d'autres clients : l'inverse d'une adresse fixe."
+   }
+  ],
+  "clues": [
+   "according to the URL path",
+   "only for fixed IPv4 addresses",
+   "does not want to operate proxy instances"
+  ],
+  "takeaway": "Adresse fixe + routage HTTP : un NLB avec des Elastic IP devant un ALB.",
+  "twist": "Et si les clients étaient répartis dans le monde entier ? Global Accelerator donnerait deux adresses fixes et un trajet plus rapide.",
+  "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html"
+ },
+ {
+  "id": "e1-05",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Relier des services ECS sans répartiteur",
+  "topics": [
+   "conteneurs"
+  ],
+  "stem": "A travel company runs 35 microservices as Amazon ECS services on AWS Fargate, in one account and one Region. Each service calls the others through its own internal Application Load Balancer. The load balancers are expensive, and developers must look up their DNS names in every environment. The company wants services to call each other with short names, retry failed connections automatically, and publish the same traffic metrics to Amazon CloudWatch. The application code must not change, and the team does not want to maintain sidecar definitions. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Register the services in AWS Cloud Map with ECS service discovery, and let the client applications resolve the DNS records and choose a healthy task on their own.",
+    "why": "La découverte par DNS donne des noms, mais ni nouvelles tentatives ni métriques de trafic, et le DNS est mis en cache par les clients."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Replace all of the internal load balancers with a single shared one, and create a listener rule for each service that matches the host name of the request.",
+    "why": "Moins cher, mais pas de nouvelles tentatives, et un point commun à 35 services."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Configure ECS Service Connect with one namespace for each environment, and give every service a short discovery name that is the same in all of the environments.",
+    "why": "ECS gère le proxy de chaque tâche : noms courts, répartition, nouvelles tentatives et métriques homogènes, sans changer le code."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a VPC endpoint service for each microservice with AWS PrivateLink, and share the endpoint names with the developers through Parameter Store parameters.",
+    "why": "PrivateLink exige un répartiteur devant chaque service et ajoute 35 endpoints, sans nouvelles tentatives."
+   }
+  ],
+  "clues": [
+   "in one account and one Region",
+   "with short names",
+   "does not want to maintain sidecar definitions"
+  ],
+  "takeaway": "Microservices entièrement sur ECS : Service Connect pour les noms courts, les nouvelles tentatives et les métriques.",
+  "twist": "Et si certains services tournaient sur Lambda ou EKS, dans d'autres comptes ? VPC Lattice les relierait.",
+  "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
+ },
+ {
+  "id": "e1-06",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Un lot SQS traité plusieurs fois",
+  "topics": [
+   "messagerie",
+   "lambda"
+  ],
+  "stem": "An online store processes orders from an Amazon SQS standard queue with an AWS Lambda function. The batch size is 10, the function timeout is 60 seconds, and the visibility timeout of the queue is 60 seconds. When one order in a batch fails, all 10 orders are processed again. During peaks, when the function is throttled, some batches are also delivered to a second invocation while the first one is still being retried. The company must reduce this repeated processing without lowering throughput. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Convert the queue to a FIFO queue, and use the same message group ID for all of the orders so that the function receives each order exactly once.",
+    "why": "Un seul groupe met tout en série, donc le débit s'effondre, et on ne convertit pas une file standard en FIFO."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Turn on partial batch responses in the event source mapping, and return only the identifiers of the failed messages from the function.",
+    "why": "Seuls les messages en échec redeviennent visibles. Les autres sont supprimés de la file."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Reduce the batch size to 1, and set the reserved concurrency of the function to 10 so that a single failure cannot affect the other orders.",
+    "why": "L'échec est isolé, mais le débit chute, ce que l'énoncé exclut."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Increase the visibility timeout of the queue to at least 6 minutes, which is six times the timeout of the function.",
+    "why": "AWS recommande au moins six fois le délai de la fonction, pour laisser à Lambda le temps de réessayer quand elle est limitée."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Set the message retention period of the queue to 1 hour, so that the messages that were already processed cannot be delivered to the function again.",
+    "why": "La rétention supprime aussi les commandes jamais traitées, sans réduire les doublons."
+   }
+  ],
+  "clues": [
+   "all 10 orders are processed again",
+   "visibility timeout of the queue is 60 seconds",
+   "without lowering throughput"
+  ],
+  "takeaway": "SQS + Lambda : réponse partielle de lot, et un délai de visibilité d'au moins six fois celui de la fonction.",
+  "twist": "Et si un même message échouait toujours ? Une file de rebut avec un nombre maximal de réceptions l'écarterait.",
+  "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+ },
+ {
+  "id": "e1-07",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Bedrock sans internet",
+  "topics": [
+   "bedrock",
+   "vpc"
+  ],
+  "stem": "A hospital group runs an application on Amazon EC2 instances in private subnets of a VPC that has no internet gateway and no NAT gateway. The application must now call two approved Amazon Bedrock models to summarize medical reports. The security team requires that the traffic stay on private addresses, and that no identity in this VPC be able to invoke any other model through this path, even if its IAM policy is too broad. The application uses the standard AWS SDK endpoint names. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a NAT gateway in a public subnet, and use AWS Network Firewall with a domain list that allows only the public endpoint of Amazon Bedrock in the Region.",
+    "why": "Le trafic passe par des adresses publiques, et un filtre par domaine ne distingue pas les modèles."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create an interface endpoint for the Bedrock runtime API with private DNS turned on, and attach an endpoint policy that allows invocation of the two approved models only.",
+    "why": "L'endpoint « bedrock-runtime » reçoit les appels des modèles sur des adresses privées. Sa politique s'applique à tous, en plus d'IAM."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an interface endpoint for the Bedrock control plane API with private DNS turned on, and restrict the role of the instances to the two approved models.",
+    "why": "L'API de contrôle gère les modèles, elle ne les invoque pas. Et la limite ne tiendrait que sur un seul rôle."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a gateway endpoint for Amazon Bedrock, add it to the route tables of the private subnets, and attach a policy to it that allows the invocation of the two approved models only.",
+    "why": "Les gateway endpoints n'existent que pour S3 et DynamoDB."
+   }
+  ],
+  "clues": [
+   "no internet gateway and no NAT gateway",
+   "even if its IAM policy is too broad",
+   "standard AWS SDK endpoint names"
+  ],
+  "takeaway": "Bedrock en privé : interface endpoint « bedrock-runtime », DNS privé, et une politique d'endpoint qui limite les modèles.",
+  "twist": "Et s'il fallait interdire les autres modèles dans toute l'organisation ? Ce serait une SCP, pas une politique d'endpoint.",
+  "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
+ },
+ {
+  "id": "e1-08",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Essayer un modèle sans risque",
+  "topics": [
+   "sagemaker"
+  ],
+  "stem": "A payment company detects fraud with a model on an Amazon SageMaker AI real-time endpoint. A new version of the model runs in a different container, and it was validated offline. Before the change, the company must compare the latency and the error rate of the new version on real production requests for one week. During the comparison, no customer decision may depend on the new version, and the client applications must not change. The company wants to avoid building its own traffic duplication. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add the new version as a second production variant on the same endpoint with a weight of 5%, and compare the metrics of the two variants for one week.",
+    "why": "Un test A/B : 5 % des décisions dépendraient du nouveau modèle."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Update the endpoint with a blue/green deployment that uses canary traffic shifting, and configure CloudWatch alarms that roll the endpoint back automatically.",
+    "why": "Le canary sert de vrais clients avec la nouvelle version pendant le basculement."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Capture the production requests in Amazon S3 with Model Monitor, and replay them every night against the new version with a batch transform job.",
+    "why": "Un traitement par lots ne mesure ni la latence ni les erreurs en temps réel."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a shadow test that deploys the new version next to the production variant and sends it a copy of the requests, while callers receive only the production responses.",
+    "why": "SageMaker AI duplique les requêtes en temps réel et compare les deux variantes. Les réponses fantômes sont écartées ou journalisées."
+   }
+  ],
+  "clues": [
+   "on real production requests",
+   "no customer decision may depend on the new version",
+   "avoid building its own traffic duplication"
+  ],
+  "takeaway": "Mesurer un modèle sur le trafic réel sans effet sur les clients : test fantôme (shadow).",
+  "twist": "Et si l'on voulait mesurer l'effet du modèle sur les ventes ? Il faudrait un test A/B avec deux variantes de production.",
+  "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html"
+ },
+ {
+  "id": "e1-09",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Interroger un entrepôt en langage naturel",
+  "topics": [
+   "bedrock",
+   "analytique"
+  ],
+  "stem": "A retail group stores its sales figures in an Amazon Redshift data warehouse. Managers want to ask questions such as \"What were the ten best-selling products in Lyon last month?\" in an internal chat assistant that already uses Amazon Bedrock. A prototype exported the tables to text files every night and indexed them in a vector store, but its totals were often wrong and always one day old. Answers must be computed from current data, and the team does not want to write or maintain SQL for each question. Which solution will meet these requirements with the LEAST development effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create an Amazon Bedrock knowledge base that is connected to the data warehouse as a structured data store, and query it from the assistant with the retrieve and generate operation.",
+    "why": "La base traduit la question en SQL, l'exécute sur Redshift, puis rédige la réponse : les totaux sont calculés sur les données du moment."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Keep the vector store, export the tables every hour instead of every night, and add a reranking model that sorts the retrieved rows before the answer is generated by the assistant.",
+    "why": "La recherche par similarité ramène des extraits, elle ne calcule pas de sommes. Les données restent en retard."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Fine-tune a foundation model with the sales figures of the last three years, and repeat the training job every week so that the model knows the latest results.",
+    "why": "Un modèle affiné ne restitue pas des chiffres exacts, et serait périmé dès le lendemain."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Build an agent whose Lambda functions each run one prepared SQL query, and ask the managers to choose their question from the list of functions that exist.",
+    "why": "C'est précisément le SQL à écrire et à maintenir pour chaque question que l'équipe refuse."
+   }
+  ],
+  "clues": [
+   "its totals were often wrong",
+   "computed from current data",
+   "does not want to write or maintain SQL"
+  ],
+  "takeaway": "Questions chiffrées sur des tables : base de connaissances sur données structurées (langage naturel vers SQL), pas de recherche vectorielle.",
+  "twist": "Et si les réponses se trouvaient dans des manuels en PDF ? Une base de connaissances vectorielle conviendrait.",
+  "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-build-structured.html"
+ },
+ {
+  "id": "e1-10",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Choisir le lien actif",
+  "topics": [
+   "hybride"
+  ],
+  "stem": "A manufacturer has two AWS Direct Connect connections, one of 10 Gbps and one of 1 Gbps, to different locations. Each has a private virtual interface to the same Direct Connect gateway, and the router announces the same prefixes with the same length on both. Traffic from the data center to AWS already uses the 10 Gbps link, but the return traffic from AWS is spread over both links and saturates the smaller one. The 1 Gbps link must carry return traffic only if the main link fails. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Increase the local preference of the routes that the on-premises router receives from AWS on the main virtual interface, so that AWS selects this link for the return traffic.",
+    "why": "Ce réglage agit sur le trafic qui part du site, déjà correct. Il n'est pas transmis à AWS."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Stop announcing the prefixes on the 1 Gbps virtual interface, and ask the network team to announce them again when the monitoring system reports an outage.",
+    "why": "La bascule deviendrait manuelle, avec une coupure à chaque panne."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Put both connections into a link aggregation group, and set the minimum number of operational connections to 1 so that the smaller link is used only as a backup.",
+    "why": "Un LAG exige des liens de même débit, sur le même site, et les utilise tous à la fois."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Announce the prefixes with the 7224:7300 BGP community on the main virtual interface and with the 7224:7100 community on the 1 Gbps virtual interface.",
+    "why": "Ces communautés fixent la préférence locale côté AWS : haute pour le lien principal, basse pour le secours. La bascule reste automatique."
+   }
+  ],
+  "clues": [
+   "same prefixes with the same length",
+   "the return traffic from AWS",
+   "only if the main link fails"
+  ],
+  "takeaway": "Trafic AWS vers site sur un lien précis : communautés BGP 7224:7300 (haute) et 7224:7100 (basse).",
+  "twist": "Et si les deux liens avaient le même débit et devaient partager la charge ? On annoncerait les mêmes préfixes avec la même communauté.",
+  "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/routing-and-bgp.html"
+ },
+ {
+  "id": "e1-11",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Des fichiers S3 invisibles sur site",
+  "topics": [
+   "stockage",
+   "hybride"
+  ],
+  "stem": "A film studio shares an Amazon S3 bucket with its editors through an Amazon S3 File Gateway in the office. An AWS Lambda function in the cloud now writes rendered files directly to the bucket several times an hour. The editors do not see these files on the NFS share, although the files are visible in the S3 console. New files must appear on the share within a few minutes of their creation. The studio wants to keep the gateway and to limit the cost of S3 requests on a bucket with 20 million objects. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Increase the size of the cache disks of the gateway, and restart the gateway every hour so that it loads the full list of the objects in the bucket.",
+    "why": "La taille du cache n'y change rien, et un redémarrage coupe le partage."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Have the Lambda function call the RefreshCache operation of the file share for the folder that received the new files, after it has written them to the bucket.",
+    "why": "La passerelle ne voit pas les écritures faites hors d'elle. Un rafraîchissement ciblé sur le dossier est rapide et peu coûteux."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on S3 Event Notifications for the bucket, and select the file gateway as the destination of the object creation events so that it updates its inventory of files.",
+    "why": "Une passerelle n'est pas une destination possible des notifications S3."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Mount the bucket on the editing workstations with a second gateway, and configure S3 Replication between the two gateways so that both show the same content.",
+    "why": "S3 Replication copie entre buckets, pas entre passerelles. Le second cache aurait le même défaut."
+   }
+  ],
+  "clues": [
+   "writes rendered files directly to the bucket",
+   "within a few minutes of their creation",
+   "limit the cost of S3 requests"
+  ],
+  "takeaway": "Objet écrit directement dans S3 : la passerelle de fichiers l'ignore jusqu'à un RefreshCache, ciblé sur le dossier.",
+  "twist": "Et si un délai de quelques heures convenait ? Un rafraîchissement automatique par durée de vie (TTL) suffirait.",
+  "doc": "https://docs.aws.amazon.com/filegateway/latest/files3/refresh-cache.html"
+ },
+ {
+  "id": "e1-12",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Kubernetes sur les serveurs existants",
+  "topics": [
+   "conteneurs",
+   "hybride"
+  ],
+  "stem": "A car manufacturer runs Amazon EKS clusters in one Region. A factory with 40 recent physical servers must run some of the same applications locally, close to the machines on the production line. The platform team wants to manage the factory workloads with the same Kubernetes API, tools, and add-ons, but it does not want to operate a Kubernetes control plane on site or buy new hardware. The factory has a redundant AWS Direct Connect connection with 15 ms of latency to the Region. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Order an AWS Outposts rack for the factory, and create a local EKS cluster on it so that the control plane and the nodes both run in the building.",
+    "why": "Outposts est du matériel AWS à commander, alors que l'usine a déjà ses serveurs."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Install Amazon EKS Anywhere on the physical servers, and connect the cluster to the EKS console so that the team can see it next to the cloud clusters.",
+    "why": "EKS Anywhere utilise les serveurs existants, mais le plan de contrôle est sur site, à la charge de l'équipe."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Use Amazon EKS Hybrid Nodes to join the physical servers to an EKS cluster whose control plane runs in the Region, over the Direct Connect connection.",
+    "why": "AWS gère le plan de contrôle dans la Région, les serveurs de l'usine deviennent des nœuds du cluster. Il faut un réseau privé fiable, ce qui est le cas."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Register the servers with Amazon ECS Anywhere by installing the ECS and SSM agents, and rewrite the Kubernetes manifests as ECS task definitions and services.",
+    "why": "Matériel réutilisé, mais on abandonne l'API et les outils Kubernetes."
+   }
+  ],
+  "clues": [
+   "does not want to operate a Kubernetes control plane on site",
+   "or buy new hardware",
+   "redundant AWS Direct Connect connection"
+  ],
+  "takeaway": "Serveurs existants + plan de contrôle dans la Région : EKS Hybrid Nodes. Site souvent déconnecté : EKS Anywhere.",
+  "twist": "Et si l'usine devait fonctionner des semaines sans réseau ? EKS Anywhere garderait le plan de contrôle sur place.",
+  "doc": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html"
+ },
+ {
+  "id": "e1-13",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Relier des réseaux qui se chevauchent",
+  "topics": [
+   "vpc",
+   "transit-gateway"
+  ],
+  "stem": "A company acquired a competitor. The VPC of each company uses the 10.0.0.0/16 range, and renumbering is not possible this year. Servers in VPC A must open connections to 30 different internal applications in VPC B, on many ports, with several protocols over TCP. A transit gateway already connects the other networks of the company. Each VPC can receive an additional, unique CIDR block. The solution must be managed by AWS and must allow the connections only from VPC A to VPC B. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a VPC peering connection between the two VPCs, and add more specific routes in each route table for the subnets that must communicate with each other.",
+    "why": "Le peering est refusé quand les CIDR se chevauchent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Attach the two VPCs to the transit gateway, turn on route propagation, and use a blackhole route for the subnets whose addresses exist in both VPCs.",
+    "why": "Même préfixe des deux côtés : la route locale l'emporte et le trafic ne sort jamais du VPC."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Launch two EC2 instances with source and destination checks turned off, and configure address translation rules on them for each application in the other VPC that must be reached.",
+    "why": "Possible, mais des instances à maintenir, sans service géré."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Add a unique secondary CIDR to each VPC, attach these subnets to the transit gateway, and place a private NAT gateway in VPC A and an internal load balancer in VPC B.",
+    "why": "La NAT privée masque les adresses de A derrière une plage unique, et le répartiteur expose B sur l'autre. Les connexions ne partent que de A."
+   }
+  ],
+  "clues": [
+   "uses the 10.0.0.0/16 range",
+   "renumbering is not possible",
+   "only from VPC A to VPC B"
+  ],
+  "takeaway": "CIDR en conflit : plages secondaires uniques, NAT gateway privée côté client, répartiteur interne côté serveur.",
+  "twist": "Et s'il n'y avait qu'une seule application à exposer ? PrivateLink serait plus simple, et ignore les chevauchements.",
+  "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-scenarios.html"
+ },
+ {
+  "id": "e1-14",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Plus d'adresses pour les pods",
+  "topics": [
+   "vpc",
+   "conteneurs"
+  ],
+  "stem": "An energy company runs a large Amazon EKS cluster on Amazon EC2 nodes, in two private subnets with /24 ranges. New pods stay pending, because the subnets have no free IPv4 addresses. The company received only a small range of routable addresses for this VPC, and the corporate network team will not assign more. Pods connect to other systems only through a load balancer or a NAT gateway, so their own addresses do not need to be reachable from the corporate network. The cluster cannot be moved to IPv6 this year. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Add a secondary CIDR block from the 100.64.0.0/10 range to the VPC, create subnets in it, and turn on custom networking in the VPC CNI plugin so that pods use these subnets.",
+    "why": "Les nœuds gardent leurs adresses routables, et les pods en prennent dans une grande plage réservée, jamais annoncée au réseau de l'entreprise."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn on prefix delegation in the VPC CNI plugin, so that each network interface of the nodes receives /28 prefixes and can host a larger number of pods than it does today.",
+    "why": "Les préfixes augmentent la densité par nœud, mais puisent dans les mêmes sous-réseaux déjà pleins."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replace the nodes with larger instance types that support more network interfaces, and lower the number of nodes until the pods can all be scheduled.",
+    "why": "Chaque pod consomme toujours une adresse du sous-réseau."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Extend the range of the two private subnets from /24 to /20 in the VPC console, and restart the nodes so that the plugin discovers the new addresses.",
+    "why": "Le CIDR d'un sous-réseau existant ne peut pas être agrandi."
+   }
+  ],
+  "clues": [
+   "the subnets have no free IPv4 addresses",
+   "do not need to be reachable from the corporate network",
+   "cannot be moved to IPv6"
+  ],
+  "takeaway": "Pods à court d'adresses : CIDR secondaire en 100.64.0.0/10 et réseau personnalisé du VPC CNI.",
+  "twist": "Et si IPv6 était permis ? Un cluster EKS en IPv6 réglerait durablement la pénurie.",
+  "doc": "https://docs.aws.amazon.com/eks/latest/userguide/cni-custom-network.html"
+ },
+ {
+  "id": "e1-15",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Prouver qu'aucun chemin n'existe",
+  "topics": [
+   "vpc",
+   "audit"
+  ],
+  "stem": "A public agency has 25 VPCs with security groups, network ACLs, and route tables that several teams change every week. The auditors ask for regular proof that no resource in a database subnet can be reached from an internet gateway, whatever the path. The agency must find all of the network paths that break this rule, including paths that nobody has used yet. The check must not send packets or require agents, and its scope must be described once and reused. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Send VPC Flow Logs from all of the VPCs to Amazon S3, and run a scheduled Amazon Athena query that lists the accepted connections from public addresses.",
+    "why": "Les journaux montrent le trafic passé, pas les chemins ouverts que personne n'a encore utilisés."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run Reachability Analyzer every week between one internet gateway and one database instance in each VPC, and store the results as evidence.",
+    "why": "Chaque analyse teste une source et une destination données : il faudrait énumérer tous les couples."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Define a Network Access Scope in Network Access Analyzer that matches paths from internet gateways to the database subnets, and run the analysis regularly.",
+    "why": "Le périmètre décrit les chemins interdits une seule fois. L'analyse de configuration trouve tous ceux qui existent, sans envoyer de paquets."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Activate Amazon GuardDuty in all of the accounts, and export the findings about port probes on the database instances to a report for the auditors.",
+    "why": "GuardDuty signale une activité suspecte, pas une configuration trop ouverte."
+   }
+  ],
+  "clues": [
+   "whatever the path",
+   "paths that nobody has used yet",
+   "must not send packets"
+  ],
+  "takeaway": "Tous les chemins contraires à une règle : Network Access Analyzer. Un couple source et destination précis : Reachability Analyzer.",
+  "twist": "Et si une seule connexion précise échouait ? Reachability Analyzer montrerait le composant qui la bloque.",
+  "doc": "https://docs.aws.amazon.com/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html"
+ },
+ {
+  "id": "e1-16",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Déplacer une partie du trafic régional",
+  "topics": [
+   "dns"
+  ],
+  "stem": "A video platform serves its European users from two Regions, eu-west-1 and eu-central-1. An Amazon Route 53 policy sends each user to the closest Region. The Region eu-central-1 is close to its capacity limit, while eu-west-1 is half empty. The company wants to move the users who live between the two Regions toward eu-west-1, in small steps, without sending distant users across the continent. Users who are very close to Frankfurt must stay on eu-central-1. The change must be made in DNS only. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Replace the policy with weighted routing, and give 70% of the weight to eu-west-1 and 30% to eu-central-1 until the load of both Regions is balanced.",
+    "why": "Le tirage est aléatoire : des utilisateurs de Francfort iraient en Irlande."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Use geoproximity routing, and increase the bias of the eu-west-1 record step by step so that its geographic area grows at the expense of the other Region.",
+    "why": "Le biais agrandit la zone servie par une Région. La frontière se déplace peu à peu, les plus proches ne bougent pas."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Use latency-based routing, and add an artificial delay on the load balancer of eu-central-1 so that Route 53 measures a longer response time for this Region.",
+    "why": "Route 53 s'appuie sur ses propres mesures réseau, pas sur le temps de réponse de l'application."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Use geolocation routing, create a record for each country between the two Regions, and move the countries one after the other to the eu-west-1 record.",
+    "why": "Des pays entiers basculent d'un coup, sans réglage fin de la frontière."
+   }
+  ],
+  "clues": [
+   "the users who live between the two Regions",
+   "in small steps",
+   "very close to Frankfurt must stay"
+  ],
+  "takeaway": "Déplacer la frontière entre deux Régions : routage par géoproximité, avec un biais.",
+  "twist": "Et si la loi imposait une Région par pays ? Ce serait le routage par géolocalisation.",
+  "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geoproximity.html"
+ },
+ {
+  "id": "e1-17",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Ne traiter que les nouveaux fichiers",
+  "topics": [
+   "analytique",
+   "s3"
+  ],
+  "stem": "An advertising company stores click files in an Amazon S3 bucket. Every hour, an AWS Glue job converts the files to Apache Parquet and writes them to another bucket. The job reads the whole bucket at each run. It took 5 minutes two years ago and now takes 70 minutes, and the output contains duplicates. File names follow no pattern, and the source files must stay in place for a legal reason. The company wants each run to process only what arrived since the previous run, with minimal changes. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Increase the number of workers of the job, turn on auto scaling, and remove the duplicates at the end of each run with a distinct operation on the output.",
+    "why": "Plus de puissance pour relire toujours les mêmes données : le coût continue de grimper."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an S3 Lifecycle rule that moves the processed files to S3 Glacier Deep Archive after one day, so that the job can no longer read the old files.",
+    "why": "Un fichier du jour serait relu plusieurs fois, et le job échouerait sur les objets archivés."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replace the job with an Amazon EMR cluster that runs all the time, and keep the list of the processed files in the memory of the Spark driver.",
+    "why": "Une liste en mémoire se perd à l'arrêt, et le cluster permanent coûte plus cher."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on job bookmarks for the job, and use the transformation context in the script so that Glue remembers the files that it has already processed.",
+    "why": "Les job bookmarks conservent l'état entre deux exécutions : seuls les fichiers arrivés depuis sont lus."
+   }
+  ],
+  "clues": [
+   "reads the whole bucket at each run",
+   "only what arrived since the previous run",
+   "with minimal changes"
+  ],
+  "takeaway": "Traitement Glue incrémental : job bookmarks.",
+  "twist": "Et s'il fallait un résultat quelques secondes après chaque clic ? Il faudrait un flux Kinesis et un traitement continu.",
+  "doc": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
+ },
+ {
+  "id": "e1-18",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Séparer les lecteurs d'un cluster Aurora",
+  "topics": [
+   "rds"
+  ],
+  "stem": "A ticketing application uses an Amazon Aurora MySQL cluster with one writer and five readers, all behind the reader endpoint. The finance team now runs heavy reports on the same cluster every hour. The reports slow down the application, because their connections reach any reader. Two of the readers have a larger instance class that was chosen for the reports. The company wants to keep the reports on these two readers and the application on the three others, with automatic balancing in each group. No data may be copied to another cluster. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create one custom endpoint that contains the two large readers for the reports, and a second custom endpoint that contains the three other readers for the application.",
+    "why": "Chaque endpoint personnalisé répartit les connexions dans son propre groupe d'instances, sur le même stockage."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give the finance team the instance endpoint of one of the two large readers, and leave the reader endpoint for the application without any other change.",
+    "why": "Pas de répartition pour les rapports, et l'endpoint de lecture enverrait encore l'application vers les gros lecteurs."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Give the two large readers a promotion tier of 15 and the other readers a tier of 1, so that the reader endpoint sends the reports to the large readers.",
+    "why": "Le niveau de promotion décide qui devient writer après une panne. Il ne dirige pas les connexions."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create an Aurora clone for the finance team, refresh it every hour with a scheduled Lambda function, and point the reporting tool to the writer of the clone during the day.",
+    "why": "Un second cluster à recréer chaque heure, alors que l'énoncé refuse toute copie."
+   }
+  ],
+  "clues": [
+   "their connections reach any reader",
+   "automatic balancing in each group",
+   "No data may be copied to another cluster"
+  ],
+  "takeaway": "Réserver des lecteurs Aurora à un usage : endpoints personnalisés.",
+  "twist": "Et si les rapports portaient sur des années d'historique ? Une intégration zéro ETL vers Redshift serait plus adaptée.",
+  "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Custom.html"
+ },
+ {
+  "id": "e1-19",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Des millions de petites lectures",
+  "topics": [
+   "s3",
+   "stockage"
+  ],
+  "stem": "A biotechnology company runs simulations on 400 Amazon EC2 instances in a single Availability Zone. During each run, the instances read and write hundreds of thousands of small temporary objects per second through the S3 API. With S3 Standard, the time to first byte varies too much and slows the simulations down. The data can be produced again if it is lost, and it is deleted after each run. The code uses the AWS SDK for Amazon S3 and must not be rewritten for a file system. Which solution will meet these requirements with the LOWEST latency?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Keep S3 Standard, turn on S3 Transfer Acceleration for the bucket, and spread the objects over many prefixes to increase the number of requests per second.",
+    "why": "Transfer Acceleration raccourcit les longs trajets sur internet, pas une lecture dans la même Région."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an Amazon FSx for Lustre file system that is linked to the bucket, and mount it on all of the instances with the Lustre client before each run.",
+    "why": "Très rapide, mais c'est un système de fichiers : le code qui parle à l'API S3 serait à réécrire."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Store the temporary objects in a directory bucket with the S3 Express One Zone storage class, in the same Availability Zone as the instances.",
+    "why": "Latence constante de quelques millisecondes, dans la zone des instances, avec l'API S3. Une seule zone suffit pour des données reproductibles."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Store the temporary objects in S3 One Zone-Infrequent Access in the same Region, and add an S3 gateway endpoint so that the requests stay on the AWS network.",
+    "why": "Moins cher au stockage, mais pas plus rapide, avec des frais de lecture et 30 jours facturés au minimum."
+   }
+  ],
+  "clues": [
+   "in a single Availability Zone",
+   "The data can be produced again",
+   "must not be rewritten for a file system"
+  ],
+  "takeaway": "API S3 avec la latence la plus basse : S3 Express One Zone, dans la zone des instances.",
+  "twist": "Et si les données étaient uniques et précieuses ? Il faudrait une classe répartie sur plusieurs zones, comme S3 Standard.",
+  "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+ },
+ {
+  "id": "e2-01",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Service AWS détourné entre comptes",
+  "topics": [
+   "iam",
+   "messagerie"
+  ],
+  "stem": "A company collects the notifications of Amazon S3 buckets from 90 accounts of its organization in a central Amazon SQS queue. The queue policy allows the principal s3.amazonaws.com to send messages. A penetration test showed that an outsider could configure a bucket in an unrelated AWS account to send messages to the queue. New accounts join the organization every week and must be able to send notifications without a change to the policy. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a condition to the queue policy that compares aws:SourceArn with a list of all of the buckets, and update the list with a Lambda function every night.",
+    "why": "Correct, mais une liste de buckets à tenir à jour chaque semaine."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Replace the service principal in the queue policy with the root principals of the 90 accounts, and add each new account when it joins the organization.",
+    "why": "C'est le service S3 qui envoie, pas le compte : les notifications seraient refusées."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Add a condition to the queue policy that requires the aws:SourceOrgID key to match the ID of the organization for the requests of the service principal.",
+    "why": "La clé porte l'organisation propriétaire du bucket. Un bucket étranger est refusé, un nouveau compte est admis sans changement."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a condition to the queue policy that requires the aws:PrincipalOrgID key to match the ID of the organization, and keep the service principal unchanged.",
+    "why": "Le principal est un service AWS, hors de toute organisation : cette clé est absente et bloquerait tout."
+   }
+  ],
+  "clues": [
+   "allows the principal s3.amazonaws.com",
+   "a bucket in an unrelated AWS account",
+   "without a change to the policy"
+  ],
+  "takeaway": "Politique qui autorise un service AWS : ajouter aws:SourceOrgID, aws:SourceAccount ou aws:SourceArn. aws:PrincipalOrgID vise vos propres identités.",
+  "twist": "Et si un seul bucket devait écrire dans la file ? aws:SourceArn avec son ARN serait plus strict.",
+  "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+ },
+ {
+  "id": "e2-02",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Authentifier des machines",
+  "topics": [
+   "iam",
+   "agents"
+  ],
+  "stem": "A weather data provider sells a REST API that runs on Amazon API Gateway. The callers are servers of 45 business partners, without any human user. Each partner must receive a short-lived token that is limited to the operations of its contract, for example read forecasts or read history. API Gateway must reject calls that do not have the right permission before they reach the backend. Partners are not on AWS, and the provider wants to use an open standard and a managed service. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create an API key and a usage plan for each partner, and require the key on all of the methods of the API so that unknown callers are rejected.",
+    "why": "Une clé d'API sert à compter et limiter les appels. Elle est de longue durée et ne porte pas de permissions."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create an Amazon Cognito user pool with a resource server and custom scopes, give each partner an app client that uses the client credentials grant, and check the scopes in API Gateway.",
+    "why": "Le flux « client credentials » d'OAuth 2.0 est prévu pour les machines. Le jeton expire vite et porte les scopes du contrat."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an IAM user for each partner with a policy that allows the methods of its contract, and ask the partners to sign their requests with the access keys of this IAM user.",
+    "why": "Des clés de longue durée chez 45 partenaires, et une signature propre à AWS plutôt qu'un standard ouvert."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create an Amazon Cognito identity pool that allows guest access, and map each partner to an IAM role that can invoke the methods of its contract.",
+    "why": "L'accès invité donne le même rôle à tous, sans reconnaître le partenaire."
+   }
+  ],
+  "clues": [
+   "without any human user",
+   "short-lived token",
+   "use an open standard"
+  ],
+  "takeaway": "Machine à machine : OAuth 2.0 « client credentials » avec des scopes Cognito, vérifiés par API Gateway.",
+  "twist": "Et si les appelants étaient des personnes sur un site web ? Ce serait le flux « authorization code » avec connexion.",
+  "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-define-resource-servers.html"
+ },
+ {
+  "id": "e2-03",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Refuser une politique trop large avant le déploiement",
+  "topics": [
+   "iam",
+   "cicd"
+  ],
+  "stem": "Forty development teams at an airline deploy IAM policies with infrastructure code through a shared pipeline. A security review found that some changes gave new permissions that nobody had noticed. The security team keeps a reference policy for each application. The pipeline must fail automatically when a changed policy allows anything that its reference does not allow. A text comparison gives too many false alarms, because the same permission can be written in several ways. The check must run before deployment. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Generate a policy from the AWS CloudTrail activity of the last 90 days with IAM Access Analyzer, and deploy it in place of the policy written by the team when the pipeline runs.",
+    "why": "Utile pour réduire des droits existants, mais une nouvelle fonction n'a pas encore d'activité."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an external access analyzer for the organization, and send its findings to the teams with Amazon EventBridge when a resource becomes shared.",
+    "why": "L'analyse a lieu après le déploiement et ne porte que sur les accès externes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on an AWS Config rule that detects policies with administrator access, and start an automatic remediation that detaches them from the roles.",
+    "why": "Détection après coup, limitée aux politiques d'administration."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Call the CheckNoNewAccess custom policy check of IAM Access Analyzer in the pipeline, with the changed policy and its reference, and stop the pipeline if the check fails.",
+    "why": "L'analyse compare le sens des deux politiques, pas leur texte, et répond avant le déploiement."
+   }
+  ],
+  "clues": [
+   "allows anything that its reference does not allow",
+   "the same permission can be written in several ways",
+   "before deployment"
+  ],
+  "takeaway": "Contrôler une politique avant de la déployer : contrôles personnalisés d'IAM Access Analyzer dans le pipeline.",
+  "twist": "Et si l'on cherchait les droits inutilisés déjà en place ? Ce serait un analyseur d'accès inutilisés.",
+  "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html"
+ },
+ {
+  "id": "e2-04",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Transmettre l'identité de la personne",
+  "topics": [
+   "iam",
+   "analytique"
+  ],
+  "stem": "A bank uses AWS IAM Identity Center with its corporate directory. Analysts open Amazon Quick Sight dashboards that query Amazon Redshift through a shared database user. The auditors now require that Redshift apply the rights of each analyst from the groups in the corporate directory, and that the logs show which person ran each query. The bank does not want to create one IAM role or one database password for each of its 900 analysts. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Set up trusted identity propagation between IAM Identity Center, the dashboards, and Redshift, and grant permissions in Redshift to the groups of the directory.",
+    "why": "L'identité de l'analyste suit la requête d'un service à l'autre : droits par groupe et journaux nominatifs, sans rôle ni mot de passe par personne."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one permission set for each analyst in IAM Identity Center, with an inline policy that lists the Redshift tables that this analyst is allowed to query in the reports.",
+    "why": "900 permission sets à gérer, et la requête arriverait toujours avec l'utilisateur partagé."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Keep the shared database user, and add a filter with the user name in each dashboard so that analysts see only the rows that they are allowed to see.",
+    "why": "Redshift ne sait toujours pas qui interroge, ni pour les droits ni pour les journaux."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Store a personal database password for each analyst in AWS Secrets Manager, and rotate the secrets every 30 days with the managed rotation function.",
+    "why": "Ce sont les mots de passe individuels que la banque refuse."
+   }
+  ],
+  "clues": [
+   "the rights of each analyst",
+   "which person ran each query",
+   "one IAM role or one database password"
+  ],
+  "takeaway": "L'identité de la personne jusqu'aux données : trusted identity propagation d'IAM Identity Center.",
+  "twist": "Et si les requêtes venaient d'un traitement nocturne, sans personne ? Un rôle IAM pour ce traitement suffirait.",
+  "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/trustedidentitypropagation-overview.html"
+ },
+ {
+  "id": "e2-05",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Les utilisateurs root des comptes membres",
+  "topics": [
+   "iam",
+   "organizations"
+  ],
+  "stem": "An organization in AWS Organizations has 300 member accounts. Each has a root user with a password and an MFA device in a safe, and the yearly inventory takes several weeks. The security team wants to remove these long-term credentials. It must still be able to perform rare tasks that need root privileges in a member account, such as deleting an Amazon S3 bucket policy that denies access to everyone. New accounts must have no root credentials from the start. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Attach a service control policy to the root of the organization that denies all of the actions of the root users, and keep the passwords and the MFA devices in the safe.",
+    "why": "L'usage est bloqué, mais les identifiants existent toujours, et la tâche rare devient impossible."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Change the email address of the root users to a shared mailbox, reset the passwords to random values, and use the password recovery process for the rare tasks.",
+    "why": "Le mot de passe et la récupération restent possibles : le risque est concentré dans une boîte aux lettres."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Turn on centralized root access for member accounts, delete their root credentials, and use short-lived privileged root sessions from a central account for the rare tasks.",
+    "why": "Les identifiants root disparaissent, les nouveaux comptes n'en ont pas, et une session limitée à une tâche règle le cas du bucket bloqué."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a role with administrator access in each of the member accounts with CloudFormation StackSets, and use it to delete the root users of the accounts.",
+    "why": "Un utilisateur root ne se supprime pas, et un administrateur IAM ne peut pas tout débloquer."
+   }
+  ],
+  "clues": [
+   "remove these long-term credentials",
+   "rare tasks that need root privileges",
+   "no root credentials from the start"
+  ],
+  "takeaway": "Root des comptes membres : gestion centralisée, identifiants supprimés, sessions privilégiées pour les tâches rares.",
+  "twist": "Et pour le compte de gestion lui-même ? Son utilisateur root garde ses identifiants : une MFA matérielle reste indispensable.",
+  "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html"
+ },
+ {
+  "id": "e2-06",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Garder l'original de la clé",
+  "topics": [
+   "kms"
+  ],
+  "stem": "A regulator requires a pension fund to generate its encryption keys in its own hardware security module, and to keep the original copy outside AWS. The fund encrypts data in Amazon S3 and Amazon EBS with AWS KMS. It must be able to make the key unusable in AWS within minutes in an emergency, and to restore the same key later without losing any data. The integrated services must keep working normally the rest of the time, without a network dependency on the data center. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a customer managed key that AWS KMS generates, turn on automatic rotation, and schedule the deletion of the key when an emergency happens.",
+    "why": "La clé naît dans KMS, la suppression attend de 7 à 30 jours, et elle est définitive."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Use an external key store that keeps the key in the hardware security module of the data center, and stop the external proxy when an emergency happens.",
+    "why": "L'arrêt est immédiat, mais chaque opération dépend du réseau vers le centre de données."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a custom key store that is backed by an AWS CloudHSM cluster, generate the key in the cluster, and disconnect the key store in an emergency.",
+    "why": "La clé serait générée dans un HSM sur AWS, pas dans celui du fonds."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a KMS key with imported key material, delete the key material in an emergency, and import the same key material again when the incident is over.",
+    "why": "Le matériel vient du HSM du fonds, qui garde l'original. Le supprimer rend la clé inutilisable sans délai, et le même matériel réimporté redonne l'accès."
+   }
+  ],
+  "clues": [
+   "generate its encryption keys in its own hardware security module",
+   "within minutes in an emergency",
+   "without a network dependency on the data center"
+  ],
+  "takeaway": "Clé générée chez soi mais utilisée dans KMS : matériel importé, supprimable sans délai et réimportable.",
+  "twist": "Et si la clé n'avait jamais le droit d'entrer dans AWS ? Il faudrait un external key store (XKS), avec sa dépendance réseau.",
+  "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html"
+ },
+ {
+  "id": "e2-07",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Une AMI chiffrée partagée entre comptes",
+  "topics": [
+   "kms",
+   "ec2"
+  ],
+  "stem": "A security team builds a hardened AMI in account A. Its Amazon EBS snapshots are encrypted with a customer managed KMS key of account A. The AMI is shared with account B, where an Auto Scaling group uses it. The Auto Scaling group launches instances that terminate immediately with a client error about the KMS key. The company wants to keep the key in account A and give only the necessary access. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Update the key policy in account A to allow account B to use the key and to create grants for it.",
+    "why": "Sans l'accord de la politique de clé, aucun principal d'un autre compte ne peut l'utiliser."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Share the AWS managed key aws/ebs of account A with account B through AWS Resource Access Manager.",
+    "why": "Une clé gérée par AWS ne se partage pas, et RAM ne partage pas les clés KMS."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Attach an IAM policy that allows the use of the key to the service-linked role of the Auto Scaling group in account B.",
+    "why": "On ne peut pas modifier les permissions d'un rôle lié à un service."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a grant on the key from account B, with the service-linked role of Amazon EC2 Auto Scaling as the grantee principal.",
+    "why": "C'est ce rôle qui lance les instances. Le grant lui donne l'usage de la clé de l'autre compte."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Make the AMI public for a short time, so that account B can launch the instances without any access to the key of account A.",
+    "why": "Une AMI chiffrée ne peut pas être rendue publique, et l'instance aurait encore besoin de la clé."
+   }
+  ],
+  "clues": [
+   "encrypted with a customer managed KMS key of account A",
+   "client error about the KMS key",
+   "keep the key in account A"
+  ],
+  "takeaway": "Auto Scaling et clé KMS d'un autre compte : politique de clé dans le compte A, puis un grant pour le rôle lié au service dans le compte B.",
+  "twist": "Et si chaque compte pouvait avoir sa propre clé ? Copier l'AMI en la rechiffrant avec la clé locale éviterait la dépendance.",
+  "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/key-policy-requirements-EBS-encryption.html"
+ },
+ {
+  "id": "e2-08",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Vérifier le certificat du client",
+  "topics": [
+   "kms",
+   "elb"
+  ],
+  "stem": "A payment network lets 200 merchants call an HTTPS service that runs on Amazon ECS behind an Application Load Balancer. Each merchant has an X.509 certificate that the private certificate authority of the network issued. Connections from clients without a valid certificate must be refused before they reach the containers, and revoked certificates must be refused too. The application must receive the identity of the merchant. The developers do not want to handle certificates in the code. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Replace the load balancer with a Network Load Balancer that has a TCP listener, and check the client certificates in a reverse proxy container in each task.",
+    "why": "La vérification passe dans les conteneurs, à la charge des développeurs."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Configure mutual TLS in verify mode on the HTTPS listener, with a trust store that contains the certificate authority and a certificate revocation list.",
+    "why": "L'ALB refuse la connexion si le certificat est absent, invalide ou révoqué, puis transmet l'identité dans des en-têtes HTTP."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Configure mutual TLS in passthrough mode on the HTTPS listener, and let the load balancer forward the certificate chain of the client to the containers.",
+    "why": "En passthrough, l'ALB ne vérifie rien : l'application devrait le faire."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Import the 200 client certificates into AWS Certificate Manager, and attach them to the HTTPS listener as additional certificates that are selected with SNI.",
+    "why": "Ces certificats identifient le serveur auprès du client, pas l'inverse."
+   }
+  ],
+  "clues": [
+   "before they reach the containers",
+   "revoked certificates must be refused too",
+   "do not want to handle certificates in the code"
+  ],
+  "takeaway": "TLS mutuel sur un ALB : mode « verify » avec trust store et liste de révocation. « Passthrough » laisse le contrôle à l'application.",
+  "twist": "Et si les appels passaient par API Gateway ? Un nom de domaine personnalisé accepte aussi le TLS mutuel avec un trust store.",
+  "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/mutual-authentication.html"
+ },
+ {
+  "id": "e2-09",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Une configuration imposée partout",
+  "topics": [
+   "organizations",
+   "ec2"
+  ],
+  "stem": "A software group with 150 AWS accounts wants to block public access to its VPCs through internet gateways, to block public sharing of AMIs, and to turn off access to the EC2 serial console. Today it uses service control policies that deny a list of API actions. The list must be reviewed each time AWS launches a new API. The group wants to state the desired configuration once, keep it in force when AWS adds features, and show users a clear message when an action is refused. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Replace the service control policies with resource control policies that deny the same list of actions on the resources of all of the member accounts.",
+    "why": "Les RCP ne couvrent pas ces réglages EC2, et la liste d'actions resterait à tenir."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Deploy AWS Config rules with automatic remediation in all of the accounts, and restore the settings each time that a noncompliant change is detected.",
+    "why": "Correction après coup : la ressource est exposée entre le changement et la remise en état."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Run an AWS Lambda function in every account and Region that sets the options each night, and publish the list of the changes to a central Amazon SNS topic.",
+    "why": "Un outil maison, et jusqu'à une journée d'écart."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a declarative policy for EC2 in AWS Organizations with these settings and a custom error message, and attach it to the root of the organization.",
+    "why": "On déclare l'état voulu, et le service EC2 le maintient, même pour de nouvelles API et de nouveaux comptes. Le message d'erreur est personnalisable."
+   }
+  ],
+  "clues": [
+   "reviewed each time AWS launches a new API",
+   "state the desired configuration once",
+   "a clear message when an action is refused"
+  ],
+  "takeaway": "Imposer un réglage de service : politique déclarative. Interdire des actions : SCP.",
+  "twist": "Et s'il fallait interdire toute action hors de deux Régions ? Ce serait une SCP avec aws:RequestedRegion.",
+  "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_declarative_policies.html"
+ },
+ {
+  "id": "e2-10",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Créer des comptes avec Terraform",
+  "topics": [
+   "organizations",
+   "cicd"
+  ],
+  "stem": "A bank governs 120 accounts with AWS Control Tower. Its platform team manages all of its infrastructure with Terraform and Git. A new account is created by hand in the console, and then another two days are needed to add the network, the IAM roles, and the security tools. The team wants to request an account with a pull request, apply the same baseline to every account and extra settings to some of them, and keep the controls of AWS Control Tower active. Which solution will meet these requirements with the LEAST custom development?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Deploy Account Factory for Terraform, and describe the account requests, the global customizations, and the account customizations in its Git repositories.",
+    "why": "AFT fournit le pipeline : une demande en Terraform crée le compte par Control Tower, puis applique le socle commun et les réglages propres au compte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Write a Terraform module that calls the CreateAccount operation of AWS Organizations, and run it in a pipeline that also deploys the baseline resources.",
+    "why": "Le compte serait créé hors de Control Tower, sans ses contrôles, et le pipeline serait à écrire."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an AWS Service Catalog portfolio with a product for each type of account, and ask the teams to launch the product again when the baseline changes for their account.",
+    "why": "Rien n'applique les changements du socle aux comptes existants, et la demande ne passe pas par Git."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Use CloudFormation StackSets with automatic deployment to install the baseline in new accounts, and continue to create the accounts in the console.",
+    "why": "Le socle est automatisé, mais la création reste manuelle et hors de Terraform."
+   }
+  ],
+  "clues": [
+   "with Terraform and Git",
+   "request an account with a pull request",
+   "keep the controls of AWS Control Tower active"
+  ],
+  "takeaway": "Control Tower + Terraform : Account Factory for Terraform (AFT).",
+  "twist": "Et si l'équipe travaillait avec CloudFormation ? Customizations for AWS Control Tower (CfCT) jouerait ce rôle.",
+  "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/aft-overview.html"
+ },
+ {
+  "id": "e2-11",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Tracer les lectures sans tout payer",
+  "topics": [
+   "audit",
+   "s3"
+  ],
+  "stem": "An insurance company has an organization trail in AWS CloudTrail that records management events. After a leak, the auditors ask for the identity behind each deletion and each download of the objects in three Amazon S3 buckets with medical files. The other 400 buckets of the organization receive billions of requests each month and must not be recorded, because of the cost. The records must be stored with the existing trail. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on Amazon S3 server access logging for all of the buckets, and send the logs to the bucket of the trail so that the auditors can query them together with Amazon Athena.",
+    "why": "Journaux livrés au mieux, sans garantie, sur tous les buckets, et dans un autre format que la piste."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an Amazon EventBridge rule for the management events of Amazon S3, and send the matching events to a log group that is kept for seven years.",
+    "why": "Les événements de gestion ne contiennent ni les téléchargements ni les suppressions d'objets."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Add advanced event selectors to the trail that record S3 data events only for the ARNs of the three buckets and for the GetObject and DeleteObject event names.",
+    "why": "Les accès aux objets sont des événements de données. Les filtres sur l'ARN et le nom d'événement évitent de payer pour le reste."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Turn on CloudTrail Insights for the organization trail, and review the unusual activity that it reports for the three buckets with the medical files.",
+    "why": "Insights signale des volumes d'appels anormaux, pas qui a lu chaque objet."
+   }
+  ],
+  "clues": [
+   "each deletion and each download of the objects",
+   "must not be recorded, because of the cost",
+   "stored with the existing trail"
+  ],
+  "takeaway": "Qui a lu un objet S3 : événements de données CloudTrail, filtrés par des sélecteurs avancés.",
+  "twist": "Et si l'on cherchait seulement qui a modifié la politique d'un bucket ? Les événements de gestion suffisent.",
+  "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/filtering-data-events.html"
+ },
+ {
+  "id": "e2-12",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Les mêmes règles dans tous les comptes",
+  "topics": [
+   "audit",
+   "organizations"
+  ],
+  "stem": "A pharmaceutical group must check 35 configuration rules in each of its 80 AWS accounts, in two Regions. Some rules must also trigger an automatic correction. Local administrators have recently deleted rules that bothered them, and this must become impossible. New accounts of the organization must receive the rules without manual work. The security team works from its own account and is not allowed to use the management account for daily tasks. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Deploy the rules with CloudFormation StackSets with service-managed permissions, and send a weekly report of the deleted rules to the security team.",
+    "why": "Le déploiement est automatique, mais un administrateur local peut encore supprimer les règles."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an AWS Config aggregator in the security account that collects the compliance data of all of the accounts, and create the 35 rules in that account.",
+    "why": "Un agrégateur montre les résultats des autres comptes. Il n'y déploie aucune règle."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask each account owner to deploy the conformance pack template from a shared S3 bucket, and verify the result with AWS Trusted Advisor every month.",
+    "why": "Rien n'est garanti, ni pour les nouveaux comptes ni contre la suppression."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Register the security account as a delegated administrator for AWS Config, and deploy an organization conformance pack with the rules and remediation actions in both Regions.",
+    "why": "Le pack d'organisation s'installe dans tous les comptes, y compris les nouveaux. Les comptes membres ne peuvent pas le modifier."
+   }
+  ],
+  "clues": [
+   "this must become impossible",
+   "without manual work",
+   "not allowed to use the management account"
+  ],
+  "takeaway": "Règles Config et corrections identiques partout, non modifiables : conformance pack d'organisation, depuis un compte délégué.",
+  "twist": "Et si les règles devaient bloquer avant la création des ressources ? Il faudrait des contrôles proactifs, comme les Hooks CloudFormation.",
+  "doc": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-pack-organization-apis.html"
+ },
+ {
+  "id": "e2-13",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Des serveurs oubliés par l'analyse",
+  "topics": [
+   "detection",
+   "ec2"
+  ],
+  "stem": "A telecom operator uses Amazon Inspector to find software vulnerabilities on 2,000 Amazon EC2 instances. An audit shows that 300 Linux instances never appear as scanned. They belong to a software vendor who does not allow the installation of the SSM Agent or of any other program. The operator must obtain the package vulnerabilities of these instances too, without a performance impact on them and without changing the way in which the other instances are scanned. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create AMIs of the 300 instances every week, launch copies with the SSM Agent installed, and let Amazon Inspector scan the copies before they are deleted.",
+    "why": "Le résultat existe, au prix d'une chaîne à construire et de 300 copies par semaine."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Set the scan mode of Amazon Inspector for Amazon EC2 to hybrid scanning, so that instances without the agent are scanned from snapshots of their EBS volumes.",
+    "why": "Le mode hybride garde l'agent là où il est présent, et lit ailleurs l'inventaire logiciel dans des instantanés EBS, sans charge sur l'instance."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on Malware Protection for EC2 in Amazon GuardDuty, and use its agentless scan of the EBS volumes to list the outdated packages of the instances.",
+    "why": "Cette analyse cherche des logiciels malveillants, pas des paquets vulnérables."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Run an AWS Systems Manager Patch Manager scan on the 300 instances with a custom patch baseline, and send the compliance data to AWS Security Hub.",
+    "why": "Patch Manager passe par le SSM Agent, interdit ici."
+   }
+  ],
+  "clues": [
+   "does not allow the installation of the SSM Agent",
+   "without a performance impact",
+   "LEAST effort"
+  ],
+  "takeaway": "Inspector sans agent : le mode hybride analyse les instantanés EBS des instances non gérées par SSM.",
+  "twist": "Et si l'on cherchait des ports exposés plutôt que des paquets ? Les analyses d'accessibilité réseau d'Inspector n'ont pas besoin d'agent.",
+  "doc": "https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html"
+ },
+ {
+  "id": "e2-14",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Bloquer un fichier infecté",
+  "topics": [
+   "detection",
+   "s3"
+  ],
+  "stem": "A job site lets candidates upload résumés to an Amazon S3 bucket, and recruiters download them a few minutes later. Last month, a recruiter opened a file that contained malware. Each new file must be scanned automatically, and nobody may download a file until the scan has declared it clean. The company does not want to maintain antivirus servers or signature updates. It uses no other threat detection feature in this account and wants to pay only for this need. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on Amazon Macie for the bucket with automated sensitive data discovery, and delete the objects for which Macie creates a finding.",
+    "why": "Macie cherche des données sensibles, pas des virus."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Trigger an AWS Lambda function on each upload that runs an open source antivirus engine from a layer, and move the clean files to a second bucket.",
+    "why": "Réalisable, mais le moteur et ses signatures restent à maintenir."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Turn on Malware Protection for S3 from Amazon GuardDuty for the bucket with object tagging, and add a bucket policy that denies downloads unless the tag says that no threat was found.",
+    "why": "L'analyse est gérée et utilisable seule. L'étiquette posée après l'analyse, combinée à la politique, bloque le fichier jusqu'au verdict."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Turn on Malware Protection for S3 from Amazon GuardDuty for the bucket, and send an email to the security team with Amazon SNS when a threat is found in a file that was uploaded by a candidate.",
+    "why": "Un courriel n'empêche pas le téléchargement avant la fin de l'analyse."
+   }
+  ],
+  "clues": [
+   "until the scan has declared it clean",
+   "does not want to maintain antivirus servers",
+   "only for this need"
+  ],
+  "takeaway": "Fichiers déposés par le public : GuardDuty Malware Protection for S3 + étiquette + politique de bucket.",
+  "twist": "Et s'il fallait repérer des numéros de carte dans ces fichiers ? Ce serait le rôle d'Amazon Macie.",
+  "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/gdu-malware-protection-s3.html"
+ },
+ {
+  "id": "e2-15",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Prouver qu'un journal est intact",
+  "topics": [
+   "audit"
+  ],
+  "stem": "A court may ask a stock exchange to prove that its AWS CloudTrail log files were not changed or deleted after they were delivered to Amazon S3. The exchange already sends its trail to a bucket in a dedicated account with restricted access and encryption. An expert says that access restrictions alone do not prove anything about the content of a file. The exchange needs mathematical evidence that a third party can verify for any day in the past year. Which solution will meet this requirement with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Turn on log file integrity validation for the trail, keep the digest files, and use the AWS CLI to validate the log files of the requested period.",
+    "why": "Chaque heure, CloudTrail livre un fichier d'empreintes signé. Une modification ou une suppression devient détectable par calcul."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn on versioning and MFA delete for the bucket, and show the version history of each log file to the court when it asks for a proof.",
+    "why": "Utile contre la suppression, mais ce n'est pas une preuve signée du contenu."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt the log files with a customer managed KMS key, and give the court the list of the principals that were allowed to use the key during the year.",
+    "why": "Le chiffrement protège la lecture. Il ne prouve pas l'absence de modification."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Write a Lambda function that computes a hash of each log file when it is delivered, and store the hashes in an Amazon DynamoDB table in the same account.",
+    "why": "Un mécanisme maison, dont la table elle-même pourrait être modifiée."
+   }
+  ],
+  "clues": [
+   "not changed or deleted after they were delivered",
+   "mathematical evidence",
+   "a third party can verify"
+  ],
+  "takeaway": "Intégrité des journaux CloudTrail : validation par fichiers d'empreintes signés. Object Lock empêche, l'empreinte prouve.",
+  "twist": "Et s'il fallait aussi empêcher toute suppression ? On ajouterait S3 Object Lock en mode compliance.",
+  "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+ },
+ {
+  "id": "e2-16",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Cacher des champs aux administrateurs",
+  "topics": [
+   "kms",
+   "dynamodb"
+  ],
+  "stem": "A health insurer stores patient records in an Amazon DynamoDB table that is encrypted at rest with a customer managed KMS key. A new policy says that database administrators, who can read the table to solve incidents, must never see the diagnosis or the social security number. Only the claims application may read them in clear text. The two fields must be protected from the moment they leave the application, and any change made directly in the table must be detected. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Change the key policy so that only the role of the claims application can use the customer managed key that encrypts the table at rest.",
+    "why": "Avec le chiffrement au repos, l'usage de la clé va de pair avec la lecture de la table : les administrateurs perdraient tout accès."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give the administrators an IAM policy with the dynamodb:Attributes condition key that excludes the two fields from the results of their requests.",
+    "why": "Cela masque les champs à certains rôles, mais ils restent en clair dans la table, et rien ne détecte une modification."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the two fields to a second table with another KMS key, and join the two tables in the claims application each time that a record is displayed to an authorized user.",
+    "why": "Les champs restent lisibles pour qui a accès à la seconde table, sans signature."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Encrypt and sign the two fields in the claims application with the AWS Database Encryption SDK, and allow only the role of the application to use the wrapping key.",
+    "why": "Le chiffrement a lieu dans l'application, champ par champ. La table ne contient que du texte chiffré, et la signature révèle toute modification."
+   }
+  ],
+  "clues": [
+   "must never see the diagnosis",
+   "from the moment they leave the application",
+   "any change made directly in the table must be detected"
+  ],
+  "takeaway": "Champs illisibles même pour les administrateurs de la base : chiffrement côté client, champ par champ.",
+  "twist": "Et s'il suffisait de protéger les disques et les sauvegardes ? Le chiffrement au repos avec KMS suffirait.",
+  "doc": "https://docs.aws.amazon.com/database-encryption-sdk/latest/devguide/what-is-database-encryption-sdk.html"
+ },
+ {
+  "id": "e2-17",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Isoler une instance compromise",
+  "topics": [
+   "detection",
+   "ec2"
+  ],
+  "stem": "Amazon GuardDuty reports that an Amazon EC2 instance in an Auto Scaling group communicates with a known command and control server. The security team must stop this communication quickly. It must also keep the memory and the disks of the instance for investigation, because the attacker may have left traces in both. The application must continue to run with its normal capacity. The previous incident was lost, because an engineer stopped the instance and the evidence in memory disappeared. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Terminate the instance immediately, and let the Auto Scaling group replace it with a new instance that is launched from the approved AMI.",
+    "why": "La communication cesse, mais la mémoire et les disques sont perdus."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Detach the instance from the Auto Scaling group without decreasing the desired capacity, so that a replacement is launched and the instance is not terminated.",
+    "why": "Le groupe lance une remplaçante, et l'instance suspecte n'est plus supprimée par un contrôle de santé."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Stop the instance, create an AMI from it, and start the AMI in an isolated VPC where the security team can study its behavior for several days.",
+    "why": "Un arrêt efface la mémoire, l'erreur du dernier incident."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Attach an IAM policy that denies all of the actions to the role of the instance, and keep the network configuration as it is during the investigation.",
+    "why": "Les appels aux API AWS sont bloqués, pas la communication avec le serveur de l'attaquant."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Replace the security groups of the instance with an isolation security group, then capture its memory and take snapshots of its EBS volumes.",
+    "why": "L'instance reste allumée mais coupée du réseau, ce qui préserve les preuves. Pour couper aussi les connexions déjà suivies, on ajoute une network ACL."
+   }
+  ],
+  "clues": [
+   "stop this communication quickly",
+   "keep the memory and the disks",
+   "continue to run with its normal capacity"
+  ],
+  "takeaway": "Instance compromise : la détacher du groupe, l'isoler par security group, copier mémoire et disques. Ne jamais l'arrêter en premier.",
+  "twist": "Et si les identifiants du rôle avaient aussi été volés ? Il faudrait révoquer les sessions actives du rôle.",
+  "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html"
+ },
+ {
+  "id": "e2-18",
+  "domain": 2,
+  "task": "2.5",
+  "topic": "Les mêmes garde-fous hors de Bedrock",
+  "topics": [
+   "bedrock"
+  ],
+  "stem": "A bank runs three chat assistants. One uses a model on Amazon Bedrock with a guardrail that masks personal data and blocks investment advice. The two others use an open source model on Amazon SageMaker AI and a model from an external provider, and each has its own filters written in Python. The results differ from one assistant to another, and the compliance team must review three sets of rules. The bank wants one set of rules for the questions and the answers of all three, without changing the models. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Import the open source model into Amazon Bedrock, replace the external model with another one, and then attach the existing guardrail to the calls of the three models.",
+    "why": "Les modèles changent, ce que l'énoncé exclut."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Call the ApplyGuardrail operation with the existing guardrail from the two other assistants, on the question of the user and on the answer of the model.",
+    "why": "Cette API évalue n'importe quel texte sans invoquer de modèle Bedrock. Les trois assistants partagent la même règle."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Copy the rules of the guardrail into the system prompts of the two other models, and ask the compliance team to approve the text of the prompts.",
+    "why": "Une consigne n'est pas un contrôle : le modèle peut l'ignorer, et il y a encore plusieurs jeux de règles."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Place AWS WAF in front of the three assistants with managed rules, and add a custom rule that blocks the requests that mention investments.",
+    "why": "WAF filtre des requêtes web par motifs. Il ne comprend pas le sujet et ne masque pas les réponses."
+   }
+  ],
+  "clues": [
+   "one set of rules",
+   "the questions and the answers",
+   "without changing the models"
+  ],
+  "takeaway": "Mêmes garde-fous pour un modèle hors Bedrock : l'API ApplyGuardrail.",
+  "twist": "Et si tous les modèles étaient sur Bedrock ? Il suffirait de joindre le garde-fou à chaque appel, ou de l'imposer par une politique.",
+  "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html"
+ },
+ {
+  "id": "e2-19",
+  "domain": 2,
+  "task": "2.5",
+  "topic": "Vérifier une réponse par la logique",
+  "topics": [
+   "bedrock"
+  ],
+  "stem": "An airline deploys an assistant that tells customers whether they can receive a refund. The rules are written in a 20-page document with precise conditions on dates, fares, and delays. In tests, the model sometimes promised a refund that the rules do not allow, in a very convincing tone. The airline must verify each answer against the rules before it is displayed, and must be able to explain to a regulator which rule an answer contradicts. A statistical score is not sufficient for the regulator. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a contextual grounding check to the guardrail with a high threshold, and block the answers whose score shows a weak link with the refund document.",
+    "why": "Utile contre les hallucinations, mais c'est un score de confiance, pas la règle précise qui est enfreinte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Ask a second and larger foundation model to grade each answer from 1 to 10, and display only the answers that receive a grade above 8.",
+    "why": "Un autre avis statistique, sans preuve."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create an Automated Reasoning policy from the refund document, add it to an Amazon Bedrock guardrail, and use its findings to correct or block the answers.",
+    "why": "Les règles deviennent des formules logiques. La vérification démontre qu'une réponse est conforme ou cite la règle contredite."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Lower the temperature of the model to 0, add the full refund document to the prompt, and store all of the conversations in Amazon S3 for the regulator to review.",
+    "why": "Les réponses deviennent plus régulières, pas forcément justes, et rien ne les vérifie."
+   }
+  ],
+  "clues": [
+   "precise conditions on dates, fares, and delays",
+   "which rule an answer contradicts",
+   "A statistical score is not sufficient"
+  ],
+  "takeaway": "Conformité à des règles précises, avec explication : Automated Reasoning checks dans un garde-fou Bedrock.",
+  "twist": "Et si l'on voulait seulement écarter les réponses sans lien avec les documents ? Le contrôle d'ancrage contextuel suffirait.",
+  "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html"
+ },
+ {
+  "id": "e3-01",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "À qui profitent les remises",
+  "topics": [
+   "couts",
+   "organizations"
+  ],
+  "stem": "A holding company has 70 accounts in one organization with consolidated billing. Its retail division bought a Compute Savings Plan from its own budget. At the end of the month, the finance team sees that a part of the discount was applied to accounts of other divisions, although the retail accounts still had usage that the plan could have covered at other hours. The retail division must benefit from its commitment first. Any hourly commitment that it does not use must still reduce the bill of the group. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn off discount sharing for all of the accounts of the retail division, and buy a separate Savings Plan in each of these accounts for its own usage.",
+    "why": "Sans partage, l'engagement non utilisé est perdu pour le groupe, et il se fragmente par compte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Move the accounts of the retail division to a new organization with its own management account, and apply the Savings Plan in this new organization.",
+    "why": "L'excédent ne profiterait plus au groupe, et une seconde organisation serait à gérer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Keep organization-wide sharing, and correct the invoices of the divisions each month with a cost category and a split charge rule for the retail division and the others.",
+    "why": "On corrige la facture interne, sans changer l'ordre dans lequel la remise s'applique."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Define a group with the accounts of the retail division, and configure prioritized sharing of Savings Plans discounts for this group in the billing preferences.",
+    "why": "Le partage prioritaire couvre d'abord les comptes du groupe, puis laisse l'excédent aux autres comptes."
+   }
+  ],
+  "clues": [
+   "benefit from its commitment first",
+   "must still reduce the bill of the group"
+  ],
+  "takeaway": "Remises partagées dans une organisation : partage prioritaire (le groupe d'abord), ou restreint (le groupe seulement).",
+  "twist": "Et si l'excédent ne devait jamais sortir de la division ? Ce serait le partage restreint.",
+  "doc": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html"
+ },
+ {
+  "id": "e3-02",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Redimensionner sans se tromper",
+  "topics": [
+   "couts",
+   "ec2"
+  ],
+  "stem": "A company follows AWS Compute Optimizer recommendations to reduce the size of its Amazon EC2 instances. After the first changes, several Java applications ran out of memory, because the recommendations considered only CPU, network, and disk activity. Other applications have a peak at the end of each month that the recommendations did not see. The company wants recommendations that take memory and the monthly peaks into account before it changes the next 600 instances. It does not want to buy a third-party tool. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create an AWS Budgets action that stops the instances with a low CPU utilization, and ask the owners to restart the instances that they still need.",
+    "why": "Arrêter des serveurs n'est pas les dimensionner, et la mémoire reste ignorée."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Install the CloudWatch agent on the instances to publish memory utilization, and activate the enhanced infrastructure metrics preference in Compute Optimizer.",
+    "why": "Sans agent, EC2 ne publie pas la mémoire. L'option étendue analyse jusqu'à 3 mois au lieu de 14 jours, et voit donc les pics mensuels."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on detailed monitoring for all of the instances, so that the metrics are published every minute and Compute Optimizer can see the short peaks.",
+    "why": "Des mesures plus fréquentes, mais toujours sans la mémoire et sur 14 jours."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Use the rightsizing view of AWS Cost Explorer in place of Compute Optimizer, and apply the recommendations only to instances with more than 30 days of history.",
+    "why": "Même source de recommandations, et l'ancienneté d'une instance ne montre pas sa mémoire."
+   }
+  ],
+  "clues": [
+   "ran out of memory",
+   "peak at the end of each month",
+   "does not want to buy a third-party tool"
+  ],
+  "takeaway": "Compute Optimizer fiable : mémoire via l'agent CloudWatch, et métriques étendues pour voir au-delà de 14 jours.",
+  "twist": "Et si la charge n'avait aucun pic mensuel ? L'analyse gratuite sur 14 jours suffirait, avec l'agent pour la mémoire.",
+  "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/metrics.html"
+ },
+ {
+  "id": "e3-03",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Entraîner pour beaucoup moins cher",
+  "topics": [
+   "sagemaker",
+   "couts"
+  ],
+  "stem": "A research team trains image models with Amazon SageMaker AI training jobs on On-Demand GPU instances. Each job lasts about 18 hours, and the team runs 40 jobs a month. The results are needed within three days, so a delay of several hours is acceptable. In an earlier test with cheaper capacity on Amazon EC2, an interruption after 15 hours forced the team to start again from zero. The team wants the largest possible saving without managing instances or losing completed work. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Turn on managed spot training for the jobs, set a maximum wait time that includes possible interruptions, and save checkpoints to Amazon S3 at regular intervals.",
+    "why": "Jusqu'à 90 % d'économie. SageMaker AI gère les interruptions et reprend au dernier point de contrôle."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Buy a three-year SageMaker Savings Plan that covers the average hourly usage of the training jobs, and keep the On-Demand GPU instances for all of them.",
+    "why": "Une remise réelle mais plus faible, contre un engagement de trois ans."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on managed spot training for the jobs with the default settings, and configure a retry in the pipeline that starts each interrupted job from the beginning.",
+    "why": "Même perte que lors du premier test : sans point de contrôle, une interruption efface tout."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Move the training to AWS Batch with a managed compute environment of Spot Instances, and write the code that restores the state of an interrupted job.",
+    "why": "Spot aussi, mais l'équipe devrait gérer l'environnement et la reprise."
+   }
+  ],
+  "clues": [
+   "a delay of several hours is acceptable",
+   "start again from zero",
+   "without managing instances"
+  ],
+  "takeaway": "Entraînement qui tolère les interruptions : managed spot training avec points de contrôle dans S3.",
+  "twist": "Et si le modèle devait être prêt à une heure fixe ? De la capacité à la demande ou réservée serait plus sûre.",
+  "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-managed-spot-training.html"
+ },
+ {
+  "id": "e3-04",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Kafka et le trafic entre zones",
+  "topics": [
+   "analytique",
+   "couts"
+  ],
+  "stem": "A betting company runs an Amazon MSK provisioned cluster with brokers in three Availability Zones and a replication factor of 3. Hundreds of consumers on Amazon EC2 read every message, and are spread evenly over the same three zones. The largest line of the network bill is data transfer between Availability Zones that the consumers cause. The company must keep the replication factor and the distribution of the consumers for availability reasons. Both can be configured, and the consumers use a recent Kafka client. Which solution will reduce this cost with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Move all of the consumers to the Availability Zone of the broker that leads the largest number of partitions, and move them back if this zone fails for any reason.",
+    "why": "Les chefs de partition sont répartis sur trois zones, et la disponibilité y perdrait."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create interface VPC endpoints for the cluster in each Availability Zone, so that the consumers read the messages through AWS PrivateLink.",
+    "why": "PrivateLink facture aussi la donnée traitée et ne choisit pas la réplique la plus proche."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Set the rack-aware replica selector in the configuration of the cluster, and set the client.rack property of each consumer to its Availability Zone ID.",
+    "why": "Par défaut, un consommateur lit chez le chef de partition, souvent dans une autre zone. Avec ce réglage, il lit la réplique de sa zone."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Lower the retention of the topics, and turn on message compression on the consumers so that each fetch request transfers a smaller number of bytes.",
+    "why": "La compression se décide chez le producteur, et la rétention ne change rien au volume lu."
+   }
+  ],
+  "clues": [
+   "data transfer between Availability Zones",
+   "keep the replication factor",
+   "a recent Kafka client"
+  ],
+  "takeaway": "Kafka : lire dans la réplique la plus proche (sélecteur « rack-aware » + client.rack) supprime le trafic de lecture entre zones.",
+  "twist": "Et si le coût venait des producteurs ? Ils écrivent toujours chez le chef de partition : on agirait sur la compression et les lots.",
+  "doc": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-configuration-properties.html"
+ },
+ {
+  "id": "e3-05",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Un cache qui ne sert presque jamais",
+  "topics": [
+   "cloudfront",
+   "couts"
+  ],
+  "stem": "A news site delivers its pages through Amazon CloudFront, with an Application Load Balancer as the origin. The cache hit ratio is 12%, and the cost of the origin servers grows with the traffic. The content depends only on the path and on the \"lang\" query string. Marketing links add many tracking parameters, and the distribution forwards all query strings, cookies, and headers. The origin must still receive the tracking parameters and the User-Agent header for its statistics when a request reaches it. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Increase the minimum and default TTL of the cache behavior to one year, and create an invalidation for all of the paths each time that an article is published.",
+    "why": "La durée n'y change rien : chaque lien de suivi crée toujours une entrée différente."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn on CloudFront Origin Shield in the Region of the load balancer, and keep the current settings so that the origin receives the complete requests.",
+    "why": "Une couche de cache de plus, avec la même clé trop détaillée : peu de succès supplémentaires."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Remove all of the query strings, cookies, and headers from the requests with a CloudFront function, so that every page has only one version in the cache.",
+    "why": "Les versions linguistiques seraient mélangées, et l'origine perdrait ses statistiques."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a cache policy whose cache key contains only the path and \"lang\", and an origin request policy that forwards the other values to the origin.",
+    "why": "La clé de cache ne garde que ce qui change le contenu. La politique de requête transmet le reste sans créer de variantes."
+   }
+  ],
+  "clues": [
+   "depends only on the path and on the \"lang\" query string",
+   "forwards all query strings, cookies, and headers",
+   "must still receive the tracking parameters"
+  ],
+  "takeaway": "Taux de cache faible : réduire la clé de cache (cache policy) et transmettre le reste par une origin request policy.",
+  "twist": "Et si les pages étaient déjà bien mises en cache mais lues depuis tous les continents ? Origin Shield réduirait alors les appels à l'origine.",
+  "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+ },
+ {
+  "id": "e3-06",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Trop d'endpoints à payer",
+  "topics": [
+   "vpc",
+   "couts"
+  ],
+  "stem": "An organization has 80 VPCs in one Region that are connected to a transit gateway. Each VPC has its own interface endpoints for the same 12 AWS services, in three Availability Zones. The endpoints transfer little data, but their hourly charges are now one of the largest items of the network bill. The applications use the default DNS names of the services and must not change. Traffic to the services must stay on private addresses. Which solution will reduce the cost and meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create the 12 endpoints once in a shared services VPC, with private DNS turned off, and associate private hosted zones for the service names with the 80 VPCs.",
+    "why": "Le coût horaire est payé une fois au lieu de 80. Les zones privées dirigent les noms habituels vers les endpoints partagés, par le Transit Gateway."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Replace the interface endpoints with gateway endpoints for the 12 services, because gateway endpoints have no hourly charge and no data processing charge.",
+    "why": "Les gateway endpoints n'existent que pour S3 et DynamoDB."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create the 12 endpoints once in a shared services VPC with private DNS turned on, and add a route to this VPC in the transit gateway route table.",
+    "why": "Le DNS privé géré ne vaut que dans le VPC de l'endpoint : les autres résoudraient encore les adresses publiques."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Delete the interface endpoints, and route the traffic to the public endpoints of the services through a central NAT gateway in the shared services VPC.",
+    "why": "Moins d'endpoints, mais les services sont joints par leurs adresses publiques."
+   }
+  ],
+  "clues": [
+   "transfer little data",
+   "hourly charges",
+   "must not change"
+  ],
+  "takeaway": "Beaucoup de VPC, peu de trafic : endpoints d'interface centralisés + zones privées Route 53 associées à tous les VPC.",
+  "twist": "Et si chaque VPC échangeait des dizaines de téraoctets avec ces services ? Les frais du Transit Gateway rendraient des endpoints locaux plus rentables.",
+  "doc": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-access-to-vpc-private-endpoints.html"
+ },
+ {
+  "id": "e3-07",
+  "domain": 3,
+  "task": "3.3",
+  "topic": "Une étiquette activée trop tard",
+  "topics": [
+   "couts"
+  ],
+  "stem": "A media group has applied a \"Project\" tag to all of its AWS resources since January. In June, the finance team opens AWS Cost Explorer and finds that it cannot group costs by this tag. The team wants to compare the cost of each project month by month since January, and to continue in the future. The resources are in 25 member accounts of one organization. The team has access to the management account and does not want to build its own cost database. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a tag policy in AWS Organizations for the \"Project\" tag, enforce it on all of the resource types, and wait until the end of the month for the new report.",
+    "why": "Une politique d'étiquettes normalise les valeurs. Elle ne rend pas l'étiquette visible dans la facturation."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Activate \"Project\" as a cost allocation tag in the management account, and request a backfill of the cost allocation tags from the start of January.",
+    "why": "Une étiquette ne compte dans les coûts qu'une fois activée. Le rattrapage applique l'activation jusqu'à 12 mois en arrière."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Activate the \"Project\" tag in each member account, and apply the tag again to all of the resources with Tag Editor so that the past costs are calculated again.",
+    "why": "L'activation se fait dans le compte de gestion, et étiqueter à nouveau ne recalcule pas le passé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create one linked account for each project, move the resources to these accounts, and group the costs by account in Cost Explorer from now on.",
+    "why": "Une grande migration, qui ne dit rien des mois écoulés."
+   }
+  ],
+  "clues": [
+   "since January",
+   "cannot group costs by this tag",
+   "access to the management account"
+  ],
+  "takeaway": "Étiquette invisible dans Cost Explorer : l'activer comme étiquette de répartition des coûts, puis demander un rattrapage.",
+  "twist": "Et si les ressources n'avaient été étiquetées qu'en mai ? Le rattrapage ne donnerait rien avant mai : les valeurs n'existaient pas.",
+  "doc": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-allocation-backfill.html"
+ },
+ {
+  "id": "e3-08",
+  "domain": 3,
+  "task": "3.3",
+  "topic": "Un engagement qui ne sert plus",
+  "topics": [
+   "couts"
+  ],
+  "stem": "A software company bought Savings Plans for 200 USD per hour. After a migration to a smaller architecture, a third of the commitment was unused for two months before anyone noticed, because the total bill had not increased. The finance manager wants to receive an email the day after the used share of the commitment falls below 90%. A second alert must show when too much eligible usage is billed at On-Demand rates. The company prefers a managed feature to a custom report. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a cost budget for the total monthly bill with an alert at 90% of the planned amount, and add a second alert that is based on the forecast amount of the month.",
+    "why": "La facture totale n'avait pas bougé : c'est ce qui a caché le problème."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an AWS Cost Anomaly Detection monitor for all of the services, and subscribe the finance manager to the daily summary of the detected anomalies.",
+    "why": "Elle repère des dépenses inhabituelles. Un engagement inutilisé ne crée pas de dépense anormale."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask for new Savings Plans purchase recommendations in Cost Explorer every month, and buy additional plans when the recommended commitment changes.",
+    "why": "Une recommandation d'achat ne prévient pas d'un engagement gaspillé."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a daily Savings Plans utilization budget with a threshold of 90%, and a Savings Plans coverage budget with a minimum target, both with email alerts.",
+    "why": "L'utilisation mesure la part de l'engagement consommée, la couverture mesure la part de l'usage protégée par une remise."
+   }
+  ],
+  "clues": [
+   "the total bill had not increased",
+   "the used share of the commitment",
+   "billed at On-Demand rates"
+  ],
+  "takeaway": "Engagement gaspillé : budget d'utilisation. Trop de tarif à la demande : budget de couverture.",
+  "twist": "Et s'il fallait détecter une dépense soudaine sur un service ? Ce serait Cost Anomaly Detection.",
+  "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+ },
+ {
+  "id": "e3-09",
+  "domain": 3,
+  "task": "3.4",
+  "topic": "Ce que l'inventaire ne montre pas",
+  "topics": [
+   "s3",
+   "couts"
+  ],
+  "stem": "A genomics laboratory pays for 900 TB in an Amazon S3 bucket, but a listing of the current objects shows only 500 TB. Versioning is turned on, and instruments overwrite the same large files every day. The upload software uses multipart uploads and often fails before the end. The laboratory must be able to restore a file that was overwritten in the last 30 days. It has no need for older versions, and wants to pay as little as possible for the hidden 400 TB. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Add a lifecycle rule that permanently deletes noncurrent versions 30 days after they become noncurrent.",
+    "why": "Chaque écrasement garde l'ancienne version, facturée en entier. La règle respecte les 30 jours demandés."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Add a lifecycle rule that expires the current versions of all of the objects 30 days after their creation.",
+    "why": "Elle supprimerait les fichiers utiles, en ajoutant des marqueurs de suppression."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Suspend versioning on the bucket, so that Amazon S3 deletes the noncurrent versions that already exist.",
+    "why": "Suspendre n'efface pas les versions existantes, et supprime la protection pour la suite."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Add a lifecycle rule that aborts incomplete multipart uploads a few days after they were started.",
+    "why": "Les morceaux d'envois interrompus sont facturés mais absents de la liste des objets."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Move the current objects to S3 Intelligent-Tiering, so that the parts of the failed uploads change to a cheaper tier.",
+    "why": "Les morceaux d'un envoi inachevé ne changent pas de niveau, et rien ne serait supprimé."
+   }
+  ],
+  "clues": [
+   "a listing of the current objects shows only 500 TB",
+   "often fails before the end",
+   "overwritten in the last 30 days"
+  ],
+  "takeaway": "Stockage S3 facturé mais invisible : anciennes versions et envois multipart inachevés. Deux règles de cycle de vie.",
+  "twist": "Et s'il fallait trouver les buckets concernés dans toute l'organisation ? S3 Storage Lens le montrerait.",
+  "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html"
+ },
+ {
+  "id": "e3-10",
+  "domain": 3,
+  "task": "3.4",
+  "topic": "Des bases de test qui dorment",
+  "topics": [
+   "rds",
+   "couts"
+  ],
+  "stem": "A software vendor gives each of its 90 developers an Amazon Aurora PostgreSQL cluster with a db.r6g.large instance. Each database is used for one or two hours a day, at unpredictable times, including evenings and weekends. The first connection after a pause may take up to 30 seconds. The databases hold their data for months, and must start by themselves when a developer connects. The vendor wants to pay for compute only while the databases are used, and does not want to write scripts. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Buy reserved DB instances for one year for the 90 clusters, with the All Upfront option, because the instances exist all the time.",
+    "why": "Une remise sur des instances inactives plus de 20 heures par jour."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Stop the clusters every evening with an Amazon EventBridge schedule, and start them again each morning before the developers begin to work.",
+    "why": "Les horaires sont imprévisibles, et un cluster arrêté ne démarre pas à la connexion."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Convert the instances to Aurora serverless with a minimum capacity of 0 ACUs, and set an inactivity period after which the instances pause automatically.",
+    "why": "À 0 ACU, l'instance se met en pause et le calcul n'est plus facturé. Elle reprend à la connexion, en une quinzaine de secondes en général."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Convert the instances to Aurora serverless with a minimum capacity of 0.5 ACU, and place Amazon RDS Proxy in front of each cluster to keep the connections.",
+    "why": "Le calcul est facturé en permanence à 0,5 ACU, et RDS Proxy s'y ajoute."
+   }
+  ],
+  "clues": [
+   "at unpredictable times",
+   "may take up to 30 seconds",
+   "start by themselves when a developer connects"
+  ],
+  "takeaway": "Base peu utilisée : Aurora serverless à 0 ACU minimum, pause et reprise automatiques. RDS Proxy empêche la pause.",
+  "twist": "Et si l'application n'acceptait aucun délai à la première connexion ? Il faudrait un minimum au-dessus de zéro.",
+  "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+ },
+ {
+  "id": "e3-11",
+  "domain": 3,
+  "task": "3.4",
+  "topic": "Archiver, mais relire tout de suite",
+  "topics": [
+   "s3",
+   "couts"
+  ],
+  "stem": "A radiology network stores 3 PB of medical images in S3 Standard. The average object size is 40 MB. Images are viewed often during the first 90 days. After this period, an image is opened about once every three months, but a doctor who opens it cannot wait more than one second. The images must be kept for 10 years, across several Availability Zones. The access pattern is well known and does not change. Which lifecycle configuration will meet these requirements at the LOWEST cost?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Transition the objects to S3 Glacier Flexible Retrieval after 90 days, and use expedited retrievals when a doctor needs to open an older image.",
+    "why": "Même accélérée, une restauration prend plusieurs minutes."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Transition the objects to S3 Glacier Instant Retrieval 90 days after their creation, and expire them when the retention period of 10 years ends.",
+    "why": "Lecture en millisecondes, plusieurs zones, et un stockage bien moins cher pour des données lues environ une fois par trimestre."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Transition the objects to S3 One Zone-Infrequent Access after 90 days, and expire them when the retention period of 10 years ends.",
+    "why": "L'accès est immédiat, mais dans une seule zone, et le stockage est plus cher que Glacier Instant Retrieval."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Transition the objects to S3 Intelligent-Tiering after 90 days, and activate the Deep Archive Access tier for objects without access for 180 days.",
+    "why": "Des frais de surveillance pour un accès déjà connu, et des heures d'attente au niveau Deep Archive."
+   }
+  ],
+  "clues": [
+   "about once every three months",
+   "cannot wait more than one second",
+   "across several Availability Zones"
+  ],
+  "takeaway": "Archive lue une fois par trimestre, en millisecondes : S3 Glacier Instant Retrieval (90 jours au minimum).",
+  "twist": "Et si une attente de 12 heures convenait ? S3 Glacier Deep Archive coûterait encore moins cher.",
+  "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+ },
+ {
+  "id": "e4-01",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "De RDS PostgreSQL vers Aurora",
+  "topics": [
+   "migration",
+   "rds"
+  ],
+  "stem": "A booking company runs a 9 TB Amazon RDS for PostgreSQL database in a Multi-AZ deployment. It wants to move to Amazon Aurora PostgreSQL in the same Region and account, with the same major version. The application can stop writing for 15 minutes at most. The team has no experience with replication tools, and wants to test the Aurora cluster with read traffic for one week before the final switch. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Take a snapshot of the database during the night, restore it to a new Aurora cluster, and change the connection string of the application in the morning.",
+    "why": "Toutes les écritures faites après l'instantané seraient perdues, sauf à arrêter l'application pendant des heures."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Export the database with pg_dump to Amazon S3, import the files into an Aurora cluster, and stop the application from the export until the end of the import.",
+    "why": "Des heures d'arrêt pour 9 To."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an AWS DMS replication instance with a full load and change data capture task, and define the mapping rules and the validation for each table.",
+    "why": "L'arrêt serait court, mais c'est un outil de réplication à configurer et à surveiller, inutile ici."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create an Aurora read replica of the database, wait until the replica lag is close to zero, stop the writes, and promote the replica to a standalone cluster.",
+    "why": "RDS gère la réplication vers Aurora. Le réplica se teste en lecture, puis la promotion demande quelques minutes."
+   }
+  ],
+  "clues": [
+   "with the same major version",
+   "for 15 minutes at most",
+   "with read traffic for one week"
+  ],
+  "takeaway": "RDS PostgreSQL ou MySQL vers Aurora, même moteur : réplica de lecture Aurora, puis promotion.",
+  "twist": "Et si la source était Oracle ? Il faudrait convertir le schéma et répliquer avec AWS DMS.",
+  "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.Migrating.RDSPostgreSQL.Replica.html"
+ },
+ {
+  "id": "e4-02",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Quitter un centre de données VMware",
+  "topics": [
+   "migration",
+   "hybride"
+  ],
+  "stem": "The lease of a data center ends in four months. It hosts 700 virtual machines on VMware Cloud Foundation. The operations team has long experience with vSphere and NSX, and owns portable VMware subscriptions. Many applications have fixed IP addresses in their configuration, and their vendors have disappeared. The company wants to leave the building on time, keep the same tools and the addresses of the virtual machines, and modernize the applications later. Which solution will meet these requirements with the LEAST risk?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Deploy VMware Cloud Foundation in a VPC with Amazon Elastic VMware Service, extend the networks with VMware HCX, and migrate the virtual machines to it.",
+    "why": "VCF tourne sur des instances EC2 bare metal dans le VPC. HCX étend les réseaux : les machines gardent adresses et outils."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Replicate the virtual machines with AWS Transform MGN to Amazon EC2 instances, and change the IP addresses in the applications during each cutover to the new ones.",
+    "why": "Un bon rehost en général, mais il change les adresses et les outils, sans éditeur pour aider."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Package the applications in containers with an automated tool, and run them on Amazon EKS with a new network plan before the end of the lease.",
+    "why": "Moderniser 700 machines en quatre mois, sans éditeurs : le risque maximal."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Order AWS Outposts racks for the current data center, and move the virtual machines to the Outposts before the lease of the building ends.",
+    "why": "Outposts serait installé dans le bâtiment qu'il faut quitter."
+   }
+  ],
+  "clues": [
+   "keep the same tools and the addresses",
+   "modernize the applications later",
+   "in four months"
+  ],
+  "takeaway": "Relocaliser VMware sans rien changer : Amazon EVS (VCF sur EC2) avec HCX.",
+  "twist": "Et si l'entreprise voulait abandonner VMware et ses licences ? Un rehost vers EC2 avec AWS Transform serait préférable.",
+  "doc": "https://docs.aws.amazon.com/evs/latest/userguide/what-is-evs.html"
+ },
+ {
+  "id": "e4-03",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Déplacer un NetApp et ses instantanés",
+  "topics": [
+   "migration",
+   "stockage"
+  ],
+  "stem": "An engineering firm stores 180 TB on a NetApp ONTAP system in its data center. The volumes contain more than 100 million small files that are shared by NFS and SMB at the same time. The firm uses snapshots and thin clones every day, and its scripts call the ONTAP API. It wants to move to a managed AWS service, keep these features and scripts, and stop the users for less than one hour. A 10 Gbps AWS Direct Connect connection is available. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Copy the files to Amazon EFS with AWS DataSync tasks that run every night, and change the mount points of the users during the last synchronization.",
+    "why": "EFS ne parle que NFS, et ne connaît ni l'API ni les clones d'ONTAP."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Copy the files to Amazon FSx for Windows File Server with AWS DataSync, and install an NFS client on the Linux workstations of the engineers.",
+    "why": "FSx for Windows n'offre pas NFS, ni les fonctions d'ONTAP."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create an Amazon FSx for NetApp ONTAP file system, replicate the volumes with NetApp SnapMirror, and cut over after a last incremental update.",
+    "why": "SnapMirror réplique par blocs, donc vite même avec des millions de petits fichiers. NFS, SMB, instantanés, clones et API sont conservés."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Order AWS Snowball Edge devices for the full copy, import the files into Amazon S3, and give the users access through an Amazon S3 File Gateway.",
+    "why": "Le lien suffit, et S3 derrière une passerelle n'a ni clones ni API ONTAP."
+   }
+  ],
+  "clues": [
+   "shared by NFS and SMB at the same time",
+   "its scripts call the ONTAP API",
+   "for less than one hour"
+  ],
+  "takeaway": "NetApp vers AWS : FSx for NetApp ONTAP avec SnapMirror.",
+  "twist": "Et si la source était un simple serveur NFS Linux ? DataSync vers Amazon EFS conviendrait.",
+  "doc": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/migrating-fsx-ontap-snapmirror.html"
+ },
+ {
+  "id": "e4-04",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Quitter SQL Server sans tout réécrire",
+  "topics": [
+   "migration",
+   "rds"
+  ],
+  "stem": "An accounting software company runs its application on Microsoft SQL Server Enterprise Edition. License costs have doubled, and management wants an open source database engine that is managed by AWS. The application has 1,200 stored procedures in T-SQL, and its drivers use the native protocol of SQL Server. An assessment shows that the features in use are supported by a compatibility layer. The team can change a small part of the code but cannot rewrite the data access layer this year. Which solution will meet these requirements with the LEAST code changes?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Migrate the databases to Amazon RDS for SQL Server with the license included, and use smaller instances to compensate for the cost of the licenses.",
+    "why": "Aucun changement de code, mais toujours SQL Server et ses licences."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Convert the schema and the stored procedures to PL/pgSQL with the AWS schema conversion tooling, and replace the drivers of the application with PostgreSQL drivers.",
+    "why": "La cible est bonne, mais c'est la réécriture que l'équipe ne peut pas mener."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the tables to Amazon DynamoDB with AWS DMS, and rewrite each stored procedure as an AWS Lambda function that the application calls.",
+    "why": "Un autre modèle de données : tout serait à réécrire."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Migrate to an Amazon Aurora PostgreSQL cluster with Babelfish turned on, and connect the application to the TDS endpoint with its current drivers.",
+    "why": "Babelfish comprend T-SQL et le protocole TDS. Le moteur est PostgreSQL, sans licence SQL Server."
+   }
+  ],
+  "clues": [
+   "open source database engine",
+   "drivers use the native protocol of SQL Server",
+   "cannot rewrite the data access layer"
+  ],
+  "takeaway": "SQL Server vers un moteur libre avec peu de changements : Babelfish pour Aurora PostgreSQL.",
+  "twist": "Et si l'évaluation montrait de nombreuses fonctions non prises en charge ? Une conversion complète du schéma serait à planifier.",
+  "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html"
+ },
+ {
+  "id": "e4-05",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Ce qui manque dans la Région de secours",
+  "topics": [
+   "reprise",
+   "ec2"
+  ],
+  "stem": "A mortgage lender uses a pilot light strategy between eu-west-1 and eu-central-1. An Aurora global database already replicates the data. During the last exercise, eu-west-1 was declared unavailable. The Auto Scaling group in eu-central-1 could not start any instance, because its launch template referred to an AMI that existed only in eu-west-1. Then the application failed, because it read its database password from AWS Secrets Manager in eu-west-1. The password is rotated every week. The next exercise must succeed without manual copies. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Replicate the secret to eu-central-1 with the multi-Region replication of AWS Secrets Manager, and read it from the local Region.",
+    "why": "Le secret répliqué suit chaque rotation et se lit sur place, même si la Région principale est perdue."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Store the password in the user data of the launch template in eu-central-1, and update it after each weekly rotation.",
+    "why": "Un secret en clair, et une copie manuelle chaque semaine."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an interface VPC endpoint in eu-central-1 that connects to AWS Secrets Manager in eu-west-1.",
+    "why": "Le service resterait celui de la Région en panne."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Add a step to the image pipeline that copies each new AMI to eu-central-1 and updates the launch template there.",
+    "why": "Une AMI appartient à une Région : elle doit être copiée avant la panne, pas pendant."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Create a transit gateway peering connection, so that instances in eu-central-1 can use the AMI of eu-west-1.",
+    "why": "Une AMI d'une autre Région ne peut pas lancer d'instance, quel que soit le réseau."
+   }
+  ],
+  "clues": [
+   "an AMI that existed only in eu-west-1",
+   "read its database password from AWS Secrets Manager in eu-west-1",
+   "without manual copies"
+  ],
+  "takeaway": "Reprise multi-Région : au-delà des données, copier d'avance AMI, secrets, clés et images. Rien ne doit dépendre de la Région perdue.",
+  "twist": "Et si les données étaient chiffrées avec une clé KMS de la première Région ? Une clé multi-Régions, ou une clé locale, serait nécessaire.",
+  "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/replicate-secrets.html"
+ },
+ {
+  "id": "e4-06",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Une reprise au plus juste prix",
+  "topics": [
+   "reprise",
+   "couts"
+  ],
+  "stem": "A university runs an internal library application on Amazon EC2 instances and an Amazon RDS database in one Region. The infrastructure is defined in AWS CloudFormation templates. A new policy requires protection against the loss of a whole Region. For this application, the business accepts a recovery time of 24 hours and the loss of 12 hours of data. The budget for disaster recovery is very small, and nothing may run permanently in the second Region. Which solution will meet these requirements at the LOWEST cost?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Keep a reduced copy of the application running in the second Region with a cross-Region read replica, and scale it out when a disaster is declared by the business.",
+    "why": "Un warm standby reprend en quelques minutes, à un coût permanent que rien ne justifie ici."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Copy the backups to the second Region with AWS Backup every 12 hours or less, and rebuild the application from the templates and the backups after a disaster.",
+    "why": "Sauvegarde et restauration : on ne paie que le stockage. 24 heures suffisent pour recréer l'infrastructure et restaurer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Convert the RDS database to a Multi-AZ deployment, spread the instances over three Availability Zones, and keep the backups in the first Region.",
+    "why": "Protège contre la perte d'une zone, pas d'une Région."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replicate the database continuously to a replica in the second Region, and keep the application servers stopped there until a disaster is declared.",
+    "why": "Un pilot light : la base de secours tourne et se paie en permanence."
+   }
+  ],
+  "clues": [
+   "a recovery time of 24 hours",
+   "the loss of 12 hours of data",
+   "nothing may run permanently in the second Region"
+  ],
+  "takeaway": "RTO et RPO en heures, budget minimal : sauvegarde et restauration, avec copie entre Régions et infrastructure as code.",
+  "twist": "Et si la reprise devait tenir en 30 minutes ? Il faudrait au moins un pilot light, avec la base déjà répliquée.",
+  "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+ },
+ {
+  "id": "e4-07",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Orchestrer une bascule de Région",
+  "topics": [
+   "reprise"
+  ],
+  "stem": "A stock trading platform runs in two Regions, active in one and passive in the other. A failover needs 45 ordered steps in 8 AWS accounts: scale out Amazon EC2 Auto Scaling groups and Amazon EKS deployments, fail over an Aurora global database, then redirect the traffic. Today, engineers follow a document, and the last failover took 3 hours. The company wants a managed workflow with manual approvals and a view of the progress. The workflow must work even if the primary Region is unavailable. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Write an AWS Step Functions state machine in the primary Region that calls the APIs of each service, and add a waiting step for each manual approval.",
+    "why": "Un flux à écrire et à maintenir, qui serait perdu avec la Région principale."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create Amazon Route 53 failover records with health checks, so that the traffic moves to the second Region as soon as the primary Region stops responding.",
+    "why": "Le trafic arriverait avant que la capacité et la base soient prêtes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Evaluate the application with AWS Resilience Hub every week, and follow its recommendations to reduce the estimated recovery time of the platform.",
+    "why": "Resilience Hub évalue et conseille. Il n'exécute pas la bascule."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a plan with Region switch in Amazon Application Recovery Controller, with execution blocks for each step in the accounts, and run it from the Region that is activated.",
+    "why": "Les blocs couvrent EC2, EKS, Aurora, les approbations et le trafic, entre comptes. Chaque Région a son propre plan de données."
+   }
+  ],
+  "clues": [
+   "45 ordered steps in 8 AWS accounts",
+   "manual approvals and a view of the progress",
+   "even if the primary Region is unavailable"
+  ],
+  "takeaway": "Bascule de Région complète, ordonnée et multi-compte : ARC Region switch.",
+  "twist": "Et s'il suffisait de rediriger le trafic, tout étant déjà actif ? Les routing controls d'ARC suffiraient.",
+  "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/region-switch.html"
+ },
+ {
+  "id": "e4-08",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Une zone tombe, tout l'accès sortant aussi",
+  "topics": [
+   "vpc",
+   "reprise"
+  ],
+  "stem": "An online payment service runs on Amazon EC2 instances in private subnets in three Availability Zones. The instances call card networks on the internet. During a failure of one Availability Zone, the instances in the two other zones were healthy, but their calls to the card networks failed for 40 minutes. All of the private subnets share one route table, whose default route points to a single zonal NAT gateway. The service must survive the loss of any one zone without manual action. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a second NAT gateway in another Availability Zone, and add a second default route to the shared route table so that it takes over after a failure.",
+    "why": "Une table n'accepte qu'une cible pour une même destination : pas de bascule automatique."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Move the instances to public subnets with public IP addresses, and restrict the inbound traffic with security groups and network ACLs in each of the zones that the service uses.",
+    "why": "La panne serait évitée, en exposant des serveurs de paiement à internet."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create one NAT gateway in each Availability Zone, and give the private subnets of each zone a route table whose default route points to the NAT gateway of that zone.",
+    "why": "Chaque zone devient autonome : la perte d'une zone n'affecte que ses propres instances."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Attach three Elastic IP addresses to the existing NAT gateway, so that the card networks can answer to another address when one of the zones is down.",
+    "why": "Plus d'adresses, mais toujours une passerelle dans une seule zone."
+   }
+  ],
+  "clues": [
+   "share one route table",
+   "a single zonal NAT gateway",
+   "without manual action"
+  ],
+  "takeaway": "NAT gateway zonale : une par AZ, avec une table de routage par AZ. La NAT gateway régionale le fait d'elle-même.",
+  "twist": "Et si l'on voulait une seule passerelle à gérer ? Une NAT gateway régionale s'étend seule aux zones utilisées.",
+  "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html"
+ },
+ {
+  "id": "e4-09",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Des instantanés impossibles à supprimer",
+  "topics": [
+   "reprise",
+   "stockage"
+  ],
+  "stem": "A broker must keep daily snapshots of the Amazon EBS volumes of its trading system for seven years. The regulator requires that nobody be able to delete a snapshot before this date, including the administrators and the root user of the account. In a recent attack on a competitor, a stolen administrator account removed all of the backups. The broker already creates the snapshots with its own process and wants to protect them in place, without copying them to another service. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Lock each snapshot with EBS Snapshot Lock in compliance mode for a duration of seven years, as a last step of the process that creates the snapshots.",
+    "why": "En mode compliance, une fois le délai de réflexion passé, personne ne peut supprimer l'instantané ni raccourcir la durée."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Lock each snapshot with EBS Snapshot Lock in governance mode for a duration of seven years, and give the unlock permission only to two administrators.",
+    "why": "En mode governance, un compte administrateur volé pourrait encore déverrouiller."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a Recycle Bin retention rule of seven years for the snapshots, so that a snapshot that is deleted by mistake can be recovered during this period.",
+    "why": "La corbeille garde un an au plus, et sert contre les erreurs."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Attach a service control policy that denies the ec2:DeleteSnapshot action in the account, and review the policy with the security team every year.",
+    "why": "Une SCP peut être retirée par un administrateur de l'organisation."
+   }
+  ],
+  "clues": [
+   "including the administrators and the root user",
+   "protect them in place",
+   "for seven years"
+  ],
+  "takeaway": "Instantané EBS inviolable : Snapshot Lock en mode compliance. Governance reste déverrouillable.",
+  "twist": "Et s'il fallait protéger aussi des sauvegardes RDS et EFS ? AWS Backup Vault Lock couvrirait l'ensemble.",
+  "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshot-lock.html"
+ },
+ {
+  "id": "e4-10",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Prouver que tout est sauvegardé",
+  "topics": [
+   "reprise",
+   "audit"
+  ],
+  "stem": "A hospital group protects 5,000 resources in several accounts with AWS Backup plans. Each quarter, auditors ask which resources have no backup plan, whether backups run at least every day, whether they are kept for at least 35 days, and whether they are encrypted. Two engineers need a week to prepare the answers with scripts and spreadsheets. The group wants a daily automatic evaluation of these points and reports that can be given to the auditors. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Query the AWS CloudTrail events of AWS Backup with Amazon Athena, and build a dashboard that counts the successful backup jobs of each resource per day.",
+    "why": "On voit les travaux lancés, pas les ressources oubliées, et les requêtes sont à maintenir."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create a framework in AWS Backup Audit Manager with controls for the coverage, the frequency, the retention, and the encryption, and schedule daily reports.",
+    "why": "Chaque contrôle correspond à une question des auditeurs. L'évaluation est continue et les rapports arrivent dans S3."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on AWS Backup Vault Lock in compliance mode for all of the vaults, and give the auditors the configuration of the vaults as evidence.",
+    "why": "Empêche la suppression, sans dire quelles ressources ne sont pas sauvegardées."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Run a restore testing plan in AWS Backup for all of the resources every week, and send the result of the restore jobs to the auditors each quarter.",
+    "why": "Prouve que l'on sait restaurer, pas la fréquence ni la durée de conservation."
+   }
+  ],
+  "clues": [
+   "which resources have no backup plan",
+   "a daily automatic evaluation",
+   "reports that can be given to the auditors"
+  ],
+  "takeaway": "Prouver la conformité des sauvegardes : AWS Backup Audit Manager (contrôles + rapports).",
+  "twist": "Et si les auditeurs voulaient la preuve qu'une restauration réussit ? Ce serait un plan de tests de restauration.",
+  "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html"
+ },
+ {
+  "id": "e4-11",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Et si l'autre Région ne répondait plus ?",
+  "topics": [
+   "reprise"
+  ],
+  "stem": "A streaming company runs its application in two Regions, active in both. Data is shared with Amazon DynamoDB global tables and S3 Cross-Region Replication, and the two networks are connected with transit gateways. The architects believe that each Region can work alone, but nobody has verified it. They want to simulate the loss of the connection between the Regions for one hour in a test environment. They want to measure the effect on users, and to stop automatically if the error rate passes a limit. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Delete the peering attachment of the transit gateways and the global table replicas for one hour, and recreate them with a script at the end of the test.",
+    "why": "Destructeur, lent à défaire, et sans arrêt automatique."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run the Availability Zone power interruption scenario of AWS Fault Injection Service in each of the Regions, one after the other, for one hour.",
+    "why": "Ce scénario coupe une zone, pas le lien entre les Régions."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask AWS Resilience Hub to assess the application in both Regions, and use the estimated recovery time as the measure of the effect on the users.",
+    "why": "Une estimation à partir de la configuration, sans rien éprouver."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Run the cross-Region connectivity scenario of AWS Fault Injection Service, with a stop condition that is linked to a CloudWatch alarm on the error rate.",
+    "why": "Le scénario bloque le trafic vers l'autre Région et suspend la réplication S3 et DynamoDB, puis rétablit tout. L'alarme arrête l'expérience."
+   }
+  ],
+  "clues": [
+   "the loss of the connection between the Regions",
+   "nobody has verified it",
+   "stop automatically if the error rate passes a limit"
+  ],
+  "takeaway": "Tester l'isolement d'une Région : scénario « Cross-Region: Connectivity » d'AWS FIS, avec une condition d'arrêt.",
+  "twist": "Et s'il fallait tester la perte d'une seule zone ? Ce serait le scénario de coupure d'alimentation d'une AZ.",
+  "doc": "https://docs.aws.amazon.com/fis/latest/userguide/cross-region-scenario.html"
+ },
+ {
+  "id": "e5-01",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Découper une pile sans rien recréer",
+  "topics": [
+   "cloudformation"
+  ],
+  "stem": "A company manages its main application with one AWS CloudFormation stack of 430 resources. Three teams change it, and each update takes an hour and blocks the others. The company wants to split it into a network stack, a database stack, and an application stack. The Amazon RDS database and the load balancer must keep their data, their identifiers, and their DNS names, and must not be interrupted. The resources must be under the control of CloudFormation at every moment. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create three new stacks from the three templates, copy the data of the database to the new instance, and delete the old stack after a DNS change.",
+    "why": "Nouvelles ressources, nouveaux identifiants, et une migration de données."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Set the DeletionPolicy attribute to Retain, remove the resources from the first stack, and import them one by one into the new stacks.",
+    "why": "Possible, mais long, et les ressources échappent à CloudFormation entre le retrait et l'import."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Use CloudFormation stack refactoring with the three target templates, preview the moves, and execute the refactor to transfer the resources to the new stacks.",
+    "why": "Les ressources changent de pile sans être modifiées ni recréées, et l'opération se vérifie avant de l'exécuter."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Convert the template to three nested stacks in one update of the existing stack, so that the teams can change their own child template from now on without waiting.",
+    "why": "Déplacer une ressource vers une pile imbriquée par une simple mise à jour la supprime et la recrée."
+   }
+  ],
+  "clues": [
+   "must keep their data, their identifiers",
+   "under the control of CloudFormation at every moment",
+   "LEAST effort"
+  ],
+  "takeaway": "Déplacer des ressources entre piles sans interruption : stack refactoring.",
+  "twist": "Et si les ressources avaient été créées à la main ? Ce serait un import dans une pile, aidé par l'IaC generator.",
+  "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-refactoring.html"
+ },
+ {
+  "id": "e5-02",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Libre-service sans droits étendus",
+  "topics": [
+   "cloudformation",
+   "iam"
+  ],
+  "stem": "Data analysts at a consulting firm need test environments with an Amazon EMR cluster and an Amazon S3 bucket. The platform team has approved a CloudFormation template for this. Analysts must create and delete the environments by themselves, without permission to create EMR clusters, buckets, or IAM roles directly. They must be able to choose only two instance types. The platform team must be able to publish a new version of the template for everyone. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Publish the template as an AWS Service Catalog product, with a launch constraint that uses a dedicated role and a template constraint that limits the instance types.",
+    "why": "Le catalogue crée les ressources avec le rôle de lancement. L'analyste n'a que le droit d'utiliser le produit, et les versions sont centralisées."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give the analysts the approved template in a shared S3 bucket, and attach a policy that allows them to create any resource through AWS CloudFormation in the test account.",
+    "why": "Ils pourraient lancer n'importe quel modèle, et auraient les droits sur les ressources."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask the analysts to open a ticket for each environment, and run a pipeline of the platform team that creates and deletes the stacks on their behalf.",
+    "why": "Contrôlé, mais ce n'est plus du libre-service."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a permission set with administrator access that lasts for one hour, and record all of the actions of the analysts with AWS CloudTrail.",
+    "why": "Des droits complets, même courts, à l'opposé du besoin."
+   }
+  ],
+  "clues": [
+   "by themselves",
+   "without permission to create EMR clusters",
+   "only two instance types"
+  ],
+  "takeaway": "Libre-service encadré : Service Catalog, avec une contrainte de lancement (le rôle) et une contrainte de modèle (les choix).",
+  "twist": "Et si les utilisateurs étaient des développeurs à l'aise avec le code ? Un module CDK partagé, contrôlé par des Hooks, conviendrait.",
+  "doc": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/constraints-launch.html"
+ },
+ {
+  "id": "e5-03",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Changer un mot de passe sans coupure",
+  "topics": [
+   "rds",
+   "kms"
+  ],
+  "stem": "An airport uses AWS Secrets Manager to rotate the password of an Amazon RDS for MySQL database every 30 days with a rotation function. The application runs on 60 servers that read the secret and keep it in memory for up to one hour. After each rotation, the servers that still use the old password cannot open new connections until they refresh the secret. The airport must keep the rotation every 30 days and remove these errors without making the servers read the secret more often. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Schedule the rotation during the night, when the traffic is low, and restart the application servers one after the other just after the rotation.",
+    "why": "Moins visible, mais les erreurs demeurent jusqu'au redémarrage de chaque serveur."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Keep the password in an encrypted SecureString parameter in Parameter Store, and update it with a scheduled function every 30 days for all of the servers.",
+    "why": "Même problème : un seul utilisateur, donc l'ancien mot de passe cesse aussitôt."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replicate the secret to a second Region, and make the servers read the replica secret when a connection to the database is refused.",
+    "why": "Le réplica contient le même secret que l'original."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Change the rotation to the alternating users strategy, so that each rotation updates the password of the user that the servers are not using at this moment.",
+    "why": "Deux utilisateurs alternent. L'identifiant gardé en mémoire reste valable jusqu'à la rotation suivante."
+   }
+  ],
+  "clues": [
+   "keep it in memory for up to one hour",
+   "still use the old password",
+   "without making the servers read the secret more often"
+  ],
+  "takeaway": "Rotation sans coupure : stratégie à utilisateurs alternés dans Secrets Manager.",
+  "twist": "Et si l'application pouvait relire le secret après un échec ? La stratégie à un seul utilisateur, plus simple, suffirait.",
+  "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html"
+ },
+ {
+  "id": "e5-04",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Annuler une mise à jour qui dégrade l'app",
+  "topics": [
+   "cloudformation",
+   "cloudwatch"
+  ],
+  "stem": "A marketplace updates its production environment with AWS CloudFormation. Twice this month, a stack update finished with the status UPDATE_COMPLETE, but a new setting increased the error rate of the application a few minutes later. An engineer had to find the previous template and update the stack again. Amazon CloudWatch alarms on the error rate already exist. The company wants CloudFormation to return to the previous state automatically if an alarm goes off during the update or in the 30 minutes that follow. Which solution will meet these requirements with the LEAST development effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a change set before each update, and require that a second engineer approve the list of changes before the change set is executed on the stack.",
+    "why": "Le change set montre ce qui va changer, pas l'effet sur le taux d'erreur."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Add the alarms as rollback triggers of the stack, and set a monitoring time of 30 minutes so that an alarm rolls back the whole operation.",
+    "why": "CloudFormation surveille les alarmes pendant la mise à jour, puis pendant la durée choisie, et revient de lui-même à l'état précédent."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Subscribe an AWS Lambda function to the Amazon SNS topic of the alarms, and let it update the stack with the last template that is stored in a versioned bucket.",
+    "why": "On réécrit une fonction qui existe déjà, avec une mise à jour de plus en pleine panne."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Turn on termination protection and a stack policy for the production stack, so that the critical resources cannot be replaced or deleted by an update.",
+    "why": "Elles protègent des suppressions, pas d'un mauvais réglage."
+   }
+  ],
+  "clues": [
+   "finished with the status UPDATE_COMPLETE",
+   "alarms on the error rate already exist",
+   "in the 30 minutes that follow"
+  ],
+  "takeaway": "Annulation automatique d'une pile sur alarme : rollback triggers, avec une durée de surveillance (180 minutes au plus).",
+  "twist": "Et si seul un réglage de l'application changeait ? AWS AppConfig le déploierait peu à peu, avec la même annulation sur alarme.",
+  "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html"
+ },
+ {
+  "id": "e5-05",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Un déploiement EC2 qui sait revenir",
+  "topics": [
+   "cicd",
+   "ec2"
+  ],
+  "stem": "A hotel chain deploys a web application with AWS CodeDeploy on 20 Amazon EC2 instances behind an Application Load Balancer. The deployment uses the all-at-once configuration. The last release started correctly but returned errors for some of the requests. All of the instances were affected, and it took an engineer 50 minutes to deploy the previous release. The company must keep at least 75% of the instances in service during a deployment, and must return to the previous release without human action when the error rate rises. Which combination of steps will meet these requirements? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a deployment configuration with a minimum healthy host value of 75%, and use it in the deployment group in place of the all-at-once configuration.",
+    "why": "CodeDeploy traite alors cinq instances à la fois : les autres servent toujours l'ancienne version."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Add a script to the BeforeInstall event of the AppSpec file that waits for 50 minutes on each instance before the new files are copied.",
+    "why": "Une attente n'évalue rien et allonge chaque déploiement."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on termination protection for the 20 instances, so that a deployment that fails cannot remove them from the load balancer.",
+    "why": "Elle empêche de supprimer une instance, pas d'y déployer une version défectueuse."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Store the previous release in a second S3 bucket, and send an email to the engineers with the command that deploys it again.",
+    "why": "Le retour dépend toujours d'une personne."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Associate a CloudWatch alarm on the error rate with the deployment group, and turn on automatic rollback when the alarm threshold is met.",
+    "why": "L'alarme arrête le déploiement et CodeDeploy redéploie la dernière version correcte."
+   }
+  ],
+  "clues": [
+   "all-at-once configuration",
+   "keep at least 75% of the instances in service",
+   "without human action"
+  ],
+  "takeaway": "CodeDeploy sur EC2 : minimum d'hôtes sains + alarme CloudWatch avec retour automatique.",
+  "twist": "Et s'il fallait un retour presque instantané ? Un déploiement bleu/vert garderait l'ancien groupe d'instances prêt.",
+  "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
+ },
+ {
+  "id": "e5-06",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Essayer un réglage CloudFront en production",
+  "topics": [
+   "cloudfront",
+   "cicd"
+  ],
+  "stem": "An online magazine must change the cache behaviors and the security headers of its Amazon CloudFront distribution. The last change of this type broke the display for all of the readers during 25 minutes, because the test environment does not receive the same requests as production. The magazine wants to send a small part of the real traffic to the new configuration, compare the error rates, and then apply it to everyone. The domain name and the DNS records must not change. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a second distribution with the same alternate domain name, and use Route 53 weighted records to send a small part of the readers to this distribution during the test.",
+    "why": "Deux distributions ne peuvent pas porter le même nom de domaine, et le DNS changerait."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Associate a Lambda@Edge function with the viewer request event that applies the new headers and cache settings to a random sample of the requests.",
+    "why": "Une fonction ne remplace pas la configuration des cache behaviors, et ce serait un autre système à tester."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create a staging distribution from the primary one, send it a small weight of the traffic with a continuous deployment policy, and promote its configuration after the check.",
+    "why": "Même domaine, vrais lecteurs, faible proportion. La promotion recopie la configuration validée sur la distribution principale."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Apply the change at night with an invalidation of all of the files, and restore the previous configuration from AWS Config if the readers report a problem.",
+    "why": "Tous les lecteurs de la nuit reçoivent le changement, et le retour est manuel."
+   }
+  ],
+  "clues": [
+   "does not receive the same requests as production",
+   "a small part of the real traffic",
+   "the DNS records must not change"
+  ],
+  "takeaway": "Tester une configuration CloudFront sur du trafic réel : distribution de staging + politique de déploiement continu.",
+  "twist": "Et si seuls les testeurs devaient voir la nouvelle version ? La politique peut viser un en-tête précis plutôt qu'un pourcentage.",
+  "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html"
+ },
+ {
+  "id": "e5-07",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Un faux paquet interne",
+  "topics": [
+   "cicd"
+  ],
+  "stem": "Developers at a games company install npm packages through one AWS CodeArtifact repository. It contains internal packages that the company publishes, and it has an upstream connection to the public npm registry. An earlier change allowed all of the packages to come from both sources. A security researcher warned the company that anyone can publish a public package with the name of an internal package and a higher version number. The builds would then install the wrong one. The company must prevent this without stopping the use of other public packages. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Remove the external connection from the repository, and ask the security team to upload each public package that the developers need after a manual review.",
+    "why": "Sûr, mais on renonce à l'accès aux paquets publics et on crée un travail permanent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Scan the packages that are installed in each build with Amazon Inspector, and stop the pipeline when a package has a critical vulnerability.",
+    "why": "Un paquet malveillant tout neuf n'a pas de vulnérabilité connue."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt the repository with a customer managed KMS key, and allow only the build role to publish new versions of the internal packages.",
+    "why": "Protège la publication interne, pas l'arrivée d'une version publique."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Set the package origin controls of the internal packages to allow direct publishing and to block versions that come from upstream or external repositories.",
+    "why": "Les noms internes n'acceptent plus que des versions publiées par l'entreprise. Les autres paquets publics restent disponibles."
+   }
+  ],
+  "clues": [
+   "with the name of an internal package",
+   "a higher version number",
+   "without stopping the use of other public packages"
+  ],
+  "takeaway": "Substitution de paquet (dependency confusion) : contrôles d'origine de CodeArtifact, publication oui, amont non.",
+  "twist": "Et si l'on craignait des failles connues dans les paquets publics ? L'analyse d'Amazon Inspector serait l'outil adapté.",
+  "doc": "https://docs.aws.amazon.com/codeartifact/latest/ug/package-origin-controls.html"
+ },
+ {
+  "id": "e5-08",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "GitHub Actions dans un VPC privé",
+  "topics": [
+   "cicd",
+   "vpc"
+  ],
+  "stem": "A mobility company keeps its code and more than 300 workflows in GitHub Actions and wants to continue using them. Some jobs must now run integration tests against an Amazon RDS database in private subnets, without exposing the database to the internet. The jobs must use temporary AWS credentials. The company tried permanent runners on Amazon EC2, but the team spends too much time on patching them, and they are idle most of the day. Which solution will meet these requirements with the LEAST operational overhead?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Rewrite the workflows as AWS CodePipeline pipelines with AWS CodeBuild actions, and give the build projects access to the private subnets of the database.",
+    "why": "L'accès est bon, mais il faut réécrire 300 workflows."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Configure AWS CodeBuild projects as GitHub Actions runners with access to the VPC, and change only the runner label in the jobs that need the database.",
+    "why": "Chaque job reçoit un environnement éphémère géré, dans le VPC, avec le rôle IAM du projet. Les workflows restent dans GitHub."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Put the runners in an Auto Scaling group with a scheduled scale-in at night, and patch the instances every week with AWS Systems Manager Patch Manager.",
+    "why": "Moins d'heures inutiles, mais toujours des serveurs à entretenir."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Keep the runners of GitHub, make the database publicly accessible, and allow only the published IP address ranges of GitHub in its security group.",
+    "why": "La base serait exposée à internet, à des plages partagées par tous les clients de GitHub."
+   }
+  ],
+  "clues": [
+   "wants to continue using them",
+   "in private subnets",
+   "too much time on patching them"
+  ],
+  "takeaway": "Garder GitHub Actions avec un accès privé à AWS : runners gérés par CodeBuild, dans le VPC.",
+  "twist": "Et si les jobs n'appelaient que des API AWS publiques ? Les runners de GitHub avec une fédération OIDC suffiraient.",
+  "doc": "https://docs.aws.amazon.com/codebuild/latest/userguide/action-runner-overview.html"
+ },
+ {
+  "id": "e5-09",
+  "domain": 5,
+  "task": "5.3",
+  "topic": "Des données personnelles dans les journaux",
+  "topics": [
+   "cloudwatch",
+   "detection"
+  ],
+  "stem": "Applications in 40 accounts of an insurance group write their logs to Amazon CloudWatch Logs. A review finds email addresses and bank card numbers in clear text in many log groups. The development teams need six months to correct all of the applications. Until then, engineers who read the logs must not see this data, and the logs that are sent to a central tool through subscription filters must not contain it. Two investigators must still be able to read the original values. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create an account-level data protection policy in CloudWatch Logs with the relevant data identifiers, and give the unmask permission only to the investigators.",
+    "why": "Les données reconnues sont masquées partout en sortie : consultation, Logs Insights, filtres d'abonnement. Seul logs:Unmask révèle l'original."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Encrypt all of the log groups with a customer managed KMS key, and give the permission to use the key only to the two investigators of the group who need the values.",
+    "why": "Les ingénieurs perdraient l'accès à tous les journaux, pas seulement aux données sensibles."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Export the log groups to Amazon S3 every day, find the sensitive data with Amazon Macie, and delete the log streams that contain a finding.",
+    "why": "Trop tard, puisque les données ont déjà circulé, et des journaux utiles sont perdus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replace the subscription filters with an AWS Lambda function that removes the sensitive data, and send the result to the central tool.",
+    "why": "L'outil central est propre, mais les données restent lisibles dans CloudWatch Logs."
+   }
+  ],
+  "clues": [
+   "must not see this data",
+   "through subscription filters",
+   "still be able to read the original values"
+  ],
+  "takeaway": "Données sensibles dans les journaux : politique de protection des données CloudWatch Logs, et logs:Unmask pour les rares lecteurs autorisés.",
+  "twist": "Et si les données sensibles se trouvaient dans des objets S3 ? Amazon Macie les trouverait.",
+  "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html"
+ },
+ {
+  "id": "e5-10",
+  "domain": 5,
+  "task": "5.3",
+  "topic": "Des métriques sans ralentir la fonction",
+  "topics": [
+   "cloudwatch",
+   "lambda"
+  ],
+  "stem": "An order service runs on AWS Lambda and handles 3,000 requests per second. For each request, the function calls the PutMetricData operation of Amazon CloudWatch to record the amount and the duration of the order for each country. These calls add 40 ms to each invocation and are sometimes throttled during peaks. The team needs the same metrics for its alarms, and wants the full details of each order to stay available for analysis in the logs. No additional infrastructure may be operated. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Send the values to an Amazon SQS queue, and create a second Lambda function that reads the queue and calls PutMetricData with groups of values.",
+    "why": "Moins d'appels, mais une file et une fonction de plus à exploiter."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Increase the memory of the function to reduce the duration of the calls, and ask for a higher quota for the PutMetricData operation in the account.",
+    "why": "On paie plus pour garder un appel synchrone dans chaque requête."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Write one structured log line for each request in the CloudWatch embedded metric format, and let CloudWatch extract the metrics from the logs.",
+    "why": "Une simple écriture de journal, sans appel d'API. CloudWatch crée les métriques de son côté, et le détail reste interrogeable."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Turn on Lambda Insights for the function, and create the alarms on the duration and memory metrics that it publishes for each of the invocations.",
+    "why": "Lambda Insights mesure la fonction, pas le montant des commandes."
+   }
+  ],
+  "clues": [
+   "add 40 ms to each invocation",
+   "sometimes throttled during peaks",
+   "full details of each order to stay available"
+  ],
+  "takeaway": "Métriques métier depuis Lambda : format EMF dans les journaux, sans appel à PutMetricData.",
+  "twist": "Et si l'on voulait suivre le trajet d'une requête entre services ? Ce serait le tracing, avec X-Ray ou OpenTelemetry.",
+  "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+ },
+ {
+  "id": "e5-11",
+  "domain": 5,
+  "task": "5.3",
+  "topic": "Une alarme sans seuil fixe",
+  "topics": [
+   "cloudwatch"
+  ],
+  "stem": "A food delivery service monitors its number of orders per minute with an Amazon CloudWatch alarm. The number is about 200 at night, 2,000 at lunch, and 5,000 on Friday evening, and it grows by a few percent each month. A fixed threshold of 150 missed an incident at lunch, when the orders fell to 600. A higher threshold sends false alarms every night. The team wants one alarm that knows the normal level for the hour and the day, without a machine learning project. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one alarm for each period of the day with its own threshold, and turn the alarms on and off with Amazon EventBridge schedules during the week.",
+    "why": "Des dizaines de seuils à revoir chaque mois à cause de la croissance."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a composite alarm that combines the current alarm with a CPU alarm, so that the team is notified only when both of them are in the ALARM state.",
+    "why": "Moins de bruit, mais le seuil fixe raterait toujours l'incident du midi."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Increase the number of evaluation periods of the alarm to 60, so that a short decrease at night does not send a notification to the team.",
+    "why": "L'alarme deviendrait lente, sans connaître le niveau normal."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create an alarm that is based on CloudWatch anomaly detection for the metric, and trigger it when the value falls below the band of expected values.",
+    "why": "Le modèle apprend les cycles horaires, quotidiens et hebdomadaires ainsi que la tendance. La bande suit le niveau normal."
+   }
+  ],
+  "clues": [
+   "grows by a few percent each month",
+   "when the orders fell to 600",
+   "the normal level for the hour and the day"
+  ],
+  "takeaway": "Métrique à cycles : alarme sur bande de détection d'anomalies plutôt que seuil fixe.",
+  "twist": "Et si la limite était contractuelle, par exemple 500 ms ? Un seuil fixe, ou un SLO, serait plus juste.",
+  "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+ },
+ {
+  "id": "e5-12",
+  "domain": 5,
+  "task": "5.3",
+  "topic": "Prometheus sans serveur Prometheus",
+  "topics": [
+   "conteneurs",
+   "cloudwatch"
+  ],
+  "stem": "A software editor runs 12 Amazon EKS clusters. A Prometheus server in each cluster collects the metrics that the applications expose. The servers often run out of memory, lose data when a node is replaced, and cannot answer a query that covers several clusters. The teams have hundreds of dashboards and alert rules in PromQL and want to keep them. The editor does not want to run any collection agent or storage for metrics in its clusters. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on CloudWatch Container Insights in the 12 clusters, and create the dashboards and the alarms again with CloudWatch metrics and Logs Insights queries.",
+    "why": "Géré, mais un agent tourne dans les clusters et tout le PromQL serait à refaire."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create an Amazon Managed Service for Prometheus workspace with a managed collector for each cluster, and import the alert rules into the workspace.",
+    "why": "Le collecteur géré récupère les métriques sans agent. Un seul espace répond aux requêtes PromQL sur les 12 clusters."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Give each Prometheus server a larger node with an Amazon EBS volume, and add a central server that federates the metrics of the 12 clusters.",
+    "why": "Plus robuste, mais encore plus de serveurs Prometheus à exploiter."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Send the metrics to Amazon Managed Grafana with a data source plugin, and store the history of the metrics in the workspace of Grafana.",
+    "why": "Grafana affiche des données, il ne stocke pas les métriques."
+   }
+  ],
+  "clues": [
+   "a query that covers several clusters",
+   "alert rules in PromQL",
+   "does not want to run any collection agent"
+  ],
+  "takeaway": "Garder PromQL sans exploiter Prometheus : Amazon Managed Service for Prometheus + collecteur géré.",
+  "twist": "Et si les équipes n'avaient aucun existant Prometheus ? Container Insights serait plus rapide à mettre en place.",
+  "doc": "https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector.html"
+ },
+ {
+  "id": "e5-13",
+  "domain": 5,
+  "task": "5.4",
+  "topic": "Le bon signal pour s'agrandir",
+  "topics": [
+   "ec2",
+   "elb"
+  ],
+  "stem": "An image search service runs on an Auto Scaling group behind an Application Load Balancer. The group uses a target tracking policy on average CPU utilization. The servers spend their time waiting for a remote index, so CPU stays near 30% while response times grow. Load tests show that each instance handles 800 requests per minute correctly. The service must add instances before response times suffer, and return to a small size when the traffic falls. The company wants to manage as few alarms as possible. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Lower the CPU target of the existing policy from 60% to 30%, so that the group adds instances as soon as the servers begin to wait for the index.",
+    "why": "Le processeur ne varie presque pas avec la charge : le groupe grossirait sans rapport avec le trafic."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create step scaling policies on the response time of the load balancer, with five thresholds for scaling out and five thresholds for scaling in.",
+    "why": "On agit quand les utilisateurs souffrent déjà, avec de nombreuses alarmes à régler."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Replace the metric of the target tracking policy with the request count per target of the load balancer, and set a target value slightly below 800.",
+    "why": "La métrique est proportionnelle à la charge et liée à une limite mesurée. Le suivi de cible gère ses propres alarmes dans les deux sens."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Set the minimum size of the group to the number of instances that the highest traffic of the year needs, and remove the scaling policy of the group.",
+    "why": "La performance est là, mais on paie le pic toute l'année."
+   }
+  ],
+  "clues": [
+   "CPU stays near 30% while response times grow",
+   "each instance handles 800 requests per minute",
+   "as few alarms as possible"
+  ],
+  "takeaway": "Choisir une métrique proportionnelle à la charge : requêtes par cible quand le processeur n'est pas le goulot.",
+  "twist": "Et si chaque requête avait un coût très différent ? Le nombre de requêtes tromperait : il faudrait une métrique de concurrence.",
+  "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+ },
+ {
+  "id": "e5-14",
+  "domain": 5,
+  "task": "5.4",
+  "topic": "Maintenir une configuration dans le temps",
+  "topics": [
+   "systems-manager",
+   "ec2"
+  ],
+  "stem": "A railway company manages 1,500 Amazon EC2 instances and 400 on-premises servers with AWS Systems Manager. A security agent must be installed and running on all of them. Administrators sometimes stop it to solve a problem and forget to start it again, and new servers often miss it completely. The company wants every server, including future ones with the tag Env=prod, to return to the desired state within an hour. It also wants to see which servers do not comply. Which solution will meet these requirements with the LEAST effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Run a command once with Run Command on all of the servers, and ask the administrators to run it again after each intervention or new installation.",
+    "why": "Une action ponctuelle : ni les nouveaux serveurs ni les oublis ne sont couverts."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Include the agent in a new AMI, and replace all of the EC2 instances with an instance refresh each time that the version of the agent changes.",
+    "why": "Les serveurs sur site n'ont pas d'AMI, et un agent arrêté le resterait."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a maintenance window every Sunday that installs the agent, and register the 1,900 servers as the targets of the task by their identifiers.",
+    "why": "Jusqu'à une semaine d'écart, et une liste à tenir à jour."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a State Manager association that targets the tag, installs and starts the agent, and runs every 30 minutes, and review its compliance status.",
+    "why": "L'association réapplique l'état voulu à intervalle fixe, s'applique aux nouveaux serveurs étiquetés, et donne la conformité de chacun."
+   }
+  ],
+  "clues": [
+   "including future ones with the tag Env=prod",
+   "return to the desired state within an hour",
+   "which servers do not comply"
+  ],
+  "takeaway": "Maintenir un état dans la durée : State Manager. Action ponctuelle : Run Command. Travaux à heure fixe : Maintenance Windows.",
+  "twist": "Et s'il fallait installer des correctifs seulement la nuit ? Ce serait une Maintenance Window avec Patch Manager.",
+  "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state.html"
+ },
+ {
+  "id": "e5-15",
+  "domain": 5,
+  "task": "5.4",
+  "topic": "Réparer sans changer d'identité",
+  "topics": [
+   "ec2",
+   "reprise"
+  ],
+  "stem": "A manufacturer runs a legacy license server on one Amazon EC2 instance with Amazon EBS volumes. The license is linked to the instance ID and to the private IP address, and the vendor needs a week to issue a new one. Last month, a hardware failure of the host stopped the server for a night, until an engineer moved it. The company wants the server to return automatically after a failure of the underlying hardware. An interruption of a few minutes is acceptable, and the license must stay valid. Which solution will meet these requirements?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Make sure that the instance type supports recovery, and use the automatic recovery of the instance, or a system status check alarm with the recover action.",
+    "why": "La récupération relance la même instance sur un autre hôte : identifiant, adresses IP et volumes EBS sont conservés."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Put the server in an Auto Scaling group with a minimum and a maximum of one instance, and use the health checks of EC2 to replace it after a failure.",
+    "why": "Le remplacement crée une autre instance, donc un autre identifiant : la licence tombe."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an AMI of the server every night with AWS Backup, and launch it in another Availability Zone with a Lambda function after a failure.",
+    "why": "Nouvel identifiant, nouvelle adresse, et jusqu'à un jour de données perdues."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Place the server in a cluster placement group with a second instance in standby, and move an elastic network interface to it after a failure.",
+    "why": "L'adresse IP suivrait, pas l'identifiant d'instance, et les deux seraient proches physiquement."
+   }
+  ],
+  "clues": [
+   "linked to the instance ID and to the private IP address",
+   "failure of the underlying hardware",
+   "An interruption of a few minutes is acceptable"
+  ],
+  "takeaway": "Panne matérielle d'une instance unique à garder identique : récupération EC2 (même ID, mêmes IP, mêmes volumes EBS).",
+  "twist": "Et si le serveur n'avait aucune identité à préserver ? Un groupe Auto Scaling d'une instance couvrirait aussi la perte d'une zone.",
+  "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html"
+ }
+]

@@ -9,12 +9,12 @@ Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que 
 - Parcours en 31 étapes, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
 - Séries de 10 questions, corrigées option par option
 - Révision espacée, calée sur la date de l'examen
-- Examen blanc : 75 questions, 180 minutes, répartition officielle
+- Examen blanc : 75 questions réservées, 180 minutes, répartition officielle
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
-- 243 questions originales, sans lien avec AWS
+- 318 questions originales (243 d'entraînement, 75 d'examen), sans lien avec AWS
 
 ## Organisation
 
@@ -40,7 +40,7 @@ npm run dev --prefix web          # interface sur :5173
 ## Corriger ou ajouter une question
 
 Modifier `questions/dN.json`, classer toute nouvelle question dans `questions/topics.json` (FAQ dans `questions/faq.json`) et `questions/coverage.json` (compétences du guide officiel), lancer `cargo test` (format, répartition, longueur des réponses),
-puis pousser sur `main` et déployer avec `vercel deploy --prod`. Les signalements se lisent dans la console d'administration.
+puis pousser sur `main` et déployer avec `vercel deploy --prod`. Une question réservée à l'examen complet va dans `questions/exam.json`, avec ses sujets dans le champ `topics`. Les signalements se lisent dans la console d'administration.
 
 Le contenu s'écrit en français. Sa version anglaise est dans `questions/en.json`, qui associe chaque texte français,
 mot pour mot, à sa traduction : après avoir ajouté ou changé un texte, y mettre à jour la ligne correspondante.
