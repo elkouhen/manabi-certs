@@ -414,6 +414,47 @@
   "doc": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation"
  },
  {
+  "id": "p2-12",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Un projet par équipe, vite",
+  "stem": "A bank opens Google Cloud to 40 teams. Each team waits three weeks for a project, because a central administrator creates it by hand. The last audit found projects with no budget, a default network, and logs that are not exported. The bank wants a team to receive a compliant project within an hour. The security team must be able to review any change to the standard, and existing projects must follow the new standard over time. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Give the Project Creator role to each team leader, with a written guide that lists the settings to apply after the creation.",
+    "why": "Rapide, mais chaque oubli de l'audit reviendrait."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Publish a Terraform module that creates a project with its network, log export and budget, and run it from a reviewed repository.",
+    "why": "La demande devient une petite modification relue, et le module applique partout la même norme."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create one shared project for the 40 teams with the correct settings, and separate the resources of the teams with labels and IAM conditions.",
+    "why": "Quotas, coûts et droits se mélangeraient, et un label ne sépare personne."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Hire two more administrators for the central team, and give them a script that prints the settings missing in each project.",
+    "why": "Le délai baisserait un peu, mais le travail resterait manuel et la norme, sans contrôle."
+   }
+  ],
+  "clues": [
+   "creates it by hand",
+   "within an hour",
+   "review any change to the standard"
+  ],
+  "takeaway": "Aller vite et rester conforme : un module partagé, une revue, et des règles d'organisation comme garde-fous.",
+  "twist": "Et pour empêcher un réseau par défaut quoi qu'il arrive ? Une contrainte de règle d'organisation, posée au sommet.",
+  "doc": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
+ },
+ {
   "id": "p3-12",
   "domain": 3,
   "task": "3.1",
@@ -836,6 +877,47 @@
   "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
  },
  {
+  "id": "p2-09",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Plus d'adresses libres",
+  "stem": "A company runs a GKE cluster in a custom VPC network. The subnet of the nodes uses the range 10.10.0.0/24, and it has only six free addresses left. The team must add 200 virtual machines to the same subnet next week. The ranges next to it, up to 10.10.3.255, are not used by the company. The machines that already run must not stop, and their addresses must not change. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a second VPC network with a larger range, connect it with VPC Network Peering, and recreate all of the machines there one by one.",
+    "why": "Recréer les machines les arrête et change leurs adresses."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Delete the subnet at night, then create it again with the range 10.10.0.0/22 and the same name in the same region.",
+    "why": "Un sous-réseau utilisé ne se supprime pas, et les machines seraient perdues."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Expand the primary range of the subnet to 10.10.0.0/22, which keeps the current addresses and adds new ones.",
+    "why": "La plage s'agrandit sans arrêt : la nouvelle contient l'ancienne et ne touche aucune autre."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a secondary range to the subnet, and assign it to the new virtual machines as their primary internal address.",
+    "why": "Une plage secondaire sert aux adresses d'alias, comme les pods, pas à l'adresse principale d'une VM."
+   }
+  ],
+  "clues": [
+   "only six free addresses left",
+   "are not used by the company",
+   "must not stop"
+  ],
+  "takeaway": "Un sous-réseau plein s'agrandit sur place, si les adresses voisines sont libres. Il ne rétrécit jamais.",
+  "twist": "Et si les pods manquaient d'adresses, et non les nœuds ? On ajouterait une plage de pods au cluster.",
+  "doc": "https://docs.cloud.google.com/vpc/docs/subnets"
+ },
+ {
   "id": "p1-13",
   "domain": 1,
   "task": "1.3",
@@ -1217,6 +1299,47 @@
   "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
  },
  {
+  "id": "p2-10",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Préparer des machines identiques",
+  "stem": "A video company runs a managed instance group that adds virtual machines when the queue of videos grows. Each new machine starts from a public image, then a startup script installs 4 GB of tools. The machine needs 14 minutes before it processes its first video, and the installation fails when an outside package site is down. The tools change once a month. The company wants machines that are ready in less than two minutes. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Build a custom image each month with the tools already installed, and use it in the instance template of the group.",
+    "why": "La machine démarre prête et ne dépend plus d'un site extérieur au moment du pic."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Lower the CPU target of the autoscaler, so that the group adds the new machines earlier when the queue starts to grow.",
+    "why": "Les machines arriveraient plus tôt, mais toujours lentes et à la merci du site extérieur."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Use a larger machine type with a local SSD, so that the startup script downloads and installs the tools faster.",
+    "why": "Le téléchargement reste, avec sa panne possible, et chaque machine coûte plus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Raise the initial delay of the autohealing health check to 20 minutes, so that the group does not replace the slow machines.",
+    "why": "Le groupe serait plus patient, mais le premier traitement prendrait toujours 14 minutes."
+   }
+  ],
+  "clues": [
+   "startup script installs 4 GB of tools",
+   "outside package site is down",
+   "less than two minutes"
+  ],
+  "takeaway": "Démarrage rapide et sûr : ce qui change peu va dans l'image, le script ne garde que les réglages.",
+  "twist": "Et comment livrer la nouvelle image sans arrêt ? Un nouveau modèle d'instance et une mise à jour progressive du groupe.",
+  "doc": "https://docs.cloud.google.com/compute/docs/images/create-custom"
+ },
+ {
   "id": "p1-07",
   "domain": 1,
   "task": "1.3",
@@ -1557,6 +1680,88 @@
   "doc": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
  },
  {
+  "id": "p5-08",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Appeler une API en rafale",
+  "stem": "A program on Cloud Run calls a Google Cloud API for each of 50,000 records. When it starts, a part of the calls fails with the error 429, and the program tries again at once, in a loop. The number of errors then grows, and other programs of the same project start to fail too. The daily volume is well below the quota, but the quota per minute is reached. What should the developers change?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Raise the number of Cloud Run instances and their memory, so that the calls that fail are repeated by several instances at the same time.",
+    "why": "Plus d'appels au même instant : la limite par minute serait dépassée encore plus vite."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Retry with an exponential backoff and random jitter, and spread the calls with a Cloud Tasks queue that has a maximum rate.",
+    "why": "Les reprises s'espacent, et la file garde le débit sous la limite pour tous les programmes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ignore the calls that fail, and send an email with the list of the missing records at the end of each day.",
+    "why": "Les données manqueraient, et quelqu'un devrait les reprendre à la main."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create ten service accounts, and use a different one for each call, so that the limit applies to each account separately.",
+    "why": "Contourner un quota est interdit, et la limite s'applique ici au projet."
+   }
+  ],
+  "clues": [
+   "error 429",
+   "tries again at once, in a loop",
+   "quota per minute is reached"
+  ],
+  "takeaway": "Erreur 429 : ralentis. Reprises de plus en plus espacées, avec un hasard, et débit limité par une file.",
+  "twist": "Et si le débit nécessaire dépassait toujours la limite ? Demande une hausse du quota, ou une méthode de l'API qui prend plusieurs éléments.",
+  "doc": "https://docs.cloud.google.com/docs/quotas/overview"
+ },
+ {
+  "id": "p5-09",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Fonction lente au réveil",
+  "stem": "A shop has an internal API on Cloud Run, written in Java. The API is called a few times per hour during the day. The first call after a quiet period takes nine seconds, and the cash register gives up after five seconds. The following calls take 100 ms. The shop is open from 9:00 to 19:00, and wants to pay as little as possible for the night. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Move the API to a Compute Engine virtual machine that runs all the time, with an instance schedule for the closing days.",
+    "why": "Une VM à gérer pour quelques appels par heure, et payée aussi la nuit."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the maximum number of instances of the service, so that a free instance is always ready for the first call.",
+    "why": "Le maximum limite la croissance ; il ne garde aucune instance prête."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Turn on startup CPU boost, and set a minimum of one instance with a scheduled job that sets it back to zero at closing time.",
+    "why": "Une instance attend pendant l'ouverture, le démarrage est accéléré, et la nuit revient à zéro."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the vendor of the cash register to raise the time limit to 15 seconds, and leave the service as it is.",
+    "why": "Le client en caisse attendrait neuf secondes, plusieurs fois par jour."
+   }
+  ],
+  "clues": [
+   "first call after a quiet period",
+   "gives up after five seconds",
+   "as little as possible for the night"
+  ],
+  "takeaway": "Démarrage à froid gênant : un minimum d'instances aux heures utiles, et un démarrage accéléré.",
+  "twist": "Et sans payer d'instance en attente ? Alléger l'application, son image et ce qu'elle charge au départ réduit déjà beaucoup l'attente.",
+  "doc": "https://docs.cloud.google.com/run/docs/configuring/min-instances"
+ },
+ {
   "id": "p1-08",
   "domain": 1,
   "task": "1.3",
@@ -1678,6 +1883,47 @@
   "takeaway": "Calcule la durée. Trop long par le réseau : Transfer Appliance pour le stock, Storage Transfer Service pour la suite.",
   "twist": "Et avec un lien libre de 10 Gbit/s ? Quelques jours suffiraient : Storage Transfer Service seul.",
   "doc": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets"
+ },
+ {
+  "id": "p2-11",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Effacement par erreur",
+  "stem": "A design agency stores its projects in a Cloud Storage bucket in the Standard class. Last week, a script replaced 2,000 files with empty files, and the originals were lost. The agency wants to be able to go back to any earlier state of a file for 60 days, at a reasonable cost. After 60 days, older states are of no use. The current files must stay available at once, and the designers must not change the way they work. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Set a locked retention policy of 60 days on the bucket, so that no file can be replaced or deleted during this time.",
+    "why": "Les designers ne pourraient plus enregistrer une nouvelle version de leur fichier."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run a daily job that copies the whole bucket to a new bucket in the Archive class, and delete each copy after 60 days.",
+    "why": "On paierait 60 copies complètes, et on perdrait les états d'une même journée."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on Autoclass for the bucket, so that the files that are not used are moved to a class that keeps the older states.",
+    "why": "Autoclass change la classe d'un fichier ; il ne garde pas ses anciens états."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on object versioning, with a lifecycle rule that deletes the versions 60 days after they become noncurrent.",
+    "why": "Chaque remplacement garde l'ancienne version, et la règle de cycle de vie limite le coût."
+   }
+  ],
+  "clues": [
+   "replaced 2,000 files",
+   "any earlier state of a file for 60 days",
+   "older states are of no use"
+  ],
+  "takeaway": "Revenir à un ancien état : versions d'objets, toujours avec une règle qui les supprime un jour.",
+  "twist": "Et contre un administrateur malveillant ? Une copie dans un autre projet, avec une rétention verrouillée.",
+  "doc": "https://docs.cloud.google.com/storage/docs/object-versioning"
  },
  {
   "id": "p1-10",
@@ -2301,6 +2547,53 @@
   "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
  },
  {
+  "id": "p4-09",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Sauvegarde jamais testée",
+  "stem": "A clinic network keeps its patient records in Cloud SQL. The contract with the clinics promises a return to service within four hours, with at most 15 minutes of lost data. Automated backups run each night. During an audit, nobody could say how long a restore takes, and the only person who knows the procedure is on leave. A mistake by an operator is the risk that worries the clinics most. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a read replica in the same region, so that the application can use it after a mistake by an operator.",
+    "why": "Le réplica copie aussi l'erreur, en quelques secondes."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Turn on point-in-time recovery, so that the database can be restored to the moment just before the mistake.",
+    "why": "On revient juste avant l'erreur, bien en dessous des 15 minutes permises."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Run the automated backup at noon instead of at night, and keep each of the backups for one year instead of one week.",
+    "why": "Il reste un seul point par jour : jusqu'à 24 heures perdues."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Write the restore procedure, rehearse it each quarter with different people, and compare the time with the four hours.",
+    "why": "Une promesse de quatre heures ne vaut que si on l'a chronométrée, et sans dépendre d'une seule personne."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Change the contract, and ask the clinics to keep a paper copy of the patient records for the last 24 hours.",
+    "why": "Le besoin est réaliste ; c'est l'organisation qui doit le tenir."
+   }
+  ],
+  "clues": [
+   "at most 15 minutes of lost data",
+   "nobody could say how long a restore takes",
+   "mistake by an operator"
+  ],
+  "takeaway": "Contre une erreur humaine : retour à un instant précis. Contre l'oubli : une procédure écrite et répétée.",
+  "twist": "Et contre la perte de la région ? Un réplica dans une autre région, ou des sauvegardes gardées ailleurs.",
+  "doc": "https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/pitr"
+ },
+ {
   "id": "p5-02",
   "domain": 5,
   "task": "5.1",
@@ -2389,6 +2682,135 @@
   "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
  },
  {
+  "id": "p4-08",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Livraisons rares et risquées",
+  "stem": "An airline releases its booking application four times a year. Each release contains hundreds of changes, needs a night of downtime, and ends with a long search for the change that broke something. Tests are done by hand during three weeks. Management wants a weekly release with less risk. The application already runs in containers on GKE, and the developers are ready to change the way they work. Which two actions should you recommend first? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Automate the build and the tests with Cloud Build at each change, and stop the change if a test fails.",
+    "why": "Une erreur se voit en minutes, sur un seul changement, et non trois semaines plus tard."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Freeze the code for two more weeks before each release, and add the approval of two more directors to the process.",
+    "why": "Cela allonge encore le délai et grossit chaque livraison, donc son risque."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the application from GKE to large virtual machines, so that the operations team can install each release by hand.",
+    "why": "Un retour en arrière : le travail manuel est justement le problème."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Split the booking application into 60 microservices before any other change, with one repository and one team for each.",
+    "why": "Un très gros chantier avant le moindre gain ; il faut d'abord une chaîne fiable."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Deliver small changes with Cloud Deploy, as a canary on a share of the traffic, with a rollback to the previous version.",
+    "why": "Peu de changements à la fois, peu de clients touchés, et un retour rapide sans nuit d'arrêt."
+   }
+  ],
+  "clues": [
+   "hundreds of changes",
+   "Tests are done by hand",
+   "weekly release with less risk"
+  ],
+  "takeaway": "Livrer plus souvent réduit le risque, si les tests sont automatiques et le retour en arrière facile.",
+  "twist": "Et comment savoir si cela marche ? Suis la fréquence, le délai, la part de livraisons ratées et le temps de réparation.",
+  "doc": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary"
+ },
+ {
+  "id": "p5-05",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Tester sans toucher la production",
+  "stem": "A developer writes a service that reads messages from Pub/Sub and stores the result in Firestore. For each test, the developer uses the shared development project. The tests of several developers mix their data, need the network, and take four minutes. Last week, a test deleted the data of a colleague. The team wants each developer to test on a laptop, quickly, with no cost and no effect on the others. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one Google Cloud project for each developer, with its own Pub/Sub topics and its own Firestore database.",
+    "why": "Les données seraient séparées, mais il faudrait encore le réseau et payer l'usage."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give the developers read-only access to the production project, so that the tests use real data without any change.",
+    "why": "Un test ne doit pas dépendre de la production, et ce service a besoin d'écrire."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Run the Pub/Sub and Firestore emulators of the gcloud CLI on the laptop, and point the client libraries to them.",
+    "why": "Les émulateurs imitent les deux services en local : rapide, gratuit et isolé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replace the tests with a review of the code by a colleague, and test the service only after it is in production.",
+    "why": "L'erreur arriverait chez les clients."
+   }
+  ],
+  "clues": [
+   "mix their data",
+   "test on a laptop",
+   "no cost and no effect on the others"
+  ],
+  "takeaway": "Tests rapides et isolés : émulateurs en local. Un projet de test garde les essais d'ensemble.",
+  "twist": "Et pourquoi garder aussi un test dans un vrai projet ? L'émulateur ne vérifie ni les droits IAM, ni les quotas, ni la charge.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/emulator"
+ },
+ {
+  "id": "p5-06",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Deux versions d'une API",
+  "stem": "A payment company must rename two fields in the answer of its public API. About 900 customers call the API, and some of them update their software only once a year. The company published the new version last month by replacing the old one, and 200 customers had an outage. It went back to the old version the same day. It now wants to publish the change without breaking anyone, and to stop the old version one day. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Publish the change again on a Sunday night, and send an email to the 900 customers two days before the operation.",
+    "why": "Ceux qui mettent à jour une fois par an tomberaient encore en panne."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Keep the old field names forever, and add the new rules to a document on the website that explains to customers what each field really means.",
+    "why": "Personne ne casse, mais le changement voulu n'a jamais lieu."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Send the new answer to a random 10% of the calls, and raise this share each week until it reaches all of the customers.",
+    "why": "Un client recevrait tantôt un format, tantôt l'autre : pire qu'un changement net."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Publish the change as version 2 next to version 1, announce an end date, and follow who still calls version 1 before you stop it.",
+    "why": "Chacun migre à son rythme, et la mesure par client dit quand fermer l'ancienne."
+   }
+  ],
+  "clues": [
+   "rename two fields",
+   "update their software only once a year",
+   "stop the old version one day"
+  ],
+  "takeaway": "Un changement qui casse : nouvelle version à côté, date de fin annoncée, usage mesuré.",
+  "twist": "Et si l'on ajoutait seulement un champ facultatif ? Pas de nouvelle version : les anciens clients l'ignorent.",
+  "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+ },
+ {
   "id": "p1-16",
   "domain": 1,
   "task": "1.4",
@@ -2469,6 +2891,88 @@
   "takeaway": "Volume divisé par débit : si le résultat se compte en mois, envoie un boîtier, puis les changements par le réseau.",
   "twist": "Et si les archives étaient dans Amazon S3 ? Storage Transfer Service les copierait de cloud à cloud, sans passer par le studio.",
   "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+ },
+ {
+  "id": "p4-10",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Équipe qui freine",
+  "stem": "A retailer started its move to Google Cloud a year ago. The tools are in place, but only 3 of the 50 planned applications have moved. The operations team, 20 people with long experience of the data center, fears for its jobs and answers each request with a delay. Two developers did the first three moves alone, and both are exhausted. The board wants to know what will really unblock the program. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Train the operations team on Google Cloud, give it a clear role in the new model, and have it lead the next wave with the two developers.",
+    "why": "Le frein est humain : compétences, rôle et crainte. L'expérience de l'équipe devient un atout."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Buy a second migration tool that moves the virtual machines faster, and ask the two developers to run it for all of the 47 applications that remain.",
+    "why": "Les outils sont déjà là, et les deux personnes épuisées le seraient plus encore."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Set a date for the shutdown of the data center in two months, so that every team is forced to move its applications at once.",
+    "why": "La pression sans compétences ferait des pannes, et la crainte grandirait."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Stop the program for a year, and wait until the members of the operations team who disagree have left the company.",
+    "why": "On perd un an et l'expérience de l'équipe."
+   }
+  ],
+  "clues": [
+   "The tools are in place",
+   "fears for its jobs",
+   "both are exhausted"
+  ],
+  "takeaway": "Quand les outils sont là et que rien n'avance, regarde les personnes : formation, rôle clair, premier succès partagé.",
+  "twist": "Et qui d'autre associer ? La sécurité, les finances et les métiers : chacun peut bloquer une vague le dernier jour.",
+  "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+ },
+ {
+  "id": "p5-07",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Oracle vers PostgreSQL",
+  "stem": "An insurance company wants to leave Oracle for Cloud SQL for PostgreSQL, because of the price of the licenses. The database has a size of 2 TB, with 300 stored procedures. The application must not stop for more than 30 minutes. A first attempt with an export and an import took 11 hours, and several procedures did not work afterwards. The company accepts some work on the code. Which approach should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Repeat the export and the import during a long weekend, with a larger machine type to load the data faster.",
+    "why": "Même plus rapide, l'arrêt dépasserait de loin 30 minutes, et les procédures resteraient cassées."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a Cloud SQL read replica of the Oracle database, and promote the replica when it has caught up with the source.",
+    "why": "Cloud SQL ne crée pas de réplica d'une base Oracle : les moteurs sont différents."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Copy the Oracle data files to Cloud Storage with Transfer Appliance, then attach them to the PostgreSQL instance.",
+    "why": "PostgreSQL ne lit pas les fichiers d'Oracle."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Use Database Migration Service to convert the schema and the code, test it, then replicate the changes until a short cutover.",
+    "why": "Les procédures sont converties et testées avant, et l'arrêt se limite au passage final."
+   }
+  ],
+  "clues": [
+   "300 stored procedures",
+   "not stop for more than 30 minutes",
+   "several procedures did not work"
+  ],
+  "takeaway": "Changer de moteur : convertir et tester d'abord, copier en continu, puis basculer en peu de temps.",
+  "twist": "Et si la source était déjà PostgreSQL ? Pas de conversion : la copie continue et le passage final suffiraient.",
+  "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
  },
  {
   "id": "p4-06",
