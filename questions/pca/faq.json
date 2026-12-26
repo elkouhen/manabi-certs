@@ -170,7 +170,7 @@
     "group": "Identités",
     "name": "Service agent",
     "what": "Un compte de service créé et géré par Google, pour qu'un service agisse à ta place.",
-    "more": "Il apparaît après l'activation d'une API et reçoit seul le rôle dont il a besoin. Un droit reste à donner à la main : l'accès à ta clé Cloud KMS, pour qu'un service chiffre avec elle. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
+    "more": "Il apparaît après l'activation d'une API et reçoit souvent seul le rôle dont il a besoin. D'autres droits restent à donner à la main, par exemple l'accès à ta clé Cloud KMS ou à un autre projet. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-agents"
    },
    {
@@ -576,7 +576,7 @@
     "group": "Observer",
     "name": "VPC Flow Logs",
     "what": "Un échantillon du trafic : qui parle à qui, combien d'octets.",
-    "more": "Il s'active pour un sous-réseau, un réseau, une organisation, un tunnel VPN ou un attachement Interconnect, et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet entrant refusé par le pare-feu n'y apparaît pas. Pour voir les refus, active la journalisation des règles de pare-feu.",
+    "more": "Il s'active pour un sous-réseau, un réseau, une organisation, un tunnel VPN ou un attachement Interconnect, et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet refusé par le pare-feu n'apparaît que dans un enregistrement à part. Pour savoir quelle règle a refusé, active la journalisation des règles de pare-feu.",
     "doc": "https://docs.cloud.google.com/vpc/docs/flow-logs"
    },
    {
@@ -976,7 +976,7 @@
    {
     "part": "assembler",
     "q": "Comment déployer une version sans perdre de capacité ?",
-    "a": "Mise à jour progressive du groupe avec maxUnavailable à 0 et maxSurge à 1 ou plus : une VM neuve est prête avant d'en retirer une."
+    "a": "Mise à jour progressive du groupe avec maxUnavailable à 0 et assez de maxSurge, au moins une VM par zone si le groupe est régional : la VM neuve est prête avant de retirer l'ancienne."
    },
    {
     "part": "assembler",
@@ -1078,7 +1078,7 @@
    },
    {
     "value": "100 clusters",
-    "what": "Le maximum par région, et autant de clusters zonaux par zone."
+    "what": "Le quota par région dans un projet, et autant de clusters zonaux par zone."
    },
    {
     "value": "90 jours",
@@ -1090,7 +1090,7 @@
     "group": "Cluster",
     "name": "Autopilot",
     "what": "Google gère les nœuds. Tu décris tes pods et tu paies leurs ressources.",
-    "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Il refuse les pods privilégiés. Il accepte les GPU et les pods Spot.",
+    "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Par défaut, il refuse les pods privilégiés. Il accepte les GPU et les pods Spot.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
    },
    {
@@ -1104,7 +1104,7 @@
     "group": "Cluster",
     "name": "Cluster régional",
     "what": "Plan de contrôle copié sur plusieurs zones. Le choix pour la production.",
-    "more": "Pendant une mise à jour du plan de contrôle, tu peux encore déployer. Un cluster zonal ne le permet pas et disparaît avec sa zone. Piège : on ne change pas de type après la création, il faut un nouveau cluster. Autre piège : le nombre de nœuds demandé vaut pour chaque zone, donc trois fois plus au total.",
+    "more": "Pendant une mise à jour du plan de contrôle, tu peux encore déployer. Un cluster zonal ne le permet pas, et on ne peut plus le gérer si sa zone tombe. Piège : on ne change pas de type après la création, il faut un nouveau cluster. Autre piège : le nombre de nœuds demandé vaut pour chaque zone, donc trois fois plus au total.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview"
    },
    {
@@ -1139,7 +1139,7 @@
     "group": "Cluster",
     "name": "Volume persistant",
     "what": "Le disque d'un pod qui garde un état, même s'il change de nœud.",
-    "more": "Un disque Compute Engine est monté par un seul nœud en écriture. Pour un fichier partagé par plusieurs pods, prends Filestore. Pour qu'un pod redémarre dans une autre zone, choisis un disque régional. À l'examen, préfère souvent une base gérée, comme Cloud SQL, à une base dans le cluster.",
+    "more": "En général, un disque Compute Engine est monté par un seul nœud en écriture. Pour un fichier partagé par plusieurs pods, prends Filestore. Pour qu'un pod redémarre dans une autre zone, choisis un disque régional. À l'examen, préfère souvent une base gérée, comme Cloud SQL, à une base dans le cluster.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
    },
    {
@@ -1159,7 +1159,7 @@
    {
     "group": "Mise à l'échelle",
     "name": "Autoscaler de cluster",
-    "what": "Ajoute des nœuds quand des pods n'ont plus de place, en retire quand ils sont vides.",
+    "what": "Ajoute des nœuds quand des pods n'ont plus de place, en retire quand ils servent peu.",
     "more": "Il regarde les ressources demandées par les pods, pas l'usage réel. Un pod sans demande de ressources le trompe. Il agit pool par pool, entre un minimum et un maximum. Avec Autopilot, tu n'as rien à régler. Il peut choisir d'autres types de machines si tu lui donnes une ComputeClass.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
    },
@@ -1167,7 +1167,7 @@
     "group": "Mise à l'échelle",
     "name": "ComputeClass",
     "what": "Une liste de types de nœuds, par ordre de préférence.",
-    "more": "Exemple : d'abord du Spot, sinon des machines à la demande. GKE essaie dans l'ordre et revient au meilleur choix quand il redevient libre. C'est la façon simple d'obtenir un prix bas sans rester bloqué quand la capacité Spot manque. Elle marche en Autopilot et en Standard.",
+    "more": "Exemple : d'abord du Spot, sinon des machines à la demande. GKE essaie dans l'ordre. Une option, la migration active, le fait revenir au meilleur choix quand il redevient libre. C'est la façon simple d'obtenir un prix bas sans rester bloqué quand la capacité Spot manque. Elle marche en Autopilot et en Standard.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes"
    },
    {
@@ -1229,8 +1229,8 @@
    {
     "group": "Exploiter plusieurs clusters",
     "name": "Backup for GKE",
-    "what": "Sauvegarde les ressources Kubernetes et les données des volumes.",
-    "more": "Un simple snapshot de disque ne garde pas la configuration des applications. Ce service garde les deux, sur un calendrier, et peut restaurer dans un autre cluster. C'est la réponse pour un plan de reprise d'une charge avec état, ou avant une migration risquée.",
+    "what": "Sauvegarde les ressources Kubernetes et les données des disques persistants.",
+    "more": "Un simple snapshot de disque ne garde pas la configuration des applications. Ce service garde les deux, sauf les partages comme Filestore, sur un calendrier, et peut restaurer dans un autre cluster. C'est la réponse pour un plan de reprise d'une charge avec état, ou avant une migration risquée.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke"
    }
   ],
@@ -1258,7 +1258,7 @@
    {
     "part": "choisir",
     "q": "Cluster régional ou zonal ?",
-    "a": "Régional pour la production. Zonal pour un test où l'arrêt ne gêne personne."
+    "a": "Régional pour la production. Pour un test, Google conseille un cluster régional avec des nœuds dans une seule zone."
    },
    {
     "part": "choisir",
@@ -1288,7 +1288,7 @@
    {
     "part": "assembler",
     "q": "Comment utiliser Spot sans risquer l'arrêt du service ?",
-    "a": "Une ComputeClass qui préfère Spot puis l'à la demande, plusieurs copies du pod et un PodDisruptionBudget."
+    "a": "Une ComputeClass qui préfère Spot puis l'à la demande, et plusieurs copies du pod. Un PodDisruptionBudget n'empêche pas Google de reprendre une machine."
    },
    {
     "part": "assembler",
@@ -1308,7 +1308,7 @@
    {
     "part": "assembler",
     "q": "Comment restaurer une application avec ses données ?",
-    "a": "Backup for GKE : il garde les ressources Kubernetes et les volumes, et restaure même dans un autre cluster."
+    "a": "Backup for GKE : il garde les ressources Kubernetes et les disques persistants, et restaure même dans un autre cluster. Sauvegarde Filestore à part."
    },
    {
     "part": "retenir",
@@ -1323,7 +1323,7 @@
    {
     "part": "retenir",
     "q": "Autopilot accepte-t-il un pod privilégié ?",
-    "a": "Non, par défaut. Un agent qui l'exige pousse vers Standard."
+    "a": "Non, par défaut. Certains agents de partenaires vérifiés sont admis par une liste d'autorisation. Pour les autres, prends Standard."
    },
    {
     "part": "retenir",

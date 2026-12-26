@@ -17556,6 +17556,694 @@
    "quote": "When this route is invoked, it calls a Lambda function that stores your connection ID in DynamoDB."
   }
  ],
+ "faq/gcp-gke/architectures/Cluster de production": [
+  {
+   "claim": "Plan de contrôle et nœuds sur plusieurs zones",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters",
+   "quote": "Regional clusters replicate the cluster's control plane and nodes across multiple zones within a single region."
+  },
+  {
+   "claim": "Une mise à jour n'arrête pas le service",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters",
+   "quote": "With redundant replicas of the control plane, regional clusters provide higher availability of the Kubernetes API, so you can access your control plane even during upgrades."
+  },
+  {
+   "claim": "la perte d'une zone n'arrête pas le service",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "If you run a workload in multiple zones and a zonal outage occurs, the workload is disrupted in that zone but remains available in other zones."
+  }
+ ],
+ "faq/gcp-gke/architectures/Pod qui lit un bucket, sans clé": [
+  {
+   "claim": "Le rôle IAM vise le compte Kubernetes du pod",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "For example, you could give read permissions on a Cloud Storage bucket to all Pods that use the database-reader Kubernetes ServiceAccount."
+  },
+  {
+   "claim": "Chaque application a ses propres droits",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "Using Workload Identity Federation for GKE lets you assign distinct, fine-grained identities and authorization for each application in your cluster."
+  }
+ ],
+ "faq/gcp-gke/architectures/Une application dans deux régions": [
+  {
+   "claim": "Le cluster le plus proche",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/migrate-gke-multi-cluster",
+   "quote": "The global load balancer can route requests to healthy backends located closest to where the request originated."
+  },
+  {
+   "claim": "l'autre prend tout le trafic",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-multi-cluster-gateways",
+   "quote": "If the Pods from one of the clusters becomes unhealthy, unreachable, or has no traffic capacity, then traffic load is balanced to the remaining Pods on the other cluster."
+  }
+ ],
+ "faq/gcp-gke/intro": [
+  {
+   "claim": "Kubernetes géré par Google",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview",
+   "quote": "GKE is a managed implementation of the Kubernetes open source container orchestration platform."
+  },
+  {
+   "claim": "À choisir pour Kubernetes lui-même et des réglages fins",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview",
+   "quote": "GKE is ideal if you need a platform that lets you configure the infrastructure that runs your containerized apps, such as networking, scaling, hardware, and security."
+  }
+ ],
+ "faq/gcp-gke/items/Autopilot ou Standard ?": [
+  {
+   "claim": "Autopilot par défaut",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "Autopilot clusters are the recommended way to use GKE, because the entire cluster uses Google's best practices by default."
+  },
+  {
+   "claim": "Standard si tu dois toucher aux nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview",
+   "quote": "Only use Standard mode if you know you have a specific need to manually manage the node pools and clusters."
+  },
+  {
+   "claim": "Standard pour des pods privilégiés",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode",
+   "quote": "You can configure Pods in any way that you want, such as by enabling privileged mode."
+  }
+ ],
+ "faq/gcp-gke/items/Comment administrer un cluster privé sans bastion ?": [
+  {
+   "claim": "Sans bastion, avec le point d'accès DNS",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "The DNS-based endpoint eliminates the need for a bastion host or proxy nodes to access the control plane from other VPC networks or external locations."
+  },
+  {
+   "claim": "IAM décide qui entre",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "By using both IAM policies and VPC Service Controls to control access to the DNS-based endpoint, you create a multi-layer security model for your cluster control plane."
+  }
+ ],
+ "faq/gcp-gke/items/Comment faire suivre la longueur d'une file Pub/Sub ?": [
+  {
+   "claim": "HPA avec une métrique externe",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "External metrics: the autoscaler scales Pods based on a metric from an application or service outside your cluster."
+  },
+  {
+   "claim": "sur les messages en attente",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "when a workload ingests Pub/Sub requests, you can configure a HorizontalPodAutoscaler to add Pods above a queue threshold and remove them as the queue shrinks"
+  },
+  {
+   "claim": "l'autoscaler de cluster pour les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "If Pods fail to be scheduled on any of the current nodes, the cluster autoscaler adds nodes, up to the maximum size of the node pool."
+  }
+ ],
+ "faq/gcp-gke/items/Comment garder vingt clusters identiques ?": [
+  {
+   "claim": "Une flotte et Config Sync",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
+   "quote": "Automated syncing helps you centrally manage fleets of clusters, prevent configuration drift, and improve stability and security for both platform and application teams."
+  },
+  {
+   "claim": "la configuration vit dans Git",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
+   "quote": "You can use a Git repository, OCI image, or Helm chart as your source of truth."
+  }
+ ],
+ "faq/gcp-gke/items/Comment éviter une mise à jour pendant les soldes ?": [
+  {
+   "claim": "Une exclusion de maintenance sur la période",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "No upgrades - avoid any maintenance: You want to temporarily avoid any change to your cluster during a specific period of time."
+  },
+  {
+   "claim": "garde le cluster dans son canal",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "We recommend enrolling your cluster in a release channel, as this gives you the most control with regards to the scope of maintenance exclusions"
+  }
+ ],
+ "faq/gcp-gke/items/Gateway ou Ingress ?": [
+  {
+   "claim": "Gateway pour du neuf",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress",
+   "quote": "We recommend that you use GKE Gateway API."
+  },
+  {
+   "claim": "partage entre équipes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "This means that a single load balancer can be deployed and managed by an infrastructure team, but routing under a particular domain or path can be delegated to another team in another Kubernetes Namespace."
+  },
+  {
+   "claim": "trafic par pourcentage",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "Expressive: Gateway API resources provide built-in capabilities for header-based matching, traffic weighting, CORS, and other capabilities that are only possible in Ingress through custom annotations."
+  },
+  {
+   "claim": "plusieurs clusters",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "Some GatewayClasses support multi-cluster load balancing."
+  }
+ ],
+ "faq/gcp-gke/items/HPA ou VPA ?": [
+  {
+   "claim": "HPA quand la charge varie",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler",
+   "quote": "For workloads that experience sudden spikes in traffic or demand, scale replica counts with horizontal Pod autoscaling instead."
+  },
+  {
+   "claim": "VPA quand les pods sont mal dimensionnés",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler",
+   "quote": "You can analyze container CPU and memory usage over time to generate resource recommendations or automatically adjust Pod requests and limits in Google Kubernetes Engine (GKE) by using vertical Pod autoscaling."
+  }
+ ],
+ "faq/gcp-gke/items/Où lancer les pods du système si tout est en Spot ?": [
+  {
+   "claim": "Garde un petit pool à la demande pour les pods du système",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "If you use node taints, ensure that your cluster also has at least one node pool that uses standard Compute Engine VMs."
+  },
+  {
+   "claim": "ils ne doivent pas disparaître avec les nœuds Spot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "Node pools that use standard VMs provide a reliable place for GKE to schedule critical system components like DNS."
+  }
+ ],
+ "faq/gcp-gke/items/Peut-on rendre régional un cluster zonal ?": [
+  {
+   "claim": "Non, on ne rend pas régional un cluster zonal",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "a zonal cluster can't become a regional cluster, and a regional cluster can't become a zonal cluster"
+  },
+  {
+   "claim": "Il faut créer un cluster et y déplacer les applications",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "If you do need to change these options, you must create a new cluster then migrate traffic to it, which might be disruptive."
+  }
+ ],
+ "faq/gcp-gke/items/Que choisir pour une nouvelle politique de clusters ?": [
+  {
+   "claim": "Policy Controller en fin de vie en novembre 2026, arrêt du support fin 2027",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview",
+   "quote": "Policy Controller is deprecated as of November 12, 2026, and reaches end of support on December 31, 2027."
+  }
+ ],
+ "faq/gcp-gke/items/Que gère Google dans un cluster ?": [
+  {
+   "claim": "Toujours le plan de contrôle",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture",
+   "quote": "If you use GKE Standard mode, GKE manages the control plane and system components, and you manage the nodes."
+  },
+  {
+   "claim": "Avec Autopilot, aussi les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture",
+   "quote": "GKE Autopilot manages the entire underlying infrastructure of clusters, including the control plane, nodes, and all system components."
+  },
+  {
+   "claim": "leur sécurité et leurs mises à jour",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "run an entire cluster in Autopilot mode so that the cluster and all of its workloads follow GKE best practices and recommendations for scaling, security, upgrades, and node configuration"
+  }
+ ],
+ "faq/gcp-gke/items/Que regarde l'autoscaler de cluster ?": [
+  {
+   "claim": "Les ressources demandées, pas l'usage réel",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "Cluster autoscaler makes these scaling decisions based on the resource requests (rather than actual resource utilization) of Pods running on that node pool's nodes."
+  },
+  {
+   "claim": "Remplis toujours les demandes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "You can help ensure cluster autoscaler works as accurately as possible by making explicit resource requests for all of your workloads."
+  }
+ ],
+ "faq/gcp-gke/items/Quelle est la différence entre HPA et autoscaler de cluster ?": [
+  {
+   "claim": "HPA ajoute des pods",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "External metrics: the autoscaler scales Pods based on a metric from an application or service outside your cluster."
+  },
+  {
+   "claim": "L'autoscaler de cluster ajoute les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "If Pods fail to be scheduled on any of the current nodes, the cluster autoscaler adds nodes, up to the maximum size of the node pool."
+  }
+ ],
+ "faq/gcp-gke/items/Surge ou blue-green ?": [
+  {
+   "claim": "Surge pour la plupart des charges",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "Surge upgrades are the default upgrade strategy, and best for applications that can handle incremental changes."
+  },
+  {
+   "claim": "Blue-green pour un retour rapide",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "If you have highly-available production workloads that you need to be able to roll back quickly in case the workload does not tolerate the upgrade, and a temporary cost increase is acceptable, we recommend choosing blue-green upgrades for your node pools."
+  },
+  {
+   "claim": "coût des nœuds en double",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "As the original environment is replicated, the node pool uses double the number of resources during the upgrade."
+  }
+ ],
+ "faq/gcp-gke/items/Un cluster partagé ou un par équipe ?": [
+  {
+   "claim": "Partagé avec des espaces de noms pour des équipes d'une même entreprise",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview",
+   "quote": "In an enterprise environment, the tenants of a cluster are distinct teams within the organization. Typically, each tenant has a corresponding namespace."
+  },
+  {
+   "claim": "Séparé quand l'isolation doit être forte",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "Hosting clusters in dedicated projects ensures that a compromised, misbehaving or malicious workload in one cluster has limited impact."
+  }
+ ],
+ "faq/gcp-gke/items/Un pod peut-il parler à tous les autres ?": [
+  {
+   "claim": "Tous les pods se parlent tant qu'aucune règle ne s'applique",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy",
+   "quote": "By default, all Pods within a cluster can communicate with each other freely."
+  },
+  {
+   "claim": "C'est à toi de fermer",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "As an initial recommendation, you should block traffic between namespaces that host different tenants' applications."
+  }
+ ],
+ "faq/gcp-gke/numbers/La disponibilité garantie du plan de contrôle d'un cluster régional ou Autopilot.": [
+  {
+   "claim": "99,95 % pour le plan de contrôle d'un cluster régional ou Autopilot",
+   "url": "https://cloud.google.com/kubernetes-engine/pricing",
+   "quote": "99.95% for the control plane of Autopilot clusters and regional Standard clusters."
+  }
+ ],
+ "faq/gcp-gke/numbers/La durée maximale d'une exclusion qui bloque toute mise à jour.": [
+  {
+   "claim": "90 jours au plus pour une exclusion qui bloque toute mise à jour",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "Cannot exceed 90 days (less than 30 days recommended)."
+  }
+ ],
+ "faq/gcp-gke/numbers/La même garantie pour un cluster zonal : une seule zone, donc moins sûr.": [
+  {
+   "claim": "99,5 % pour un cluster zonal",
+   "url": "https://cloud.google.com/kubernetes-engine/pricing",
+   "quote": "99.5% for the control plane of zonal Standard clusters."
+  },
+  {
+   "claim": "une seule zone",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "Zonal clusters have a single control plane in a single zone."
+  }
+ ],
+ "faq/gcp-gke/numbers/Où GKE place par défaut les nœuds d'un cluster régional.": [
+  {
+   "claim": "3 zones par défaut pour les nœuds d'un cluster régional",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "By default, GKE replicates each node pool across three zones of the control plane's region."
+  }
+ ],
+ "faq/gcp-gke/objects/Autoscaling horizontal (HPA)": [
+  {
+   "claim": "Selon le processeur, la mémoire ou une métrique",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "You can automatically adjust the number of Pods in your Google Kubernetes Engine (GKE) workloads based on CPU or memory usage, custom metrics, or external metrics by using horizontal Pod autoscaling."
+  },
+  {
+   "claim": "Une métrique externe marche aussi",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "External metrics: the autoscaler scales Pods based on a metric from an application or service outside your cluster."
+  },
+  {
+   "claim": "l'usage se calcule par rapport aux demandes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "If you specify a percentage value for CPU or memory, the horizontal Pod autoscaler calculates the average utilization value as a percentage of that Pod's CPU or memory requests."
+  },
+  {
+   "claim": "l'autoscaler du cluster ajoute des nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "If Pods fail to be scheduled on any of the current nodes, the cluster autoscaler adds nodes, up to the maximum size of the node pool."
+  }
+ ],
+ "faq/gcp-gke/objects/Autoscaling vertical (VPA)": [
+  {
+   "claim": "Il observe l'usage et propose, ou applique, de meilleures valeurs",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler",
+   "quote": "You can analyze container CPU and memory usage over time to generate resource recommendations or automatically adjust Pod requests and limits in Google Kubernetes Engine (GKE) by using vertical Pod autoscaling."
+  },
+  {
+   "claim": "mode recommandation sans risque",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler",
+   "quote": "In Off mode, vertical Pod autoscaling doesn't automatically apply any changes to a Pod."
+  },
+  {
+   "claim": "pas HPA et VPA sur le processeur ou la mémoire",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "don't use the horizontal Pod autoscaler together with standard vertical Pod autoscaler on CPU or memory"
+  }
+ ],
+ "faq/gcp-gke/objects/Canal de publication": [
+  {
+   "claim": "Regular convient à la plupart",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "Offers a balance of feature availability and release stability, and is what we recommend for most users."
+  },
+  {
+   "claim": "Stable reçoit les versions plus tard",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "GKE rolls out changes and new versions in this channel last, after being validated on the Rapid and Regular channels, which allows even more time for validation."
+  },
+  {
+   "claim": "Extended garde une version plus longtemps",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "Use this channel to get long-term support, keeping a cluster running a minor version for as long as possible."
+  },
+  {
+   "claim": "test sur un canal plus rapide",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "In your pre-production environments, use the Rapid channel for newer versions where you can test features as soon as they are generally available."
+  },
+  {
+   "claim": "Rapid n'est pas couvert par la garantie",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "As Rapid channel provides the newest GKE versions, these versions are excluded from the GKE SLA and may contain issues without known workarounds."
+  }
+ ],
+ "faq/gcp-gke/objects/Config Sync": [
+  {
+   "claim": "Applique à tous les clusters ce qui est écrit dans Git",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
+   "quote": "Config Sync continuously monitors a central source of truth and automatically reconciles the state of your clusters to match it."
+  },
+  {
+   "claim": "un changement fait à la main est annulé",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/how-to/prevent-config-drift",
+   "quote": "By default, built-in self-healing in Config Sync automatically detects and reverts drift with minimal impact on cluster performance."
+  },
+  {
+   "claim": "Policy Controller refusait les configurations interdites",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview",
+   "quote": "You can set policies to either actively block non-compliant API requests or audit the configuration of your clusters and report violations."
+  },
+  {
+   "claim": "en fin de vie depuis novembre 2026",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview",
+   "quote": "Policy Controller is deprecated as of November 12, 2026, and reaches end of support on December 31, 2027."
+  }
+ ],
+ "faq/gcp-gke/objects/Espace de noms": [
+  {
+   "claim": "Une équipe ou un environnement chacun",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview",
+   "quote": "Typically, each tenant has a corresponding namespace."
+  },
+  {
+   "claim": "droits RBAC",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "define namespace-wide Kubernetes RBAC roles and bindings for each tenant group"
+  },
+  {
+   "claim": "quotas de ressources",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview",
+   "quote": "Resource quotas manage the amount of resources used by the objects in a namespace."
+  },
+  {
+   "claim": "règles réseau",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "To control network communication between Pods in each of your cluster's namespaces, create network policies based on your tenants' requirements."
+  },
+  {
+   "claim": "Partager coûte moins cher",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "Cluster multi-tenancy is often implemented to reduce costs or to consistently apply administration policies across tenants."
+  },
+  {
+   "claim": "cloisonnement logique",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "To provide a logical isolation between tenants that are on the same cluster, implement namespaces."
+  },
+  {
+   "claim": "pas une barrière forte",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview",
+   "quote": "Although Kubernetes cannot guarantee perfectly secure isolation between tenants, it does offer features that may be sufficient for specific use cases."
+  },
+  {
+   "claim": "production et développement dans deux projets",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "projects can be used to segregate environments (for example, production vs. staging) and teams from each other"
+  }
+ ],
+ "faq/gcp-gke/objects/Fenêtre de maintenance": [
+  {
+   "claim": "La fenêtre place les mises à jour aux heures creuses",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "Off-peak hours: You want to minimize the chance of downtime by scheduling automatic upgrades during off-peak hours when traffic is reduced."
+  },
+  {
+   "claim": "L'exclusion les bloque pendant une période",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "No upgrades - avoid any maintenance: You want to temporarily avoid any change to your cluster during a specific period of time."
+  },
+  {
+   "claim": "Bloquer toute mise à jour est limité dans le temps",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "Cannot exceed 90 days (less than 30 days recommended)."
+  },
+  {
+   "claim": "car le cluster manquerait des correctifs",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "limit the maintenance exclusion to less than 30 days so that your cluster doesn't miss critical patches"
+  },
+  {
+   "claim": "une exclusion vaut mieux que quitter les mises à jour automatiques",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "If you need to keep a cluster on a specific version, for example to validate or test newer versions prior to upgrading, we recommend using maintenance exclusions."
+  }
+ ],
+ "faq/gcp-gke/objects/Flotte": [
+  {
+   "claim": "Un groupe de clusters géré comme un tout",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs",
+   "quote": "a logical grouping of Kubernetes clusters and other resources that can be managed together"
+  },
+  {
+   "claim": "même dans plusieurs projets",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs",
+   "quote": "Google Cloud uses the concept of a fleet to simplify managing multiple clusters, regardless of which project they exist in and what workloads run on them."
+  },
+  {
+   "claim": "ou clouds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs",
+   "quote": "A fleet can be entirely made up of Google Kubernetes Engine clusters on Google Cloud, or include clusters outside Google Cloud."
+  },
+  {
+   "claim": "la même configuration partout, des droits par équipe",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs",
+   "quote": "by defining and managing resources that belong to specific teams across multiple clusters, or by automating applying the same configuration across your fleet"
+  },
+  {
+   "claim": "répartir le trafic entre clusters",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs/fleet-concepts",
+   "quote": "Use Multi Cluster Ingress and multi-cluster Gateway to target multi-cluster Services."
+  }
+ ],
+ "faq/gcp-gke/objects/GKE Sandbox": [
+  {
+   "claim": "Isole un pod qui exécute du code non fiable",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods",
+   "quote": "GKE Sandbox protects your cluster from untrusted or third-party workloads."
+  },
+  {
+   "claim": "gVisor entre le conteneur et le noyau",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods",
+   "quote": "The userspace kernel and the container runtime re-implement the majority of system calls and services them on behalf of the host kernel."
+  },
+  {
+   "claim": "Pour tes propres applications, en général rien",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods",
+   "quote": "There is generally no advantage to running your trusted first-party workloads in a sandbox."
+  },
+  {
+   "claim": "Il coûte un peu de performance",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods",
+   "quote": "Workloads that generate a high volume of low-overhead system calls, such as a large number of small I/O operations"
+  }
+ ],
+ "faq/gcp-gke/objects/Gateway API": [
+  {
+   "claim": "Le successeur d'Ingress",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "Gateway API evolves the Ingress resource and improves upon it in the following ways:"
+  },
+  {
+   "claim": "un seul répartiteur partagé entre équipes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "This means that a single load balancer can be deployed and managed by an infrastructure team, but routing under a particular domain or path can be delegated to another team in another Kubernetes Namespace."
+  },
+  {
+   "claim": "partager le trafic par pourcentage",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "Expressive: Gateway API resources provide built-in capabilities for header-based matching, traffic weighting, CORS, and other capabilities that are only possible in Ingress through custom annotations."
+  },
+  {
+   "claim": "viser plusieurs clusters",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api",
+   "quote": "Some GatewayClasses support multi-cluster load balancing."
+  },
+  {
+   "claim": "Ingress marche toujours, mais choisis Gateway",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress",
+   "quote": "No new functionality will be added except as needed to fix bugs."
+  }
+ ],
+ "faq/gcp-gke/objects/Mise à jour des nœuds": [
+  {
+   "claim": "Surge par défaut",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "Surge upgrades are the default upgrade strategy, and best for applications that can handle incremental changes."
+  },
+  {
+   "claim": "le moins cher",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "If cost optimization is important for you and your workload can tolerate being shut down in less than 60 minutes, we recommend choosing surge upgrades for your node pools."
+  },
+  {
+   "claim": "Blue-green double les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "As the original environment is replicated, the node pool uses double the number of resources during the upgrade."
+  },
+  {
+   "claim": "retour rapide",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "If you have highly-available production workloads that you need to be able to roll back quickly in case the workload does not tolerate the upgrade, and a temporary cost increase is acceptable, we recommend choosing blue-green upgrades for your node pools."
+  },
+  {
+   "claim": "un PodDisruptionBudget pendant l'opération",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies",
+   "quote": "Drain the existing node, respecting PodDisruptionBudget and GracefulTerminationPeriod settings for up to one hour."
+  }
+ ],
+ "faq/gcp-gke/objects/Point d'accès du plan de contrôle": [
+  {
+   "claim": "Google conseille l'accès par nom DNS",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "Use only the DNS-based endpoint to access your control plane for simplified configuration and a flexible and policy-based layer of security."
+  },
+  {
+   "claim": "IAM et VPC Service Controls",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "By using both IAM policies and VPC Service Controls to control access to the DNS-based endpoint, you create a multi-layer security model for your cluster control plane."
+  },
+  {
+   "claim": "sans bastion",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "The DNS-based endpoint eliminates the need for a bastion host or proxy nodes to access the control plane from other VPC networks or external locations."
+  },
+  {
+   "claim": "L'accès par IP limité à des réseaux autorisés",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "Enable authorized networks when using IP-based endpoints to restrict which IP addresses can access your GKE cluster control plane."
+  },
+  {
+   "claim": "Cloud NAT donne une sortie aux nœuds sans IP externe",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "To allow egress traffic to the internet, enable Cloud NAT or a custom NAT solution."
+  }
+ ],
+ "faq/gcp-gke/objects/Pool de nœuds": [
+  {
+   "claim": "Un ensemble de nœuds identiques dans un cluster Standard",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pools",
+   "quote": "A node pool is a group of nodes within a Standard cluster that all have the same configuration."
+  },
+  {
+   "claim": "Teinte et tolérance réservent le pool",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-taints",
+   "quote": "The presence of the NoSchedule effect in the node taint ensures that workloads without a toleration don't get placed on the node."
+  },
+  {
+   "claim": "Toujours un pool normal à côté d'un pool Spot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "Node pools that use standard VMs provide a reliable place for GKE to schedule critical system components like DNS."
+  }
+ ],
+ "faq/gcp-gke/objects/Règle réseau Kubernetes": [
+  {
+   "claim": "Par défaut, tous les pods se parlent",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy",
+   "quote": "By default, all Pods within a cluster can communicate with each other freely."
+  },
+  {
+   "claim": "Commence par tout refuser",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "Your cluster administrator can apply a deny-all network policy to deny all ingress traffic to avoid Pods from one namespace accidentally sending traffic to Services or databases in other namespaces."
+  },
+  {
+   "claim": "Dataplane V2 actif d'office avec Autopilot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2",
+   "quote": "GKE Dataplane V2 is enabled by default for all new Autopilot clusters."
+  },
+  {
+   "claim": "sans rien installer",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2",
+   "quote": "You don't have to install and manage third-party software add-ons such as Calico to enforce network policy."
+  },
+  {
+   "claim": "peut les journaliser",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2",
+   "quote": "When you create a cluster with GKE Dataplane V2, network policy logging is built-in."
+  },
+  {
+   "claim": "Une règle de pare-feu VPC ne suffit pas",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/intranode-visibility",
+   "quote": "When you enable intranode visibility, the VPC network processes all packets sent between Pods, including packets sent between Pods on the same node."
+  }
+ ],
+ "faq/gcp-gke/objects/Standard": [
+  {
+   "claim": "Tu gères les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture",
+   "quote": "If you use GKE Standard mode, GKE manages the control plane and system components, and you manage the nodes."
+  },
+  {
+   "claim": "Tu paies les VM, même à moitié vides",
+   "url": "https://cloud.google.com/kubernetes-engine/pricing",
+   "quote": "you're billed for the nodes' underlying Compute Engine instances according to Compute Engine's pricing, until the nodes are deleted"
+  },
+  {
+   "claim": "pods privilégiés",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode",
+   "quote": "You can configure Pods in any way that you want, such as by enabling privileged mode."
+  },
+  {
+   "claim": "Certaines charges en mode Autopilot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode",
+   "quote": "If your cluster is a Standard cluster, you can run specific workloads in Autopilot mode."
+  }
+ ],
+ "faq/gcp-gke/objects/Workload Identity Federation for GKE": [
+  {
+   "claim": "Donne un rôle IAM à un pod, sans fichier de clé",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "Workload Identity Federation for GKE lets you use IAM policies to grant Kubernetes workloads in your GKE cluster access to specific Google Cloud APIs without needing manual configuration or less secure methods like service account key files."
+  },
+  {
+   "claim": "Actif d'office avec Autopilot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity",
+   "quote": "In Autopilot, Workload Identity Federation for GKE is always enabled."
+  },
+  {
+   "claim": "Sans lui, tous les pods d'un nœud partagent le compte du nœud",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "The Compute Engine service account is shared by all workloads deployed on that node."
+  },
+  {
+   "claim": "Accorde le rôle directement au compte Kubernetes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "For example, you could give read permissions on a Cloud Storage bucket to all Pods that use the database-reader Kubernetes ServiceAccount."
+  },
+  {
+   "claim": "Quelques services demandent un compte de service IAM",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "If your selected Google Cloud service has limitations, you can optionally configure service account impersonation."
+  }
+ ],
  "faq/gcp-iam/architectures/Administration de VM sans IP publique": [
   {
    "claim": "La VM n'a pas d'IP externe",
@@ -17667,14 +18355,24 @@
  ],
  "faq/gcp-iam/items/Comment limiter les données à l'Europe ?": [
   {
-   "claim": "La contrainte gcp.resourceLocations avec un groupe de lieux",
-   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations",
-   "quote": "When setting up locations, you should use the in: prefix and a Value Group."
+   "claim": "Contrainte gcp.resourceLocations pour les nouvelles ressources",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "You can limit the physical location of a new resource with the Organization Policy Service resource locations constraint."
   },
   {
-   "claim": "Elle vaut pour les nouvelles ressources",
-   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations",
-   "quote": "Services that support the resource location constraint are prevented from creating new resources in locations that would violate the constraint."
+   "claim": "Services compatibles seulement",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "This constraint applies to a specific subset of products and resource types."
+  },
+  {
+   "claim": "Pas d'effet sur l'existant",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "This feature helps to prevent location violations from occurring, but does not identify or remediate existing violations."
+  },
+  {
+   "claim": "Le groupe in:eu-locations couvre l'Union européenne",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "European Union All locations within European Union: in:eu-locations"
   }
  ],
  "faq/gcp-iam/items/Comment savoir qui a lu des données ?": [
@@ -17711,6 +18409,28 @@
    "claim": "D'autres reçoivent des rôles sur lui",
    "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
    "quote": "This means that you can give other principals permission to access the service account."
+  }
+ ],
+ "faq/gcp-iam/items/Condition IAM datée ou Privileged Access Manager ?": [
+  {
+   "claim": "La condition suffit pour un accès connu à l'avance",
+   "url": "https://docs.cloud.google.com/iam/docs/configuring-temporary-access",
+   "quote": "you can grant temporary access to a project that starts and stops at a specified time or on a scheduled and recurring basis."
+  },
+  {
+   "claim": "PAM accorde à la demande puis retire",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "they are granted the roles listed in the entitlement until the end of the grant duration, after which the roles are revoked by Privileged Access Manager."
+  },
+  {
+   "claim": "Motif si exigé",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether a justification is required for that grant."
+  },
+  {
+   "claim": "Accord si exigé",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether requests need approval from a select set of principals, and whether those principals need to justify their approval."
   }
  ],
  "faq/gcp-iam/items/Dans quel ordre IAM décide-t-il ?": [
@@ -17779,18 +18499,18 @@
  "faq/gcp-iam/items/Politique IAM ou politique d'organisation ?": [
   {
    "claim": "IAM : qui peut agir",
-   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
    "quote": "Identity and Access Management focuses on who, and lets the administrator authorize who can take action on specific resources based on permissions."
   },
   {
    "claim": "Politique d'organisation : quelles configurations sont permises",
-   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
-   "quote": "Organization Policy focuses on what, and lets the administrator set restrictions on specific resources to determine how they can be configured."
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "An organization policy configures a single constraint that restricts one or more Google Cloud services."
   },
   {
-   "claim": "Même pour un administrateur",
-   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
-   "quote": "Because neither the Owner (roles/owner) nor the Editor (roles/editor) role includes this permission, constraints can also be effective in non-production environments where some principals might have Owner or Editor access to projects."
+   "claim": "Elle s'impose au projet et à ses ressources",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "When an organization policy is set on a resource, all descendants of that resource inherit the organization policy by default."
   }
  ],
  "faq/gcp-iam/items/Politique deny ou principal access boundary ?": [
@@ -17815,6 +18535,40 @@
    "claim": "Personnalisé si aucun prédéfini ne convient au moindre privilège",
    "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
    "quote": "If you need a role that closely adheres to the principle of least privilege, and you can't find a predefined role that fits your security requirements, use custom roles."
+  }
+ ],
+ "faq/gcp-iam/items/Service Account User ou Token Creator ?": [
+  {
+   "claim": "User : attacher le compte à une ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "lets a principal attach a service account to a resource."
+  },
+  {
+   "claim": "User ne permet pas d'obtenir un jeton",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "This role does not allow principals to create short-lived credentials for service accounts, or to use the --impersonate-service-account flag for the Google Cloud CLI."
+  },
+  {
+   "claim": "Token Creator : obtenir un jeton et agir en son nom",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "lets principals create short-lived credentials for a service account."
+  }
+ ],
+ "faq/gcp-iam/items/Un projet peut-il retirer un droit hérité ?": [
+  {
+   "claim": "Les droits s'ajoutent",
+   "url": "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control",
+   "quote": "The effective allow policy for a resource is the union of the allow policy set at that resource and the allow policy inherited from its parent."
+  },
+  {
+   "claim": "Une politique deny bloque malgré le rôle, et se pose sur un projet",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "To specify where you want a deny policy to apply, you attach it to a project, folder, or organization."
+  },
+  {
+   "claim": "La politique deny l'emporte sur les rôles accordés",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "When a principal is denied a permission, they can't do anything that requires that permission, regardless of the IAM roles they've been granted."
   }
  ],
  "faq/gcp-iam/items/Un retrait de droit est-il immédiat ?": [
@@ -17893,6 +18647,25 @@
    "quote": "By default, these tokens expire after 1 hour."
   }
  ],
+ "faq/gcp-iam/numbers/La profondeur maximale des dossiers imbriqués.": [
+  {
+   "claim": "10 niveaux de dossiers imbriqués",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/limits",
+   "quote": "You can nest folders up to 10 levels deep."
+  }
+ ],
+ "faq/gcp-iam/numbers/Le délai pour restaurer un projet supprimé, avant la suppression définitive.": [
+  {
+   "claim": "30 jours pour restaurer un projet supprimé",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects",
+   "quote": "Project owners can restore a deleted project within the 30-day recovery period that begins when the project is shut down."
+  },
+  {
+   "claim": "Suppression définitive ensuite",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects",
+   "quote": "After 30 days, the project and all its resources are permanently deleted and can't be recovered."
+  }
+ ],
  "faq/gcp-iam/numbers/Le maximum de rôles personnalisés par projet, et autant pour l'organisation.": [
   {
    "claim": "300 rôles personnalisés par projet et autant par organisation",
@@ -17954,6 +18727,65 @@
    "claim": "des milliers de permissions ; à éviter en production",
    "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
    "quote": "Basic roles include thousands of permissions across all Google Cloud services. In production environments, do not grant basic roles unless there is no alternative."
+  }
+ ],
+ "faq/gcp-iam/objects/Cloud Audit Logs": [
+  {
+   "claim": "Qui a fait quoi, où et quand",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "You can use Cloud Audit Logs to answer \"who did what, where, and when?\" within your Google Cloud resources"
+  },
+  {
+   "claim": "Admin Activity ne se coupe pas",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "Admin Activity audit logs are always written; you can't configure, exclude, or disable them."
+  },
+  {
+   "claim": "System Event ne se coupe pas",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "System Event audit logs are always written; you can't configure, exclude, or disable them."
+  },
+  {
+   "claim": "Policy Denied note les refus",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "Policy Denied audit logs are log entries written when a Google Cloud service denies access to a user or service account because of a security policy violation."
+  },
+  {
+   "claim": "Data Access coupé par défaut, sauf BigQuery, car volumineux",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data."
+  },
+  {
+   "claim": "Un journal à activer toi-même",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "To record Data Access audit logs for Google Cloud services other than BigQuery, you must explicitly enable them."
+  },
+  {
+   "claim": "Payant",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "Enabling these logs might result in your Google Cloud project being charged for additional log usage."
+  }
+ ],
+ "faq/gcp-iam/objects/Custom role": [
+  {
+   "claim": "Quand aucun rôle prédéfini ne convient",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "If you need a role that closely adheres to the principle of least privilege, and you can't find a predefined role that fits your security requirements, use custom roles."
+  },
+  {
+   "claim": "Dans un projet ou l'organisation",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "When you create a custom role, you must choose an organization or project to create it in."
+  },
+  {
+   "claim": "Jamais dans un dossier",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "You cannot define custom roles at the folder level."
+  },
+  {
+   "claim": "Une nouvelle permission n'y arrive pas seule",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "That means when Google Cloud adds new permissions, features, or services, your custom roles won't be updated automatically."
   }
  ],
  "faq/gcp-iam/objects/Deny policy": [
@@ -18103,6 +18935,33 @@
    "quote": "users who can access the application-serving port of the virtual machine (VM) can bypass IAP authentication"
   }
  ],
+ "faq/gcp-iam/objects/Organization policy": [
+  {
+   "claim": "Applique une contrainte à l'organisation, un dossier ou un projet",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "The organization policy is set on an organization, folder, or project resource to enforce the constraint on that resource and any child resources."
+  },
+  {
+   "claim": "Mode d'essai qui journalise sans bloquer",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "violations of the policy are audit-logged, but the violating actions aren't denied."
+  },
+  {
+   "claim": "En général pas rétroactive",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "the application of new organization policies is usually not retroactive."
+  },
+  {
+   "claim": "À corriger à la main",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "You will need to address this violation manually."
+  },
+  {
+   "claim": "Une VM avec IP externe la garde",
+   "url": "https://docs.cloud.google.com/compute/docs/ip-addresses/configure-static-external-ip-address",
+   "quote": "All compute instances that have external IP addresses before you enable the policy retain their external IP addresses."
+  }
+ ],
  "faq/gcp-iam/objects/Organization": [
   {
    "claim": "liée à un compte Google Workspace ou Cloud Identity, et un seul",
@@ -18179,36 +19038,115 @@
    "quote": "Grant roles to groups instead of individual users when possible."
   }
  ],
- "faq/gcp-iam/objects/Project": [
+ "faq/gcp-iam/objects/Principal access boundary": [
   {
-   "claim": "API activées, facturation, droits",
-   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
-   "quote": "It is essential for creating, enabling, and using all Google Cloud services, managing APIs, enabling billing, adding and removing collaborators, and managing permissions."
+   "claim": "Limite les ressources accessibles",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "With Principal Access Boundary policies, you can define the resources that a principal is eligible to access."
   },
   {
-   "claim": "un nom modifiable",
+   "claim": "Se lie aux identités",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "After you create a Principal Access Boundary policy, you apply that policy to sets of principals by creating policy bindings."
+  },
+  {
+   "claim": "Elle n'accorde rien",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "Principal Access Boundary policies can only block or not block access—they can't grant access."
+  },
+  {
+   "claim": "Nos employés n'accèdent qu'à nos projets",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "you can use Principal Access Boundary policies to prevent your principals from accessing resources in other organizations"
+  },
+  {
+   "claim": "Même si un tiers donne un rôle",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "their access to that resource is limited, regardless of the roles they've been granted."
+  },
+  {
+   "claim": "Les politiques s'additionnent",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "if a single Principal Access Boundary policy makes a principal eligible to access a resource, then they're eligible to access the resource, regardless of the other Principal Access Boundary policies they're subject to."
+  },
+  {
+   "claim": "Ne bloque que les permissions de sa version",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "Principal Access Boundary policies can block all permissions that are included in the policy's enforcement version."
+  }
+ ],
+ "faq/gcp-iam/objects/Privileged Access Manager": [
+  {
+   "claim": "Durée limitée",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "The maximum duration a grant can last."
+  },
+  {
+   "claim": "Qui peut le demander",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "A set of principals who are allowed to request a grant against the entitlement."
+  },
+  {
+   "claim": "Motif si tu le veux",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether a justification is required for that grant."
+  },
+  {
+   "claim": "Accord si tu le veux",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether requests need approval from a select set of principals, and whether those principals need to justify their approval."
+  },
+  {
+   "claim": "Rôles retirés seuls à la fin",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "after which the roles are revoked by Privileged Access Manager."
+  },
+  {
+   "claim": "Journalisé",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Privileged Access Manager events, such as creation of entitlements, requisition or review of grants, are logged to Cloud Audit Logs."
+  },
+  {
+   "claim": "Owner, Editor et Viewer refusés",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Privileged Access Manager doesn't support legacy basic roles (Owner, Editor, and Viewer)."
+  }
+ ],
+ "faq/gcp-iam/objects/Project": [
+  {
+   "claim": "API, facturation, droits",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
+   "quote": "projects help you manage APIs, billing, and permissions across environments."
+  },
+  {
+   "claim": "Nom modifiable",
    "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
    "quote": "You can edit the project name at any time during or after project creation."
   },
   {
-   "claim": "un identifiant unique au monde",
+   "claim": "Identifiant unique au monde",
    "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
-   "quote": "A globally unique identifier for your project."
+   "quote": "Project ID: A globally unique identifier for your project."
   },
   {
-   "claim": "un numéro attribué par Google",
+   "claim": "Numéro attribué par Google",
    "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
    "quote": "A project number is an automatically generated unique identifier for your project."
   },
   {
-   "claim": "Un projet supprimé reste récupérable 30 jours",
+   "claim": "Séparer production et développement : des projets différents",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
+   "quote": "By default, resources in one project don't have access to resources in another project, which helps establish a secure perimeter for different applications or environments."
+  },
+  {
+   "claim": "Récupérable 30 jours",
    "url": "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects",
    "quote": "Project owners can restore a deleted project within the 30-day recovery period that begins when the project is shut down."
   },
   {
-   "claim": "séparer production et développement veut dire des projets différents",
-   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
-   "quote": "projects can be used to segregate environments (for example, production vs. staging) and teams from each other"
+   "claim": "Cloud Storage peut partir plus tôt",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects",
+   "quote": "Some services such as Cloud Storage or Pub/Sub might delete data sooner than 30 days."
   }
  ],
  "faq/gcp-iam/objects/Service account impersonation": [
@@ -18297,36 +19235,46 @@
    "quote": "Depending on your organization policy configuration, these service accounts might be automatically granted the Editor role (roles/editor) on your Google Cloud project"
   }
  ],
- "faq/gcp-iam/objects/Service agent": [
+ "faq/gcp-iam/objects/Tag": [
   {
-   "claim": "créé et géré par Google, pour qu'un service agisse à ta place",
-   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
-   "quote": "Service accounts that are created and managed by Google Cloud, and that allow services to access resources on your behalf."
+   "claim": "Une clé et une valeur",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Tags are structured as a key-value pair."
   },
   {
-   "claim": "apparaît après l'activation d'une API",
-   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
-   "quote": "Google Cloud creates the service agent at some point after you activate and use the API"
+   "claim": "Défini dans l'organisation ou un projet",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "A tag key resource can be created under your organization or project resources"
   },
   {
-   "claim": "reçoit seul le rôle",
-   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
-   "quote": "When the service agent is created, Google Cloud grants this role automatically."
+   "claim": "Descend aux ressources enfants",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Tag bindings are inherited by children of the resource in the Google Cloud hierarchy"
   },
   {
-   "claim": "lui donner accès à ta clé Cloud KMS",
-   "url": "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys",
-   "quote": "Once you give the service agent access to an encryption key, that service agent encrypts"
+   "claim": "Conditions IAM et politiques deny",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Tags can be referenced by allow policy conditions and deny policy conditions"
   },
   {
-   "claim": "Ne donne jamais un rôle d'agent de service à une personne",
-   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
-   "quote": "Do not grant service agent roles to any principals except service agents."
+   "claim": "Politique d'organisation",
+   "url": "https://docs.cloud.google.com/organization-policy/overview",
+   "quote": "Tags provide a way to conditionally enforce constraints based on whether a resource has a specific tag."
   },
   {
-   "claim": "ne retire pas le sien : le service cesserait de marcher",
-   "url": "https://docs.cloud.google.com/compute/docs/access/service-accounts",
-   "quote": "this will cause managed instance groups and autoscaling to stop working"
+   "claim": "Un label n'est pas hérité",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Not inherited by children of the resource"
+  },
+  {
+   "claim": "Un label n'accorde pas de droits",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "No allow and deny policy support"
+  },
+  {
+   "claim": "Un label sert à lire la facture",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Filter resources by label in Cloud Billing, export Cloud Billing data to BigQuery"
   }
  ],
  "faq/gcp-iam/objects/Workforce Identity Federation": [
@@ -18363,29 +19311,39 @@
  ],
  "faq/gcp-iam/objects/Workload Identity Federation": [
   {
-   "claim": "AWS, Azure ; OIDC ou SAML",
-   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
-   "quote": "Use Workload Identity Federation to let your workloads access resources from AWS or Azure, X.509 Certificates, Active Directory, Deployment pipelines, or OIDC or SAML providers."
-  },
-  {
    "claim": "Un pool décrit les identités externes",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
    "quote": "A workload identity pool is an entity that lets you manage external identities."
   },
   {
-   "claim": "un jeton Google de courte durée",
+   "claim": "OIDC ou SAML",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
-   "quote": "obtain a short-lived OAuth 2.0 access token"
+   "quote": "Obtain tokens from any external identity provider (IdP) that supports OpenID Connect (OIDC) or Security Assertion Markup Language (SAML) 2.0."
   },
   {
-   "claim": "un pool par environnement externe",
+   "claim": "Jeton de courte durée",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
-   "quote": "we recommend creating a new pool for each non-Google Cloud environment that needs to access Google Cloud resources"
+   "quote": "The short-lived access token lets you call any Google Cloud APIs that the resource or service account has access to."
   },
   {
-   "claim": "pour GitHub, ajoute une condition",
+   "claim": "Un pool par environnement externe",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "In general, we recommend creating a new pool for each non-Google Cloud environment that needs to access Google Cloud resources, such as development, staging, or production environments."
+  },
+  {
+   "claim": "Condition obligatoire pour GitHub",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
-   "quote": "you must use an attribute condition that restricts access to tokens issued by your GitHub organization, GitLab group, or HCP Terraform organization"
+   "quote": "you must use an attribute condition that restricts access to tokens issued by your GitHub organization, GitLab group, or HCP Terraform organization."
+  },
+  {
+   "claim": "Identifiant numérique",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "To protect against this situation, use the numeric *_id fields instead, which are unique and can't be reused."
+  },
+  {
+   "claim": "Un nom peut être repris",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "If you delete your GitHub repository or GitHub organization, someone may be able to claim that same name and establish an identity."
   }
  ],
  "faq/gcp-run/architectures/Application interne avec base privée": [
@@ -18485,9 +19443,41 @@
    "quote": "For new Google Cloud users, we recommend using Cloud Run as the preferred alternative over App Engine."
   },
   {
-   "claim": "il accepte tout conteneur",
-   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
-   "quote": "You can deploy code written in any programming language on Cloud Run if you can build a container image from it."
+   "claim": "Tout langage",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Your container image can run code written in the programming language of your choice and use any base image, provided that it respects the constraints listed in this page."
+  },
+  {
+   "claim": "Conteneur Linux",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Executables in the container image must be compiled for Linux 64-bit."
+  }
+ ],
+ "faq/gcp-run/items/Cloud Run ou Compute Engine ?": [
+  {
+   "claim": "Un système précis",
+   "url": "https://docs.cloud.google.com/docs/compute-area/choose-compute-options",
+   "quote": "If your applications require custom architectural configurations, specialized kernel settings, or administrative control over virtual servers, then choose Compute Engine."
+  },
+  {
+   "claim": "Cloud Run : le système est géré par Google",
+   "url": "https://docs.cloud.google.com/docs/compute-area/choose-compute-options",
+   "quote": "Google handles all infrastructure management for you, including the OS, kernel, network setup, and capacity management."
+  },
+  {
+   "claim": "Un disque persistant",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/persistent-disks",
+   "quote": "Persistent Disk volumes are durable network storage devices that your instances can access like physical disks in a desktop or a server."
+  },
+  {
+   "claim": "Le disque de Cloud Run est éphémère",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/ephemeral-disk",
+   "quote": "Because the storage is ephemeral, all data is permanently deleted when the instance shuts down."
+  },
+  {
+   "claim": "Une licence liée à la machine",
+   "url": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+   "quote": "Sole-tenant nodes can help you meet dedicated hardware requirements for bring your own license (BYOL) scenarios that require per-core or per-processor licenses."
   }
  ],
  "faq/gcp-run/items/Cloud Run ou GKE ?": [
@@ -18555,12 +19545,12 @@
  ],
  "faq/gcp-run/items/Comment revenir à la version précédente ?": [
   {
-   "claim": "Renvoie tout le trafic vers la révision précédente",
+   "claim": "Renvoyer le trafic vers la révision précédente",
    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
    "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
   },
   {
-   "claim": "Elle est toujours là",
+   "claim": "Elle est encore là",
    "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
    "quote": "You don't need to manually delete revisions, although you can if you want."
   }
@@ -19343,14 +20333,14 @@
  ],
  "faq/gcp-run/objects/Révision": [
   {
-   "claim": "Une version figée du service : image et réglages",
+   "claim": "Image et réglages",
    "url": "https://docs.cloud.google.com/run/docs/resource-model",
    "quote": "A revision consists of one or more container images, along with configuration settings such as environment variables, memory limits, or request concurrency value."
   },
   {
    "claim": "Chaque changement en crée une",
-   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
-   "quote": "Any configuration change leads to the creation of a new revision."
+   "url": "https://docs.cloud.google.com/run/docs/deploying",
+   "quote": "Note that changing any configuration settings results in the creation of a new revision, even if there is no change to the container image."
   },
   {
    "claim": "Elle ne se modifie pas",
@@ -19358,19 +20348,14 @@
    "quote": "You cannot modify a revision after its creation."
   },
   {
-   "claim": "Revenir en arrière, c'est renvoyer le trafic vers l'ancienne révision",
+   "claim": "Revenir en arrière",
    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
    "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
   },
   {
-   "claim": "Une révision qui ne reçoit rien ne coûte rien",
+   "claim": "Ne coûte rien sans trafic, sauf instances minimales",
    "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
-   "quote": "Revisions that are not receiving requests don't consume any resources and are not billed."
-  },
-  {
-   "claim": "sauf si tu lui as demandé des instances minimales",
-   "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
-   "quote": "However, if your revision has minimum instances configured, there are billing considerations to keep in mind."
+   "quote": "Revisions that are not receiving requests don't consume any resources and are not billed. However, if your revision has minimum instances configured, there are billing considerations to keep in mind."
   }
  ],
  "faq/gcp-run/objects/Secrets": [
@@ -19439,6 +20424,43 @@
    "quote": "Liveness probes are intended to restart individual instances that can't be recovered in any other way."
   }
  ],
+ "faq/gcp-run/objects/Volume Cloud Storage": [
+  {
+   "claim": "Un bucket vu comme un dossier",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts",
+   "quote": "After you mount the bucket as a volume, you access the bucket as if it were a directory on your local file system"
+  },
+  {
+   "claim": "Pas de verrou, les écritures s'écrasent",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts",
+   "quote": "When multiple writes try to replace a file, the last write wins and all previous writes are lost."
+  },
+  {
+   "claim": "Pas un vrai système de fichiers",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts",
+   "quote": "Cloud Storage FUSE is not a fully POSIX-compliant file system."
+  },
+  {
+   "claim": "Filestore en NFS",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/nfs-volume-mounts",
+   "quote": "If you don't already have an NFS server, we recommend Filestore, which is a fully managed NFS offering from Google Cloud."
+  },
+  {
+   "claim": "Pas de verrous en NFS non plus",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/nfs-volume-mounts",
+   "quote": "Cloud Run does not support NFS locking. NFS volumes are automatically mounted in no-lock mode."
+  },
+  {
+   "claim": "Disque du conteneur en mémoire",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "It is an in-memory file system, so writing to it uses the instance's memory."
+  },
+  {
+   "claim": "Disparaît avec l'instance",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Data written to the file system doesn't persist when the instance stops."
+  }
+ ],
  "faq/gcp-vpc/architectures/Données protégées contre la fuite": [
   {
    "claim": "Une copie vers un projet hors du périmètre échoue",
@@ -19490,6 +20512,23 @@
    "quote": "Use service projects to separate budgeting or internal cost centers."
   }
  ],
+ "faq/gcp-vpc/architectures/VM privée qui télécharge ses mises à jour": [
+  {
+   "claim": "La VM sort vers internet sans IP externe",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+  },
+  {
+   "claim": "Internet ne peut pas ouvrir de connexion",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Cloud NAT supports address translation for established inbound response packets only. It doesn't allow unsolicited inbound connections."
+  },
+  {
+   "claim": "API de Google joignables en privé",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Traffic sent to Google APIs and services are routed through Private Google Access even if the VM instance initiating the connections uses Public NAT."
+  }
+ ],
  "faq/gcp-vpc/intro": [
   {
    "claim": "Il est mondial : un seul réseau couvre toutes les régions",
@@ -19509,14 +20548,14 @@
    "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
   },
   {
-   "claim": "Private Google Access pour les API de Google",
-   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
-   "quote": "They can reach the external IP addresses of Google APIs and services."
+   "claim": "Il active aussi Private Google Access",
+   "url": "https://docs.cloud.google.com/nat/docs/nat-product-interactions",
+   "quote": "Google Cloud automatically enables Private Google Access for a subnet IP address range when you configure a Public NAT gateway to apply to that subnet range, either primary or secondary."
   },
   {
-   "claim": "Une VM privée a souvent besoin des deux",
-   "url": "https://docs.cloud.google.com/nat/docs/overview",
-   "quote": "Traffic sent to Google APIs and services are routed through Private Google Access even if the VM instance initiating the connections uses Public NAT."
+   "claim": "Private Google Access seul pour les API de Google",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "VM instances that only have internal IP addresses (no external IP addresses) can use Private Google Access."
   }
  ],
  "faq/gcp-vpc/items/Cloud NGFW, Cloud Armor ou Cloud IDS ?": [
@@ -20139,6 +21178,33 @@
    "quote": "The rules defined in a firewall policy are not enforced until the policy is associated with a resource (an organization or a folder)."
   }
  ],
+ "faq/gcp-vpc/objects/Private Google Access": [
+  {
+   "claim": "VM sans IP externe",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "VM instances that only have internal IP addresses (no external IP addresses) can use Private Google Access. They can reach the external IP addresses of Google APIs and services."
+  },
+  {
+   "claim": "Private Google Access réglé par sous-réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "You enable Private Google Access on a subnet by subnet basis; it's a setting for subnets in a VPC network."
+  },
+  {
+   "claim": "Sans effet avec une IP externe",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "Private Google Access has no effect on instances that have external IP addresses."
+  },
+  {
+   "claim": "Pour le reste d'internet, Cloud NAT",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+  },
+  {
+   "claim": "Version hybride par VPN ou Interconnect",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access-hybrid",
+   "quote": "On-premises hosts can reach Google APIs and services by using Cloud VPN or Cloud Interconnect from your on-premises network to Google Cloud."
+  }
+ ],
  "faq/gcp-vpc/objects/Private Service Connect": [
   {
    "claim": "Une adresse de ton réseau qui mène à un service",
@@ -20257,6 +21323,48 @@
    "quote": "Each region's dynamic route control plane also sends the best path for each prefix to the dynamic route control planes in all other regions used in the VPC network."
   }
  ],
+ "faq/gcp-vpc/objects/Règle de pare-feu VPC": [
+  {
+   "claim": "Au niveau de chaque VM",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "While firewall rules are defined at the network level, connections are allowed or denied on a per-instance basis."
+  },
+  {
+   "claim": "Sans règle, tout ce qui entre est refusé",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "VM 2 has no specified ingress firewall rule, so the implied deny ingress rule blocks all incoming traffic."
+  },
+  {
+   "claim": "Sans règle, tout ce qui sort est permis",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "VM 1 has no specified egress firewall rule, so the implied allow egress rule lets it send traffic to any destination."
+  },
+  {
+   "claim": "Garde l'état tant que la connexion est active",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "all response traffic is allowed as long as the firewall's connection tracking state is active."
+  },
+  {
+   "claim": "Vaut aussi entre deux VM du réseau",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "You can think of the VPC firewall rules as existing not only between your instances and other networks, but also between individual instances within the same network."
+  },
+  {
+   "claim": "Règles déjà présentes dans default, à supprimer",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "The default network is pre-populated with firewall rules that allow incoming connections to instances. These rules can be deleted or modified as necessary:"
+  },
+  {
+   "claim": "RDP ouvert",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "Lets you connect to instances using the Microsoft Remote Desktop Protocol (RDP)."
+  },
+  {
+   "claim": "SSH ouvert",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "Lets you connect to instances with tools such as ssh, scp, or sftp."
+  }
+ ],
  "faq/gcp-vpc/objects/Réseau VPC": [
   {
    "claim": "Un réseau privé mondial : le réseau, ses routes et ses règles de pare-feu sont mondiaux",
@@ -20277,6 +21385,75 @@
    "claim": "Pour isoler production et développement, prends deux réseaux",
    "url": "https://docs.cloud.google.com/architecture/security-foundations/networking",
    "quote": "Use separate Shared VPC networks for each environment, with no network traffic directly allowed between environments."
+  }
+ ],
+ "faq/gcp-vpc/objects/Service attachment": [
+  {
+   "claim": "Publie ton service",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "To expose a service, a service producer creates a service attachment that refers to a target service."
+  },
+  {
+   "claim": "Sous-réseau réservé à la traduction d'adresses",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "The subnets are used only to provide IP addresses for SNAT of incoming consumer connections."
+  },
+  {
+   "claim": "Accepter tout le monde",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-producer",
+   "quote": "Use these instructions to publish a service and automatically let any consumer connect to this service."
+  },
+  {
+   "claim": "Choisir les projets clients un par un",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-producer",
+   "quote": "To accept connections for selected projects, select Accept connections for selected projects, and then:"
+  },
+  {
+   "claim": "Chaque endpoint prend une adresse",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "By default, one IP address is consumed from the NAT subnet for each endpoint or backend that is connected to the service attachment."
+  },
+  {
+   "claim": "En ajouter un autre sans coupure",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "If needed, NAT subnets can be added to the service attachment at any time without interrupting traffic."
+  },
+  {
+   "claim": "Pointe vers un répartiteur de charge interne",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "When an internal passthrough Network Load Balancer is published by using Private Service Connect"
+  }
+ ],
+ "faq/gcp-vpc/objects/Sous-réseau": [
+  {
+   "claim": "Une plage dans une région",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "Subnets are regional resources, and have IP address ranges associated with them."
+  },
+  {
+   "claim": "Couvre toutes les zones de la région",
+   "url": "https://docs.cloud.google.com/compute/docs/regions-zones/regions-zones",
+   "quote": "Regional resources can be used by any resource in that region, regardless of zone"
+  },
+  {
+   "claim": "S'agrandit sans coupure",
+   "url": "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks",
+   "quote": "During expansion, traffic within the subnet is not interrupted."
+  },
+  {
+   "claim": "Ne peut pas rétrécir",
+   "url": "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks",
+   "quote": "You cannot shrink the primary IPv4 range of a subnet."
+  },
+  {
+   "claim": "Peu de sous-réseaux, assez grands",
+   "url": "https://docs.cloud.google.com/architecture/best-practices-vpc-design",
+   "quote": "Group applications into fewer subnets with larger address ranges."
+  },
+  {
+   "claim": "Private Google Access réglé par sous-réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "You enable Private Google Access on a subnet by subnet basis; it's a setting for subnets in a VPC network."
   }
  ],
  "faq/gcp-vpc/objects/Tag sécurisé": [
@@ -38867,6 +40044,23 @@
    "quote": "IAM roles granted at this level are inherited by all resources under the organization."
   }
  ],
+ "p1-02": [
+  {
+   "claim": "Le VPC partagé relie des projets d'une même organisation",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Shared VPC connects projects within the same organization."
+  },
+  {
+   "claim": "Le rôle Network User peut être donné sur des sous-réseaux choisis, et les équipes gardent leurs VM",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Service Project Admins also maintain ownership and control over resources defined in the service projects"
+  },
+  {
+   "claim": "Option a : Network Admin laisse chaque équipe gérer son réseau, sauf le pare-feu",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-permissions/compute",
+   "quote": "Permissions to create, modify, and delete networking resources, except for firewall rules and SSL certificates."
+  }
+ ],
  "p1-03": [
   {
    "claim": "Le client crée une adresse interne dans son propre VPC",
@@ -38894,26 +40088,70 @@
    "quote": "Shared VPC connects projects within the same organization."
   }
  ],
- "p1-05": [
+ "p1-04": [
   {
-   "claim": "Un job se découpe en tâches parallèles (10 000 au plus), relancées en cas d'échec",
-   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
-   "quote": "You can structure a job as a single task or as multiple, independent tasks (up to 10,000 tasks) that can be executed in parallel."
+   "claim": "Descente à zéro sans trafic",
+   "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
+   "quote": "Scaling instances on demand helps your service handle traffic spikes and scale to zero when idle to reduce costs."
   },
   {
-   "claim": "Chaque tâche peut être relancée seule",
+   "claim": "Tout langage, toute image de base",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Your container image can run code written in the programming language of your choice and use any base image"
+  },
+  {
+   "claim": "Facturation à la requête adaptée aux pics",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "Request-based billing is recommended when incoming traffic is sporadic, bursty or spiky."
+  }
+ ],
+ "p1-05": [
+  {
+   "claim": "Tâches parallèles, relancées chacune en cas d'échec",
    "url": "https://docs.cloud.google.com/run/docs/create-jobs",
    "quote": "Each task runs one container instance and can be configured to retry in case of failure."
   },
   {
-   "claim": "Une requête dure au plus 60 minutes, soit une heure",
+   "claim": "Une requête Cloud Run dure 60 minutes au plus, soit une heure",
    "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
    "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
   },
   {
-   "claim": "Un pool de workers est payé tant que ses instances tournent",
-   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
-   "quote": "Cloud Run only charges you for the duration your worker pool instances run."
+   "claim": "Le job s'arrête quand les tâches sont finies",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "There is no explicit timeout for a job execution: after all tasks are complete, the job execution is complete."
+  }
+ ],
+ "p1-06": [
+  {
+   "claim": "L'engagement convient à une charge prévisible",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "Compute Engine provides resource-based committed use discounts (CUDs) for your predictable workloads to help you cut costs on resources that you need."
+  },
+  {
+   "claim": "Il se paie même inutilisé (option b)",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "You must pay these discounted prices for the entire duration of your commitment's term, regardless of whether or not you use those resources."
+  },
+  {
+   "claim": "Spot peut être interrompu à tout moment, et convient au lot",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Use Spot VMs to reduce costs for fault-tolerant workloads, such as batch processing jobs or stateless applications."
+  },
+  {
+   "claim": "Une réservation se paie même inutilisée",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "A reservation incurs charges for its reserved resources for as long as the reservation exists, regardless of whether or not its resources are being used."
+  },
+  {
+   "claim": "Une réservation ne baisse pas le prix",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "Reservations are billed at the same rate as their reserved resources"
+  },
+  {
+   "claim": "L'engagement flexible n'est pas lié à une série de machines",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "compute flexible CUDs eliminate the need to restrict your commitments to a single project, region, or machine configuration"
   }
  ],
  "p2-01": [
@@ -38940,24 +40178,29 @@
  ],
  "p2-02": [
   {
-   "claim": "Cloud NAT donne l'accès à internet sans IP externe et sans VM mandataire",
+   "claim": "Cloud NAT donne une adresse connue du partenaire",
    "url": "https://docs.cloud.google.com/nat/docs/overview",
-   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+   "quote": "For example, a destination service might only allow connections from known external IP addresses."
   },
   {
-   "claim": "Aucun serveur mandataire à gérer",
+   "claim": "Aucun proxy à exploiter",
    "url": "https://docs.cloud.google.com/nat/docs/overview",
-   "quote": "It's not based on proxy VMs or appliances."
+   "quote": "Cloud NAT doesn't rely on proxy VMs."
   },
   {
-   "claim": "Aucune connexion ne peut être ouverte depuis internet",
+   "claim": "Cloud NAT ne laisse entrer aucune connexion",
    "url": "https://docs.cloud.google.com/nat/docs/overview",
    "quote": "It doesn't allow unsolicited inbound connections."
   },
   {
-   "claim": "Private Google Access ouvre les API de Google aux VM sans IP externe",
-   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-google-access",
-   "quote": "You can allow these VMs to connect to the set of external IP addresses used by Google APIs and services by enabling Private Google Access on the subnet used by the VM's network interface."
+   "claim": "La plage d'IAP est à autoriser dans le pare-feu",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "This range contains all IP addresses that IAP uses for TCP forwarding."
+  },
+  {
+   "claim": "Private Google Access mène aux API de Google",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "Private Google Access lets you access Google APIs and services that are hosted in Google's production infrastructure."
   }
  ],
  "p2-03": [
@@ -38970,6 +40213,23 @@
    "claim": "IAP s'active directement sur le service",
    "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
    "quote": "By enabling IAP on Cloud Run directly, you can secure traffic with a single click from all ingress paths, including default run.app URLs and load balancers."
+  }
+ ],
+ "p2-05": [
+  {
+   "claim": "Métrique externe Pub/Sub pour les pods",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+   "quote": "when a workload ingests Pub/Sub requests, you can configure a HorizontalPodAutoscaler to add Pods above a queue threshold and remove them as the queue shrinks"
+  },
+  {
+   "claim": "L'autoscaler de cluster ajoute des nœuds pour les pods en attente",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "If Pods fail to be scheduled on any of the current nodes, the cluster autoscaler adds nodes, up to the maximum size of the node pool."
+  },
+  {
+   "claim": "Variante : Pub/Sub push marche avec Cloud Run",
+   "url": "https://docs.cloud.google.com/pubsub/docs/push",
+   "quote": "They also work well with serverless and autoscaling service technologies, such as Cloud Run functions, Cloud Run, and Google Kubernetes Engine."
   }
  ],
  "p3-01": [
@@ -39087,6 +40347,28 @@
    "quote": "If you use this attribute to grant access in IAM, every member in the mapped groups is granted access."
   }
  ],
+ "p3-06": [
+  {
+   "claim": "La contrainte empêche la création hors des lieux permis, sans corriger l'existant",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "This feature helps to prevent location violations from occurring, but does not identify or remediate existing violations."
+  },
+  {
+   "claim": "Elle couvre les jeux de données BigQuery",
+   "url": "https://docs.cloud.google.com/organization-policy/reference/restrict-locations-supported-services",
+   "quote": "BigQuery dataset resources can be both regional and multi-regional."
+  },
+  {
+   "claim": "Elle couvre les buckets Cloud Storage",
+   "url": "https://docs.cloud.google.com/organization-policy/reference/restrict-locations-supported-services",
+   "quote": "Organization policy is enforced when you create a bucket resource."
+  },
+  {
+   "claim": "Elle s'applique aussi aux VM",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-locations",
+   "quote": "In the following example, a Compute Engine resource fails to create a new instance due to policy enforcement:"
+  }
+ ],
  "p3-07": [
   {
    "claim": "Le périmètre empêche la copie vers une ressource extérieure",
@@ -39126,6 +40408,23 @@
    "quote": "All rules associated with the organization are evaluated, followed by those of the first level of folders."
   }
  ],
+ "p3-09": [
+  {
+   "claim": "Le droit sur un bucket va au compte de service Kubernetes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "For example, you could give read permissions on a Cloud Storage bucket to all Pods that use the database-reader Kubernetes ServiceAccount."
+  },
+  {
+   "claim": "Jetons courts",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "The GKE metadata server uses Security Token Service to exchange the JWT for a short-lived federated access token that references the identity of the Kubernetes workload."
+  },
+  {
+   "claim": "Le compte du nœud est partagé par ses pods",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "The Compute Engine service account is shared by all workloads deployed on that node."
+  }
+ ],
  "p4-01": [
   {
    "claim": "Policy Troubleshooter examine les politiques allow et deny",
@@ -39155,41 +40454,41 @@
    "quote": "VPC Network Peering does not provide transitive routing."
   },
   {
-   "claim": "Le hub relie tous les réseaux VPC rattachés",
+   "claim": "Le hub relie tous les réseaux VPC",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
-   "quote": "VPC spokes can export and import all subnet routes from other spoke VPCs on a Network Connectivity Center hub."
+   "quote": "This ensures full connectivity between all workloads that reside in all these VPC networks."
   },
   {
-   "claim": "Le hub évite un peering par paire",
+   "claim": "Les anciens peerings entre spokes sont à retirer",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
-   "quote": "VPC spokes reduce the operational complexity of managing the individual pair-wise VPC Network Peering connections through the use of VPC spokes and a centralized connectivity management model."
+   "quote": "You can't use VPC Network Peering between two VPC spokes that are also connected using an NCC hub."
   },
   {
-   "claim": "La topologie en étoile ne relie la périphérie qu'au centre",
+   "claim": "En étoile, les spokes de bord ne joignent que le centre",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies",
-   "quote": "The edge spoke group only permits routes in its route table that let resources in spokes of the edge group communicate with resources in spokes of the center group."
+   "quote": "NCC prohibits routes in the edge spoke group route table that would provide connectivity among different spokes in the edge group."
   }
  ],
  "p4-03": [
   {
-   "claim": "Une étiquette donne une adresse de test sans trafic",
-   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
-   "quote": "The tag lets you directly test the new revision at a specific URL, without serving traffic."
-  },
-  {
-   "claim": "Trafic réparti par pourcentages et retour arrière",
+   "claim": "Pourcentages et retour à une révision précédente",
    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
    "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
   },
   {
-   "claim": "Le retour arrière est immédiat",
+   "claim": "L'étiquette donne une adresse de test sans trafic",
    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
-   "quote": "Rolling back traffic to a revision updates the routing configuration immediately; Cloud Run does not re-run deployment health checks or verify external dependencies before directing traffic to the revision."
+   "quote": "The tag lets you directly test the new revision at a specific URL, without serving traffic."
   },
   {
-   "claim": "Au plafond d'instances, les requêtes en trop finissent par échouer",
-   "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
-   "quote": "If no instances become available during the window, the request fails with a 429 error code."
+   "claim": "Un plafond d'instances fait échouer les requêtes en trop",
+   "url": "https://docs.cloud.google.com/run/docs/troubleshooting",
+   "quote": "The Cloud Run service might have reached its maximum container instance limit or the service was otherwise not able to scale to incoming requests."
+  },
+  {
+   "claim": "Variante : Cloud Deploy gère les approbations",
+   "url": "https://docs.cloud.google.com/deploy/docs/promote-release",
+   "quote": "You can require approval for any target, and you can approve or reject releases into that target."
   }
  ],
  "p5-01": [
@@ -39234,6 +40533,45 @@
    "claim": "Un paquet entrant refusé n'apparaît pas dans les journaux de flux",
    "url": "https://docs.cloud.google.com/vpc/docs/flow-logs",
    "quote": "If an ingress firewall rule denies inbound packets, those packets aren't sampled by VPC Flow Logs."
+  }
+ ],
+ "p6-02": [
+  {
+   "claim": "Les instances minimales évitent le démarrage lent",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/min-instances",
+   "quote": "you can set a minimum number of instances to avoid slow container start times and reduce service latency"
+  },
+  {
+   "claim": "Le plafond limite les connexions à la base",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "You can use this setting as a way to control your costs or to limit the number of connections to a backing service, such as to a database."
+  },
+  {
+   "claim": "Le plafond peut être dépassé un court moment",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "this maximum setting can be exceeded for a brief period due to circumstances such as traffic spikes"
+  },
+  {
+   "claim": "L'affinité n'est pas garantie",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/session-affinity",
+   "quote": "Due to the autoscaling behavior of Cloud Run, session affinity is best effort affinity."
+  }
+ ],
+ "p6-03": [
+  {
+   "claim": "Pendant le délai initial, le groupe ignore les échecs",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs",
+   "quote": "During a VM's initial delay period, the MIG ignores unsuccessful health checks because the VM might be in the startup process."
+  },
+  {
+   "claim": "Contrôle d'autoréparation plus tolérant que celui du répartiteur",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs",
+   "quote": "Create a health check for autohealing that is more conservative than a load balancing health check."
+  },
+  {
+   "claim": "Le répartiteur n'envoie rien de nouveau à une VM pas prête",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "Unhealthy backends are not eligible to receive new connections; however,"
   }
  ]
 }
