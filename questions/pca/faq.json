@@ -1684,5 +1684,640 @@
     "a": "Sur l'un ou l'autre, jamais les deux. Google conseille de l'activer directement sur Cloud Run."
    }
   ]
+ },
+ "gcp-gcs": {
+  "intro": "Le stockage d'objets de Google Cloud : images, sauvegardes, archives, données à analyser. Et ses voisins pour les fichiers partagés.",
+  "doc": "https://docs.cloud.google.com/storage/docs/introduction",
+  "architectures": [
+   {
+    "name": "Envoi direct depuis un navigateur",
+    "flow": [
+     "Navigateur",
+     "Application",
+     "URL signée",
+     "Cloud Storage"
+    ],
+    "what": "L'application vérifie l'utilisateur et lui donne un lien temporaire. Le fichier va droit au bucket, sans passer par le serveur.",
+    "doc": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"
+   },
+   {
+    "name": "Traiter les fichiers reçus",
+    "flow": [
+     "Cloud Storage",
+     "Pub/Sub",
+     "Cloud Run",
+     "BigQuery"
+    ],
+    "what": "Chaque nouvel objet envoie un message. Cloud Run le traite, et Pub/Sub garde le message si le traitement échoue.",
+    "doc": "https://docs.cloud.google.com/storage/docs/pubsub-notifications"
+   },
+   {
+    "name": "Archive légale",
+    "flow": [
+     "Application",
+     "Bucket verrouillé",
+     "Classe Archive"
+    ],
+    "what": "La règle de conservation verrouillée interdit toute suppression avant la date, et le cycle de vie fait baisser le prix.",
+    "doc": "https://docs.cloud.google.com/storage/docs/bucket-lock"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "11 neuf",
+    "what": "La durabilité annuelle, la même pour toutes les classes."
+   },
+   {
+    "value": "30, 90, 365 jours",
+    "what": "La durée minimale facturée en Nearline, Coldline et Archive."
+   },
+   {
+    "value": "5 Tio",
+    "what": "La taille maximale d'un objet."
+   },
+   {
+    "value": "7 jours",
+    "what": "La durée maximale d'une URL signée, et la conservation par défaut après suppression."
+   },
+   {
+    "value": "15 minutes",
+    "what": "L'objectif de copie entre deux régions avec la réplication turbo."
+   },
+   {
+    "value": "12 heures",
+    "what": "Le même objectif sans l'option turbo, pour tous les objets récents."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Bucket et classes",
+    "name": "Emplacement du bucket",
+    "what": "Une région, deux régions ou une zone multirégionale.",
+    "more": "Une région : le moins cher, à côté des machines qui lisent. Deux régions : survit à la perte de l'une, sans changer d'adresse. Multirégion : contenu lu de partout. La copie entre régions est asynchrone : un objet tout juste écrit peut manquer après un sinistre. L'emplacement répond aussi à une règle sur le lieu des données.",
+    "doc": "https://docs.cloud.google.com/storage/docs/locations"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Classe Standard",
+    "what": "Pour ce qui est lu souvent, ou gardé peu de temps.",
+    "more": "Pas de frais de lecture ni de durée minimale. C'est le bon choix pour un site, une analyse en cours ou un fichier temporaire. Piège : un fichier effacé après deux jours coûte plus cher en Nearline, car les 30 jours sont facturés quand même.",
+    "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Classes Nearline et Coldline",
+    "what": "Pour ce qui est lu une fois par mois, ou une fois par trimestre.",
+    "more": "Le stockage coûte moins, mais chaque lecture se paie. Retiens la fréquence : mois pour Nearline, trimestre pour Coldline. Les données restent accessibles en quelques millisecondes, comme en Standard. Si tu ne connais pas la fréquence de lecture, laisse Autoclass choisir.",
+    "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Classe Archive",
+    "what": "Le moins cher à garder, le plus cher à lire. Moins d'une lecture par an.",
+    "more": "À la différence d'autres clouds, l'objet se lit tout de suite, sans restauration de plusieurs heures. C'est donc un bon choix pour une archive légale qu'un auditeur peut demander sans prévenir. L'objet effacé avant 365 jours est facturé comme s'il était resté.",
+    "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Cycle de vie",
+    "what": "Des règles qui changent la classe d'un objet ou le suppriment.",
+    "more": "Exemple : Coldline après 90 jours, suppression après sept ans. À choisir quand l'âge suffit à décider. Il sait aussi limiter le nombre d'anciennes versions. Une règle ne remet jamais un objet dans une classe plus chaude : pour cela, il faut Autoclass ou une réécriture.",
+    "doc": "https://docs.cloud.google.com/storage/docs/lifecycle"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Autoclass",
+    "what": "Déplace chaque objet vers la bonne classe selon ses lectures réelles.",
+    "more": "Un objet relu revient en Standard. Pas de frais de lecture ni de suppression anticipée, mais des frais de gestion. C'est la réponse quand l'énoncé dit que les accès sont imprévisibles. Par défaut il s'arrête à Nearline ; tu peux le laisser descendre jusqu'à Archive.",
+    "doc": "https://docs.cloud.google.com/storage/docs/autoclass"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Réplication turbo",
+    "what": "Copie plus rapide entre les deux régions d'un bucket birégional.",
+    "more": "Elle vise 15 minutes au lieu de plusieurs heures. Elle est payante et n'existe pas pour un bucket multirégional. À l'examen, un objectif de perte de données (RPO) de 15 minutes sur des objets mène ici : bucket birégional avec turbo.",
+    "doc": "https://docs.cloud.google.com/storage/docs/availability-durability"
+   },
+   {
+    "group": "Bucket et classes",
+    "name": "Espace de noms hiérarchique",
+    "what": "De vrais dossiers, que l'on renomme d'un seul coup.",
+    "more": "Dans un bucket ordinaire, un dossier n'est qu'un début de nom : le renommer réécrit chaque objet. Avec cette option, c'est immédiat, ce qui aide l'analyse de données et l'entraînement de modèles. Elle se choisit à la création du bucket, jamais après.",
+    "doc": "https://docs.cloud.google.com/storage/docs/hns-overview"
+   },
+   {
+    "group": "Protéger les données",
+    "name": "Suppression réversible",
+    "what": "Garde un objet supprimé quelques jours, même si le bucket est effacé.",
+    "more": "Active par défaut, sept jours. C'est la première protection contre une erreur ou une malveillance. Pour un bucket de fichiers temporaires, réduis-la ou coupe-la : chaque objet effacé reste facturé pendant ce délai.",
+    "doc": "https://docs.cloud.google.com/storage/docs/soft-delete"
+   },
+   {
+    "group": "Protéger les données",
+    "name": "Gestion des versions",
+    "what": "Garde l'ancienne version quand un objet est remplacé ou supprimé.",
+    "more": "À choisir quand tu veux un historique et revenir à une version précise. Ajoute une règle de cycle de vie, sinon les versions s'accumulent et se paient. Elle ne protège pas de la suppression du bucket lui-même, à la différence de la suppression réversible.",
+    "doc": "https://docs.cloud.google.com/storage/docs/object-versioning"
+   },
+   {
+    "group": "Protéger les données",
+    "name": "Bucket Lock",
+    "what": "Verrouille la durée de conservation. Personne ne peut plus la réduire.",
+    "more": "C'est la réponse quand un régulateur exige des données que même un administrateur ne peut effacer. Le verrou est définitif : on peut allonger la durée, jamais la raccourcir. Essaie d'abord la règle sans la verrouiller. Pour une durée propre à chaque objet, utilise Object Retention Lock.",
+    "doc": "https://docs.cloud.google.com/storage/docs/bucket-lock"
+   },
+   {
+    "group": "Protéger les données",
+    "name": "Blocage d'objet",
+    "what": "Empêche la suppression d'un objet tant que tu ne le lèves pas.",
+    "more": "Utile pour un litige dont la date de fin est inconnue : la règle de conservation a une durée, le blocage n'en a pas. Avec un blocage lié à un événement, le délai de conservation repart quand tu lèves le blocage, par exemple à la fin d'un contrat.",
+    "doc": "https://docs.cloud.google.com/storage/docs/object-holds"
+   },
+   {
+    "group": "Protéger les données",
+    "name": "Clé gérée par le client (CMEK)",
+    "what": "Chiffre avec ta clé Cloud KMS, que tu fais tourner ou que tu révoques.",
+    "more": "Google chiffre déjà tout par défaut. Prends CMEK quand une norme veut que tu contrôles la clé. Désactiver la clé rend les données illisibles. Avec CSEK, tu envoies la clé à chaque demande et Google ne la garde pas : si tu la perds, les données aussi.",
+    "doc": "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys"
+   },
+   {
+    "group": "Accès",
+    "name": "Accès uniforme au bucket",
+    "what": "IAM seul décide. Les listes d'accès par objet (ACL) sont coupées.",
+    "more": "Recommandé : on sait qui a accès sans regarder chaque objet. Une contrainte d'organisation peut l'imposer. Après 90 jours, on ne peut plus revenir aux ACL. Pour donner des droits sur une partie du bucket seulement, utilise les dossiers gérés.",
+    "doc": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access"
+   },
+   {
+    "group": "Accès",
+    "name": "Blocage de l'accès public",
+    "what": "Interdit de rendre un bucket public, même par erreur.",
+    "more": "Pose-le sur toute l'organisation avec une contrainte, et ouvre une exception pour le projet du site public. Il l'emporte sur un rôle accordé à allUsers. Il ne bloque pas une URL signée : celle-ci agit au nom d'un compte autorisé.",
+    "doc": "https://docs.cloud.google.com/storage/docs/public-access-prevention"
+   },
+   {
+    "group": "Accès",
+    "name": "URL signée",
+    "what": "Un lien temporaire vers un objet, pour quelqu'un sans compte Google.",
+    "more": "Sert à télécharger ou à envoyer un fichier. Qui a le lien a l'accès : garde une durée courte. À l'examen, choisis-la quand des clients extérieurs doivent voir leur propre facture. Pour servir un site entier à des abonnés, regarde plutôt les cookies signés de Cloud CDN.",
+    "doc": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"
+   },
+   {
+    "group": "Accès",
+    "name": "Demandeur payeur",
+    "what": "Celui qui lit les données paie la lecture et le transfert.",
+    "more": "Utile pour partager un grand jeu de données avec d'autres entreprises. Le propriétaire paie encore le stockage. Le lecteur doit indiquer un projet à facturer, donc l'accès anonyme ne marche plus.",
+    "doc": "https://docs.cloud.google.com/storage/docs/requester-pays"
+   },
+   {
+    "group": "Fichiers partagés",
+    "name": "Filestore",
+    "what": "Un dossier partagé NFS géré, monté par plusieurs machines.",
+    "more": "À choisir quand une application ancienne lit et écrit des fichiers partagés depuis plusieurs VM ou pods. Le niveau régional survit à la perte d'une zone, le niveau zonal vise la performance. Pour des partages Windows en SMB, prends NetApp Volumes.",
+    "doc": "https://docs.cloud.google.com/filestore/docs/overview"
+   },
+   {
+    "group": "Fichiers partagés",
+    "name": "NetApp Volumes",
+    "what": "Des partages NFS et SMB gérés, pour les applications d'entreprise.",
+    "more": "Le mot SMB, ou un partage de fichiers Windows, est l'indice qui l'emporte sur Filestore. Il convient aussi à une entreprise qui utilise déjà NetApp sur site et veut garder ses habitudes.",
+    "doc": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview"
+   },
+   {
+    "group": "Fichiers partagés",
+    "name": "Cloud Storage FUSE",
+    "what": "Monte un bucket comme un dossier. Ce n'est pas un vrai système de fichiers.",
+    "more": "Pratique pour lire des modèles ou de gros fichiers sans changer le code. Mais il n'est pas conforme à POSIX : une application qui verrouille des fichiers ou les modifie sans arrêt a besoin de Filestore. C'est un piège d'examen classique.",
+    "doc": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview"
+   },
+   {
+    "group": "Transférer",
+    "name": "Storage Transfer Service",
+    "what": "Copie en masse depuis un autre cloud, un site ou un bucket. Planifiable.",
+    "more": "Conçu pour plus d'un téraoctet : il reprend après une erreur et ne recopie que ce qui a changé. Depuis Amazon S3 ou Azure, rien à installer. Depuis un centre de données, installe des agents. Pour une petite copie ponctuelle, la commande gcloud storage suffit.",
+    "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
+   },
+   {
+    "group": "Transférer",
+    "name": "Transfer Appliance",
+    "what": "Un boîtier que Google t'envoie. Tu le remplis et tu le renvoies.",
+    "more": "Choisis-le si le réseau mettrait plus d'une semaine. Fais le calcul : 100 To à 100 Mbit/s prennent plus de 90 jours, à 10 Gbit/s environ un jour. Il ne suit pas les changements faits pendant le voyage : complète ensuite avec Storage Transfer Service.",
+    "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que veut dire onze neuf de durabilité ?",
+    "a": "Perdre un objet à cause d'une panne est presque impossible. Mais une suppression par erreur reste possible : protège-toi à part."
+   },
+   {
+    "part": "comprendre",
+    "q": "Une archive est-elle lente à lire ?",
+    "a": "Non, elle répond en quelques millisecondes. Ce sont les frais de lecture et les 365 jours minimum qui comptent."
+   },
+   {
+    "part": "comprendre",
+    "q": "Les données sont-elles chiffrées sans rien faire ?",
+    "a": "Oui, toujours. CMEK ajoute seulement le contrôle de la clé."
+   },
+   {
+    "part": "choisir",
+    "q": "Cycle de vie ou Autoclass ?",
+    "a": "Cycle de vie si l'âge dit tout, ou s'il faut supprimer. Autoclass si les lectures sont imprévisibles."
+   },
+   {
+    "part": "choisir",
+    "q": "Une région, deux régions ou multirégion ?",
+    "a": "Une pour le prix et la proximité, deux pour survivre à une région en gardant la main sur le lieu, multirégion pour un public étendu."
+   },
+   {
+    "part": "choisir",
+    "q": "Suppression réversible ou versions ?",
+    "a": "La première contre l'accident, conseillée par Google. Les versions quand tu as besoin d'un historique."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Storage, Filestore ou disque ?",
+    "a": "Objets lus par HTTP : Cloud Storage. Dossier partagé : Filestore. Disque d'une seule VM : Hyperdisk."
+   },
+   {
+    "part": "choisir",
+    "q": "Filestore ou NetApp Volumes ?",
+    "a": "Filestore pour du NFS simple. NetApp Volumes dès qu'il faut SMB ou des fonctions NetApp."
+   },
+   {
+    "part": "choisir",
+    "q": "Réseau ou Transfer Appliance ?",
+    "a": "Calcule la durée. Plus d'une semaine en ligne, et le boîtier devient intéressant."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment laisser un client télécharger sa facture ?",
+    "a": "Garde le bucket privé. L'application vérifie le client, puis crée une URL signée de quelques minutes."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment copier chaque nuit un bucket S3 ?",
+    "a": "Une tâche planifiée de Storage Transfer Service, avec l'accès par rôle à AWS plutôt qu'une clé."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder des données sept ans sans suppression possible ?",
+    "a": "Règle de conservation de sept ans, verrouillée, et classe Archive si on ne lit presque jamais."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment lancer un traitement à l'arrivée d'un fichier ?",
+    "a": "Notification Pub/Sub ou Eventarc, puis Cloud Run. Prévois qu'un même fichier soit annoncé deux fois."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment lire vite les mêmes données depuis une zone ?",
+    "a": "Rapid Cache garde une copie sur SSD dans la zone des machines, sans toucher au bucket."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on retirer un Bucket Lock ?",
+    "a": "Non. Une fois verrouillée, la règle ne peut qu'être allongée."
+   },
+   {
+    "part": "retenir",
+    "q": "La copie entre régions est-elle immédiate ?",
+    "a": "Non, elle est asynchrone : jusqu'à 12 heures visées, 15 minutes avec turbo."
+   },
+   {
+    "part": "retenir",
+    "q": "Une classe froide est-elle toujours moins chère ?",
+    "a": "Non. Les lectures et une suppression trop tôt peuvent coûter plus que l'économie."
+   },
+   {
+    "part": "retenir",
+    "q": "Une URL signée peut-elle durer un mois ?",
+    "a": "Non, sept jours au plus. Vise quelques minutes."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on revenir aux ACL ?",
+    "a": "Oui pendant moins de 90 jours après l'accès uniforme, plus jamais ensuite."
+   },
+   {
+    "part": "retenir",
+    "q": "FUSE remplace-t-il Filestore ?",
+    "a": "Non : pas de vraie conformité POSIX. Il convient surtout à la lecture de gros fichiers."
+   }
+  ]
+ },
+ "gcp-sql": {
+  "intro": "Les trois bases relationnelles gérées. Cloud SQL pour la plupart des cas, AlloyDB pour un PostgreSQL exigeant, Spanner pour l'échelle mondiale.",
+  "doc": "https://docs.cloud.google.com/sql/docs/introduction",
+  "architectures": [
+   {
+    "name": "Base qui survit à une zone",
+    "flow": [
+     "Cloud Run",
+     "Instance principale",
+     "Instance de secours"
+    ],
+    "what": "La secours est dans une autre zone et reçoit chaque écriture. En cas de panne, elle prend la même adresse IP.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/high-availability"
+   },
+   {
+    "name": "Reprise dans une autre région",
+    "flow": [
+     "Instance HA région A",
+     "Réplica en région B",
+     "Promotion du réplica"
+    ],
+    "what": "La copie est asynchrone : les dernières écritures peuvent manquer. C'est toi qui décides de promouvoir le réplica.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery"
+   },
+   {
+    "name": "Migration presque sans arrêt",
+    "flow": [
+     "PostgreSQL sur site",
+     "Database Migration Service",
+     "Cloud SQL"
+    ],
+    "what": "Le service copie tout, puis suit les changements. Le jour venu, on arrête les écritures quelques minutes et on bascule.",
+    "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "99,95 %",
+    "what": "La disponibilité garantie de Cloud SQL Enterprise, maintenance non comprise."
+   },
+   {
+    "value": "99,99 %",
+    "what": "Cloud SQL Enterprise Plus, maintenance comprise. Et Spanner dans une région."
+   },
+   {
+    "value": "99,999 %",
+    "what": "Spanner sur deux régions ou plus."
+   },
+   {
+    "value": "64 To",
+    "what": "Le stockage maximal d'une instance Cloud SQL à cœurs dédiés."
+   },
+   {
+    "value": "100 unités",
+    "what": "La plus petite capacité Spanner. 1 000 unités font un nœud."
+   },
+   {
+    "value": "1 h à 7 jours",
+    "what": "Jusqu'où Spanner peut lire ou restaurer le passé, selon ton réglage."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Cloud SQL",
+    "name": "Instance Cloud SQL",
+    "what": "Un serveur MySQL, PostgreSQL ou SQL Server géré par Google.",
+    "more": "C'est le choix par défaut pour une application classique : même moteur, donc peu de code à changer. Les écritures passent toutes par une seule machine : on la grossit, on ne la multiplie pas. Au-delà, regarde AlloyDB ou Spanner.",
+    "doc": "https://docs.cloud.google.com/sql/docs/introduction"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Édition Enterprise ou Enterprise Plus",
+    "what": "Le niveau de service de l'instance : performance, garantie, maintenance.",
+    "more": "Enterprise Plus garantit 99,99 % maintenance comprise, avec un arrêt de moins d'une seconde lors des opérations prévues. Enterprise garantit 99,95 %, hors maintenance. À l'examen, « presque aucun arrêt pendant la maintenance » mène à Enterprise Plus.",
+    "doc": "https://docs.cloud.google.com/sql/docs/editions-intro"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Haute disponibilité",
+    "what": "Une instance de secours dans une autre zone, qui prend le relais seule.",
+    "more": "Chaque écriture va dans les deux zones. Après une panne, l'adresse IP reste la même et l'application se reconnecte. L'instance coûte deux fois plus. Piège : la secours ne sert pas aux lectures, et elle ne protège pas de la perte de la région.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/high-availability"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Réplica de lecture",
+    "what": "Une copie asynchrone qui sert les lectures.",
+    "more": "Elle soulage l'instance principale des rapports et des écrans de consultation. Elle peut avoir un peu de retard. Elle n'est pas une haute disponibilité : rien ne bascule seul. Placée dans une autre région, elle sert aussi de secours, à promouvoir en cas de sinistre.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/replication"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Restauration à un instant précis (PITR)",
+    "what": "Remet la base comme elle était juste avant une erreur.",
+    "more": "Elle crée toujours une nouvelle instance : l'ancienne n'est pas touchée. C'est la réponse à une table effacée ou à une mise à jour ratée. La haute disponibilité n'aide pas ici : l'erreur est copiée aussitôt sur la secours.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Sauvegarde",
+    "what": "Automatique selon un calendrier, ou à la demande avant un risque.",
+    "more": "Les sauvegardes sont incrémentales. Fais-en une à la main avant une opération risquée. Pour une protection forte contre le rançongiciel, l'option avancée les range dans un coffre géré par Backup and DR, où personne ne peut les effacer avant la date.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups"
+   },
+   {
+    "group": "Cloud SQL",
+    "name": "Fenêtre de maintenance",
+    "what": "Le jour et l'heure où Google peut mettre l'instance à jour.",
+    "more": "Choisis une heure creuse. Tu peux aussi refuser la maintenance pendant une période, comme la clôture des comptes. L'édition Enterprise Plus réduit la coupure à moins d'une seconde. Mets la base de test à jour avant la production.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/maintenance"
+   },
+   {
+    "group": "Connexion",
+    "name": "IP privée",
+    "what": "L'instance n'est joignable que depuis tes réseaux.",
+    "more": "Deux façons : Private Service Connect, conseillé, joignable depuis plusieurs réseaux VPC et depuis un site ; ou l'accès aux services privés, plus ancien, fondé sur le peering. Piège : le peering n'est pas transitif, donc un second réseau VPC ne voit pas la base.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/private-ip"
+   },
+   {
+    "group": "Connexion",
+    "name": "Cloud SQL Auth Proxy",
+    "what": "Un petit programme qui ouvre une connexion chiffrée, autorisée par IAM.",
+    "more": "Ni liste d'adresses IP ni certificat à gérer. Il ne crée pas de chemin réseau : si l'instance n'a qu'une IP privée, il doit tourner dans le réseau. Cloud Run sait se connecter à Cloud SQL sans que tu l'installes.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy"
+   },
+   {
+    "group": "Connexion",
+    "name": "Connexion avec IAM",
+    "what": "On entre dans la base avec son compte Google, sans mot de passe.",
+    "more": "Le jeton est court, et un départ de l'entreprise ferme l'accès. IAM ouvre la porte ; les droits sur les tables restent donnés dans la base avec GRANT. S'il faut garder un mot de passe, range-le dans Secret Manager.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication"
+   },
+   {
+    "group": "Connexion",
+    "name": "Regroupement de connexions",
+    "what": "Partage quelques connexions entre beaucoup de clients.",
+    "more": "Un service sans serveur qui passe à 500 instances peut épuiser les connexions de la base. Le regroupement géré de Cloud SQL, ou PgBouncer, l'évite. Limite aussi le nombre d'instances de Cloud Run. À l'examen, l'indice est « too many connections » pendant un pic.",
+    "doc": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling"
+   },
+   {
+    "group": "AlloyDB",
+    "name": "Cluster AlloyDB",
+    "what": "Un PostgreSQL refait par Google : calcul et stockage séparés.",
+    "more": "Compatible avec PostgreSQL, plus rapide pour une grosse charge de transactions. À choisir quand Cloud SQL ne suffit plus mais que l'application doit rester en PostgreSQL. Il n'existe pas pour MySQL ni pour SQL Server.",
+    "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
+   },
+   {
+    "group": "AlloyDB",
+    "name": "Pool de lecture",
+    "what": "Des nœuds de lecture derrière une seule adresse.",
+    "more": "Ils lisent le même stockage que l'instance principale, donc sans recopier la base. On ajoute des nœuds quand les lectures montent. Une copie complète dans une autre région se fait avec un cluster secondaire, asynchrone.",
+    "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
+   },
+   {
+    "group": "AlloyDB",
+    "name": "Moteur en colonnes",
+    "what": "Accélère les requêtes d'analyse sur les données en service.",
+    "more": "Utile pour un tableau de bord posé sur la base de l'application, sans copie. Pour l'analyse de grands historiques venus de plusieurs sources, BigQuery reste le bon outil. L'examen aime cette frontière : peu d'analyse sur les données du moment, ou entrepôt complet.",
+    "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
+   },
+   {
+    "group": "Spanner",
+    "name": "Instance Spanner",
+    "what": "Du SQL avec transactions, qui grandit en écriture sans limite pratique.",
+    "more": "Trois indices à l'examen : transactions fortes, volume d'écritures trop grand pour une machine, plusieurs régions. S'il en manque deux, Cloud SQL coûte moins et suffit. Le passage à Spanner demande de revoir le schéma, pas seulement de changer d'adresse.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/editions-overview"
+   },
+   {
+    "group": "Spanner",
+    "name": "Configuration d'instance",
+    "what": "Où vivent les copies : une région, deux, ou plusieurs.",
+    "more": "Dans une région, trois copies dans trois zones. Avec plusieurs régions, la base continue même si l'une tombe, sans perdre de donnée validée. Les écritures y sont plus lentes, car plusieurs régions doivent se mettre d'accord. Il faut l'édition Enterprise Plus.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/instance-configurations"
+   },
+   {
+    "group": "Spanner",
+    "name": "Unité de traitement",
+    "what": "La mesure de la capacité Spanner. 1 000 unités font un nœud.",
+    "more": "Commence à 100 unités pour un petit besoin, et augmente sans arrêter la base. L'autoscaler géré ajuste la capacité selon le processeur et le stockage, à partir de l'édition Enterprise. Une base trop petite se voit d'abord au processeur.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/compute-capacity"
+   },
+   {
+    "group": "Spanner",
+    "name": "Clé primaire Spanner",
+    "what": "Elle décide où va chaque ligne. Une clé qui augmente crée un point chaud.",
+    "more": "Une date ou un compteur envoie toutes les écritures au même serveur. Prends un UUID, ou inverse les bits d'une séquence. À l'examen, « Spanner lent malgré plus de nœuds » cache presque toujours cette erreur : ajouter des nœuds n'y change rien.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/schema-design"
+   },
+   {
+    "group": "Spanner",
+    "name": "Cohérence externe",
+    "what": "Toutes les régions voient les transactions dans le même ordre.",
+    "more": "C'est la garantie la plus forte, obtenue grâce aux horloges TrueTime. Elle compte pour un solde ou un stock partagé dans le monde. Si une lecture peut être un peu ancienne, demande une lecture datée : elle répond depuis la copie la plus proche, plus vite.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency"
+   },
+   {
+    "group": "Migrer",
+    "name": "Database Migration Service",
+    "what": "Copie une base vers Cloud SQL ou AlloyDB, puis suit les changements.",
+    "more": "À choisir pour une bascule avec très peu d'arrêt. Il accepte la même base (PostgreSQL vers PostgreSQL) ou un changement de moteur, comme Oracle vers PostgreSQL ; dans ce cas, prévois du temps pour convertir le schéma et le code.",
+    "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
+   },
+   {
+    "group": "Migrer",
+    "name": "Datastream",
+    "what": "Suit les changements d'une base et les envoie vers BigQuery ou un bucket.",
+    "more": "Sans serveur, il lit le journal de la base source, donc la charge ajoutée reste faible. Sers-t'en pour analyser presque en direct les données d'une application. Pour déménager une base, prends plutôt Database Migration Service.",
+    "doc": "https://docs.cloud.google.com/datastream/docs/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Pourquoi une seule instance écrit-elle dans Cloud SQL ?",
+    "a": "C'est le fonctionnement normal de MySQL ou PostgreSQL. Les réplicas ne font que lire."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre secours et réplica ?",
+    "a": "La secours attend une panne et bascule seule. Le réplica sert les lectures et ne bascule pas seul."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que se passe-t-il pendant une bascule ?",
+    "a": "Les connexions tombent un court instant, puis reviennent à la même adresse. L'application doit savoir se reconnecter."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud SQL, AlloyDB ou Spanner ?",
+    "a": "Cloud SQL d'abord. AlloyDB pour un PostgreSQL très chargé. Spanner pour des écritures massives ou plusieurs régions."
+   },
+   {
+    "part": "choisir",
+    "q": "Haute disponibilité ou réplica dans une autre région ?",
+    "a": "La première contre la perte d'une zone, le second contre la perte d'une région. La production prend souvent les deux."
+   },
+   {
+    "part": "choisir",
+    "q": "AlloyDB ou BigQuery pour analyser ?",
+    "a": "AlloyDB pour quelques analyses sur les données du moment. BigQuery pour un entrepôt et de longs historiques."
+   },
+   {
+    "part": "choisir",
+    "q": "Database Migration Service ou Datastream ?",
+    "a": "Le premier déménage une base. Le second alimente sans fin BigQuery ou un bucket."
+   },
+   {
+    "part": "choisir",
+    "q": "IP publique ou privée ?",
+    "a": "Privée, avec Private Service Connect. Si l'IP publique est imposée, ne laisse passer que l'Auth Proxy."
+   },
+   {
+    "part": "choisir",
+    "q": "Spanner dans une région ou plusieurs ?",
+    "a": "Une région suffit pour 99,99 % et des écritures rapides. Plusieurs si la perte d'une région ne doit pas arrêter le service."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réparer une table effacée à 9 h 05 ?",
+    "a": "Restaure à 9 h 04 dans une nouvelle instance, puis recopie la table vers la base en service."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment relier Cloud Run à Cloud SQL en privé ?",
+    "a": "Sortie directe vers le VPC et IP privée de l'instance, avec un compte de service qui a le rôle Client Cloud SQL."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment soulager une base lente à cause des rapports ?",
+    "a": "Envoie les rapports vers un réplica de lecture, ou vers BigQuery avec Datastream s'ils sont lourds."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment quitter Oracle ?",
+    "a": "Database Migration Service vers Cloud SQL ou AlloyDB pour PostgreSQL, avec une conversion du schéma et des procédures à prévoir."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment basculer vers la région de secours ?",
+    "a": "Promeus le réplica, dirige l'application vers lui, puis recrée une haute disponibilité et un réplica."
+   },
+   {
+    "part": "retenir",
+    "q": "La haute disponibilité protège-t-elle d'une erreur ?",
+    "a": "Non. La mauvaise écriture est copiée aussi. Il faut des sauvegardes et la restauration à un instant précis."
+   },
+   {
+    "part": "retenir",
+    "q": "La restauration à un instant précis écrase-t-elle la base ?",
+    "a": "Non, elle crée une nouvelle instance."
+   },
+   {
+    "part": "retenir",
+    "q": "Un réplica dans une autre région perd-il des données ?",
+    "a": "Peut-être les dernières écritures, car la copie est asynchrone."
+   },
+   {
+    "part": "retenir",
+    "q": "Quelle clé éviter dans Spanner ?",
+    "a": "Une date ou un compteur : toutes les écritures iraient au même endroit."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on commencer petit avec Spanner ?",
+    "a": "Oui, à 100 unités de traitement, un dixième de nœud."
+   },
+   {
+    "part": "retenir",
+    "q": "AlloyDB accepte-t-il MySQL ?",
+    "a": "Non, seulement PostgreSQL. Pour MySQL, reste sur Cloud SQL."
+   }
+  ]
  }
 }

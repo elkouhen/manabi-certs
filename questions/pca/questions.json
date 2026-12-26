@@ -1168,5 +1168,251 @@
   "takeaway": "Démarrage lent : instances minimales. Base saturée : instances maximales.",
   "twist": "Et si le service devait servir encore plus de monde ? Un pool de connexions devant la base laisserait relever le plafond.",
   "doc": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+ },
+ {
+  "id": "p1-08",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Accès imprévisibles",
+  "stem": "A media agency stores 800 TB of video files in a single regional Cloud Storage bucket, all in the Standard class. Most of the files are never opened again after a few weeks, but some old files suddenly become popular and are read thousands of times for several days. Nobody can predict which ones. The agency wants to lower the storage cost, does not want retrieval fees when an old file becomes popular, and does not want to write its own code. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a lifecycle rule that moves every file to the Archive class 30 days after its creation, and keep the other settings of the bucket.",
+    "why": "Un vieux fichier redevenu populaire paierait des frais de lecture à chaque accès, sans revenir en Standard."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Turn on Autoclass for the bucket, so that each file changes class based on its reads.",
+    "why": "Chaque fichier descend s'il n'est plus lu et remonte en Standard s'il l'est, sans frais de lecture."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the bucket to a multi-region location, and put Cloud CDN in front of it so that the popular files are read from the cache.",
+    "why": "Le stockage multirégional coûte plus cher, et les fichiers oubliés resteraient en Standard."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Export the access logs to BigQuery, and run a scheduled Cloud Run job that rewrites each file to the class that matches its recent reads.",
+    "why": "Cela imite Autoclass avec du code à écrire et à maintenir."
+   }
+  ],
+  "clues": [
+   "Nobody can predict which ones",
+   "does not want retrieval fees",
+   "does not want to write its own code"
+  ],
+  "takeaway": "Accès imprévisibles : Autoclass. Accès qui dépend de l'âge : cycle de vie.",
+  "twist": "Et si tous les fichiers devaient disparaître après un an ? Une règle de cycle de vie se chargerait de la suppression, même avec Autoclass.",
+  "doc": "https://docs.cloud.google.com/storage/docs/autoclass"
+ },
+ {
+  "id": "p3-10",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Conservation imposée",
+  "stem": "A brokerage firm must keep its trade records for six years. The regulator requires that nobody, including the administrators of the organization, can delete or change a record or shorten this period. An auditor may ask for any record and expects to read it within seconds, but this happens less than once a year. The firm wants the lowest storage cost that meets these rules. Which solution should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Store the records in the Archive class, turn on Object Versioning, and remove the delete permission from all the users except two administrators.",
+    "why": "Deux administrateurs pourraient encore supprimer, et les droits IAM se changent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Store the records in the Standard class with a soft delete period of 90 days, and send an alert to the compliance team when a record is deleted.",
+    "why": "La suppression reste possible, et la protection s'arrête bien avant six ans."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Store the records in the Coldline class with an event-based hold on each object, and ask the compliance team to release the holds after six years.",
+    "why": "Un blocage se lève à tout moment par qui en a le droit, et Coldline coûte plus qu'Archive."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Store the records in the Archive class, set a bucket retention policy of six years, and lock this policy with Bucket Lock.",
+    "why": "Le verrou est définitif, même pour un administrateur. Archive se lit en quelques millisecondes."
+   }
+  ],
+  "clues": [
+   "nobody, including the administrators",
+   "read it within seconds",
+   "less than once a year"
+  ],
+  "takeaway": "Conservation que personne ne peut raccourcir : règle de conservation verrouillée avec Bucket Lock.",
+  "twist": "Et si chaque document avait sa propre durée ? Object Retention Lock la fixerait objet par objet.",
+  "doc": "https://docs.cloud.google.com/storage/docs/bucket-lock"
+ },
+ {
+  "id": "p1-09",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Déplacer un grand volume",
+  "stem": "A research institute must move 400 TB of files from its data center to Cloud Storage. Its internet connection is 200 Mbps and is already half used during the day. The contract of the data center ends in three months, and a faster connection cannot be installed before that date. About 50 GB of files change every week and must be up to date on the day of the switch. Which approach should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Run the gcloud storage command from several servers in parallel, and restart it every night until all the files are in the bucket.",
+    "why": "À 200 Mbit/s, il faudrait plus de six mois, même avec tout le lien."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Install Storage Transfer Service agents in the data center, and start the transfer of the 400 TB at once with a bandwidth limit during the day.",
+    "why": "L'outil est bon, mais le lien reste trop lent pour 400 To en trois mois."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Copy the existing files to Transfer Appliance devices, then use Storage Transfer Service to send the files that have changed until the switch.",
+    "why": "Le gros du volume voyage par transporteur ; les 50 Go par semaine passent sans peine par le réseau."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Order a Dedicated Interconnect link, and mount the bucket with Cloud Storage FUSE on the file servers to copy the files directly.",
+    "why": "Une connexion plus rapide n'arriverait pas à temps, et FUSE n'est pas un outil de migration."
+   }
+  ],
+  "clues": [
+   "400 TB of files",
+   "internet connection is 200 Mbps",
+   "change every week"
+  ],
+  "takeaway": "Calcule la durée. Trop long par le réseau : Transfer Appliance pour le stock, Storage Transfer Service pour la suite.",
+  "twist": "Et avec un lien libre de 10 Gbit/s ? Quelques jours suffiraient : Storage Transfer Service seul.",
+  "doc": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets"
+ },
+ {
+  "id": "p1-10",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Base mondiale",
+  "stem": "A ticketing company sells seats for concerts on three continents. Its PostgreSQL database runs on the largest available machine, and writes are now the bottleneck when a big sale opens. A seat must never be sold twice, even if two buyers on different continents click at the same moment. The sale must continue without losing a confirmed order if a whole region fails. The team accepts to change the schema and part of the code. Which database should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "AlloyDB for PostgreSQL with a large read pool in the main region and a secondary cluster on each of the two other continents.",
+    "why": "Les écritures passent toujours par une seule instance, et la copie entre régions est asynchrone."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Bigtable with one cluster on each continent and multi-cluster routing, so that each buyer writes to the closest cluster.",
+    "why": "La copie est cohérente à terme : deux continents pourraient vendre le même siège."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Cloud SQL Enterprise Plus with high availability, and cross-region read replicas that are promoted when a region fails.",
+    "why": "Une seule machine écrit, et un réplica promu peut avoir perdu les dernières commandes."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Spanner with a multi-region configuration, and primary keys that spread the writes over the servers.",
+    "why": "Transactions fortes partout, écritures réparties, et aucune donnée validée perdue avec une région."
+   }
+  ],
+  "clues": [
+   "writes are now the bottleneck",
+   "never be sold twice",
+   "without losing a confirmed order"
+  ],
+  "takeaway": "Écritures massives, transactions fortes et plusieurs régions : Spanner.",
+  "twist": "Et si l'entreprise ne vendait que dans un pays, avec une charge modérée ? Cloud SQL en haute disponibilité coûterait moins cher.",
+  "doc": "https://docs.cloud.google.com/spanner/docs/instance-configurations"
+ },
+ {
+  "id": "p6-04",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Erreur dans les données",
+  "stem": "At 10:20, a faulty script changed the price of thousands of products in a Cloud SQL for PostgreSQL database. The error was found at 10:50. The instance has high availability, automated daily backups, and point-in-time recovery turned on. Since 10:20, customers have placed valid orders in other tables of the same database, and these orders must be kept. The shop must stay open during the repair. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Fail over to the standby instance in the other zone, because it still holds the prices from before the script.",
+    "why": "La secours reçoit chaque écriture en même temps : elle a les mêmes prix faux."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Use point-in-time recovery to create a new instance at 10:19, then copy the correct prices from it to the current database.",
+    "why": "La nouvelle instance donne les bons prix, et la base en service garde les commandes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Restore the last daily backup over the current instance, and ask the customers of the morning to place their orders again.",
+    "why": "Toutes les commandes depuis la sauvegarde seraient perdues, et la boutique s'arrêterait."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Use point-in-time recovery to create a new instance at 10:19, and point the application to this new instance at once.",
+    "why": "Les commandes passées depuis 10 h 20 n'existent pas dans cette instance."
+   }
+  ],
+  "clues": [
+   "these orders must be kept",
+   "must stay open during the repair",
+   "point-in-time recovery turned on"
+  ],
+  "takeaway": "Erreur sur une partie des données : restaure à côté, puis recopie seulement ce qui est abîmé.",
+  "twist": "Et si toute la base avait été chiffrée par un attaquant ? On basculerait sur l'instance restaurée, en acceptant de perdre la suite.",
+  "doc": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr"
+ },
+ {
+  "id": "p6-05",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Point chaud",
+  "stem": "An online game stores its events in a Spanner table. The primary key is the time at which the event was written. At peak times, write latency rises sharply. The team doubled the number of nodes, but the latency did not improve, and the average CPU use of the instance is only 25%. The Key Visualizer tool shows that all the writes land in one narrow band at the end of the key range. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Change the primary key so that it starts with a well distributed value, such as a UUID.",
+    "why": "Les écritures se répartissent alors sur toutes les parties de la table, donc sur tous les serveurs."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn on the managed autoscaler, and lower its CPU target so that Spanner adds nodes before the start of the peak.",
+    "why": "De nouveaux nœuds n'aident pas : une seule partie de la table reçoit tout."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the instance to a multi-region configuration, so that the writes are shared between the regions that hold a copy.",
+    "why": "Chaque écriture irait toujours à la même partie de la table, avec un accord entre régions en plus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a secondary index on the time column, and let the game read the recent events from the index instead of the table.",
+    "why": "Le problème est l'écriture. Un index sur la date créerait un second point chaud."
+   }
+  ],
+  "clues": [
+   "time at which the event was written",
+   "the latency did not improve",
+   "one narrow band"
+  ],
+  "takeaway": "Spanner lent alors que le processeur est peu utilisé : une clé qui augmente crée un point chaud.",
+  "twist": "Et si le jeu devait lire les événements par joueur ? Une clé qui commence par l'identifiant du joueur répartirait et grouperait à la fois.",
+  "doc": "https://docs.cloud.google.com/spanner/docs/schema-design"
  }
 ]
