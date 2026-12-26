@@ -226,7 +226,7 @@
     "id": "b",
     "ok": true,
     "text": "Set the resource locations constraint on the organization to allow only the locations of the European Union, and override the policy on the sandbox folder.",
-    "why": "La contrainte refuse toute création hors de l'Union, et le dossier de test reçoit sa propre politique."
+    "why": "La contrainte refuse un bucket, un jeu de données ou une VM créés hors de l'Union, et le dossier de test reçoit sa propre politique."
    },
    {
     "id": "c",
@@ -424,7 +424,7 @@
     "id": "a",
     "ok": false,
     "text": "Create one VPC network in each project, connect every network to the network of the central team with VPC Network Peering, and give each team the Compute Network Admin role on its own project.",
-    "why": "Chaque équipe gérerait son réseau et son pare-feu : la règle centrale ne tient plus."
+    "why": "Chaque équipe gérerait ses sous-réseaux et ses routes : l'équipe centrale ne contrôle plus tout."
    },
    {
     "id": "b",
@@ -641,7 +641,7 @@
     "id": "b",
     "ok": true,
     "text": "Create a Network Connectivity Center hub, and attach the networks to it as VPC spokes with a mesh topology.",
-    "why": "Le hub échange les routes entre tous les réseaux, sans créer un peering par paire."
+    "why": "Le hub échange les routes entre tous les réseaux, sans un peering par paire. Retire les anciens peerings entre ces réseaux."
    },
    {
     "id": "c",
@@ -723,7 +723,7 @@
     "id": "b",
     "ok": true,
     "text": "A Cloud Run service that uses the existing container image, with request-based billing and the default setting of zero minimum instances.",
-    "why": "Il accepte n'importe quel conteneur, suit le pic et descend à zéro la nuit, sans serveur à gérer."
+    "why": "Il fait tourner l'image telle quelle, quel que soit le langage, suit le pic et descend à zéro la nuit, sans serveur à gérer."
    },
    {
     "id": "c",
@@ -758,7 +758,7 @@
     "id": "a",
     "ok": false,
     "text": "A Cloud Run service with a request timeout of 60 minutes, called once by Cloud Scheduler, that converts all of the documents in the same request.",
-    "why": "Une seule requête ne peut pas durer plus d'une heure, et le lot demande des centaines d'heures de calcul."
+    "why": "Une seule requête ne peut pas durer plus d'une heure, et le lot demande plus de mille heures de calcul."
    },
    {
     "id": "b",
@@ -898,8 +898,8 @@
    {
     "id": "d",
     "ok": true,
-    "text": "Set a maximum number of instances that matches the number of connections that the database can accept.",
-    "why": "Le plafond borne le total des connexions, sans toucher au code."
+    "text": "Set a maximum number of instances, so that all of their connections together stay below the limit of the database.",
+    "why": "Moins d'instances, donc moins de connexions, sans toucher au code. Garde une marge : le plafond peut être dépassé un court moment."
    },
    {
     "id": "e",

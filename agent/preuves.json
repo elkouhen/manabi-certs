@@ -36895,6 +36895,111 @@
    "quote": "IAM roles granted at this level are inherited by all resources under the organization."
   }
  ],
+ "p1-03": [
+  {
+   "claim": "Le client crée une adresse interne dans son propre VPC",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Private Service Connect endpoints are internal IP addresses in a consumer VPC network that can be directly accessed by clients in that network."
+  },
+  {
+   "claim": "Le rattachement n'expose que le répartiteur",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "A service attachment targets a producer load balancer and lets clients in a consumer VPC network access the load balancer."
+  },
+  {
+   "claim": "La traduction d'adresses règle le chevauchement",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services",
+   "quote": "Packets from the consumer VPC network are translated using source NAT (SNAT) so that their original source IP addresses are converted to source IP addresses from the NAT subnet in the producer's VPC network."
+  },
+  {
+   "claim": "Le peering refuse les plages qui se chevauchent",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "At the time of peering, Google Cloud checks if subnets with overlapping IP ranges exist; if they do, then the peering fails."
+  },
+  {
+   "claim": "Le VPC partagé reste dans une même organisation",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Shared VPC connects projects within the same organization."
+  }
+ ],
+ "p1-05": [
+  {
+   "claim": "Un job se découpe en tâches parallèles (10 000 au plus), relancées en cas d'échec",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "You can structure a job as a single task or as multiple, independent tasks (up to 10,000 tasks) that can be executed in parallel."
+  },
+  {
+   "claim": "Chaque tâche peut être relancée seule",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "Each task runs one container instance and can be configured to retry in case of failure."
+  },
+  {
+   "claim": "Une requête dure au plus 60 minutes, soit une heure",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
+  },
+  {
+   "claim": "Un pool de workers est payé tant que ses instances tournent",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run only charges you for the duration your worker pool instances run."
+  }
+ ],
+ "p2-01": [
+  {
+   "claim": "Un compte de service attaché donne son identité aux applications de la VM",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "For example, you can attach a service account to a Compute Engine instance so that applications running on that instance can authenticate as the service account."
+  },
+  {
+   "claim": "Le compte de service peut être défini dans le modèle d'instance, donc vaut pour les nouvelles VM",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-templates/create-instance-templates",
+   "quote": "Most of the VM properties that you can specify in a request to create an individual VM instance can also be specified for an instance template, including any VM metadata, startup scripts, persistent disks, and service accounts."
+  },
+  {
+   "claim": "Les bibliothèques obtiennent des jetons courts",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-creds",
+   "quote": "The Cloud Client Libraries use Application Default Credentials (ADC) to obtain short-lived credentials for the service account."
+  },
+  {
+   "claim": "Une clé de compte de service n'expire pas par défaut",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+   "quote": "By default, service account keys that you create and download from IAM don't have an expiry time and stay valid until you delete them."
+  }
+ ],
+ "p2-02": [
+  {
+   "claim": "Cloud NAT donne l'accès à internet sans IP externe et sans VM mandataire",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+  },
+  {
+   "claim": "Aucun serveur mandataire à gérer",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "It's not based on proxy VMs or appliances."
+  },
+  {
+   "claim": "Aucune connexion ne peut être ouverte depuis internet",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "It doesn't allow unsolicited inbound connections."
+  },
+  {
+   "claim": "Private Google Access ouvre les API de Google aux VM sans IP externe",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-google-access",
+   "quote": "You can allow these VMs to connect to the set of external IP addresses used by Google APIs and services by enabling Private Google Access on the subnet used by the VM's network interface."
+  }
+ ],
+ "p2-03": [
+  {
+   "claim": "Avec ce réglage, l'adresse run.app refuse les requêtes directes d'internet",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Accept requests from the internet through the external Application Load Balancer. Direct requests to the run.app URL from the internet are not allowed."
+  },
+  {
+   "claim": "IAP s'active directement sur le service",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "By enabling IAP on Cloud Run directly, you can secure traffic with a single click from all ingress paths, including default run.app URLs and load balancers."
+  }
+ ],
  "p3-01": [
   {
    "claim": "Une politique deny l'emporte sur tout rôle, Owner compris",
@@ -36956,6 +37061,99 @@
    "quote": "the principals in the policy can't use the specified permissions to access the resource, or any of the resource's descendants."
   }
  ],
+ "p3-04": [
+  {
+   "claim": "PAM accorde le rôle jusqu'à la fin de la durée, puis le retire sans étape manuelle",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "If successful, they are granted the roles listed in the entitlement until the end of the grant duration, after which the roles are revoked by Privileged Access Manager."
+  },
+  {
+   "claim": "Une durée maximale de deux heures est possible : la plage va de 30 minutes à 168 heures",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-create-entitlements",
+   "quote": "The supported range is between 30 minutes (1800s) and 168 hours (604800s)."
+  },
+  {
+   "claim": "Accord par des approbateurs désignés",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether requests need approval from a select set of principals, and whether those principals need to justify their approval."
+  },
+  {
+   "claim": "Motif obligatoire",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Whether a justification is required for that grant."
+  },
+  {
+   "claim": "PAM journalise les demandes",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "Privileged Access Manager events, such as creation of entitlements, requisition or review of grants, are logged to Cloud Audit Logs."
+  },
+  {
+   "claim": "Un changement de groupe peut mettre des heures à se propager",
+   "url": "https://docs.cloud.google.com/iam/docs/access-change-propagation",
+   "quote": "Typically several minutes, potentially hours or longer"
+  }
+ ],
+ "p3-05": [
+  {
+   "claim": "Workforce Identity Federation ne demande ni synchronisation ni compte Google",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation is sync-less, meaning that you don't need to use tools to synchronize user identities from your IdP to Google-managed identities that require Google Accounts."
+  },
+  {
+   "claim": "Microsoft Entra ID est pris en charge",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "You can use Workforce Identity Federation with any IdP that supports OpenID Connect (OIDC) or SAML 2.0, such as Microsoft Entra ID, Active Directory Federation Services (AD FS), Okta, and others."
+  },
+  {
+   "claim": "La connexion passe par l'annuaire externe : un employé retiré ne peut plus se connecter",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Users can then access Google Cloud using single sign-on (SSO), through your IdP."
+  },
+  {
+   "claim": "Un rôle donné à un groupe associé vaut pour ses membres",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "If you use this attribute to grant access in IAM, every member in the mapped groups is granted access."
+  }
+ ],
+ "p3-07": [
+  {
+   "claim": "Le périmètre empêche la copie vers une ressource extérieure",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "VPC Service Controls also prevents reading data from or copying data to a resource outside the perimeter."
+  },
+  {
+   "claim": "Cette protection est indépendante des rôles IAM",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "They also add a layer of defense that is independent of Identity and Access Management (IAM)."
+  },
+  {
+   "claim": "Le mode essai journalise sans bloquer",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/dry-run-mode",
+   "quote": "In dry run mode, VPC Service Controls logs requests that violate the perimeter configuration instead of denying them."
+  },
+  {
+   "claim": "La copie prend le chiffrement de la destination : sans clé indiquée, elle repasse au chiffrement par défaut",
+   "url": "https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption",
+   "quote": "If you want to change a table from Cloud KMS protection to default encryption, copy the file to itself by running bq cp without using the --destination_kms_key flag."
+  }
+ ],
+ "p3-08": [
+  {
+   "claim": "Un niveau inférieur ne peut pas annuler la règle",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "Lower-level rules cannot override a rule from a higher place in the resource hierarchy."
+  },
+  {
+   "claim": "Tous les réseaux de l'organisation en héritent, donc aussi les futurs",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "All folders and VPC networks in the organization inherit this policy."
+  },
+  {
+   "claim": "Les règles de l'organisation sont lues en premier",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "All rules associated with the organization are evaluated, followed by those of the first level of folders."
+  }
+ ],
  "p4-01": [
   {
    "claim": "Policy Troubleshooter examine les politiques allow et deny",
@@ -36978,6 +37176,50 @@
    "quote": "Policy Simulator determines which access attempts from the last 90 days have different results under the proposed allow policy and the current allow policy."
   }
  ],
+ "p4-02": [
+  {
+   "claim": "Le peering n'est pas transitif",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide transitive routing."
+  },
+  {
+   "claim": "Le hub relie tous les réseaux VPC rattachés",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "VPC spokes can export and import all subnet routes from other spoke VPCs on a Network Connectivity Center hub."
+  },
+  {
+   "claim": "Le hub évite un peering par paire",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "VPC spokes reduce the operational complexity of managing the individual pair-wise VPC Network Peering connections through the use of VPC spokes and a centralized connectivity management model."
+  },
+  {
+   "claim": "La topologie en étoile ne relie la périphérie qu'au centre",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies",
+   "quote": "The edge spoke group only permits routes in its route table that let resources in spokes of the edge group communicate with resources in spokes of the center group."
+  }
+ ],
+ "p4-03": [
+  {
+   "claim": "Une étiquette donne une adresse de test sans trafic",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "The tag lets you directly test the new revision at a specific URL, without serving traffic."
+  },
+  {
+   "claim": "Trafic réparti par pourcentages et retour arrière",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
+  },
+  {
+   "claim": "Le retour arrière est immédiat",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "Rolling back traffic to a revision updates the routing configuration immediately; Cloud Run does not re-run deployment health checks or verify external dependencies before directing traffic to the revision."
+  },
+  {
+   "claim": "Au plafond d'instances, les requêtes en trop finissent par échouer",
+   "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
+   "quote": "If no instances become available during the window, the request fails with a 429 error code."
+  }
+ ],
  "p5-01": [
   {
    "claim": "Token Creator permet l'impersonation",
@@ -36998,6 +37240,28 @@
    "claim": "Editor donne des milliers de permissions",
    "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
    "quote": "Basic roles include thousands of permissions across all Google Cloud services."
+  }
+ ],
+ "p6-01": [
+  {
+   "claim": "L'outil simule le chemin du paquet, sans rien installer sur les VM",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview",
+   "quote": "Connectivity Tests simulates the expected forwarding path of a packet through your VPC network, Cloud VPN tunnels, or VLAN attachments."
+  },
+  {
+   "claim": "La trace va jusqu'à l'étape où le paquet est livré ou perdu",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview",
+   "quote": "Configuration analysis traces a packet through a finite sequence of steps until it's delivered or dropped, and the analysis can branch into multiple possible paths."
+  },
+  {
+   "claim": "La trace couvre les politiques de pare-feu hiérarchiques",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/support/troubleshooting",
+   "quote": "The trace for your test might reference a hierarchical firewall policy that you don't have permission to view."
+  },
+  {
+   "claim": "Un paquet entrant refusé n'apparaît pas dans les journaux de flux",
+   "url": "https://docs.cloud.google.com/vpc/docs/flow-logs",
+   "quote": "If an ingress firewall rule denies inbound packets, those packets aren't sampled by VPC Flow Logs."
   }
  ]
 }
