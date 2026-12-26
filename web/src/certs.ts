@@ -4,6 +4,8 @@ export type Cert = 'sap' | 'pca'
 type Exam = { questions: number; time: string }
 type Sheet = {
   name: string
+  /** Nom officiel, pour celui qui choisit. */
+  title: string
   /** Pour « documentation AWS ». */
   vendor: string
   full: Exam
@@ -14,6 +16,7 @@ type Sheet = {
 export const CERTS: Record<Cert, Sheet> = {
   sap: {
     name: 'AWS SAP-C03',
+    title: 'Solutions Architect Professional',
     vendor: 'AWS',
     full: { questions: 75, time: t('3 heures', '3 hours') },
     short: { questions: 25, time: t('1 heure', '1 hour') },
@@ -27,6 +30,7 @@ export const CERTS: Record<Cert, Sheet> = {
   },
   pca: {
     name: 'Google Cloud PCA',
+    title: 'Professional Cloud Architect',
     vendor: 'Google Cloud',
     full: { questions: 60, time: t('2 heures', '2 hours') },
     short: { questions: 20, time: '40 minutes' },

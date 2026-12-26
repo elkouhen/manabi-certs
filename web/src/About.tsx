@@ -8,12 +8,14 @@ const METHOD = [
   [t("Lis l'essentiel", 'Read the essentials'), t("Un service à la fois, des bases vers l'avancé.", 'One service at a time, from the basics up.')],
   [t('Entraîne-toi', 'Practice'), t('Chaque réponse est expliquée, la bonne comme les mauvaises.', 'Every answer is explained, right or wrong.')],
   [t('Revois au bon moment', 'Review at the right time'), t('Une erreur revient le lendemain. Une réussite revient de plus en plus tard.', 'A mistake comes back the next day. A right answer comes back later and later.')],
-  [t('Passe un examen blanc', 'Take a practice exam'), t("Le format complet dure 3 heures. Ses questions sont réservées : les trois premiers n'ont que des questions jamais vues.", 'The full format lasts 3 hours. Its questions are set aside: your first three contain only questions you have never seen.')],
+  [t('Passe un examen blanc', 'Take a practice exam'), t("Le format complet dure 3 heures pour AWS, 2 heures pour Google Cloud. Ses questions sont réservées : les trois premiers n'ont que des questions jamais vues.", 'The full format lasts 3 hours for AWS, 2 hours for Google Cloud. Its questions are set aside: your first three contain only questions you have never seen.')],
 ]
 
 const LINKS = [
-  [t("La certification sur le site d'AWS", 'The certification on the AWS website'), 'https://aws.amazon.com/certification/certified-solutions-architect-professional/'],
+  [t("La certification AWS SAP-C03 sur le site d'AWS", 'The AWS SAP-C03 certification on the AWS website'), 'https://aws.amazon.com/certification/certified-solutions-architect-professional/'],
   [t('La documentation AWS', 'The AWS documentation'), 'https://docs.aws.amazon.com/'],
+  [t('La certification PCA sur le site de Google Cloud', 'The PCA certification on the Google Cloud website'), 'https://cloud.google.com/learn/certification/cloud-architect'],
+  [t('La documentation Google Cloud', 'The Google Cloud documentation'), 'https://docs.cloud.google.com/'],
 ]
 
 /** Accessible sans compte : on peut la lire avant de s'inscrire. */
@@ -22,7 +24,7 @@ export function About({ signedIn }: { signedIn: boolean }) {
     <main className="page">
       <a className="back" href={signedIn ? '#/profil' : '#/'}>{signedIn ? t('Profil', 'Profile') : t('Se connecter', 'Sign in')}</a>
       <h1>{t("À propos d'Éclaircie", 'About Éclaircie')}</h1>
-      <p className="intro">{t("Éclaircie prépare à la certification AWS Solutions Architect Professional (SAP-C03), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Éclaircie prepares you for the AWS Solutions Architect Professional certification (SAP-C03), in short sessions, on your phone or computer. It is free.')}</p>
+      <p className="intro">{t("Éclaircie prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Éclaircie prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
       <section>
         <h2>{t('Comment ça marche', 'How it works')}</h2>
         <ol className="tile list method">
@@ -41,15 +43,15 @@ export function About({ signedIn }: { signedIn: boolean }) {
       <section>
         <h2>{t('Le contenu', 'The content')}</h2>
         <div className="tile">
-          <p>{t("Plus de 500 questions originales, au format de l'examen, et une FAQ pour 31 sujets. Les questions restent en anglais, comme le jour J.", 'More than 500 original questions in the exam format, and an FAQ for 31 topics.')}</p>
-          <p>{t("Le contenu est écrit avec l'aide d'une IA, à partir du guide de l'examen et de la documentation AWS. Il n'a pas encore été relu par une personne certifiée. En cas de doute, la documentation AWS fait foi.", 'The content is written with the help of AI, from the exam guide and the AWS documentation. It has not yet been reviewed by a certified person. If in doubt, trust the AWS documentation.')}</p>
+          <p>{t("Plus de 500 questions originales pour AWS et 300 pour Google Cloud, au format de l'examen, et une FAQ pour chaque sujet. Les questions restent en anglais, comme le jour J.", 'More than 500 original questions for AWS and 300 for Google Cloud, in the exam format, and an FAQ for each topic.')}</p>
+          <p>{t("Le contenu est écrit avec l'aide d'une IA, à partir des guides d'examen et des documentations AWS et Google Cloud. Il n'a pas encore été relu par une personne certifiée. En cas de doute, la documentation officielle fait foi.", 'The content is written with the help of AI, from the exam guides and the AWS and Google Cloud documentation. It has not yet been reviewed by a certified person. If in doubt, trust the official documentation.')}</p>
           <p>{t('Tu repères une erreur ? Signale-la sous la correction de la question.', 'Spotted a mistake? Report it below the explanation of the question.')}</p>
         </div>
       </section>
       <section>
         <h2>{t('Tes données', 'Your data')}</h2>
         <div className="tile">
-          <p>{t("L'app garde ton adresse Google, ta date d'examen, tes réponses, tes cartes et tes signalements, pour suivre ta progression. Tu peux supprimer ton compte et toutes ces données depuis ton profil.", 'The app keeps your Google address, your exam date, your answers, your cards and your reports, to track your progress. You can delete your account and all of this data from your profile.')}</p>
+          <p>{t("L'app garde ton adresse Google, tes dates d'examen, tes réponses, tes cartes et tes signalements, pour suivre ta progression. Tu peux supprimer ton compte et toutes ces données depuis ton profil.", 'The app keeps your Google address, your exam dates, your answers, your cards and your reports, to track your progress. You can delete your account and all of this data from your profile.')}</p>
         </div>
       </section>
       <section>
@@ -63,7 +65,7 @@ export function About({ signedIn }: { signedIn: boolean }) {
         <h2>{t('Pour aller plus loin', 'Go further')}</h2>
         <ul>{LINKS.map(([name, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{name}</a></li>)}</ul>
       </section>
-      <p className="hint">{t("Éclaircie est un projet indépendant, sans lien avec Amazon Web Services. AWS est une marque d'Amazon.", 'Éclaircie is an independent project, not affiliated with Amazon Web Services. AWS is a trademark of Amazon.')}</p>
+      <p className="hint">{t("Éclaircie est un projet indépendant, sans lien avec Amazon Web Services ni Google. AWS est une marque d'Amazon, Google Cloud une marque de Google.", 'Éclaircie is an independent project, not affiliated with Amazon Web Services or Google. AWS is a trademark of Amazon, and Google Cloud is a trademark of Google.')}</p>
     </main>
   )
 }

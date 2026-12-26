@@ -17,21 +17,16 @@ const stored = (): Cert => {
 type Choice = {
   cert: Cert
   choose: (next: Cert) => void
-  /** L'élève peut changer de certification. */
-  open: boolean
-  /** Google Cloud a du contenu. */
-  ready: boolean
 }
-const Context = createContext<Choice>({ cert: 'sap', choose: () => {}, open: false, ready: false })
+const Context = createContext<Choice>({ cert: 'sap', choose: () => {} })
 export const useCert = () => useContext(Context)
 
-/** Certification affichée. Tant que Google Cloud est en préparation, `open` réserve le choix à l'administrateur. */
+/** Certification affichée. */
 export function CertProvider({ access, children }: { access: Access | null; children: ReactNode }) {
-  const open = access?.admin ?? false
   const [wanted, setWanted] = useState(stored)
   // Sur un autre appareil, la dernière certification choisie revient.
   const [known, setKnown] = useState<Cert | null>(null)
-  if (open && access && known === null) {
+  if (access && known === null) {
     setKnown(access.cert)
     if (access.cert !== wanted) setWanted(access.cert)
   }
@@ -43,9 +38,8 @@ export function CertProvider({ access, children }: { access: Access | null; chil
     // Hors connexion, le choix reste sur cet appareil.
     api('cert', 'PUT', { cert: next }).catch(() => {})
   }
-  const cert = open ? wanted : 'sap'
-  activate(cert)
-  return <Context value={{ cert, choose, open, ready: access?.pca ?? false }}>{children}</Context>
+  activate(wanted)
+  return <Context value={{ cert: wanted, choose }}>{children}</Context>
 }
 
 // Après un changement, la page est remplacée : le nouveau bouton reprend le focus.
@@ -53,7 +47,7 @@ let changed = false
 
 /** Nom de la certification en haut des pages. Un appui permet d'en changer. */
 export function CertSwitch() {
-  const { cert, choose, open } = useCert()
+  const { cert, choose } = useCert()
   const [asking, setAsking] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const sheet = useRef<HTMLDialogElement>(null)
@@ -62,7 +56,6 @@ export function CertSwitch() {
     changed = false
   }, [])
   useEffect(() => { if (asking) sheet.current?.showModal() }, [asking])
-  if (!open) return null
   return (
     <>
       <button ref={button} className="cert" aria-haspopup="dialog" onClick={() => setAsking(true)}
@@ -88,13 +81,32 @@ export function CertSwitch() {
 function useProgress(cert: Cert) {
   const { data } = useLoad<Dashboard>('dashboard', false, cert)
   if (!data) return '…'
-  if (!data.plan.total) return t('Contenu en préparation', 'Content in preparation')
   const left = data.exam_date ? daysUntil(data.exam_date) : -1
   return t(`${data.readiness} % de préparation`, `${data.readiness}% ready`) + (left > 0 ? t(`, examen dans ${plural(left, 'jour')}`, `, exam in ${plural(left, 'day')}`) : '')
 }
 
 function CertList({ cert, pick }: { cert: Cert; pick: (next: Cert) => void }) {
-  const notes = { sap: useProgress('sap'), pca: useProgress('pca') }
+  return <Options cert={cert} pick={pick} notes={{ sap: useProgress('sap'), pca: useProgress('pca') }} />
+}
+
+/** Premier lancement : l'élève dit ce qu'il prépare. Inutile s'il a déjà commencé l'autre certification. */
+export function FirstChoice() {
+  const { cert, choose } = useCert()
+  const other = useLoad<Dashboard>('dashboard', false, cert === 'sap' ? 'pca' : 'sap').data
+  if (other?.domains.some((d) => d.seen > 0)) return null
+  return (
+    <section className="first-choice" aria-labelledby="first-choice">
+      <h3 id="first-choice">{t('Quelle certification prépares-tu ?', 'Which certification are you preparing for?')}</h3>
+      <Options cert={cert} notes={{ sap: CERTS.sap.title, pca: CERTS.pca.title }} pick={(next) => {
+        if (next === cert) return
+        changed = true
+        choose(next)
+      }} />
+    </section>
+  )
+}
+
+function Options({ cert, notes, pick }: { cert: Cert; notes: Record<Cert, string>; pick: (next: Cert) => void }) {
   return (
     <ul className="tile list certs">
       {(Object.keys(CERTS) as Cert[]).map((c) => (
@@ -111,11 +123,6 @@ function CertList({ cert, pick }: { cert: Cert; pick: (next: Cert) => void }) {
 
 /** Accueil : les révisions qui attendent dans l'autre certification. */
 export function Elsewhere() {
-  const { open, ready } = useCert()
-  return open && ready ? <Waiting /> : null
-}
-
-function Waiting() {
   const { cert, choose } = useCert()
   const other = cert === 'sap' ? 'pca' : 'sap'
   const plan = useLoad<Dashboard>('dashboard', false, other).data?.plan

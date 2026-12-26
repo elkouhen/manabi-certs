@@ -2,19 +2,20 @@
 
 **En ligne : <https://eclaircie-kappa.vercel.app>**
 
-Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)**.
+Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)** ou
+**Google Cloud Professional Cloud Architect (PCA)**, au choix de l'élève.
 Ta préparation est une météo : le ciel de l'accueil se dégage à mesure que tu maîtrises le programme.
 
 - Un programme du jour : réviser ce qui est dû, puis avancer dans le parcours
-- Parcours en 31 étapes, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
+- Parcours en 31 étapes pour AWS et 18 pour Google Cloud, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
 - Séries de 10 questions, corrigées option par option
 - Révision espacée, calée sur la date de l'examen
-- Examen blanc : trois examens de 75 questions réservées, 180 minutes, répartition officielle
+- Examen blanc : trois examens de questions réservées par certification, répartition officielle (AWS : 75 questions, 180 minutes ; PCA : 60 questions, 120 minutes)
 - Entraînement par service (IAM, EC2, S3, Bedrock…) ou par domaine, avec la liste des questions
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
-- 525 questions originales (300 d'entraînement, 225 d'examen), sans lien avec AWS
+- 825 questions originales : 525 pour AWS (225 réservées à l'examen), 300 pour Google Cloud (180 réservées), sans lien avec AWS ni Google
 
 ## Organisation
 

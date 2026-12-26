@@ -14,7 +14,7 @@ import { Home } from './Home'
 import { forget, useRoute } from './hooks'
 import { Icon } from './Icon'
 import { Path, PathStep } from './Path'
-import { ExamProgramme, isPcaTab, Pca, type PcaTab } from './Programme'
+import { ExamProgramme } from './Programme'
 import { Profile } from './Profile'
 import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
@@ -69,25 +69,21 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
 
   const [page, arg, id, ...rest] = route.split('/')
   // Une adresse qui nomme un service ou une question ramène à sa certification.
-  const { cert, choose, open, ready } = useCert()
-  const wanted = open ? certOf(route) : null
+  const { cert, choose } = useCert()
+  const wanted = certOf(route)
   const other = wanted && wanted !== cert ? wanted : null
   useEffect(() => { if (other) choose(other) })
-  // Google Cloud sans contenu : chaque onglet dit ce qui arrive.
-  const soon = cert === 'pca' && !ready
-  const pca = soon && !arg && isPcaTab(page ?? '') ? (page ?? '') as PcaTab : soon && ['session', 'cartes', 'domaines', 'parcours'].includes(page ?? '') ? '' : null
   const tab = page === 'domaines' ? 'sujets' : page === 'programme' ? 'examen' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
   if (other) return null
-  if (page === 'session' && pca === null) {
+  if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
-  if (page === 'cartes' && pca === null) return <Cards key={route} topic={arg === 'jour' ? undefined : arg} go={go} />
+  if (page === 'cartes') return <Cards key={route} topic={arg === 'jour' ? undefined : arg} go={go} />
   if (page === 'examen' && arg) return <ExamView key={arg} id={arg} go={go} />
 
   return (
     <Fragment key={cert}>
-      {pca !== null ? <Pca key={pca} tab={pca} />
-        : page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
+      {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
         : page === 'faq' ? (arg === 'architectures' ? <Architectures /> : arg ? <FaqTopic key={arg} id={arg} /> : <Faq />)
         : page === 'parcours' ? (arg ? <PathStep key={arg} id={arg} go={go} /> : <Path />)
         : page === 'domaines' ? <Domains go={go} />

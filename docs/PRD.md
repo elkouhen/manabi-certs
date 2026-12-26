@@ -7,7 +7,8 @@ Les points marqués **(à valider)** sont des propositions : ils n'ont pas encor
 ## 1. Résumé
 
 Éclaircie est une application web, pensée d'abord pour le téléphone, qui prépare à la
-certification **AWS Certified Solutions Architect Professional (SAP-C03)**. Elle dit quoi
+certification **AWS Certified Solutions Architect Professional (SAP-C03)** ou **Google Cloud Professional Cloud Architect
+(PCA)**. Elle dit quoi
 étudier, fait pratiquer avec des questions au format de l'examen, et ramène les erreurs
 au bon moment. La préparation s'affiche comme une météo : le ciel se dégage quand on progresse.
 
@@ -71,8 +72,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Chaque certification a sa préparation, ses révisions, ses services marqués, sa date d'examen, ses examens blancs et sa
   session en cours. Seule la série de jours est commune.
 - Des révisions qui attendent dans l'autre certification sont signalées sur l'accueil.
-- Tant que le contenu Google Cloud est en préparation, seul l'administrateur voit le sélecteur. Il y trouve le programme
-  et le format officiels de l'examen.
+- Ouvert à tous. Au premier lancement, la carte de bienvenue demande quelle certification l'élève prépare.
 - Une adresse vers un service, une question ou un examen ramène à sa certification.
 
 ### 6.3 Parcours d'apprentissage
@@ -202,7 +202,7 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 
 ## 11. Hors périmètre
 
-- Autres certifications, application native, mode hors ligne complet, notifications.
+- Une troisième certification, application native, mode hors ligne complet, notifications.
 - Génération de questions par IA dans l'application.
 - Questions réelles d'examen.
 - Paiement, classement et fonctions sociales.
@@ -221,4 +221,3 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 
 1. L'application reste-t-elle personnelle, ou d'autres candidats seront-ils invités ?
 2. Les mesures de réussite de la section 4 conviennent-elles ?
-3. Faut-il une version pour une autre certification plus tard ?

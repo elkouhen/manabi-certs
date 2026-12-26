@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, localDay, savedSession, type Dashboard, type Plan } from './api'
-import { CertSwitch, Elsewhere } from './cert'
+import { CertSwitch, Elsewhere, FirstChoice } from './cert'
 import { domain, sheet } from './certs'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
@@ -119,12 +119,13 @@ function Today({ plan, quiet, go }: { plan: Plan; quiet: boolean; go: (to: strin
   )
 }
 
-/** Premier lancement : une date pour le rythme, un test court pour le point de départ. */
+/** Premier lancement : la certification, un test court pour le point de départ, une date pour le rythme. */
 function Welcome({ date, saved, go }: { date: string | null; saved: () => void; go: (to: string) => void }) {
   const [error, setError] = useState<string | null>(null)
   return (
     <section className="tile glass">
       <h2>{t('Bienvenue', 'Welcome')}</h2>
+      <FirstChoice />
       <p>{t(`Commence par ${2 * sheet().domains.length} questions, deux par domaine, pour situer ton niveau.`, `Start with ${2 * sheet().domains.length} questions, two per domain, to see where you stand.`)}</p>
       <button className="primary" onClick={() => go('session/niveau')}>{t('Faire le test de niveau', 'Take the placement test')}<Icon name="arrow" /></button>
       <a className="guide" href="#/programme">{t("Voir d'abord ce que l'examen attend", 'First see what the exam expects')}</a>

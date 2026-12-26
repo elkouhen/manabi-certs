@@ -1,4 +1,3 @@
-import { CertSwitch } from './cert'
 import { CERTS, type Cert } from './certs'
 import { Sky } from './Sky'
 import { percent, t } from './lang'
@@ -34,44 +33,6 @@ const SAP: Programme = {
     t('300 dollars, certification valable 3 ans', '300 US dollars, certification valid for 3 years'),
   ],
   guide: { url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html', label: t("Guide officiel d'AWS (en anglais)", 'Official AWS guide') },
-}
-
-const PAGES = {
-  '': null,
-  sujets: { title: 'Questions', text: t('Les questions Google Cloud arriveront ici, classées par service et par domaine.', 'Google Cloud questions will appear here, by service and by domain.') },
-  faq: { title: 'FAQ', text: t('Les FAQ des services Google Cloud arriveront ici, dans le même ordre de lecture que pour AWS.', 'FAQs for Google Cloud services will appear here, in the same reading order as for AWS.') },
-  examen: { title: t('Examen blanc', 'Practice exam'), text: t("L'examen blanc suivra le format officiel, études de cas comprises.", 'The practice exam will follow the official format, case studies included.') },
-}
-export type PcaTab = keyof typeof PAGES
-export const isPcaTab = (page: string): page is PcaTab => page in PAGES
-
-/** Google Cloud PCA en attendant son contenu : seulement ce que Google publie sur l'examen. */
-export function Pca({ tab }: { tab: PcaTab }) {
-  const page = PAGES[tab]
-  if (page) {
-    return (
-      <main className="page">
-        <CertSwitch />
-        <h1>{page.title}</h1>
-        <p className="lead">{page.text}</p>
-        {tab === 'examen' ? <Format of={PCA} /> : <Syllabus of={PCA} />}
-      </main>
-    )
-  }
-  return (
-    <main className="home soon">
-      <Sky clear={0} />
-      <header>
-        <CertSwitch />
-        <h1>Professional Cloud Architect</h1>
-        <p>{t("Le contenu est en préparation. En attendant, voici ce que Google attend à l'examen.", 'The content is being prepared. Meanwhile, here is what Google expects in the exam.')}</p>
-      </header>
-      <div className="cols">
-        <div className="home-col"><Syllabus of={PCA} /></div>
-        <div className="home-col"><Format of={PCA} /></div>
-      </div>
-    </main>
-  )
 }
 
 /** Ce que l'examen attend. */

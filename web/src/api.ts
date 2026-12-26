@@ -31,8 +31,8 @@ export type Dashboard = {
 /** Le programme du jour. */
 export type Plan = { cards: number; questions: number; next: Step | null; done: number; total: number }
 export type Card = { id: string; topic: string; name: string; kind: 'question' | 'number' | 'architecture'; front: string; back: string[] }
-/** `cert` : dernière certification choisie. `pca` : Google Cloud a du contenu. */
-export type Access = { admin: boolean; suspended: boolean; cert: Cert; pca: boolean }
+/** `cert` : dernière certification choisie. */
+export type Access = { admin: boolean; suspended: boolean; cert: Cert }
 export type Step = {
   stage: 'read' | 'memorize' | 'train'; read: boolean; known: number; cards: number; id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
 export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }

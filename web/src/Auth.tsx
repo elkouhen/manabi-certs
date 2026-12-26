@@ -42,7 +42,7 @@ export function Auth() {
       <Sky clear={62} />
       <header>
         <h1>Éclaircie</h1>
-        <p>{t('La certification AWS Solutions Architect Professional, dix questions par jour.', 'The AWS Solutions Architect Professional certification, ten questions a day.')}</p>
+        <p>{t("Prépare la certification d'architecte professionnel AWS ou Google Cloud, dix questions par jour.", 'Prepare for the AWS or Google Cloud professional architect certification, ten questions a day.')}</p>
       </header>
       <section className="tile">
         <h2>{t('Se connecter', 'Sign in')}</h2>
