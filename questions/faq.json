@@ -5736,7 +5736,7 @@
     ]
   },
   "analytique": {
-    "intro": "Recevoir, ranger, transformer, puis interroger de gros volumes. Chaque service couvre une étape de cette chaîne.",
+    "intro": "Recevoir, ranger, transformer, puis interroger de gros volumes. Chaque service couvre une ou plusieurs étapes de cette chaîne.",
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
     "aws_faqs": [
       {
@@ -5781,7 +5781,7 @@
           "Lake Formation",
           "Athena et Redshift"
         ],
-        "what": "Un seul catalogue et des droits par table, colonne ou ligne, valables pour tous les moteurs et partageables entre comptes.",
+        "what": "Un seul catalogue et des droits par table, colonne ou ligne, valables pour les moteurs intégrés à Lake Formation et partageables entre comptes.",
         "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
       },
       {
@@ -5868,21 +5868,21 @@
         "group": "Flux",
         "name": "Flux Data Firehose",
         "what": "Il livre vers S3, Redshift ou OpenSearch, sans consommateur à écrire.",
-        "more": "Il regroupe les données par taille ou par durée avant d'écrire : c'est du « presque » temps réel. En route, il compresse, convertit en Parquet, et peut appeler une fonction Lambda. Il ne garde rien et ne se relit pas : pour rejouer, il faut Kinesis Data Streams. À l'examen, « livrer dans S3 avec le moins d'effort » le désigne.",
+        "more": "Il regroupe les données par taille ou par durée avant d'écrire : c'est du « presque » temps réel. En route, il compresse, convertit en Parquet, et peut appeler une fonction Lambda. Il ne garde les données que si la livraison échoue, 24 heures au plus, et ne se relit pas : pour rejouer, il faut Kinesis Data Streams. À l'examen, « livrer dans S3 avec le moins d'effort » le désigne.",
         "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
       },
       {
         "group": "Flux",
         "name": "Managed Service for Apache Flink",
         "what": "Des calculs en continu sur un flux, comme une moyenne par minute.",
-        "more": "Il garde un état en mémoire : compter sur une fenêtre de temps, comparer deux flux, repérer trois échecs en une minute. AWS sauvegarde cet état pour reprendre après une panne. Il lit Kinesis ou Kafka. Pour transformer chaque message seul, Lambda ou Firehose suffit. À l'examen, « fenêtre glissante » ou « agrégation en temps réel » le désigne.",
+        "more": "Il garde un état entre les messages : compter sur une fenêtre de temps, comparer deux flux, repérer trois échecs en une minute. AWS sauvegarde cet état pour reprendre après une panne. Il lit Kinesis ou Kafka. Pour transformer chaque message seul, Lambda ou Firehose suffit. À l'examen, « fenêtre glissante » ou « agrégation en temps réel » le désigne.",
         "doc": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html"
       },
       {
         "group": "Flux",
         "name": "MSK cluster",
         "what": "Un cluster Apache Kafka géré, avec brokers dédiés ou en mode serverless.",
-        "more": "À choisir quand l'application parle déjà Kafka : ni le code ni les outils ne changent. Si tu pars de zéro, Kinesis demande moins de travail. MSK Serverless évite de choisir des brokers. MSK Replicator copie les topics vers une autre Région. L'accès se contrôle par IAM, mTLS ou SASL/SCRAM.",
+        "more": "À choisir quand l'application parle déjà Kafka : ni le code ni les outils ne changent. Si tu pars de zéro, Kinesis demande moins de travail. MSK Serverless évite de choisir des brokers. MSK Replicator copie les topics vers une autre Région. L'accès se contrôle par IAM, mTLS ou SASL/SCRAM avec des brokers dédiés, par IAM uniquement en serverless.",
         "doc": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
       },
       {
@@ -5966,7 +5966,7 @@
         "group": "Catalogue et data lake",
         "name": "Clean Rooms collaboration",
         "what": "L'espace où plusieurs entreprises croisent des données sans se les montrer.",
-        "more": "Un annonceur et un distributeur veulent compter leurs clients communs sans échanger leurs listes. Chacun garde ses données dans son compte et fixe des règles : seulement des totaux, avec un nombre minimal de personnes. Personne ne voit de lignes brutes. À choisir quand l'énoncé dit « partenaires », « analyse commune » et « sans partager les données ».",
+        "more": "Un annonceur et un distributeur veulent compter leurs clients communs sans échanger leurs listes. Chacun garde ses données dans son compte et fixe des règles : seulement des totaux, avec un nombre minimal de personnes. Avec cette règle, personne ne voit de lignes brutes. À choisir quand l'énoncé dit « partenaires », « analyse commune » et « sans partager les données ».",
         "doc": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html"
       },
       {
@@ -5979,7 +5979,7 @@
       {
         "group": "Requêtes et entrepôt",
         "name": "Athena federated query",
-        "what": "Interroge en SQL des sources hors de S3 grâce à un connecteur Lambda.",
+        "what": "Interroge en SQL des sources hors de S3 grâce à un connecteur, souvent une fonction Lambda.",
         "more": "Une seule requête peut joindre des fichiers S3 avec DynamoDB, RDS ou Redshift, sans copier les données. AWS fournit de nombreux connecteurs. C'est pratique pour une question ponctuelle. Pour un rapport lancé toute la journée, mieux vaut copier les données, car la source est sollicitée à chaque fois.",
         "doc": "https://docs.aws.amazon.com/athena/latest/ug/federated-queries.html"
       },
@@ -6029,14 +6029,14 @@
         "group": "Traitement, recherche et rapports",
         "name": "EMR cluster",
         "what": "Un cluster Spark ou Hadoop avec nœuds primaires, core et task.",
-        "more": "Les nœuds core gardent des données HDFS, les nœuds task ne font que calculer. Place donc Spot sur les nœuds task : les perdre ne perd rien. Garde les données dans S3 pour pouvoir éteindre le cluster entre deux calculs. À choisir pour du Spark, Hive ou Presto déjà écrits, ou un besoin de réglage fin.",
+        "more": "Les nœuds core gardent des données HDFS, les nœuds task ne font que calculer. Place donc Spot sur les nœuds task : les perdre ne perd aucune donnée HDFS, seulement du calcul à refaire. Garde les données dans S3 pour pouvoir éteindre le cluster entre deux calculs. À choisir pour du Spark, Hive ou Presto déjà écrits, ou un besoin de réglage fin.",
         "doc": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html"
       },
       {
         "group": "Traitement, recherche et rapports",
         "name": "EMR Serverless application",
         "what": "Des jobs Spark ou Hive sans cluster à gérer.",
-        "more": "Tu envoies le job, il prend les ressources utiles puis les rend. On peut garder des workers prêts pour démarrer plus vite. C'est un bon choix pour des jobs Spark de temps en temps, sans expert du cluster. Pour des jobs qui tournent en continu, un cluster EC2 avec Spot revient moins cher. Glue ajoute, lui, le catalogue et les bookmarks.",
+        "more": "Tu envoies le job, il prend les ressources utiles puis les rend. On peut garder des workers prêts pour démarrer plus vite. C'est un bon choix pour des jobs Spark de temps en temps, sans expert du cluster. Pour des jobs qui tournent en continu, un cluster EC2 avec Spot revient moins cher. Glue ajoute, lui, les bookmarks ; les deux peuvent utiliser le Glue Data Catalog.",
         "doc": "https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html"
       },
       {
@@ -7551,14 +7551,14 @@
         "group": "Workflow",
         "name": "Version et alias",
         "what": "Une version figée du workflow et un nom qui répartit le trafic entre deux.",
-        "more": "Tu publies une version, puis l'alias lui envoie 10 % des nouvelles exécutions, puis 100 %. Les exécutions déjà lancées finissent avec leur version d'origine. Les appelants utilisent l'ARN de l'alias, qui ne change pas. En cas d'erreur, remets l'alias sur l'ancienne version. CodeDeploy ou CloudFormation peut faire la bascule.",
+        "more": "Tu publies une version, puis l'alias lui envoie 10 % des nouvelles exécutions, puis 100 %. Les exécutions déjà lancées finissent avec leur version d'origine. Les appelants utilisent l'ARN de l'alias, qui ne change pas. En cas d'erreur, remets l'alias sur l'ancienne version. CloudFormation peut faire la bascule progressive, et revenir en arrière sur alarme.",
         "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-cd-aliasing-versioning.html"
       },
       {
         "group": "États",
         "name": "Task state",
         "what": "Un travail confié à Lambda ou à un autre service.",
-        "more": "Il appelle directement plus de 200 services AWS : écrire dans DynamoDB ou envoyer un message SQS ne demande pas de Lambda. C'est souvent la réponse « moins de code et moins cher ». Mets toujours un délai maximal, sinon une tâche bloquée peut attendre jusqu'à un an. Le rôle du workflow doit avoir le droit d'appeler le service.",
+        "more": "Il appelle directement plus de 400 services AWS : écrire dans DynamoDB ou envoyer un message SQS ne demande pas de Lambda. C'est souvent la réponse « moins de code et moins cher ». Avec .sync, un task token ou une activity, mets un délai maximal : sinon la tâche peut attendre jusqu'à un an. Le rôle du workflow doit avoir le droit d'appeler le service.",
         "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/state-task.html"
       },
       {
@@ -7586,7 +7586,7 @@
         "group": "États",
         "name": "Distributed Map",
         "what": "Traite des millions d'éléments S3 avec des milliers d'exécutions parallèles.",
-        "more": "Il lit directement une liste d'objets S3, un CSV ou un inventaire S3, et lance jusqu'à 10 000 exécutions enfants en parallèle. Tu fixes une part d'échecs acceptée : quelques fichiers abîmés n'arrêtent pas le lot. Grouper les éléments réduit le coût. À choisir quand chaque élément prend moins de 30 minutes ; sinon, AWS Batch.",
+        "more": "Il lit directement une liste d'objets S3, un CSV ou un inventaire S3, et lance jusqu'à 10 000 exécutions enfants en parallèle. Tu fixes une part d'échecs acceptée : quelques fichiers abîmés n'arrêtent pas le lot. Grouper les éléments réduit le coût.",
         "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
       },
       {
@@ -7621,7 +7621,7 @@
         "group": "Intégrations",
         "name": "Run a job (.sync)",
         "what": "Attend la fin du job, comme une tâche ECS ou un job Glue.",
-        "more": "Le service surveille le job à ta place : plus de boucle « attendre, vérifier, recommencer ». Il échoue si le job échoue. Si tu arrêtes l'exécution, il essaie aussi d'arrêter le job. Il n'existe que dans les workflows Standard. Le rôle a besoin de droits EventBridge en plus de ceux du service.",
+        "more": "Le service surveille le job à ta place : plus de boucle « attendre, vérifier, recommencer ». Il échoue si le job échoue. Si tu arrêtes l'exécution, il essaie aussi d'arrêter le job. Il n'existe que dans les workflows Standard. Le rôle a besoin de droits pour suivre et arrêter le job, et, pour ECS ou Batch, de droits EventBridge.",
         "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
       },
       {
@@ -8676,7 +8676,7 @@
         "group": "CloudTrail",
         "name": "CloudTrail Insights",
         "what": "La détection d'une activité d'API inhabituelle.",
-        "more": "Il apprend le rythme normal des appels, puis signale un écart : cent instances lancées d'un coup, ou un pic d'erreurs. Il aide pour l'exploitation autant que pour la sécurité. Il est payant et demande un trail. GuardDuty cherche plutôt des comportements hostiles connus : les deux se complètent.",
+        "more": "Il apprend le rythme normal des appels, puis signale un écart : cent instances lancées d'un coup, ou un pic d'erreurs. Il aide pour l'exploitation autant que pour la sécurité. Il est payant et s'active sur un trail, ou sur un event data store existant. GuardDuty cherche plutôt des comportements hostiles connus : les deux se complètent.",
         "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-insights-events-with-cloudtrail.html"
       },
       {
@@ -8697,7 +8697,7 @@
         "group": "AWS Config",
         "name": "Configuration item",
         "what": "L'état d'une ressource à un instant donné, avec ses relations.",
-        "more": "En les mettant bout à bout, on voit l'histoire d'un security group : règle ouverte mardi, refermée mercredi. Il cite aussi l'événement CloudTrail, donc l'auteur. Config répond à « à quoi ressemblait la ressource ? », CloudTrail à « qui a fait quoi ? ». La conservation va jusqu'à 7 ans.",
+        "more": "En les mettant bout à bout, on voit l'histoire d'un security group : règle ouverte mardi, refermée mercredi. Pour l'auteur, la chronologie Config renvoie aux événements CloudTrail ; l'élément lui-même ne les contient plus. Config répond à « à quoi ressemblait la ressource ? », CloudTrail à « qui a fait quoi ? ». La conservation va jusqu'à 7 ans.",
         "doc": "https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"
       },
       {
@@ -8732,7 +8732,7 @@
         "group": "AWS Config",
         "name": "Conformance pack",
         "what": "Un lot de règles Config déployé d'un bloc.",
-        "more": "AWS propose des modèles prêts pour PCI DSS, HIPAA ou les bonnes pratiques. C'est un fichier YAML avec les règles et leurs corrections, déployé sur toute l'organisation, avec une note de conformité. Il ne se modifie pas à la main dans les comptes. Il aide à préparer un audit, mais ne vaut pas certification.",
+        "more": "AWS propose des packs gérés, qu'il tient à jour, par exemple pour PCI DSS. Un pack personnalisé est un fichier YAML avec les règles et leurs corrections. Il se déploie sur toute l'organisation et donne une note de conformité. Il ne se modifie pas à la main dans les comptes. Il aide à préparer un audit, mais ne vaut pas certification.",
         "doc": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
       },
       {
@@ -8780,15 +8780,15 @@
       {
         "group": "Preuves et analyse",
         "name": "Trusted Advisor check",
-        "what": "Un contrôle de coût, sécurité, résilience, performance ou quota.",
-        "more": "Avec le support de base, tu n'as que quelques contrôles : quotas et sécurité essentielle. La liste complète et l'API demandent un support payant plus élevé. La vue d'organisation réunit tous les comptes. Il donne des conseils généraux ; pour la taille des instances, Compute Optimizer est plus précis.",
+        "what": "Un contrôle de coût, sécurité, résilience, performance, exploitation ou quota.",
+        "more": "Avec le support de base, tu n'as que quelques contrôles : les quotas, et une partie de la sécurité et de la résilience. La liste complète et l'API demandent un support payant plus élevé. La vue d'organisation réunit tous les comptes. Il donne des conseils généraux ; pour la taille des instances, Compute Optimizer est plus précis.",
         "doc": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
       },
       {
         "group": "Preuves et analyse",
         "name": "AWS Health event",
         "what": "Un incident ou une maintenance qui touche tes ressources.",
-        "more": "La page publique dit si un service va mal ; ton tableau Health dit quelles de tes ressources sont touchées. Branche EventBridge pour prévenir l'équipe ou redémarrer une instance avant sa mise hors service. La vue d'organisation réunit tous les comptes. L'API, elle, demande un support Business ou plus.",
+        "more": "La page publique dit si un service va mal ; ton tableau Health dit quelles de tes ressources sont touchées. Branche EventBridge pour prévenir l'équipe ou arrêter puis démarrer une instance avant sa mise hors service : un simple redémarrage ne la change pas de machine. La vue d'organisation réunit tous les comptes. L'API, elle, demande Business Support+ ou plus.",
         "doc": "https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
       },
       {
@@ -8802,7 +8802,7 @@
         "group": "Preuves et analyse",
         "name": "Pilier durabilité",
         "what": "Le sixième pilier Well-Architected : réduire l'impact environnemental d'une application.",
-        "more": "Les bons gestes ressemblent à ceux du coût : éteindre l'inutile, instances Graviton, services gérés, données froides supprimées ou archivées. S'y ajoute le choix de la Région, selon l'énergie utilisée. L'outil d'empreinte carbone d'AWS montre tes émissions. AWS s'occupe des centres de données, toi de ce que tu y fais tourner.",
+        "more": "Les bons gestes ressemblent à ceux du coût : éteindre l'inutile, instances Graviton, services gérés, données froides supprimées ou archivées. S'y ajoute le choix de la Région, selon l'énergie utilisée. Le service AWS Sustainability montre tes émissions. AWS s'occupe des centres de données, toi de ce que tu y fais tourner.",
         "doc": "https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html"
       }
     ],
@@ -8855,7 +8855,7 @@
       {
         "part": "assembler",
         "q": "Comment tracer les prompts envoyés à Bedrock ?",
-        "a": "Active la journalisation des invocations, vers S3 ou CloudWatch Logs. CloudTrail dit seulement qui a appelé quel modèle."
+        "a": "Active la journalisation des invocations, vers S3 ou CloudWatch Logs : elle ne couvre que l'endpoint bedrock-runtime. CloudTrail dit qui a appelé quel modèle, pas le prompt."
       },
       {
         "part": "choisir",
@@ -8895,7 +8895,7 @@
       {
         "part": "choisir",
         "q": "Accès externe ou accès inutilisé ?",
-        "a": "Deux analyseurs IAM Access Analyzer. Externe : ressources ouvertes au dehors. Inutilisé : rôles, clés et droits qui ne servent plus."
+        "a": "Avec IAM Access Analyzer. Externe : ressources ouvertes au dehors. Inutilisé : rôles, clés et droits qui ne servent plus. Un troisième analyseur, interne, montre les accès venant de l'organisation."
       },
       {
         "part": "comprendre",
@@ -9044,7 +9044,7 @@
         "group": "Modèle",
         "name": "Dynamic reference",
         "what": "Lit un secret ou un paramètre au déploiement, sans l'écrire dans le modèle.",
-        "more": "Tu écris « resolve:secretsmanager » suivi du nom, et la valeur n'apparaît ni dans Git ni dans la console. Encore mieux : laisse CloudFormation créer le secret avec un mot de passe au hasard. Si le secret change ensuite, la stack ne le voit pas : c'est la rotation du secret qui met la base à jour.",
+        "more": "Tu écris « resolve:secretsmanager » suivi du nom, et la valeur n'apparaît ni dans Git ni dans CloudFormation, mais elle peut s'afficher dans le service qui la reçoit. Encore mieux : laisse CloudFormation créer le secret avec un mot de passe au hasard. Si le secret change ensuite, la stack ne le voit pas : c'est la rotation du secret qui met la base à jour.",
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
       },
       {
@@ -9093,7 +9093,7 @@
         "group": "Déploiement",
         "name": "StackSet",
         "what": "La même pile dans plusieurs comptes et Régions.",
-        "more": "Avec Organizations, il vise une OU : un nouveau compte reçoit la stack tout seul, et la perd s'il quitte l'OU. Tu règles combien de comptes à la fois et combien d'échecs sont acceptés. Bon pour des rôles IAM, Config ou GuardDuty dans tous les comptes. C'est une réponse très fréquente à l'examen.",
+        "more": "Avec Organizations, il vise une OU. Si tu actives le déploiement automatique, un nouveau compte reçoit la stack tout seul ; s'il quitte l'OU, tu choisis de la supprimer ou de la garder. Tu règles combien de comptes à la fois et combien d'échecs sont acceptés. Bon pour des rôles IAM, Config ou GuardDuty dans tous les comptes. C'est une réponse très fréquente à l'examen.",
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
       },
       {
@@ -9135,14 +9135,14 @@
         "group": "Protection",
         "name": "Drift detection",
         "what": "La recherche des changements faits hors de la pile.",
-        "more": "Il compare le modèle à la réalité et montre chaque propriété changée. Il ne corrige rien : remets la valeur, ou mets le modèle à jour. Il se lance à la demande ; une règle Config, cloudformation-stack-drift-detection-check, peut le faire régulièrement. Il marche aussi sur un StackSet.",
+        "more": "Il compare le modèle à la réalité et montre les propriétés du modèle qui ont changé ; une valeur par défaut que tu n'as pas écrite n'est pas suivie. Il ne corrige rien : remets la valeur, ou mets le modèle à jour. Il se lance à la demande ; une règle Config, cloudformation-stack-drift-detection-check, peut le faire régulièrement. Il marche aussi sur un StackSet.",
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
       },
       {
         "group": "Protection",
         "name": "DeletionPolicy",
         "what": "Ce que devient une ressource quand la pile est supprimée.",
-        "more": "Trois choix : Delete, Retain, ou Snapshot pour RDS, EBS ou Redshift. Mets Retain ou Snapshot sur tout ce qui contient des données. Piège : un bucket S3 non vide fait échouer la suppression de la stack. Elle agit aussi quand tu retires la ressource du modèle, mais pas lors d'un remplacement.",
+        "more": "Quatre choix : Delete, Retain, Snapshot pour RDS, EBS ou Redshift, et RetainExceptOnCreate, qui garde la ressource sauf si sa création est annulée. Mets Retain ou Snapshot sur tout ce qui contient des données. Piège : un bucket S3 non vide fait échouer la suppression de la stack. Elle agit aussi quand tu retires la ressource du modèle, mais pas lors d'un remplacement.",
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html"
       },
       {
@@ -9191,7 +9191,7 @@
         "group": "CDK et SAM",
         "name": "Construct CDK",
         "what": "Une brique de code qui produit des ressources.",
-        "more": "Trois niveaux : L1 copie CloudFormation, L2 ajoute de bons réglages et des méthodes comme grantRead, L3 assemble une architecture entière. Une entreprise publie les siens dans CodeArtifact, pour imposer ses règles. On les teste comme du code. Au bout, c'est toujours une stack CloudFormation.",
+        "more": "Trois niveaux : L1 copie CloudFormation, L2 ajoute de bons réglages et des méthodes comme grantRead, L3 assemble une architecture entière. Une entreprise publie les siens dans CodeArtifact, pour partager ses bons réglages ; pour les imposer, il faut une SCP ou une permissions boundary. On les teste comme du code. Au bout, c'est toujours une stack CloudFormation.",
         "doc": "https://docs.aws.amazon.com/cdk/v2/guide/constructs.html"
       },
       {
@@ -9212,7 +9212,7 @@
         "group": "CDK et SAM",
         "name": "Aspect CDK",
         "what": "Un contrôle appliqué à toutes les briques avant le déploiement.",
-        "more": "Il visite chaque ressource pendant la synthèse : ajouter une étiquette partout, exiger le chiffrement des buckets, ou arrêter tout avec une erreur. L'outil cdk-nag s'en sert pour des règles toutes faites. Il ne voit que ce qui passe par CDK : garde aussi Config ou une SCP pour le reste.",
+        "more": "Il visite chaque ressource pendant la synthèse : ajouter une étiquette partout, exiger le chiffrement des buckets, ou arrêter tout avec une erreur. L'outil cdk-nag fournit des règles toutes faites ; depuis sa version 3, il passe par les Validations du CDK. Il ne voit que ce qui passe par CDK : garde aussi Config ou une SCP pour le reste.",
         "doc": "https://docs.aws.amazon.com/cdk/v2/guide/aspects.html"
       },
       {
@@ -9287,7 +9287,7 @@
       {
         "part": "choisir",
         "q": "StackSet : self-managed ou service-managed ?",
-        "a": "Self-managed : tu crées les rôles dans chaque compte. Service-managed : Organizations s'en charge, avec déploiement dans les nouveaux comptes."
+        "a": "Self-managed : tu crées les rôles dans chaque compte. Service-managed : StackSets les crée pour toi via Organizations, avec déploiement automatique possible dans les nouveaux comptes."
       },
       {
         "part": "choisir",
@@ -9392,7 +9392,7 @@
     "numbers": [
       {
         "value": "7 jours",
-        "what": "Le délai d'une approbation manuelle CodePipeline. Ensuite, elle échoue."
+        "what": "Le délai par défaut d'une approbation CodePipeline, réglable jusqu'à 60 jours. Ensuite, elle échoue."
       },
       {
         "value": "36 heures",
@@ -9427,7 +9427,7 @@
         "group": "CodePipeline",
         "name": "Stage",
         "what": "Une étape du pipeline, comme build, test ou production.",
-        "more": "Une seule version à la fois passe dans un stage : la production ne reçoit jamais deux livraisons mêlées. On peut fermer la porte entre deux stages pendant un gel. Après un échec, on relance le stage ou seulement ses actions en échec, sans tout refaire. Sépare bien build, test et production.",
+        "more": "Par défaut, une seule version à la fois passe dans un stage : la production ne reçoit pas deux livraisons mêlées. Seul le mode PARALLEL laisse passer plusieurs exécutions ensemble. On peut fermer la porte entre deux stages pendant un gel. Après un échec, on relance le stage ou seulement ses actions en échec, sans tout refaire. Sépare bien build, test et production.",
         "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html"
       },
       {
@@ -9476,7 +9476,7 @@
         "group": "CodeBuild et paquets",
         "name": "Build project",
         "what": "L'environnement, la source et le rôle d'un build.",
-        "more": "Chaque build part d'un conteneur neuf, payé à la minute, donc rien à garder allumé. Pour joindre une base privée, place-le dans un VPC, avec une NAT gateway s'il lui faut internet. Il peut aussi servir de runner GitHub Actions. Les secrets viennent de Secrets Manager, jamais d'une variable en clair.",
+        "more": "À la demande, chaque build part d'un conteneur neuf, payé à la minute ; une flotte réservée garde, elle, des machines allumées et payées en continu. Pour joindre une base privée, place-le dans un VPC, avec une NAT gateway s'il lui faut internet. Il peut aussi servir de runner GitHub Actions. Les secrets viennent de Secrets Manager, jamais d'une variable en clair.",
         "doc": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html"
       },
       {
@@ -9518,7 +9518,7 @@
         "group": "CodeDeploy",
         "name": "AppSpec",
         "what": "Le fichier qui guide un déploiement CodeDeploy.",
-        "more": "Sur EC2, il dit où copier les fichiers et quels scripts lancer : ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart, ValidateService. Un script qui échoue arrête le déploiement. Pour Lambda et ECS, il cite les versions et des fonctions de test, comme BeforeAllowTraffic. Mets-le à la racine du paquet.",
+        "more": "Sur EC2, il dit où copier les fichiers et quels scripts lancer : ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart, ValidateService. Un script qui échoue fait échouer le déploiement sur cette instance ; le tout échoue s'il reste trop peu d'instances saines. Pour Lambda et ECS, il cite les versions et des fonctions de test, comme BeforeAllowTraffic. Mets-le à la racine du paquet.",
         "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file.html"
       },
       {
@@ -9560,14 +9560,14 @@
         "group": "CodeDeploy",
         "name": "Linear deployment",
         "what": "Des parts égales de trafic à intervalles réguliers.",
-        "more": "Exemple : 10 % de plus chaque minute, pendant dix minutes. Il convient à une charge à monter doucement, comme un cache à remplir. Plus long qu'un canary, il montre aussi les défauts qui n'apparaissent qu'avec du volume. Les deux versions vivent ensemble : elles doivent accepter les mêmes données.",
+        "more": "Exemple : 10 % de plus chaque minute, pendant dix minutes. Il convient à une charge à monter doucement, comme un cache à remplir. Plus progressif qu'un canary, il montre aussi les défauts qui n'apparaissent qu'avec du volume. Les deux versions vivent ensemble : elles doivent accepter les mêmes données.",
         "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
       },
       {
         "group": "CodeDeploy",
         "name": "Rolling deployment",
         "what": "Remplace les instances ou tâches par petits groupes.",
-        "more": "C'est le mode par défaut d'ECS et de Kubernetes. Il coûte peu, car on ne double pas la capacité. minimumHealthyPercent et maximumPercent règlent la vitesse. Le retour arrière est lent : il faut dérouler dans l'autre sens. Pour des instances, l'instance refresh d'Auto Scaling fait la même chose.",
+        "more": "C'est le mode par défaut d'ECS et de Kubernetes. Il peut coûter peu : minimumHealthyPercent et maximumPercent règlent la vitesse et la capacité en plus. À 200 %, ECS peut doubler les tâches un moment. Le retour arrière est lent : il faut dérouler dans l'autre sens. Pour des instances, l'instance refresh d'Auto Scaling fait la même chose.",
         "doc": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/rolling-deployments.html"
       },
       {
@@ -9602,7 +9602,7 @@
         "group": "Images, signature et configuration",
         "name": "Signing profile",
         "what": "Le profil AWS Signer qui prouve l'origine du code.",
-        "more": "Le pipeline signe une fois les tests passés ; Lambda, ou Kubernetes avec un contrôle d'admission, refuse ce qui n'est pas signé. AWS garde la clé : rien à protéger. En cas de vol, on révoque une signature ou tout le profil. La signature prouve d'où vient le code, pas qu'il est sans faille.",
+        "more": "Le pipeline signe une fois les tests passés ; Lambda avec une politique Enforce, ou Kubernetes avec un contrôle d'admission, refuse ce qui n'est pas signé. AWS garde la clé : rien à protéger. En cas de vol, on révoque une signature ou tout le profil. La signature prouve d'où vient le code, pas qu'il est sans faille.",
         "doc": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html"
       },
       {
@@ -9629,7 +9629,7 @@
       {
         "part": "choisir",
         "q": "Bleu/vert, canary ou rolling ?",
-        "a": "Bleu/vert : deux environnements, retour immédiat. Canary : un petit pourcentage d'abord. Rolling : par lots, sans doubler la capacité."
+        "a": "Bleu/vert : deux environnements, retour immédiat. Canary : un petit pourcentage d'abord. Rolling : par lots, sans second environnement."
       },
       {
         "part": "assembler",
@@ -9654,7 +9654,7 @@
       {
         "part": "assembler",
         "q": "Comment garantir l'origine du code ?",
-        "a": "Signe-le avec AWS Signer. Lambda peut refuser tout paquet non signé ou modifié."
+        "a": "Signe-le avec AWS Signer. Avec une politique Enforce, Lambda refuse tout paquet non signé ou modifié."
       },
       {
         "part": "retenir",
@@ -9851,7 +9851,7 @@
         "group": "Métriques et alarmes",
         "name": "Embedded metric format (EMF)",
         "what": "Des métriques écrites dans les logs, sans appel d'API en plus.",
-        "more": "La fonction écrit une ligne JSON dans ses logs, et CloudWatch en tire la métrique. On gagne l'appel d'API, qui ralentissait chaque requête, et le détail reste cherchable dans Logs Insights. Idéal pour Lambda et les conteneurs. La bibliothèque Powertools l'écrit pour toi. Un metric filter fait de même à partir de logs existants.",
+        "more": "La fonction écrit une ligne JSON dans ses logs, et CloudWatch en tire la métrique. On gagne l'appel d'API, qui ralentissait chaque requête, et le détail reste cherchable dans Logs Insights. Idéal pour Lambda et les conteneurs. La bibliothèque Powertools l'écrit pour toi. Un metric filter fait de même sans changer le format des logs, mais seulement pour ceux qui arrivent après sa création.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
       },
       {
@@ -9928,7 +9928,7 @@
         "group": "Logs",
         "name": "Subscription filter",
         "what": "L'envoi des logs en continu vers Firehose, Kinesis ou Lambda.",
-        "more": "C'est la façon de réunir les logs de tous les comptes : chacun envoie vers une destination du compte central, puis Firehose écrit dans S3 ou OpenSearch. Il y en a 2 au plus par log group ; une règle de compte peut s'appliquer à tous. Attention aux boucles : ne traite pas les logs de la fonction elle-même.",
+        "more": "C'est une façon de réunir les logs de tous les comptes : chacun envoie vers une destination du compte central, puis Firehose écrit dans S3 ou OpenSearch. Les règles de centralisation de CloudWatch Logs le font aussi, sans filtre. Il y a 5 filtres au plus par log group ; une règle de compte peut s'appliquer à tous. Attention aux boucles : ne traite pas les logs de la fonction elle-même.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"
       },
       {
@@ -9955,8 +9955,8 @@
       {
         "group": "Logs",
         "name": "Log class",
-        "what": "Standard pour tout faire, Essentials pour stocker moins cher.",
-        "more": "Essentials coûte moins cher à l'envoi, et se cherche avec Logs Insights. Mais elle n'a ni metric filter ni Live Tail : garde Standard pour les logs qui déclenchent une alarme. Le choix se fait à la création du log group et ne change plus. Idéale pour des logs de débogage ou d'audit rarement lus.",
+        "what": "Standard pour tout faire, Essentials pour ingérer moins cher.",
+        "more": "Essentials coûte moins cher à l'envoi, pas au stockage, et se cherche avec Logs Insights. Mais elle n'a ni metric filter ni Live Tail : garde Standard pour les logs suivis par un metric filter. Le choix se fait à la création du log group et ne change plus. Idéale pour des logs de débogage ou d'audit rarement lus.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html"
       },
       {
@@ -10005,7 +10005,7 @@
         "group": "Expérience et services",
         "name": "Internet Monitor",
         "what": "Mesure l'effet des problèmes d'internet sur tes utilisateurs.",
-        "more": "Des clients d'un fournisseur d'accès à Lyon se plaignent, mais tout va bien chez toi : il le montre, par ville et par réseau. Il utilise les mesures d'AWS, sans rien installer. Il conseille aussi, par exemple de passer par CloudFront ou une autre Région. Tu lui donnes tes VPC, load balancers ou distributions.",
+        "more": "Des clients d'un fournisseur d'accès à Lyon se plaignent, mais tout va bien chez toi : il le montre, par ville et par réseau. Il utilise les mesures d'AWS, sans rien installer. Il conseille aussi, par exemple de passer par CloudFront ou une autre Région. Tu lui donnes tes VPC, Network Load Balancers ou distributions.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-InternetMonitor.html"
       },
       {
@@ -10019,7 +10019,7 @@
         "group": "Traces et collecte",
         "name": "Trace X-Ray",
         "what": "Le trajet d'une requête à travers les services.",
-        "more": "La page met trois secondes : la trace montre que deux viennent d'un appel à la base. Un identifiant passe de service en service dans un en-tête HTTP. API Gateway et Lambda l'activent d'une case ; ailleurs, il faut instrumenter, de préférence avec OpenTelemetry. Les logs disent quoi, la trace dit où.",
+        "more": "La page met trois secondes : la trace montre que deux viennent d'un appel à la base. Un identifiant passe de service en service dans un en-tête HTTP. API Gateway, Lambda, Step Functions et AppSync l'activent d'une case ; dans ton propre code, il faut instrumenter, de préférence avec OpenTelemetry. Les logs disent quoi, la trace dit où.",
         "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
       },
       {
@@ -10047,14 +10047,14 @@
         "group": "Traces et collecte",
         "name": "CloudWatch agent",
         "what": "Il ajoute mémoire, disque et logs des serveurs.",
-        "more": "Il marche sur Linux, Windows et les serveurs sur site. Sa configuration se range dans Parameter Store, et Systems Manager l'installe sur tout le parc d'un coup. L'instance a besoin d'un rôle avec CloudWatchAgentServerPolicy. Sans lui, ni mémoire, ni disque, ni fichiers de logs dans CloudWatch.",
+        "more": "Il marche sur Linux, Windows et les serveurs sur site. Sa configuration se range dans Parameter Store, et Systems Manager l'installe sur tout le parc d'un coup. L'instance a besoin d'un rôle avec CloudWatchAgentServerPolicy. Par défaut, EC2 n'envoie ni mémoire, ni disque, ni fichiers de logs : à l'examen, l'agent est la réponse habituelle.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
       },
       {
         "group": "Traces et collecte",
         "name": "Observability sink",
         "what": "Le point du compte central qui reçoit les données des autres comptes.",
-        "more": "Le compte de supervision crée le sink, et chaque compte source s'y relie, d'office pour toute l'organisation. On voit alors métriques, logs et traces de tous, sans rien copier ni changer de compte. Il est lié à une Région. Pour garder une vraie copie centrale des logs, utilise plutôt un subscription filter.",
+        "more": "Le compte de supervision crée le sink, et chaque compte source s'y relie, d'office pour toute l'organisation. On voit alors métriques, logs et traces de tous, sans changer de compte ; seules les traces sont copiées. Le sink est lié à une Région. Pour garder une vraie copie centrale des logs, utilise une règle de centralisation de CloudWatch Logs, ou un subscription filter vers S3.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
       },
       {
@@ -10101,7 +10101,7 @@
       {
         "part": "assembler",
         "q": "Comment surveiller plusieurs comptes ?",
-        "a": "Avec l'observabilité entre comptes : un compte central lit métriques, logs et traces des autres, sans les copier."
+        "a": "Avec l'observabilité entre comptes : un compte central lit métriques, logs et traces des autres. Seules les traces sont copiées."
       },
       {
         "part": "assembler",
@@ -10235,7 +10235,7 @@
       },
       {
         "value": "40 par seconde",
-        "what": "Le débit par défaut de Parameter Store ; 10 000 en débit élevé, payant."
+        "what": "Le débit de lecture par défaut de Parameter Store ; 10 000 pour GetParameter en débit élevé, payant."
       },
       {
         "value": "20 minutes",
@@ -10262,14 +10262,14 @@
         "group": "Machines gérées",
         "name": "Managed node",
         "what": "Une machine gérée, dans AWS ou ailleurs.",
-        "more": "Trois conditions : l'agent, des droits et un accès au service. Pour EC2, Default Host Management Configuration donne les droits à toutes les instances d'un compte, sans profil à ajouter à chacune. Un serveur sur site s'inscrit par une hybrid activation, et son nom commence par « mi- ».",
+        "more": "Trois conditions : l'agent, des droits et un accès au service. Pour EC2, Default Host Management Configuration donne les droits à toutes les instances d'un compte dans une Région, sans profil à ajouter à chacune. Un serveur sur site s'inscrit par une hybrid activation, et son identifiant commence par « mi- ».",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager-managed-nodes.html"
       },
       {
         "group": "Machines gérées",
         "name": "Hybrid activation",
         "what": "L'inscription de serveurs hors AWS.",
-        "more": "Elle donne un code et un identifiant, à taper lors de l'installation de l'agent. Elle a une date de fin et un nombre maximal de machines : garde-les courts. Les serveurs reçoivent ensuite correctifs, commandes et inventaire comme EC2. Session Manager vers eux demande le niveau Advanced, payant.",
+        "more": "Elle donne un code et un identifiant, à taper lors de l'installation de l'agent. Elle a une date de fin et un nombre maximal de machines : garde-les courts. Les serveurs reçoivent ensuite correctifs, commandes et inventaire comme EC2. L'inscription est gratuite, mais Session Manager et Run Command vers eux sont payés à l'usage.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/hybrid-activation-managed-nodes.html"
       },
       {
@@ -10290,7 +10290,7 @@
         "group": "Machines gérées",
         "name": "Resource data sync",
         "what": "Réunit dans S3 l'inventaire de plusieurs comptes et Régions.",
-        "more": "Une seule synchronisation envoie l'inventaire, et l'état des correctifs, de toute l'organisation vers un bucket central. Athena et Quick Sight répondent ensuite à des questions sur le parc entier. Sans elle, il faut regarder compte par compte. Le bucket doit accepter les écritures de Systems Manager.",
+        "more": "Une synchronisation, créée dans chaque compte et chaque Région, envoie l'inventaire et l'état des correctifs vers un même bucket central. Athena et Quick Sight répondent ensuite à des questions sur le parc entier. Sans elle, il faut regarder compte par compte. Le bucket doit accepter les écritures de Systems Manager.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/inventory-resource-data-sync.html"
       },
       {
@@ -10325,7 +10325,7 @@
         "group": "Agir",
         "name": "Automation runbook",
         "what": "Une procédure en étapes, avec approbation possible.",
-        "more": "Exemple : arrêter l'instance, prendre un snapshot, changer la taille, redémarrer, avec une approbation au milieu. Il peut agir dans plusieurs comptes et Régions. Une règle Config, une alarme ou EventBridge peut le lancer. Il tourne avec son propre rôle : l'opérateur n'a pas besoin de droits larges.",
+        "more": "Exemple : arrêter l'instance, prendre un snapshot, changer la taille, redémarrer, avec une approbation au milieu. Il peut agir dans plusieurs comptes et Régions. Une règle Config, une alarme ou EventBridge peut le lancer. Avec un rôle de service, l'opérateur n'a pas besoin de droits larges ; sans lui, le runbook tourne avec les droits de l'opérateur.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
       },
       {
@@ -10339,7 +10339,7 @@
         "group": "Agir",
         "name": "Change Calendar",
         "what": "Les périodes où les changements sont permis ou interdits.",
-        "more": "Exemple : fermé du 20 décembre au 2 janvier. Automation, State Manager ou un pipeline demande « est-ce ouvert ? » avant d'agir. Il ne bloque pas par lui-même quelqu'un qui agit dans la console : pour cela, il faut une SCP. On peut importer un calendrier Google ou Outlook, et le partager.",
+        "more": "Exemple : fermé du 20 décembre au 2 janvier. Automation, State Manager ou un pipeline demande « est-ce ouvert ? » avant d'agir. Il ne bloque pas par lui-même quelqu'un qui agit dans la console : pour cela, il faut une SCP ou une politique IAM. On peut importer un calendrier Google ou Outlook, et le partager.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-change-calendar.html"
       },
       {
@@ -10353,7 +10353,7 @@
         "group": "Maintenir",
         "name": "Patch baseline",
         "what": "Les correctifs approuvés et leur délai.",
-        "more": "Exemple : approuver les correctifs critiques 7 jours après leur sortie, sauf un qui casse l'application. Ce délai laisse le temps de tester. Il y en a une par système d'exploitation. « Scan » regarde seulement, « Install » installe et peut redémarrer : commence par scanner.",
+        "more": "Exemple : approuver les correctifs critiques 7 jours après leur sortie, sauf un qui casse l'application. Ce délai laisse le temps de tester. Chacune vise un seul système d'exploitation ; tu peux en créer plusieurs, par exemple une par environnement. « Scan » regarde seulement, « Install » installe et peut redémarrer : commence par scanner.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html"
       },
       {
@@ -10367,7 +10367,7 @@
         "group": "Maintenir",
         "name": "Patch policy",
         "what": "Une configuration de correctifs pour toute l'organisation.",
-        "more": "Elle se règle avec Quick Setup : horaires de scan et d'installation, baselines, OU et Régions visées. Un nouveau compte de l'OU est couvert d'office. C'est la réponse quand l'énoncé veut « corriger tous les comptes de l'organisation avec le moins d'effort ». Avant, il fallait une maintenance window dans chaque compte.",
+        "more": "Elle se règle avec Quick Setup : horaires de scan et d'installation, baselines, OU et Régions visées. Un nouveau compte de l'OU est couvert d'office. C'est la réponse quand l'énoncé veut « corriger tous les comptes de l'organisation avec le moins d'effort ». Avant, il fallait répéter le réglage, par exemple une maintenance window, dans chaque compte et chaque Région.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-policies.html"
       },
       {
@@ -10423,14 +10423,14 @@
         "group": "Configurer et suivre",
         "name": "OpsCenter OpsItem",
         "what": "Un problème à traiter, avec ses ressources et ses runbooks.",
-        "more": "Une alarme ou EventBridge le crée tout seul ; il réunit la ressource, l'historique, les problèmes semblables et le runbook à lancer. L'équipe ne fouille plus dix écrans. Il peut se relier à ServiceNow ou Jira. Il suit un travail à faire ; pour prévenir des personnes en urgence, il faut un outil d'alerte.",
+        "more": "Une alarme ou EventBridge le crée tout seul ; il réunit la ressource, l'historique, les problèmes semblables et le runbook à lancer. L'équipe ne fouille plus dix écrans. Il peut se relier par API à un outil comme ServiceNow ou Jira. Il suit un travail à faire ; pour prévenir des personnes en urgence, il faut un outil d'alerte.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/OpsCenter.html"
       },
       {
         "group": "Configurer et suivre",
         "name": "Explorer",
         "what": "Le tableau de bord d'exploitation multi-comptes.",
-        "more": "Il montre en une page les OpsItems, l'état des correctifs, les instances par type et les conseils de Compute Optimizer ou Trusted Advisor. Il lui faut une resource data sync pour voir plusieurs comptes et Régions. Il aide à décider où agir, puis on agit avec OpsCenter ou un runbook.",
+        "more": "Il montre en une page les OpsItems, l'état des correctifs, les instances par type et les conseils de Compute Optimizer ou Trusted Advisor. Il lui faut une resource data sync pour voir plusieurs comptes et Régions. Ce tableau de bord quitte la console le 31 décembre 2026 : les données restent lisibles par l'API GetOpsSummary et dans chaque outil d'origine.",
         "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/Explorer.html"
       }
     ],
@@ -10458,7 +10458,7 @@
       {
         "part": "comprendre",
         "q": "Comment fonctionne Patch Manager ?",
-        "a": "Une baseline dit quels correctifs, un patch group quelles machines, une fenêtre de maintenance quand."
+        "a": "Une baseline dit quels correctifs, un patch group relie des machines à une baseline, une fenêtre de maintenance dit quand et sur quelles cibles."
       },
       {
         "part": "choisir",
@@ -11780,7 +11780,7 @@
           "S3",
           "Bedrock Knowledge Bases",
           "Base vectorielle",
-          "Modèle",
+          "Modèle d'IA",
           "Réponse avec sources"
         ],
         "what": "C'est le RAG géré. Il découpe, indexe et cherche pour toi. Resynchronise quand les documents changent.",
@@ -11807,7 +11807,7 @@
         "what": "Le délai par défaut avant l'expiration d'un job batch, réglable jusqu'à 7 jours."
       },
       {
-        "value": "5 min ou 1 h",
+        "value": "5 min, 30 min ou 1 h",
         "what": "La durée du prompt caching, selon le modèle."
       },
       {
@@ -11846,7 +11846,7 @@
         "group": "Modèles et inférence",
         "name": "Application inference profile",
         "what": "Un profil étiqueté qui sépare les coûts par application.",
-        "more": "Tu le crées toi-même, à partir d'un modèle (une Région) ou d'un profil fourni par AWS (plusieurs Régions). Tu y mets des étiquettes, par exemple l'équipe ou l'application, et le code appelle l'ARN du profil au lieu du modèle. Une fois les étiquettes activées pour la facturation, les coûts se lisent par application. C'est la réponse à « refacturer Bedrock par équipe dans un même compte », car un modèle de fondation, lui, ne s'étiquette pas.",
+        "more": "Tu le crées toi-même, à partir d'un modèle (une Région) ou d'un profil fourni par AWS (plusieurs Régions). Tu y mets des étiquettes, par exemple l'équipe ou l'application, et le code appelle l'ARN du profil au lieu du modèle. Une fois les étiquettes activées pour la facturation, les coûts se lisent par application. C'est une réponse à « refacturer Bedrock par équipe dans un même compte », car un modèle de fondation, lui, ne s'étiquette pas. L'autre est d'étiqueter les rôles IAM qui appellent Bedrock.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html"
       },
       {
@@ -11866,22 +11866,22 @@
       {
         "group": "Modèles et inférence",
         "name": "Converse API",
-        "what": "Une même API de conversation pour tous les modèles.",
+        "what": "Une même API de conversation pour les modèles compatibles.",
         "more": "Avec InvokeModel, chaque fournisseur a son format ; ici, changer de modèle revient à changer un identifiant. Elle gère les messages, les outils, les images et le guardrail. ConverseStream affiche la réponse au fil de l'eau. Le modèle ne se souvient de rien : tu renvoies l'historique à chaque appel.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Tool use",
-        "what": "Le modèle demande l'appel d'un outil ; ton code l'exécute.",
-        "more": "Tu décris un outil, comme « chercher_commande », avec ses paramètres. Le modèle répond « appelle-le avec 42 », ton code le fait et renvoie le résultat. Le modèle n'a donc jamais tes droits. Vérifie toujours les paramètres reçus, comme une saisie d'utilisateur. Pour héberger tout cela, vois AgentCore.",
+        "what": "Le modèle demande l'appel d'un outil ; en général, ton code l'exécute.",
+        "more": "Tu décris un outil, comme « chercher_commande », avec ses paramètres. Le modèle répond « appelle-le avec 42 », ton code le fait et renvoie le résultat. Le modèle n'a donc jamais tes droits. Vérifie toujours les paramètres reçus, comme une saisie d'utilisateur. Avec l'API Responses, Bedrock peut aussi exécuter l'outil lui-même. Pour héberger tout cela, vois AgentCore.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Prompt caching",
         "what": "La réutilisation d'un début de prompt identique.",
-        "more": "Un long document ou des consignes répétés à chaque question sont lus une fois, puis repris à un prix bien plus bas et plus vite. Place le contenu fixe au début et la question à la fin : un seul mot changé avant casse le cache. Il dure quelques minutes. Il y a une taille minimale selon le modèle.",
+        "more": "Un long document ou des consignes répétés à chaque question sont lus une fois, puis repris à un prix bien plus bas et plus vite. Place le contenu fixe au début et la question à la fin : un seul mot changé avant casse le cache. Il dure de 5 minutes à 1 heure selon le modèle, et chaque lecture relance le délai. Il y a une taille minimale selon le modèle.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
       },
       {
@@ -11916,14 +11916,14 @@
         "group": "RAG",
         "name": "Knowledge base",
         "what": "Le RAG géré : sources, découpage, recherche, citations.",
-        "more": "Le modèle répond à partir de tes documents et cite ses sources, sans entraînement : un document changé est pris au prochain passage. Base managée : AWS tient l'index, et AgenticRetrieveStream rédige la réponse. RetrieveAndGenerate exige une base dont tu gères l'index. Retrieve rend seulement les passages. Une mauvaise réponse vient souvent du découpage ou de la recherche, pas du modèle : regarde d'abord les passages trouvés.",
+        "more": "Le modèle répond à partir de tes documents et cite ses sources, sans entraînement : un document changé est pris au prochain passage. Base managée : AWS tient l'index, et AgenticRetrieveStream rédige la réponse. RetrieveAndGenerate ne marche pas avec une base managée. Retrieve rend seulement les passages. Une mauvaise réponse vient souvent du découpage ou de la recherche, pas du modèle : regarde d'abord les passages trouvés.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
       },
       {
         "group": "RAG",
         "name": "Data source",
         "what": "L'origine des documents d'une base de connaissances.",
-        "more": "S3 est la plus courante ; il y a aussi Confluence, SharePoint, Salesforce ou un site web. Il faut lancer une synchronisation : un fichier ajouté n'est pas visible tout seul. Déclenche-la par EventBridge et Lambda. Seuls les changements sont relus. Un fichier .metadata.json à côté du document sert ensuite à filtrer.",
+        "more": "S3 est la plus courante ; il y a aussi Confluence, SharePoint, Salesforce ou un site web, à créer désormais sur une base managée. Il faut lancer une synchronisation : un fichier ajouté n'est pas visible tout seul. Planifie-la dans une base managée, ou déclenche-la par EventBridge et Lambda. Seuls les changements sont relus. Un fichier .metadata.json à côté du document sert ensuite à filtrer.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-source-connectors.html"
       },
       {
@@ -11951,7 +11951,7 @@
         "group": "RAG",
         "name": "S3 vector index",
         "what": "Un index de vecteurs peu coûteux, quand quelques centaines de ms suffisent.",
-        "more": "Il vit dans un vector bucket et n'a pas de capacité à payer au repos : tu paies le stockage et les requêtes. Bien pour de grosses archives interrogées de temps en temps, ou un petit RAG. Il ne fait pas de recherche par mots. Pour un chat très sollicité, OpenSearch répond plus vite ; on peut combiner les deux.",
+        "more": "Il vit dans un vector bucket et n'a pas de capacité à payer au repos : tu paies le stockage et les requêtes. Bien pour de grosses archives interrogées de temps en temps, ou un petit RAG. Il fait aussi la recherche par mots et hybride, mais seulement sur un index en mode ENHANCED. Pour un chat très sollicité, OpenSearch répond plus vite ; on peut combiner les deux.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
       },
       {
@@ -12067,7 +12067,7 @@
       {
         "part": "comprendre",
         "q": "Que filtrent les Guardrails ?",
-        "a": "Sujets interdits, contenus nuisibles, mots, données sensibles et réponses non fondées sur les sources, en entrée comme en sortie."
+        "a": "Sujets interdits, contenus nuisibles, mots et données sensibles, en entrée comme en sortie. Réponses non fondées sur les sources, en sortie seulement."
       },
       {
         "part": "assembler",
@@ -12122,7 +12122,7 @@
       {
         "part": "choisir",
         "q": "Batch ou temps réel ?",
-        "a": "Batch : gros volumes depuis S3, environ moitié prix, résultat sous 24 heures. Temps réel : réponse immédiate."
+        "a": "Batch : gros volumes depuis S3, environ moitié prix, résultat différé, sans délai garanti. Temps réel : réponse immédiate."
       },
       {
         "part": "choisir",
@@ -12162,7 +12162,7 @@
       {
         "part": "comprendre",
         "q": "À quoi sert la Converse API ?",
-        "a": "À parler à tous les modèles de conversation avec le même format, outils compris. Changer de modèle demande peu de code."
+        "a": "À parler à la plupart des modèles de conversation avec le même format, outils compris. Changer de modèle demande peu de code."
       }
     ]
   },
@@ -12229,7 +12229,7 @@
       },
       {
         "value": "2 vCPU, 8 Go",
-        "what": "Les ressources par défaut d'une session ; 8 vCPU et 32 Go au plus."
+        "what": "Les ressources par défaut d'une session sur microVM ; 8 vCPU et 32 Go au plus."
       },
       {
         "value": "3 à 365 jours",
@@ -12247,15 +12247,15 @@
       {
         "group": "Exécution",
         "name": "AgentCore Runtime",
-        "what": "L'hébergement des agents, une microVM isolée par session.",
-        "more": "Tu apportes ton code, avec Strands, LangGraph ou un autre outil, et n'importe quel modèle. Il s'ajuste seul et ne facture le CPU que quand il travaille, pas pendant l'attente du modèle. Lambda s'arrête bien plus tôt et ne garde pas la session. À l'examen, « héberger un agent, isolé, longue durée » le désigne.",
+        "what": "L'hébergement des agents, une microVM isolée par session, ou des Instances EC2.",
+        "more": "Tu apportes ton code, avec Strands, LangGraph ou un autre outil, et n'importe quel modèle. Il s'ajuste seul et ne facture le CPU que quand il travaille, pas pendant l'attente du modèle. Une fonction Lambda classique s'arrête après 15 minutes et ne garde pas la session. À l'examen, « héberger un agent, isolé, longue durée » le désigne.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html"
       },
       {
         "group": "Exécution",
         "name": "Runtime session",
-        "what": "Une microVM isolée par utilisateur, 8 heures au plus.",
-        "more": "Donne un identifiant de session différent à chaque conversation : la mémoire et les fichiers ne peuvent pas passer d'un client à l'autre. Elle se ferme après 15 minutes sans activité par défaut, et tout est effacé. Pour garder un souvenir, écris-le dans AgentCore Memory. Un même client peut avoir plusieurs sessions.",
+        "what": "Une microVM isolée par session, 8 heures au plus (14 jours sur Instances).",
+        "more": "Donne un identifiant de session différent à chaque conversation : la mémoire et les fichiers ne peuvent pas passer d'un client à l'autre. Par défaut, elle se ferme après 15 minutes sans activité et tout est effacé ; un stockage de session peut garder les fichiers. Pour garder un souvenir, écris-le dans AgentCore Memory. Un même client peut avoir plusieurs sessions.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html"
       },
       {
@@ -12276,7 +12276,7 @@
         "group": "Exécution",
         "name": "AgentCore Code Interpreter",
         "what": "Un bac à sable où l'agent exécute du code.",
-        "more": "Un modèle compte mal ; il écrit très bien un petit programme Python qui compte juste. Le code tourne à l'écart, avec des bibliothèques de données et sans accès à tes systèmes. On peut fermer le réseau. Ne lance jamais du code écrit par un modèle dans ta propre application : c'est l'intérêt de ce bac à sable.",
+        "more": "Un modèle compte mal ; il écrit très bien un petit programme Python qui compte juste. Le code tourne à l'écart, avec des bibliothèques de données et sans accès à tes systèmes, sauf si tu l'ouvres avec un rôle IAM ou un VPC. On peut fermer le réseau. Ne lance jamais du code écrit par un modèle dans ta propre application : c'est l'intérêt de ce bac à sable.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html"
       },
       {
@@ -12338,7 +12338,7 @@
       {
         "group": "Mémoire",
         "name": "Memory strategy",
-        "what": "Ce que la mémoire extrait : faits, préférences ou résumés.",
+        "what": "Ce que la mémoire extrait : faits, préférences, résumés ou épisodes.",
         "more": "Sans stratégie, rien ne passe de la session à la mémoire longue. Choisis seulement celles qui servent : préférences pour un vendeur, résumé pour un support. Chacune range dans un namespace, par exemple par client. On peut changer le prompt d'extraction, ou écrire sa propre logique. Chaque extraction utilise un modèle, donc coûte.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html"
       },
@@ -12374,7 +12374,7 @@
         "group": "Droits",
         "name": "Token vault",
         "what": "Le coffre qui garde les jetons OAuth et les clés d'API.",
-        "more": "Le jeton d'un utilisateur n'est remis qu'à l'agent et à l'utilisateur concernés. Il est chiffré avec KMS, y compris avec ta clé. L'utilisateur ne redonne pas son accord à chaque fois, car le jeton est renouvelé. Le modèle ne le voit jamais : un prompt malveillant ne peut donc pas le faire dire.",
+        "more": "Le jeton d'un utilisateur n'est remis qu'à l'agent et à l'utilisateur concernés. Il est chiffré avec KMS, y compris avec ta clé. L'utilisateur ne redonne pas son accord à chaque fois, car le jeton est renouvelé. Ton code reçoit le jeton : ne le mets jamais dans le prompt, pour qu'un prompt malveillant ne puisse pas le faire dire.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
       },
       {
@@ -12481,7 +12481,7 @@
       {
         "part": "choisir",
         "q": "Runtime ou Lambda pour un agent ?",
-        "a": "Runtime : sessions isolées jusqu'à 8 heures, adaptées aux agents. Lambda : outils courts et sans état."
+        "a": "Runtime : sessions isolées, jusqu'à 8 heures sur microVM ou 14 jours sur Instances, adaptées aux agents. Lambda : outils courts et sans état."
       },
       {
         "part": "choisir",
@@ -12496,7 +12496,7 @@
       {
         "part": "assembler",
         "q": "Que faire avec des centaines d'outils ?",
-        "a": "Active la recherche sémantique de la gateway : l'agent ne reçoit que les outils utiles, donc moins de tokens et d'erreurs."
+        "a": "Active la recherche sémantique à la création de la gateway : l'agent ne reçoit que les outils utiles, donc moins de tokens et d'erreurs."
       },
       {
         "part": "choisir",
@@ -12615,7 +12615,7 @@
         "group": "Inférence",
         "name": "Model",
         "what": "Les artefacts S3 et l'image de conteneur qui servent à prédire.",
-        "more": "C'est une fiche : où sont les poids dans S3, quelle image les charge, quel rôle IAM. La créer ne coûte rien et ne sert encore aucune prédiction. La même fiche sert à un endpoint ou à un batch transform. Peu utilisée seule, elle se crée d'ordinaire depuis le Model Registry, pour savoir d'où vient la version.",
+        "more": "C'est une fiche : où sont les poids dans S3, quelle image les charge, quel rôle IAM. La créer ne sert encore aucune prédiction. La même fiche sert à un endpoint ou à un batch transform. Elle peut se créer depuis une version du Model Registry, pour savoir d'où vient la version.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-deploy-models.html"
       },
       {
@@ -12629,7 +12629,7 @@
         "group": "Inférence",
         "name": "Real-time endpoint",
         "what": "Une réponse immédiate, sur des instances allumées.",
-        "more": "Il répond en millisecondes, mais se paie jour et nuit. Limites : environ 25 Mo par demande et 60 secondes de calcul. Ajoute un auto scaling sur le nombre d'appels par instance, et au moins deux instances dans deux AZ. Trafic rare : serverless. Gros fichiers ou calcul long : asynchronous. Aucune urgence : batch.",
+        "more": "Il répond en millisecondes, mais se paie jour et nuit. Limites : environ 25 Mo par demande et 60 secondes de calcul (8 minutes en streaming). Ajoute un auto scaling sur le nombre d'appels par instance, et au moins deux instances dans deux AZ. Trafic rare : serverless. Gros fichiers ou calcul long : asynchronous. Aucune urgence : batch.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints.html"
       },
       {
@@ -12664,7 +12664,7 @@
         "group": "Inférence",
         "name": "Shadow variant",
         "what": "Reçoit une copie du trafic pour tester un modèle sans effet visible.",
-        "more": "Elle reçoit les mêmes demandes, mais ses réponses sont seulement enregistrées : le client ne voit que l'ancien modèle. On vérifie ainsi latence, erreurs et résultats en conditions réelles. Il faut payer ses instances en plus. Elle ne montre pas l'effet sur les ventes, puisque personne ne voit la réponse : c'est le rôle du test A/B.",
+        "more": "Elle reçoit les mêmes demandes, mais ses réponses sont écartées ou enregistrées : le client ne voit que l'ancien modèle. On vérifie ainsi latence, erreurs et résultats en conditions réelles. Il faut payer ses instances en plus. Elle ne montre pas l'effet sur les ventes, puisque personne ne voit la réponse : c'est le rôle du test A/B.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html"
       },
       {
@@ -12734,14 +12734,14 @@
         "group": "Entraînement",
         "name": "JumpStart",
         "what": "Le catalogue de modèles prêts à déployer ou à adapter.",
-        "more": "En quelques clics, un modèle ouvert est déployé dans ton compte et ton VPC, ou adapté à tes données. Tu gardes la main sur l'instance, et tu la paies à l'heure. Bedrock, lui, se paie aux jetons, sans instance. À l'examen, « contrôle de l'infrastructure » mène à JumpStart, « le moins d'effort » à Bedrock.",
+        "more": "En quelques clics, un modèle ouvert est déployé dans ton compte (et dans ton VPC si tu l'indiques), ou adapté à tes données. Tu gardes la main sur l'instance, et tu la paies à l'heure. Bedrock, lui, se paie aux jetons, sans instance. À l'examen, « contrôle de l'infrastructure » mène à JumpStart, « le moins d'effort » à Bedrock.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/studio-jumpstart.html"
       },
       {
         "group": "Données et gouvernance",
         "name": "SageMaker domain",
         "what": "L'espace de travail d'une équipe, avec utilisateurs et réseau.",
-        "more": "Chaque personne a un profil, avec son rôle IAM et ses fichiers sur EFS ou EBS. La connexion passe par IAM ou IAM Identity Center. Le mode « VPC only » fait passer tout le trafic par ton réseau : il faut alors des endpoints vers S3 et SageMaker. Active l'arrêt automatique des applications oubliées.",
+        "more": "Chaque personne a un profil, avec son rôle IAM et ses fichiers sur EFS ou EBS. La connexion passe par IAM ou IAM Identity Center. Le mode « VPC only » fait passer tout le trafic par ton réseau : il faut alors des endpoints vers S3 et SageMaker, ou une NAT gateway. Active l'arrêt automatique des applications oubliées.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/gs-studio-onboard.html"
       },
       {
@@ -12790,7 +12790,7 @@
         "group": "Données et gouvernance",
         "name": "SageMaker Pipelines",
         "what": "L'enchaînement automatisé, de la donnée au modèle.",
-        "more": "Préparer, entraîner, évaluer, puis enregistrer le modèle seulement si la note dépasse le seuil : chaque exécution est tracée et peut être rejouée. Une étape sans changement est reprise du cache. Il est gratuit : on paie les jobs. CodePipeline livre du code ; pour mêler d'autres services AWS, prends Step Functions.",
+        "more": "Préparer, entraîner, évaluer, puis enregistrer le modèle seulement si la note dépasse le seuil : chaque exécution est tracée et peut être rejouée. Si tu actives le cache, une étape sans changement est reprise. Il est gratuit : on paie les jobs. CodePipeline livre du code ; pour mêler d'autres services AWS, prends Step Functions.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-overview.html"
       }
     ],
@@ -12808,7 +12808,7 @@
       {
         "part": "retenir",
         "q": "Peut-on descendre à zéro instance ?",
-        "a": "Oui en asynchrone, et en temps réel avec des inference components ; les requêtes échouent alors jusqu'au redémarrage. Le serverless ne facture rien au repos."
+        "a": "Oui. En asynchrone, les requêtes attendent en file ; en temps réel avec des inference components, elles échouent jusqu'au redémarrage. Le serverless ne facture rien au repos, sauf concurrence provisionnée."
       },
       {
         "part": "assembler",
