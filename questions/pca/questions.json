@@ -539,7 +539,7 @@
    "resources without such a key to be rejected"
   ],
   "takeaway": "CMEK à grande échelle : Autokey pour créer, une contrainte d'organisation pour imposer.",
-  "twist": "Et pour les buckets qui existent déjà ? La contrainte ne les touche pas : il faut leur donner une clé et réécrire les objets.",
+  "twist": "Et pour les buckets qui existent déjà ? Les objets déjà stockés ne changent pas, mais tout nouvel objet sans clé est refusé : donne une clé par défaut au bucket, puis réécris les anciens.",
   "doc": "https://docs.cloud.google.com/kms/docs/autokey-overview"
  },
  {
@@ -960,7 +960,7 @@
    "change every day",
    "default run.app address"
   ],
-  "takeaway": "Cloud Armor ne protège que ce qui passe par le répartiteur : limite le débit, et ferme l'accès direct.",
+  "takeaway": "Devant Cloud Run, Cloud Armor ne voit que ce qui passe par le répartiteur : limite le débit, et ferme l'accès direct.",
   "twist": "Et si l'attaque venait de dizaines de milliers d'adresses, avec peu d'essais chacune ? La protection adaptative aiderait à la reconnaître.",
   "doc": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview"
  },
@@ -993,7 +993,7 @@
     "id": "d",
     "ok": true,
     "text": "Use four links in two metropolitan areas, with two different edge availability domains in each area, and global dynamic routing.",
-    "why": "C'est la forme décrite par Google pour 99,99 % : aucune maintenance ni perte de ville ne coupe tout."
+    "why": "Quatre liens donnent 99,99 %, et les deux villes couvrent la perte de l'une d'elles."
    }
   ],
   "clues": [
@@ -1001,7 +1001,7 @@
    "availability guarantee of 99.99%",
    "whole metropolitan area is lost"
   ],
-  "takeaway": "Interconnect à 99,99 % : deux villes, deux domaines de disponibilité dans chacune.",
+  "takeaway": "Interconnect à 99,99 % : quatre liens. Pour survivre à la perte d'une ville, deux villes et deux domaines dans chacune.",
   "twist": "Et pour une application interne moins critique ? Deux liens dans deux domaines d'une même ville, pour 99,9 %.",
   "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability"
  },
@@ -1930,7 +1930,7 @@
   "domain": 4,
   "task": "4.2",
   "topic": "Facture d'analyse",
-  "stem": "A retailer pays for BigQuery on demand, and its bill tripled in two months. One table of 90 TB holds five years of sales. Most queries only need the last seven days of one store, but the logs show that each of them reads the whole table. Analysts often write SELECT * with LIMIT 100 to look at the data. The retailer wants to cut the cost without changing the tools of the analysts and without copying data. What should you do first?",
+  "stem": "A retailer pays for BigQuery on demand, and its bill tripled in two months. One table of 90 TB holds five years of sales. Most queries only need the last seven days of one store, but the logs show that each of them reads the whole table. Analysts often write SELECT * with LIMIT 100 to look at the data. The retailer wants to cut the cost without changing the tools of the analysts, and accepts one maintenance window this weekend. What should you do first?",
   "options": [
    {
     "id": "a",
@@ -1942,7 +1942,7 @@
     "id": "b",
     "ok": true,
     "text": "Partition the table by sale date, cluster it by store, and require a filter on the partition column.",
-    "why": "Une requête de sept jours lit alors sept partitions, triées par magasin. Le filtre obligatoire arrête les lectures complètes."
+    "why": "Une requête de sept jours lit alors sept partitions, triées par magasin. Le filtre obligatoire arrête les lectures complètes. La table se recrée une fois, par une requête."
    },
    {
     "id": "c",
@@ -2094,5 +2094,216 @@
   "takeaway": "Un message qui ne passera jamais : sujet de rebut, alerte, correction, puis nouvelle publication.",
   "twist": "Et comment éviter le mauvais format dès l'envoi ? Un schéma sur le sujet refuserait le message chez l'émetteur.",
   "doc": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+ },
+ {
+  "id": "p6-09",
+  "domain": 6,
+  "task": "6.2",
+  "topic": "Alertes trop nombreuses",
+  "stem": "An online pharmacy runs its shop on Cloud Run and Cloud SQL. The on-call team receives about 80 alerts each night, mostly because the CPU use of an instance goes above 70% for a minute. Last week the team ignored an alert, and customers could not pay for two hours. Management defined an objective of 99.9% successful payments over 28 days. The team wants to be woken up only when customers are really affected, and early enough to react. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Raise the CPU threshold of the alerts from 70% to 95%, and send the notifications to a second person if the first does not answer.",
+    "why": "Le processeur ne dit pas si les clients peuvent payer."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Send an alert for each failed payment, with a link to the log entry, so that no problem of a customer is missed.",
+    "why": "Quelques échecs sont normaux et permis par l'objectif : ce serait pire que 80 alertes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a dashboard with the CPU, the memory and the payments, and ask the on-call person to look at it every hour of the night.",
+    "why": "Un humain qui regarde un écran la nuit manque l'incident."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Define an SLO on the share of successful payments, and alert when the error budget burns much faster than planned.",
+    "why": "L'alerte suit ce que vivent les clients et part bien avant que l'objectif soit manqué."
+   }
+  ],
+  "clues": [
+   "mostly because the CPU use",
+   "99.9% successful payments",
+   "only when customers are really affected"
+  ],
+  "takeaway": "Alerte sur ce que vit l'utilisateur : la vitesse à laquelle le budget d'erreur se consomme.",
+  "twist": "Et si le budget se consommait lentement, sur plusieurs jours ? Un ticket pour la journée suffirait, sans réveil.",
+  "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
+ },
+ {
+  "id": "p4-05",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Plan de reprise au juste prix",
+  "stem": "An event company runs a booking application on Cloud Run, with a Cloud SQL database, in one region. The board wants a plan for the loss of the whole region. It accepts up to one hour of downtime and the loss of a few minutes of bookings. The budget does not allow two complete environments that run all the time. The infrastructure is already described in Terraform. Which plan should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on high availability for Cloud SQL, and set a minimum number of Cloud Run instances in the current region.",
+    "why": "Cela protège d'une zone perdue, pas de la région."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Keep a cross-region Cloud SQL read replica, deploy Cloud Run in the second region with no minimum instances, and rehearse the promotion of the replica.",
+    "why": "Le réplica limite la perte à peu de chose, Cloud Run au repos ne coûte presque rien, et l'essai prouve l'heure."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Store a daily database backup in a second region, and run Terraform there when the disaster happens.",
+    "why": "On perdrait jusqu'à un jour de réservations, pour quelques minutes permises."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Move the database to a multi-region Spanner instance, and run the application at full size in both regions.",
+    "why": "Aucune perte, mais c'est plus que la demande et au-dessus du budget."
+   }
+  ],
+  "clues": [
+   "up to one hour of downtime",
+   "loss of a few minutes of bookings",
+   "does not allow two complete environments"
+  ],
+  "takeaway": "Pars du RTO et du RPO : le bon plan est le moins cher qui les tient, et il a été essayé.",
+  "twist": "Et si une journée de perte était acceptable ? La sauvegarde copiée dans une autre région, avec Terraform, suffirait.",
+  "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
+ },
+ {
+  "id": "p6-10",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Journaux d'audit centralisés",
+  "stem": "A financial group has 200 projects in one organization, and creates new ones every week. The auditors require that all of the audit logs are kept for seven years in Europe, in a place where the project owners cannot delete them. The security team wants to query the logs of all the projects from one point. Today, each team is asked to configure the export of its own project, and 30 projects have none. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create an aggregated sink on the organization that routes the audit logs to a locked log bucket in a European region, in a project of the security team.",
+    "why": "Le récepteur couvre tous les projets, même futurs. Le bucket verrouillé impose la durée, hors de portée des équipes."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Set the retention of the _Default log bucket to seven years in each project with a script that runs every week.",
+    "why": "Les propriétaires de projet pourraient le changer, et il faudrait interroger 200 endroits."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Send a reminder to the 30 teams, and ask each of them to create a sink to a Cloud Storage bucket in its own project.",
+    "why": "Les journaux resteraient chez ceux qu'ils doivent surveiller, et l'oubli reviendrait."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add the 200 projects to the metrics scope of a monitoring project, and turn on alerts for the changes of permissions.",
+    "why": "Une portée de métriques montre des métriques ; elle ne conserve pas de journaux."
+   }
+  ],
+  "clues": [
+   "creates new ones every week",
+   "project owners cannot delete them",
+   "from one point"
+  ],
+  "takeaway": "Journaux de toute l'organisation : récepteur agrégé vers un bucket verrouillé dans un projet à part.",
+  "twist": "Et si les journaux n'étaient presque jamais lus ? Cloud Storage en classe Archive, avec Bucket Lock, coûterait moins.",
+  "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
+ },
+ {
+  "id": "p5-02",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "API pour les partenaires",
+  "stem": "A freight company wants to open its tracking data to 300 partners. The data comes from an old SOAP service that nobody dares to change. Partners expect a REST API with JSON, documentation, and a page where they can register and get their own key. The company plans three offers with different quotas, and wants to charge the partners by usage. It wants to replace the old service later without any change for the partners. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Publish the SOAP service behind a global external Application Load Balancer, with a Cloud Armor rate limit for each IP address.",
+    "why": "Les partenaires recevraient toujours du SOAP, sans clé, offre ni portail."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Deploy API Gateway in front of the SOAP service, and send an API key by email to each of the partners.",
+    "why": "Il ne fournit ni portail, ni offres, ni facturation, et ne traduit pas le SOAP."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Use Apigee to expose a REST proxy that translates the SOAP calls, with API products, a developer portal and monetization.",
+    "why": "Apigee couvre traduction, offres, portail et vente. Le système derrière peut changer sans que le partenaire le voie."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Give the partners read access to a BigQuery dataset, and refresh it every hour with the data of the SOAP service.",
+    "why": "Ce n'est pas une API, et les partenaires dépendraient du format de tes tables."
+   }
+  ],
+  "clues": [
+   "old SOAP service",
+   "register and get their own key",
+   "charge the partners by usage"
+  ],
+  "takeaway": "Partenaires, portail, offres, façade devant un système ancien : Apigee.",
+  "twist": "Et pour trois API internes sur Cloud Run, sans vente ? API Gateway suffirait, à moindre coût.",
+  "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+ },
+ {
+  "id": "p5-03",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Gestes à la main",
+  "stem": "A company describes its infrastructure with Terraform, and engineers run the commands from their laptops. Last month, two engineers applied changes at the same time and damaged the state file, which is stored in the Git repository. During an incident, another engineer changed a firewall rule in the console, and the next Terraform run removed the change. The company wants one reviewed path for every change, and does not want to maintain a server for it. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Move the state file to a shared folder on Filestore, and ask the engineers to announce each change in a chat room.",
+    "why": "Une annonce n'empêche pas deux exécutions en même temps, et rien n'est relu."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Run the Terraform configurations with Infrastructure Manager from the reviewed main branch of the repository.",
+    "why": "Un seul chemin, un état gardé et verrouillé par le service, et aucun serveur à tenir."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Give every engineer the Owner role on the production project, so that a change never fails halfway through.",
+    "why": "Plus de droits, c'est plus de gestes hors du chemin prévu."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Remove the write access of the engineers in production, with a temporary logged access for emergencies that is then reported in the code.",
+    "why": "Le geste d'urgence reste possible, visible, et n'est plus effacé au passage suivant."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Convert the Terraform configurations to Deployment Manager templates, because this service is managed by Google.",
+    "why": "Deployment Manager n'a plus de support depuis 2026."
+   }
+  ],
+  "clues": [
+   "applied changes at the same time",
+   "changed a firewall rule in the console",
+   "does not want to maintain a server"
+  ],
+  "takeaway": "Un seul chemin vers la production : code relu, exécution gérée, accès humain temporaire.",
+  "twist": "Et comment repérer un changement fait quand même à la main ? Un plan Terraform lancé chaque nuit montrerait l'écart.",
+  "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
  }
 ]

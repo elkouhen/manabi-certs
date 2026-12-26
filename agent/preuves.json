@@ -17628,6 +17628,18 @@
    "quote": "Patch compliance reporting, which provides insights on the patch status of your VM instances across Windows and Linux distributions."
   }
  ],
+ "faq/gcp-gce/items/Comment déployer une version sans perdre de capacité ?": [
+  {
+   "claim": "maxUnavailable à 0, la VM neuve est prête avant",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "set the maxUnavailable value to 0 and the maxSurge value to greater than 0. With these settings, Compute Engine removes each old machine only after its replacement new machine is created and running."
+  },
+  {
+   "claim": "Au moins une VM par zone si le groupe est régional",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "the fixed number must be either 0 or equal to or greater than the number of zones associated with the regional MIG."
+  }
+ ],
  "faq/gcp-gce/items/Comment ouvrir SSH sans clé ni IP externe ?": [
   {
    "claim": "OS Login pour l'identité et les droits, sans clé",
@@ -17881,6 +17893,18 @@
    "quote": "A compute instance can remain in the SUSPENDED state for up to 60 days. After that time, Compute Engine changes the compute instance state to TERMINATED."
   }
  ],
+ "faq/gcp-gce/numbers/La remise automatique la plus forte pour un usage soutenu sur le mois, sur N1. Elle est plus faible sur N2.": [
+  {
+   "claim": "30 % au plus",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "you can get up to a 30% net discount off of the resource cost for virtual machine (VM) instances that run the entire month."
+  },
+  {
+   "claim": "Remise de 20 % ou 30 % selon la machine",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "Compute Engine offers a maximum monthly SUD percentage of either 20% or 30% depending on the resource and machine types."
+  }
+ ],
  "faq/gcp-gce/numbers/La remise maximale d'une VM Spot sur le prix à la demande.": [
   {
    "claim": "91 % : la remise maximale d'une VM Spot sur le prix à la demande",
@@ -17893,6 +17917,13 @@
    "claim": "2 zones où un disque régional écrit chaque donnée",
    "url": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk",
    "quote": "Regional Persistent Disk and Hyperdisk Balanced High Availability synchronously replicate data between two zones in the same region and ensure HA for disk data for up to one zonal failure."
+  }
+ ],
+ "faq/gcp-gce/numbers/Le temps maximal laissé à une VM Spot pour s'arrêter, sans garantie.": [
+  {
+   "claim": "Au plus 30 secondes, sans garantie",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "The shutdown period for Spot VMs is best effort and up to 30 seconds, which is shorter than the shutdown period for other instances."
   }
  ],
  "faq/gcp-gce/objects/Autoréparation": [
@@ -18096,6 +18127,28 @@
    "claim": "Une image se partage entre projets",
    "url": "https://docs.cloud.google.com/compute/docs/images/managing-access-custom-images",
    "quote": "When you create custom images, you can share these images with other users from other projects within the organization."
+  }
+ ],
+ "faq/gcp-gce/objects/Local SSD": [
+  {
+   "claim": "Données temporaires seulement",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "Because Local SSD is suitable only for temporary storage, you must store data that isn't temporary or ephemeral in nature on a Hyperdisk or Persistent Disk volume."
+  },
+  {
+   "claim": "Les données peuvent disparaître à l'arrêt",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "all data on the Local SSD may be lost if the instance stops or is terminated for any reason."
+  },
+  {
+   "claim": "Pas de snapshot",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "You can't back up Local SSD disks with snapshots, clones, machine images, or images."
+  },
+  {
+   "claim": "tempdb",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "Temporary data storage like for the tempdb system database for Microsoft SQL Server"
   }
  ],
  "faq/gcp-gce/objects/Migration à chaud": [
@@ -19466,6 +19519,13 @@
    "quote": "You can configure Pods in any way that you want, such as by enabling privileged mode."
   }
  ],
+ "faq/gcp-gke/items/Cluster régional ou zonal ?": [
+  {
+   "claim": "Régional pour la production ; pour un test, régional avec des nœuds dans une zone",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "For production workloads, use regional clusters because they generally offer higher availability than zonal clusters. For development environments, use regional clusters with zonal node pools."
+  }
+ ],
  "faq/gcp-gke/items/Comment administrer un cluster privé sans bastion ?": [
   {
    "claim": "Sans bastion, avec le point d'accès DNS",
@@ -19505,6 +19565,35 @@
    "claim": "la configuration vit dans Git",
    "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
    "quote": "You can use a Git repository, OCI image, or Helm chart as your source of truth."
+  }
+ ],
+ "faq/gcp-gke/items/Comment restaurer une application avec ses données ?": [
+  {
+   "claim": "Garde les ressources Kubernetes et les disques persistants",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "which extracts Kubernetes configuration manifests and initiates Persistent Disk volume snapshots."
+  },
+  {
+   "claim": "Restaure dans un autre cluster",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "You can back up workloads from one cluster and restore them into another cluster."
+  },
+  {
+   "claim": "Filestore à part",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "Storage volume types other than Persistent Disk persistent volumes, such as NFS shares or Google Cloud NetApp Volumes instances."
+  }
+ ],
+ "faq/gcp-gke/items/Comment utiliser Spot sans risquer l'arrêt du service ?": [
+  {
+   "claim": "GKE essaie dans l'ordre de préférence",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes",
+   "quote": "If the most preferred configuration is unavailable, GKE automatically chooses the next configuration in the hierarchy."
+  },
+  {
+   "claim": "Un PodDisruptionBudget n'empêche pas la reprise",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "Reclamation of Spot VMs is involuntary and is not covered by the guarantees of PodDisruptionBudgets."
   }
  ],
  "faq/gcp-gke/items/Comment éviter une mise à jour pendant les soldes ?": [
@@ -19692,11 +19781,72 @@
    "quote": "Zonal clusters have a single control plane in a single zone."
   }
  ],
+ "faq/gcp-gke/numbers/Le quota par région dans un projet, et autant de clusters zonaux par zone.": [
+  {
+   "claim": "100 clusters par région, et autant de clusters zonaux par zone",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/quotas",
+   "quote": "Zonal clusters: 100 per zone Regional clusters: 100 per region"
+  }
+ ],
  "faq/gcp-gke/numbers/Où GKE place par défaut les nœuds d'un cluster régional.": [
   {
    "claim": "3 zones par défaut pour les nœuds d'un cluster régional",
    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
    "quote": "By default, GKE replicates each node pool across three zones of the control plane's region."
+  }
+ ],
+ "faq/gcp-gke/objects/Autopilot": [
+  {
+   "claim": "Google gère les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "GKE Autopilot is a mode of operation in GKE in which Google manages your infrastructure configuration, including your nodes, scaling, security, and other preconfigured settings."
+  },
+  {
+   "claim": "Choix conseillé par Google",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "Autopilot clusters are the recommended way to use GKE, because the entire cluster uses Google's best practices by default."
+  },
+  {
+   "claim": "Refuse les pods privilégiés par défaut",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-security",
+   "quote": "Autopilot blocks privileged containers by default."
+  },
+  {
+   "claim": "Accepte les GPU",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "Request GPUs in a ComputeClass or in your workload manifest."
+  },
+  {
+   "claim": "Accepte Spot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "You can request Spot VMs for your workloads in both Standard and Autopilot mode by using ComputeClasses or node selectors."
+  }
+ ],
+ "faq/gcp-gke/objects/Autoscaler de cluster": [
+  {
+   "claim": "Demandes des pods, pas l'usage réel",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "Cluster autoscaler makes these scaling decisions based on the resource requests (rather than actual resource utilization) of Pods running on that node pool's nodes."
+  },
+  {
+   "claim": "Pool par pool, minimum et maximum",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "Cluster autoscaler works per node pool. When you configure a node pool with cluster autoscaler, you specify a minimum and maximum size for the node pool."
+  },
+  {
+   "claim": "Un pod sans demande le trompe",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "If your nodes are experiencing shortages because your Pods have requested or defaulted to insufficient resources, the cluster autoscaler does not correct the situation."
+  },
+  {
+   "claim": "Rien à régler en Autopilot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "In Autopilot clusters, GKE automatically provisions and scales node pools through node pool auto-creation without manual node management."
+  },
+  {
+   "claim": "GKE essaie dans l'ordre de préférence",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes",
+   "quote": "If the most preferred configuration is unavailable, GKE automatically chooses the next configuration in the hierarchy."
   }
  ],
  "faq/gcp-gke/objects/Autoscaling horizontal (HPA)": [
@@ -19738,6 +19888,28 @@
    "quote": "don't use the horizontal Pod autoscaler together with standard vertical Pod autoscaler on CPU or memory"
   }
  ],
+ "faq/gcp-gke/objects/Backup for GKE": [
+  {
+   "claim": "Garde les ressources Kubernetes et les disques persistants",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "which extracts Kubernetes configuration manifests and initiates Persistent Disk volume snapshots."
+  },
+  {
+   "claim": "Restaure dans un autre cluster",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "You can back up workloads from one cluster and restore them into another cluster."
+  },
+  {
+   "claim": "Filestore à part",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "Storage volume types other than Persistent Disk persistent volumes, such as NFS shares or Google Cloud NetApp Volumes instances."
+  },
+  {
+   "claim": "Sur un calendrier",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "You can also schedule automated backups to run on recurring schedules so that you can recover workloads quickly during an outage."
+  }
+ ],
  "faq/gcp-gke/objects/Canal de publication": [
   {
    "claim": "Regular convient à la plupart",
@@ -19763,6 +19935,50 @@
    "claim": "Rapid n'est pas couvert par la garantie",
    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
    "quote": "As Rapid channel provides the newest GKE versions, these versions are excluded from the GKE SLA and may contain issues without known workarounds."
+  }
+ ],
+ "faq/gcp-gke/objects/Cluster régional": [
+  {
+   "claim": "Régional pour la production ; pour un test, régional avec des nœuds dans une zone",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "For production workloads, use regional clusters because they generally offer higher availability than zonal clusters. For development environments, use regional clusters with zonal node pools."
+  },
+  {
+   "claim": "On ne change pas de type après la création",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "a zonal cluster can't become a regional cluster, and a regional cluster can't become a zonal cluster."
+  },
+  {
+   "claim": "Zonal : plus de gestion si la zone tombe ou pendant la mise à jour",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview",
+   "quote": "However, the cluster, its nodes, and its workloads can't be configured until the control plane is available."
+  },
+  {
+   "claim": "Régional : accès pendant la mise à jour",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters",
+   "quote": "so you can access your control plane even during upgrades."
+  },
+  {
+   "claim": "Nœuds demandés par zone, trois fois plus au total",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters",
+   "quote": "consists of nine nodes (three per zone) spread evenly across three zones in a region."
+  }
+ ],
+ "faq/gcp-gke/objects/ComputeClass": [
+  {
+   "claim": "GKE essaie dans l'ordre de préférence",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes",
+   "quote": "If the most preferred configuration is unavailable, GKE automatically chooses the next configuration in the hierarchy."
+  },
+  {
+   "claim": "La migration active est une option",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes",
+   "quote": "Configure active migration to higher priority nodes: optionally, tell GKE to move workloads to more preferred nodes as hardware becomes available."
+  },
+  {
+   "claim": "Marche en Autopilot et en Standard",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes",
+   "quote": "ComputeClasses are available to use in GKE Autopilot mode and GKE Standard mode"
   }
  ],
  "faq/gcp-gke/objects/Config Sync": [
@@ -20055,6 +20271,28 @@
    "claim": "Certaines charges en mode Autopilot",
    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode",
    "quote": "If your cluster is a Standard cluster, you can run specific workloads in Autopilot mode."
+  }
+ ],
+ "faq/gcp-gke/objects/Volume persistant": [
+  {
+   "claim": "Monté par un seul nœud en écriture",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes",
+   "quote": "ReadWriteOnce: The volume can be mounted as read-write by a single node."
+  },
+  {
+   "claim": "Filestore pour un partage",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes",
+   "quote": "Filestore is the recommended solution for multi-writer shared file access on GKE."
+  },
+  {
+   "claim": "Disque régional pour repartir dans une autre zone",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes",
+   "quote": "Kubernetes can failover workloads using the volume to the other zone."
+  },
+  {
+   "claim": "Base gérée souvent préférable",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/database-options",
+   "quote": "Managed databases require less effort to maintain and operate than a database that you deploy directly in Kubernetes."
   }
  ],
  "faq/gcp-gke/objects/Workload Identity Federation for GKE": [
@@ -21075,6 +21313,43 @@
    "quote": "Depending on your organization policy configuration, these service accounts might be automatically granted the Editor role (roles/editor) on your Google Cloud project"
   }
  ],
+ "faq/gcp-iam/objects/Service agent": [
+  {
+   "claim": "Créé et géré par Google",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "Service accounts that are created and managed by Google Cloud, and that allow services to access resources on your behalf."
+  },
+  {
+   "claim": "Apparaît après l'activation d'une API",
+   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
+   "quote": "then Google Cloud creates the service agent at some point after you activate and use the API."
+  },
+  {
+   "claim": "Reçoit souvent seul son rôle",
+   "url": "https://docs.cloud.google.com/iam/docs/create-service-agents",
+   "quote": "Sometimes, these service agents are also automatically granted roles that allow them to create and access resources on your behalf."
+  },
+  {
+   "claim": "Ne jamais donner ce rôle à une personne",
+   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
+   "quote": "Do not grant service agent roles to any principals except service agents."
+  },
+  {
+   "claim": "Ne pas retirer le sien",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-types",
+   "quote": "If you revoke these roles in a way that is not suggested by a role recommendation, some Google Cloud services will no longer work."
+  },
+  {
+   "claim": "Accès à la clé Cloud KMS à donner à la main",
+   "url": "https://docs.cloud.google.com/kms/docs/using-other-products",
+   "quote": "on the CMEK key to the service account for the service."
+  },
+  {
+   "claim": "Accès à un autre projet",
+   "url": "https://docs.cloud.google.com/eventarc/docs/use-cross-project-service-account",
+   "quote": "This permits the service agent to manage the cross-project access for the service account."
+  }
+ ],
  "faq/gcp-iam/objects/Tag": [
   {
    "claim": "Une clé et une valeur",
@@ -21184,6 +21459,619 @@
    "claim": "Un nom peut être repris",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
    "quote": "If you delete your GitHub repository or GitHub organization, someone may be able to claim that same name and establish an identity."
+  }
+ ],
+ "faq/gcp-nosql/architectures/Application mobile hors ligne": [
+  {
+   "claim": "L'application lit et écrit hors ligne",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "You can write, read, listen to, and query the cached data on mobile devices or in a web browser."
+  },
+  {
+   "claim": "Les écritures partent au retour du réseau",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "When the device comes back online, Firestore synchronizes any local changes made by your app to the Firestore backend."
+  }
+ ],
+ "faq/gcp-nosql/architectures/Cache devant une base": [
+  {
+   "claim": "L'application regarde le cache, puis la base si la réponse manque ou a expiré",
+   "url": "https://docs.cloud.google.com/appengine/docs/standard/using-memorystore",
+   "quote": "Subsequent requests can check the cache and only query the database if the results are absent or have expired."
+  }
+ ],
+ "faq/gcp-nosql/architectures/Mesures de capteurs": [
+  {
+   "claim": "Pub/Sub, puis Dataflow, puis Bigtable",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "You can then use a stream processing tool, such as Dataflow, which delivers the events to databases."
+  },
+  {
+   "claim": "Bigtable pour des mesures",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "Internet of Things data, such as usage reports from energy meters and home appliances."
+  },
+  {
+   "claim": "Date inversée pour lire d'abord les dernières mesures",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "If you usually retrieve the most recent records first in your queries, a pattern to consider is using reversed timestamps in the row key."
+  }
+ ],
+ "faq/gcp-nosql/intro": [
+  {
+   "claim": "Bigtable pour d'énormes volumes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "enabling you to store terabytes or even petabytes of data. Bigtable is ideal for storing large amounts of single-keyed data with low latency."
+  },
+  {
+   "claim": "Firestore pour les applications mobiles et web",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/overview",
+   "quote": "Firestore also supports (but doesn't require) integration with the Firebase mobile and web app development platform."
+  },
+  {
+   "claim": "Memorystore pour le cache",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/redis-overview",
+   "quote": "Memorystore for Redis provides low latency access and high throughput for heavily accessed data, compared to accessing the data from a disk based backend store."
+  }
+ ],
+ "faq/gcp-nosql/items/Bigtable comprend-il le SQL ?": [
+  {
+   "claim": "Bigtable accepte des requêtes SQL",
+   "url": "https://docs.cloud.google.com/bigtable/docs/introduction-sql",
+   "quote": "In addition to its Admin and Data APIs, Bigtable supports SQL queries."
+  },
+  {
+   "claim": "Pas une base relationnelle, ni jointure, ni transaction entre lignes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Bigtable is a key/value store, not a relational store. It does not support joins, and transactions are supported only within a single row."
+  }
+ ],
+ "faq/gcp-nosql/items/Bigtable ou BigQuery ?": [
+  {
+   "claim": "Bigtable pour d'énormes volumes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "enabling you to store terabytes or even petabytes of data. Bigtable is ideal for storing large amounts of single-keyed data with low latency."
+  },
+  {
+   "claim": "BigQuery analyse de très gros volumes en quelques secondes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+   "quote": "query terabytes in seconds and petabytes in minutes to inform critical business decisions."
+  }
+ ],
+ "faq/gcp-nosql/items/Bigtable ou Firestore ?": [
+  {
+   "claim": "Bigtable pour d'énormes volumes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "enabling you to store terabytes or even petabytes of data. Bigtable is ideal for storing large amounts of single-keyed data with low latency."
+  },
+  {
+   "claim": "Firestore pour les applications mobiles et web",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/overview",
+   "quote": "Firestore also supports (but doesn't require) integration with the Firebase mobile and web app development platform."
+  }
+ ],
+ "faq/gcp-nosql/items/Bigtable ou Spanner ?": [
+  {
+   "claim": "Pas une base relationnelle, ni jointure, ni transaction entre lignes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Bigtable is a key/value store, not a relational store. It does not support joins, and transactions are supported only within a single row."
+  },
+  {
+   "claim": "Bigtable pour des mesures",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "Internet of Things data, such as usage reports from energy meters and home appliances."
+  },
+  {
+   "claim": "Spanner : base relationnelle",
+   "url": "https://docs.cloud.google.com/spanner/docs/overview",
+   "quote": "Build intelligent, mission-critical apps on a single database that unifies relational, graph, key-value, and search."
+  }
+ ],
+ "faq/gcp-nosql/items/Comment déplacer HBase vers Google Cloud ?": [
+  {
+   "claim": "Bigtable accepte l'API HBase",
+   "url": "https://docs.cloud.google.com/bigtable/docs/hbase-bigtable",
+   "quote": "The Cloud Bigtable HBase client for Java is for customers who are migrating to Bigtable from HBase and want to continue using the HBase API."
+  },
+  {
+   "claim": "Le client expose la même API",
+   "url": "https://docs.cloud.google.com/bigtable/docs/hbase-differences",
+   "quote": "In general, the customized client exposes the same API as a standard installation of HBase."
+  }
+ ],
+ "faq/gcp-nosql/items/Comment garder des sessions entre plusieurs serveurs ?": [
+  {
+   "claim": "Les sessions se prêtent au cache",
+   "url": "https://docs.cloud.google.com/appengine/docs/standard/using-memorystore",
+   "quote": "Session data, user preferences, and other data returned by queries for web pages are good candidates for caching."
+  },
+  {
+   "claim": "Une session dont la perte gêne va aussi dans une base",
+   "url": "https://docs.cloud.google.com/appengine/docs/standard/using-memorystore",
+   "quote": "if the sudden absence of a user's session data would cause the session to malfunction, that data should probably be stored in the database in addition to Memorystore."
+  }
+ ],
+ "faq/gcp-nosql/items/Comment lancer un rapport sans gêner le site ?": [
+  {
+   "claim": "Data Boost lit sans gêner l'application",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "without impacting the performance of the clusters that handle your application traffic."
+  },
+  {
+   "claim": "Un second cluster et un profil à part séparent les usages",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "With replication, you can use app profiles with single-cluster routing to route batch analytics jobs and application traffic to different clusters, so that batch jobs don't affect your applications' users."
+  }
+ ],
+ "faq/gcp-nosql/items/Firestore dans une région ou multirégion ?": [
+  {
+   "claim": "Une région pour le coût et la vitesse",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/locations",
+   "quote": "Select a regional location for lower costs, for lower write latency if your application is sensitive to latency"
+  },
+  {
+   "claim": "La multirégion survit à la perte d'une région",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/locations",
+   "quote": "By replicating the data between multiple regions, data can continue to be served even with the loss of an entire region."
+  }
+ ],
+ "faq/gcp-nosql/items/La réplication Bigtable est-elle immédiate ?": [
+  {
+   "claim": "La copie est cohérente à terme",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "By default, replication for Bigtable is eventually consistent."
+  },
+  {
+   "claim": "Relecture sûre avec un seul cluster cible",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "If you use single-cluster routing, Bigtable can provide read-your-writes consistency when replication is enabled."
+  }
+ ],
+ "faq/gcp-nosql/items/Où ranger une image dans Firestore ?": [
+  {
+   "claim": "Une image va dans Cloud Storage, pas dans la base",
+   "url": "https://docs.cloud.google.com/nodejs/getting-started",
+   "quote": "A database isn't the right choice for image files. Instead, you use Cloud Storage."
+  },
+  {
+   "claim": "Un document reste petit",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/data-model",
+   "quote": "Firestore is optimized for storing large collections of small documents."
+  }
+ ],
+ "faq/gcp-nosql/items/Peut-on passer Redis de Basic à Standard ?": [
+  {
+   "claim": "On ne passe pas de Basic à Standard, il faut exporter puis importer",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers",
+   "quote": "It is not possible to upgrade from Basic Tier to Standard Tier or the other way around. If you want to move data from an existing Basic Tier instance to a new Standard Tier instance, use import and export to move your data."
+  }
+ ],
+ "faq/gcp-nosql/items/Quelle clé pour des capteurs ?": [
+  {
+   "claim": "Date inversée pour lire d'abord les dernières mesures",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "If you usually retrieve the most recent records first in your queries, a pattern to consider is using reversed timestamps in the row key."
+  },
+  {
+   "claim": "L'identifiant avant la date",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "As with any timestamp, avoid starting a row key with a reversed timestamp so that you don't cause hotspots."
+  }
+ ],
+ "faq/gcp-nosql/items/Qui gère la capacité de Firestore ?": [
+  {
+   "claim": "Firestore est sans serveur, sans capacité à gérer",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/overview",
+   "quote": "Firestore does not require any pre-provisioning of resources and auto scales to match your load."
+  },
+  {
+   "claim": "Paiement des lectures, des écritures et du stockage",
+   "url": "https://docs.cloud.google.com/firestore/docs/editions-overview",
+   "quote": "Standard edition utilizes a simplified pricing model based on documents read and written, storage consumed, and network egress incurred."
+  }
+ ],
+ "faq/gcp-nosql/items/Un cache est-il une base de données ?": [
+  {
+   "claim": "Le cache doit pouvoir se vider sans perte",
+   "url": "https://docs.cloud.google.com/appengine/docs/standard/using-memorystore",
+   "quote": "If you store a value only in Memorystore without backing it up in persistent storage, be sure that your application behaves acceptably if the value expires and is removed from the cache."
+  }
+ ],
+ "faq/gcp-nosql/items/Un serveur suit-il les règles de sécurité Firestore ?": [
+  {
+   "claim": "Un serveur contourne les règles, IAM le limite",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "These libraries bypass Firestore Security Rules; you secure server access with Identity and Access Management (IAM)."
+  }
+ ],
+ "faq/gcp-nosql/items/Valkey, Redis ou Memcached ?": [
+  {
+   "claim": "Google arrête Memcached en janvier 2029",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/memcached-overview",
+   "quote": "Memorystore for Memcached is being deprecated and will be shut down on January 31, 2029."
+  },
+  {
+   "claim": "Valkey est le moteur conseillé",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/memcached-overview",
+   "quote": "We recommend that you migrate your workloads to Memorystore for Valkey, which offers superior performance and features."
+  }
+ ],
+ "faq/gcp-nosql/numbers/La disponibilité de Firestore en multirégion, 99,99 % dans une région.": [
+  {
+   "claim": "99,999 % en multirégion, 99,99 % dans une région",
+   "url": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/overview",
+   "quote": "All Firestore databases offer high availability, with 99.99% availability for regional and 99.999% availability for multi-regional deployments."
+  }
+ ],
+ "faq/gcp-nosql/numbers/La taille maximale conseillée d'une cellule Bigtable.": [
+  {
+   "claim": "10 Mo au plus par cellule",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Don't store more than 10 MB of data in a single cell."
+  }
+ ],
+ "faq/gcp-nosql/numbers/Le maximum pour chaque fragment de Memorystore for Valkey.": [
+  {
+   "claim": "Jusqu'à 5 réplicas pour chaque fragment",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+   "quote": "Each shard can have 0-5 replica nodes."
+  }
+ ],
+ "faq/gcp-nosql/numbers/Le nombre maximal de régions pour les clusters d'une instance Bigtable.": [
+  {
+   "claim": "8 régions au plus",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "Bigtable instances can have clusters located in up to 8 Bigtable regions"
+  }
+ ],
+ "faq/gcp-nosql/numbers/Les écritures d'une collection Firestore dont un champ indexé augmente sans cesse.": [
+  {
+   "claim": "500 écritures par seconde pour une collection dont un champ indexé augmente",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/best-practices",
+   "quote": "If you index a field that increases or decreases sequentially between documents in a collection, like a timestamp, then the maximum write rate to the collection is 500 writes per second."
+  }
+ ],
+ "faq/gcp-nosql/objects/Autoscaling Bigtable": [
+  {
+   "claim": "Minimum, maximum et cible de processeur",
+   "url": "https://docs.cloud.google.com/bigtable/docs/autoscaling",
+   "quote": "When you create or edit a cluster and choose autoscaling, you define the values for CPU utilization target, min nodes, and max nodes."
+  },
+  {
+   "claim": "Selon le processeur et le stockage",
+   "url": "https://docs.cloud.google.com/bigtable/docs/autoscaling",
+   "quote": "has enough nodes to meet the target CPU utilization and storage requirements."
+  },
+  {
+   "claim": "Monter le minimum avant un pic prévu",
+   "url": "https://docs.cloud.google.com/bigtable/docs/scaling",
+   "quote": "On clusters that use autoscaling, change the minimum number of nodes."
+  },
+  {
+   "claim": "Des nœuds en plus ne corrigent pas un point chaud",
+   "url": "https://docs.cloud.google.com/bigtable/docs/scaling",
+   "quote": "If there are problems with the schema design for your table, adding nodes to your Bigtable cluster may not improve performance."
+  }
+ ],
+ "faq/gcp-nosql/objects/Clé de ligne": [
+  {
+   "claim": "La clé est le seul index de base",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Each table has an index: the row key."
+  },
+  {
+   "claim": "Le hachage empêche de lire une suite",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Hashing a row key removes your ability to take advantage of Bigtable's natural sorting order"
+  },
+  {
+   "claim": "Une mauvaise clé se corrige par une migration",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "By choosing the correct row key now, you can avoid a painful data migration process later."
+  },
+  {
+   "claim": "Des nœuds en plus ne corrigent pas un point chaud",
+   "url": "https://docs.cloud.google.com/bigtable/docs/scaling",
+   "quote": "If there are problems with the schema design for your table, adding nodes to your Bigtable cluster may not improve performance."
+  }
+ ],
+ "faq/gcp-nosql/objects/Data Boost": [
+  {
+   "claim": "Pas pour servir l'application, réponse plus lente",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "For this reason, Data Boost is not suitable for application serving workloads."
+  },
+  {
+   "claim": "Les écritures des 35 dernières minutes peuvent manquer",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "When you read data with Data Boost, you might not read all data that was written in the most recent 35 minutes."
+  },
+  {
+   "claim": "Un second cluster et un profil à part séparent les usages",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "With replication, you can use app profiles with single-cluster routing to route batch analytics jobs and application traffic to different clusters, so that batch jobs don't affect your applications' users."
+  }
+ ],
+ "faq/gcp-nosql/objects/Document et collection": [
+  {
+   "claim": "Pas de schéma imposé",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/data-model",
+   "quote": "Documents within the same collection can all contain different fields or store different types of data in those fields."
+  },
+  {
+   "claim": "Longue liste dans une sous-collection",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/data-model",
+   "quote": "The best way to store messages in this scenario is by using subcollections."
+  },
+  {
+   "claim": "Une image va dans Cloud Storage, pas dans la base",
+   "url": "https://docs.cloud.google.com/nodejs/getting-started",
+   "quote": "A database isn't the right choice for image files. Instead, you use Cloud Storage."
+  }
+ ],
+ "faq/gcp-nosql/objects/Expiration automatique (TTL)": [
+  {
+   "claim": "Un document expiré peut encore apparaître",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/ttl",
+   "quote": "Expired documents continue to appear in queries and lookup requests until the TTL process actually deletes them."
+  },
+  {
+   "claim": "Supprime les documents dont la date est passée",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/ttl",
+   "quote": "A TTL policy designates a given field as the expiration time for documents in a given collection group."
+  }
+ ],
+ "faq/gcp-nosql/objects/Firestore compatible MongoDB": [
+  {
+   "claim": "Outils et pilotes MongoDB",
+   "url": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/overview",
+   "quote": "lets you use existing MongoDB application code, drivers, tools, and the open-source ecosystem of MongoDB integrations with Firestore."
+  },
+  {
+   "claim": "Il faut l'édition Enterprise",
+   "url": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/overview",
+   "quote": "Firestore with MongoDB compatibility is available as part of Firestore Enterprise edition."
+  },
+  {
+   "claim": "Mode Datastore pour les anciennes applications",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/overview",
+   "quote": "Datastore compatibility mode supports legacy applications built on Datastore and App Engine."
+  }
+ ],
+ "faq/gcp-nosql/objects/Flux de changements": [
+  {
+   "claim": "Envoie chaque modification vers un traitement",
+   "url": "https://docs.cloud.google.com/bigtable/docs/change-streams-overview",
+   "quote": "A change stream captures data changes to a Bigtable table as the changes happen, letting you stream them for processing or analysis."
+  },
+  {
+   "claim": "Lecture avec Dataflow",
+   "url": "https://docs.cloud.google.com/bigtable/docs/change-streams-overview",
+   "quote": "Use the Bigtable Beam connector to read a change stream with Dataflow."
+  },
+  {
+   "claim": "Datastream pour une base relationnelle",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "Datastream is a serverless change data capture (CDC) and replication service"
+  }
+ ],
+ "faq/gcp-nosql/objects/Instance et cluster Bigtable": [
+  {
+   "claim": "Bigtable pour d'énormes volumes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "enabling you to store terabytes or even petabytes of data. Bigtable is ideal for storing large amounts of single-keyed data with low latency."
+  },
+  {
+   "claim": "Ajouter des nœuds augmente le débit d'autant",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "Bigtable scales in direct proportion to the number of machines in your cluster."
+  },
+  {
+   "claim": "Pas une base relationnelle, ni jointure, ni transaction entre lignes",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "Bigtable is a key/value store, not a relational store. It does not support joins, and transactions are supported only within a single row."
+  },
+  {
+   "claim": "Séries temporelles",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "Time-series data, such as CPU and memory usage over time for multiple servers."
+  },
+  {
+   "claim": "Peu adapté à quelques gigaoctets",
+   "url": "https://docs.cloud.google.com/bigtable/docs/performance",
+   "quote": "If you have written less than several GB of data to the table, Bigtable stores all tablets on a single node within your cluster"
+  }
+ ],
+ "faq/gcp-nosql/objects/Key Visualizer": [
+  {
+   "claim": "Carte de chaleur des clés",
+   "url": "https://docs.cloud.google.com/bigtable/docs/keyvis-overview",
+   "quote": "You can use its visual heatmaps to detect performance bottlenecks, identify hotspots, and optimize your schema design."
+  },
+  {
+   "claim": "Processeur moyen bas mais point chaud",
+   "url": "https://docs.cloud.google.com/bigtable/docs/monitoring-instance",
+   "quote": "If the hottest node is frequently above the recommended value, even when your average CPU utilization is reasonable, you might be accessing a small part of your data much more frequently than the rest of your data."
+  },
+  {
+   "claim": "Firestore a un outil semblable",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/key-visualizer",
+   "quote": "Key Visualizer is a tool that helps you analyze your Firestore usage patterns."
+  },
+  {
+   "claim": "Spanner aussi",
+   "url": "https://docs.cloud.google.com/spanner/docs/key-visualizer",
+   "quote": "Key Visualizer helps you analyze your Spanner data access patterns."
+  }
+ ],
+ "faq/gcp-nosql/objects/Memorystore for Valkey": [
+  {
+   "claim": "Les applications Redis s'y connectent sans changement",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/deprecation/migrate-to-valkey",
+   "quote": "This ensures that all existing Redis client libraries and commands work seamlessly."
+  },
+  {
+   "claim": "Valkey est le moteur conseillé",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/memcached-overview",
+   "quote": "We recommend that you migrate your workloads to Memorystore for Valkey, which offers superior performance and features."
+  },
+  {
+   "claim": "Prévoir assez de fragments pour toutes les clés",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+   "quote": "you must provision enough shards to serve the keyspace of your entire application."
+  }
+ ],
+ "faq/gcp-nosql/objects/Profil d'application": [
+  {
+   "claim": "Bascule automatique avec le routage vers plusieurs clusters",
+   "url": "https://docs.cloud.google.com/bigtable/docs/routing",
+   "quote": "If the cluster becomes unavailable, traffic automatically fails over to the nearest cluster that is available."
+  },
+  {
+   "claim": "Vers un seul cluster : bascule à la main",
+   "url": "https://docs.cloud.google.com/bigtable/docs/routing",
+   "quote": "If that cluster becomes unavailable, you must manually fail over to another cluster."
+  },
+  {
+   "claim": "Transactions sur une ligne",
+   "url": "https://docs.cloud.google.com/bigtable/docs/routing",
+   "quote": "This routing policy is the only one that lets you enable single-row transactions"
+  },
+  {
+   "claim": "Un second cluster et un profil à part séparent les usages",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "With replication, you can use app profiles with single-cluster routing to route batch analytics jobs and application traffic to different clusters, so that batch jobs don't affect your applications' users."
+  }
+ ],
+ "faq/gcp-nosql/objects/Règles de sécurité Firestore": [
+  {
+   "claim": "Règles avec Firebase Authentication",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "To build user-based and role-based access systems that keep your users' data safe, use Firebase Authentication with Firestore Security Rules."
+  },
+  {
+   "claim": "Un serveur contourne les règles, IAM le limite",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "These libraries bypass Firestore Security Rules; you secure server access with Identity and Access Management (IAM)."
+  }
+ ],
+ "faq/gcp-nosql/objects/Réplica Memorystore": [
+  {
+   "claim": "Un réplica par fragment donne la haute disponibilité",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas",
+   "quote": "To enable high availability for your instance, you must provision at least 1 replica for every shard."
+  },
+  {
+   "claim": "Le réplica sert des lectures",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas",
+   "quote": "You can use replicas to increase read throughput at the cost of potential data staleness."
+  },
+  {
+   "claim": "La dernière écriture peut se perdre, copie asynchrone",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas",
+   "quote": "acknowledged writes may be lost due to the asynchronous nature of Valkey's replication protocol."
+  }
+ ],
+ "faq/gcp-nosql/objects/Réplication Bigtable": [
+  {
+   "claim": "La copie est cohérente à terme",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "By default, replication for Bigtable is eventually consistent."
+  },
+  {
+   "claim": "Relecture sûre avec un seul cluster cible",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "If you use single-cluster routing, Bigtable can provide read-your-writes consistency when replication is enabled."
+  },
+  {
+   "claim": "Un second cluster et un profil à part séparent les usages",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "With replication, you can use app profiles with single-cluster routing to route batch analytics jobs and application traffic to different clusters, so that batch jobs don't affect your applications' users."
+  },
+  {
+   "claim": "Une copie par cluster, dans d'autres zones ou régions",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "creating a separate, independent copy of your data in each zone where your instance has a cluster."
+  }
+ ],
+ "faq/gcp-nosql/objects/Sauvegarde Bigtable": [
+  {
+   "claim": "Restaurer crée une nouvelle table",
+   "url": "https://docs.cloud.google.com/bigtable/docs/backups",
+   "quote": "Restore to a new table from the backup or copy, and then re-route requests to the new table."
+  },
+  {
+   "claim": "Copier dans une autre région ou un autre projet",
+   "url": "https://docs.cloud.google.com/bigtable/docs/backups",
+   "quote": "create periodic copies of the backups and store them in a different project or region for increased isolation and protection."
+  },
+  {
+   "claim": "Protège d'une suppression par erreur",
+   "url": "https://docs.cloud.google.com/bigtable/docs/backups",
+   "quote": "You want to always have a recent backup of your data ready in case of accidental deletion or corruption."
+  },
+  {
+   "claim": "La réplication copie tout changement",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "Bigtable replicates any changes to your data, including all of the following types of changes"
+  }
+ ],
+ "faq/gcp-nosql/objects/Sauvegarde et retour en arrière Firestore": [
+  {
+   "claim": "Retour possible sur sept jours",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/pitr",
+   "quote": "PITR can recover the data to a point in time in the past (up to a maximum of 7 days)."
+  },
+  {
+   "claim": "Copies chaque jour ou chaque semaine, restaurées dans une nouvelle base",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/backups",
+   "quote": "Backups let you configure backup schedules to take daily or weekly backups of the specified database. You can then use these backups to restore data to a new database."
+  }
+ ],
+ "faq/gcp-nosql/objects/Stockage SSD ou HDD": [
+  {
+   "claim": "HDD pour de gros volumes peu lus",
+   "url": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd",
+   "quote": "is sometimes appropriate for large datasets that aren't latency-sensitive or are accessed infrequently."
+  },
+  {
+   "claim": "Le stockage hiérarchisé déplace seul les vieilles données",
+   "url": "https://docs.cloud.google.com/bigtable/docs/tiered-storage",
+   "quote": "Tiered storage in Bigtable lets you reduce storage costs by automatically moving older, infrequently accessed data to a lower-cost storage tier."
+  }
+ ],
+ "faq/gcp-nosql/objects/Transaction Firestore": [
+  {
+   "claim": "Tout réussit ou rien",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions",
+   "quote": "In a set of atomic operations, either all of the operations succeed, or none of them are applied."
+  },
+  {
+   "claim": "L'opération peut recommencer",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions",
+   "quote": "if a transaction reads documents and another client modifies any of those documents, Firestore retries the transaction."
+  },
+  {
+   "claim": "Écriture groupée sans lecture",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions",
+   "quote": "If you do not need to read any documents in your operation set, you can execute multiple write operations as a single batch"
+  }
+ ],
+ "faq/gcp-nosql/objects/Écoute en temps réel": [
+  {
+   "claim": "L'appareil reçoit chaque changement",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/query-data/listen",
+   "quote": "Then, each time the contents change, another call updates the document snapshot."
+  },
+  {
+   "claim": "L'application lit et écrit hors ligne",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "You can write, read, listen to, and query the cached data on mobile devices or in a web browser."
+  },
+  {
+   "claim": "Les écritures partent au retour du réseau",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "When the device comes back online, Firestore synchronizes any local changes made by your app to the Firestore backend."
   }
  ],
  "faq/gcp-run/architectures/Application interne avec base privée": [

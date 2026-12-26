@@ -909,7 +909,7 @@
     "group": "Observer",
     "name": "VPC Flow Logs",
     "what": "Un échantillon du trafic : qui parle à qui, combien d'octets.",
-    "more": "Il s'active pour un sous-réseau, un réseau, une organisation, un tunnel VPN ou un attachement Interconnect, et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet refusé par le pare-feu n'apparaît que dans un enregistrement à part. Pour savoir quelle règle a refusé, active la journalisation des règles de pare-feu.",
+    "more": "Il s'active pour un sous-réseau, un réseau, une organisation, un tunnel VPN ou un attachement Interconnect, et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet entrant refusé par le pare-feu n'apparaît que dans un enregistrement à part. Pour savoir quelle règle a refusé, active la journalisation des règles de pare-feu.",
     "doc": "https://docs.cloud.google.com/vpc/docs/flow-logs"
    },
    {
@@ -2282,7 +2282,7 @@
    {
     "part": "retenir",
     "q": "Autopilot accepte-t-il un pod privilégié ?",
-    "a": "Non, par défaut. Certains agents de partenaires vérifiés sont admis par une liste d'autorisation. Pour les autres, prends Standard."
+    "a": "Pas par défaut. Une liste d'autorisation admet des agents de partenaires et des projets open source vérifiés. Sinon, Standard est le choix simple."
    },
    {
     "part": "retenir",
@@ -3326,7 +3326,7 @@
    },
    {
     "value": "1 Mio",
-    "what": "La taille maximale d'un document Firestore."
+    "what": "La taille maximale d'un document Firestore en édition Standard. 16 Mio en Enterprise."
    },
    {
     "value": "500 par seconde",
@@ -3360,7 +3360,7 @@
     "group": "Bigtable",
     "name": "Famille de colonnes",
     "what": "Un groupe de colonnes lues ensemble, avec la même règle de nettoyage.",
-    "more": "Une ligne n'occupe rien pour ses colonnes vides. Chaque cellule garde plusieurs versions datées. La règle de nettoyage se fixe ici : par âge ou par nombre de versions. La suppression a lieu plus tard : filtre les données expirées à la lecture.",
+    "more": "Une ligne n'occupe rien pour ses colonnes vides. À la croisée d'une ligne et d'une colonne, plusieurs versions datées peuvent coexister. La règle de nettoyage se fixe ici : par âge ou par nombre de versions. La suppression a lieu plus tard : filtre les données expirées à la lecture.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/garbage-collection"
    },
    {
@@ -3388,7 +3388,7 @@
     "group": "Bigtable",
     "name": "Stockage SSD ou HDD",
     "what": "Le type de disque des clusters. SSD sauf cas rare.",
-    "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Pour garder un long historique à bas prix tout en restant rapide sur le récent, le stockage hiérarchisé déplace seul les vieilles données vers un niveau moins cher.",
+    "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Le type se choisit à la création et ne se change plus : il faut créer une autre instance et y recopier les données.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd"
    },
    {
@@ -3436,8 +3436,8 @@
    {
     "group": "Firestore",
     "name": "Index Firestore",
-    "what": "Firestore crée seul les index simples. Les index composés se déclarent.",
-    "more": "En édition Standard, chaque requête s'appuie sur un index : sa vitesse dépend du nombre de résultats, pas de la taille de la base. Retire l'index automatique d'un champ comme une date de création : il limite la vitesse d'écriture de la collection.",
+    "what": "En édition Standard, Firestore crée seul les index simples. Les index composés se déclarent.",
+    "more": "L'édition Enterprise, elle, ne crée aucun index d'office. En Standard, chaque requête s'appuie sur un index : sa vitesse dépend du nombre de résultats, pas de la taille de la base. Retire l'index automatique d'un champ comme une date de création : il limite la vitesse d'écriture de la collection.",
     "doc": "https://docs.cloud.google.com/firestore/native/docs/best-practices"
    },
    {
@@ -3486,7 +3486,7 @@
     "group": "Memorystore",
     "name": "Memorystore for Redis",
     "what": "Le même service avec Redis. Niveau Basic ou Standard.",
-    "more": "Basic : un seul nœud, le cache se vide en cas de panne. Standard : un réplica dans une autre zone prend le relais. On ne passe pas de l'un à l'autre : il faut exporter puis importer. À l'examen, un cache dont dépend la production demande Standard.",
+    "more": "Basic : un seul nœud, sans relais. Après une panne, le cache repart vide, ou du dernier snapshot s'ils sont activés. Standard : un réplica dans une autre zone prend le relais. On ne passe pas de l'un à l'autre : il faut exporter puis importer. À l'examen, un cache dont dépend la production demande Standard.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
    },
    {
@@ -3531,7 +3531,7 @@
    {
     "part": "choisir",
     "q": "Un cluster ou plusieurs pour Bigtable ?",
-    "a": "Plusieurs en production, avec bascule automatique. Un seul pour un test, ou si une donnée ancienne est inacceptable."
+    "a": "Plusieurs en production. Si une donnée ancienne est inacceptable, dirige tout vers un seul et garde l'autre en secours."
    },
    {
     "part": "choisir",
@@ -3561,7 +3561,7 @@
    {
     "part": "assembler",
     "q": "Comment éviter un cache périmé ?",
-    "a": "Donne une expiration courte, et efface l'entrée quand la donnée change dans la base."
+    "a": "Donne une expiration à chaque entrée, d'autant plus courte que la donnée change souvent."
    },
    {
     "part": "assembler",
@@ -3571,7 +3571,7 @@
    {
     "part": "retenir",
     "q": "Que faire si Bigtable est lent avec peu de processeur ?",
-    "a": "Cherche un point chaud avec Key Visualizer, puis revois la clé. Des nœuds en plus n'aideront pas."
+    "a": "Cherche un point chaud avec Key Visualizer et revois la clé. Si c'est le stockage par nœud qui est trop haut, ajoute des nœuds."
    },
    {
     "part": "retenir",
@@ -3586,7 +3586,7 @@
    {
     "part": "retenir",
     "q": "Que se passe-t-il si un cache Basic tombe ?",
-    "a": "Il repart vide. La base reçoit alors toutes les lectures : vérifie qu'elle tient."
+    "a": "Il repart vide, ou du dernier snapshot. La base reçoit alors bien plus de lectures : vérifie qu'elle tient."
    },
    {
     "part": "retenir",
@@ -4213,6 +4213,615 @@
     "part": "retenir",
     "q": "Que coûte Workflows au repos ?",
     "a": "Rien. Airflow, lui, garde un environnement allumé."
+   }
+  ]
+ },
+ "gcp-ops": {
+  "intro": "Voir ce qui se passe, savoir quand agir, et se relever d'une panne dans le temps promis.",
+  "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview",
+  "architectures": [
+   {
+    "name": "Journaux de toute l'entreprise",
+    "flow": [
+     "Tous les projets",
+     "Récepteur agrégé",
+     "Bucket de journaux central",
+     "BigQuery"
+    ],
+    "what": "Un récepteur posé sur l'organisation envoie tout vers un projet central. Les équipes ne peuvent pas y effacer leurs traces.",
+    "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
+   },
+   {
+    "name": "Alerte utile",
+    "flow": [
+     "Demandes des utilisateurs",
+     "Objectif (SLO)",
+     "Vitesse de consommation",
+     "Astreinte"
+    ],
+    "what": "On réveille quelqu'un quand les utilisateurs souffrent, pas quand un processeur monte.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
+   },
+   {
+    "name": "Secours tiède dans une autre région",
+    "flow": [
+     "Région principale",
+     "Données copiées",
+     "Région réduite",
+     "Bascule"
+    ],
+    "what": "Une petite copie tourne déjà ailleurs. Lors d'un sinistre, on l'agrandit et on y dirige le trafic.",
+    "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "400 jours",
+    "what": "La conservation des journaux d'activité d'administration. Elle ne se change pas."
+   },
+   {
+    "value": "30 jours",
+    "what": "La conservation par défaut des autres journaux. Réglable."
+   },
+   {
+    "value": "43 minutes",
+    "what": "L'arrêt permis par mois avec un objectif de 99,9 %."
+   },
+   {
+    "value": "4 signaux",
+    "what": "Latence, trafic, erreurs et saturation : ce qu'il faut suivre d'abord."
+   },
+   {
+    "value": "3 types de secours",
+    "what": "Froid, tiède et chaud, du moins cher au plus rapide."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Observer",
+    "name": "Cloud Monitoring",
+    "what": "Métriques, tableaux de bord et alertes, sans rien installer pour la plupart des services.",
+    "more": "Une portée de métriques permet de voir plusieurs projets dans un seul tableau de bord. Pour la mémoire et le disque d'une VM, il faut l'agent Ops. Tes propres métriques, comme le nombre de commandes, valent souvent mieux que le processeur.",
+    "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
+   },
+   {
+    "group": "Observer",
+    "name": "Règle d'alerte",
+    "what": "Une condition, une durée et qui prévenir.",
+    "more": "Chaque alerte doit demander une action et dire laquelle, avec un lien vers la procédure. Sinon, c'est un tableau de bord. Une condition d'absence de données repère un service qui n'envoie plus rien. Trop d'alertes finissent ignorées.",
+    "doc": "https://docs.cloud.google.com/monitoring/alerts"
+   },
+   {
+    "group": "Observer",
+    "name": "Test de disponibilité",
+    "what": "Appelle ton site depuis plusieurs endroits du monde.",
+    "more": "Il voit ce que voit l'utilisateur, même si tes serveurs se croient en bonne santé. Il sait aussi tester une adresse privée. Pour vérifier un parcours entier, comme se connecter puis payer, écris un test synthétique.",
+    "doc": "https://docs.cloud.google.com/monitoring/uptime-checks/introduction"
+   },
+   {
+    "group": "Observer",
+    "name": "Cloud Trace",
+    "what": "Suit une demande à travers les services et montre où part le temps.",
+    "more": "Premier outil quand une application en plusieurs services est lente et que personne ne sait laquelle. Il lit le format ouvert OpenTelemetry. Il dit quel service attend ; Cloud Profiler dit ensuite quelle fonction du code consomme.",
+    "doc": "https://docs.cloud.google.com/trace/docs/overview"
+   },
+   {
+    "group": "Observer",
+    "name": "Cloud Profiler",
+    "what": "Montre quelle partie du code consomme processeur et mémoire.",
+    "more": "Il tourne en production avec un très faible surcoût. À choisir quand la facture ou la lenteur vient du calcul lui-même. Il compare aussi deux versions, utile après un déploiement qui ralentit tout.",
+    "doc": "https://docs.cloud.google.com/profiler/docs/about-profiler"
+   },
+   {
+    "group": "Observer",
+    "name": "Error Reporting",
+    "what": "Regroupe les erreurs identiques et prévient à la première.",
+    "more": "Mille lignes de journal deviennent une seule erreur, avec le nombre de personnes touchées et la date d'apparition. Compare cette date avec ton dernier déploiement : c'est souvent la réponse.",
+    "doc": "https://docs.cloud.google.com/error-reporting/docs"
+   },
+   {
+    "group": "Observer",
+    "name": "Agent Ops",
+    "what": "Un programme à installer sur une VM pour ses journaux et ses métriques internes.",
+    "more": "Sans lui, on ne voit ni la mémoire utilisée ni les journaux de l'application. Installe-le partout avec une règle plutôt qu'à la main. À l'examen, « la mémoire n'apparaît pas dans Monitoring » mène ici.",
+    "doc": "https://docs.cloud.google.com/monitoring/agent/ops-agent"
+   },
+   {
+    "group": "Observer",
+    "name": "Managed Service for Prometheus",
+    "what": "Garde tes métriques Prometheus sans gérer de serveur.",
+    "more": "À choisir quand les équipes Kubernetes ont déjà des tableaux et des alertes Prometheus. Les requêtes PromQL restent les mêmes, et les données de plusieurs clusters se lisent ensemble.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
+   },
+   {
+    "group": "Observer",
+    "name": "État personnalisé des services",
+    "what": "Dit si un incident de Google touche tes projets.",
+    "more": "À regarder tôt dans un incident : cela évite de chercher dans ton code une panne qui n'est pas la tienne. Tu peux en faire une alerte. Il ne remplace pas tes propres mesures : beaucoup de pannes viennent de nos changements.",
+    "doc": "https://docs.cloud.google.com/service-health/docs/overview"
+   },
+   {
+    "group": "Journaux",
+    "name": "Bucket de journaux",
+    "what": "L'endroit où Cloud Logging garde les journaux, dans une région.",
+    "more": "Le bucket _Required garde les actions d'administration, sans réglage possible. _Default garde le reste. Pour une norme, crée ton bucket dans la bonne région, fixe la durée et verrouille-le. La région ne se change plus ensuite.",
+    "doc": "https://docs.cloud.google.com/logging/docs/buckets"
+   },
+   {
+    "group": "Journaux",
+    "name": "Récepteur de journaux",
+    "what": "Copie les journaux choisis vers une autre destination.",
+    "more": "BigQuery pour analyser, Cloud Storage pour archiver, Pub/Sub pour un outil externe, un autre bucket pour centraliser. Posé sur l'organisation, il prend tous les projets, même futurs. Donne à son compte le droit d'écrire dans la destination : oubli classique.",
+    "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
+   },
+   {
+    "group": "Journaux",
+    "name": "Filtre d'exclusion",
+    "what": "Jette des journaux sans valeur avant de les payer.",
+    "more": "Bon candidat : les contrôles de santé réussis. Garde un échantillon plutôt que de tout jeter. Ce qui est exclu d'un récepteur est perdu pour lui, mais un autre récepteur peut encore le prendre. Les journaux d'administration ne s'excluent pas.",
+    "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
+   },
+   {
+    "group": "Journaux",
+    "name": "Analyse des journaux en SQL",
+    "what": "Interroge les journaux avec du SQL, sans les copier.",
+    "more": "Utile pour compter, regrouper ou joindre, ce que la recherche simple ne fait pas. Un lien vers BigQuery permet de croiser avec d'autres données, toujours sans export. Il faut d'abord activer l'option sur le bucket.",
+    "doc": "https://docs.cloud.google.com/logging/docs/log-analytics"
+   },
+   {
+    "group": "Fiabilité",
+    "name": "Indicateur (SLI)",
+    "what": "Une mesure de ce que vit l'utilisateur : part des demandes réussies ou rapides.",
+    "more": "Il se mesure au plus près de l'utilisateur, par exemple au répartiteur de charge. Le processeur n'est pas un bon indicateur : il peut être haut sans gêner personne. Choisis-en deux ou trois, pas vingt.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
+   },
+   {
+    "group": "Fiabilité",
+    "name": "Objectif (SLO)",
+    "what": "La cible fixée pour un indicateur, sur une période.",
+    "more": "Exemple : 99,9 % des demandes réussies sur 28 jours. Il est plus strict que le contrat signé avec le client (SLA), pour avoir le temps de réagir. 100 % n'est jamais une bonne cible : elle interdit tout changement.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
+   },
+   {
+    "group": "Fiabilité",
+    "name": "Budget d'erreur",
+    "what": "Ce qu'il reste d'erreurs permises avant de manquer l'objectif.",
+    "more": "Il met d'accord ceux qui livrent et ceux qui exploitent : tant qu'il en reste, on livre ; s'il est vide, on répare d'abord. L'alerte suit sa vitesse de consommation : très rapide, on réveille ; lente, on ouvre un ticket.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
+   },
+   {
+    "group": "Fiabilité",
+    "name": "Compte rendu sans reproche",
+    "what": "Après un incident : ce qui s'est passé, pourquoi, et ce qui change.",
+    "more": "Il cherche la faille du système, pas le coupable. Il finit par des actions, avec un responsable et une date. À l'examen, une réponse qui sanctionne une personne ou ajoute seulement une validation manuelle est rarement la bonne.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence"
+   },
+   {
+    "group": "Fiabilité",
+    "name": "Test de panne",
+    "what": "Provoque une panne contrôlée pour vérifier que le système tient.",
+    "more": "Arrête une VM, coupe une zone, restaure une sauvegarde. Commence hors production, puis en heures calmes. Un plan de reprise jamais essayé n'est pas un plan. Prévois comment arrêter l'essai.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/reliability"
+   },
+   {
+    "group": "Reprise après sinistre",
+    "name": "RTO et RPO",
+    "what": "RTO : durée d'arrêt acceptable. RPO : quantité de données que l'on accepte de perdre.",
+    "more": "Le métier les fixe, l'architecture suit. RPO nul : copie synchrone. RPO de quelques minutes : copie asynchrone. RPO d'un jour : sauvegarde. Plus ils sont petits, plus c'est cher : ne propose pas mieux que ce qui est demandé.",
+    "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
+   },
+   {
+    "group": "Reprise après sinistre",
+    "name": "Secours froid, tiède ou chaud",
+    "what": "Rien ne tourne, un peu tourne, ou tout tourne déjà ailleurs.",
+    "more": "Froid : on recrée depuis le code et les sauvegardes, en heures. Tiède : une version réduite, en minutes. Chaud : deux régions actives, presque sans arrêt. L'infrastructure écrite en code rend le secours froid crédible.",
+    "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre SLI, SLO et SLA ?",
+    "a": "SLI : la mesure. SLO : ta cible. SLA : la promesse au client, avec une compensation si elle est manquée."
+   },
+   {
+    "part": "comprendre",
+    "q": "Haute disponibilité et reprise après sinistre, est-ce pareil ?",
+    "a": "Non. La première évite l'arrêt lors d'une petite panne. La seconde relance le service après une grande."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce que le travail répétitif (toil) ?",
+    "a": "Un travail manuel, répété, qui grandit avec le service. On l'automatise en premier."
+   },
+   {
+    "part": "choisir",
+    "q": "Métrique, journal ou trace ?",
+    "a": "Métrique pour savoir qu'il y a un problème, trace pour savoir où, journal pour savoir pourquoi."
+   },
+   {
+    "part": "choisir",
+    "q": "Trace ou Profiler ?",
+    "a": "Trace pour le chemin entre services. Profiler pour le code d'un seul service."
+   },
+   {
+    "part": "choisir",
+    "q": "Où envoyer des journaux à garder sept ans ?",
+    "a": "Un bucket de journaux verrouillé, ou Cloud Storage en classe Archive avec Bucket Lock si on les lit rarement."
+   },
+   {
+    "part": "choisir",
+    "q": "Deux zones ou deux régions ?",
+    "a": "Plusieurs zones pour presque tout. Deux régions quand l'arrêt d'une région coûte plus cher que la copie."
+   },
+   {
+    "part": "choisir",
+    "q": "Quand réveiller quelqu'un ?",
+    "a": "Quand les utilisateurs souffrent et qu'une action humaine est nécessaire maintenant. Le reste attend le matin."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment choisir un premier objectif ?",
+    "a": "Mesure un mois, prends un niveau dont les utilisateurs sont contents, puis ajuste avec le métier."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire une facture Cloud Logging ?",
+    "a": "Exclus ce qui ne sert pas, échantillonne, baisse le niveau de détail, et garde les archives dans Cloud Storage."
+   },
+   {
+    "part": "assembler",
+    "q": "Que faire dans les premières minutes d'un incident ?",
+    "a": "Regarde l'impact, nomme un responsable, reviens à la version précédente, communique. La cause se cherche après."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment vérifier un plan de reprise ?",
+    "a": "Joue-le pour de vrai, chronomètre, compare au RTO et au RPO, puis corrige. Au moins une fois par an."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment voir vingt projets dans un tableau ?",
+    "a": "Ajoute-les à la portée de métriques d'un projet de supervision."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter qu'une panne se propage ?",
+    "a": "Délais courts, reprises espacées avec un hasard, disjoncteur, files d'attente et réponse simplifiée."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on désactiver les journaux d'activité d'administration ?",
+    "a": "Non. Ils sont toujours actifs, gratuits et gardés 400 jours."
+   },
+   {
+    "part": "retenir",
+    "q": "Monitoring voit-il la mémoire d'une VM ?",
+    "a": "Pas l'usage vu par le système : installe l'agent Ops."
+   },
+   {
+    "part": "retenir",
+    "q": "Un récepteur copie-t-il les anciens journaux ?",
+    "a": "Non, seulement ceux qui arrivent après sa création."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien d'arrêt permet 99,99 % ?",
+    "a": "Environ 4 minutes par mois. Aucun humain ne réagit aussi vite : il faut une bascule automatique."
+   },
+   {
+    "part": "retenir",
+    "q": "Deux services à 99,9 % en série donnent combien ?",
+    "a": "Environ 99,8 %. Chaque dépendance ajoutée baisse le total."
+   },
+   {
+    "part": "retenir",
+    "q": "Une sauvegarde suffit-elle ?",
+    "a": "Non, tant qu'on n'a jamais essayé de la restaurer."
+   }
+  ]
+ },
+ "gcp-cicd": {
+  "intro": "Du code à la production, sans gestes à la main : construire, vérifier, livrer par étapes, et décrire l'infrastructure dans des fichiers.",
+  "doc": "https://docs.cloud.google.com/build/docs/overview",
+  "architectures": [
+   {
+    "name": "Chaîne de livraison sûre",
+    "flow": [
+     "Cloud Build",
+     "Artifact Registry",
+     "Cloud Deploy",
+     "Cloud Run"
+    ],
+    "what": "L'image est construite une fois, analysée, puis la même passe de test en production avec une approbation.",
+    "doc": "https://docs.cloud.google.com/deploy/docs/overview"
+   },
+   {
+    "name": "Infrastructure en code",
+    "flow": [
+     "Git",
+     "Plan relu",
+     "Infrastructure Manager",
+     "Ressources"
+    ],
+    "what": "Personne ne change la production dans la console. Le plan Terraform se relit comme du code.",
+    "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+   },
+   {
+    "name": "API ouverte aux partenaires",
+    "flow": [
+     "Partenaire",
+     "Apigee",
+     "Services internes"
+    ],
+    "what": "Apigee vérifie la clé, limite le débit, traduit les formats et mesure l'usage. Les services restent privés.",
+    "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "1 image",
+    "what": "La même du test à la production. On ne reconstruit pas entre les deux."
+   },
+   {
+    "value": "Mars 2026",
+    "what": "La fin du support de Deployment Manager. Passe à Terraform."
+   },
+   {
+    "value": "2 environnements",
+    "what": "Ce que demande un déploiement blue-green : l'ancien reste prêt pour le retour."
+   },
+   {
+    "value": "3 passages",
+    "what": "Le chemin habituel d'une version : développement, préproduction, production."
+   },
+   {
+    "value": "0 clé",
+    "what": "Le nombre de clés de compte de service à donner à GitHub. La fédération les remplace."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Construire",
+    "name": "Cloud Build",
+    "what": "Construit et teste ton code dans des conteneurs, sans serveur.",
+    "more": "Chaque étape est un conteneur, décrit dans un fichier du dépôt. Un déclencheur le lance à chaque changement. Donne-lui un compte de service aux droits réduits : c'est une cible de choix, car il peut écrire en production.",
+    "doc": "https://docs.cloud.google.com/build/docs/overview"
+   },
+   {
+    "group": "Construire",
+    "name": "Pool privé Cloud Build",
+    "what": "Des machines de construction reliées à ton réseau.",
+    "more": "À choisir si la construction doit joindre un dépôt interne ou un cluster privé, ou si un périmètre VPC Service Controls l'impose. Les machines partagées par défaut n'ont pas accès à ton réseau.",
+    "doc": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview"
+   },
+   {
+    "group": "Construire",
+    "name": "Artifact Registry",
+    "what": "Range images et paquets, et cherche leurs failles.",
+    "more": "Il remplace Container Registry. Garde les droits par dépôt : développement, production. Une règle de nettoyage efface les vieilles images. Désigne une image par son empreinte, pas par « latest » : une étiquette peut changer de contenu.",
+    "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
+   },
+   {
+    "group": "Construire",
+    "name": "Dépôt distant",
+    "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI.",
+    "more": "Si la source publique tombe, tes constructions continuent. Les paquets sont aussi analysés. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
+    "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview"
+   },
+   {
+    "group": "Construire",
+    "name": "Provenance de construction",
+    "what": "Une preuve signée : quelle image, de quel code, par quelle construction.",
+    "more": "Elle répond à la question « cette image vient-elle bien de notre chaîne ? ». Binary Authorization peut l'exiger au déploiement. C'est la base d'une chaîne logicielle sûre, au sens de la norme SLSA.",
+    "doc": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance"
+   },
+   {
+    "group": "Livrer",
+    "name": "Cloud Deploy",
+    "what": "Fait passer une version d'un environnement au suivant, dans l'ordre.",
+    "more": "Il sait livrer sur GKE et Cloud Run, demander une approbation, faire un canari et revenir en arrière. Cloud Build construit, Cloud Deploy livre. À l'examen, « promotion entre environnements » et « approbation » mènent ici.",
+    "doc": "https://docs.cloud.google.com/deploy/docs/overview"
+   },
+   {
+    "group": "Livrer",
+    "name": "Déploiement canari",
+    "what": "La nouvelle version reçoit d'abord une petite part du trafic.",
+    "more": "Compare ses erreurs et sa latence avec l'ancienne avant d'élargir. À choisir quand un défaut coûterait cher mais ne se voit qu'avec de vrais utilisateurs. Les deux versions tournent ensemble : elles doivent accepter la même base de données.",
+    "doc": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary"
+   },
+   {
+    "group": "Livrer",
+    "name": "Vérification après livraison",
+    "what": "Lance un test juste après la livraison, et marque un échec s'il rate.",
+    "more": "Un simple appel à la page de paiement suffit souvent. Couplé à une automatisation, l'échec peut déclencher le retour à la version précédente. Les tests avant livraison restent nécessaires.",
+    "doc": "https://docs.cloud.google.com/deploy/docs/verify-deployment"
+   },
+   {
+    "group": "Livrer",
+    "name": "Drapeau de fonctionnalité",
+    "what": "Livre le code éteint, puis l'allume pour quelques-uns.",
+    "more": "Il sépare la livraison de l'ouverture au public. On coupe une fonction fautive sans redéployer. Retire les vieux drapeaux, sinon le code devient illisible.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence"
+   },
+   {
+    "group": "Livrer",
+    "name": "Migration de base compatible",
+    "what": "Change la base en deux temps, pour que l'ancienne version marche encore.",
+    "more": "Ajoute d'abord la colonne, livre le code qui l'utilise, puis retire l'ancienne plus tard. Sans cela, revenir en arrière est impossible. C'est le détail oublié de beaucoup de plans de déploiement à l'examen.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence"
+   },
+   {
+    "group": "Infrastructure en code",
+    "name": "Terraform",
+    "what": "Décrit l'infrastructure dans des fichiers et l'applique.",
+    "more": "Le plan montre ce qui va changer avant de le faire. Garde l'état dans un bucket Cloud Storage avec versions, jamais dans Git : il contient parfois des secrets. Un état par environnement limite les dégâts d'une erreur.",
+    "doc": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
+   },
+   {
+    "group": "Infrastructure en code",
+    "name": "Infrastructure Manager",
+    "what": "Exécute Terraform pour toi, et garde l'historique.",
+    "more": "Google lance le plan, l'applique avec un compte de service et garde l'état. À choisir pour ne pas entretenir un serveur Terraform. Il sert l'infrastructure, pas la livraison des applications.",
+    "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+   },
+   {
+    "group": "Infrastructure en code",
+    "name": "Config Connector",
+    "what": "Crée des ressources Google Cloud depuis Kubernetes.",
+    "more": "Une base Cloud SQL se déclare comme un pod, et Kubernetes corrige tout écart. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
+    "doc": "https://docs.cloud.google.com/config-connector/docs/overview"
+   },
+   {
+    "group": "Infrastructure en code",
+    "name": "Écart de configuration",
+    "what": "La différence entre le code et la réalité, après un geste à la main.",
+    "more": "Terraform le montre dans son plan. Retire les droits d'écriture des personnes en production, garde un accès d'urgence tracé, et reporte ensuite le changement dans le code. Sinon, le prochain passage l'efface.",
+    "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+   },
+   {
+    "group": "Infrastructure en code",
+    "name": "Deployment Manager (arrêté)",
+    "what": "L'ancien outil de Google. Son support s'est arrêté en mars 2026.",
+    "more": "S'il apparaît dans une question, ne le choisis pas pour du neuf. Une entreprise qui l'utilise encore doit convertir ses modèles en Terraform et importer les ressources existantes, sans les recréer.",
+    "doc": "https://docs.cloud.google.com/deployment-manager/docs/deprecations"
+   },
+   {
+    "group": "API",
+    "name": "Apigee",
+    "what": "La gestion complète d'API : sécurité, quotas, portail, mesure.",
+    "more": "À choisir pour des API ouvertes à des partenaires ou vendues, ou pour mettre une façade moderne devant un système ancien. Il change les formats, garde des réponses en cache et ouvre un portail aux développeurs. C'est aussi l'option la plus chère.",
+    "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+   },
+   {
+    "group": "API",
+    "name": "API Gateway",
+    "what": "Une porte d'entrée simple et sans serveur devant Cloud Run ou des fonctions.",
+    "more": "Il vérifie une clé ou un jeton à partir d'un fichier OpenAPI. À choisir pour quelques API internes ou mobiles, sans portail ni facturation. Si l'énoncé parle de partenaires, de quotas par client ou de vente, prends Apigee.",
+    "doc": "https://docs.cloud.google.com/api-gateway/docs/about-api-gateway"
+   },
+   {
+    "group": "API",
+    "name": "Version d'API",
+    "what": "Permet de changer une API sans casser ceux qui l'utilisent.",
+    "more": "Un ajout ne demande pas de nouvelle version. Un retrait ou un changement de sens, si. Garde l'ancienne un temps annoncé, mesure qui l'appelle encore, puis ferme-la. Une façade Apigee peut traduire l'ancienne vers la nouvelle.",
+    "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+   },
+   {
+    "group": "Livrer",
+    "name": "Gemini Cloud Assist",
+    "what": "Un assistant qui aide à concevoir, à enquêter et à réduire les coûts.",
+    "more": "Il lit journaux et métriques et propose une cause probable pendant un incident. Vérifie toujours sa proposition avant d'agir. Il ne voit que ce que tes droits permettent.",
+    "doc": "https://docs.cloud.google.com/cloud-assist/overview"
+   },
+   {
+    "group": "Livrer",
+    "name": "App Hub",
+    "what": "Regroupe des ressources de plusieurs projets en une application.",
+    "more": "Il répond à « de quoi est faite cette application, et qui en est responsable ? ». Utile quand les projets suivent les équipes et non les applications, par exemple pour trier un incident.",
+    "doc": "https://docs.cloud.google.com/app-hub/docs/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre CI et CD ?",
+    "a": "CI : chaque changement est construit et testé. CD : la version validée est livrée, avec ou sans approbation."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi ne pas reconstruire l'image pour la production ?",
+    "a": "La nouvelle pourrait être différente de celle que tu as testée. On promeut la même."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que contient l'état Terraform ?",
+    "a": "Le lien entre le code et les ressources réelles. Protège-le : il peut contenir des secrets."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Build ou Cloud Deploy ?",
+    "a": "Build construit et teste. Deploy fait passer la version d'un environnement à l'autre. On les enchaîne."
+   },
+   {
+    "part": "choisir",
+    "q": "Canari, blue-green ou progressif ?",
+    "a": "Progressif par défaut. Blue-green pour un retour immédiat. Canari pour juger sur de vrais utilisateurs."
+   },
+   {
+    "part": "choisir",
+    "q": "Apigee ou API Gateway ?",
+    "a": "API Gateway pour protéger quelques services. Apigee pour des partenaires, un portail ou une API vendue."
+   },
+   {
+    "part": "choisir",
+    "q": "Terraform ou Config Connector ?",
+    "a": "Terraform pour toute l'entreprise. Config Connector si l'équipe pilote tout depuis Kubernetes."
+   },
+   {
+    "part": "choisir",
+    "q": "Pool par défaut ou pool privé ?",
+    "a": "Par défaut si tout est public ou accessible par API. Privé pour joindre ton réseau."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment livrer depuis GitHub sans clé ?",
+    "a": "Workload Identity Federation : GitHub présente son jeton, Google rend un accès court, limité à ton dépôt."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment revenir vite en arrière ?",
+    "a": "Garde l'ancienne version prête, renvoie le trafic vers elle, et ne change la base que de façon compatible."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment n'admettre que des images de notre chaîne ?",
+    "a": "Provenance créée par Cloud Build, puis règle Binary Authorization sur GKE ou Cloud Run."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment tester un changement d'infrastructure ?",
+    "a": "Plan relu, application dans un projet de test, puis le même code en production avec d'autres variables."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment moderniser un système ancien sans le toucher ?",
+    "a": "Une façade Apigee expose une API propre, puis on remplace les morceaux derrière, un par un."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment créer un projet conforme en quelques minutes ?",
+    "a": "Un module Terraform commun : dossier, réseau partagé, droits, journaux et budget déjà réglés."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on encore utiliser Deployment Manager ?",
+    "a": "Plus de support depuis avril 2026. Terraform le remplace."
+   },
+   {
+    "part": "retenir",
+    "q": "Où ranger une image de conteneur ?",
+    "a": "Dans Artifact Registry. Container Registry appartient au passé."
+   },
+   {
+    "part": "retenir",
+    "q": "L'étiquette latest est-elle sûre ?",
+    "a": "Non, son contenu change. Utilise l'empreinte de l'image."
+   },
+   {
+    "part": "retenir",
+    "q": "Qui doit pouvoir écrire en production ?",
+    "a": "La chaîne de livraison. Les personnes ont un accès d'urgence, court et tracé."
+   },
+   {
+    "part": "retenir",
+    "q": "Infrastructure Manager livre-t-il les applications ?",
+    "a": "Non, il crée l'infrastructure. Cloud Deploy livre les applications."
+   },
+   {
+    "part": "retenir",
+    "q": "Que tester avant de livrer ?",
+    "a": "Unités à chaque changement, intégration en préproduction, charge avant un pic, et la restauration des données."
    }
   ]
  }
