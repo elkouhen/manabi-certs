@@ -24,11 +24,13 @@ for (const color of readFileSync(new URL('tokens.css', dir), 'utf8').match(/--bg
 // Contraste du texte : 4,5 au moins, dans les deux thèmes (WCAG AA).
 const css = readFileSync(new URL('tokens.css', dir), 'utf8')
 const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
-const pairs = 'ink/bg ink/surface ink/sunken ink/bar soft/bg soft/surface soft/sunken soft/bar action/bg action/surface on-action/action good/bg good/surface bad/bg bad/surface on-good/good-bg on-bad/bad-bg on-note/note on-danger/bad ink/mark on-note/mark'
-for (const pair of pairs.split(' ')) for (const theme of [1, 2]) {
-  const [text, under] = pair.split('/').map((name) => light(css.match(new RegExp(`--${name}: light-dark\\((#\\w+), (#\\w+)\\)`))[theme])).sort((a, b) => b - a)
+const pairs = 'ink/bg ink/surface ink/sunken ink/bar soft/bg soft/surface soft/sunken soft/bar action/bg action/surface on-action/action good/bg good/surface bad/bg bad/surface on-good/good-bg on-bad/bad-bg on-note/note on-danger/bad ink/mark on-note/mark on-cert/cert-bg'
+const aws = css.slice(css.indexOf(":root[data-cert='sap']"))
+const value = (name, cert) => { const find = new RegExp(`--${name}: light-dark\\((#\\w+), (#\\w+)\\)`); return (cert === 'aws' && aws.match(find)) || css.match(find) }
+for (const pair of pairs.split(' ')) for (const theme of [1, 2]) for (const cert of ['google', 'aws']) {
+  const [text, under] = pair.split('/').map((name) => light(value(name, cert)[theme])).sort((a, b) => b - a)
   const ratio = (text + 0.05) / (under + 0.05)
-  if (ratio < 4.5) report('tokens.css', 1, `contraste ${theme === 1 ? 'clair' : 'sombre'} de ${pair}`, ratio.toFixed(2))
+  if (ratio < 4.5) report('tokens.css', 1, `contraste ${theme === 1 ? 'clair' : 'sombre'} ${cert} de ${pair}`, ratio.toFixed(2))
 }
 if (bad) process.exit(1)
 console.log('Design system respecté.')

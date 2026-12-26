@@ -6,7 +6,6 @@ export type Theme = 'auto' | 'light' | 'dark'
 const KEY = 'eclaircie.theme'
 const system = matchMedia('(prefers-color-scheme: dark)')
 const bars = [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')]
-const [day, night] = bars.map((m) => m.content)
 const watchers = new Set<() => void>()
 const watch = (fn: () => void) => { watchers.add(fn); return () => void watchers.delete(fn) }
 const parse = (value: string | null | undefined): Theme => (value === 'light' || value === 'dark' ? value : 'auto')
@@ -18,14 +17,23 @@ function apply() {
   const root = document.documentElement
   if (theme === 'auto') delete root.dataset.theme
   else root.dataset.theme = theme
-  // La barre du navigateur suit le choix, même contraire à celui de l'appareil.
-  bars.forEach((m, i) => (m.content = (theme === 'auto' ? i === 1 : theme === 'dark') ? night! : day!))
+  // La barre du navigateur prend la couleur du fond, même contraire à celle de l'appareil.
+  const color = getComputedStyle(document.body).backgroundColor
+  for (const m of bars) m.content = color
   watchers.forEach((fn) => fn())
 }
 apply()
 system.addEventListener('change', apply)
 // Choisi dans un autre onglet.
 addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { theme = parse(e.newValue); apply() } })
+
+/** La teinte légère d'une certification. Lue aussi dans index.html, avant le premier affichage. */
+export function tint(cert: string) {
+  const root = document.documentElement
+  if (root.dataset.cert === cert) return
+  root.dataset.cert = cert
+  apply()
+}
 
 export function setTheme(next: Theme) {
   theme = next

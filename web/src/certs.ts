@@ -1,4 +1,5 @@
 import { t } from './lang'
+import { tint } from './theme'
 
 export type Cert = 'sap' | 'pca'
 type Exam = { questions: number; time: string }
@@ -48,7 +49,7 @@ export const CERTS: Record<Cert, Sheet> = {
 // La certification à l'écran. Les pages sont remplacées à chaque changement : elles peuvent la lire directement.
 let shown: Cert = 'sap'
 export const active = () => shown
-export const activate = (cert: Cert) => { shown = cert }
+export const activate = (cert: Cert) => { shown = cert; tint(cert) }
 export const sheet = () => CERTS[shown]
 export const domain = (n: number) => sheet().domains[n - 1]!
 

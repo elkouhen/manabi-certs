@@ -11,6 +11,8 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 
 1. **Une couleur, un sens.** Bleu : ce qui s'actionne. Soleil : ce qui est acquis ou à retenir. Vert, rouge : juste, faux.
    La couleur ne parle jamais seule : une icône ou un mot dit la même chose.
+   Seule l'ambiance suit la certification : aube pour AWS (fond et horizon chauds), plein jour pour Google Cloud. Elle touche
+   les fonds, le ciel et le nom en haut des pages, jamais les couleurs qui ont un sens.
 2. **Une jauge a huit parts**, comme les octas de la météo. Le chiffre exact est écrit à côté.
 3. **Le contenu a des coins, les commandes sont des pilules.**
 4. **Une liste est une surface**, avec des filets. Pas une pile de cartes.
@@ -41,4 +43,4 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 ## Contrôle
 
 `npm run design --prefix web`, lancé aussi à chaque build, refuse une couleur, une taille de texte ou un rayon écrit hors
-de `tokens.css`, un token inconnu et un contraste insuffisant. Seule exception : le bouton Google, dont la charte est imposée.
+de `tokens.css`, un token inconnu et un contraste insuffisant, pour chaque thème et chaque certification. Seule exception : le bouton Google, dont la charte est imposée.

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { active } from './certs'
 import { t } from './lang'
 import { isDark, onTheme } from './theme'
 
@@ -6,7 +7,7 @@ import { isDark, onTheme } from './theme'
 // dégradé CSS de .sky reste visible.
 const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'
 const FRAGMENT = `precision highp float;
-uniform vec2 size; uniform float time, clear, night;
+uniform vec2 size; uniform float time, clear, night, dawn;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -23,6 +24,9 @@ void main(){
   vec3 top = mix(mix(vec3(.25,.34,.46), vec3(.05,.29,.75), clear), mix(vec3(.07,.10,.17), vec3(.02,.05,.21), clear), night);
   vec3 mid = mix(mix(vec3(.44,.52,.62), vec3(.24,.57,.95), clear), mix(vec3(.14,.18,.27), vec3(.10,.16,.44), clear), night);
   vec3 low = mix(mix(vec3(.72,.76,.82), vec3(.98,.86,.72), clear), mix(vec3(.20,.24,.34), vec3(.36,.28,.58), clear), night);
+  // L'horizon dit la certification : aube pour AWS, plein jour pour Google Cloud.
+  low = mix(low + mix(vec3(-.03, .0, .03), vec3(-.16, .05, .24), clear) * mix(1., .4, night), low + mix(vec3(.07, .0, -.07), vec3(.02, -.06, -.16), clear) * mix(1., .6, night), dawn);
+  mid += dawn * mix(vec3(.05, .0, -.05), vec3(.06, .0, -.05), clear) * mix(1., .7, night);
   vec3 col = mix(low, mid, smoothstep(0., .5, uv.y));
   col = mix(col, top, smoothstep(.4, 1., uv.y));
 
@@ -77,7 +81,7 @@ export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
     gl.bindAttribLocation(program, 0, 'a')
     gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0)
     const at = (name: string) => gl.getUniformLocation(program, name)
-    const [size, time, level, night] = [at('size'), at('time'), at('clear'), at('night')]
+    const [size, time, level, night, dawn] = [at('size'), at('time'), at('clear'), at('night'), at('dawn')]
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const start = performance.now()
     let frame = 0
@@ -93,6 +97,7 @@ export function Sky({ clear, from = clear }: { clear: number; from?: number }) {
       gl!.uniform1f(time, 40 + (still.matches ? 0 : (now - start) / 1000))
       gl!.uniform1f(level, Math.min(1, Math.max(0, shown.current / 100)))
       gl!.uniform1f(night, isDark() ? 1 : 0)
+      gl!.uniform1f(dawn, active() === 'sap' ? 1 : 0)
       gl!.drawArrays(gl!.TRIANGLES, 0, 3)
     }
     function loop(now: number) {

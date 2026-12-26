@@ -54,6 +54,10 @@
   --lift: 0 0.5rem 2rem rgb(8 24 60 / 0.16);
   --rim: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
 
+  /* Certification : son nom en haut des pages */
+  --cert-bg: light-dark(#d3e3fd, #1d3f78);
+  --on-cert: light-dark(#0b2a5c, #dce8ff);
+
   /* Texte : neuf tailles, un rapport d'environ 1,2 */
   --t-2xs: 0.75rem;
   --t-xs: 0.8125rem;
@@ -91,6 +95,21 @@
   --gutter: 1rem;
   --rail: 0rem;
   --nav: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+/* Google Cloud, en plein jour, garde les valeurs ci-dessus. AWS prend une lumière d'aube : fond et horizon plus chauds.
+   Les couleurs qui ont un sens (bleu, soleil, vert, rouge) ne changent pas. */
+:root[data-cert='sap'] {
+  --bg: light-dark(#f3efea, #14161e);
+  --surface: light-dark(#ffffff, #21242f);
+  --sunken: light-dark(#e6dfd6, #353945);
+  --glass: light-dark(rgb(255 255 255 / 0.86), rgb(24 25 34 / 0.76));
+  --bar: light-dark(#ffffff, #31353f);
+  --bar-glass: light-dark(rgb(255 255 255 / 0.78), rgb(49 53 63 / 0.76));
+  --track: light-dark(#ded7cd, #434754);
+  --sky-low: light-dark(#d3c1b2, #4a3f4c);
+  --cert-bg: light-dark(#ffe0c2, #57371a);
+  --on-cert: light-dark(#4a2600, #ffe6cf);
 }
 
 @media (min-width: 60rem) {
