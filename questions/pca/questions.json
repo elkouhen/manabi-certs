@@ -5396,5 +5396,907 @@
    "gcp-sql",
    "gcp-run"
   ]
+ },
+ {
+  "id": "pe1-11",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Un classement en direct",
+  "stem": "A mobile game shows the rank of each player among two million, and this rank must change within a second after each match. At the moment, a query sorts the table of scores in Cloud SQL each time a player opens the page, and the database is overloaded each evening. The scores are also saved in Cloud SQL, so a loss of the ranking for a few minutes is acceptable. What should you add?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "BigQuery, with a streaming insert after each match and a query that sorts the players when the page opens.",
+    "why": "BigQuery répond en secondes et sert l'analyse, pas des milliers de petites lectures à la fois."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Memorystore for Valkey, with the scores in a sorted set that gives the rank of a player directly.",
+    "why": "Un ensemble trié en mémoire tient le classement à jour à chaque score, sans rien trier à la lecture."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Cloud CDN in front of the page of the ranking, with a cache time of ten minutes for all of the players.",
+    "why": "Le rang changerait avec dix minutes de retard, et chaque joueur voit une page différente."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Three read replicas of the Cloud SQL database, with a load balancer that shares the queries between them.",
+    "why": "Chaque ouverture trierait encore deux millions de lignes, sur plus de machines."
+   }
+  ],
+  "clues": [
+   "the rank of each player",
+   "within a second",
+   "loss of the ranking for a few minutes is acceptable"
+  ],
+  "takeaway": "Classement, session, compteur : une structure en mémoire dans Memorystore, avec la vérité gardée ailleurs.",
+  "twist": "Et si le classement ne vivait nulle part ailleurs ? Il faudrait une base durable, le cache n'étant qu'une copie rapide.",
+  "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+  "topics": [
+   "gcp-nosql"
+  ]
+ },
+ {
+  "id": "pe1-12",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Des événements en retard",
+  "stem": "A bike rental service receives the positions of its bikes through Pub/Sub. It must count the trips per district for each hour, and write the result to BigQuery. Many bikes lose the network in tunnels, and send their positions up to 20 minutes later. In the current program, these positions are counted in the wrong hour. The company wants the count to follow the real time of the trip. What should you design?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A scheduled query that counts the messages by time of arrival at the end of each hour, then deletes the messages.",
+    "why": "C'est l'erreur actuelle : l'heure d'arrivée n'est pas l'heure du trajet."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A Pub/Sub topic for each district, with ordered messages, so that the positions always arrive in the right order.",
+    "why": "L'ordre ne fait pas arriver plus tôt un message envoyé 20 minutes après."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A Cloud Run function that ignores all of the positions that are older than one minute when they arrive.",
+    "why": "Le compte serait faux : tous les trajets passés par un tunnel manqueraient."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "A Dataflow streaming pipeline with one-hour windows on the event time, which accepts data 30 minutes late.",
+    "why": "Chaque position rejoint l'heure où elle a eu lieu, même si elle arrive après la fin de la fenêtre."
+   }
+  ],
+  "clues": [
+   "up to 20 minutes later",
+   "counted in the wrong hour",
+   "the real time of the trip"
+  ],
+  "takeaway": "Flux avec des retards : fenêtre sur l'heure de l'événement, et une tolérance pour les données tardives.",
+  "twist": "Et si des messages arrivaient deux fois ? Il faudrait aussi écarter les doublons, avec un identifiant par position.",
+  "doc": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+  "topics": [
+   "gcp-flux"
+  ]
+ },
+ {
+  "id": "pe1-13",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Des formulaires en papier",
+  "stem": "EHR Healthcare adds new insurers to its platform. Each insurer sends thousands of scanned forms, and staff type the name, the policy number and the dates by hand. A new insurer takes six weeks to connect. The forms are all different, but contain the same types of fields. The company wants to extract these fields automatically, with a human check when the result is not certain. It has no machine learning team. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Document AI with a processor that extracts the fields, and a human review when its confidence score is low.",
+    "why": "Le service lit la page et rend des champs avec un score, qui décide si une personne doit vérifier."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Cloud Storage for the scans, with a search on the names of the files to find the form of each patient.",
+    "why": "Les formulaires seraient rangés, mais leur contenu resterait à saisir à la main."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A program with fixed positions for each field on the page, written again for each new form that arrives.",
+    "why": "Chaque formulaire est différent : c'est ce travail répété qui prend six semaines."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A vision model trained by the company on its own GPU machines, with a team hired for this work.",
+    "why": "Un service géré fait déjà ce travail, sans équipe spécialisée."
+   }
+  ],
+  "clues": [
+   "scanned forms",
+   "a human check when the result is not certain",
+   "no machine learning team"
+  ],
+  "takeaway": "Documents scannés vers des champs : Document AI. Le score de confiance décide de la relecture humaine.",
+  "twist": "Et si les assureurs pouvaient envoyer les données par une API ? Ce serait mieux : pas de papier, pas d'erreur de lecture.",
+  "doc": "https://docs.cloud.google.com/document-ai/docs/overview",
+  "topics": [
+   "gcp-ai"
+  ],
+  "case": "ehr"
+ },
+ {
+  "id": "pe1-14",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Une usine qui ne s'arrête pas",
+  "stem": "KnightMotives wants to control the quality of its parts with cameras in each plant. The software runs in containers and must answer in less than 50 milliseconds, even when the network link to the outside is cut for several hours. The central team wants to deploy the same version in all of the plants, with the same tools as for its GKE clusters in Google Cloud. Which design should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "One GKE cluster in the region nearest to the plants, with two VPN tunnels from each of the plants to this region.",
+    "why": "Une coupure du lien arrêterait le contrôle des pièces."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Cloud Run in several regions, with a global load balancer that sends the images of each camera to the nearest one.",
+    "why": "Même le plus proche est de l'autre côté du lien qui peut tomber."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Google Distributed Cloud clusters in the plants, registered in a fleet with the clusters of Google Cloud.",
+    "why": "Les conteneurs tournent sur place, même hors ligne, et la flotte garde les mêmes outils partout."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A computer in each of the plants with a program installed by hand, and a USB key for the new versions.",
+    "why": "Il marche hors ligne, mais les versions finiront par être toutes différentes."
+   }
+  ],
+  "clues": [
+   "less than 50 milliseconds",
+   "cut for several hours",
+   "the same tools as for its GKE clusters"
+  ],
+  "takeaway": "Faible latence et autonomie sur site, avec les outils de GKE : Google Distributed Cloud.",
+  "twist": "Et pour entraîner le modèle des caméras ? Les images choisies partent vers Google Cloud, où les GPU se louent à l'heure.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/distributed-cloud/bare-metal/docs/concepts/about-bare-metal",
+  "topics": [
+   "gcp-hyb",
+   "gcp-gke"
+  ],
+  "case": "knightmotives"
+ },
+ {
+  "id": "pe1-15",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Calculer en émettant moins",
+  "stem": "A weather research group runs large batch simulations on Compute Engine for about ten hours each night. The results are used the next day by scientists in several countries, and no rule fixes the place of the data. The board has promised to reduce the carbon emissions of its computing by half, without a rewrite of the program and with no higher cost. Which change should you propose first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Keep the present region, and split the simulations between twice as many machines that are half the size.",
+    "why": "Le même calcul au même endroit consomme à peu près la même énergie."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run the simulations at noon instead of at night, in the present region, when the scientists are at the office.",
+    "why": "L'heure peut jouer un peu, mais les résultats sont attendus le lendemain matin et la région reste la même."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Buy larger disks for the machines, so that the results are written faster at the end of each simulation.",
+    "why": "Rien n'indique que les disques freinent, et cela ne change pas l'énergie du calcul."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Move the simulations to a region with a low carbon intensity, after a comparison of its prices and machines.",
+    "why": "Un travail par lots supporte la distance, et l'énergie de la région pèse lourd dans les émissions."
+   }
+  ],
+  "clues": [
+   "no rule fixes the place of the data",
+   "reduce the carbon emissions",
+   "batch simulations"
+  ],
+  "takeaway": "Charge différée et sans contrainte de lieu : choisir une région à faible émission de carbone.",
+  "twist": "Et pour prouver la baisse au conseil ? Carbon Footprint donne les émissions par projet, service et région.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/sustainability/low-carbon-regions",
+  "topics": [
+   "gcp-cost",
+   "gcp-gce"
+  ]
+ },
+ {
+  "id": "pe2-09",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Des vidéos payantes, vite et bien",
+  "stem": "Altostrat sells access to its documentaries. The video files are in a Cloud Storage bucket, behind an Application Load Balancer with Cloud CDN. A documentary is made of hundreds of small files. The company found links to its paid videos on public forums, and these links work for everybody. The videos must stay fast to load, and access must end four hours after the payment. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn off Cloud CDN, and let a program on GKE read each of the files and check the user before it sends the data.",
+    "why": "L'accès serait contrôlé, mais les vidéos perdraient la vitesse du cache."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Use Cloud CDN signed cookies that cover the folder of the documentary and expire after four hours.",
+    "why": "Un seul cookie ouvre tous les petits fichiers, depuis le cache, puis cesse de valoir."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Give each of the documentaries a long and random file name, and change this name at the end of each month.",
+    "why": "Le lien continuerait de marcher pour tous ceux qui le reçoivent."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a Cloud Armor rule that only accepts the countries in which the company sells its documentaries.",
+    "why": "Un pays n'est pas un paiement : le lien partagé marcherait encore sur place."
+   }
+  ],
+  "clues": [
+   "made of hundreds of small files",
+   "these links work for everybody",
+   "must end four hours after"
+  ],
+  "takeaway": "Contenu payant en cache : URL signée pour un fichier, cookie signé pour un ensemble de fichiers.",
+  "twist": "Et pour un seul fichier à télécharger ? Une URL signée suffirait, sans rien changer au lecteur vidéo.",
+  "doc": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+  "topics": [
+   "gcp-lb"
+  ],
+  "case": "altostrat"
+ },
+ {
+  "id": "pe2-10",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Plus d'IOPS, pas plus de place",
+  "stem": "A company runs its own database on a Compute Engine VM with a persistent disk of 500 GB, of which 200 GB are used. At the end of each month, the disk reaches its limit of operations per second, and the reports take three hours longer. The team doubled the size of the disk last year only to get more operations. It wants to raise the performance for these few days, without more space and without a stop. What should you use?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A local SSD in place of the disk of the database, because it offers the highest number of operations per second.",
+    "why": "Très rapide, mais ses données disparaissent si la VM s'arrête : pas pour la seule copie d'une base."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A persistent disk of 2 TB, bought before the end of the month and made smaller again when the reports are done.",
+    "why": "Un disque peut grandir, jamais rétrécir : on paierait 2 To pour toujours."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "A Hyperdisk Balanced volume, with its provisioned IOPS raised for these days and lowered afterwards.",
+    "why": "Taille et performance se règlent séparément, pendant que le volume est utilisé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A Cloud Storage bucket for the files of the database, because its performance grows with the number of requests.",
+    "why": "Une base a besoin d'un disque en mode bloc, pas d'un stockage d'objets."
+   }
+  ],
+  "clues": [
+   "limit of operations per second",
+   "without more space and without a stop",
+   "for these few days"
+  ],
+  "takeaway": "Performance réglable sans toucher à la taille : Hyperdisk.",
+  "twist": "Et si la VM était d'une série ancienne ? Vérifie d'abord qu'elle accepte Hyperdisk : toutes ne le font pas.",
+  "doc": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+  "topics": [
+   "gcp-gce",
+   "gcp-gcs"
+  ]
+ },
+ {
+  "id": "pe2-11",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Choisir un modèle avec des preuves",
+  "stem": "A tax advice service prepares an assistant that writes answers for its experts. Two Gemini models and three versions of the prompt are possible. The team argues about them after reading a few answers each, and changes its mind every week. The smaller model costs far less. The management wants a choice based on facts, and wants to detect a loss of quality when the prompt changes later. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Choose the larger model, because it gives better answers in general, and check the quality once the users complain.",
+    "why": "On paierait peut-être pour rien, et les clients serviraient de détecteur."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Ask each of the two models which one gives the better answers to the questions of the experts, and follow the majority.",
+    "why": "Sans questions fixes ni critères, on n'obtient qu'une opinion de plus."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Send half of the customers to each model for a year, and compare the number of new contracts at the end.",
+    "why": "Un an d'attente, et bien d'autres causes influencent les contrats."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Build a set of real questions with expected answers, score each option with an evaluation, and rerun it at each change.",
+    "why": "Toutes les options passent le même examen, et la moindre baisse se voit au changement suivant."
+   }
+  ],
+  "clues": [
+   "a choice based on facts",
+   "costs far less",
+   "when the prompt changes later"
+  ],
+  "takeaway": "Modèle ou consigne : un jeu de questions fixe et des critères, rejoués à chaque changement.",
+  "twist": "Et si le petit modèle échoue seulement sur les cas difficiles ? Envoie ces cas au grand, et garde le petit pour le reste.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/models/evaluation",
+  "topics": [
+   "gcp-ai"
+  ]
+ },
+ {
+  "id": "pe3-07",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Des comptes trop puissants par défaut",
+  "stem": "A security review of 60 projects shows the same weakness everywhere. The virtual machines use the default service account of Compute Engine, and this account has the Editor role on its project. An attacker who enters one machine could change almost everything. New projects are created each week with the same problem. The security team wants to correct this for the future without a check of each project by hand. What should you do first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Enforce an organization policy that prevents default service accounts from getting the Editor role.",
+    "why": "La règle vaut pour tous les projets à venir, sans dépendre de la mémoire de chacun."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Delete the default service account in each of the 60 projects today, during the working hours of the teams.",
+    "why": "Les machines qui l'utilisent tomberaient en panne, et les nouveaux projets auraient encore le problème."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Write a guide that explains the danger of the default account, and ask each new project owner to sign it.",
+    "why": "Un guide se lit rarement, et rien n'empêcherait le rôle d'être donné."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a key for each default service account, and store the keys in Secret Manager with a rotation of 30 days.",
+    "why": "Des clés ajouteraient un risque, et le compte garderait trop de droits."
+   }
+  ],
+  "clues": [
+   "has the Editor role on its project",
+   "New projects are created each week",
+   "for the future"
+  ],
+  "takeaway": "Mauvais réglage par défaut : le bloquer pour toute l'organisation, puis corriger l'existant projet par projet.",
+  "twist": "Et pour les 60 projets actuels ? Donne à chaque VM un compte dédié avec le strict nécessaire, puis retire le rôle.",
+  "doc": "https://docs.cloud.google.com/organization-policy/restrict-service-accounts",
+  "topics": [
+   "gcp-iam"
+  ]
+ },
+ {
+  "id": "pe3-08",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Séparer les pouvoirs",
+  "stem": "A payment company encrypts its files in Cloud Storage with keys of Cloud KMS. An auditor notes that the administrators of the storage project are also the owners of the project that holds the keys. One person could therefore give themselves access to the files and to the keys, then delete both. The auditor asks that no single person can do this. The application must continue to read and write the files. What should you change?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Rotate the keys every 30 days in place of every 90 days, and send the report of each rotation to the auditor.",
+    "why": "La rotation limite l'usage d'une clé, pas le pouvoir d'une personne."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Return to the default encryption of Google Cloud, so that there is no key that an administrator could delete.",
+    "why": "L'entreprise perdrait le contrôle des clés sans séparer les rôles."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Keep the keys in a separate project with other administrators, and give the storage service agent only the right to use them.",
+    "why": "Une équipe gère les fichiers, une autre les clés, et le service peut chiffrer sans les administrer."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the administrators to work in pairs, and to write the name of both persons in a file after each change.",
+    "why": "Une consigne ne bloque rien : une personne seule garderait les deux pouvoirs."
+   }
+  ],
+  "clues": [
+   "access to the files and to the keys",
+   "no single person",
+   "must continue to read and write"
+  ],
+  "takeaway": "Séparation des tâches : clés dans un projet à part, gérées par d'autres, utilisables mais non administrables.",
+  "twist": "Et si quelqu'un détruit quand même une clé ? Une période d'attente avant la destruction laisse le temps de l'annuler.",
+  "doc": "https://docs.cloud.google.com/kms/docs/separation-of-duties",
+  "topics": [
+   "gcp-sec"
+  ]
+ },
+ {
+  "id": "pe3-09",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Plus jamais de bucket public",
+  "stem": "A travel company discovered that a Cloud Storage bucket with copies of passports was open to everyone on the internet. A developer had given access to allUsers in order to test a page. The company has 200 projects and thousands of buckets. Only one project, which serves the images of the website, really needs public files. The management wants this mistake to become impossible. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Scan all of the buckets each Sunday, and send a list of the public ones to the owners of the projects.",
+    "why": "Un bucket pourrait rester ouvert six jours avant d'être vu."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Enforce public access prevention for the whole organization with an organization policy constraint.",
+    "why": "Un accès donné à allUsers n'ouvre plus rien, quel que soit le projet ou le développeur."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt all of the buckets with a customer-managed key, so that a visitor can only read encrypted data.",
+    "why": "Cloud Storage déchiffre pour quiconque a le droit de lire, y compris le public."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Give all of the buckets a name that is hard to guess, with a random part of at least twenty characters.",
+    "why": "Un nom circule dans des liens et des journaux ; ce n'est pas un contrôle d'accès."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Override this constraint only on the project that serves the images of the website, with a documented reason.",
+    "why": "L'exception est limitée, visible et facile à contrôler."
+   }
+  ],
+  "clues": [
+   "had given access to allUsers",
+   "Only one project",
+   "to become impossible"
+  ],
+  "takeaway": "Interdire partout, puis ouvrir une exception précise : c'est la bonne forme d'une règle d'organisation.",
+  "twist": "Et pour servir les images sans aucun bucket public ? Cloud CDN peut lire un bucket privé et servir les visiteurs.",
+  "doc": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+  "topics": [
+   "gcp-gcs",
+   "gcp-iam"
+  ]
+ },
+ {
+  "id": "pe3-10",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Réduire ce que l'audit regarde",
+  "stem": "Cymbal stores the card numbers of its customers in the same database as its orders. The order tool, the reports and the call center all read this database. For the PCI DSS audit, every system that touches card numbers must be checked, and the audit now covers almost the entire company. Only the payment service really needs the card numbers. The company wants a smaller and cheaper audit. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Encrypt the disk of the database with a customer-managed key, and keep the same tables for all of the tools.",
+    "why": "Les outils liraient encore les vrais numéros : ils resteraient dans le périmètre."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Replace the card numbers with tokens in a small service in its own project, and store only the tokens elsewhere.",
+    "why": "Les autres systèmes ne voient plus aucun vrai numéro : l'audit peut se concentrer sur ce service."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Hide the card numbers on the screens of the call center, with a change in the pages of the order tool only.",
+    "why": "La base et les autres outils garderaient les numéros complets."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Move the database to a region with a PCI DSS certificate, because the certificate then covers the entire company.",
+    "why": "La conformité de Google couvre son infrastructure, pas les applications du client."
+   }
+  ],
+  "clues": [
+   "every system that touches card numbers",
+   "Only the payment service really needs",
+   "a smaller and cheaper audit"
+  ],
+  "takeaway": "Réduire le périmètre d'un audit : isoler la donnée sensible, et ne laisser circuler que des jetons.",
+  "twist": "Et si l'entreprise ne voulait stocker aucun numéro ? Un prestataire de paiement les garderait et rendrait lui-même un jeton.",
+  "doc": "https://docs.cloud.google.com/architecture/tokenizing-sensitive-cardholder-data-for-pci-dss",
+  "topics": [
+   "gcp-sec",
+   "gcp-run"
+  ],
+  "case": "cymbal"
+ },
+ {
+  "id": "pe4-07",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Payer la requête ou l'instance",
+  "stem": "A news site runs its main API on Cloud Run with request-based billing. The API receives a steady traffic day and night, and between 20 and 25 instances are busy almost all the time. The cost of this service is now the first line of the bill. The team is satisfied with Cloud Run and does not want to move the API to another product. Which change should you study first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Set the maximum number of instances to ten, so that the cost of the service cannot grow above half of today.",
+    "why": "Le trafic demande vingt instances : des requêtes attendraient ou échoueraient."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Set the concurrency to one request per instance, so that each request gets the full power of its instance.",
+    "why": "Il faudrait beaucoup plus d'instances, donc payer plus."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Add 25 minimum instances to the service, and keep the present billing mode for the requests that it receives.",
+    "why": "Cela réduit les démarrages à froid, pas la facture d'instances déjà occupées."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Switch to instance-based billing, and compare its lower unit price with the present cost of the requests.",
+    "why": "Quand les instances travaillent presque sans arrêt, payer leur durée de vie sans frais par requête revient souvent moins cher."
+   }
+  ],
+  "clues": [
+   "a steady traffic day and night",
+   "busy almost all the time",
+   "request-based billing"
+  ],
+  "takeaway": "Trafic irrégulier : facturation à la requête. Trafic constant : facturation à l'instance.",
+  "twist": "Et pour baisser encore le prix ? Un engagement flexible s'applique aussi à cette dépense régulière.",
+  "doc": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+  "topics": [
+   "gcp-run",
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe4-08",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Commencer petit et mesurer",
+  "stem": "Cymbal wants to reduce the cost of its call center with a voice assistant. The sales manager wants to replace all of the agents in three months. The call center manager fears angry customers. The finance team asks for proof before it pays for the full project. Most of the calls are about the state of an order, and the others are varied. How should you organize the project?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Replace all of the agents on the same day, and hire them again if the number of complaints doubles in a month.",
+    "why": "Le risque est maximal, et rien ne prouve le gain avant de le prendre."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Wait until the assistant can answer all of the possible questions, then present it to the three managers together.",
+    "why": "Un tel jour n'arrive jamais, et personne n'apprend rien en attendant."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Start with the calls about orders, agree on measures of success, keep a transfer to an agent, then extend.",
+    "why": "Le premier pas est simple, le gain se mesure, et le client garde une issue humaine."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Let each manager choose a different assistant, and compare the opinions of the three teams at the end of the year.",
+    "why": "Trois projets sans mesure commune ne donneraient pas de preuve."
+   }
+  ],
+  "clues": [
+   "asks for proof",
+   "Most of the calls are about the state of an order",
+   "fears angry customers"
+  ],
+  "takeaway": "Changement important : un premier cas fréquent et simple, des mesures décidées avant, une sortie de secours.",
+  "twist": "Et que mesurer ? La part d'appels réglés sans agent, la satisfaction et le coût par appel, comparés à la situation d'avant.",
+  "doc": "https://docs.cloud.google.com/dialogflow/cx/docs/basics",
+  "topics": [
+   "gcp-ai",
+   "gcp-mig"
+  ],
+  "case": "cymbal"
+ },
+ {
+  "id": "pe4-09",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Des sauvegardes qu'on ne peut pas effacer",
+  "stem": "A regional hospital reads that an attacker encrypted the servers of a competitor, then deleted all of its backups with the account of an administrator. The hospital has daily backups of its Compute Engine VMs in the same project as the VMs. The administrators of the project can delete these backups. The board asks for backups that nobody can delete during 30 days, not even an administrator. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "A backup vault with an enforced retention of 30 days, in a project that other people administer.",
+    "why": "Pendant ce délai, personne ne peut effacer les sauvegardes, même avec tous les droits sur les VM."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A second copy of the backups in the same project, with a name that does not contain the word “backup”.",
+    "why": "Le même administrateur pourrait effacer les deux copies."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A snapshot of the disks every hour in place of every day, so that there are more copies to restore from.",
+    "why": "Plus de copies, mais toutes effaçables par le même compte."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "An alert that calls the on-call engineer when a backup is deleted, with a report to the board each month.",
+    "why": "L'alerte arriverait quand les sauvegardes sont déjà perdues."
+   }
+  ],
+  "clues": [
+   "deleted all of its backups",
+   "nobody can delete during 30 days",
+   "not even an administrator"
+  ],
+  "takeaway": "Contre un rançongiciel : des sauvegardes immuables, isolées, et un essai de restauration.",
+  "twist": "Et pour des fichiers dans Cloud Storage ? Une règle de conservation verrouillée sur le bucket donne la même garantie.",
+  "doc": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-vault",
+  "topics": [
+   "gcp-mig",
+   "gcp-sec"
+  ]
+ },
+ {
+  "id": "pe5-07",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Connaître le prix avant de lancer",
+  "stem": "A data engineer writes a Python program that starts BigQuery queries chosen by its users. Last week, one query read 90 TB because a filter was missing, and it cost several hundred dollars. The project uses on-demand pricing. The engineer wants the program to know how much a query will read before it runs, and to refuse the ones above 1 TB. What should the engineer add to the program?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A LIMIT of 1,000 rows at the end of each query, so that BigQuery stops reading after the first thousand rows.",
+    "why": "LIMIT coupe le résultat, pas la lecture, sur une table ordinaire."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A dry run of each query to get the number of bytes, and a maximum of bytes billed on the real run.",
+    "why": "L'essai à blanc est gratuit et donne le volume ; le maximum fait échouer la requête au lieu de la facturer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A timer that cancels the query after one minute, because a short query cannot read a large volume of data.",
+    "why": "BigQuery peut lire des téraoctets en moins d'une minute."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A budget of 100 dollars on the project, with an email to the engineer when half of this budget has been spent.",
+    "why": "Le courriel arrive après la dépense, et le budget ne bloque rien."
+   }
+  ],
+  "clues": [
+   "before it runs",
+   "to refuse the ones above 1 TB",
+   "on-demand pricing"
+  ],
+  "takeaway": "Avant une requête inconnue : essai à blanc pour estimer, maximum d'octets facturés pour bloquer.",
+  "twist": "Et pour obliger un filtre sur la date ? La table partitionnée peut refuser toute requête sans filtre de partition.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+  "topics": [
+   "gcp-bq",
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe5-08",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Une porte simple pour une petite API",
+  "stem": "A start-up has six Cloud Run functions that form a small API for its mobile application. Any person who finds an address can call the function. The developers want one address for the six functions, an API key for each application, and a limit on the number of calls. They have no server to manage and want to keep it so. They do not sell the API and need no portal for partners. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Apigee with a developer portal, paid plans for the partners and a full analysis of the use of the API.",
+    "why": "Très complet, mais bien trop lourd et trop cher pour six fonctions sans partenaires."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A virtual machine with an open source gateway, installed and updated by the developers of the start-up.",
+    "why": "Ce serait justement un serveur à gérer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The same check of a password copied in the code of each of the six functions, with six different addresses.",
+    "why": "Du code répété six fois, sans adresse commune ni limite d'appels."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "API Gateway in front of the functions, with an OpenAPI file that describes the paths, the keys and the quotas.",
+    "why": "Une porte gérée, sans serveur, qui filtre avant d'appeler les fonctions, elles-mêmes fermées au public."
+   }
+  ],
+  "clues": [
+   "one address for the six functions",
+   "no server to manage",
+   "need no portal for partners"
+  ],
+  "takeaway": "Petite API sans serveur : API Gateway. API vendue à des partenaires, avec portail et règles : Apigee.",
+  "twist": "Et pour savoir quel utilisateur appelle ? Une clé désigne l'application ; il faut un jeton de connexion pour la personne.",
+  "doc": "https://docs.cloud.google.com/api-gateway/docs/about-api-gateway",
+  "topics": [
+   "gcp-run",
+   "gcp-cicd"
+  ]
+ },
+ {
+  "id": "pe6-05",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Une VM qui ne répond plus",
+  "stem": "An engineer edited the list of the disks in a Linux VM on Compute Engine, then restarted it. Since then, the console shows that the VM is running, but SSH does not answer and the application is down. The firewall rules have not changed, and the other VMs of the subnet work. The engineer needs to see what happens during the start of the system. What should the engineer do first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a firewall rule that allows SSH from everywhere, in case the current rule blocks the engineer.",
+    "why": "Les règles n'ont pas changé et les autres VM répondent ; on ouvrirait un risque pour rien."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Delete the VM and its disk, and install the application again on a new machine from the documentation.",
+    "why": "Les données du disque seraient perdues avant même d'avoir compris."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Read the output of the serial port, then repair the system through the interactive serial console.",
+    "why": "Cette console montre les messages du démarrage et marche même quand le réseau du système ne répond pas."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Move the VM to a larger machine type, because a start that does not finish shows a lack of memory.",
+    "why": "Rien ne parle de mémoire : la panne suit un changement de la liste des disques."
+   }
+  ],
+  "clues": [
+   "edited the list of the disks",
+   "SSH does not answer",
+   "during the start of the system"
+  ],
+  "takeaway": "VM en marche mais injoignable : la sortie du port série raconte le démarrage.",
+  "twist": "Et si la console série est interdite par une règle ? Attache le disque de démarrage à une VM de secours pour le réparer.",
+  "doc": "https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-using-serial-console",
+  "topics": [
+   "gcp-gce"
+  ]
+ },
+ {
+  "id": "pe6-06",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Des appels sortants qui échouent",
+  "stem": "A price comparison service has 80 VMs without external addresses. They call the same partner API through one Cloud NAT gateway. During the busy hours, some of the calls fail with a timeout, while the partner sees no error and no lack of capacity. The Cloud NAT logs show dropped connections because no port is available. The gateway uses the default settings. What should you change?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Turn on dynamic port allocation with a higher maximum per VM, and add NAT addresses if the total is too low.",
+    "why": "Les VM très actives obtiennent plus de ports, et chaque adresse en apporte de nouveaux."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a firewall rule that allows the outgoing traffic to the partner on port 443, with a high priority.",
+    "why": "La plupart des appels passent : aucune règle ne les bloque."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Increase the machine type of the 80 VMs, so that each one opens its connections to the partner more quickly.",
+    "why": "Des connexions ouvertes plus vite épuiseraient les ports encore plus tôt."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the partner to raise the limit of calls on its side, and wait for the answer before any other change.",
+    "why": "Le partenaire ne refuse rien : le blocage est noté par Cloud NAT."
+   }
+  ],
+  "clues": [
+   "call the same partner API",
+   "no port is available",
+   "uses the default settings"
+  ],
+  "takeaway": "Cloud NAT à court de ports : beaucoup de connexions vers une même destination. Plus de ports, ou plus d'adresses.",
+  "twist": "Et du côté de l'application ? Réutiliser les connexions ouvertes réduit le besoin de ports sans rien payer.",
+  "doc": "https://docs.cloud.google.com/nat/docs/ports-and-addresses",
+  "topics": [
+   "gcp-vpc"
+  ]
+ },
+ {
+  "id": "pe6-07",
+  "domain": 6,
+  "task": "6.2",
+  "topic": "Une file qui s'allonge en silence",
+  "stem": "An online pharmacy sends its orders to Pub/Sub, and a service on GKE reads them to prepare the parcels. On Monday, the service stopped reading for five hours. All of its pods were running, their CPU was low, and no alert was sent. The orders were prepared the next day. The pharmacy promises to handle each order within 15 minutes. Which alert would have warned the team in time?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "An alert when the CPU of the pods is above 80% for ten minutes, sent to the engineer who is on call.",
+    "why": "Le CPU était bas : cette alerte serait restée muette."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "An alert when a pod restarts more than three times in one hour, sent to the team that manages the cluster.",
+    "why": "Aucun pod n'a redémarré, ils tournaient sans rien lire."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "An uptime check on the home page of the pharmacy, from several regions, with a call after two failures.",
+    "why": "Le site marchait : il recevait bien les commandes."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "An alert when the age of the oldest unacknowledged message is above ten minutes, for this subscription.",
+    "why": "Cet âge monte dès que plus rien n'est traité, quelle que soit la cause, et avant la limite promise."
+   }
+  ],
+  "clues": [
+   "stopped reading for five hours",
+   "their CPU was low",
+   "within 15 minutes"
+  ],
+  "takeaway": "Traitement par file : surveille l'âge du plus vieux message, qui mesure l'attente réelle du client.",
+  "twist": "Et si seuls quelques messages restaient bloqués ? Cet âge monterait aussi : une file de rebut les mettrait de côté.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/monitoring",
+  "topics": [
+   "gcp-flux",
+   "gcp-ops"
+  ]
  }
 ]
