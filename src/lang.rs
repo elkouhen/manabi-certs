@@ -11,7 +11,14 @@ use serde_json::Value;
 use std::{collections::HashMap, sync::LazyLock};
 
 pub static ENGLISH: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../questions/en.json")).expect("traductions JSON valides")
+    let mut all = HashMap::new();
+    for raw in [include_str!("../questions/en.json"), include_str!("../questions/pca/en.json")] {
+        for (fr, en) in serde_json::from_str::<HashMap<String, String>>(raw).expect("traductions JSON valides") {
+            // Un même texte français n'a qu'une traduction, quelle que soit la certification.
+            assert!(all.insert(fr.clone(), en).is_none(), "traduit deux fois : {fr}");
+        }
+    }
+    all
 });
 
 /// La traduction, ou le texte lui-même s'il est le même en anglais.
@@ -148,7 +155,9 @@ mod tests {
             let en: HashSet<&str> = list.iter().map(|s| english(s)).collect();
             assert_eq!(en.len(), list.len(), "{list:?}");
         };
-        same(TOPICS.iter().map(|t| t.group.as_str()).collect());
+        for cert in crate::cert::Cert::ALL {
+            same(crate::bank::topics(cert).map(|t| t.group.as_str()).collect());
+        }
         for f in FAQ.values() {
             same(f.objects.iter().map(|o| o.group.as_str()).collect());
         }

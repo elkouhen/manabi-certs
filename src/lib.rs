@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod bank;
 pub mod cards;
+pub mod cert;
 pub mod lang;
 pub mod path;
 pub mod routes;

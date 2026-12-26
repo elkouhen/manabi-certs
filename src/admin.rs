@@ -1,6 +1,7 @@
 //! Console d'administration. Les droits sont vérifiés par la base, dans chaque fonction
 //! appelée : cette API ne fait que transmettre le jeton de l'utilisateur.
 use crate::{
+    cert::Cert,
     score,
     store::{ApiError, Db, Result},
 };
@@ -21,9 +22,9 @@ struct Account {
     total: u64,
 }
 
-/// Préparation en pourcentage, comme sur l'accueil de l'utilisateur.
+/// Préparation à AWS en pourcentage, comme sur l'accueil de l'utilisateur.
 fn readiness(boxes: &HashMap<String, u8>) -> u32 {
-    score::overall(&score::masteries(boxes.iter().map(|(id, level)| (id.as_str(), *level))))
+    score::overall(&score::masteries(Cert::Sap, boxes.iter().map(|(id, level)| (id.as_str(), *level))))
 }
 
 pub async fn users(db: &Db, search: &str, page: u32) -> Result<Value> {

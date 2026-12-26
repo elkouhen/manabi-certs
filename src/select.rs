@@ -1,6 +1,7 @@
 //! Choix des questions : session du jour, domaine, sujet, examen blanc.
 use crate::{
-    bank::{self, BANK, DOMAINS, Question},
+    bank::{self, Question},
+    cert::Cert,
     score::domain_states,
     store::Review,
 };
@@ -8,16 +9,10 @@ use chrono::NaiveDate;
 use fastrand::Rng;
 use std::collections::{HashMap, HashSet};
 
-/// 75 questions réparties selon les poids officiels.
-pub const EXAM_MIX: [usize; 5] = [19, 19, 11, 11, 15];
-/// Format court : 25 questions, mêmes poids.
-pub const SHORT_MIX: [usize; 5] = [6, 6, 4, 4, 5];
-/// Test de niveau : deux questions par domaine.
-pub const LEVEL_MIX: [usize; 5] = [2; 5];
-
 /// Les révisions dues d'abord (la moitié au plus s'il reste du neuf), puis des questions
 /// nouvelles tirées surtout dans les domaines faibles, puis le reste.
 pub fn session(
+    cert: Cert,
     reviews: &[Review],
     today: NaiveDate,
     in_scope: impl Fn(&Question) -> bool,
@@ -27,7 +22,7 @@ pub fn session(
     let mut known: Vec<(&Review, &'static Question)> = reviews
         .iter()
         .filter_map(|r| bank::get(&r.question_id).map(|q| (r, q)))
-        .filter(|(_, q)| in_scope(q))
+        .filter(|(_, q)| q.cert() == cert && in_scope(q))
         .collect();
     rng.shuffle(&mut known);
     known.sort_by_key(|(r, _)| (r.due_on, r.level));
@@ -35,19 +30,19 @@ pub fn session(
 
     let seen: HashSet<&str> = reviews.iter().map(|r| r.question_id.as_str()).collect();
     let mut fresh: Vec<_> =
-        BANK.iter().filter(|q| in_scope(q) && !q.reserved() && !seen.contains(q.id.as_str())).collect();
+        bank::questions(cert).filter(|q| in_scope(q) && !q.reserved() && !seen.contains(q.id.as_str())).collect();
     rng.shuffle(&mut fresh);
 
     let mut due = due.into_iter().map(|(_, q)| q);
     let mut picked: Vec<_> = due.by_ref().take(size.div_ceil(2)).collect();
 
-    let need: HashMap<u8, f64> = domain_states(reviews)
+    let need: HashMap<u8, f64> = domain_states(cert, reviews)
         .iter()
-        .map(|s| (s.domain, s.weight as f64 * (1.05 - s.mastery as f64 / 100.0)))
+        .map(|s| (s.domain, s.weight * (1.05 - s.mastery as f64 / 100.0)))
         .collect();
     while picked.len() < size && !fresh.is_empty() {
         let open: Vec<u8> =
-            DOMAINS.into_iter().filter(|d| fresh.iter().any(|q| q.domain == *d)).collect();
+            cert.domains().filter(|d| fresh.iter().any(|q| q.domain == *d)).collect();
         let mut roll = rng.f64() * open.iter().map(|d| need[d]).sum::<f64>();
         let chosen = open
             .iter()
@@ -87,27 +82,28 @@ pub fn times_seen<'a>(reviews: &'a [Review], past_exams: &'a [String]) -> HashMa
 }
 
 /// Format court et test de niveau : les questions d'entraînement jamais vues d'abord, puis les moins vues.
-pub fn mixed(mix: [usize; 5], seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
-    draw(mix, seen, rng, |q| !q.reserved())
+pub fn mixed(cert: Cert, mix: &[usize], seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
+    draw(cert, mix, seen, rng, |q| !q.reserved())
 }
 
 /// Examen complet : de même, mais les questions réservées passent devant.
-pub fn full_exam(seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
-    draw(EXAM_MIX, seen, rng, |_| true)
+pub fn full_exam(cert: Cert, seen: &HashMap<&str, u32>, rng: &mut Rng) -> Vec<&'static Question> {
+    draw(cert, cert.exam_mix(), seen, rng, |_| true)
 }
 
 fn draw(
-    mix: [usize; 5],
+    cert: Cert,
+    mix: &[usize],
     seen: &HashMap<&str, u32>,
     rng: &mut Rng,
     allowed: impl Fn(&Question) -> bool,
 ) -> Vec<&'static Question> {
     let mut out = Vec::with_capacity(mix.iter().sum());
-    for (domain, count) in DOMAINS.into_iter().zip(mix) {
-        let mut pool: Vec<_> = BANK.iter().filter(|q| q.domain == domain && allowed(q)).collect();
+    for (domain, count) in cert.domains().zip(mix) {
+        let mut pool: Vec<_> = bank::questions(cert).filter(|q| q.domain == domain && allowed(q)).collect();
         rng.shuffle(&mut pool);
         pool.sort_by_key(|q| (seen.get(q.id.as_str()).copied().unwrap_or(0), !q.reserved()));
-        out.extend(pool.into_iter().take(count));
+        out.extend(pool.into_iter().take(*count));
     }
     rng.shuffle(&mut out);
     out
@@ -127,6 +123,10 @@ pub fn option_order(q: &Question, seed: &str) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cert::Cert::Sap;
+
+    /// La banque AWS.
+    static BANK: std::sync::LazyLock<Vec<&'static Question>> = std::sync::LazyLock::new(|| bank::questions(Sap).collect());
 
     fn review(q: &Question, level: u8, due: &str) -> Review {
         Review {
@@ -147,13 +147,13 @@ mod tests {
     fn exam_follows_official_weights() {
         let none = HashMap::new();
         for (mix, size, e) in [
-            (EXAM_MIX, 75, full_exam(&none, &mut Rng::with_seed(1))),
-            (SHORT_MIX, 25, mixed(SHORT_MIX, &none, &mut Rng::with_seed(1))),
-            (LEVEL_MIX, 10, mixed(LEVEL_MIX, &none, &mut Rng::with_seed(1))),
+            (Sap.exam_mix(), 75, full_exam(Sap, &none, &mut Rng::with_seed(1))),
+            (Sap.short_mix(), 25, mixed(Sap, Sap.short_mix(), &none, &mut Rng::with_seed(1))),
+            (Sap.level_mix(), 10, mixed(Sap, Sap.level_mix(), &none, &mut Rng::with_seed(1))),
         ] {
             assert_eq!((e.len(), unique(&e)), (size, size));
-            for (d, n) in DOMAINS.into_iter().zip(mix) {
-                assert_eq!(e.iter().filter(|q| q.domain == d).count(), n);
+            for (d, n) in Sap.domains().zip(mix) {
+                assert_eq!(e.iter().filter(|q| q.domain == d).count(), *n);
             }
         }
     }
@@ -162,7 +162,7 @@ mod tests {
     fn session_brings_back_due_questions_and_keeps_room_for_new_ones() {
         let today = "2026-12-23".parse().unwrap();
         let reviews: Vec<_> = BANK.iter().take(20).map(|q| review(q, 0, "2026-12-22")).collect();
-        let s = session(&reviews, today, |_| true, 10, &mut Rng::with_seed(2));
+        let s = session(Sap, &reviews, today, |_| true, 10, &mut Rng::with_seed(2));
         let old = s.iter().filter(|q| reviews.iter().any(|r| r.question_id == q.id)).count();
         assert_eq!((s.len(), unique(&s), old), (10, 10, 5));
     }
@@ -171,7 +171,7 @@ mod tests {
     fn exams_avoid_questions_already_seen() {
         let mut reviews: Vec<Review> = Vec::new();
         for seed in 0..3 {
-            let e = mixed(SHORT_MIX, &times_seen(&reviews, &[]), &mut Rng::with_seed(seed));
+            let e = mixed(Sap, Sap.short_mix(), &times_seen(&reviews, &[]), &mut Rng::with_seed(seed));
             assert!(e.iter().all(|q| reviews.iter().all(|r| r.question_id != q.id)));
             reviews.extend(e.iter().map(|q| review(q, 1, "2026-12-27")));
         }
@@ -182,7 +182,7 @@ mod tests {
             .enumerate()
             .map(|(i, q)| Review { seen: 1 + (i % 2) as u32, ..review(q, 1, "2026-12-27") })
             .collect();
-        let e = mixed(LEVEL_MIX, &times_seen(&all, &[]), &mut Rng::with_seed(9));
+        let e = mixed(Sap, Sap.level_mix(), &times_seen(&all, &[]), &mut Rng::with_seed(9));
         assert!(e.iter().all(|q| all.iter().any(|r| r.question_id == q.id && r.seen == 1)));
     }
 
@@ -192,14 +192,14 @@ mod tests {
         let none = HashMap::new();
         for seed in 0..50 {
             let rng = &mut Rng::with_seed(seed);
-            assert!(session(&[], today, |_| true, 10, rng).iter().all(|q| !q.reserved()));
-            assert!(mixed(SHORT_MIX, &none, rng).iter().all(|q| !q.reserved()));
-            assert!(full_exam(&none, rng).iter().all(|q| q.reserved()));
+            assert!(session(Sap, &[], today, |_| true, 10, rng).iter().all(|q| !q.reserved()));
+            assert!(mixed(Sap, Sap.short_mix(), &none, rng).iter().all(|q| !q.reserved()));
+            assert!(full_exam(Sap, &none, rng).iter().all(|q| q.reserved()));
         }
         // Tout l'entraînement est vu : même un court ne touche pas à la réserve.
         let all: Vec<_> = BANK.iter().filter(|q| !q.reserved()).map(|q| review(q, 1, "2026-12-27")).collect();
-        assert!(session(&all, today, |_| true, 10, &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
-        assert!(mixed(SHORT_MIX, &times_seen(&all, &[]), &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
+        assert!(session(Sap, &all, today, |_| true, 10, &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
+        assert!(mixed(Sap, Sap.short_mix(), &times_seen(&all, &[]), &mut Rng::with_seed(1)).iter().all(|q| !q.reserved()));
     }
 
     #[test]
@@ -207,7 +207,7 @@ mod tests {
         // Rendus sans aucune réponse : rien dans les révisions, mais les corrections ont été lues.
         let mut past: Vec<String> = vec![];
         for seed in 0..3 {
-            let exam = full_exam(&times_seen(&[], &past), &mut Rng::with_seed(seed));
+            let exam = full_exam(Sap, &times_seen(&[], &past), &mut Rng::with_seed(seed));
             assert!(exam.len() == 75 && exam.iter().all(|q| q.reserved() && !past.contains(&q.id)));
             past.extend(exam.iter().map(|q| q.id.clone()));
         }
@@ -217,18 +217,18 @@ mod tests {
     fn session_is_full_even_when_everything_was_seen() {
         let today = "2026-12-23".parse().unwrap();
         let reviews: Vec<_> = BANK.iter().map(|q| review(q, 3, "2027-01-15")).collect();
-        let s = session(&reviews, today, |_| true, 10, &mut Rng::with_seed(3));
+        let s = session(Sap, &reviews, today, |_| true, 10, &mut Rng::with_seed(3));
         assert_eq!((s.len(), unique(&s)), (10, 10));
-        let s = session(&[], today, |q| q.domain == 3, 10, &mut Rng::with_seed(3));
+        let s = session(Sap, &[], today, |q| q.domain == 3, 10, &mut Rng::with_seed(3));
         assert!(s.len() == 10 && s.iter().all(|q| q.domain == 3));
     }
 
     #[test]
     fn topic_session_stays_on_topic() {
         let today = "2026-12-23".parse().unwrap();
-        for t in bank::TOPICS.iter() {
+        for t in bank::topics(Sap) {
             let on_topic = |q: &Question| t.questions.contains(&q.id);
-            let s = session(&[], today, on_topic, 10, &mut Rng::with_seed(4));
+            let s = session(Sap, &[], today, on_topic, 10, &mut Rng::with_seed(4));
             assert_eq!((s.len(), unique(&s)), (t.questions.len().min(10), s.len()), "{}", t.id);
             assert!(s.iter().all(|q| on_topic(q)), "{}", t.id);
         }
@@ -243,7 +243,7 @@ mod tests {
             d1.iter().take(d1.len() * 3 / 4).map(|q| review(q, 5, "2027-01-15")).collect();
         let (mut one, mut two) = (0, 0);
         for seed in 0..200 {
-            for q in session(&strong, today, |_| true, 10, &mut Rng::with_seed(seed)) {
+            for q in session(Sap, &strong, today, |_| true, 10, &mut Rng::with_seed(seed)) {
                 one += (q.domain == 1) as u32;
                 two += (q.domain == 2) as u32;
             }
@@ -253,7 +253,7 @@ mod tests {
 
     #[test]
     fn option_order_is_stable_per_exam() {
-        let q = &BANK[0];
+        let q = BANK[0];
         assert_eq!(option_order(q, "a"), option_order(q, "a"));
         assert!((0..20).any(|i| option_order(q, &i.to_string()) != option_order(q, "a")));
     }

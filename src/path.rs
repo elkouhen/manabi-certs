@@ -1,8 +1,9 @@
 //! Parcours d'apprentissage : les sujets dans l'ordre de `topics.json`, des bases vers l'avancé.
 //! Le groupe d'un sujet est son chapitre.
 use crate::{
-    bank::{TOPICS, Topic},
+    bank::{self, Topic},
     cards::{self, CARDS},
+    cert::Cert,
     select,
     store::{Learned, Review},
 };
@@ -76,10 +77,11 @@ fn step(topic: &'static Topic, reviews: &HashMap<&str, &Review>, learned: &HashS
     Step { id: &topic.id, name: &topic.name, total, right, goal, state, read, known, cards: cards::GOAL, stage }
 }
 
-pub fn chapters(reviews: &[Review], learned: &[Learned]) -> Vec<Chapter> {
+pub fn chapters(cert: Cert, reviews: &[Review], learned: &[Learned]) -> Vec<Chapter> {
     let learned: HashSet<_> = learned.iter().filter(|l| l.known).map(|l| l.item_id.as_str()).collect();
     let reviews: HashMap<_, _> = reviews.iter().map(|r| (r.question_id.as_str(), r)).collect();
-    TOPICS
+    let topics: Vec<_> = bank::topics(cert).collect();
+    topics
         .chunk_by(|a, b| a.group == b.group)
         .map(|topics| Chapter {
             name: &topics[0].group,
@@ -99,8 +101,8 @@ pub struct Plan {
     pub total: usize,
 }
 
-pub fn plan(reviews: &[Review], learned: &[Learned], today: NaiveDate) -> Plan {
-    let steps: Vec<_> = chapters(reviews, learned).into_iter().flat_map(|c| c.steps).collect();
+pub fn plan(cert: Cert, reviews: &[Review], learned: &[Learned], today: NaiveDate) -> Plan {
+    let steps: Vec<_> = chapters(cert, reviews, learned).into_iter().flat_map(|c| c.steps).collect();
     Plan {
         cards: cards::due(learned, today).len(),
         questions: select::due(reviews, today).len(),
@@ -113,7 +115,7 @@ pub fn plan(reviews: &[Review], learned: &[Learned], today: NaiveDate) -> Plan {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bank;
+    use crate::cert::Cert::Sap;
     use std::collections::HashSet;
 
     /// Révisions des premières questions d'un sujet : (déjà réussie, réussie la dernière fois).
@@ -133,16 +135,16 @@ mod tests {
     }
 
     fn state_of(topic: &str, reviews: &[Review]) -> State {
-        let all = chapters(reviews, &[]);
+        let all = chapters(Sap, reviews, &[]);
         all.iter().flat_map(|c| &c.steps).find(|s| s.id == topic).unwrap().state
     }
 
     #[test]
     fn every_topic_is_one_step() {
-        let all = chapters(&[], &[]);
+        let all = chapters(Sap, &[], &[]);
         let names: HashSet<_> = all.iter().map(|c| c.name).collect();
         assert_eq!((all.len(), names.len()), (7, 7), "un chapitre est coupé en deux");
-        assert_eq!(all.iter().map(|c| c.steps.len()).sum::<usize>(), bank::TOPICS.len());
+        assert_eq!(all.iter().map(|c| c.steps.len()).sum::<usize>(), bank::topics(Sap).count());
     }
 
     #[test]
@@ -167,24 +169,24 @@ mod tests {
 
     #[test]
     fn plan_points_to_the_first_open_step() {
-        let start = plan(&[], &[], today());
+        let start = plan(Sap, &[], &[], today());
         assert_eq!((start.done, start.total, start.cards, start.questions), (0, 31, 0, 0));
         assert_eq!(start.next.unwrap().id, "iam");
 
         let iam = answered("iam", &[(true, true); 40]);
-        assert_eq!(plan(&iam, &[], today()).next.unwrap().id, "organizations");
+        assert_eq!(plan(Sap, &iam, &[], today()).next.unwrap().id, "organizations");
 
-        let all: Vec<_> = bank::TOPICS.iter().flat_map(|t| answered(&t.id, &[(true, true); 40])).collect();
-        let end = plan(&all, &[], today());
+        let all: Vec<_> = bank::topics(Sap).flat_map(|t| answered(&t.id, &[(true, true); 40])).collect();
+        let end = plan(Sap, &all, &[], today());
         assert_eq!(end.done, 31);
         assert!(end.next.is_none());
         // Tout est dû le lendemain, mais une série reste courte.
-        assert_eq!(plan(&all, &[], "2026-12-26".parse().unwrap()).questions, 10);
+        assert_eq!(plan(Sap, &all, &[], "2026-12-26".parse().unwrap()).questions, 10);
     }
 
     #[test]
     fn a_step_is_read_then_memorized_then_practised() {
-        let stage = |learned: &[Learned]| plan(&[], learned, today()).next.unwrap().stage;
+        let stage = |learned: &[Learned]| plan(Sap, &[], learned, today()).next.unwrap().stage;
         let mut learned = vec![];
         assert_eq!(stage(&learned), Stage::Read);
         learned.push(cards::learn(&cards::read_id("iam"), None, true, today(), None));
@@ -194,6 +196,6 @@ mod tests {
             learned.push(cards::learn(&card.id, None, i > 0, today(), None));
             assert_eq!(stage(&learned), if i < cards::GOAL { Stage::Memorize } else { Stage::Train });
         }
-        assert_eq!(plan(&[], &learned, today()).next.unwrap().state, State::Started);
+        assert_eq!(plan(Sap, &[], &learned, today()).next.unwrap().state, State::Started);
     }
 }

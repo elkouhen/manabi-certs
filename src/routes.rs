@@ -1,7 +1,9 @@
 use crate::{
     admin,
-    bank::{self, DOMAINS, Question},
-    cards, lang, path,
+    bank::{self, Question},
+    cards,
+    cert::Cert,
+    lang, path,
     score::{self, DomainScore, PASS},
     select, srs,
     store::{ApiError, Config, Db, Learned, Result, Review},
@@ -18,8 +20,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
-const EXAM_MINUTES: i64 = 180;
-const SHORT_EXAM_MINUTES: i64 = 60;
 /// Tolérance réseau pour la dernière sauvegarde.
 const GRACE_SECONDS: i64 = 20;
 
@@ -35,6 +35,7 @@ pub fn router(config: Config) -> Router {
         .route("/api/cards", get(card_round))
         .route("/api/learning", post(learn))
         .route("/api/me", get(me).delete(delete_me))
+        .route("/api/cert", put(choose_cert))
         .route("/api/admin/users", get(admin_users))
         .route("/api/admin/users/{id}", put(admin_suspend).delete(admin_delete))
         .route("/api/admin/details", get(wanted).post(want))
@@ -59,10 +60,11 @@ async fn no_store(mut response: Response) -> Response {
     response
 }
 
-/// Utilisateur courant et sa date locale.
+/// Utilisateur courant, sa date locale et la certification qu'il a sous les yeux.
 struct User {
     db: Db,
     today: NaiveDate,
+    cert: Cert,
 }
 
 impl FromRequestParts<Config> for User {
@@ -77,6 +79,7 @@ impl FromRequestParts<Config> for User {
         Ok(Self {
             db: config.as_user(token),
             today: local_day(text("x-today"), Utc::now().date_naive()),
+            cert: Cert::parse(text("x-cert")),
         })
     }
 }
@@ -102,22 +105,24 @@ async fn health() -> Json<Value> {
     Json(json!({ "ok": true, "questions": bank::BANK.len() }))
 }
 
-#[derive(Deserialize)]
-struct Profile {
-    exam_date: Option<NaiveDate>,
+/// Les révisions d'une seule certification : tout ce qui en découle ne mélange donc jamais les deux.
+async fn reviews(db: &Db, cert: Cert) -> Result<Vec<Review>> {
+    let mine = cert.filters().0;
+    db.select_all(&format!("reviews?select=question_id,box,due_on,seen,correct,last_correct&{mine}&order=question_id")).await
 }
 
-async fn reviews(db: &Db) -> Result<Vec<Review>> {
-    db.select("reviews?select=question_id,box,due_on,seen,correct,last_correct").await
+async fn learned(db: &Db, cert: Cert) -> Result<Vec<Learned>> {
+    let mine = cert.filters().1;
+    db.select_all(&format!("learning?select=item_id,box,due_on,known,seen_on&{mine}&order=item_id")).await
 }
 
-async fn learned(db: &Db) -> Result<Vec<Learned>> {
-    db.select_all("learning?select=item_id,box,due_on,known,seen_on&order=item_id").await
-}
-
-async fn exam_date(db: &Db) -> Result<Option<NaiveDate>> {
-    let rows: Vec<Profile> = db.select("profiles?select=exam_date").await?;
-    Ok(rows.into_iter().next().and_then(|p| p.exam_date))
+async fn exam_date(db: &Db, cert: Cert) -> Result<Option<NaiveDate>> {
+    #[derive(Deserialize)]
+    struct Row {
+        date: Option<NaiveDate>,
+    }
+    let rows: Vec<Row> = db.select(&format!("profiles?select=date:{}", cert.date_column())).await?;
+    Ok(rows.into_iter().next().and_then(|r| r.date))
 }
 
 async fn dashboard(user: User) -> Result<Json<Value>> {
@@ -128,12 +133,12 @@ async fn dashboard(user: User) -> Result<Json<Value>> {
         correct: u32,
     }
     let (reviews, learned, exam_date, days) = tokio::try_join!(
-        reviews(&user.db),
-        learned(&user.db),
-        exam_date(&user.db),
+        reviews(&user.db, user.cert),
+        learned(&user.db, user.cert),
+        exam_date(&user.db, user.cert),
         user.db.select::<Day>("rpc/study_days"),
     )?;
-    let domains = score::domain_states(&reviews);
+    let domains = score::domain_states(user.cert, &reviews);
     let dates: Vec<_> = days.iter().map(|d| d.day).collect();
     let today = days.iter().find(|d| d.day == user.today);
     Ok(Json(json!({
@@ -147,7 +152,7 @@ async fn dashboard(user: User) -> Result<Json<Value>> {
             "correct": today.map_or(0, |d| d.correct),
         },
         "exam_date": exam_date,
-        "plan": path::plan(&reviews, &learned, user.today),
+        "plan": path::plan(user.cert, &reviews, &learned, user.today),
         "marked": cards::marked(&learned).iter().map(|t| json!({ "id": t.id, "name": t.name })).collect::<Vec<_>>(),
     })))
 }
@@ -203,11 +208,11 @@ struct SessionQuery {
 }
 
 async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<Value>> {
-    if query.domain.is_some_and(|d| !DOMAINS.contains(&d)) {
+    if query.domain.is_some_and(|d| !user.cert.domains().contains(&d)) {
         return Err(ApiError::Bad("Domaine inconnu."));
     }
     let topic = match &query.topic {
-        Some(id) => Some(bank::topic(id).ok_or(ApiError::NotFound)?),
+        Some(id) => Some(bank::topic(id).filter(|t| t.cert() == user.cert).ok_or(ApiError::NotFound)?),
         None => None,
     };
     let mut rng = fastrand::Rng::new();
@@ -219,22 +224,22 @@ async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<V
             .take(75)
             .map(|id| bank::get(id).ok_or(ApiError::NotFound))
             .collect::<Result<Vec<_>>>()?,
-        None if query.due => select::due(&reviews(&user.db).await?, user.today),
+        None if query.due => select::due(&reviews(&user.db, user.cert).await?, user.today),
         None if query.level => {
-            select::mixed(select::LEVEL_MIX, &select::times_seen(&reviews(&user.db).await?, &[]), &mut rng)
+            select::mixed(user.cert, user.cert.level_mix(), &select::times_seen(&reviews(&user.db, user.cert).await?, &[]), &mut rng)
         }
         None if query.marked => {
-            let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
+            let (reviews, learned) = tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert))?;
             let topics = cards::marked(&learned);
             let in_scope = |q: &Question| topics.iter().any(|t| t.questions.contains(&q.id));
-            select::session(&reviews, user.today, in_scope, 10, &mut rng)
+            select::session(user.cert, &reviews, user.today, in_scope, 10, &mut rng)
         }
         None => {
             let in_scope = |q: &Question| {
                 query.domain.is_none_or(|d| q.domain == d)
                     && topic.is_none_or(|t| t.questions.contains(&q.id))
             };
-            select::session(&reviews(&user.db).await?, user.today, in_scope, 10, &mut rng)
+            select::session(user.cert, &reviews(&user.db, user.cert).await?, user.today, in_scope, 10, &mut rng)
         }
     };
     let questions: Vec<_> = picked
@@ -254,9 +259,9 @@ fn state(reviews: &[Review], id: &str) -> &'static str {
 }
 
 async fn topics(user: User) -> Result<Json<Value>> {
-    let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
+    let (reviews, learned) = tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert))?;
     let marked = cards::marked(&learned);
-    let list = bank::TOPICS.iter().map(|t| {
+    let list = bank::topics(user.cert).map(|t| {
         let count = |s| t.questions.iter().filter(|id| state(&reviews, id) == s).count();
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
@@ -269,13 +274,13 @@ async fn topics(user: User) -> Result<Json<Value>> {
 
 async fn learning_path(user: User) -> Result<Json<Value>> {
     let (reviews, learned, exam_date) =
-        tokio::try_join!(reviews(&user.db), learned(&user.db), exam_date(&user.db))?;
-    Ok(Json(json!({ "chapters": path::chapters(&reviews, &learned), "exam_date": exam_date })))
+        tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert), exam_date(&user.db, user.cert))?;
+    Ok(Json(json!({ "chapters": path::chapters(user.cert, &reviews, &learned), "exam_date": exam_date })))
 }
 
 async fn today(user: User) -> Result<Json<path::Plan>> {
-    let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
-    Ok(Json(path::plan(&reviews, &learned, user.today)))
+    let (reviews, learned) = tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert))?;
+    Ok(Json(path::plan(user.cert, &reviews, &learned, user.today)))
 }
 
 #[derive(Deserialize)]
@@ -285,7 +290,7 @@ struct CardQuery {
 
 /// Une série de cartes : celles d'un sujet, ou celles à revoir aujourd'hui.
 async fn card_round(user: User, Query(query): Query<CardQuery>) -> Result<Json<Value>> {
-    let learned = learned(&user.db).await?;
+    let learned = learned(&user.db, user.cert).await?;
     let cards = match &query.topic {
         Some(id) => cards::round(&bank::topic(id).ok_or(ApiError::NotFound)?.id, &learned),
         None => cards::due(&learned, user.today),
@@ -305,17 +310,36 @@ async fn learn(user: User, Json(body): Json<LearnBody>) -> Result<Json<Value>> {
     }
     // `item` est connu : il ne contient que des lettres, des chiffres, « - » et « : ».
     let path = format!("learning?select=item_id,box,due_on,known,seen_on&item_id=eq.{}", body.item);
-    let (old, exam) = tokio::try_join!(user.db.select::<Learned>(&path), exam_date(&user.db))?;
+    // La certification de l'élément, pas celle de l'écran : la file hors connexion envoie parfois après un changement.
+    let cert = Cert::of_topic(&body.item);
+    let (old, exam) = tokio::try_join!(user.db.select::<Learned>(&path), exam_date(&user.db, cert))?;
     let row = cards::learn(&body.item, old.first(), body.known, user.today, exam);
     let _: Vec<Value> =
         user.db.insert("learning?on_conflict=user_id,item_id", &row, "merge-duplicates").await?;
     Ok(Json(json!({ "due_on": row.due_on })))
 }
 
-/// Droits du compte connecté.
+/// Droits du compte connecté, et la dernière certification choisie.
 async fn me(user: User) -> Result<Json<Value>> {
-    let rows: Vec<Value> = user.db.rpc("my_access", &json!({})).await?;
-    rows.into_iter().next().map(Json).ok_or(ApiError::NotFound)
+    let nothing = json!({});
+    let (rights, profile) = tokio::try_join!(
+        user.db.rpc::<Vec<Value>>("my_access", &nothing),
+        user.db.select::<Value>("profiles?select=cert"),
+    )?;
+    let mut me = rights.into_iter().next().ok_or(ApiError::NotFound)?;
+    me["cert"] = profile.first().map_or(json!(Cert::default()), |p| p["cert"].clone());
+    Ok(Json(me))
+}
+
+#[derive(Serialize, Deserialize)]
+struct CertBody {
+    cert: Cert,
+}
+
+async fn choose_cert(user: User, Json(body): Json<CertBody>) -> Result<Json<Value>> {
+    let _: Vec<Value> =
+        user.db.insert("profiles?on_conflict=user_id", &body, "merge-duplicates").await?;
+    Ok(Json(json!({ "ok": true })))
 }
 
 async fn delete_me(user: User) -> Result<Json<Value>> {
@@ -394,8 +418,8 @@ async fn admin_resolve(user: User, Path(id): Path<i64>) -> Result<Json<Value>> {
 
 /// Toutes les FAQ d'un coup, pour chercher dedans sans autre appel.
 async fn faq(user: User) -> Result<Json<Value>> {
-    let marked = cards::marked(&learned(&user.db).await?);
-    let list = bank::TOPICS.iter().map(|t| {
+    let marked = cards::marked(&learned(&user.db, user.cert).await?);
+    let list = bank::topics(user.cert).map(|t| {
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
             "faq": bank::FAQ.get(&t.id), "marked": marked.iter().any(|m| m.id == t.id),
@@ -407,7 +431,7 @@ async fn faq(user: User) -> Result<Json<Value>> {
 /// Les énoncés seulement : le titre d'une question donne souvent la réponse.
 async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
     let topic = bank::topic(&id).ok_or(ApiError::NotFound)?;
-    let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
+    let (reviews, learned) = tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert))?;
     let mut questions: Vec<_> = topic
         .questions
         .iter()
@@ -467,7 +491,7 @@ async fn answer(user: User, Json(body): Json<AnswerBody>) -> Result<Json<Value>>
         return Err(ApiError::Bad("Réponse incomplète."));
     }
     let ok = q.grade(&body.selected);
-    let (reviews, exam) = tokio::try_join!(reviews(&user.db), exam_date(&user.db))?;
+    let (reviews, exam) = tokio::try_join!(reviews(&user.db, q.cert()), exam_date(&user.db, q.cert()))?;
     let old = reviews.iter().find(|r| r.question_id == q.id);
     let row = answer_row(&body.id, q, &body.selected, &body.mode, user.today);
     let written: Vec<Value> =
@@ -484,18 +508,22 @@ async fn answer(user: User, Json(body): Json<AnswerBody>) -> Result<Json<Value>>
     Ok(Json(json!({ "correct": ok, "due_on": review.due_on })))
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Deserialize)]
 struct ProfileBody {
     exam_date: Option<NaiveDate>,
 }
 
 async fn save_profile(user: User, Json(body): Json<ProfileBody>) -> Result<Json<Value>> {
+    let row = json!({ user.cert.date_column(): body.exam_date });
     let _: Vec<Value> =
-        user.db.insert("profiles?on_conflict=user_id", &body, "merge-duplicates").await?;
+        user.db.insert("profiles?on_conflict=user_id", &row, "merge-duplicates").await?;
     // Les révisions déjà planifiées après l'examen sont ramenées à la veille.
     if let Some(eve) = body.exam_date.and_then(|d| d.pred_opt()).filter(|d| *d > user.today) {
         let sooner = json!({ "due_on": eve });
-        let (reviews, learning) = (format!("reviews?due_on=gt.{eve}"), format!("learning?due_on=gt.{eve}"));
+        let (reviews, learning) = (
+            format!("reviews?due_on=gt.{eve}&{}", user.cert.filters().0),
+            format!("learning?due_on=gt.{eve}&{}", user.cert.filters().1),
+        );
         let _: (Vec<Value>, Vec<Value>) = tokio::try_join!(
             user.db.update(&reviews, &sooner),
             user.db.update(&learning, &sooner),
@@ -523,6 +551,7 @@ async fn report(user: User, Json(mut body): Json<ReportBody>) -> Result<Json<Val
 #[derive(Deserialize)]
 struct Exam {
     id: String,
+    cert: Cert,
     question_ids: Vec<String>,
     answers: HashMap<String, Vec<String>>,
     flagged: Vec<String>,
@@ -566,25 +595,25 @@ impl Exam {
 }
 
 async fn list_exams(user: User) -> Result<Json<Value>> {
-    let rows: Vec<Exam> = user.db.select("exams?order=started_at.desc&limit=20").await?;
+    let rows: Vec<Exam> = user.db.select(&format!("exams?cert=eq.{}&order=started_at.desc&limit=20", user.cert.name())).await?;
     Ok(Json(rows.iter().map(Exam::summary).collect()))
 }
 
 /// Les questions des examens déjà rendus.
-async fn past_questions(db: &Db) -> Result<Vec<String>> {
+async fn past_questions(db: &Db, cert: Cert) -> Result<Vec<String>> {
     #[derive(Deserialize)]
     struct Past {
         question_ids: Vec<String>,
     }
-    let rows: Vec<Past> = db.select("exams?select=question_ids&submitted_at=not.is.null").await?;
+    let rows: Vec<Past> = db.select(&format!("exams?select=question_ids&cert=eq.{}&submitted_at=not.is.null", cert.name())).await?;
     Ok(rows.into_iter().flat_map(|p| p.question_ids).collect())
 }
 
 /// Le prochain examen complet : combien de questions jamais vues, donc quel crédit donner à la note.
 async fn next_exam(user: User) -> Result<Json<Value>> {
-    let (reviews, past) = tokio::try_join!(reviews(&user.db), past_questions(&user.db))?;
+    let (reviews, past) = tokio::try_join!(reviews(&user.db, user.cert), past_questions(&user.db, user.cert))?;
     let seen = select::times_seen(&reviews, &past);
-    let exam = select::full_exam(&seen, &mut fastrand::Rng::new());
+    let exam = select::full_exam(user.cert, &seen, &mut fastrand::Rng::new());
     let fresh = exam.iter().filter(|q| !seen.contains_key(q.id.as_str())).count();
     Ok(Json(json!({ "fresh": fresh, "total": exam.len() })))
 }
@@ -596,19 +625,22 @@ struct StartQuery {
 }
 
 async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<Value>> {
-    let open: Vec<Exam> = user.db.select("exams?submitted_at=is.null").await?;
+    let open: Vec<Exam> = user.db.select(&format!("exams?cert=eq.{}&submitted_at=is.null", user.cert.name())).await?;
     if let Some(exam) = open.first() {
         return Ok(Json(exam.detail()));
     }
-    let (reviews, past) = tokio::try_join!(reviews(&user.db), past_questions(&user.db))?;
+    let (reviews, past) = tokio::try_join!(reviews(&user.db, user.cert), past_questions(&user.db, user.cert))?;
     let (seen, mut rng) = (select::times_seen(&reviews, &past), fastrand::Rng::new());
-    let (picked, minutes) = match query.short {
-        true => (select::mixed(select::SHORT_MIX, &seen, &mut rng), SHORT_EXAM_MINUTES),
-        false => (select::full_exam(&seen, &mut rng), EXAM_MINUTES),
+    let picked = match query.short {
+        true => select::mixed(user.cert, user.cert.short_mix(), &seen, &mut rng),
+        false => select::full_exam(user.cert, &seen, &mut rng),
     };
+    if picked.is_empty() {
+        return Err(ApiError::Bad("Pas encore de question pour cette certification."));
+    }
     let ids: Vec<_> = picked.into_iter().map(|q| q.id.as_str()).collect();
-    let deadline = Utc::now() + TimeDelta::minutes(minutes);
-    let body = json!({ "question_ids": ids, "deadline": deadline });
+    let deadline = Utc::now() + TimeDelta::minutes(user.cert.minutes(query.short));
+    let body = json!({ "cert": user.cert, "question_ids": ids, "deadline": deadline });
     let rows: Vec<Exam> = user.db.insert("exams", &body, "merge-duplicates").await?;
     rows.first().map(|e| Json(e.detail())).ok_or(ApiError::NotFound)
 }
@@ -670,7 +702,7 @@ async fn submit_exam(user: User, Path(id): Path<String>) -> Result<Json<Value>> 
     if exam.submitted_at.is_some() {
         return Ok(Json(exam.detail()));
     }
-    let (points, by_domain) = score::grade_exam(&exam.question_ids, &exam.answers);
+    let (points, by_domain) = score::grade_exam(exam.cert, &exam.question_ids, &exam.answers);
     let patch = json!({ "submitted_at": Utc::now(), "score": points, "by_domain": by_domain });
     let path = format!("exams?id=eq.{}&submitted_at=is.null", exam.id);
     let rows: Vec<Exam> = user.db.update(&path, &patch).await?;
@@ -680,7 +712,7 @@ async fn submit_exam(user: User, Path(id): Path<String>) -> Result<Json<Value>> 
     };
 
     // Les questions répondues alimentent la révision ; les blanches restent nouvelles.
-    let (reviews, date) = tokio::try_join!(reviews(&user.db), exam_date(&user.db))?;
+    let (reviews, date) = tokio::try_join!(reviews(&user.db, exam.cert), exam_date(&user.db, exam.cert))?;
     let (mut rows, mut next) = (Vec::new(), Vec::new());
     for (qid, picked) in &done.answers {
         let Some(q) = bank::get(qid) else { continue };
@@ -728,6 +760,7 @@ mod tests {
     fn exam(submitted: bool) -> Exam {
         Exam {
             id: random_uuid(),
+            cert: Cert::Sap,
             question_ids: bank::BANK.iter().take(5).map(|q| q.id.clone()).collect(),
             answers: HashMap::new(),
             flagged: vec![],

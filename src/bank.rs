@@ -1,11 +1,7 @@
 //! Banque de questions, embarquée dans le binaire.
-use crate::lang;
+use crate::{cert::Cert, lang};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::LazyLock};
-
-/// Poids officiels des domaines SAP-C03, en pourcentage.
-pub const WEIGHTS: [u32; 5] = [25, 25, 15, 15, 20];
-pub const DOMAINS: [u8; 5] = [1, 2, 3, 4, 5];
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Opt {
@@ -38,9 +34,13 @@ pub struct Question {
 }
 
 impl Question {
-    /// Gardée pour l'examen complet (`exam.json`) : jamais montrée avant.
+    /// Gardée pour l'examen complet : jamais montrée avant.
     pub fn reserved(&self) -> bool {
-        self.id.starts_with('e')
+        self.id.starts_with('e') || self.id.starts_with("pe")
+    }
+
+    pub fn cert(&self) -> Cert {
+        Cert::of_question(&self.id)
     }
 
     pub fn correct_ids(&self) -> Vec<&str> {
@@ -66,13 +66,14 @@ pub static BANK: LazyLock<Vec<Question>> = LazyLock::new(|| {
         include_str!("../questions/d4.json"),
         include_str!("../questions/d5.json"),
         include_str!("../questions/exam.json"),
+        include_str!("../questions/pca/questions.json"),
     ]
     .iter()
     .flat_map(|raw| serde_json::from_str::<Vec<Question>>(raw).expect("questions JSON valides"))
     .collect()
 });
 
-/// Sujet par service AWS (IAM, EC2...). Une question peut en couvrir plusieurs.
+/// Sujet par service (IAM, EC2, Cloud Run...). Une question peut en couvrir plusieurs.
 #[derive(Debug, Deserialize)]
 pub struct Topic {
     pub id: String,
@@ -84,13 +85,33 @@ pub struct Topic {
 }
 
 pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../questions/topics.json")).expect("sujets JSON valides")
+    [include_str!("../questions/topics.json"), include_str!("../questions/pca/topics.json")]
+        .iter()
+        .flat_map(|raw| serde_json::from_str::<Vec<Topic>>(raw).expect("sujets JSON valides"))
+        .collect()
 });
+
+impl Topic {
+    pub fn cert(&self) -> Cert {
+        Cert::of_topic(&self.id)
+    }
+}
+
+/// Les sujets d'une certification, dans l'ordre du parcours.
+pub fn topics(cert: Cert) -> impl Iterator<Item = &'static Topic> {
+    TOPICS.iter().filter(move |t| t.cert() == cert)
+}
+
+/// Les questions d'une certification.
+pub fn questions(cert: Cert) -> impl Iterator<Item = &'static Question> {
+    BANK.iter().filter(move |q| q.cert() == cert)
+}
 
 /// Sujets avant et après celui-ci, dans l'ordre du parcours.
 pub fn around(id: &str) -> (Option<&'static Topic>, Option<&'static Topic>) {
-    let Some(at) = TOPICS.iter().position(|t| t.id == id) else { return (None, None) };
-    (at.checked_sub(1).and_then(|i| TOPICS.get(i)), TOPICS.get(at + 1))
+    let list: Vec<_> = topics(Cert::of_topic(id)).collect();
+    let Some(at) = list.iter().position(|t| t.id == id) else { return (None, None) };
+    (at.checked_sub(1).map(|i| list[i]), list.get(at + 1).copied())
 }
 
 /// Réponses courtes aux questions fréquentes, par sujet.
@@ -100,6 +121,7 @@ pub struct Faq {
     pub intro: String,
     pub doc: String,
     /// Les FAQ officielles des services du sujet, sur aws.amazon.com.
+    #[serde(default)]
     pub aws_faqs: Vec<AwsFaq>,
     /// Schémas d'intégration courants avec d'autres services.
     pub architectures: Vec<FaqArchitecture>,
@@ -168,7 +190,10 @@ pub enum Part {
 }
 
 pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../questions/faq.json")).expect("FAQ JSON valide")
+    [include_str!("../questions/faq.json"), include_str!("../questions/pca/faq.json")]
+        .iter()
+        .flat_map(|raw| serde_json::from_str::<HashMap<_, _>>(raw).expect("FAQ JSON valide"))
+        .collect()
 });
 
 /// Les noms des éléments de la FAQ d'un sujet : objets, questions, chiffres et architectures.
@@ -198,8 +223,8 @@ pub fn get(id: &str) -> Option<&'static Question> {
 }
 
 /// Questions d'entraînement du domaine, sans celles réservées à l'examen.
-pub fn domain_size(domain: u8) -> usize {
-    BANK.iter().filter(|q| q.domain == domain && !q.reserved()).count()
+pub fn domain_size(cert: Cert, domain: u8) -> usize {
+    questions(cert).filter(|q| q.domain == domain && !q.reserved()).count()
 }
 
 #[cfg(test)]
@@ -209,11 +234,17 @@ mod tests {
     #[test]
     fn topics_follow_each_other_without_a_gap() {
         let id = |t: Option<&'static Topic>| t.map(|t| t.id.as_str());
-        for pair in TOPICS.windows(2) {
-            assert_eq!(id(around(&pair[0].id).1), Some(pair[1].id.as_str()));
-            assert_eq!(id(around(&pair[1].id).0), Some(pair[0].id.as_str()));
+        for cert in Cert::ALL {
+            let list: Vec<_> = topics(cert).collect();
+            for pair in list.windows(2) {
+                assert_eq!(id(around(&pair[0].id).1), Some(pair[1].id.as_str()));
+                assert_eq!(id(around(&pair[1].id).0), Some(pair[0].id.as_str()));
+            }
+            // Jamais de lien d'une certification vers l'autre.
+            if let (Some(first), Some(last)) = (list.first(), list.last()) {
+                assert!(around(&first.id).0.is_none() && around(&last.id).1.is_none());
+            }
         }
-        assert!(around(&TOPICS[0].id).0.is_none() && around(&TOPICS[TOPICS.len() - 1].id).1.is_none());
         assert!(around("inconnu").0.is_none() && around("inconnu").1.is_none());
     }
 
@@ -231,16 +262,16 @@ mod tests {
 
     #[test]
     fn every_object_has_details_and_a_source() {
-        for o in FAQ.values().flat_map(|f| &f.objects) {
+        for (topic, o) in FAQ.iter().flat_map(|(t, f)| f.objects.iter().map(move |o| (t, o))) {
             let (more, doc) = (o.more.as_deref().unwrap_or(""), o.doc.as_deref().unwrap_or(""));
             assert!(more.len() > 150 && more.len() < 1500, "{} : {}", o.name, more.len());
-            assert!(doc.starts_with("https://docs.aws.amazon.com/"), "{} : {doc}", o.name);
+            assert!(doc.starts_with(Cert::of_topic(topic).docs()), "{} : {doc}", o.name);
         }
     }
 
     #[test]
     fn every_topic_links_to_the_aws_faqs() {
-        for (id, faq) in FAQ.iter() {
+        for (id, faq) in FAQ.iter().filter(|(id, _)| Cert::of_topic(id) == Cert::Sap) {
             assert!(!faq.aws_faqs.is_empty(), "{id}");
             for f in &faq.aws_faqs {
                 assert!(!f.name.is_empty(), "{id}");
@@ -257,9 +288,9 @@ mod tests {
         let mut ids = HashSet::new();
         for q in BANK.iter() {
             assert!(ids.insert(&q.id), "id en double : {}", q.id);
-            assert!(DOMAINS.contains(&q.domain), "{}", q.id);
+            assert!(q.cert().domains().contains(&q.domain), "{}", q.id);
             assert!(q.task.starts_with(&format!("{}.", q.domain)), "{} : tâche", q.id);
-            assert!(q.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", q.id);
+            assert!(q.doc.starts_with(q.cert().docs()), "{} : doc", q.id);
             assert!(q.stem.len() > 80 && !q.takeaway.is_empty(), "{}", q.id);
             assert!(q.options.iter().all(|o| !o.text.is_empty() && !o.why.is_empty()), "{}", q.id);
             assert!((1..=3).contains(&q.clues.len()), "{} : indices", q.id);
@@ -297,6 +328,7 @@ mod tests {
             for id in &t.questions {
                 let q = get(id).unwrap_or_else(|| panic!("{} : question inconnue {id}", t.id));
                 assert!(!q.reserved(), "{id} : réservée à l'examen");
+                assert_eq!(q.cert(), t.cert(), "{id} : dans un sujet de l'autre certification");
                 filed.insert(id.as_str());
             }
         }
@@ -320,7 +352,7 @@ mod tests {
             serde_json::from_str(include_str!("../questions/coverage.json")).unwrap();
 
         // Nombre de compétences par domaine dans le guide.
-        for (d, count) in DOMAINS.iter().zip([34, 24, 19, 17, 21]) {
+        for (d, count) in Cert::Sap.domains().zip([34, 24, 19, 17, 21]) {
             let prefix = format!("{d}.");
             assert_eq!(coverage.skills.keys().filter(|s| s.starts_with(&prefix)).count(), count, "domaine {d}");
         }
@@ -333,12 +365,12 @@ mod tests {
                 mapped.insert(id.as_str());
             }
         }
-        for q in BANK.iter() {
+        for q in questions(Cert::Sap) {
             assert!(mapped.contains(q.id.as_str()), "{} : sans compétence (questions/coverage.json)", q.id);
         }
 
         let mut text = include_str!("../questions/faq.json").to_owned();
-        for q in BANK.iter() {
+        for q in questions(Cert::Sap) {
             text += &q.stem;
             text += &q.takeaway;
             q.options.iter().for_each(|o| text += &format!(" {} {} ", o.text, o.why));
@@ -353,7 +385,7 @@ mod tests {
         assert_eq!(FAQ.len(), TOPICS.len());
         for t in TOPICS.iter() {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
-            assert!(faq.doc.starts_with("https://docs.aws.amazon.com/"), "{} : doc", t.id);
+            assert!(faq.doc.starts_with(t.cert().docs()), "{} : doc", t.id);
             assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
@@ -366,7 +398,7 @@ mod tests {
                 assert!((3..=6).contains(&a.flow.len()), "{} : {}", t.id, a.name);
                 assert!(a.flow.iter().all(|s| !s.is_empty() && s.chars().count() <= 48), "{} : {}", t.id, a.name);
                 assert!((40..=170).contains(&a.what.chars().count()), "{} : {}", t.id, a.name);
-                assert!(a.doc.starts_with("https://docs.aws.amazon.com/"), "{} : {}", t.id, a.name);
+                assert!(a.doc.starts_with(t.cert().docs()), "{} : {}", t.id, a.name);
             }
             for n in &faq.numbers {
                 assert!((1..=24).contains(&n.value.chars().count()), "{} : {}", t.id, n.value);
@@ -429,16 +461,17 @@ mod tests {
 
     #[test]
     fn bank_covers_a_full_exam_with_margin() {
-        for (d, need) in DOMAINS.iter().zip(crate::select::EXAM_MIX) {
-            assert!(domain_size(*d) >= need * 2, "domaine {d} : {} questions", domain_size(*d));
+        for (d, need) in Cert::Sap.domains().zip(Cert::Sap.exam_mix()) {
+            let size = domain_size(Cert::Sap, d);
+            assert!(size >= need * 2, "domaine {d} : {size} questions");
         }
     }
 
     /// Les trois premiers examens complets ne contiennent que des questions jamais vues.
     #[test]
     fn the_reserve_is_three_full_exams() {
-        for (d, need) in DOMAINS.iter().zip(crate::select::EXAM_MIX) {
-            assert_eq!(BANK.iter().filter(|q| q.domain == *d && q.reserved()).count(), need * 3, "domaine {d}");
+        for (d, need) in Cert::Sap.domains().zip(Cert::Sap.exam_mix()) {
+            assert_eq!(questions(Cert::Sap).filter(|q| q.domain == d && q.reserved()).count(), need * 3, "domaine {d}");
         }
     }
 
