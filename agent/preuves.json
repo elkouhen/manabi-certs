@@ -18388,6 +18388,1057 @@
    "quote": "you must use an attribute condition that restricts access to tokens issued by your GitHub organization, GitLab group, or HCP Terraform organization"
   }
  ],
+ "faq/gcp-run/architectures/Application interne avec base privée": [
+  {
+   "claim": "IAP demande la connexion de l'employé, sans code dans l'application",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "If the user isn't signed in, their browser is redirected to one of the following sign-in methods"
+  },
+  {
+   "claim": "IAP devant Cloud Run",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "By enabling IAP on Cloud Run directly, you can secure traffic with a single click from all ingress paths"
+  },
+  {
+   "claim": "La base n'a qu'une adresse privée, jointe par Direct VPC egress",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-run",
+   "quote": "If you route all egress traffic through Direct VPC egress or a Serverless VPC Access connector, use a private IP address."
+  }
+ ],
+ "faq/gcp-run/architectures/Site web mondial": [
+  {
+   "claim": "Chaque utilisateur va vers la région la plus proche",
+   "url": "https://docs.cloud.google.com/run/docs/multiple-regions",
+   "quote": "The load balancer routes user requests to the nearest region where your service is deployed."
+  },
+  {
+   "claim": "Cloud Run est régional",
+   "url": "https://docs.cloud.google.com/run/docs/resource-model",
+   "quote": "Each service is located in a specific Google Cloud region."
+  },
+  {
+   "claim": "c'est le répartiteur de charge qui réunit les régions",
+   "url": "https://docs.cloud.google.com/run/docs/multiple-regions",
+   "quote": "To route internet traffic to your multi-region Cloud Run services, configure a global external Application Load Balancer"
+  },
+  {
+   "claim": "Spanner",
+   "url": "https://docs.cloud.google.com/architecture/global-deployment-compute-engine-spanner",
+   "quote": "Data that's stored in a multi-region Spanner instance is replicated synchronously across multiple regions."
+  }
+ ],
+ "faq/gcp-run/architectures/Traitement de nuit": [
+  {
+   "claim": "Cloud Scheduler lance le job",
+   "url": "https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule",
+   "quote": "This page describes how to execute Cloud Run jobs on a schedule using Cloud Scheduler."
+  },
+  {
+   "claim": "Le job découpe le travail en tâches indépendantes",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "You can structure a job as a single task or as multiple, independent tasks (up to 10,000 tasks) that can be executed in parallel."
+  },
+  {
+   "claim": "puis s'arrête",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run jobs are well-suited to run code that performs work (a job) and quits when the work is done."
+  }
+ ],
+ "faq/gcp-run/architectures/Traiter un fichier dès son arrivée": [
+  {
+   "claim": "Le dépôt d'un fichier déclenche le service",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/trigger-with-events",
+   "quote": "Eventarc delivers matching events as HTTP requests, automatically invoking your target."
+  },
+  {
+   "claim": "Sans fichier, aucune instance ne tourne",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If there are no incoming requests to your service, even the last remaining instance will be removed."
+  },
+  {
+   "claim": "rien n'est facturé",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If you don't configure minimum instances, you're not charged if your service is not used."
+  }
+ ],
+ "faq/gcp-run/intro": [
+  {
+   "claim": "Fait tourner un conteneur sans serveur ni cluster à gérer",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run is a fully managed application platform for running your code, function, or container on top of Google's highly scalable infrastructure."
+  },
+  {
+   "claim": "ajoute des instances avec le trafic",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run rapidly scales out to handle all incoming requests"
+  },
+  {
+   "claim": "descend à zéro quand il n'y en a plus",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If there are no incoming requests to your service, even the last remaining instance will be removed."
+  }
+ ],
+ "faq/gcp-run/items/Cloud Run ou App Engine ?": [
+  {
+   "claim": "Cloud Run pour une nouvelle application",
+   "url": "https://docs.cloud.google.com/appengine/migration-center/run/compare-gae-with-run",
+   "quote": "For new Google Cloud users, we recommend using Cloud Run as the preferred alternative over App Engine."
+  },
+  {
+   "claim": "il accepte tout conteneur",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "You can deploy code written in any programming language on Cloud Run if you can build a container image from it."
+  }
+ ],
+ "faq/gcp-run/items/Cloud Run ou GKE ?": [
+  {
+   "claim": "Cloud Run pour du sans état",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gke-and-cloud-run",
+   "quote": "Best suited for stateless, request or event-driven services, web services, and functions."
+  },
+  {
+   "claim": "GKE pour un besoin d'état",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gke-and-cloud-run",
+   "quote": "Supports both stateless and stateful applications, and is ideal for complex applications with specific resource needs."
+  },
+  {
+   "claim": "GKE pour des réglages fins des machines",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gke-and-cloud-run",
+   "quote": "Manage the Kubernetes clusters, including node configuration, networking, scaling, and upgrades."
+  }
+ ],
+ "faq/gcp-run/items/Combien de temps peut durer une requête ?": [
+  {
+   "claim": "Une heure au plus pour une requête",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
+  },
+  {
+   "claim": "un job, dont une tâche peut durer plusieurs jours",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/task-timeout",
+   "quote": "By default, each task runs for a maximum of 10 minutes: you can change this to a shorter time or a longer time up to 168 hours (7 days)."
+  }
+ ],
+ "faq/gcp-run/items/Comment livrer sans risque une nouvelle version ?": [
+  {
+   "claim": "Déploie la révision sans trafic",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "Deploy the revision you want to roll out gradually, initially setting it to receive no traffic:"
+  },
+  {
+   "claim": "teste-la par son étiquette",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "The tag lets you directly test the new revision at a specific URL, without serving traffic."
+  },
+  {
+   "claim": "puis donne-lui 5 % des requêtes",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "Specify the percentage of traffic you want the new revision to handle, for example, 5 percent:"
+  },
+  {
+   "claim": "puis 50 % et 100 % des requêtes",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "repeat the preceding update-traffic step, but increase the percentage value as desired."
+  }
+ ],
+ "faq/gcp-run/items/Comment protéger un site Cloud Run des attaques web ?": [
+  {
+   "claim": "Répartiteur de charge externe avec Cloud Armor devant",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Ensure that requests from the internet are subject to external Application Load Balancer features, such as Identity-Aware Proxy, Google Cloud Armor, and Cloud CDN."
+  },
+  {
+   "claim": "entrée limitée au répartiteur pour fermer l'adresse run.app",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Direct requests to the run.app URL from the internet are not allowed."
+  }
+ ],
+ "faq/gcp-run/items/Comment revenir à la version précédente ?": [
+  {
+   "claim": "Renvoie tout le trafic vers la révision précédente",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
+  },
+  {
+   "claim": "Elle est toujours là",
+   "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
+   "quote": "You don't need to manually delete revisions, although you can if you want."
+  }
+ ],
+ "faq/gcp-run/items/Comment réserver une application interne aux employés ?": [
+  {
+   "claim": "Active IAP directement sur le service",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "We recommend that you enable IAP on Cloud Run directly."
+  },
+  {
+   "claim": "donne l'accès à leur groupe",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "When you integrate IAP with Cloud Run, you can Manage user or group access in the following ways:"
+  },
+  {
+   "claim": "L'application n'a pas de page de connexion à écrire",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "If the user isn't signed in, their browser is redirected to one of the following sign-in methods"
+  }
+ ],
+ "faq/gcp-run/items/Comment un service en appelle-t-il un autre, privé ?": [
+  {
+   "claim": "Le compte de l'appelant reçoit Cloud Run Invoker sur l'autre service",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "For private services that require credentials for access, you can grant the Cloud Run Invoker role to a calling service account."
+  },
+  {
+   "claim": "la requête porte un jeton d'identité",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "configure your calling service to add a Google-signed OpenID Connect ID token as part of the request."
+  }
+ ],
+ "faq/gcp-run/items/Comment éviter de saturer Cloud SQL ?": [
+  {
+   "claim": "Limite le nombre maximal d'instances",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "Specifying maximum instances in Cloud Run lets you limit the scaling of your service in response to incoming requests"
+  },
+  {
+   "claim": "Limite le nombre de connexions par instance",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/quotas",
+   "quote": "Each instance of a Cloud Run service or job can have 100 connections to the database, and as this service or job scales, the total number of connections per deployment can grow."
+  },
+  {
+   "claim": "place un pool de connexions entre les deux",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+   "quote": "clients connect to an intermediary connection pool cluster instead of connecting directly to the database server."
+  }
+ ],
+ "faq/gcp-run/items/Direct VPC egress ou connecteur ?": [
+  {
+   "claim": "Direct VPC egress d'abord : rien à faire tourner",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "Cloud Run services and jobs can send traffic to a VPC network without the overhead of managing a Serverless VPC Access connector."
+  },
+  {
+   "claim": "rien à payer en plus",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "With Direct VPC egress, you pay only for network egress (at the same rate as connectors)."
+  },
+  {
+   "claim": "Le connecteur là où l'accès direct ne convient pas",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "For better startup performance, we recommend using Serverless VPC Access connectors with Cloud NAT."
+  }
+ ],
+ "faq/gcp-run/items/Facturation à la requête ou à l'instance ?": [
+  {
+   "claim": "À la requête pour un trafic irrégulier",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "Request-based billing is recommended when incoming traffic is sporadic, bursty or spiky."
+  },
+  {
+   "claim": "À l'instance pour un trafic régulier",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "Instance-based billing is recommended when incoming traffic is steady, slowly varying."
+  },
+  {
+   "claim": "À l'instance pour un travail en arrière-plan",
+   "url": "https://docs.cloud.google.com/run/docs/tips/general",
+   "quote": "set your Cloud Run service to instance-based billing so you can run background activities outside of requests and still have CPU access."
+  }
+ ],
+ "faq/gcp-run/items/IAP sur le service ou sur le répartiteur ?": [
+  {
+   "claim": "Sur l'un ou l'autre, jamais les deux",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "You cannot configure IAP on both the load balancer and the Cloud Run service."
+  },
+  {
+   "claim": "Google conseille de l'activer directement sur Cloud Run",
+   "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
+   "quote": "We recommend that you enable IAP on Cloud Run directly."
+  }
+ ],
+ "faq/gcp-run/items/Où ranger un fichier à garder ?": [
+  {
+   "claim": "Le disque de l'instance est en mémoire et disparaît avec elle",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Every container has an in-memory, writable file system overlay, which doesn't persist if the container shuts down."
+  },
+  {
+   "claim": "Range un fichier à garder dans Cloud Storage",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts",
+   "quote": "Mounting the bucket as a volume in Cloud Run presents the bucket content as files in the container file system."
+  }
+ ],
+ "faq/gcp-run/items/Pourquoi mon traitement se fige-t-il après la réponse ?": [
+  {
+   "claim": "Avec la facturation à la requête, le processeur est coupé ou très réduit dès que la réponse est partie",
+   "url": "https://docs.cloud.google.com/run/docs/tips/general",
+   "quote": "when the Cloud Run service finishes handling a request, the instance's access to CPU will be disabled or severely limited."
+  },
+  {
+   "claim": "Passe à la facturation à l'instance",
+   "url": "https://docs.cloud.google.com/run/docs/tips/general",
+   "quote": "set your Cloud Run service to instance-based billing so you can run background activities outside of requests and still have CPU access."
+  }
+ ],
+ "faq/gcp-run/items/Pub/Sub ou Cloud Tasks ?": [
+  {
+   "claim": "Pub/Sub : un événement pour plusieurs abonnés",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "Pub/Sub then delivers events to all the services that react to them."
+  },
+  {
+   "claim": "Cloud Tasks : une tâche pour un destinataire",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "a publisher specifies an endpoint where each message is to be delivered."
+  },
+  {
+   "claim": "avec un débit fixé",
+   "url": "https://docs.cloud.google.com/tasks/docs/configuring-queues",
+   "quote": "The rate limit determines the maximum steady-state rate at which tasks can be dispatched by an active queue"
+  }
+ ],
+ "faq/gcp-run/items/Que doit faire le conteneur pour marcher ici ?": [
+  {
+   "claim": "Écouter sur 0.0.0.0",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "The ingress container within an instance must listen for requests on 0.0.0.0 on the port to which requests are sent."
+  },
+  {
+   "claim": "au port donné par la variable PORT",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Cloud Run injects the PORT environment variable into the ingress container."
+  },
+  {
+   "claim": "ne garder aucun état sur place",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Data written to the file system doesn't persist when the instance stops."
+  }
+ ],
+ "faq/gcp-run/items/Que se passe-t-il sans trafic ?": [
+  {
+   "claim": "Le service descend à zéro instance",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If there are no incoming requests to your service, even the last remaining instance will be removed."
+  },
+  {
+   "claim": "n'est plus facturé, sauf si tu gardes des instances minimales",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If you don't configure minimum instances, you're not charged if your service is not used."
+  }
+ ],
+ "faq/gcp-run/items/Service ou job ?": [
+  {
+   "claim": "Service : on l'appelle et il répond",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "Unlike Cloud Run services, which listen for and serve requests, jobs execute tasks until finished."
+  },
+  {
+   "claim": "Job : on le lance, il travaille et s'arrête",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run jobs are well-suited to run code that performs work (a job) and quits when the work is done."
+  }
+ ],
+ "faq/gcp-run/items/Un service Cloud Run est-il mondial ?": [
+  {
+   "claim": "il est régional",
+   "url": "https://docs.cloud.google.com/run/docs/resource-model",
+   "quote": "Each service is located in a specific Google Cloud region."
+  },
+  {
+   "claim": "réparti sur plusieurs zones",
+   "url": "https://docs.cloud.google.com/run/docs/resource-model",
+   "quote": "Cloud Run automatically replicates services across multiple zones within a region."
+  },
+  {
+   "claim": "Pour plusieurs régions, ajoute un répartiteur de charge externe mondial",
+   "url": "https://docs.cloud.google.com/run/docs/multiple-regions",
+   "quote": "To route internet traffic to your multi-region Cloud Run services, configure a global external Application Load Balancer"
+  }
+ ],
+ "faq/gcp-run/numbers/La durée maximale d'une requête à un service, 5 minutes par défaut.": [
+  {
+   "claim": "60 minutes au plus pour une requête à un service, 5 minutes par défaut",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
+  }
+ ],
+ "faq/gcp-run/numbers/La durée maximale d'une tâche de job, 10 minutes par défaut.": [
+  {
+   "claim": "7 jours au plus pour une tâche de job, 10 minutes par défaut",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/task-timeout",
+   "quote": "By default, each task runs for a maximum of 10 minutes: you can change this to a shorter time or a longer time up to 168 hours (7 days)."
+  }
+ ],
+ "faq/gcp-run/numbers/Le maximum pour un job, exécutées en parallèle si tu le veux.": [
+  {
+   "claim": "10 000 tâches au plus pour un job, exécutées en parallèle si tu le veux",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "You can structure a job as a single task or as multiple, independent tasks (up to 10,000 tasks) that can be executed in parallel."
+  }
+ ],
+ "faq/gcp-run/numbers/Le pas de facturation du processeur et de la mémoire.": [
+  {
+   "claim": "100 ms, pas de facturation du processeur et de la mémoire",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "you're charged for the CPU and memory allocated to an instance with a granularity of 100ms."
+  }
+ ],
+ "faq/gcp-run/numbers/Le plafond par défaut d'une révision, que tu peux relever.": [
+  {
+   "claim": "100 instances, plafond par défaut d'une révision",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "By default, Cloud Run sets 100 instances for each revision."
+  },
+  {
+   "claim": "que tu peux relever",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "To allow your service to scale to more instances, modify this value."
+  }
+ ],
+ "faq/gcp-run/numbers/Le plus grand nombre de requêtes en même temps sur une instance.": [
+  {
+   "claim": "1 000 requêtes en même temps au plus sur une instance",
+   "url": "https://docs.cloud.google.com/run/docs/about-concurrency",
+   "quote": "You can increase this to a maximum of 1,000."
+  }
+ ],
+ "faq/gcp-run/objects/Affinité de session": [
+  {
+   "claim": "Renvoie un client vers la même instance, si possible",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/session-affinity",
+   "quote": "Session affinity lets you route sequential requests from a client to the same Cloud Run revision instance."
+  },
+  {
+   "claim": "elle n'est pas garantie : une instance peut disparaître à tout moment",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/session-affinity",
+   "quote": "Due to the autoscaling behavior of Cloud Run, session affinity is best effort affinity."
+  },
+  {
+   "claim": "une réponse qui garde la session en mémoire et compte sur l'affinité est fausse",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/session-affinity",
+   "quote": "you cannot assume that a client will always reconnect to the same instance, even when session affinity is enabled."
+  }
+ ],
+ "faq/gcp-run/objects/Binary Authorization": [
+  {
+   "claim": "Refuse le déploiement d'une image qui n'a pas été approuvée",
+   "url": "https://docs.cloud.google.com/run/docs/securing/binary-authorization",
+   "quote": "Binary Authorization is a deploy-time security control that ensures only trusted container images are deployed to your Cloud Run resources."
+  },
+  {
+   "claim": "Ta chaîne de livraison signe l'image après les tests",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/key-concepts",
+   "quote": "the attestation might indicate that the image has passed all required end-to-end functional testing in a staging environment."
+  },
+  {
+   "claim": "sans signature, le déploiement échoue",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+   "quote": "If not, the service blocks deployment and writes a message to Cloud Audit Logs that describes why the image is out of compliance."
+  },
+  {
+   "claim": "La même politique sert pour GKE",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gke-and-cloud-run",
+   "quote": "A central Binary Authorization policy can enforce integration with the GKE and Cloud Run control plane to allow or block image deployment based on the policies that you define."
+  },
+  {
+   "claim": "L'analyse d'Artifact Registry trouve les failles",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/protect-artifacts",
+   "quote": "this feature identifies package vulnerabilities in your container images."
+  },
+  {
+   "claim": "elle ne bloque pas seule",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/protect-artifacts",
+   "quote": "you can configure Binary Authorization to only allows deployments if an image is signed for compliance with a vulnerability scan policy."
+  }
+ ],
+ "faq/gcp-run/objects/Cloud Run Invoker": [
+  {
+   "claim": "Le rôle IAM qui permet d'appeler un service",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/overview",
+   "quote": "To let a principal call a service, grant it the Cloud Run Invoker role (roles/run.invoker) on the service."
+  },
+  {
+   "claim": "ou de lancer un job",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/overview",
+   "quote": "To let a principal execute a job, grant it the Cloud Run Invoker role on the job."
+  },
+  {
+   "claim": "Par défaut, un service refuse un appel sans jeton",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/overview",
+   "quote": "By default, each request must include a Google-signed ID token or access token that identifies the caller."
+  },
+  {
+   "claim": "donne ce rôle au compte de service de l'appelant",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "For private services that require credentials for access, you can grant the Cloud Run Invoker role to a calling service account."
+  },
+  {
+   "claim": "envoie un jeton d'identité avec la requête",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "configure your calling service to add a Google-signed OpenID Connect ID token as part of the request."
+  },
+  {
+   "claim": "Pour un site public, autorise l'accès public",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/public",
+   "quote": "The recommended way to make a public service is to disable the Cloud Run Invoker IAM check."
+  }
+ ],
+ "faq/gcp-run/objects/Cloud Tasks": [
+  {
+   "claim": "Une file qui appelle ton service",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/using-tasks",
+   "quote": "You can use Cloud Tasks to enqueue tasks for asynchronous processing by a Cloud Run service."
+  },
+  {
+   "claim": "Elle lisse un pic et protège un système lent derrière le service",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/using-tasks",
+   "quote": "Asynchronous queuing helps you smooth traffic spikes, offload background operations, and limit call rates to backing services."
+  },
+  {
+   "claim": "Tu choisis le débit, le nombre d'essais",
+   "url": "https://docs.cloud.google.com/tasks/docs/configuring-queues",
+   "quote": "Cloud Tasks lets you manage task execution by defining queue-level routing, dispatch rate limits, and retry behavior."
+  },
+  {
+   "claim": "et l'heure d'exécution",
+   "url": "https://docs.cloud.google.com/tasks/docs/creating-http-target-tasks",
+   "quote": "like scheduling a time in the future when it should be executed"
+  },
+  {
+   "claim": "Pub/Sub diffuse sans connaître le travail des abonnés",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "Publishers don't need to know anything about their subscribers."
+  },
+  {
+   "claim": "Cloud Tasks vise un destinataire précis",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "a publisher specifies an endpoint where each message is to be delivered."
+  }
+ ],
+ "faq/gcp-run/objects/Concurrence": [
+  {
+   "claim": "Le nombre de requêtes qu'une instance traite en même temps",
+   "url": "https://docs.cloud.google.com/run/docs/about-concurrency",
+   "quote": "You can configure the maximum concurrent requests per instance."
+  },
+  {
+   "claim": "Plus elle est haute, moins il faut d'instances, donc moins tu paies",
+   "url": "https://docs.cloud.google.com/run/docs/about-concurrency",
+   "quote": "A higher concurrency setting lets fewer instances handle the same request volume, which can reduce costs."
+  },
+  {
+   "claim": "Baisse-la à 1 si le code ne sait pas traiter deux requêtes à la fois",
+   "url": "https://docs.cloud.google.com/run/docs/about-concurrency",
+   "quote": "if your code cannot process parallel requests, set concurrency to 1."
+  },
+  {
+   "claim": "beaucoup d'instances ouvrent beaucoup de connexions à la base",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/quotas",
+   "quote": "Each instance of a Cloud Run service or job can have 100 connections to the database, and as this service or job scales, the total number of connections per deployment can grow."
+  },
+  {
+   "claim": "Limite le nombre maximal d'instances",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "Specifying maximum instances in Cloud Run lets you limit the scaling of your service in response to incoming requests"
+  },
+  {
+   "claim": "ajoute un pool de connexions",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+   "quote": "clients connect to an intermediary connection pool cluster instead of connecting directly to the database server."
+  }
+ ],
+ "faq/gcp-run/objects/Conteneur annexe": [
+  {
+   "claim": "Un seul conteneur reçoit les requêtes",
+   "url": "https://docs.cloud.google.com/run/docs/deploying",
+   "quote": "one ingress container handles all incoming HTTPS requests at the container PORT you specify, along with one or more sidecar containers."
+  },
+  {
+   "claim": "les autres partagent son réseau local",
+   "url": "https://docs.cloud.google.com/run/docs/deploying",
+   "quote": "they can communicate with each other and with the ingress container using a localhost port."
+  },
+  {
+   "claim": "Tu peux fixer l'ordre de démarrage",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/containers",
+   "quote": "To specify container start up order in a sidecar deployment, you use the container dependencies feature."
+  },
+  {
+   "claim": "placer un proxy devant une application",
+   "url": "https://docs.cloud.google.com/run/docs/deploying",
+   "quote": "Using Nginx, Envoy or Apache2 as a proxy in front of your application container"
+  },
+  {
+   "claim": "toute l'instance grandit ou s'arrête ensemble",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Every instance runs a fixed number of containers – one ingress container and optionally one or more sidecar containers."
+  }
+ ],
+ "faq/gcp-run/objects/Délai de requête": [
+  {
+   "claim": "Le temps laissé au service pour répondre avant l'erreur 504",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "If your service doesn't respond within this limit, Cloud Run closes the network connection and returns an HTTP 504 error."
+  },
+  {
+   "claim": "Au-delà d'un quart d'heure, Google conseille de prévoir la reprise après une coupure",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "For a timeout longer than 15 minutes, we recommend implementing retries and making sure the service is tolerant to clients reconnecting if the connection is lost."
+  },
+  {
+   "claim": "un abonnement Pub/Sub push attend 10 minutes au plus",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "have a default acknowledgment deadline of 10 seconds and a maximum of 10 minutes (600 seconds)."
+  },
+  {
+   "claim": "Si le travail dure plus, passe à un job",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/task-timeout",
+   "quote": "By default, each task runs for a maximum of 10 minutes: you can change this to a shorter time or a longer time up to 168 hours (7 days)."
+  }
+ ],
+ "faq/gcp-run/objects/Déploiement depuis le code": [
+  {
+   "claim": "sans Docker sur ton poste",
+   "url": "https://docs.cloud.google.com/run/docs/deploying-source-code",
+   "quote": "to automatically build container images from your source code without having to install Docker on your machine"
+  },
+  {
+   "claim": "avec ton Dockerfile s'il existe",
+   "url": "https://docs.cloud.google.com/run/docs/deploying-source-code",
+   "quote": "If a Dockerfile is present in the source code directory, the uploaded source code is built using that Dockerfile."
+  },
+  {
+   "claim": "sinon avec les buildpacks de Google qui reconnaissent le langage",
+   "url": "https://docs.cloud.google.com/run/docs/deploying-source-code",
+   "quote": "Google Cloud's buildpacks automatically detects the language you are using"
+  },
+  {
+   "claim": "L'image va dans Artifact Registry",
+   "url": "https://docs.cloud.google.com/run/docs/deploying-source-code",
+   "quote": "Note that source deployments use Artifact Registry to store built containers."
+  }
+ ],
+ "faq/gcp-run/objects/Eventarc": [
+  {
+   "claim": "Livre à ton service les événements de Google Cloud",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/trigger-with-events",
+   "quote": "Eventarc delivers matching events as HTTP requests, automatically invoking your target."
+  },
+  {
+   "claim": "Un déclencheur relie une source, un filtre et une destination",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/trigger-with-events",
+   "quote": "When you create a trigger, you specify filters, the event source, and the target Cloud Run service."
+  },
+  {
+   "claim": "Il capte aussi des actions notées dans les journaux d'audit",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/trigger-with-events",
+   "quote": "Audit logs that match the trigger's filter criteria"
+  },
+  {
+   "claim": "un événement peut arriver deux fois",
+   "url": "https://docs.cloud.google.com/eventarc/docs/retry-events",
+   "quote": "Because of at-least-once delivery, your event handler might receive duplicate events."
+  },
+  {
+   "claim": "le traitement doit pouvoir se répéter sans dégât",
+   "url": "https://docs.cloud.google.com/eventarc/docs/retry-events",
+   "quote": "It's a best practice to design your handlers to be idempotent."
+  }
+ ],
+ "faq/gcp-run/objects/Fonction Cloud Run": [
+  {
+   "claim": "Tu écris une fonction, Google construit le conteneur",
+   "url": "https://docs.cloud.google.com/run/docs/functions/overview",
+   "quote": "Cloud Build then automatically builds your code into a container image and pushes that image to an Artifact Registry image registry."
+  },
+  {
+   "claim": "L'ex-Cloud Functions",
+   "url": "https://docs.cloud.google.com/run/docs/functions/comparison",
+   "quote": "Cloud Run functions (1st gen), formerly known as Cloud Functions (1st gen), is the original version of functions"
+  },
+  {
+   "claim": "Elle tourne sur Cloud Run, avec les mêmes réglages",
+   "url": "https://docs.cloud.google.com/run/docs/functions/comparison",
+   "quote": "By deploying functions directly onto Cloud Run, your functions are automatically built as containers and deployed as a Cloud Run service."
+  },
+  {
+   "claim": "réagit à un événement",
+   "url": "https://docs.cloud.google.com/run/docs/functions/overview",
+   "quote": "You can trigger or invoke the function with Eventarc, Pub/Sub, or other HTTP triggers."
+  },
+  {
+   "claim": "le conteneur quand il faut un langage de ton choix",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "You can deploy code written in any programming language on Cloud Run if you can build a container image from it."
+  }
+ ],
+ "faq/gcp-run/objects/GPU": [
+  {
+   "claim": "sans réservation",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/gpu",
+   "quote": "Cloud Run GPU offers on-demand availability with no reservations needed"
+  },
+  {
+   "claim": "L'instance démarre en quelques secondes",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/gpu",
+   "quote": "L4 GPU start in about 5 seconds."
+  },
+  {
+   "claim": "peut descendre à zéro",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/gpu",
+   "quote": "Cloud Run services that use GPU can scale down to zero when not in use."
+  },
+  {
+   "claim": "Une instance a un GPU au plus",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/gpu",
+   "quote": "You can configure up to one GPU per Cloud Run container instance."
+  },
+  {
+   "claim": "pour servir un modèle d'IA",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/gpu",
+   "quote": "GPU works well for AI inference workloads like large language models (LLMs)"
+  }
+ ],
+ "faq/gcp-run/objects/Identité du service": [
+  {
+   "claim": "Le compte de service avec lequel ton code appelle les API de Google",
+   "url": "https://docs.cloud.google.com/run/docs/securing/service-identity",
+   "quote": "The identity (a service account) that the Cloud Run instance uses."
+  },
+  {
+   "claim": "Sans choix de ta part, c'est le compte par défaut de Compute Engine",
+   "url": "https://docs.cloud.google.com/run/docs/securing/service-identity",
+   "quote": "Cloud Run automatically provides the Compute Engine default service account as the default service identity."
+  },
+  {
+   "claim": "souvent trop puissant",
+   "url": "https://docs.cloud.google.com/run/docs/securing/service-identity",
+   "quote": "the default service account might automatically be granted the Editor role on your project."
+  },
+  {
+   "claim": "Aucune clé à fournir : les bibliothèques de Google trouvent le jeton seules",
+   "url": "https://docs.cloud.google.com/run/docs/securing/service-identity",
+   "quote": "This lets the library automatically acquire an access token to authenticate your code's request."
+  },
+  {
+   "claim": "l'appelant du service a besoin du rôle Cloud Run Invoker",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/overview",
+   "quote": "To let a principal call a service, grant it the Cloud Run Invoker role (roles/run.invoker) on the service."
+  }
+ ],
+ "faq/gcp-run/objects/Instances maximales": [
+  {
+   "claim": "les requêtes attendent",
+   "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
+   "quote": "Requests will pend for up to 3.5 times average startup time of container instances of this service, or 10 seconds, whichever is greater."
+  },
+  {
+   "claim": "puis peuvent être refusées",
+   "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling",
+   "quote": "If no instances become available during the window, the request fails with a 429 error code."
+  },
+  {
+   "claim": "Le plafond peut être dépassé un court moment",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "this maximum setting can be exceeded for a brief period due to circumstances such as traffic spikes."
+  },
+  {
+   "claim": "Pose-le sur le service plutôt que sur chaque révision",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "Google recommends that you use service-level maximum instances to cap the number of instances of a service"
+  }
+ ],
+ "faq/gcp-run/objects/Instances minimales": [
+  {
+   "claim": "Des instances gardées prêtes",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/min-instances",
+   "quote": "With minimum instances set, Cloud Run keeps at least the number of minimum instances running, even if they're not processing requests."
+  },
+  {
+   "claim": "la première requête attend le démarrage du conteneur",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "When a new request arrives for a service with no active instances, Cloud Run creates a new instance."
+  },
+  {
+   "claim": "elle est facturée même sans trafic",
+   "url": "https://cloud.google.com/run/pricing",
+   "quote": "If you set a minimum number of instances, you are also billed at a different \"idle\" rate when these instances are not processing requests."
+  },
+  {
+   "claim": "L'option de surcroît de processeur au démarrage aide aussi",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/cpu",
+   "quote": "a feature that temporarily increases vCPU allocation during instance startup in order to reduce startup latency."
+  }
+ ],
+ "faq/gcp-run/objects/Job Cloud Run": [
+  {
+   "claim": "Fait un travail puis s'arrête",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run jobs are well-suited to run code that performs work (a job) and quits when the work is done."
+  },
+  {
+   "claim": "lot de nuit, migration de base, facture",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Run a script to perform database migrations or other operational tasks."
+  },
+  {
+   "claim": "Il n'écoute aucune requête",
+   "url": "https://docs.cloud.google.com/run/docs/container-contract",
+   "quote": "Because jobs shouldn't serve requests, the container shouldn't listen on a port or start a web server."
+  },
+  {
+   "claim": "Il se lance par Cloud Scheduler",
+   "url": "https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule",
+   "quote": "This page describes how to execute Cloud Run jobs on a schedule using Cloud Scheduler."
+  },
+  {
+   "claim": "ou depuis Workflows",
+   "url": "https://docs.cloud.google.com/workflows/docs/tutorials/execute-cloud-run-jobs",
+   "quote": "Workflows enables you to execute Cloud Run jobs as part of a workflow"
+  },
+  {
+   "claim": "Il se découpe en tâches parallèles",
+   "url": "https://docs.cloud.google.com/run/docs/create-jobs",
+   "quote": "You can structure a job as a single task or as multiple, independent tasks (up to 10,000 tasks) that can be executed in parallel."
+  },
+  {
+   "claim": "chacune relancée seule en cas d'échec",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-retries",
+   "quote": "This setting applies per-task, not per-job."
+  },
+  {
+   "claim": "Une tâche peut durer bien plus longtemps qu'une requête à un service",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/task-timeout",
+   "quote": "By default, each task runs for a maximum of 10 minutes: you can change this to a shorter time or a longer time up to 168 hours (7 days)."
+  },
+  {
+   "claim": "requête à un service, bien plus courte",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
+  }
+ ],
+ "faq/gcp-run/objects/Mode de facturation": [
+  {
+   "claim": "à l'instance pendant toute sa vie",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "With instance-based billing, CPU is allocated for the entire container instance lifecycle."
+  },
+  {
+   "claim": "À la requête, le processeur n'est donné que pendant le traitement",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "With request-based billing, CPU is only allocated during request processing."
+  },
+  {
+   "claim": "parfait pour un trafic irrégulier",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "Request-based billing is recommended when incoming traffic is sporadic, bursty or spiky."
+  },
+  {
+   "claim": "il faut ce mode pour un travail qui continue après la réponse",
+   "url": "https://docs.cloud.google.com/run/docs/tips/general",
+   "quote": "set your Cloud Run service to instance-based billing so you can run background activities outside of requests and still have CPU access."
+  },
+  {
+   "claim": "il revient moins cher pour un trafic régulier",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+   "quote": "Instance-based billing is recommended when incoming traffic is steady, slowly varying."
+  },
+  {
+   "claim": "un traitement en arrière-plan qui se fige après la réponse vient du premier mode",
+   "url": "https://docs.cloud.google.com/run/docs/tips/general",
+   "quote": "when the Cloud Run service finishes handling a request, the instance's access to CPU will be disabled or severely limited."
+  }
+ ],
+ "faq/gcp-run/objects/Partage du trafic": [
+  {
+   "claim": "Envoie 5 % des requêtes à la nouvelle révision",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "Specify the percentage of traffic you want the new revision to handle, for example, 5 percent:"
+  },
+  {
+   "claim": "puis augmente",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "repeat the preceding update-traffic step, but increase the percentage value as desired."
+  },
+  {
+   "claim": "une étiquette qui donne à la révision sa propre adresse de test",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "The tag lets you directly test the new revision at a specific URL, without serving traffic."
+  },
+  {
+   "claim": "remets tout sur l'ancienne",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
+  },
+  {
+   "claim": "Pour enchaîner plusieurs environnements avec approbation, ajoute Cloud Deploy",
+   "url": "https://docs.cloud.google.com/deploy/docs/promote-release",
+   "quote": "When a target requires approval for promotion, you can review and either approve or reject the promotion during the pipeline progression."
+  }
+ ],
+ "faq/gcp-run/objects/Pool de workers": [
+  {
+   "claim": "Tourne en continu pour lire une file",
+   "url": "https://docs.cloud.google.com/run/docs/deploy-worker-pools",
+   "quote": "Worker pools are a Cloud Run resource specifically designed for performing continuous background work."
+  },
+  {
+   "claim": "Il n'a pas d'adresse HTTP ni de répartition de charge",
+   "url": "https://docs.cloud.google.com/run/docs/deploy-worker-pools",
+   "quote": "worker pools do not have a load balanced endpoint/URL and do not support autoscaling."
+  },
+  {
+   "claim": "Par défaut, tu fixes toi-même le nombre d'instances",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/workerpools/cpu-autoscaling",
+   "quote": "When you deploy a worker pool without enabling CPU autoscaling, Cloud Run uses manual scaling with 1 instance by default."
+  },
+  {
+   "claim": "un outil à part peut le régler selon la longueur de la file : Kafka, Pub/Sub",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "which adjusts the instance count based on external metrics such as Kafka consumer lag, Pub/Sub backlog size, or Prometheus queries."
+  },
+  {
+   "claim": "un service avec Pub/Sub push",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run services can receive messages from Pub/Sub push subscriptions and events from Eventarc."
+  },
+  {
+   "claim": "un service descend à zéro",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "If there are no incoming requests to your service, even the last remaining instance will be removed."
+  }
+ ],
+ "faq/gcp-run/objects/Réglage d'entrée": [
+  {
+   "claim": "D'où peut venir une requête : partout",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "The default ingress paths and ingress setting allow any resource on the internet to reach your Cloud Run resource."
+  },
+  {
+   "claim": "Choisis « interne et répartiteur de charge » quand Cloud Armor protège le site",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Ensure that requests from the internet are subject to external Application Load Balancer features, such as Identity-Aware Proxy, Google Cloud Armor, and Cloud CDN."
+  },
+  {
+   "claim": "sinon, l'adresse run.app permet de passer à côté",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Direct requests to the run.app URL from the internet are not allowed."
+  },
+  {
+   "claim": "Ce réglage porte sur le réseau, IAM porte sur l'identité ; les deux se cumulent",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Network ingress and IAM authentication provide layered security."
+  },
+  {
+   "claim": "« Interne » accepte ton réseau VPC",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Requests from resources within VPC networks in the same project are \"internal\""
+  },
+  {
+   "claim": "et certains services de Google",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "The following Google Cloud products, if they're in the same project or VPC Service Controls perimeter as your Cloud Run service or instance"
+  }
+ ],
+ "faq/gcp-run/objects/Révision": [
+  {
+   "claim": "Une version figée du service : image et réglages",
+   "url": "https://docs.cloud.google.com/run/docs/resource-model",
+   "quote": "A revision consists of one or more container images, along with configuration settings such as environment variables, memory limits, or request concurrency value."
+  },
+  {
+   "claim": "Chaque changement en crée une",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "Any configuration change leads to the creation of a new revision."
+  },
+  {
+   "claim": "Elle ne se modifie pas",
+   "url": "https://docs.cloud.google.com/run/docs/resource-model",
+   "quote": "You cannot modify a revision after its creation."
+  },
+  {
+   "claim": "Revenir en arrière, c'est renvoyer le trafic vers l'ancienne révision",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
+  },
+  {
+   "claim": "Une révision qui ne reçoit rien ne coûte rien",
+   "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
+   "quote": "Revisions that are not receiving requests don't consume any resources and are not billed."
+  },
+  {
+   "claim": "sauf si tu lui as demandé des instances minimales",
+   "url": "https://docs.cloud.google.com/run/docs/managing/revisions",
+   "quote": "However, if your revision has minimum instances configured, there are billing considerations to keep in mind."
+  }
+ ],
+ "faq/gcp-run/objects/Secrets": [
+  {
+   "claim": "Monté en fichier, il est relu à chaque accès",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/secrets",
+   "quote": "When reading a volume, Cloud Run always fetches the secret value from the Secret Manager to use the value with the latest version."
+  },
+  {
+   "claim": "une rotation est prise en compte sans redéployer",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/secrets",
+   "quote": "This method also works well with secret rotation."
+  },
+  {
+   "claim": "En variable, il est lu au démarrage de l'instance ; fixe alors un numéro de version",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/secrets",
+   "quote": "Environment variables are resolved at instance startup time, so if you use this method, Google recommends that you pin the secret to a particular version instead of using latest as the version."
+  },
+  {
+   "claim": "Le compte du service a besoin du rôle Secret Manager Secret Accessor",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/secrets",
+   "quote": "For instructions on how to add the service identity principal to the Secret Manager Secret Accessor role, see Manage access to secrets."
+  }
+ ],
+ "faq/gcp-run/objects/Service Cloud Run": [
+  {
+   "claim": "Répond à des requêtes HTTP ou à des événements",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Responds to HTTP requests sent to a unique and stable endpoint, using stateless container instances that support both dynamic autoscaling and manual scaling, also responds to events and functions."
+  },
+  {
+   "claim": "Il parle aussi HTTP/2, WebSocket et gRPC, derrière une adresse HTTPS",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Cloud Run manages TLS for you and supports WebSockets, HTTP/2 (end-to-end), and gRPC (end-to-end)."
+  },
+  {
+   "claim": "l'instance est jetable, donc aucun fichier ne doit y rester",
+   "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+   "quote": "Every container has an in-memory, writable file system overlay, which doesn't persist if the container shuts down."
+  },
+  {
+   "claim": "aucune session ne doit y rester",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/session-affinity",
+   "quote": "you cannot assume that a client will always reconnect to the same instance, even when session affinity is enabled."
+  }
+ ],
+ "faq/gcp-run/objects/Sondes de santé": [
+  {
+   "claim": "Startup : prête à servir ? La sonde de démarrage retient le trafic",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/healthchecks",
+   "quote": "Startup probes determine whether the container has started and is ready to accept traffic."
+  },
+  {
+   "claim": "protège une application lente à charger",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/healthchecks",
+   "quote": "Startup probes are especially useful if you use liveness checks on slow starting containers"
+  },
+  {
+   "claim": "Liveness : à redémarrer ?",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/healthchecks",
+   "quote": "Liveness probes determine whether to restart a container."
+  },
+  {
+   "claim": "La sonde de vie redémarre une instance bloquée",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/healthchecks",
+   "quote": "Liveness probes are intended to restart individual instances that can't be recovered in any other way."
+  }
+ ],
  "faq/hybride/architectures/Direct Connect chiffré": [
   {
    "claim": "Direct Connect ne chiffre pas par défaut",

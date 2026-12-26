@@ -861,7 +861,7 @@
     "group": "Livrer",
     "name": "Révision",
     "what": "Une version figée du service : image et réglages. Chaque changement en crée une.",
-    "more": "Elle ne se modifie pas. Revenir en arrière, c'est renvoyer le trafic vers l'ancienne révision, en quelques secondes et sans reconstruire. Une révision qui ne reçoit rien ne coûte rien, sauf si tu lui as demandé des instances minimales.",
+    "more": "Elle ne se modifie pas. Revenir en arrière, c'est renvoyer le trafic vers l'ancienne révision, sans rien reconstruire. Une révision qui ne reçoit rien ne coûte rien, sauf si tu lui as demandé des instances minimales.",
     "doc": "https://docs.cloud.google.com/run/docs/resource-model"
    },
    {
@@ -938,7 +938,7 @@
     "group": "Relier",
     "name": "Volume Cloud Storage",
     "what": "Un bucket vu comme un dossier par le conteneur.",
-    "more": "Pratique pour lire un modèle ou des fichiers sans changer le code. Il ne remplace pas un vrai système de fichiers : pas de verrou, et deux écritures du même fichier s'écrasent. Pour un partage avec verrou, monte Filestore en NFS. Le disque du conteneur, lui, est en mémoire et disparaît avec l'instance.",
+    "more": "Pratique pour lire un modèle ou des fichiers sans changer le code. Il ne remplace pas un vrai système de fichiers : pas de verrou, et deux écritures du même fichier s'écrasent. Pour un vrai partage, monte Filestore en NFS, mais Cloud Run n'y gère pas les verrous non plus. Le disque du conteneur, lui, est en mémoire et disparaît avec l'instance.",
     "doc": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts"
    }
   ],
@@ -981,7 +981,7 @@
    {
     "part": "choisir",
     "q": "Cloud Run ou Compute Engine ?",
-    "a": "Compute Engine si le logiciel exige un système précis, un disque local durable ou une licence liée à la machine."
+    "a": "Compute Engine si le logiciel exige un système précis, un disque persistant ou une licence liée à la machine."
    },
    {
     "part": "choisir",
@@ -1036,7 +1036,7 @@
    {
     "part": "retenir",
     "q": "Comment revenir à la version précédente ?",
-    "a": "Renvoie tout le trafic vers la révision précédente. Elle est toujours là : rien à reconstruire."
+    "a": "Renvoie tout le trafic vers la révision précédente. Elle est encore là : rien à reconstruire."
    },
    {
     "part": "retenir",
