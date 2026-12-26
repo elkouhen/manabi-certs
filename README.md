@@ -49,6 +49,8 @@ Le design system est décrit dans `docs/DESIGN.md` ; `/design.html` le montre en
 
 Les textes de l'interface s'écrivent dans les deux langues au même endroit : `t('français', 'English')`.
 
+La démarche de relecture, avec ses agents et ce qu'il faut changer pour une autre certification, est dans `agent/README.md`.
+
 ## Base de données
 
 ```bash

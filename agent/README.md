@@ -3,13 +3,39 @@
 Deux agents Claude relisent les textes par lots, sans jamais les modifier : `relecteur` pour les questions, `relecteur-faq` pour
 la FAQ, traduction anglaise comprise (`.claude/agents/`).
 
-1. **Tri** : textes modifiés ou jamais relus, puis relectures de plus de 90 jours.
-2. **Réponse à l'aveugle**, pour les questions : le corrigé reste caché jusqu'à ce que les réponses soient figées.
-3. **Verdict prouvé** : même un « OK » cite la documentation AWS et couvre chaque chiffre.
-4. **Contrôle** : `lot.mjs` cherche chaque citation dans la page. Introuvable, ou chiffre sans preuve : « à vérifier ».
-5. **Rapport** : pour chaque problème, la liste des autres textes qui portent peut-être la même erreur. Une personne décide.
+## La démarche
+
+Elle a servi à relire les 31 services de SAP-C03 : 2 003 fiches, 246 problèmes prouvés, 9 textes à vérifier. Elle vaut pour
+toute certification.
+
+1. **Partir du guide officiel.** Chaque compétence a au moins une question (`questions/coverage.json`), chaque service du
+   programme est cité dans le contenu, et `cargo test` le vérifie. Le programme passe avant la quantité.
+2. **Éprouver les agents avant de s'y fier.** Un lot d'essai mélange des textes justes et des textes piégés. Un piège manqué
+   se corrige dans les consignes de l'agent, puis on relance l'essai. Dernier résultat noté :
+   27 pièges trouvés sur 30, aucune fausse alerte.
+3. **Relire service par service**, un agent par lot de 25 fiches environ. L'ordre : textes modifiés ou jamais relus, puis
+   relectures de plus de 90 jours.
+4. **Répondre à l'aveugle**, pour les questions : le corrigé reste caché jusqu'à ce que les réponses soient figées.
+5. **Prouver chaque verdict**, même un « OK » : une phrase copiée de la documentation officielle, et chaque chiffre couvert.
+   La mémoire du modèle ne prouve rien. AWS Knowledge trouve la page, seule la page prouve.
+6. **Contrôler par script.** `lot.mjs` cherche chaque citation dans la page. Introuvable, ou chiffre sans preuve : « à vérifier ».
+7. **Corriger hors de l'agent.** L'agent ne modifie rien. Celui qui corrige relit la preuve, fait le plus petit changement, en
+   français et en anglais, puis cherche la même erreur dans les autres fiches et questions (« À contrôler aussi »).
+8. **Boucler.** Vérifier que chaque constat a sa correction, ou une raison écrite de ne pas corriger. Relire ses propres
+   corrections : elles aussi introduisent des erreurs. Garder le rapport dans `rapports/`.
+9. **Publier avec l'accord du propriétaire** : skill `publier`.
+
+Ce que ces relectures ont appris :
+
+- Les raccourcis trompeurs (100) dépassent les textes périmés (79) et les erreurs franches (62). Relire chaque verbe et chaque
+  « seulement », « toujours » ou « jamais », pas seulement les chiffres.
+- Une première relecture sans erreur ne suffit pas : des erreurs sont ressorties de textes déjà relus, une fois la preuve exigée.
+- Deux pages officielles peuvent se contredire : l'écrire en remarque, ne pas trancher.
+- Les noms, les limites et les fins de service changent vite : dater chaque relecture.
 
 `etat.json` garde les dates de relecture, `preuves.json` les citations qui justifient chaque texte validé.
+
+## Commandes
 
 Dans Claude Code : « Relis 40 questions avec relecteur » ou « Relis 40 fiches avec relecteur-faq ». Ou à la main :
 
@@ -25,3 +51,35 @@ node --test agent/                                      # tests
 
 Limites : le script vérifie qu'une citation existe, pas qu'elle prouve l'affirmation. Les textes sont écrits avec Claude : les
 relecteurs peuvent partager ses angles morts et ne remplacent pas une personne certifiée.
+
+## Passer à Google Cloud
+
+Sans changement : la démarche, les lots, les réponses figées, les preuves, le contrôle des citations et des chiffres, les
+rapports. Rien de ce qui suit n'est encore fait.
+
+La certification visée est Professional Cloud Architect (PCA), dans la même application que SAP-C03. Lu le 26 décembre 2026 sur la
+[page de l'examen](https://cloud.google.com/learn/certification/cloud-architect) et dans son
+[guide](https://services.google.com/fh/files/misc/professional_cloud_architect_exam_guide_english.pdf), à relire avant de commencer :
+
+| | SAP-C03, dans l'application | Professional Cloud Architect |
+|---|---|---|
+| Examen | 75 questions, 180 minutes | 50 à 60 questions, 2 heures |
+| Domaines | 5 : 25, 25, 15, 15 et 20 % | 6 : environ 25, 17,5, 17,5, 15, 12,5 et 12,5 % |
+| Études de cas | aucune | 2 par examen sur 4 publiées, 20 à 30 % des questions |
+
+À changer dans les agents :
+
+- `relecteur.mjs`, `allowed` : `docs.cloud.google.com` et `cloud.google.com`. Les anciennes adresses `cloud.google.com/…/docs`
+  redirigent vers `docs.cloud.google.com`.
+- `lot.mjs`, commande `cherche` : <https://developerknowledge.googleapis.com/mcp>, outil `search_documents`. Il a répondu sans
+  clé à un essai ; Google conseille une clé d'API pour un usage régulier. La réponse n'a pas la forme de celle d'AWS.
+- `lot.mjs` et `relecteur.mjs` : les fichiers lus et `etat.json`, à séparer par certification.
+- `essai.json` : de nouveaux pièges, écrits à partir de la documentation Google Cloud, avant toute vraie relecture.
+- `.claude/agents/` : le rôle, le nom de l'examen, les domaines autorisés, les exemples.
+- `.mcp.json` : le serveur de Google à côté de celui d'AWS.
+
+À décider pour l'application : comment montrer une étude de cas à côté de sa question. Les
+domaines, leurs poids, la durée et les adresses `docs.aws.amazon.com` sont écrits dans `src/` et `web/src/`.
+
+Le piège principal sera de transposer AWS. Un VPC de Google Cloud, par exemple, est mondial et non régional : écrire chaque
+fiche depuis la documentation de Google, jamais par analogie.
