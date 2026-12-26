@@ -9950,7 +9950,7 @@
     "id": "a",
     "ok": true,
     "text": "BigQuery managed disaster recovery, with a failover reservation and dataset replicas in a second region.",
-    "why": "Les données et la capacité de calcul basculent ensemble, sans programme à écrire."
+    "why": "Les données et la capacité de base réservée basculent ensemble. Il faut l'édition Enterprise Plus."
    },
    {
     "id": "b",
@@ -9977,7 +9977,7 @@
    "write its own copy program"
   ],
   "takeaway": "Copier les données ne suffit pas : pour repartir ailleurs, il faut aussi la capacité de calcul.",
-  "twist": "Et si l'entreprise acceptait un jour d'arrêt ? Une copie des jeux de données dans une autre région, sans capacité réservée, coûterait moins.",
+  "twist": "Et si l'entreprise acceptait un jour d'arrêt ? Un export quotidien vers un bucket d'une autre région coûterait moins. La simple réplication ne suffit pas : sa copie reste en lecture seule pendant la panne.",
   "doc": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery",
   "topics": [
    "gcp-bq"
@@ -10070,7 +10070,7 @@
    "falls by 30% in one year",
    "to accept or refuse a design"
   ],
-  "takeaway": "Une exigence utile a une mesure, un seuil et une date. Le reste est un souhait à préciser.",
+  "takeaway": "Une exigence utile a une mesure et un seuil, et une date quand elle décrit un progrès. Le reste est un souhait à préciser.",
   "twist": "Et que faire des trois autres phrases ? Demande à leur auteur à quoi il verra que c'est réussi.",
   "doc": "https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals",
   "topics": [
@@ -10235,7 +10235,7 @@
     "id": "c",
     "ok": true,
     "text": "An inbound DNS policy on the VPC network, and forwarding to it from the DNS servers of the site.",
-    "why": "Le réseau VPC reçoit une adresse qui répond aux questions du site, par la liaison privée."
+    "why": "Le réseau VPC reçoit des adresses, une par sous-réseau, qui répondent au site par la liaison privée."
    },
    {
     "id": "d",
@@ -10376,7 +10376,7 @@
     "id": "d",
     "ok": true,
     "text": "Let the engineers impersonate the service account, with the Token Creator role on this account.",
-    "why": "Chacun se connecte en son nom, reçoit un jeton court, et les journaux montrent les deux identités."
+    "why": "Chacun se connecte en son nom, reçoit un jeton court, et la plupart des journaux d'audit montrent les deux identités."
    }
   ],
   "clues": [
@@ -10720,7 +10720,7 @@
   "domain": 5,
   "task": "5.1",
   "topic": "Essayer la charge avant le grand jour",
-  "stem": "A tax website will receive ten times its usual traffic on the last day of the declarations. Last year, it failed on that day: the application had enough pods, but the database refused new connections. The developers tested each function, one user at a time, and all of the tests passed. They have two months before the next peak. What should you advise?",
+  "stem": "A tax website will receive ten times its usual traffic on the last day of the declarations. Last year, it failed on that day: the application had enough pods, but the database refused new connections. The developers tested each function, one user at a time, and all of the tests passed. They have four months before the next peak. What should you advise?",
   "options": [
    {
     "id": "a",
@@ -10744,17 +10744,17 @@
     "id": "d",
     "ok": true,
     "text": "A load test of the full path at more than ten times the traffic, on an environment like production.",
-    "why": "On trouve le premier composant qui cède, avec deux mois pour le corriger et recommencer."
+    "why": "On trouve le premier composant qui cède, avec quatre mois pour le corriger et recommencer."
    }
   ],
   "clues": [
    "the database refused new connections",
    "one user at a time",
-   "two months before the next peak"
+   "four months before the next peak"
   ],
   "takeaway": "Test de charge : tout le chemin, au-delà du pic attendu, assez tôt pour corriger.",
   "twist": "Et si la base cède encore à cause des connexions ? Un regroupement de connexions les partage entre les pods.",
-  "doc": "https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures",
+  "doc": "https://docs.cloud.google.com/support/docs/checklists/plan-peak-capacity-event",
   "topics": [
    "gcp-cicd",
    "gcp-ops"
@@ -10834,7 +10834,7 @@
     "id": "d",
     "ok": true,
     "text": "Topology spread constraints, which place the replicas on different nodes and different zones.",
-    "why": "Un nœud vidé n'emporte plus qu'un seul réplica."
+    "why": "Avec assez de nœuds, un nœud vidé n'emporte plus qu'un seul réplica."
    },
    {
     "id": "e",
