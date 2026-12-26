@@ -58,6 +58,9 @@ export type Question = {
 }
 export type Topic = { id: string; name: string; group: string; keywords: string; total: number; right: number; missed: number; marked: boolean }
 export type TopicDetail = {
+  /** Services voisins dans l'ordre du parcours, absents aux deux bouts. */
+  previous: { id: string; name: string } | null
+  next: { id: string; name: string } | null
   id: string
   name: string
   marked: boolean

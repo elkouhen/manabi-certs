@@ -419,8 +419,10 @@ async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
         .into_iter()
         .map(|(s, q)| json!({ "id": q.id, "stem": q.stem, "state": s }))
         .collect();
+    let (previous, next) = bank::around(&topic.id);
+    let link = |t: Option<&bank::Topic>| t.map(|t| json!({ "id": t.id, "name": t.name }));
     Ok(Json(json!({
-        "id": topic.id, "name": topic.name, "questions": questions, "faq": bank::FAQ.get(&topic.id),
+        "id": topic.id, "name": topic.name, "previous": link(previous), "next": link(next), "questions": questions, "faq": bank::FAQ.get(&topic.id),
         "marked": cards::marked(&learned).iter().any(|m| m.id == topic.id),
     })))
 }

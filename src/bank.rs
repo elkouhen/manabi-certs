@@ -87,6 +87,12 @@ pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../questions/topics.json")).expect("sujets JSON valides")
 });
 
+/// Sujets avant et après celui-ci, dans l'ordre du parcours.
+pub fn around(id: &str) -> (Option<&'static Topic>, Option<&'static Topic>) {
+    let Some(at) = TOPICS.iter().position(|t| t.id == id) else { return (None, None) };
+    (at.checked_sub(1).and_then(|i| TOPICS.get(i)), TOPICS.get(at + 1))
+}
+
 /// Réponses courtes aux questions fréquentes, par sujet.
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Faq {
@@ -199,6 +205,17 @@ pub fn domain_size(domain: u8) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn topics_follow_each_other_without_a_gap() {
+        let id = |t: Option<&'static Topic>| t.map(|t| t.id.as_str());
+        for pair in TOPICS.windows(2) {
+            assert_eq!(id(around(&pair[0].id).1), Some(pair[1].id.as_str()));
+            assert_eq!(id(around(&pair[1].id).0), Some(pair[0].id.as_str()));
+        }
+        assert!(around(&TOPICS[0].id).0.is_none() && around(&TOPICS[TOPICS.len() - 1].id).1.is_none());
+        assert!(around("inconnu").0.is_none() && around("inconnu").1.is_none());
+    }
 
     #[test]
     fn every_faq_entry_can_be_flagged() {

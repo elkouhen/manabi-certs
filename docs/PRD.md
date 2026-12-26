@@ -121,6 +121,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Chaque objet a une section repliée « En savoir plus » : à quoi il sert, le détail qui compte, le piège ou
   l'indice d'examen, et la page AWS qui l'appuie.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
+- Des flèches en haut et les services voisins en bas mènent à la FAQ précédente ou suivante, dans l'ordre du parcours.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.
 
 ### 6.10 Langue

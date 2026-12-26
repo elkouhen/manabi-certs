@@ -113,14 +113,38 @@ function ServiceRow({ entry: e }: { entry: Entry }) {
   )
 }
 
+const faqPage = (id: string) => `faq/${id}`
+type Turn = { topic: TopicDetail; to: (id: string) => string }
+
+/** En haut : passer d'une FAQ à l'autre sans repasser par la liste. */
+export function FaqTurn({ topic: { previous, next }, to }: Turn) {
+  return (
+    <nav className="turn" aria-label={t('FAQ voisines', 'Nearby FAQs')}>
+      {previous && <a href={`#/${to(previous.id)}`} aria-label={t(`FAQ précédente : ${previous.name}`, `Previous FAQ: ${previous.name}`)}><Icon name="back" /></a>}
+      {next && <a href={`#/${to(next.id)}`} aria-label={t(`FAQ suivante : ${next.name}`, `Next FAQ: ${next.name}`)}><Icon name="arrow" /></a>}
+    </nav>
+  )
+}
+
+/** En bas, une fois la lecture finie : les mêmes voisines, par leur nom. */
+export function FaqPager({ topic: { previous, next }, to }: Turn) {
+  return (
+    <nav className="pager" aria-label={t('Continuer la lecture', 'Keep reading')}>
+      {previous && <a href={`#/${to(previous.id)}`}><Icon name="back" /><span><span className="soft">{t('FAQ précédente', 'Previous FAQ')}</span><strong>{previous.name}</strong></span></a>}
+      {next && <a className="next" href={`#/${to(next.id)}`}><span><span className="soft">{t('FAQ suivante', 'Next FAQ')}</span><strong>{next.name}</strong></span><Icon name="arrow" /></a>}
+    </nav>
+  )
+}
+
 export function FaqTopic({ id }: { id: string }) {
   const { data, error, reload } = useLoad<TopicDetail>(`topics/${encodeURIComponent(id)}`)
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <TopicHorizon topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} />
+      <TopicHorizon topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} turn={<FaqTurn topic={data} to={faqPage} />} />
       <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
+      <FaqPager topic={data} to={faqPage} />
     </main>
   )
 }

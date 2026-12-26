@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Topic, TopicDetail } from './api'
-import { FaqList } from './Faq'
+import { FaqList, FaqPager, FaqTurn } from './Faq'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedSession, MarkTopic } from './Marked'
@@ -94,12 +94,12 @@ function TopicRow({ topic }: { topic: Topic }) {
 }
 
 /** Le ciel d'un service : la part de ses questions réussies la dernière fois. */
-export function TopicHorizon({ topic, back }: { topic: TopicDetail; back: { to: string; label: string } }) {
+export function TopicHorizon({ topic, back, turn }: { topic: TopicDetail; back: { to: string; label: string }; turn?: ReactNode }) {
   const right = topic.questions.filter((q) => q.state === 'right').length
   const clear = (100 * right) / topic.questions.length
   return (
     <>
-      <Horizon clear={clear} title={topic.name} back={back}>
+      <Horizon clear={clear} title={topic.name} back={back} turn={turn}>
         <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
         <Meter value={clear} />
       </Horizon>
@@ -107,6 +107,8 @@ export function TopicHorizon({ topic, back }: { topic: TopicDetail; back: { to: 
     </>
   )
 }
+
+const faqTab = (id: string) => `sujets/${id}/faq`
 
 export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<TopicDetail>(`topics/${encodeURIComponent(id)}`)
@@ -122,12 +124,12 @@ export function TopicPage({ id, faq, go }: { id: string; faq: boolean; go: (to: 
   }
   return (
     <main className="page">
-      <TopicHorizon topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }} />
+      <TopicHorizon topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }} turn={faq && <FaqTurn topic={data} to={faqTab} />} />
       <nav className="segments" aria-label={t('Contenu du sujet', 'Topic content')}>
         <a href={`#/sujets/${id}`} aria-current={faq ? undefined : 'page'}>{plural(data.questions.length, 'question')}</a>
         <a href={`#/sujets/${id}/faq`} aria-current={faq ? 'page' : undefined}>FAQ, {data.faq.items.length} {t('réponses', 'answers')}</a>
       </nav>
-      {faq ? <FaqList topic={id} faq={data.faq} /> : <>
+      {faq ? <><FaqList topic={id} faq={data.faq} /><FaqPager topic={data} to={faqTab} /></> : <>
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>{t(`Session de ${size} questions`, `${size}-question session`)}<Icon name="arrow" /></button>
       <div className="filters" role="group" aria-label={t('Filtrer les questions', 'Filter the questions')}>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (
