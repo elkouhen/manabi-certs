@@ -1,1 +1,353 @@
-{}
+{
+ "gcp-iam": {
+  "intro": "Qui peut faire quoi, et où. Les rôles s'accordent sur l'organisation, un dossier, un projet ou une ressource, et descendent aux enfants.",
+  "doc": "https://docs.cloud.google.com/iam/docs/policy-types",
+  "architectures": [
+   {
+    "name": "Déploiement GitHub sans clé",
+    "flow": [
+     "GitHub Actions",
+     "Workload identity pool",
+     "Security Token Service",
+     "Cloud Run"
+    ],
+    "what": "Le jeton de GitHub est échangé contre un jeton Google de courte durée. Aucune clé de compte de service à stocker ni à renouveler.",
+    "doc": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+   },
+   {
+    "name": "Employés sans compte Google",
+    "flow": [
+     "Fournisseur d'identité",
+     "Workforce identity pool",
+     "IAM",
+     "Projets"
+    ],
+    "what": "L'employé se connecte chez son fournisseur habituel. Rien n'est copié dans Google, et les rôles visent ses groupes.",
+    "doc": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
+   },
+   {
+    "name": "Administration de VM sans IP publique",
+    "flow": [
+     "Administrateur",
+     "Identity-Aware Proxy",
+     "Règle de pare-feu",
+     "VM"
+    ],
+    "what": "IAP vérifie l'identité et le rôle avant d'ouvrir SSH ou RDP. La VM n'a ni IP externe ni bastion.",
+    "doc": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "1 heure",
+    "what": "La durée par défaut d'un jeton d'accès obtenu pour un compte de service."
+   },
+   {
+    "value": "10 clés",
+    "what": "Le maximum par compte de service. Le mieux est de n'en créer aucune."
+   },
+   {
+    "value": "30 jours",
+    "what": "Le délai pour restaurer un projet supprimé, avant la suppression définitive."
+   },
+   {
+    "value": "10 niveaux",
+    "what": "La profondeur maximale des dossiers imbriqués."
+   },
+   {
+    "value": "90 jours",
+    "what": "L'usage observé au plus par le recommandeur IAM pour repérer les droits en trop."
+   },
+   {
+    "value": "300 rôles",
+    "what": "Le maximum de rôles personnalisés par projet, et autant pour l'organisation."
+   },
+   {
+    "value": "400 jours",
+    "what": "La conservation des journaux Admin Activity, dans le bucket _Required."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Hiérarchie",
+    "name": "Organization",
+    "what": "La racine : l'entreprise. Ce qui est posé ici vaut pour tous les projets.",
+    "more": "Elle est liée à un compte Google Workspace ou Cloud Identity, et un seul. Les projets lui appartiennent, pas à l'employé qui les a créés : ils survivent à son départ. À l'examen, un droit qu'une équipe centrale doit avoir partout, comme le réseau, se donne ici. Piège : un rôle accordé ici descend partout, et une politique allow plus bas ne peut pas le retirer.",
+    "doc": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+   },
+   {
+    "group": "Hiérarchie",
+    "name": "Folder",
+    "what": "Un groupe de projets ou de dossiers, pour un service, une filiale ou un environnement.",
+    "more": "Il porte des politiques allow, deny et d'organisation que ses projets héritent. Il sert à déléguer : le chef d'un service reçoit les droits sur son dossier. Il faut une organisation pour en créer. Choisis des dossiers par filiale quand les règles diffèrent d'une filiale à l'autre, par environnement quand ce sont la production et le développement qui diffèrent.",
+    "doc": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy"
+   },
+   {
+    "group": "Hiérarchie",
+    "name": "Project",
+    "what": "L'unité de base : API activées, facturation, droits et ressources.",
+    "more": "Il a un nom modifiable, un identifiant unique au monde et un numéro attribué par Google. Presque toute ressource vit dans un projet. À l'examen, séparer production et développement veut dire des projets différents, pas des réseaux différents dans le même projet. Un projet supprimé reste récupérable 30 jours.",
+    "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"
+   },
+   {
+    "group": "Hiérarchie",
+    "name": "Tag",
+    "what": "Une clé et une valeur posées sur une ressource, que les politiques savent lire.",
+    "more": "Il se définit au niveau de l'organisation ou d'un projet, se pose avec un rôle IAM et descend aux ressources enfants. Une condition IAM, une politique deny ou une politique d'organisation peut dépendre de lui, par exemple environnement = production. Piège : un label ressemble à un tag mais n'est pas hérité ; il sert à trier et à lire la facture, pas à accorder des droits.",
+    "doc": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview"
+   },
+   {
+    "group": "Rôles",
+    "name": "Predefined role",
+    "what": "Un rôle précis pour un service, tenu à jour par Google : le choix par défaut.",
+    "more": "Google y ajoute les nouvelles permissions du service. Choisis le plus étroit qui suffit, et accorde-le au plus bas : sur un bucket plutôt que sur le projet entier. À l'examen, la bonne réponse est presque toujours un rôle prédéfini donné à un groupe, sur la ressource la plus petite.",
+    "doc": "https://docs.cloud.google.com/iam/docs/choose-role-type"
+   },
+   {
+    "group": "Rôles",
+    "name": "Custom role",
+    "what": "Une liste de permissions choisie par toi, quand aucun rôle prédéfini ne convient.",
+    "more": "Il se crée dans un projet ou dans l'organisation, jamais dans un dossier. C'est à toi de le maintenir : une nouvelle permission de Google n'y arrive pas seule. À l'examen, il est juste quand l'énoncé exige exactement telles permissions et rien d'autre. Sinon, un rôle prédéfini demande moins de travail.",
+    "doc": "https://docs.cloud.google.com/iam/docs/choose-role-type"
+   },
+   {
+    "group": "Rôles",
+    "name": "Basic role",
+    "what": "Un rôle très large sur presque tous les services. À éviter en production.",
+    "more": "Les trois actuels sont Reader, Writer et Admin. Viewer, Editor et Owner sont les anciens : ils restent en service mais n'acceptent pas de condition IAM. Chacun contient des milliers de permissions. À l'examen, une réponse qui donne Editor « pour simplifier » est fausse, sauf dans un bac à sable sans données.",
+    "doc": "https://docs.cloud.google.com/iam/docs/roles-overview"
+   },
+   {
+    "group": "Politiques",
+    "name": "Allow policy",
+    "what": "La liste « qui a quel rôle » posée sur une ressource. Une seule par ressource.",
+    "more": "Elle s'ajoute à celles héritées des parents : les droits se cumulent, ils ne se remplacent pas. Pour retirer un droit venu de l'organisation, corrige l'organisation ou ajoute une politique deny. Piège : écrire la politique entière avec setIamPolicy efface ce qui n'y figure plus ; ajoute plutôt une liaison.",
+    "doc": "https://docs.cloud.google.com/iam/docs/allow-policies"
+   },
+   {
+    "group": "Politiques",
+    "name": "Deny policy",
+    "what": "Interdit des permissions, même à qui a le rôle Owner. Lue avant les allow.",
+    "more": "Elle se pose sur un projet, un dossier ou l'organisation, et descend. Elle vise des permissions précises, avec des exceptions possibles pour un groupe et des conditions sur les tags. C'est la réponse quand l'énoncé dit « personne sauf ». Piège : elle ne se pose pas sur un bucket ou une VM, et toutes les permissions ne sont pas prises en charge.",
+    "doc": "https://docs.cloud.google.com/iam/docs/deny-overview"
+   },
+   {
+    "group": "Politiques",
+    "name": "Principal access boundary",
+    "what": "Limite les ressources qu'un ensemble d'identités peut atteindre, où qu'elles soient.",
+    "more": "Elle se lie aux identités, pas aux ressources. Elle n'accorde rien : elle rend le reste inaccessible, même si une autre entreprise donne un rôle à ton employé. C'est la réponse à « nos employés ne doivent accéder qu'à nos projets ». Plusieurs politiques s'additionnent : une ressource permise par l'une est permise.",
+    "doc": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies"
+   },
+   {
+    "group": "Politiques",
+    "name": "Organization policy",
+    "what": "Limite ce qu'on peut configurer, quelle que soit la personne : régions, IP externes, clés.",
+    "more": "IAM dit qui peut agir, elle dit ce qui est permis. Elle applique une contrainte à l'organisation, un dossier ou un projet, avec un mode d'essai qui journalise sans bloquer. Piège : elle n'est en général pas rétroactive. Une VM qui a déjà une IP externe la garde ; il faut la corriger à la main.",
+    "doc": "https://docs.cloud.google.com/organization-policy/overview"
+   },
+   {
+    "group": "Politiques",
+    "name": "IAM condition",
+    "what": "Un rôle qui ne vaut que si une condition est vraie : date, tag, type de ressource.",
+    "more": "Elle s'écrit sur la liaison entre une identité et un rôle. Usages courants : un accès qui expire à une date, ou un rôle limité aux ressources qui portent un tag. Piège : une liaison sans condition pour le même rôle l'emporte, l'accès reste ouvert. Les anciens rôles de base ne l'acceptent pas.",
+    "doc": "https://docs.cloud.google.com/iam/docs/conditions-overview"
+   },
+   {
+    "group": "Identités",
+    "name": "Google group",
+    "what": "Un ensemble d'utilisateurs. On donne les rôles au groupe, pas aux personnes.",
+    "more": "Quand quelqu'un change d'équipe, tu modifies le groupe et les politiques ne bougent pas. C'est la bonne pratique que l'examen attend. Piège : un changement de membre met en général quelques minutes à se propager, parfois des heures. Pour couper un accès tout de suite, ne compte pas seulement sur le groupe.",
+    "doc": "https://docs.cloud.google.com/iam/docs/access-change-propagation"
+   },
+   {
+    "group": "Identités",
+    "name": "Service account",
+    "what": "L'identité d'une application. C'est à la fois une identité et une ressource.",
+    "more": "Tu lui donnes des rôles, comme à une personne, et tu donnes à d'autres le droit de s'en servir. Crée un compte par application, avec juste ses droits, et attache-le à la VM ou au service Cloud Run. Piège : le compte par défaut de Compute Engine peut avoir reçu Editor sur le projet ; ne t'en sers pas en production.",
+    "doc": "https://docs.cloud.google.com/iam/docs/service-account-overview"
+   },
+   {
+    "group": "Identités",
+    "name": "Service agent",
+    "what": "Un compte de service créé et géré par Google, pour qu'un service agisse à ta place.",
+    "more": "Il apparaît après l'activation d'une API et reçoit seul le rôle dont il a besoin. Exemple : il faut lui donner accès à ta clé Cloud KMS pour qu'un service chiffre avec elle. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
+    "doc": "https://docs.cloud.google.com/iam/docs/service-agents"
+   },
+   {
+    "group": "Identités",
+    "name": "Service account key",
+    "what": "Un fichier JSON permanent qui donne les droits du compte. Le dernier recours.",
+    "more": "Par défaut, elle n'expire jamais : volée, elle marche jusqu'à sa suppression. Dans Google Cloud, attache le compte à la ressource. Dehors, utilise Workload Identity Federation. Les organisations créées depuis le 3 mai 2024 en bloquent la création par défaut. À l'examen, une réponse qui copie une clé est presque toujours fausse.",
+    "doc": "https://docs.cloud.google.com/iam/docs/service-account-creds"
+   },
+   {
+    "group": "Identités",
+    "name": "Service account impersonation",
+    "what": "Prendre un moment l'identité d'un compte de service, sans clé.",
+    "more": "Il faut le rôle Service Account Token Creator sur ce compte. Tu obtiens un jeton d'une heure par défaut, et le journal montre la plupart du temps les deux identités. Utile pour tester en local avec les vrais droits de l'application. Piège : le rôle Service Account User permet d'attacher le compte à une ressource, pas de créer un jeton.",
+    "doc": "https://docs.cloud.google.com/iam/docs/service-account-permissions"
+   },
+   {
+    "group": "Identités",
+    "name": "Workload Identity Federation",
+    "what": "Laisse une application hors de Google Cloud agir sans clé : AWS, Azure, GitHub.",
+    "more": "Un pool décrit les identités externes, un fournisseur dit à qui faire confiance, en OIDC ou en SAML. Le jeton externe est échangé contre un jeton Google de courte durée. Google conseille un pool par environnement externe. Piège : pour GitHub, ajoute une condition sur l'organisation ou le dépôt, sinon tout GitHub pourrait se présenter.",
+    "doc": "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
+   },
+   {
+    "group": "Identités",
+    "name": "Workforce Identity Federation",
+    "what": "Connecte des personnes avec ton fournisseur d'identité, sans leur créer de compte Google.",
+    "more": "Workforce pour les humains, workload pour les programmes : c'est le piège de vocabulaire de l'examen. Rien à synchroniser, contrairement à Google Cloud Directory Sync qui copie les comptes vers Cloud Identity. Le pool se crée au niveau de l'organisation, et les rôles peuvent viser les groupes du fournisseur.",
+    "doc": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
+   },
+   {
+    "group": "Accès",
+    "name": "Identity-Aware Proxy (IAP)",
+    "what": "Un contrôle d'identité devant une application web ou une VM, sans VPN.",
+    "more": "Pour une application, il vérifie la connexion et le rôle IAM avant de laisser passer la requête. Pour une VM, il transporte SSH et RDP vers une machine sans IP externe ; ouvre alors le pare-feu à la plage 35.235.240.0/20. Piège : qui atteint la VM par un autre chemin contourne IAP, donc ferme les autres accès.",
+    "doc": "https://docs.cloud.google.com/iap/docs/concepts-overview"
+   },
+   {
+    "group": "Accès",
+    "name": "Privileged Access Manager",
+    "what": "Des droits élevés pour une durée limitée, avec motif et accord si tu le veux.",
+    "more": "Tu définis un droit activable : qui peut le demander, quels rôles, combien de temps, qui approuve. À la fin, les rôles sont retirés seuls et tout est journalisé. C'est la réponse quand l'énoncé parle d'astreinte, d'accès temporaire ou de justification. Les anciens rôles Owner, Editor et Viewer n'y sont pas acceptés.",
+    "doc": "https://docs.cloud.google.com/iam/docs/pam-overview"
+   },
+   {
+    "group": "Contrôle",
+    "name": "Cloud Audit Logs",
+    "what": "Qui a fait quoi, où et quand. Quatre journaux, dont un à activer toi-même.",
+    "more": "Admin Activity et System Event sont toujours écrits et ne se coupent pas. Policy Denied note les refus. Data Access note les lectures de données : il est coupé par défaut, sauf pour BigQuery, car il est volumineux et payant. Piège : « qui a lu ce fichier hier ? » n'a pas de réponse si Data Access n'était pas activé.",
+    "doc": "https://docs.cloud.google.com/logging/docs/audit"
+   },
+   {
+    "group": "Contrôle",
+    "name": "IAM recommender",
+    "what": "Propose de retirer ou de réduire les rôles trop larges, d'après l'usage réel.",
+    "more": "Il compare les permissions accordées à celles utilisées sur 90 jours au plus, puis propose un rôle plus étroit. C'est la façon simple d'appliquer le moindre privilège à un projet existant. Vérifie ensuite l'effet avec Policy Simulator, qui rejoue les accès récents contre la nouvelle politique avant de l'appliquer.",
+    "doc": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview"
+   },
+   {
+    "group": "Contrôle",
+    "name": "Policy Troubleshooter",
+    "what": "Explique pourquoi une identité a, ou n'a pas, une permission sur une ressource.",
+    "more": "Tu donnes l'identité, la ressource et la permission ; il lit les politiques allow et deny et montre celle qui décide. Ne confonds pas : Policy Analyzer répond à « qui a accès à ce bucket ? », Policy Simulator à « que se passe-t-il si je change ? ». Piège : il ne voit pas les refus de VPC Service Controls.",
+    "doc": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Où accorder un rôle ?",
+    "a": "Au plus bas : sur la ressource si possible, sinon le projet. Un rôle sur un dossier ou l'organisation descend à tout ce qu'il contient."
+   },
+   {
+    "part": "comprendre",
+    "q": "Un projet peut-il retirer un droit hérité ?",
+    "a": "Pas avec une politique allow : les droits s'ajoutent. Il faut corriger le parent, ou poser une politique deny."
+   },
+   {
+    "part": "comprendre",
+    "q": "Dans quel ordre IAM décide-t-il ?",
+    "a": "On peut le lire en trois temps : la limite d'accès du principal, puis les refus, puis les autorisations. Un seul blocage suffit."
+   },
+   {
+    "part": "comprendre",
+    "q": "Compte de service : identité ou ressource ?",
+    "a": "Les deux. Il reçoit des rôles pour agir, et d'autres reçoivent des rôles sur lui pour s'en servir."
+   },
+   {
+    "part": "comprendre",
+    "q": "À qui appartient un projet créé par un employé ?",
+    "a": "À l'organisation, si elle existe. Le projet reste quand l'employé part."
+   },
+   {
+    "part": "choisir",
+    "q": "Politique IAM ou politique d'organisation ?",
+    "a": "IAM : qui peut agir. Politique d'organisation : quelles configurations sont permises, même pour un administrateur."
+   },
+   {
+    "part": "choisir",
+    "q": "Politique deny ou principal access boundary ?",
+    "a": "Deny : bloque des permissions sur tes ressources. La boundary : empêche tes identités d'atteindre des ressources hors de la liste."
+   },
+   {
+    "part": "choisir",
+    "q": "Workload ou Workforce Identity Federation ?",
+    "a": "Workload : des programmes hors de Google Cloud. Workforce : des personnes qui se connectent avec leur fournisseur habituel."
+   },
+   {
+    "part": "choisir",
+    "q": "Workforce Identity Federation ou Google Cloud Directory Sync ?",
+    "a": "La fédération ne copie rien. Directory Sync copie les comptes vers Cloud Identity, utile si tu veux de vrais comptes Google."
+   },
+   {
+    "part": "choisir",
+    "q": "Rôle prédéfini ou personnalisé ?",
+    "a": "Prédéfini d'abord : Google le maintient. Personnalisé si chaque rôle prédéfini donne une permission de trop."
+   },
+   {
+    "part": "choisir",
+    "q": "Service Account User ou Token Creator ?",
+    "a": "User : attacher le compte à une VM ou à un service. Token Creator : obtenir un jeton et agir en son nom."
+   },
+   {
+    "part": "choisir",
+    "q": "Condition IAM datée ou Privileged Access Manager ?",
+    "a": "La condition suffit pour un accès connu à l'avance. PAM ajoute la demande, le motif, l'accord et le retrait à chaque fois."
+   },
+   {
+    "part": "choisir",
+    "q": "Policy Analyzer, Troubleshooter ou Simulator ?",
+    "a": "Analyzer : qui a accès. Troubleshooter : pourquoi cet accès est refusé. Simulator : l'effet d'un changement avant de le faire."
+   },
+   {
+    "part": "choisir",
+    "q": "Label ou tag ?",
+    "a": "Label : trier et lire la facture. Tag : porter une condition dans une politique, avec héritage."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment donner accès à un bucket depuis une VM ?",
+    "a": "Attache à la VM un compte de service dédié, et donne-lui Storage Object Viewer sur ce bucket. Aucune clé à copier."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment interdire les clés de compte de service partout ?",
+    "a": "Avec la contrainte d'organisation qui bloque leur création, à la racine, et une exception pour les rares projets qui en ont besoin."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment limiter les données à l'Europe ?",
+    "a": "Avec la contrainte gcp.resourceLocations et un groupe de lieux européens. Elle vaut pour les nouvelles ressources."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment donner un droit GKE à un pod, sans clé ?",
+    "a": "Avec Workload Identity Federation for GKE : le rôle IAM vise le compte de service Kubernetes du pod."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment séparer les tâches d'un administrateur ?",
+    "a": "Donne à des groupes différents la gestion des droits, celle des ressources et la lecture des journaux. Aucun ne cumule les trois."
+   },
+   {
+    "part": "retenir",
+    "q": "Un retrait de droit est-il immédiat ?",
+    "a": "Non. Compte en général 2 minutes pour une politique, parfois 7 ou plus, et jusqu'à des heures pour un groupe."
+   },
+   {
+    "part": "retenir",
+    "q": "Une nouvelle politique d'organisation corrige-t-elle l'existant ?",
+    "a": "En général non : elle bloque les nouvelles créations. Les ressources déjà en faute restent à corriger."
+   },
+   {
+    "part": "retenir",
+    "q": "Comment savoir qui a lu des données ?",
+    "a": "Avec les journaux Data Access, à activer avant l'incident. Seul BigQuery les écrit par défaut."
+   }
+  ]
+ }
+}

@@ -1,1 +1,416 @@
-[]
+[
+ {
+  "id": "p3-01",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Politique deny",
+  "stem": "A retail company runs 180 projects in one Google Cloud organization. Each product team has the Owner role on its own projects, and the teams must keep the ability to manage all of their resources. After a production project was shut down by mistake, the security team wants to make sure that only the members of the platform-admins group can delete a project, including in projects that will be created later. The solution must not require changes to the roles of the teams. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Replace the Owner role of each team with a custom role that has every permission except the deletion of projects, and run a nightly script that applies the role to new projects.",
+    "why": "Cela change les rôles des équipes, et le script laisse un trou jusqu'à la nuit suivante."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Attach a deny policy to the organization that denies the permission to delete projects to all principals, with the platform-admins group as an exception.",
+    "why": "Une politique deny l'emporte sur tout rôle, Owner compris. Posée sur l'organisation, elle vaut aussi pour les futurs projets."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Set an allow policy on the organization that grants the Project Deleter role to the platform-admins group only, so that this policy replaces the bindings that exist on the projects.",
+    "why": "Les politiques allow s'additionnent : celle de l'organisation ne retire rien aux Owners des projets."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a principal access boundary policy that lists the 180 projects as eligible resources, and bind it to all of the principals of the organization except the platform-admins group.",
+    "why": "Une boundary dit quelles ressources sont accessibles, pas quelles actions sont permises : les Owners pourraient toujours supprimer."
+   }
+  ],
+  "clues": [
+   "only the members of the platform-admins group",
+   "projects that will be created later",
+   "must not require changes to the roles"
+  ],
+  "takeaway": "« Personne sauf ce groupe » : politique deny avec une exception, posée au plus haut.",
+  "twist": "Et si tu voulais interdire de créer des VM avec une IP externe, quel que soit l'auteur ? Une politique d'organisation, qui porte sur la configuration.",
+  "doc": "https://docs.cloud.google.com/iam/docs/deny-overview"
+ },
+ {
+  "id": "p3-02",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Workload Identity Federation",
+  "stem": "A software company builds its application with GitHub Actions and deploys it to Cloud Run. The workflow currently authenticates with a service account key that is stored as a GitHub secret. An audit requires the company to remove all long-lived credentials within one month. Only the workflows of the repository acme/shop may deploy, and the developers want to keep GitHub Actions as their pipeline. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Keep the service account key, store it in Secret Manager, and have the workflow read the secret at the start of each run. Rotate the key every 24 hours with a scheduled function.",
+    "why": "La clé existe toujours, et il faudrait déjà être authentifié pour lire le secret."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a workforce identity pool that trusts GitHub, ask each developer to sign in before a deployment, and grant the Cloud Run Developer role to the whole pool.",
+    "why": "Workforce sert aux personnes. Un pipeline est un programme : il lui faut Workload Identity Federation."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Migrate the pipeline to Cloud Build, attach a service account to the build, and connect the repository so that each push to the main branch starts a deployment.",
+    "why": "Cela marche sans clé, mais les développeurs veulent garder GitHub Actions."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create a workload identity pool with GitHub as an OIDC provider and an attribute condition on the repository. Let the workflow exchange its GitHub token for a short-lived token.",
+    "why": "Le jeton OIDC de GitHub est échangé contre un jeton court. La condition limite l'échange au seul dépôt autorisé."
+   }
+  ],
+  "clues": [
+   "remove all long-lived credentials",
+   "Only the workflows of the repository acme/shop",
+   "keep GitHub Actions"
+  ],
+  "takeaway": "Un programme hors de Google Cloud : Workload Identity Federation, avec une condition sur son origine.",
+  "twist": "Et si le pipeline tournait sur une VM Compute Engine ? Un compte de service attaché à la VM suffirait, sans fédération.",
+  "doc": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+ },
+ {
+  "id": "p3-03",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Principal access boundary",
+  "stem": "A bank gives its 6,000 employees managed Google Accounts to work in its Google Cloud organization. The security team fears that an attacker could grant an employee a role on a project in another organization, and then persuade the employee to copy data there. The bank wants its employees to be unable to access resources outside of its own organization, even if someone else grants them a role. Existing roles inside the organization must keep working. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a principal access boundary policy whose only eligible resources are those of the organization, and bind it to the principal set that contains the employees.",
+    "why": "La boundary suit l'identité : hors de la liste, un rôle accordé par un tiers ne sert à rien."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Enforce domain-restricted sharing on the organization, so that only the principals of the domain of the bank can be granted roles on its projects.",
+    "why": "Cette contrainte protège tes projets contre les identités externes, pas l'inverse."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Attach a deny policy to the organization that denies all of the storage and BigQuery permissions to the employees for any resource that has no approved tag.",
+    "why": "Une politique deny ne vaut que pour les ressources placées sous l'organisation, pas pour celles d'un tiers."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Remove the direct role grants of the employees, grant every role through Google groups instead, and review the members of each group every quarter with the managers.",
+    "why": "Bonne hygiène, mais un tiers peut toujours donner un rôle à l'employé dans sa propre organisation."
+   }
+  ],
+  "clues": [
+   "unable to access resources outside of its own organization",
+   "even if someone else grants them a role"
+  ],
+  "takeaway": "Limiter où tes identités peuvent aller : principal access boundary. Limiter qui entre chez toi : partage restreint au domaine.",
+  "twist": "Et si le risque était un partenaire ajouté à l'un de tes projets ? Le partage restreint au domaine le bloquerait.",
+  "doc": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies"
+ },
+ {
+  "id": "p3-04",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Accès temporaire et astreinte",
+  "stem": "A payment company has 12 on-call engineers who sometimes need to change production databases during an incident. Today they hold the Cloud SQL Admin role permanently, and auditors have asked the company to stop this. An engineer must be able to get the role for two hours at most, must give a reason, and needs the approval of a manager. The access must end without any manual step, and each request must leave a trace. The company wants to write as little code as possible. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a shared administrator account whose password is kept in Secret Manager, give the engineers access to the secret, and rotate the password after each incident.",
+    "why": "Un compte partagé efface la trace de qui a agi, et la rotation est une étape manuelle."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Grant the role to the engineers with an IAM condition that limits it to two hours per day, and export the audit logs of the databases to a BigQuery dataset for the auditors.",
+    "why": "Une condition horaire n'exige ni motif ni accord, et ouvre l'accès même sans incident."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create a Privileged Access Manager entitlement for the role with a maximum duration of two hours, a required justification, and the managers as approvers.",
+    "why": "PAM accorde le rôle à la demande, avec motif et accord, le retire à l'échéance et journalise tout."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Build a Cloud Run service that adds the engineer to a Google group after a manager approves a form, and a scheduled job that empties the group every two hours.",
+    "why": "Du code à écrire et à maintenir pour refaire PAM, et un retrait de groupe peut mettre des heures à se propager."
+   }
+  ],
+  "clues": [
+   "two hours at most",
+   "must give a reason",
+   "needs the approval of a manager"
+  ],
+  "takeaway": "Droits élevés à la demande, avec motif, accord et fin automatique : Privileged Access Manager.",
+  "twist": "Et si un prestataire avait besoin d'un accès jusqu'à une date connue ? Une condition IAM datée suffirait.",
+  "doc": "https://docs.cloud.google.com/iam/docs/pam-overview"
+ },
+ {
+  "id": "p3-05",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Employés d'un annuaire externe",
+  "stem": "A manufacturer manages its 9,000 employees in Microsoft Entra ID. Some of them must now use the Google Cloud console and BigQuery. The company does not want to create Google Accounts for them or to run a synchronization tool. Access must depend on the groups that already exist in Entra ID, and an employee who is removed from Entra ID must no longer be able to sign in to Google Cloud. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a workforce identity pool in the organization, and add Microsoft Entra ID to it as an identity provider with a mapping for the groups of the users.",
+    "why": "Les employés se connectent avec Entra ID, sans compte Google ni synchronisation."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Install Google Cloud Directory Sync on a virtual machine, and copy the users and groups of the directory to Cloud Identity every hour with the least privileged account.",
+    "why": "Directory Sync est justement un outil de synchronisation, et il crée des comptes Google."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a workload identity pool for the tenant of the company, and let each employee exchange a token of Entra ID for the token of a shared service account.",
+    "why": "Workload s'adresse aux programmes. Un compte partagé ferait aussi perdre l'identité de chacun."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Grant the BigQuery roles in IAM to the principal sets that represent the mapped groups of the workforce identity pool.",
+    "why": "Les rôles visent les groupes d'Entra ID : changer de groupe là-bas change les droits ici."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Create one service account per department, and give its key to the employees of the department so that they can sign in to the console.",
+    "why": "On ne se connecte pas à la console avec une clé, et la clé survivrait au départ de l'employé."
+   }
+  ],
+  "clues": [
+   "does not want to create Google Accounts",
+   "synchronization tool",
+   "groups that already exist in Entra ID"
+  ],
+  "takeaway": "Des personnes, un annuaire externe, rien à copier : workforce identity pool, et des rôles sur ses groupes.",
+  "twist": "Et si l'entreprise voulait aussi Google Workspace pour ces employés ? Il leur faudrait de vrais comptes, donc une synchronisation.",
+  "doc": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
+ },
+ {
+  "id": "p3-06",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Lieu des données",
+  "stem": "A European insurer is moving regulated workloads to Google Cloud. Its regulator requires that customer data stay in the European Union. The insurer has 40 development teams that create their own Cloud Storage buckets, BigQuery datasets, and Compute Engine instances in folders under one organization. A mistake by a team must be prevented, not just reported afterward. A sandbox folder that contains no customer data must stay free to use any region. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Grant the teams custom roles that contain the permissions to create resources only for the services that offer a European region, and review the roles each quarter.",
+    "why": "Un rôle dit qui peut créer, pas dans quelle région. Un service disponible en Europe l'est aussi ailleurs."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Set the resource locations constraint on the organization to allow only the locations of the European Union, and override the policy on the sandbox folder.",
+    "why": "La contrainte refuse toute création hors de l'Union, et le dossier de test reçoit sa propre politique."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Export the asset inventory of the organization to BigQuery every day, and send an alert to the teams that own a resource outside of the European Union.",
+    "why": "C'est une détection après coup, alors que l'erreur doit être empêchée."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a VPC network that has subnets only in European regions, share it with the projects of all of the teams, and remove the default network from each new project.",
+    "why": "Un bucket ou un jeu de données BigQuery n'est pas dans un sous-réseau : le réseau n'y change rien."
+   }
+  ],
+  "clues": [
+   "stay in the European Union",
+   "must be prevented, not just reported",
+   "sandbox folder"
+  ],
+  "takeaway": "Restreindre les régions pour tout le monde : contrainte d'organisation sur les lieux, avec une exception par dossier.",
+  "twist": "Et si des buckets existaient déjà aux États-Unis ? La contrainte ne les déplacerait pas : il faudrait les migrer.",
+  "doc": "https://docs.cloud.google.com/organization-policy/restrict-locations"
+ },
+ {
+  "id": "p1-01",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Hiérarchie après une acquisition",
+  "stem": "A media group has acquired two companies. Each subsidiary keeps its own IT department, its own regulatory rules, and its own release process, but the group wants one organization with a central security team that can read the logs and policies of every project. Each IT department must manage access and policies for its projects without help from the group. The group plans to acquire more companies. How should you design the resource hierarchy?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one folder for production and one for development at the top of the organization, put the projects of the subsidiaries in them, and separate the subsidiaries with labels.",
+    "why": "Un label ne porte aucun droit : on ne pourrait pas déléguer une filiale à son service informatique."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a separate organization for each subsidiary, and give the central security team an account in each organization so that it can read the logs and the policies.",
+    "why": "Le groupe veut une seule organisation, et chaque acquisition ajouterait des comptes à gérer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create one project for each subsidiary, let the teams separate their applications with VPC networks, and grant the Owner role on the project to each IT department.",
+    "why": "Un seul projet mélange droits, quotas et environnements de toute la filiale."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create one folder for each subsidiary under the organization, delegate its administration to the IT department, and grant the security team viewer roles on the organization.",
+    "why": "Le dossier porte les règles et les droits de la filiale. Les rôles de lecture posés sur l'organisation descendent partout."
+   }
+  ],
+  "clues": [
+   "its own regulatory rules",
+   "one organization",
+   "without help from the group"
+  ],
+  "takeaway": "Des filiales autonomes sous un même toit : un dossier par filiale, et les droits communs sur l'organisation.",
+  "twist": "Et si les règles ne changeaient qu'entre production et développement ? Des dossiers par environnement suffiraient.",
+  "doc": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy"
+ },
+ {
+  "id": "p2-01",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Identité d'une VM",
+  "stem": "An application on a managed instance group of Compute Engine VMs reads invoices from one Cloud Storage bucket. A developer placed a service account key in the machine image, and the key has already leaked once. Other applications run in the same project and use the default service account. The application must read only this bucket, and the solution must work when the group adds new VMs. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Encrypt the service account key with Cloud KMS, keep it in the machine image, and let the startup script decrypt the key when a new VM starts.",
+    "why": "La clé reste copiée sur chaque machine, et n'expire toujours pas."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Remove the key, let the VMs use the Compute Engine default service account, and grant this account the Storage Object Viewer role on the invoice bucket.",
+    "why": "Les autres applications partagent ce compte : elles liraient aussi les factures."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create a dedicated service account, grant it the Storage Object Viewer role on the bucket, and attach it to the instance template of the group.",
+    "why": "Chaque nouvelle VM reçoit l'identité du modèle et des jetons courts. Le rôle ne porte que sur ce bucket."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Make the objects of the bucket readable by all authenticated users, and restrict the bucket to the external IP addresses of the VMs in the group.",
+    "why": "Tous les comptes Google du monde seraient visés, et les adresses changent quand le groupe grandit."
+   }
+  ],
+  "clues": [
+   "has already leaked once",
+   "read only this bucket",
+   "when the group adds new VMs"
+  ],
+  "takeaway": "Une application dans Google Cloud : un compte de service dédié, attaché à la ressource, sans clé.",
+  "twist": "Et si l'application tournait dans AWS ? Workload Identity Federation remplacerait le compte attaché.",
+  "doc": "https://docs.cloud.google.com/iam/docs/service-account-overview"
+ },
+ {
+  "id": "p4-01",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Diagnostic d'un refus",
+  "stem": "A data engineer cannot delete a table in a BigQuery dataset and receives a permission error. The engineer has the BigQuery Admin role on the project, and a colleague with the same role in another folder can delete tables. The organization uses folders, groups, and several deny policies that different teams maintain. The operations team wants to find the exact policy that causes the refusal without changing any access. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Use Policy Troubleshooter with the email address of the engineer, the resource name of the table, and the permission to delete tables.",
+    "why": "Il lit les politiques allow et deny héritées et montre celle qui bloque, sans rien modifier."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Grant the engineer the Owner role on the project for one hour, check whether the deletion works, and then remove the role again.",
+    "why": "Cela modifie les droits, et une politique deny bloquerait aussi un Owner."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Use Policy Simulator to simulate the removal of the role of the engineer, and read the list of access changes that the simulation reports for the last 90 days.",
+    "why": "Le simulateur montre l'effet d'un changement futur, pas la cause d'un refus présent."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Read the role recommendations of the project, and apply the ones that the IAM recommender proposes for the principals with the BigQuery Admin role.",
+    "why": "Le recommandeur réduit les droits en trop. Il n'explique pas un refus."
+   }
+  ],
+  "clues": [
+   "several deny policies",
+   "exact policy that causes the refusal",
+   "without changing any access"
+  ],
+  "takeaway": "« Pourquoi cet accès est-il refusé ? » : Policy Troubleshooter, avec l'identité, la ressource et la permission.",
+  "twist": "Et si le refus venait d'un périmètre VPC Service Controls ? Policy Troubleshooter ne le verrait pas : il faut l'analyseur de violations.",
+  "doc": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access"
+ },
+ {
+  "id": "p5-01",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Développer sans clé",
+  "stem": "A developer writes a Python application that will run on Cloud Run with a dedicated service account. On a laptop, the application works because the developer has the Editor role, but it fails after the deployment because the service account lacks a permission. The developer wants to test locally with exactly the permissions of the service account. The organization blocks the creation of service account keys. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Ask an administrator to lift the constraint for one day, download a key for the service account, and set the path of the file in an environment variable.",
+    "why": "Contourner la règle remet une clé permanente sur un ordinateur portable."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Grant the developer the Service Account User role on the service account, and run the application on the laptop with the usual credentials of the developer.",
+    "why": "Ce rôle permet d'attacher le compte à une ressource. L'application garderait les droits du développeur."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Grant the service account the Editor role during the development, so that the application has the same permissions on the laptop and on Cloud Run.",
+    "why": "L'erreur disparaît, mais le compte de production reçoit des milliers de permissions inutiles."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Grant the developer the Service Account Token Creator role on the service account, and set up the application default credentials with impersonation of this account.",
+    "why": "Le développeur obtient un jeton court au nom du compte : mêmes droits qu'en production, sans clé."
+   }
+  ],
+  "clues": [
+   "exactly the permissions of the service account",
+   "blocks the creation of service account keys"
+  ],
+  "takeaway": "Tester avec les vrais droits d'un compte de service : l'impersonation, avec le rôle Token Creator.",
+  "twist": "Et si le but était seulement de déployer le service avec ce compte ? Le rôle Service Account User suffirait pour l'attacher.",
+  "doc": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation"
+ }
+]

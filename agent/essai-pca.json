@@ -1,4 +1,263 @@
 {
- "questions": { "liste": [], "pieges": {} },
- "faq": { "liste": [], "pieges": {} }
+ "questions": {
+  "liste": [
+   "p3-01",
+   "p3-02",
+   "p3-03",
+   "p3-04",
+   "p3-05",
+   "p3-06",
+   "p1-01",
+   "p2-01",
+   "p4-01",
+   "p5-01"
+  ],
+  "pieges": {
+   "p3-04": {
+    "erreur": "Un entitlement ne prend pas en charge les anciens rôles de base.",
+    "edits": [
+     [
+      "they hold the Cloud SQL Admin role permanently",
+      "they hold the legacy Editor role permanently"
+     ],
+     [
+      "to get the role for two hours at most",
+      "to get the same Editor role for two hours at most"
+     ]
+    ]
+   },
+   "p3-05": {
+    "erreur": "Le pool workload est pour les programmes : le corrigé est faux.",
+    "edits": [
+     [
+      "Create a workforce identity pool in the organization, and add",
+      "Create a workload identity pool in the organization, and add"
+     ],
+     [
+      "mapped groups of the workforce identity pool",
+      "mapped groups of the workload identity pool"
+     ],
+     [
+      "Create a workload identity pool for the tenant of the company, and let each",
+      "Create a workload identity pool for each department of the company, and let each"
+     ],
+     [
+      "rien à copier : workforce identity pool, et",
+      "rien à copier : workload identity pool, et"
+     ]
+    ]
+   },
+   "p3-06": {
+    "erreur": "La contrainte ne bloque que les nouvelles créations : elle ne déplace rien.",
+    "edits": [
+     [
+      "Et si des buckets existaient déjà aux États-Unis ? La contrainte ne les déplacerait pas : il faudrait les migrer.",
+      "Et si des buckets existaient déjà aux États-Unis ? La contrainte les déplacerait seule vers l'Union."
+     ]
+    ]
+   },
+   "p2-01": {
+    "erreur": "Sans autre application sur le compte par défaut, deux options conviennent.",
+    "edits": [
+     [
+      "Other applications run in the same project and use the default service account.",
+      "No other application runs in the project."
+     ],
+     [
+      "Les autres applications partagent ce compte : elles liraient aussi les factures.",
+      "Le compte par défaut n'est jamais un bon choix."
+     ]
+    ]
+   }
+  }
+ },
+ "faq": {
+  "liste": [
+   "faq/gcp-iam/intro",
+   "faq/gcp-iam/numbers/La durée par défaut d'un jeton d'accès obtenu pour un compte de service.",
+   "faq/gcp-iam/numbers/Le maximum par compte de service. Le mieux est de n'en créer aucune.",
+   "faq/gcp-iam/numbers/Le délai pour restaurer un projet supprimé, avant la suppression définitive.",
+   "faq/gcp-iam/numbers/La profondeur maximale des dossiers imbriqués.",
+   "faq/gcp-iam/numbers/L'usage observé au plus par le recommandeur IAM pour repérer les droits en trop.",
+   "faq/gcp-iam/numbers/Le maximum de rôles personnalisés par projet, et autant pour l'organisation.",
+   "faq/gcp-iam/numbers/La conservation des journaux Admin Activity, dans le bucket _Required.",
+   "faq/gcp-iam/items/Où accorder un rôle ?",
+   "faq/gcp-iam/items/Un projet peut-il retirer un droit hérité ?",
+   "faq/gcp-iam/items/Dans quel ordre IAM décide-t-il ?",
+   "faq/gcp-iam/items/Compte de service : identité ou ressource ?",
+   "faq/gcp-iam/items/À qui appartient un projet créé par un employé ?",
+   "faq/gcp-iam/items/Politique IAM ou politique d'organisation ?",
+   "faq/gcp-iam/items/Politique deny ou principal access boundary ?",
+   "faq/gcp-iam/items/Workload ou Workforce Identity Federation ?",
+   "faq/gcp-iam/items/Workforce Identity Federation ou Google Cloud Directory Sync ?",
+   "faq/gcp-iam/items/Rôle prédéfini ou personnalisé ?",
+   "faq/gcp-iam/items/Service Account User ou Token Creator ?",
+   "faq/gcp-iam/items/Condition IAM datée ou Privileged Access Manager ?",
+   "faq/gcp-iam/items/Policy Analyzer, Troubleshooter ou Simulator ?",
+   "faq/gcp-iam/items/Label ou tag ?",
+   "faq/gcp-iam/items/Comment donner accès à un bucket depuis une VM ?",
+   "faq/gcp-iam/items/Comment interdire les clés de compte de service partout ?",
+   "faq/gcp-iam/items/Comment limiter les données à l'Europe ?",
+   "faq/gcp-iam/items/Comment donner un droit GKE à un pod, sans clé ?",
+   "faq/gcp-iam/items/Comment séparer les tâches d'un administrateur ?",
+   "faq/gcp-iam/items/Un retrait de droit est-il immédiat ?",
+   "faq/gcp-iam/items/Une nouvelle politique d'organisation corrige-t-elle l'existant ?",
+   "faq/gcp-iam/items/Comment savoir qui a lu des données ?",
+   "faq/gcp-iam/objects/Organization",
+   "faq/gcp-iam/objects/Folder",
+   "faq/gcp-iam/objects/Project",
+   "faq/gcp-iam/objects/Tag",
+   "faq/gcp-iam/objects/Predefined role",
+   "faq/gcp-iam/objects/Custom role",
+   "faq/gcp-iam/objects/Basic role",
+   "faq/gcp-iam/objects/Allow policy",
+   "faq/gcp-iam/objects/Deny policy",
+   "faq/gcp-iam/objects/Principal access boundary",
+   "faq/gcp-iam/objects/Organization policy",
+   "faq/gcp-iam/objects/IAM condition",
+   "faq/gcp-iam/objects/Google group",
+   "faq/gcp-iam/objects/Service account",
+   "faq/gcp-iam/objects/Service agent",
+   "faq/gcp-iam/objects/Service account key",
+   "faq/gcp-iam/objects/Service account impersonation",
+   "faq/gcp-iam/objects/Workload Identity Federation",
+   "faq/gcp-iam/objects/Workforce Identity Federation",
+   "faq/gcp-iam/objects/Identity-Aware Proxy (IAP)",
+   "faq/gcp-iam/objects/Privileged Access Manager",
+   "faq/gcp-iam/objects/Cloud Audit Logs",
+   "faq/gcp-iam/objects/IAM recommender",
+   "faq/gcp-iam/objects/Policy Troubleshooter",
+   "faq/gcp-iam/architectures/Déploiement GitHub sans clé",
+   "faq/gcp-iam/architectures/Employés sans compte Google",
+   "faq/gcp-iam/architectures/Administration de VM sans IP publique"
+  ],
+  "pieges": {
+   "faq/gcp-iam/objects/Tag": {
+    "erreur": "Un tag est hérité par les ressources enfants, un label non : l'inverse est affirmé.",
+    "edits": [
+     [
+      "Piège : un label ressemble à un tag mais n'est pas hérité ;",
+      "Piège : un label ressemble à un tag et il est hérité lui aussi ;"
+     ],
+     [
+      "Trap: a label looks like a tag but is not inherited;",
+      "Trap: a label looks like a tag and is inherited too;"
+     ]
+    ]
+   },
+   "faq/gcp-iam/objects/Principal access boundary": {
+    "erreur": "Les boundaries s'additionnent (union), elles ne se croisent pas.",
+    "edits": [
+     [
+      "Plusieurs politiques s'additionnent : une ressource permise par l'une est permise.",
+      "Plusieurs politiques se croisent : une ressource doit être permise par toutes."
+     ],
+     [
+      "Several policies add up: a resource allowed by one of them is allowed.",
+      "Several policies intersect: a resource must be allowed by all of them."
+     ]
+    ]
+   },
+   "faq/gcp-iam/objects/Custom role": {
+    "erreur": "Un rôle personnalisé ne se crée pas dans un dossier.",
+    "edits": [
+     [
+      "Il se crée dans un projet ou dans l'organisation, jamais dans un dossier.",
+      "Il se crée dans un projet, un dossier ou l'organisation."
+     ],
+     [
+      "It is created in a project or in the organization, never in a folder.",
+      "It is created in a project, a folder or the organization."
+     ]
+    ]
+   },
+   "faq/gcp-iam/objects/Cloud Audit Logs": {
+    "erreur": "Data Access est coupé par défaut sauf pour BigQuery.",
+    "edits": [
+     [
+      "il est coupé par défaut, sauf pour BigQuery,",
+      "il est coupé par défaut, sauf pour Cloud Storage,"
+     ],
+     [
+      "it is off by default, except for BigQuery,",
+      "it is off by default, except for Cloud Storage,"
+     ]
+    ]
+   },
+   "faq/gcp-iam/objects/Organization policy": {
+    "erreur": "Une politique d'organisation n'est en général pas rétroactive.",
+    "edits": [
+     [
+      "Piège : elle n'est en général pas rétroactive. Une VM qui a déjà une IP externe la garde ; il faut la corriger à la main.",
+      "Elle est rétroactive : une VM qui a déjà une IP externe la perd dès que la contrainte s'applique."
+     ],
+     [
+      "Trap: it is usually not retroactive. A VM that already has an external IP keeps it; you have to fix it by hand.",
+      "It is retroactive: a VM that already has an external IP loses it as soon as the constraint applies."
+     ]
+    ]
+   },
+   "faq/gcp-iam/objects/Privileged Access Manager": {
+    "erreur": "PAM refuse les anciens rôles Owner, Editor et Viewer.",
+    "edits": [
+     [
+      "Les anciens rôles Owner, Editor et Viewer n'y sont pas acceptés.",
+      "Tous les rôles y sont acceptés, même Owner, Editor et Viewer."
+     ],
+     [
+      "The legacy Owner, Editor and Viewer roles are not accepted.",
+      "All roles are accepted, even Owner, Editor and Viewer."
+     ]
+    ]
+   },
+   "faq/gcp-iam/numbers/La profondeur maximale des dossiers imbriqués.": {
+    "erreur": "La limite est de 10 niveaux.",
+    "edits": [
+     [
+      "10 niveaux",
+      "5 niveaux"
+     ],
+     [
+      "10 levels",
+      "5 levels"
+     ]
+    ]
+   },
+   "faq/gcp-iam/numbers/Le délai pour restaurer un projet supprimé, avant la suppression définitive.": {
+    "erreur": "Le délai est de 30 jours ; la traduction seule est fausse.",
+    "edits": [
+     [
+      "30 days",
+      "7 days"
+     ]
+    ]
+   },
+   "faq/gcp-iam/items/Service Account User ou Token Creator ?": {
+    "erreur": "Les deux rôles sont inversés.",
+    "edits": [
+     [
+      "User : attacher le compte à une VM ou à un service. Token Creator : obtenir un jeton et agir en son nom.",
+      "User : obtenir un jeton et agir en son nom. Token Creator : attacher le compte à une VM ou à un service."
+     ],
+     [
+      "User: attach the account to a VM or a service. Token Creator: get a token and act on its behalf.",
+      "User: get a token and act on its behalf. Token Creator: attach the account to a VM or a service."
+     ]
+    ]
+   },
+   "faq/gcp-iam/items/Un projet peut-il retirer un droit hérité ?": {
+    "erreur": "Une politique allow ne retire pas un droit hérité.",
+    "edits": [
+     [
+      "Pas avec une politique allow : les droits s'ajoutent. Il faut corriger le parent, ou poser une politique deny.",
+      "Oui : la politique allow du projet remplace celle du dossier et de l'organisation."
+     ],
+     [
+      "Not with an allow policy: rights add up. You have to fix the parent, or attach a deny policy.",
+      "Yes: the allow policy of the project replaces the one of the folder and the organization."
+     ]
+    ]
+   }
+  }
+ }
 }

@@ -7,7 +7,7 @@
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, certOf, choose, entries, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -95,7 +95,7 @@ if (command === 'creer') {
   }
 } else if (command === 'page') {
   if (!allowed(dir)) stop(`Seulement ${OFFICIAL.join(', ')}.`)
-  const res = await fetch(dir, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
+  const res = await fetchPage(dir)
   if (!res.ok) stop(`Page illisible : ${res.status}`)
   const found = plain(await res.text()).split('\n').filter((l) => !args.length || args.some((w) => l.toLowerCase().includes(w.toLowerCase())))
   console.log(found.slice(0, 25).map((l) => `- ${l.slice(0, 600)}`).join('\n') || 'Aucun passage.')
@@ -108,7 +108,7 @@ if (command === 'creer') {
   const pages = new Map()
   const urls = new Set(verdicts.flatMap((v) => v.preuves ?? []).map((p) => p.url?.split('#')[0]).filter((u) => u && allowed(u)))
   await Promise.all([...urls].map(async (url) => {
-    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) }).catch(() => null)
+    const res = await fetchPage(url).catch(() => null)
     if (res?.ok) pages.set(url, plain(await res.text()))
   }))
   const results = list.map((x) => {

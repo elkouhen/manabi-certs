@@ -52,6 +52,13 @@ export function allowed(url) {
   }
 }
 
+/** Lit une page officielle. Google choisit parfois une langue au hasard : on demande l'anglais. */
+export async function fetchPage(address) {
+  const url = new URL(address)
+  if (url.hostname.endsWith('cloud.google.com')) url.searchParams.set('hl', 'en')
+  return fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
+}
+
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—' }
 export const plain = (html) => html
   .replace(/^[\s\S]*?<main\b/i, '<main').replace(/\s+/g, ' ').replace(/<(script|style|svg|nav)\b[\s\S]*?<\/\1>/gi, ' ')
