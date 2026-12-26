@@ -1101,7 +1101,7 @@
     "group": "Répartiteurs",
     "name": "Application Load Balancer externe régional",
     "what": "Pour HTTP, dans une seule région.",
-    "more": "Choisis-le quand une règle impose que le chiffrement TLS s'arrête dans un pays donné, ou pour utiliser le niveau Standard, moins cher. Tu perds la bascule vers une autre région et Cloud CDN.",
+    "more": "Choisis-le quand une règle impose que le chiffrement TLS s'arrête dans un pays donné, ou pour utiliser le niveau Standard, moins cher. Tu perds Cloud CDN et la bascule intégrée vers une autre région : il faut un second répartiteur régional et une bascule par Cloud DNS.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/application-load-balancer"
    },
    {
@@ -1206,7 +1206,7 @@
     "group": "Cache",
     "name": "Cookie signé",
     "what": "Ouvre un ensemble de fichiers à un abonné, pour un temps limité.",
-    "more": "À choisir quand un abonné lit des dizaines de fichiers, comme un cours vidéo découpé. Pour un seul fichier, une URL signée suffit. L'application vérifie l'abonnement, puis pose le cookie ; Cloud CDN contrôle la signature.",
+    "more": "À choisir quand un abonné lit des dizaines de fichiers, comme un cours vidéo découpé. Pour un seul fichier, une URL signée suffit. L'application vérifie l'abonnement, puis pose le cookie ; Cloud CDN contrôle la signature, mais laisse passer une demande sans signature : ton serveur doit la refuser.",
     "doc": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies"
    },
    {
@@ -1233,7 +1233,7 @@
    {
     "group": "Protection",
     "name": "Protection adaptative",
-    "what": "Apprend le trafic normal et signale une attaque qui y ressemble.",
+    "what": "Apprend le trafic normal et signale une activité qui s'en écarte.",
     "more": "Elle propose une règle qui vise l'attaque, à appliquer après examen ou automatiquement. Les alertes complètes demandent Cloud Armor Enterprise. À l'examen, elle répond à une attaque HTTP venue de milliers d'adresses, que le blocage d'adresses ne suit pas.",
     "doc": "https://docs.cloud.google.com/armor/docs/adaptive-protection-overview"
    },
@@ -1329,7 +1329,7 @@
    {
     "part": "retenir",
     "q": "Un NEG sans serveur a-t-il un contrôle de santé ?",
-    "a": "Non. La détection d'anomalies écarte une région qui renvoie des erreurs."
+    "a": "Pas de contrôle classique. Avec Cloud Run, active la santé de service, ou la détection d'anomalies, qui écarte une région en erreur."
    },
    {
     "part": "retenir",
@@ -1437,7 +1437,7 @@
     "group": "Interconnect",
     "name": "Dedicated Interconnect",
     "what": "Une fibre directe entre ton routeur et celui de Google.",
-    "more": "Pour de gros débits réguliers, par liens de 10, 100 ou 400 Gbit/s. Il faut être présent dans un site d'interconnexion et compter des semaines d'installation. Le trafic ne passe pas par internet, mais il n'est pas chiffré d'office.",
+    "more": "Pour de gros débits réguliers, par liens de 10, 100 ou 400 Gbit/s. Il faut être présent dans un site d'interconnexion et prévoir le délai de commande et de câblage. Le trafic ne passe pas par internet, mais il n'est pas chiffré d'office.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview"
    },
    {
@@ -1465,7 +1465,7 @@
     "group": "Interconnect",
     "name": "Chiffrement sur Interconnect",
     "what": "MACsec ou HA VPN par-dessus, car le lien privé n'est pas chiffré.",
-    "more": "MACsec chiffre entre ton routeur et l'entrée du réseau de Google, à pleine vitesse. HA VPN sur Interconnect chiffre jusqu'à la passerelle VPN, avec IPsec. À l'examen, « Interconnect » et « tout doit être chiffré » dans le même énoncé mènent à l'un des deux.",
+    "more": "MACsec chiffre entre ton routeur et l'entrée du réseau de Google, sur le lien lui-même. HA VPN sur Interconnect chiffre jusqu'à la passerelle VPN, avec IPsec. À l'examen, « Interconnect » et « tout doit être chiffré » dans le même énoncé mènent à l'un des deux.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect"
    },
    {
@@ -1587,7 +1587,7 @@
    {
     "part": "choisir",
     "q": "MACsec ou HA VPN sur Interconnect ?",
-    "a": "MACsec pour la pleine vitesse du lien. HA VPN si la règle demande IPsec."
+    "a": "MACsec chiffre le lien sans tunnel à gérer. HA VPN si la règle demande IPsec, avec plusieurs tunnels pour un gros débit."
    },
    {
     "part": "choisir",
@@ -1652,7 +1652,7 @@
    {
     "part": "retenir",
     "q": "Combien de temps pour un Dedicated Interconnect ?",
-    "a": "Des semaines, avec une commande et une installation. En attendant, monte un HA VPN."
+    "a": "Bien plus qu'un VPN : il faut une commande et un câblage. En attendant, monte un HA VPN."
    }
   ]
  },

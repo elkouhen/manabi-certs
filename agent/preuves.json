@@ -21912,6 +21912,757 @@
    "quote": "If your selected Google Cloud service has limitations, you can optionally configure service account impersonation."
   }
  ],
+ "faq/gcp-hyb/architectures/Interconnect pour la production": [
+  {
+   "claim": "Deux liens dans chaque ville, 99,99 %",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  },
+  {
+   "claim": "Domaines de maintenance différents",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Connections that are in the same metro must be placed in different edge availability domains (metro availability zones) to achieve 99.99% availability."
+  },
+  {
+   "claim": "La garantie de 99,99 %",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "This option provides a 99.99% uptime SLA."
+  }
+ ],
+ "faq/gcp-hyb/architectures/Réseau central avec Network Connectivity Center": [
+  {
+   "claim": "Chaque réseau se branche au hub et voit les autres",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "This ensures full connectivity between all workloads that reside in all these VPC networks."
+  },
+  {
+   "claim": "Plus de peering entre chaque paire",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "VPC spokes reduce the operational complexity of managing the individual pair-wise VPC Network Peering connections"
+  },
+  {
+   "claim": "VPN et Interconnect",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "any to any connectivity is supported across all of these spokes"
+  }
+ ],
+ "faq/gcp-hyb/architectures/VPN qui résiste à une panne": [
+  {
+   "claim": "Deux tunnels et le routage BGP",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "To receive the 99.99% availability SLA, configure at least one tunnel on each HA VPN gateway interface."
+  },
+  {
+   "claim": "Si l'un tombe, le trafic passe par l'autre",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "If the tunnel becomes unhealthy—for example, because DPD is down, then Cloud Router withdraws the learned routes whose next hops are the unavailable tunnel."
+  }
+ ],
+ "faq/gcp-hyb/intro": [
+  {
+   "claim": "Relier Google Cloud à un centre de données",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Cloud VPN securely extends your peer network to your Virtual Private Cloud (VPC) network through an IPsec VPN connection."
+  },
+  {
+   "claim": "ou à un autre cloud",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "If you need to connect your Google Cloud VPC network to your network that's hosted by another cloud service provider, use Cross-Cloud Interconnect."
+  },
+  {
+   "claim": "Les noms se résolvent des deux côtés",
+   "url": "https://docs.cloud.google.com/dns/docs/best-practices",
+   "quote": "make sure that services can be addressed from both on-premises environments and within Google Cloud"
+  }
+ ],
+ "faq/gcp-hyb/items/Classic VPN sait-il faire du BGP ?": [
+  {
+   "claim": "HA VPN pour le routage dynamique",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation",
+   "quote": "If your workloads require BGP for VPN connectivity, you must use HA VPN."
+  },
+  {
+   "claim": "Plus de nouveau tunnel Classic en BGP",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation",
+   "quote": "You cannot create new Classic VPN tunnels that use dynamic routing (BGP) that is managed by a Cloud Router."
+  },
+  {
+   "claim": "Classic VPN sert aux routes fixes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "support tunnels that use static routing (policy based or route based)"
+  }
+ ],
+ "faq/gcp-hyb/items/Cloud Router est-il un goulot ?": [
+  {
+   "claim": "Le trafic ne passe pas par lui",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud Routers don't provide packet routing or forwarding capability."
+  },
+  {
+   "claim": "Il échange des routes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud Routers manage corresponding BGP sessions"
+  }
+ ],
+ "faq/gcp-hyb/items/Combien de liens pour 99,99 % en Interconnect ?": [
+  {
+   "claim": "Quatre liens : deux dans chacune de deux villes, pour 99,99 %",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  },
+  {
+   "claim": "Dans des domaines différents",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Connections that are in the same metro must be placed in different edge availability domains (metro availability zones) to achieve 99.99% availability."
+  }
+ ],
+ "faq/gcp-hyb/items/Comment annoncer les sous-réseaux d'autres régions ?": [
+  {
+   "claim": "Le mode mondial annonce les sous-réseaux d'autres régions",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes",
+   "quote": "Each BGP session that advertises subnet ranges sends both the subnet ranges that are in the same region as the Cloud Router that contains the BGP session and subnet ranges in other regions."
+  }
+ ],
+ "faq/gcp-hyb/items/Comment avoir 99,99 % avec HA VPN ?": [
+  {
+   "claim": "99,99 % : un tunnel sur chacune des deux interfaces",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "To receive the 99.99% availability SLA, configure at least one tunnel on each HA VPN gateway interface."
+  },
+  {
+   "claim": "Avec BGP",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "VPN tunnels connected to HA VPN gateways must use dynamic (BGP) routing."
+  }
+ ],
+ "faq/gcp-hyb/items/Comment joindre les API Google depuis le site sans internet ?": [
+  {
+   "claim": "Un point d'accès Private Service Connect joignable par VPN ou Interconnect",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-accessing-google-apis-endpoints",
+   "quote": "they can be used by any resource in your VPC network or an on-premises network connected using Cloud VPN tunnels or Cloud Interconnect attachments"
+  },
+  {
+   "claim": "Un DNS qui envoie les noms vers lui",
+   "url": "https://docs.cloud.google.com/vpc/docs/about-accessing-google-apis-endpoints",
+   "quote": "You can assign DNS names to these internal IP addresses with meaningful names"
+  }
+ ],
+ "faq/gcp-hyb/items/Comment préparer une panne d'Interconnect ?": [
+  {
+   "claim": "Des liens dans deux villes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  }
+ ],
+ "faq/gcp-hyb/items/Comment relier Google Cloud à AWS ?": [
+  {
+   "claim": "HA VPN vers AWS",
+   "url": "https://docs.cloud.google.com/architecture/patterns-for-connecting-other-csps-with-gcp",
+   "quote": "AWS offers AWS Site-to-Site VPN and Azure offers Azure VPN gateway. You can connect your virtual networks between the environments by using VPN tunnels."
+  },
+  {
+   "claim": "Débit modeste par tunnel",
+   "url": "https://docs.cloud.google.com/architecture/patterns-for-connecting-other-csps-with-gcp",
+   "quote": "The available bandwidth is limited by the maximum bandwidth per VPN tunnel on Google Cloud"
+  },
+  {
+   "claim": "Cross-Cloud Interconnect pour un gros volume",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
+   "quote": "Cross-Cloud Interconnect is a product that helps you establish high-bandwidth dedicated connectivity between Google Cloud and another CSP."
+  }
+ ],
+ "faq/gcp-hyb/items/Comment résoudre les noms dans les deux sens ?": [
+  {
+   "claim": "Zone de transfert de Google Cloud vers le site",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
+   "quote": "Using a forwarding zone is one way to implement outbound DNS forwarding from your VPC network."
+  },
+  {
+   "claim": "Règle de serveur entrant du site vers Google Cloud",
+   "url": "https://docs.cloud.google.com/dns/docs/server-policies-overview",
+   "quote": "To make a VPC network's name resolution services available to on-premises networks that are connected to the VPC network by using Cloud VPN tunnels, Cloud Interconnect VLAN attachments, or Router appliances, you can use an inbound server policy."
+  }
+ ],
+ "faq/gcp-hyb/items/Dedicated ou Partner Interconnect ?": [
+  {
+   "claim": "Dedicated avec un site d'interconnexion",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Your network must physically meet Google's network in a colocation facility."
+  },
+  {
+   "claim": "Partner sinon, sous 10 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview",
+   "quote": "your data center is in a physical location that can't reach a Dedicated Interconnect colocation facility, or your data needs don't warrant an entire 10-Gbps connection"
+  }
+ ],
+ "faq/gcp-hyb/items/Interconnect chiffre-t-il le trafic ?": [
+  {
+   "claim": "Non, pas d'office",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "Cloud Interconnect doesn't encrypt traffic by default."
+  },
+  {
+   "claim": "MACsec",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "You can use MACsec for Cloud Interconnect to help secure traffic between your on-premises router and Google's edge routers"
+  },
+  {
+   "claim": "HA VPN par-dessus",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect",
+   "quote": "HA VPN over Cloud Interconnect lets you encrypt the traffic that traverses your Dedicated Interconnect or Partner Interconnect connections."
+  },
+  {
+   "claim": "TLS",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/macsec-overview",
+   "quote": "such as IP Security (IPsec) and Transport Layer Security (TLS)"
+  }
+ ],
+ "faq/gcp-hyb/items/Le peering VPC transmet-il l'accès au site ?": [
+  {
+   "claim": "Seulement avec les routes personnalisées",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "To provide a path from the peered VPC network to the on-premises network, a network administrator for the local VPC network enables custom route"
+  },
+  {
+   "claim": "Pas transitif",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide transitive routing."
+  }
+ ],
+ "faq/gcp-hyb/items/Peering VPC ou Network Connectivity Center ?": [
+  {
+   "claim": "Peering : pas de passage par un tiers",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide transitive routing."
+  },
+  {
+   "claim": "Le hub évite les peerings par paire",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "VPC spokes reduce the operational complexity of managing the individual pair-wise VPC Network Peering connections"
+  },
+  {
+   "claim": "Tous se parlent et joignent les sites",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "any to any connectivity is supported across all of these spokes"
+  }
+ ],
+ "faq/gcp-hyb/items/Pourquoi une bascule DNS est-elle lente ?": [
+  {
+   "claim": "Les réponses restent en mémoire jusqu'à la fin de leur durée de vie",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "Resolvers might cache and serve responses to multiple clients until the resource record's time to live (TTL) expires."
+  }
+ ],
+ "faq/gcp-hyb/items/Que faire si les adresses se chevauchent ?": [
+  {
+   "claim": "Ni peering",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "Subnet IP ranges can't overlap across peered VPC networks"
+  },
+  {
+   "claim": "Un NAT privé",
+   "url": "https://docs.cloud.google.com/nat/docs/about-private-nat-for-ncc",
+   "quote": "to let networks with overlapping subnet IP address ranges communicate"
+  },
+  {
+   "claim": "Avec le site aussi",
+   "url": "https://docs.cloud.google.com/nat/docs/private-nat",
+   "quote": "enables private-to-private address translation between a VPC network and an on-premises or another cloud provider network"
+  }
+ ],
+ "faq/gcp-hyb/items/Un second lien dans le même domaine suffit-il ?": [
+  {
+   "claim": "Une seule maintenance touche un domaine entier",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability",
+   "quote": "within each metro only a single edge availability domain is affected at a time"
+  },
+  {
+   "claim": "Il faut deux domaines",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "The connections must be located in the same metropolitan area (metro) but in different edge availability domains (metro availability zones)."
+  }
+ ],
+ "faq/gcp-hyb/items/VPN ou Interconnect ?": [
+  {
+   "claim": "VPN à bas coût pour commencer",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "If you need a lower cost solution, have lower bandwidth needs, or you are experimenting with migrating your workloads to Google Cloud, you can choose Cloud VPN."
+  },
+  {
+   "claim": "Interconnect pour un gros débit",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "If you have high bandwidth needs, Dedicated Interconnect can be a cost-effective solution."
+  }
+ ],
+ "faq/gcp-hyb/items/À quoi sert BGP ?": [
+  {
+   "claim": "Les deux réseaux s'annoncent leurs routes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "Your on-premises router shares the routes of your on-premises network with the Cloud Router in your VPC network."
+  },
+  {
+   "claim": "Si un lien tombe, le trafic change de chemin",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "If the tunnel becomes unhealthy—for example, because DPD is down, then Cloud Router withdraws the learned routes whose next hops are the unavailable tunnel."
+  }
+ ],
+ "faq/gcp-hyb/numbers/La garantie de Classic VPN, l'ancien modèle.": [
+  {
+   "claim": "99,9 % : la garantie de Classic VPN",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Classic VPN gateways provide an SLA of 99.9% service availability."
+  }
+ ],
+ "faq/gcp-hyb/numbers/La garantie de HA VPN avec deux tunnels bien placés, ou de quatre liens Interconnect dans deux villes.": [
+  {
+   "claim": "99,99 % pour HA VPN avec deux tunnels bien placés",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "there must be a tunnel from each of the two interfaces on the HA VPN gateway to the corresponding interfaces on the peer gateway"
+  },
+  {
+   "claim": "99,99 % : quatre liens Interconnect dans deux villes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  },
+  {
+   "claim": "99,99 % : disponibilité garantie",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "This option provides a 99.99% uptime SLA."
+  }
+ ],
+ "faq/gcp-hyb/numbers/La longueur maximale de la fibre entre ton routeur et celui de Google, en Dedicated Interconnect.": [
+  {
+   "claim": "10 km de fibre au maximum",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "The maximum supported fiber length for 10GBASE-LR, 100GBASE-LR4, or 400GBASE-LR optics is 10 km."
+  }
+ ],
+ "faq/gcp-hyb/numbers/La taille d'une liaison Partner Interconnect.": [
+  {
+   "claim": "50 Mbit/s à 50 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "50-Mbps to 50-Gbps VLAN attachments. The maximum supported attachment size is 50 Gbps"
+  }
+ ],
+ "faq/gcp-hyb/numbers/La vitesse d'un lien Dedicated Interconnect.": [
+  {
+   "claim": "10 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "10-Gbps circuits, single mode fiber, 10GBASE-LR (1310 nm)"
+  },
+  {
+   "claim": "100 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "100-Gbps circuits, single mode fiber, 100GBASE-LR4"
+  },
+  {
+   "claim": "400 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "400-Gbps circuits, single mode fiber, 400GBASE-LR4"
+  }
+ ],
+ "faq/gcp-hyb/numbers/Le débit d'un tunnel Cloud VPN, selon la taille des paquets.": [
+  {
+   "claim": "1 à 3 Gbit/s selon la taille des paquets",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/quotas",
+   "quote": "250,000 packets per second is roughly equivalent to 1 Gbps to 3 Gbps, depending on the average packet size within the tunnel."
+  }
+ ],
+ "faq/gcp-hyb/objects/Chiffrement sur Interconnect": [
+  {
+   "claim": "Le lien privé n'est pas chiffré",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "Cloud Interconnect doesn't encrypt traffic by default."
+  },
+  {
+   "claim": "MACsec entre ton routeur et l'entrée du réseau de Google",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/macsec-overview",
+   "quote": "MACsec for Cloud Interconnect helps secure traffic between your on-premises router and Google's peering edge router."
+  },
+  {
+   "claim": "HA VPN sur Interconnect avec IPsec",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "With HA VPN over Cloud Interconnect, you get the security of IPsec encryption from Cloud VPN alongside the increased capacity of Cloud Interconnect."
+  }
+ ],
+ "faq/gcp-hyb/objects/Classic VPN": [
+  {
+   "claim": "Une interface, une seule adresse, des routes fixes",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Classic VPN gateways have a single interface, a single external IP address, and support tunnels that use static routing (policy based or route based)"
+  },
+  {
+   "claim": "À garder seulement si l'équipement d'en face ne sait pas parler BGP",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation",
+   "quote": "We recommend that you only retain Classic VPN if your on-premises VPN devices don't support BGP, and therefore HA VPN cannot be used."
+  },
+  {
+   "claim": "99,9 %",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Classic VPN gateways provide an SLA of 99.9% service availability."
+  }
+ ],
+ "faq/gcp-hyb/objects/Cloud Router": [
+  {
+   "claim": "Échange les routes en BGP, ne transporte pas le trafic",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud Routers don't provide packet routing or forwarding capability."
+  },
+  {
+   "claim": "Un nouveau sous-réseau est annoncé tout seul",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes",
+   "quote": "Cloud Router automatically updates subnet route advertisements whenever a subnet lifecycle activity occurs."
+  },
+  {
+   "claim": "Annoncer une plage choisie",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes",
+   "quote": "Gives you complete control over IP address advertisements"
+  },
+  {
+   "claim": "Le mode mondial",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes",
+   "quote": "Each BGP session that advertises subnet ranges sends both the subnet ranges that are in the same region as the Cloud Router that contains the BGP session and subnet ranges in other regions."
+  }
+ ],
+ "faq/gcp-hyb/objects/Cross-Cloud Interconnect": [
+  {
+   "claim": "Un lien direct avec un autre cloud",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
+   "quote": "Google provisions a dedicated physical connection between the Google network and that of another CSP"
+  },
+  {
+   "claim": "Sans matériel de ta part",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
+   "quote": "you don't have to deploy your own hardware, and you eliminate the need to work with third parties"
+  },
+  {
+   "claim": "AWS ou Azure",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
+   "quote": "establish one pair of Cross-Cloud Interconnect connections to reach the Azure network and another to reach the AWS network"
+  },
+  {
+   "claim": "HA VPN suffit pour un petit débit ou un essai",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "If you need a lower cost solution, have lower bandwidth needs, or you are experimenting with migrating your workloads to Google Cloud, you can choose Cloud VPN."
+  }
+ ],
+ "faq/gcp-hyb/objects/Dedicated Interconnect": [
+  {
+   "claim": "Une fibre directe",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Dedicated Interconnect provides direct physical connections between your on-premises network and Google's network."
+  },
+  {
+   "claim": "Lien de 10 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "10-Gbps circuits, single mode fiber, 10GBASE-LR (1310 nm)"
+  },
+  {
+   "claim": "Lien de 100 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "100-Gbps circuits, single mode fiber, 100GBASE-LR4"
+  },
+  {
+   "claim": "Lien de 400 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "400-Gbps circuits, single mode fiber, 400GBASE-LR4"
+  },
+  {
+   "claim": "Présent dans un site d'interconnexion",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Your network must physically meet Google's network in a colocation facility."
+  },
+  {
+   "claim": "Pas chiffré d'office",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "Cloud Interconnect doesn't encrypt traffic by default."
+  }
+ ],
+ "faq/gcp-hyb/objects/Domaine de disponibilité en périphérie": [
+  {
+   "claim": "Google n'arrête pas les deux à la fois",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability",
+   "quote": "within each metro only a single edge availability domain is affected at a time"
+  },
+  {
+   "claim": "99,9 % : deux domaines dans une ville",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-999-availability",
+   "quote": "You must configure at least two Dedicated Interconnect connections, distributed strategically between a pair of facility and edge availability domain combinations within a single metro"
+  },
+  {
+   "claim": "99,99 % : deux villes, quatre liens",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  },
+  {
+   "claim": "99,99 % : deux domaines dans chacune",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "Connections that are in the same metro must be placed in different edge availability domains (metro availability zones) to achieve 99.99% availability."
+  }
+ ],
+ "faq/gcp-hyb/objects/HA VPN": [
+  {
+   "claim": "Un tunnel chiffré",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "The VPN connection encrypts traffic traveling between the networks"
+  },
+  {
+   "claim": "Deux interfaces",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Google Cloud automatically chooses two external IP addresses, one for each of its interfaces"
+  },
+  {
+   "claim": "99,99 % : un tunnel sur chaque interface",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "To receive the 99.99% availability SLA, configure at least one tunnel on each HA VPN gateway interface."
+  },
+  {
+   "claim": "Un routage BGP",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "VPN tunnels connected to HA VPN gateways must use dynamic (BGP) routing."
+  },
+  {
+   "claim": "Peu cher",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+   "quote": "If you need a lower cost solution, have lower bandwidth needs, or you are experimenting with migrating your workloads to Google Cloud, you can choose Cloud VPN."
+  }
+ ],
+ "faq/gcp-hyb/objects/Hub Network Connectivity Center": [
+  {
+   "claim": "Un point central qui relie réseaux VPC, VPN et Interconnect",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "simplifies network connectivity among spoke resources that are connected to a central management resource called a hub"
+  },
+  {
+   "claim": "Évite un peering par paire",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/vpc-spokes-overview",
+   "quote": "VPC spokes reduce the operational complexity of managing the individual pair-wise VPC Network Peering connections"
+  },
+  {
+   "claim": "Le peering n'est pas transitif",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide transitive routing."
+  },
+  {
+   "claim": "Les plages ne doivent pas se chevaucher",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/how-to/working-with-hubs-spokes",
+   "quote": "There must be no subnet overlaps across VPC spokes."
+  }
+ ],
+ "faq/gcp-hyb/objects/Partner Interconnect": [
+  {
+   "claim": "Par un opérateur déjà relié à Google",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview",
+   "quote": "Service providers have existing physical connections to Google's network that they make available for their customers to use."
+  },
+  {
+   "claim": "Si loin d'un site, ou si 10 Gbit/s sont de trop",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview",
+   "quote": "your data center is in a physical location that can't reach a Dedicated Interconnect colocation facility, or your data needs don't warrant an entire 10-Gbps connection"
+  },
+  {
+   "claim": "L'opérateur a sa propre garantie",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview",
+   "quote": "Google is not responsible for any aspects of Partner Interconnect provided by the third-party service provider"
+  }
+ ],
+ "faq/gcp-hyb/objects/Peering direct": [
+  {
+   "claim": "Une liaison publique avec le réseau de Google",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/direct-peering",
+   "quote": "including Google Cloud products that can be exposed through one or more public IP addresses"
+  },
+  {
+   "claim": "Surtout pour Google Workspace",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/direct-peering",
+   "quote": "Unless you need to access Google Workspace applications, the recommended methods of access to Google Cloud are Dedicated Interconnect or Partner Interconnect."
+  },
+  {
+   "claim": "Pas d'accès aux adresses privées du VPC",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/direct-peering",
+   "quote": "Direct Peering doesn't produce any custom routes in a VPC network"
+  },
+  {
+   "claim": "Pas de garantie",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/direct-peering",
+   "quote": "Google does not offer a service level agreement (SLA) with Direct Peering."
+  }
+ ],
+ "faq/gcp-hyb/objects/Rattachement VLAN": [
+  {
+   "claim": "Relie un Interconnect à un réseau VPC",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/best-practices",
+   "quote": "VPC traffic on Cloud Interconnect connections is carried over VLAN attachments, which link the connection to VPC networks."
+  },
+  {
+   "claim": "Dans une région, avec un Cloud Router",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/how-to/dedicated/creating-vlan-attachments",
+   "quote": "specify a Cloud Router that's in the region that contains the subnets that you want to reach"
+  },
+  {
+   "claim": "Plusieurs réseaux",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/best-practices",
+   "quote": "If you are using your Cloud Interconnect connections to access more than one Virtual Private Cloud (VPC) network, create VLAN attachments from each VPC network to each Cloud Interconnect connection."
+  },
+  {
+   "claim": "Un débit choisi",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/how-to/dedicated/creating-vlan-attachments",
+   "quote": "select the maximum bandwidth for each VLAN attachment"
+  },
+  {
+   "claim": "Deux régions",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability",
+   "quote": "at least two VLAN attachments must be in a different region of the VPC network"
+  }
+ ],
+ "faq/gcp-hyb/objects/Rayon hybride": [
+  {
+   "claim": "Une branche faite d'un VPN, d'un Interconnect ou d'un routeur virtuel",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "a hybrid spoke can contain three HA VPN tunnels, but not a combination of HA VPN tunnels and VLAN attachments or Router appliance VMs"
+  },
+  {
+   "claim": "Deux bureaux se parlent par le réseau de Google",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "use Google's network as part of a wide area network (WAN) that includes your external sites to move data between all the sites"
+  },
+  {
+   "claim": "Vérifie la région",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations",
+   "quote": "you must create the Network Connectivity Center (NCC) spokes in regions that support this feature"
+  }
+ ],
+ "faq/gcp-hyb/objects/Règle de routage DNS": [
+  {
+   "claim": "Selon le lieu",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "specify source geolocations and to provide corresponding responses to those geographies"
+  },
+  {
+   "claim": "Selon un poids",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "assign different weights to each resource record set for a DNS name"
+  },
+  {
+   "claim": "Selon l'état de la cible",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "When all IP addresses in the active set become unhealthy, Cloud DNS serves the IP addresses from the backup set."
+  },
+  {
+   "claim": "Les réponses restent en mémoire",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "Resolvers might cache and serve responses to multiple clients until the resource record's time to live (TTL) expires."
+  }
+ ],
+ "faq/gcp-hyb/objects/Règle de réponse": [
+  {
+   "claim": "Change la réponse donnée pour certains noms",
+   "url": "https://docs.cloud.google.com/dns/docs/policies-overview",
+   "quote": "Response policies override private DNS responses based on the query name."
+  },
+  {
+   "claim": "Les noms des API Google, sans une zone par nom",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/manage-response-policies",
+   "quote": "By using passthru behavior, you can let names that lack support for service controls be allowed past the wildcard name."
+  }
+ ],
+ "faq/gcp-hyb/objects/Règle de serveur entrant": [
+  {
+   "claim": "Donne au site une adresse",
+   "url": "https://docs.cloud.google.com/dns/docs/server-policies-overview",
+   "quote": "Inbound server policy entry points are internal IPv4 addresses sourced from the primary IPv4 address range of every subnet in the applicable VPC network"
+  },
+  {
+   "claim": "Le serveur DNS du site transmet la question",
+   "url": "https://docs.cloud.google.com/dns/docs/best-practices",
+   "quote": "your corporate DNS server forwards requests for specific zones or subdomains to the forwarding IP addresses on Google Cloud"
+  },
+  {
+   "claim": "Par le VPN ou l'Interconnect",
+   "url": "https://docs.cloud.google.com/dns/docs/server-policies-overview",
+   "quote": "To make a VPC network's name resolution services available to on-premises networks that are connected to the VPC network by using Cloud VPN tunnels, Cloud Interconnect VLAN attachments, or Router appliances, you can use an inbound server policy."
+  }
+ ],
+ "faq/gcp-hyb/objects/Tunnel VPN": [
+  {
+   "claim": "Le lien IPsec entre deux passerelles",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "with one VPN gateway handling encryption and the other handling decryption"
+  },
+  {
+   "claim": "Plusieurs tunnels augmentent le débit",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "If you need to send packets at a higher rate, you must create more VPN tunnels."
+  },
+  {
+   "claim": "La perte de l'un divise le débit",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "After reducing from two active tunnels to one, the effective overall throughput is cut in half, which can result in slower connectivity or dropped packets."
+  }
+ ],
+ "faq/gcp-hyb/objects/Zone d'appairage DNS": [
+  {
+   "claim": "Un réseau répond avec les noms d'un autre",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
+   "quote": "you can have one network (DNS consumer network) forward DNS requests to another network (DNS producer network), which then performs DNS lookups"
+  },
+  {
+   "claim": "Pas de peering réseau",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
+   "quote": "Peering zones don't depend on VPC Network Peering."
+  }
+ ],
+ "faq/gcp-hyb/objects/Zone de transfert": [
+  {
+   "claim": "Vers le serveur DNS du site",
+   "url": "https://docs.cloud.google.com/dns/docs/best-practices",
+   "quote": "set up a forwarding zone for the domain that you're using on-premises for your corporate resources"
+  },
+  {
+   "claim": "Le pare-feu du site doit accepter",
+   "url": "https://docs.cloud.google.com/dns/docs/best-practices",
+   "quote": "Ensure that your on-premises firewall passes queries from Cloud DNS."
+  },
+  {
+   "claim": "Ses routes doivent renvoyer la réponse",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
+   "quote": "To reply, Type 2 forwarding targets use routes in your on-premises network."
+  }
+ ],
+ "faq/gcp-hyb/objects/Zone privée": [
+  {
+   "claim": "Visible seulement depuis les réseaux choisis",
+   "url": "https://docs.cloud.google.com/dns/docs/dns-overview",
+   "quote": "A private zone is any zone that cannot be queried over the public internet."
+  },
+  {
+   "claim": "DNS à double vue",
+   "url": "https://docs.cloud.google.com/dns/docs/dns-overview",
+   "quote": "Split-horizon DNS lets you serve different answers (different resource record sets) for the same name depending on who is asking."
+  },
+  {
+   "claim": "Avec un VPC partagé, la zone dans le projet hôte",
+   "url": "https://docs.cloud.google.com/dns/docs/best-practices",
+   "quote": "you must host all the private zones on Cloud DNS within the host project"
+  }
+ ],
+ "faq/gcp-hyb/objects/Zone publique": [
+  {
+   "claim": "Répond depuis le monde entier",
+   "url": "https://docs.cloud.google.com/dns/docs/overview",
+   "quote": "Cloud DNS uses anycast to serve your managed zones from multiple locations around the world for high availability."
+  },
+  {
+   "claim": "Baisse la durée de vie avant de déplacer un site",
+   "url": "https://docs.cloud.google.com/dns/docs/overview",
+   "quote": "you might want to change the TTL to a shorter value before making your change"
+  },
+  {
+   "claim": "DNSSEC contre une réponse falsifiée",
+   "url": "https://docs.cloud.google.com/dns/docs/overview",
+   "quote": "protecting your domains from spoofing and cache poisoning attacks"
+  }
+ ],
  "faq/gcp-iam/architectures/Administration de VM sans IP publique": [
   {
    "claim": "La VM n'a pas d'IP externe",
@@ -23049,6 +23800,862 @@
    "claim": "Un nom peut être repris",
    "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
    "quote": "If you delete your GitHub repository or GitHub organization, someone may be able to claim that same name and establish an identity."
+  }
+ ],
+ "faq/gcp-lb/architectures/Images et pages rapides": [
+  {
+   "claim": "Le contenu fréquent est servi depuis le bord du réseau",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "popular requests for cacheable content are served from a cache most of the time"
+  },
+  {
+   "claim": "Le bucket est l'origine",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "When you use a backend bucket, the origin server is Cloud Storage."
+  },
+  {
+   "claim": "Il ne voit que les demandes nouvelles",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "Cloud CDN stores the response in the Cloud CDN cache for future requests"
+  }
+ ],
+ "faq/gcp-lb/architectures/Service interne partagé": [
+  {
+   "claim": "Une adresse privée, sans exposition à internet",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "The load balancer uses an internal IP address that is accessible only to clients in the same VPC network or clients connected to your VPC network."
+  },
+  {
+   "claim": "Les VM peuvent changer, l'adresse reste",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/application-load-balancer",
+   "quote": "enable you to run and scale your HTTP application traffic behind an internal IP address"
+  }
+ ],
+ "faq/gcp-lb/architectures/Site mondial protégé": [
+  {
+   "claim": "Une seule adresse IP pour le monde",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "a single anycast IP address is the frontend for all of your backend instances in regions around the world"
+  },
+  {
+   "claim": "La région la plus proche",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "attempts to direct traffic to the closest healthy backend that has capacity"
+  },
+  {
+   "claim": "Attaques arrêtées avant ton application",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "This prevents unwanted traffic from consuming resources or entering your Virtual Private Cloud (VPC) networks."
+  },
+  {
+   "claim": "Cloud Run, deux régions",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts",
+   "quote": "Assume that there is a backend service with two serverless NEGs attached to it"
+  }
+ ],
+ "faq/gcp-lb/intro": [
+  {
+   "claim": "Répartir le trafic",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "A backend service defines how Cloud Load Balancing distributes traffic."
+  },
+  {
+   "claim": "garder le contenu près des utilisateurs",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "Cloud CDN uses caches in numerous locations around the world."
+  },
+  {
+   "claim": "arrêter les attaques",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Integration with Google Cloud Armor to protect your infrastructure from distributed denial-of-service (DDoS) attacks and other targeted application attacks."
+  }
+ ],
+ "faq/gcp-lb/items/Cloud Armor ou pare-feu VPC ?": [
+  {
+   "claim": "Cloud Armor lit les demandes HTTP au répartiteur",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "Google Cloud Armor security policies help protect your application by providing Layer 7 filtering and by scrubbing incoming requests for common web attacks"
+  },
+  {
+   "claim": "Le pare-feu filtre au niveau des VM",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "Google Cloud requires that you create the necessary ingress allow firewall rules to permit traffic from probers to your backends or other resources."
+  }
+ ],
+ "faq/gcp-lb/items/Cloud CDN marche-t-il avec un répartiteur régional ?": [
+  {
+   "claim": "Il lui faut un Application Load Balancer externe mondial ou classique",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Cloud CDN is supported with the global external Application Load Balancer and the classic Application Load Balancer."
+  }
+ ],
+ "faq/gcp-lb/items/Cloud CDN ou Media CDN ?": [
+  {
+   "claim": "Cloud CDN pour un site",
+   "url": "https://docs.cloud.google.com/media-cdn/docs/overview",
+   "quote": "Media CDN complements Cloud CDN, which is Google Cloud's web acceleration solution."
+  },
+  {
+   "claim": "Media CDN pour la vidéo et les gros téléchargements",
+   "url": "https://docs.cloud.google.com/media-cdn/docs/overview",
+   "quote": "Media CDN is optimized for high-throughput egress workloads, such as streaming video and large file downloads."
+  }
+ ],
+ "faq/gcp-lb/items/Comment améliorer un cache peu efficace ?": [
+  {
+   "claim": "Retire les paramètres inutiles de la clé",
+   "url": "https://docs.cloud.google.com/cdn/docs/best-practices",
+   "quote": "You can disable query string inclusion in the cache key to maximize hit ratios for assets."
+  },
+  {
+   "claim": "Allonge la durée de vie",
+   "url": "https://docs.cloud.google.com/cdn/docs/best-practices",
+   "quote": "it's often appropriate to use a long expiration time in combination with versioned URLs"
+  },
+  {
+   "claim": "Pas de cookie avec les images",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "or a Set-Cookie header, it isn't cached"
+  }
+ ],
+ "faq/gcp-lb/items/Comment empêcher de contourner Cloud Armor ?": [
+  {
+   "claim": "Cloud Run : n'accepter que le trafic interne et du répartiteur",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Accept requests from the internet through the external Application Load Balancer. Direct requests to the run.app URL from the internet are not allowed."
+  },
+  {
+   "claim": "Sinon Cloud Armor est contourné",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Ensure that requests from the internet are subject to external Application Load Balancer features, such as Identity-Aware Proxy, Google Cloud Armor, and Cloud CDN."
+  }
+ ],
+ "faq/gcp-lb/items/Comment mettre une règle WAF en service sans risque ?": [
+  {
+   "claim": "Mode aperçu",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "You can preview the effects of a rule without enforcing it."
+  },
+  {
+   "claim": "Lecture des journaux puis réglage avant application",
+   "url": "https://docs.cloud.google.com/armor/docs/best-practices",
+   "quote": "It is critical that you validate your Cloud Armor rules against your application and address any findings that might not be relevant for your application prior to promoting the rule by disabling preview mode on a production application."
+  }
+ ],
+ "faq/gcp-lb/items/Comment migrer un site page par page ?": [
+  {
+   "claim": "Une carte d'URL envoie chaque chemin vers son service",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/url-map-concepts",
+   "quote": "The URL map lets you set up this type of host and path-based routing."
+  },
+  {
+   "claim": "Le site actuel par un NEG hybride",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/hybrid-neg-concepts",
+   "quote": "you use a hybrid connectivity NEG to configure the endpoints of these backends"
+  },
+  {
+   "claim": "Migration progressive",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/hybrid-neg-concepts",
+   "quote": "This could be a temporary hybrid deployment to enable migration to a modern cloud-based solution"
+  }
+ ],
+ "faq/gcp-lb/items/Comment servir Cloud Run dans deux régions ?": [
+  {
+   "claim": "Un NEG sans serveur par région",
+   "url": "https://docs.cloud.google.com/run/docs/multiple-regions",
+   "quote": "For each region you deployed to in the previous step, you must create serverless network endpoint groups (NEGs)"
+  },
+  {
+   "claim": "La détection d'anomalies",
+   "url": "https://docs.cloud.google.com/run/docs/multiple-regions",
+   "quote": "Enable outlier detection to divert requests based on HTTP error rates."
+  }
+ ],
+ "faq/gcp-lb/items/Faut-il préparer le répartiteur avant un pic ?": [
+  {
+   "claim": "Pas de préparation du répartiteur avant un pic",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Autoscaling does not require pre-warming: you can scale from zero to full traffic in a matter of seconds."
+  },
+  {
+   "claim": "Préparer les quotas",
+   "url": "https://docs.cloud.google.com/architecture/infra-reliability-guide/traffic-load",
+   "quote": "verify that the quotas are sufficient for the capacity that you need"
+  }
+ ],
+ "faq/gcp-lb/items/Le proxy change-t-il l'adresse du client ?": [
+  {
+   "claim": "Avec HTTP, l'en-tête X-Forwarded-For",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "The load balancer appends two IP addresses to the X-Forwarded-For header, separated by a single comma, in the following order:"
+  },
+  {
+   "claim": "Le proxy change l'adresse vue",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "The IP address of the GFE that connected to the backend."
+  }
+ ],
+ "faq/gcp-lb/items/Mondial ou régional ?": [
+  {
+   "claim": "Mondial pour une bascule entre régions",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "It provides cross-region load balancing, including automatic multi-region failover"
+  },
+  {
+   "claim": "Régional si TLS doit s'arrêter dans un pays",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer",
+   "quote": "If you require geographic control over where TLS is terminated, you should use a regional load balancer."
+  }
+ ],
+ "faq/gcp-lb/items/Où Cloud Armor arrête-t-il une attaque ?": [
+  {
+   "claim": "Au bord du réseau de Google",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "Cloud Armor security policies allow you to permit or deny access to your deployment at the Google Cloud edge, close to the traffic source."
+  },
+  {
+   "claim": "avant tes serveurs",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "This prevents unwanted traffic from consuming resources or entering your Virtual Private Cloud (VPC) networks."
+  }
+ ],
+ "faq/gcp-lb/items/Peut-on répartir de l'UDP avec un proxy ?": [
+  {
+   "claim": "Pas d'UDP avec un proxy",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "Proxy Network Load Balancers are intended for TCP traffic only, with or without SSL."
+  },
+  {
+   "claim": "Il faut un répartiteur passthrough",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "you need support for IP protocols such as UDP, ESP, and ICMP (with a passthrough load balancer)"
+  }
+ ],
+ "faq/gcp-lb/items/Pourquoi tous les backends sont-ils malades ?": [
+  {
+   "claim": "Le pare-feu bloque les sondes de Google",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "If you don't have ingress allow firewall rules that permit health check probers to connect to your load balancer backends, the implied deny ingress firewall action blocks traffic, causing your backends to be unhealthy."
+  },
+  {
+   "claim": "Ouvre leurs plages d'adresses",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "create ingress firewall rules that allow all of the probe IP ranges as sources"
+  }
+ ],
+ "faq/gcp-lb/items/Que veut dire passthrough ?": [
+  {
+   "claim": "Les paquets traversent sans être modifiés",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer",
+   "quote": "Load-balanced packets are sent to the backend VMs with their source and destination IP addresses, protocol, and, if applicable, ports, unchanged."
+  },
+  {
+   "claim": "Un proxy termine la connexion et en ouvre une autre",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "is terminated at the load balancing layer, and a separate connection is established to the selected backend"
+  }
+ ],
+ "faq/gcp-lb/items/Quel répartiteur choisir ?": [
+  {
+   "claim": "HTTP : Application",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "You'd choose an Application Load Balancer when you need a Layer 7 load balancer for your applications with HTTP(S) traffic."
+  },
+  {
+   "claim": "TCP sans HTTP : proxy",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "Proxy Network Load Balancers are intended for TCP traffic only, with or without SSL."
+  },
+  {
+   "claim": "UDP ou adresse du client à garder : passthrough",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer",
+   "quote": "Choose a passthrough Network Load Balancer to preserve client source IP addresses, avoid the overhead of proxies, and to support additional protocols like UDP, ESP, and ICMP."
+  },
+  {
+   "claim": "externe ou interne, mondial ou régional",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer",
+   "quote": "whether your application is external (internet-facing) or internal and whether you need backends deployed globally or regionally"
+  }
+ ],
+ "faq/gcp-lb/items/Répartiteur ou bascule par DNS ?": [
+  {
+   "claim": "Répartiteur : bascule rapide, une adresse",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Cloud Load Balancing reacts instantaneously to changes in users, traffic, network, backend health, and other related conditions."
+  },
+  {
+   "claim": "DNS : les réponses gardées en mémoire retardent la bascule",
+   "url": "https://docs.cloud.google.com/dns/docs/routing-policies-overview",
+   "quote": "Resolvers might cache and serve responses to multiple clients until the resource record's time to live (TTL) expires."
+  }
+ ],
+ "faq/gcp-lb/items/URL signée ou cookie signé ?": [
+  {
+   "claim": "URL pour un fichier",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "If you want to scope access to specific URLs instead, consider using signed URLs."
+  },
+  {
+   "claim": "Cookie pour un ensemble de fichiers",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "Signed cookies give time-limited resource access to a set of files"
+  }
+ ],
+ "faq/gcp-lb/items/Un certificat géré se renouvelle-t-il seul ?": [
+  {
+   "claim": "Oui, renouvellement automatique",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs",
+   "quote": "These certificates support multiple hostnames and Google Cloud automatically renews the certificate."
+  },
+  {
+   "claim": "tant que le domaine pointe vers le répartiteur",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs",
+   "quote": "the certificate authorities verify domain control by checking the domain's DNS settings"
+  },
+  {
+   "claim": "ou que l'autorisation DNS reste en place",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/domain-authorization",
+   "quote": "To revoke these permissions, remove the CNAME record from your DNS configuration."
+  }
+ ],
+ "faq/gcp-lb/numbers/Ce que voit le monde entier avec un répartiteur mondial.": [
+  {
+   "claim": "1 adresse IP pour le monde entier avec un répartiteur mondial",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "a single anycast IP address is the frontend for all of your backend instances in regions around the world"
+  }
+ ],
+ "faq/gcp-lb/numbers/HTTP pour les Application Load Balancers, TCP et UDP pour les Network Load Balancers.": [
+  {
+   "claim": "Couche 7 : HTTP pour les Application Load Balancers",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "You'd choose an Application Load Balancer when you need a Layer 7 load balancer for your applications with HTTP(S) traffic."
+  },
+  {
+   "claim": "Couche 4 : TCP et UDP pour les Network Load Balancers",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Network Load Balancers are Layer 4 load balancers that can handle TCP, UDP, or other IP protocol traffic."
+  }
+ ],
+ "faq/gcp-lb/numbers/Le délai par défaut accordé à un backend pour répondre. À augmenter pour un long téléchargement.": [
+  {
+   "claim": "30 secondes : le délai par défaut accordé à un backend pour répondre",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "Most Google Cloud load balancers have a backend service timeout. The default value is 30 seconds."
+  },
+  {
+   "claim": "Le délai couvre la demande et la réponse, d'où l'augmentation pour un long téléchargement",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "the backend service timeout is a request and response timeout for HTTP(S) traffic"
+  }
+ ],
+ "faq/gcp-lb/numbers/Le niveau conseillé pour démarrer une règle WAF, en mode aperçu.": [
+  {
+   "claim": "Sensibilité 1, en mode aperçu, pour démarrer une règle WAF",
+   "url": "https://docs.cloud.google.com/armor/docs/waf-rules",
+   "quote": "start with sensitivity level 1 in preview mode to understand how rules affect your application"
+  }
+ ],
+ "faq/gcp-lb/numbers/Les modes de cache de Cloud CDN : contenu statique, en-têtes de l'origine, ou tout.": [
+  {
+   "claim": "Mode 1 des 3 modes : contenu statique",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "Automatically caches successful responses with static content that isn't otherwise non-cacheable."
+  },
+  {
+   "claim": "Mode 2 des 3 modes : en-têtes de l'origine",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "Requires successful origin responses to set valid cache directives and valid caching headers."
+  },
+  {
+   "claim": "Mode 3 des 3 modes : tout",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "The FORCE_CACHE_ALL cache mode unconditionally caches all successful responses from the origin"
+  }
+ ],
+ "faq/gcp-lb/objects/Affinité de session": [
+  {
+   "claim": "Si possible, pas une garantie",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "Google Cloud load balancers provide session affinity on a best-effort basis."
+  },
+  {
+   "claim": "Garder l'état hors du serveur",
+   "url": "https://docs.cloud.google.com/dotnet/docs/deploy-dotnet-applications",
+   "quote": "try to keep apps stateless and manage state externally using a Google Cloud based storage service"
+  }
+ ],
+ "faq/gcp-lb/objects/Application Load Balancer externe mondial": [
+  {
+   "claim": "Une seule adresse IP dans le monde entier",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "a single anycast IP address is the frontend for all of your backend instances in regions around the world"
+  },
+  {
+   "claim": "Le backend sain le plus proche qui a de la place",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "attempts to direct traffic to the closest healthy backend that has capacity"
+  },
+  {
+   "claim": "Bascule seul vers une autre région",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "It provides cross-region load balancing, including automatic multi-region failover"
+  },
+  {
+   "claim": "Cloud CDN",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "Cloud CDN is supported with the global external Application Load Balancer and the classic Application Load Balancer."
+  },
+  {
+   "claim": "Niveau Premium",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "Global Anycast external IP addresses over Premium Tier"
+  }
+ ],
+ "faq/gcp-lb/objects/Application Load Balancer interne": [
+  {
+   "claim": "Répartit des appels HTTP entre services privés",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "The load balancer uses an internal IP address that is accessible only to clients in the same VPC network or clients connected to your VPC network."
+  },
+  {
+   "claim": "Son adresse vient de ton sous-réseau",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal",
+   "quote": "Allocated from a subnet in a specific Google Cloud region."
+  },
+  {
+   "claim": "Router selon le chemin",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal",
+   "quote": "to make a routing determination based on HTTP attributes (such as the request path, cookies, or headers)"
+  },
+  {
+   "claim": "La version entre régions bascule",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal",
+   "quote": "Automatic failover to healthy backends in the same or different regions."
+  },
+  {
+   "claim": "Un sous-réseau réservé aux proxys",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal",
+   "quote": "You must create a proxy-only subnet in each region of a VPC network where you use internal Application Load Balancers."
+  }
+ ],
+ "faq/gcp-lb/objects/Carte d'URL": [
+  {
+   "claim": "Nom de domaine et chemin",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/url-map-concepts",
+   "quote": "The URL map does so by using the hostname and path portions for each URL it processes"
+  },
+  {
+   "claim": "/images vers un bucket",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/url-map-concepts",
+   "quote": "A backend bucket is a Cloud Storage bucket, which is commonly used to host static content, such as images."
+  },
+  {
+   "claim": "Partager le trafic par poids",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/url-map-concepts",
+   "quote": "Distributes traffic among a list of backend services based on weights."
+  },
+  {
+   "claim": "Réécrire et rediriger",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal",
+   "quote": "The URL map can specify additional actions to take such as rewriting headers, sending redirects to clients, and configuring timeout policies"
+  }
+ ],
+ "faq/gcp-lb/objects/Certificate Manager": [
+  {
+   "claim": "Obtient et renouvelle les certificats TLS",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/overview",
+   "quote": "Automatically issue, renew, and manage Google-managed certificates."
+  },
+  {
+   "claim": "L'autorisation par DNS prépare le certificat avant de déplacer le site",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/domain-authorization",
+   "quote": "DNS authorization lets you verify domain ownership and provision Google-managed certificates even before your production environment is fully set up."
+  },
+  {
+   "claim": "Sans coupure",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/overview",
+   "quote": "Provision Google-managed certificates in advance to enable seamless, zero-downtime migrations to Google Cloud."
+  },
+  {
+   "claim": "Conseillé à la place des certificats classiques",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates",
+   "quote": "Google Cloud strongly recommends using Certificate Manager as your primary certificate management tool for load balancer deployments."
+  }
+ ],
+ "faq/gcp-lb/objects/Cloud Armor Enterprise": [
+  {
+   "claim": "Ajoute la protection adaptative",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "Adaptive Protection for Layer 7 endpoints"
+  },
+  {
+   "claim": "Ajoute le renseignement",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "Google Threat Intelligence for Cloud Armor"
+  },
+  {
+   "claim": "Ajoute l'aide d'experts",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "Access to DDoS bill protection and DDoS response team services"
+  },
+  {
+   "claim": "Standard protège déjà des attaques réseau classiques",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "Always-on protection from Layer 3 and Layer 4 (L3 and L4) volumetric and network protocol-based DDoS attacks."
+  },
+  {
+   "claim": "Derrière un répartiteur",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "All Google Cloud projects that include an external Application Load Balancer or an external proxy Network Load Balancer are automatically enrolled in Cloud Armor Standard."
+  },
+  {
+   "claim": "Facture à l'usage",
+   "url": "https://docs.cloud.google.com/armor/docs/managed-protection-overview",
+   "quote": "A pay-as-you go pricing model"
+  }
+ ],
+ "faq/gcp-lb/objects/Cloud CDN": [
+  {
+   "claim": "Derrière le répartiteur mondial",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "Cloud CDN works with the global external Application Load Balancer or the classic Application Load Balancer to deliver content to your users."
+  },
+  {
+   "claim": "Baisse la latence, la charge et le coût",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "yielding significantly reduced latencies, reduced cost, and reduced load on your origin servers"
+  },
+  {
+   "claim": "Un service de backend ou un bucket",
+   "url": "https://docs.cloud.google.com/cdn/docs/overview",
+   "quote": "If the load balancer URL map routes traffic to a backend service or backend bucket that has Cloud CDN configured, the GFE uses Cloud CDN."
+  },
+  {
+   "claim": "N'aide pas une page différente pour chaque personne",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "These types of responses are typically dynamic (per user)."
+  },
+  {
+   "claim": "Media CDN pour la vidéo ou de très gros fichiers",
+   "url": "https://docs.cloud.google.com/media-cdn/docs/overview",
+   "quote": "Media CDN is optimized for high-throughput egress workloads, such as streaming video and large file downloads."
+  }
+ ],
+ "faq/gcp-lb/objects/Clé de cache": [
+  {
+   "claim": "Hôte, chemin, paramètres",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "For backend services, Cloud CDN defaults to using the complete request URI as the cache key."
+  },
+  {
+   "claim": "Retire le paramètre de la clé",
+   "url": "https://docs.cloud.google.com/cdn/docs/best-practices",
+   "quote": "Custom cache keys let you include or omit any combination of protocol, host, and query string."
+  },
+  {
+   "claim": "Préfère un nouveau nom",
+   "url": "https://docs.cloud.google.com/cdn/docs/best-practices",
+   "quote": "Because versioning is free, we recommend that you use versioning as the default approach for updating cacheable content."
+  },
+  {
+   "claim": "à une invalidation",
+   "url": "https://docs.cloud.google.com/cdn/docs/cache-invalidation-overview",
+   "quote": "Invalidation is intended for use in exceptional circumstances, not as part of your normal workflow."
+  }
+ ],
+ "faq/gcp-lb/objects/Contrôle de santé": [
+  {
+   "claim": "Écarte ceux qui ne répondent plus",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "When probers can't contact your backends, the load balancer considers your backends to be unhealthy."
+  },
+  {
+   "claim": "Une règle de pare-feu doit laisser entrer les sondes",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "If you don't have ingress allow firewall rules that permit health check probers to connect to your load balancer backends, the implied deny ingress firewall action blocks traffic, causing your backends to be unhealthy."
+  },
+  {
+   "claim": "Cloud Run n'utilise pas ce contrôle",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "Backend services using a serverless NEG or a global internet NEG as a backend must not reference a health check."
+  },
+  {
+   "claim": "La détection d'anomalies",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts",
+   "quote": "outlier detection identifies the serverless NEG as unhealthy"
+  }
+ ],
+ "faq/gcp-lb/objects/Cookie signé": [
+  {
+   "claim": "Un ensemble de fichiers pour un temps limité",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "Signed cookies give time-limited resource access to a set of files"
+  },
+  {
+   "claim": "Pour un seul fichier, une URL signée",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "If you want to scope access to specific URLs instead, consider using signed URLs."
+  },
+  {
+   "claim": "L'application pose le cookie",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "Your application must generate and issue each user (client) a single HTTP cookie containing a correctly signed policy"
+  },
+  {
+   "claim": "Cloud CDN contrôle la signature",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "requests with an invalid signature are rejected with an HTTP 403 error"
+  }
+ ],
+ "faq/gcp-lb/objects/Groupe de points de terminaison (NEG)": [
+  {
+   "claim": "Un groupe de points de terminaison",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs",
+   "quote": "A network endpoint group (NEG) is a configuration object that specifies a group of backend endpoints or services."
+  },
+  {
+   "claim": "Zonal pour des pods",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs",
+   "quote": "load balancing traffic at the Pod level instead of at the VM-level for GKE workloads"
+  },
+  {
+   "claim": "Sans serveur pour Cloud Run",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "A serverless NEG points to a Cloud Run, App Engine, Cloud Run functions, or API Gateway resource"
+  },
+  {
+   "claim": "Hybride pour un serveur sur site ou dans un autre cloud",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs",
+   "quote": "One or more endpoints that resolve to on-premises services, server applications in another cloud, and other internet-reachable services outside Google Cloud."
+  },
+  {
+   "claim": "Internet pour une adresse extérieure",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs",
+   "quote": "A single internet-routable endpoint that is hosted outside of Google Cloud."
+  },
+  {
+   "claim": "Private Service Connect pour un service publié",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs",
+   "quote": "A managed service published using Private Service Connect"
+  }
+ ],
+ "faq/gcp-lb/objects/Limitation de débit": [
+  {
+   "claim": "Limiter au seuil",
+   "url": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview",
+   "quote": "You can enforce a maximum request limit per client or across all clients by throttling individual clients to a user-configured threshold."
+  },
+  {
+   "claim": "Bannir pour un temps",
+   "url": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview",
+   "quote": "then temporarily ban those clients for a configured period of time if they exceed a user-configured threshold"
+  },
+  {
+   "claim": "Adresse IP",
+   "url": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview",
+   "quote": "a unique key for each client IP address whose requests satisfy the rule match condition"
+  },
+  {
+   "claim": "Un en-tête",
+   "url": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview",
+   "quote": "a unique key for each unique HTTP header value whose name is configured"
+  },
+  {
+   "claim": "Un cookie",
+   "url": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview",
+   "quote": "a unique key for each HTTP cookie value whose name is configured"
+  },
+  {
+   "claim": "Contre l'essai de mots de passe",
+   "url": "https://docs.cloud.google.com/armor/docs/best-practices",
+   "quote": "help prevent abuse and mitigate high volume threats like credential stuffing"
+  }
+ ],
+ "faq/gcp-lb/objects/Mode de cache": [
+  {
+   "claim": "Par défaut, le contenu statique",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-cache-modes",
+   "quote": "CACHE_ALL_STATIC (default): Automatically caches static content."
+  },
+  {
+   "claim": "Suivre les en-têtes de ton application",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "Requires successful origin responses to set valid cache directives and valid caching headers."
+  },
+  {
+   "claim": "Le mode qui force tout est dangereux",
+   "url": "https://docs.cloud.google.com/cdn/docs/caching",
+   "quote": "This setting can lead to the unintentional caching of private or per-user content."
+  }
+ ],
+ "faq/gcp-lb/objects/Network Load Balancer passthrough": [
+  {
+   "claim": "Paquets tels quels, vraie adresse du client",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer",
+   "quote": "Load-balanced packets are sent to the backend VMs with their source and destination IP addresses, protocol, and, if applicable, ports, unchanged."
+  },
+  {
+   "claim": "Le serveur répond directement au client",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer",
+   "quote": "Responses from the backend VMs go directly to the clients, not back through the load balancer."
+  },
+  {
+   "claim": "Pour UDP ou garder l'adresse IP source",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer",
+   "quote": "Passthrough Network Load Balancers preserve client source IP addresses. Passthrough Network Load Balancers also support additional protocols like UDP, ESP, and ICMP."
+  },
+  {
+   "claim": "Il n'arrête pas TLS",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer",
+   "quote": "The load balancer itself doesn't terminate user connections."
+  }
+ ],
+ "faq/gcp-lb/objects/Network Load Balancer proxy": [
+  {
+   "claim": "Du TCP avec ou sans TLS, pas d'UDP, et HTTP vers un Application Load Balancer",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "Proxy Network Load Balancers are intended for TCP traffic only, with or without SSL. For HTTP(S) traffic, we recommend that you use an Application Load Balancer instead."
+  },
+  {
+   "claim": "Termine la connexion et en ouvre une autre",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "is terminated at the load balancing layer, and a separate connection is established to the selected backend"
+  },
+  {
+   "claim": "Mondial et décharge TLS",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer",
+   "quote": "You can use a global external proxy Network Load Balancer or a classic proxy Network Load Balancer to offload TLS at the load balancing layer by using an SSL proxy."
+  }
+ ],
+ "faq/gcp-lb/objects/Niveau de réseau Premium ou Standard": [
+  {
+   "claim": "Premium par le réseau de Google, Standard par internet",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+   "quote": "The Premium Tier leverages Google's high-quality global backbone whereas the Standard Tier uses the public internet to route traffic across the network."
+  },
+  {
+   "claim": "Premium, le choix par défaut",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "If you don't explicitly select a network tier, you use Premium Tier by default."
+  },
+  {
+   "claim": "Entre au point le plus proche de l'utilisateur",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "in a Google point of presence (PoP) that's as close as possible to the internet user"
+  },
+  {
+   "claim": "Nécessaire pour un répartiteur mondial",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "take advantage of premium cloud network services such as global load balancing and Cloud CDN"
+  },
+  {
+   "claim": "Standard coûte moins",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Use Premium Tier to optimize for performance, and use Standard Tier to optimize for cost."
+  }
+ ],
+ "faq/gcp-lb/objects/Règle de sécurité Cloud Armor": [
+  {
+   "claim": "Une liste de règles qui acceptent ou refusent",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "Each security policy is made up of a set of rules that can be configured on attributes from Layer 3 through Layer 7."
+  },
+  {
+   "claim": "S'attache au service de backend",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "service-level security policies are associated with one or more backend services"
+  },
+  {
+   "claim": "Agit au bord du réseau de Google",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "Cloud Armor security policies allow you to permit or deny access to your deployment at the Google Cloud edge, close to the traffic source."
+  },
+  {
+   "claim": "Par adresse IP, pays ou contenu",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "The rules can filter traffic based on conditions such as an incoming request's IP address, IP range, region code"
+  },
+  {
+   "claim": "Fermer l'accès direct à Cloud Run",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "Direct requests to the run.app URL from the internet are not allowed."
+  }
+ ],
+ "faq/gcp-lb/objects/Règles WAF préconfigurées": [
+  {
+   "claim": "Jeu de règles OWASP",
+   "url": "https://docs.cloud.google.com/armor/docs/waf-rules",
+   "quote": "These rules are based on the OWASP ModSecurity Core Rule Set (CRS)"
+  },
+  {
+   "claim": "Injection SQL",
+   "url": "https://docs.cloud.google.com/armor/docs/waf-rules",
+   "quote": "SQL injection attack detected using libinjection"
+  },
+  {
+   "claim": "Mode aperçu sans rien couper",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "You can preview the effects of a rule without enforcing it."
+  },
+  {
+   "claim": "Retirer les signatures qui gênent",
+   "url": "https://docs.cloud.google.com/armor/docs/rule-tuning",
+   "quote": "This page describes how to choose sensitivity levels, opt in to or opt out of rule signatures"
+  }
+ ],
+ "faq/gcp-lb/objects/Service Extensions": [
+  {
+   "claim": "Deux formes : un module ou un appel",
+   "url": "https://docs.cloud.google.com/service-extensions/docs/overview",
+   "quote": "Service Extensions offers two ways to insert custom logic: plugins and callouts."
+  },
+  {
+   "claim": "Un petit module exécuté sur place",
+   "url": "https://docs.cloud.google.com/service-extensions/docs/overview",
+   "quote": "Plugins let you insert custom code inline in the networking data path."
+  },
+  {
+   "claim": "Un appel vers ton service",
+   "url": "https://docs.cloud.google.com/service-extensions/docs/overview",
+   "quote": "Callouts let you use Cloud Load Balancing to make Envoy gRPC calls to Google services and user-managed services during data processing."
+  },
+  {
+   "claim": "Modifier un en-tête",
+   "url": "https://docs.cloud.google.com/service-extensions/docs/overview",
+   "quote": "Rewrite existing request and response headers or override client headers on their way to the backend"
+  },
+  {
+   "claim": "Vérifier un jeton",
+   "url": "https://docs.cloud.google.com/service-extensions/docs/overview",
+   "quote": "Use security tools or services, including custom user authentication and authorization support."
+  }
+ ],
+ "faq/gcp-lb/objects/Service de backend": [
+  {
+   "claim": "Le réglage central",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "The backend service configuration contains a set of values, such as the protocol used to connect to backends, various distribution and session settings, health checks, and timeouts."
+  },
+  {
+   "claim": "La capacité",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "The balancing mode defines how the load balancer measures capacity."
+  },
+  {
+   "claim": "La règle Cloud Armor",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/backend-service",
+   "quote": "you can add additional protection to your applications by enabling Cloud Armor on the backend service during load balancer creation"
+  },
+  {
+   "claim": "Le drainage laisse finir les demandes en cours",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/enabling-connection-draining",
+   "quote": "Connection draining is a process that ensures that existing, in-progress requests are given time to complete when a virtual machine (VM) instance is removed from an instance group"
+  },
+  {
+   "claim": "Erreurs 502 pendant une réduction",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/load-balancing",
+   "quote": "502 errors occur when Pods are terminated before existing connections close"
   }
  ],
  "faq/gcp-nosql/architectures/Application mobile hors ligne": [
