@@ -2319,5 +2319,326 @@
     "a": "Non, seulement PostgreSQL. Pour MySQL, reste sur Cloud SQL."
    }
   ]
+ },
+ "gcp-nosql": {
+  "intro": "Trois bases sans schéma rigide : Bigtable pour d'énormes volumes, Firestore pour les applications mobiles et web, Memorystore pour le cache.",
+  "doc": "https://docs.cloud.google.com/bigtable/docs/overview",
+  "architectures": [
+   {
+    "name": "Mesures de capteurs",
+    "flow": [
+     "Capteurs",
+     "Pub/Sub",
+     "Dataflow",
+     "Bigtable"
+    ],
+    "what": "Pub/Sub absorbe les pics, Dataflow prépare les données, Bigtable répond vite à la question : les dernières mesures de ce capteur.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/overview"
+   },
+   {
+    "name": "Application mobile hors ligne",
+    "flow": [
+     "Application mobile",
+     "Firestore",
+     "Cloud Run"
+    ],
+    "what": "L'application lit et écrit même sans réseau. Au retour, Firestore envoie les changements aux autres appareils.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline"
+   },
+   {
+    "name": "Cache devant une base",
+    "flow": [
+     "Cloud Run",
+     "Memorystore",
+     "Cloud SQL"
+    ],
+    "what": "L'application regarde d'abord le cache. S'il est vide, elle lit la base, puis garde la réponse avec une date d'expiration.",
+    "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "10 Mo",
+    "what": "La taille maximale conseillée d'une cellule Bigtable."
+   },
+   {
+    "value": "8 régions",
+    "what": "Le nombre maximal de régions pour les clusters d'une instance Bigtable."
+   },
+   {
+    "value": "1 Mio",
+    "what": "La taille maximale d'un document Firestore."
+   },
+   {
+    "value": "500 par seconde",
+    "what": "Les écritures d'une collection Firestore dont un champ indexé augmente sans cesse."
+   },
+   {
+    "value": "99,999 %",
+    "what": "La disponibilité de Firestore en multirégion, 99,99 % dans une région."
+   },
+   {
+    "value": "5 réplicas",
+    "what": "Le maximum pour chaque fragment de Memorystore for Valkey."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Bigtable",
+    "name": "Instance et cluster Bigtable",
+    "what": "Une base clé-valeur pour des téraoctets, avec des réponses très rapides.",
+    "more": "Indices d'examen : capteurs, séries temporelles, historique de navigation, applications HBase, débit d'écriture énorme. Ajouter des nœuds augmente le débit d'autant. Mauvais choix pour des jointures, des transactions sur plusieurs lignes ou quelques gigaoctets.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/overview"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Clé de ligne",
+    "what": "Le seul index de base. Elle décide de la vitesse de lecture et d'écriture.",
+    "more": "Pars de la question que tu poseras, puis construis la clé : capteur, puis date. Une date en tête envoie toutes les écritures au même nœud. Un hachage répartit bien, mais empêche de lire une suite de lignes. Une mauvaise clé se corrige par une migration, pas par des nœuds en plus.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/schema-design"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Famille de colonnes",
+    "what": "Un groupe de colonnes lues ensemble, avec la même règle de nettoyage.",
+    "more": "Une ligne n'occupe rien pour ses colonnes vides. Chaque cellule garde plusieurs versions datées. La règle de nettoyage se fixe ici : par âge ou par nombre de versions. La suppression a lieu plus tard : filtre les données expirées à la lecture.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/garbage-collection"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Réplication Bigtable",
+    "what": "Plusieurs clusters gardent chacun une copie, dans d'autres zones ou régions.",
+    "more": "La copie est cohérente à terme : un autre cluster peut répondre avec une donnée un peu ancienne. Elle sert à survivre à une panne, à servir des utilisateurs éloignés et à séparer deux usages. Pour relire toujours sa propre écriture, envoie tout vers un seul cluster.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/replication-overview"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Profil d'application",
+    "what": "Dit vers quel cluster vont les demandes d'une application.",
+    "more": "Routage vers plusieurs clusters : bascule automatique en cas de panne. Vers un seul : relecture cohérente et transactions sur une ligne, mais bascule à la main. Donne un profil aux rapports et un autre au site : les rapports ne ralentissent plus le site.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/app-profiles"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Data Boost",
+    "what": "Lit de gros volumes sans prendre la puissance des nœuds en service.",
+    "more": "Sans serveur, pour un export ou une analyse ponctuelle. Pas pour servir l'application : la réponse est plus lente, et les écritures des 35 dernières minutes peuvent manquer. Autre façon de séparer les usages : un second cluster et un profil à part.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Stockage SSD ou HDD",
+    "what": "Le type de disque des clusters. SSD sauf cas rare.",
+    "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Pour garder un long historique à bas prix tout en restant rapide sur le récent, le stockage hiérarchisé déplace seul les vieilles données vers un niveau moins cher.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Key Visualizer",
+    "what": "Une carte de chaleur qui montre quelles clés reçoivent le trafic.",
+    "more": "Ouvre-la quand Bigtable est lent alors que le processeur moyen est bas. Une ligne claire et fine veut dire que quelques clés reçoivent tout : c'est un point chaud, donc une clé à revoir. Spanner et Firestore ont un outil semblable.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/keyvis-overview"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Autoscaling Bigtable",
+    "what": "Ajoute ou retire des nœuds selon le processeur et le stockage.",
+    "more": "Tu fixes un minimum, un maximum et une cible de processeur. Il suit une charge qui varie dans la journée, mais demande un peu de temps pour répartir les données : pour un pic prévu, monte le minimum avant. Il ne corrige pas un point chaud.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/autoscaling"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Flux de changements",
+    "what": "Envoie chaque modification d'une table vers un traitement.",
+    "more": "Utile pour déclencher une action, garder une trace ou alimenter BigQuery sans relire toute la table. On le lit en général avec Dataflow. Pour une base relationnelle comme Cloud SQL, c'est Datastream qui joue ce rôle.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/change-streams-overview"
+   },
+   {
+    "group": "Bigtable",
+    "name": "Sauvegarde Bigtable",
+    "what": "La copie d'une table à un moment donné.",
+    "more": "La réplication ne remplace pas une sauvegarde : une suppression par erreur est copiée partout. Restaurer crée une nouvelle table, puis on y dirige l'application. Copie de temps en temps une sauvegarde dans une autre région ou un autre projet.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/backups"
+   },
+   {
+    "group": "Firestore",
+    "name": "Document et collection",
+    "what": "Un document contient des champs. Une collection range des documents.",
+    "more": "Pas de schéma imposé : deux documents peuvent avoir des champs différents. Un document reste petit : range une longue liste, comme les messages d'une discussion, dans une sous-collection. Les gros fichiers vont dans Cloud Storage, avec leur adresse dans le document.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/data-model"
+   },
+   {
+    "group": "Firestore",
+    "name": "Écoute en temps réel",
+    "what": "L'appareil reçoit chaque changement sans le demander.",
+    "more": "C'est l'atout de Firestore : messagerie, suivi de livraison, tableau partagé. Les bibliothèques mobiles gardent aussi une copie locale et renvoient les écritures quand le réseau revient. À l'examen, « synchroniser des appareils » et « hors ligne » mènent ici.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/query-data/listen"
+   },
+   {
+    "group": "Firestore",
+    "name": "Index Firestore",
+    "what": "Firestore crée seul les index simples. Les index composés se déclarent.",
+    "more": "En édition Standard, chaque requête s'appuie sur un index : sa vitesse dépend du nombre de résultats, pas de la taille de la base. Retire l'index automatique d'un champ comme une date de création : il limite la vitesse d'écriture de la collection.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/best-practices"
+   },
+   {
+    "group": "Firestore",
+    "name": "Transaction Firestore",
+    "what": "Plusieurs lectures et écritures réussissent ensemble, ou pas du tout.",
+    "more": "Sers-t'en pour un compteur ou une réservation. Si un document lu a changé entre-temps, l'opération peut recommencer : garde-la courte. Quand rien n'est à lire, une écriture groupée suffit. Pour des transactions relationnelles complexes, reste sur Cloud SQL ou Spanner.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions"
+   },
+   {
+    "group": "Firestore",
+    "name": "Règles de sécurité Firestore",
+    "what": "Disent ce que chaque utilisateur d'une application mobile peut lire ou écrire.",
+    "more": "Elles s'appliquent quand l'appareil parle directement à Firestore, avec Firebase Authentication. Un serveur, lui, passe par IAM et les ignore. À l'examen, une application mobile sans serveur a besoin de ces règles, pas d'un compte de service dans l'appareil.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/security/get-started"
+   },
+   {
+    "group": "Firestore",
+    "name": "Expiration automatique (TTL)",
+    "what": "Supprime les documents dont la date est passée.",
+    "more": "Pratique pour des sessions ou des notifications. La suppression n'est pas immédiate : un document expiré peut encore apparaître dans une requête. Filtre sur la date si cela compte.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/ttl"
+   },
+   {
+    "group": "Firestore",
+    "name": "Firestore compatible MongoDB",
+    "what": "Accepte les outils et pilotes MongoDB, sans serveur à gérer.",
+    "more": "À choisir pour déplacer une application MongoDB en changeant peu de code. Il faut l'édition Enterprise. Vérifie d'abord que les fonctions utilisées sont prises en charge. Le mode Datastore, lui, sert aux anciennes applications Datastore.",
+    "doc": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/overview"
+   },
+   {
+    "group": "Firestore",
+    "name": "Sauvegarde et retour en arrière Firestore",
+    "what": "Copies chaque jour ou chaque semaine, et retour possible sur sept jours.",
+    "more": "Active le retour en arrière pour réparer une mauvaise écriture récente. Programme des sauvegardes pour une conservation plus longue : elles se restaurent dans une nouvelle base. La copie entre régions ne protège que d'une panne.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/pitr"
+   },
+   {
+    "group": "Memorystore",
+    "name": "Memorystore for Valkey",
+    "what": "Un cache en mémoire géré. Le choix pour du neuf.",
+    "more": "Valkey est la suite libre de Redis : la plupart des applications Redis s'y connectent sans changement. En mode cluster, les données sont réparties en fragments, que l'on ajoute quand la charge monte. Prévois assez de fragments pour toutes tes clés.",
+    "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview"
+   },
+   {
+    "group": "Memorystore",
+    "name": "Memorystore for Redis",
+    "what": "Le même service avec Redis. Niveau Basic ou Standard.",
+    "more": "Basic : un seul nœud, le cache se vide en cas de panne. Standard : un réplica dans une autre zone prend le relais. On ne passe pas de l'un à l'autre : il faut exporter puis importer. À l'examen, un cache dont dépend la production demande Standard.",
+    "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
+   },
+   {
+    "group": "Memorystore",
+    "name": "Réplica Memorystore",
+    "what": "Une copie d'un fragment, qui prend le relais et sert des lectures.",
+    "more": "Un réplica par fragment, dans plusieurs zones, donne la haute disponibilité. La copie est asynchrone : la dernière écriture peut se perdre. Ne range donc jamais dans un cache la seule copie d'une donnée importante.",
+    "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Bigtable comprend-il le SQL ?",
+    "a": "Oui pour des requêtes, mais ce n'est pas une base relationnelle. Le modèle se pense à partir de la clé."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qui gère la capacité de Firestore ?",
+    "a": "Personne : il est sans serveur. Tu paies les lectures, les écritures et le stockage."
+   },
+   {
+    "part": "comprendre",
+    "q": "Un cache est-il une base de données ?",
+    "a": "Pas ici. Il doit pouvoir se vider sans perte : la vraie donnée vit ailleurs."
+   },
+   {
+    "part": "choisir",
+    "q": "Bigtable ou Firestore ?",
+    "a": "Bigtable pour un débit énorme sur une clé. Firestore pour une application mobile ou web, avec des requêtes variées."
+   },
+   {
+    "part": "choisir",
+    "q": "Bigtable ou BigQuery ?",
+    "a": "Bigtable répond en quelques millisecondes à une clé. BigQuery analyse des milliards de lignes en quelques secondes."
+   },
+   {
+    "part": "choisir",
+    "q": "Bigtable ou Spanner ?",
+    "a": "Spanner pour des tables liées et des transactions. Bigtable pour des mesures ou des événements, sans transaction entre lignes."
+   },
+   {
+    "part": "choisir",
+    "q": "Un cluster ou plusieurs pour Bigtable ?",
+    "a": "Plusieurs en production, avec bascule automatique. Un seul pour un test, ou si une donnée ancienne est inacceptable."
+   },
+   {
+    "part": "choisir",
+    "q": "Valkey, Redis ou Memcached ?",
+    "a": "Valkey pour du neuf. Redis pour l'existant. Pas Memcached : Google l'arrête en janvier 2029."
+   },
+   {
+    "part": "choisir",
+    "q": "Firestore dans une région ou multirégion ?",
+    "a": "Une région pour la vitesse et le coût. Multirégion si l'application doit survivre à la perte d'une région."
+   },
+   {
+    "part": "assembler",
+    "q": "Quelle clé pour des capteurs ?",
+    "a": "Identifiant du capteur, puis date inversée si tu veux d'abord les dernières mesures."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment lancer un rapport sans gêner le site ?",
+    "a": "Data Boost, ou un second cluster Bigtable avec son propre profil d'application."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder des sessions entre plusieurs serveurs ?",
+    "a": "Dans Memorystore avec réplicas et une expiration. Dans Firestore si perdre une session gêne vraiment."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter un cache périmé ?",
+    "a": "Donne une expiration courte, et efface l'entrée quand la donnée change dans la base."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment déplacer HBase vers Google Cloud ?",
+    "a": "Vers Bigtable : il accepte l'API HBase, donc le code change peu."
+   },
+   {
+    "part": "retenir",
+    "q": "Que faire si Bigtable est lent avec peu de processeur ?",
+    "a": "Cherche un point chaud avec Key Visualizer, puis revois la clé. Des nœuds en plus n'aideront pas."
+   },
+   {
+    "part": "retenir",
+    "q": "La réplication Bigtable est-elle immédiate ?",
+    "a": "Non, elle est cohérente à terme. Un seul cluster cible donne la relecture sûre."
+   },
+   {
+    "part": "retenir",
+    "q": "Où ranger une image dans Firestore ?",
+    "a": "Nulle part : dans Cloud Storage. Le document garde seulement son adresse."
+   },
+   {
+    "part": "retenir",
+    "q": "Que se passe-t-il si un cache Basic tombe ?",
+    "a": "Il repart vide. La base reçoit alors toutes les lectures : vérifie qu'elle tient."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on passer Redis de Basic à Standard ?",
+    "a": "Non. Crée une instance Standard, puis exporte et importe les données."
+   },
+   {
+    "part": "retenir",
+    "q": "Un serveur suit-il les règles de sécurité Firestore ?",
+    "a": "Non, il les contourne : c'est IAM qui le limite."
+   }
+  ]
  }
 }

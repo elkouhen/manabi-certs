@@ -1414,5 +1414,128 @@
   "takeaway": "Spanner lent alors que le processeur est peu utilisé : une clé qui augmente crée un point chaud.",
   "twist": "Et si le jeu devait lire les événements par joueur ? Une clé qui commence par l'identifiant du joueur répartirait et grouperait à la fois.",
   "doc": "https://docs.cloud.google.com/spanner/docs/schema-design"
+ },
+ {
+  "id": "p1-11",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Mesures de capteurs",
+  "stem": "An energy company receives a measurement from two million smart meters every ten seconds. Its support application must show the last 24 hours of one meter in less than 100 milliseconds. The data is kept for two years and will reach several hundred terabytes. There are no joins and no transactions between meters. A separate team already runs yearly studies in BigQuery. Which storage should you choose for the support application?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "BigQuery, with a table partitioned by day and clustered by meter, which the support application queries for each call.",
+    "why": "Très bien pour les études, mais une requête prend en général plus de 100 millisecondes."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Bigtable, with a row key made of the meter ID followed by the time of the measurement.",
+    "why": "La lecture d'une suite de lignes d'un même compteur est immédiate, et les écritures se répartissent entre les compteurs."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Firestore, with one collection for all of the measurements and an index on the time and the ID of the meter.",
+    "why": "Un champ de date indexé limite la collection à environ 500 écritures par seconde, contre 200 000 ici."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Bigtable, with a row key made of the time of the measurement followed by the meter ID.",
+    "why": "Toutes les écritures du moment iraient au même nœud, et les mesures d'un compteur seraient dispersées."
+   }
+  ],
+  "clues": [
+   "two million smart meters every ten seconds",
+   "last 24 hours of one meter",
+   "no joins and no transactions"
+  ],
+  "takeaway": "Séries temporelles à très grand débit : Bigtable, avec l'objet avant la date dans la clé.",
+  "twist": "Et si le support voulait surtout la dernière mesure ? Une date inversée la placerait en tête.",
+  "doc": "https://docs.cloud.google.com/bigtable/docs/schema-design"
+ },
+ {
+  "id": "p1-12",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Application de terrain",
+  "stem": "A maintenance company is building a mobile app for 5,000 technicians who often work in basements without a network. A technician must be able to read and update their tasks offline. When the network is back, the changes must appear at once on the screens of the dispatchers, who use a web application. The company has three developers, does not want to manage servers, and wants each technician to see only their own tasks. Which solution should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Cloud SQL for PostgreSQL behind a Cloud Run API, with a polling request that the web application sends every second.",
+    "why": "Il faudrait écrire soi-même le mode hors ligne et la synchronisation, et interroger sans arrêt."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Memorystore for Valkey as the shared store of the tasks, with a direct connection from the mobile app and the web application.",
+    "why": "Un cache n'est pas joignable depuis un téléphone et n'est pas fait pour garder la seule copie."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Firestore with its mobile and web libraries, Firebase Authentication, and Firestore Security Rules.",
+    "why": "Copie locale, écoute en temps réel et droits par utilisateur sont fournis, sans serveur."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Firestore with a service account key that is stored in the mobile app, and offline persistence turned on for the technicians.",
+    "why": "Une clé dans l'application donnerait à tous l'accès à toutes les tâches, et elle finirait par fuir."
+   }
+  ],
+  "clues": [
+   "read and update their tasks offline",
+   "appear at once on the screens",
+   "does not want to manage servers"
+  ],
+  "takeaway": "Mobile, hors ligne et temps réel : Firestore, avec des règles de sécurité par utilisateur.",
+  "twist": "Et si les tâches devaient alimenter la facturation dans une base SQL ? Une fonction déclenchée par Firestore ferait la copie.",
+  "doc": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline"
+ },
+ {
+  "id": "p6-06",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Cache et production",
+  "stem": "A retailer uses a Memorystore for Redis Basic Tier instance as a cache in front of a Cloud SQL database. Last week the cache node failed. The cache came back empty, the database received ten times its usual load, and the website was down for 40 minutes. The retailer wants to prevent a single node or zone failure of the cache from stopping the website again. It accepts a short copy of the data between two instances. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a Standard Tier instance, export the data and import it, and switch the application to the new instance.",
+    "why": "Le réplica d'une autre zone prend le relais avec ses données. On ne change pas le niveau d'une instance existante."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Increase the memory size of the Basic Tier instance, so that it can hold all of the data that is stored in the database.",
+    "why": "Un cache plus grand mais sur un seul nœud se vide de la même façon."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Upgrade the tier of the current instance from Basic to Standard during the next maintenance window, without a new instance.",
+    "why": "Ce changement n'existe pas : il faut une nouvelle instance."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a read replica to the Cloud SQL database, and remove the cache so that the application has one less component.",
+    "why": "La base recevrait en permanence la charge qui l'a mise à terre."
+   }
+  ],
+  "clues": [
+   "Basic Tier instance",
+   "The cache came back empty",
+   "single node or zone failure"
+  ],
+  "takeaway": "Un cache dont la production dépend a besoin d'un réplica : niveau Standard, ou Valkey avec réplicas.",
+  "twist": "Et si l'entreprise refaisait tout à neuf ? Memorystore for Valkey avec un réplica par fragment serait le choix conseillé.",
+  "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
  }
 ]
