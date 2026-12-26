@@ -505,8 +505,10 @@ mod tests {
     /// Les trois premiers examens complets ne contiennent que des questions jamais vues.
     #[test]
     fn the_reserve_is_three_full_exams() {
-        for (d, need) in Cert::Sap.domains().zip(Cert::Sap.exam_mix()) {
-            assert_eq!(questions(Cert::Sap).filter(|q| q.domain == d && q.reserved()).count(), need * 3, "domaine {d}");
+        for cert in [Cert::Sap, Cert::Pca] {
+            for (d, need) in cert.domains().zip(cert.exam_mix()) {
+                assert_eq!(questions(cert).filter(|q| q.domain == d && q.reserved()).count(), need * 3, "domaine {d}");
+            }
         }
     }
 
