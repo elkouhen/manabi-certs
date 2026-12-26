@@ -53160,6 +53160,23 @@
    "quote": "250,000 packets per second is roughly equivalent to 1 Gbps to 3 Gbps, depending on the average packet size within the tunnel."
   }
  ],
+ "pe1-09": [
+  {
+   "claim": "La réplication turbo vise 15 minutes entre les deux régions",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "turbo replication is designed to replicate 100% of newly written objects to the two regions that constitute a dual-region within the recovery point objective of 15 minutes, regardless of object size."
+  },
+  {
+   "claim": "Même nom de bucket, aucun script après la perte d'une région",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "automated failover and failback on regional failure (no need to change storage paths)"
+  },
+  {
+   "claim": "La réplication par défaut suffit pour 12 heures de perte admises",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "100% of newly written objects within a target of 12 hours"
+  }
+ ],
  "pe1-10": [
   {
    "claim": "BigQuery ML permet à une équipe SQL d'entraîner et d'évaluer un modèle",
@@ -53248,6 +53265,99 @@
    "claim": "Les conteneurs tournent même pendant une coupure temporaire",
    "url": "https://docs.cloud.google.com/anthos/docs/concepts/anthos-connectivity",
    "quote": "A temporary disconnection from Google Cloud mostly doesn't affect managing your applications running in an on-premises cluster."
+  }
+ ],
+ "pe1-17": [
+  {
+   "claim": "Workflows garde l'état, réessaie et attend plus de deux jours",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "A workflow can hold state, retry, poll, or wait for up to a year."
+  },
+  {
+   "claim": "Le callback convient à une approbation humaine",
+   "url": "https://docs.cloud.google.com/workflows/docs/creating-callback-endpoints",
+   "quote": "or that waits to allow human interaction such as reviewing an order or validating a translation"
+  },
+  {
+   "claim": "Pas de machine allumée pendant l'attente",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is serverless, scaling up as needed, and no charges are incurred while idle."
+  },
+  {
+   "claim": "Une requête Cloud Run ne peut pas attendre deux jours",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+   "quote": "The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds)."
+  },
+  {
+   "claim": "Managed Airflow est le nouveau nom de Cloud Composer",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview",
+   "quote": "Cloud Composer is evolving to become Managed Service for Apache Airflow"
+  }
+ ],
+ "pe1-18": [
+  {
+   "claim": "Storage Transfer Service copie un stockage sur site, puis seulement les nouveautés",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "It supports full copies or incremental copies, and it works on all transfer options listed earlier in Deciding among Google's transfer options."
+  },
+  {
+   "claim": "Contrôle des fichiers copiés par somme de contrôle",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/data-integrity",
+   "quote": "Storage Transfer Service attempts to read the source data and compute a checksum before sending the data to Cloud Storage. This occurs when moving data from file systems to Cloud Storage."
+  },
+  {
+   "claim": "Reprise après l'arrêt des agents",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/on-prem-overview",
+   "quote": "If all of your agents stop, when you add new agents the transfer resumes where the agents stopped."
+  },
+  {
+   "claim": "Transfer Appliance convient à une bande passante limitée",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "For large-scale transfers (especially transfers with limited network bandwidth), Transfer Appliance is an excellent option"
+  }
+ ],
+ "pe1-19": [
+  {
+   "claim": "Un NEG internet permet un serveur hors de Google Cloud",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/internet-neg-concepts",
+   "quote": "Cloud Load Balancing supports proxying traffic to external backends outside Google Cloud."
+  },
+  {
+   "claim": "Le chemin décide du serveur",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "The URL map allows you to divide your traffic by examining the URL components to send requests to different sets of backends."
+  },
+  {
+   "claim": "Cloud Armor protège les NEG internet, hybrides et serverless",
+   "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
+   "quote": "the backends must be internet NEGs or hybrid NEGs. Cloud Armor also protects serverless NEGs when traffic is routed through a load balancer."
+  },
+  {
+   "claim": "NEG hybride par VPN ou Interconnect",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/negs/hybrid-neg-concepts",
+   "quote": "your load balancer can reach by using hybrid connectivity products such as Cloud VPN, Cloud Interconnect, or Router appliance VMs"
+  }
+ ],
+ "pe1-20": [
+  {
+   "claim": "Firestore reprend le code et les pilotes MongoDB",
+   "url": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/overview",
+   "quote": "Firestore with MongoDB compatibility lets you use existing MongoDB application code, drivers, tools"
+  },
+  {
+   "claim": "Memorystore : Redis sans changer le code",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview",
+   "quote": "You can move your applications using open source Redis to use Memorystore for Redis without any code changes."
+  },
+  {
+   "claim": "Google gère les correctifs de Cloud SQL",
+   "url": "https://docs.cloud.google.com/sql/docs/mysql/introduction",
+   "quote": "Cloud SQL attends to these regular system updates for you"
+  },
+  {
+   "claim": "Il faut tester : des différences existent avec MongoDB",
+   "url": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/behavior-differences",
+   "quote": "This page describes behavioral differences between Firestore with MongoDB compatibility and MongoDB."
   }
  ],
  "pe2-01": [
@@ -53350,6 +53460,50 @@
    "quote": "Read replicas don't provide automatic failover capabilities."
   }
  ],
+ "pe2-06": [
+  {
+   "claim": "Fenêtre récurrente et exclusion se combinent",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "GKE makes automatic changes that respect your cluster's maintenance policies when there is an open maintenance window and no active maintenance exclusion."
+  },
+  {
+   "claim": "L'exclusion suspend la maintenance automatique (dix jours : sous le plafond)",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "A maintenance exclusion is a non-repeating window of time during which GKE automatic maintenance is forbidden."
+  },
+  {
+   "claim": "Sauf urgence comme une faille grave",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+   "quote": "However, GKE reserves the right to override maintenance policies for critical security vulnerabilities."
+  },
+  {
+   "claim": "Rapid : versions plus récentes et moins éprouvées",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+   "quote": "As Rapid channel provides the newest GKE versions, these versions are excluded from the GKE SLA and may contain issues without known workarounds."
+  }
+ ],
+ "pe2-07": [
+  {
+   "claim": "La sortie VPC directe joint les ressources internes du VPC, selon les règles de pare-feu",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "You can now send requests from your Cloud Run service to any resource on the VPC network, as allowed by your firewall rules."
+  },
+  {
+   "claim": "Pas de machine à maintenir",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "Cloud Run services and jobs can send traffic to a VPC network without the overhead of managing a Serverless VPC Access connector."
+  },
+  {
+   "claim": "Pas de calcul à payer",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "With Direct VPC egress, you pay only for network egress (at the same rate as connectors)."
+  },
+  {
+   "claim": "Règle de pare-feu sur la plage du sous-réseau",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "Create an ingress firewall rule that refers to your service or job by using the subnet's IP range."
+  }
+ ],
  "pe2-08": [
   {
    "claim": "Le nœud est un serveur physique réservé au projet",
@@ -53426,6 +53580,99 @@
    "claim": "L'évaluation est relancée à chaque changement de consigne",
    "url": "https://docs.cloud.google.com/gemini/platform/models/evaluation",
    "quote": "Re-running an evaluation creates a tight feedback loop, providing immediate, quantifiable feedback on your changes."
+  }
+ ],
+ "pe2-12": [
+  {
+   "claim": "HA VPN vers un seul appareil à deux adresses, avec deux tunnels",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "The HA VPN gateway uses two tunnels, one tunnel to each external IP address on the peer VPN gateway."
+  },
+  {
+   "claim": "Cette topologie donne 99,99 %",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "The following example provides 99.99% availability SLA."
+  },
+  {
+   "claim": "Le VPN classique n'atteint que 99,9 %, même redondant",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Classic VPN gateways provide an SLA of 99.9% service availability."
+  },
+  {
+   "claim": "BGP retire la route du tunnel en panne",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies",
+   "quote": "then Cloud Router withdraws the learned routes whose next hops are the unavailable tunnel"
+  },
+  {
+   "claim": "Interconnect à 99,99 % demande au moins quatre connexions",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview",
+   "quote": "At least four Dedicated Interconnect connections, two connections in one metropolitan area (metro) and two connections in another metro."
+  },
+  {
+   "claim": "Une seule interface active ne donne aucun engagement",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "You can configure an HA VPN gateway with only one active interface and one external IP address; however, this configuration does not provide an availability SLA."
+  }
+ ],
+ "pe2-13": [
+  {
+   "claim": "Transfert déclenché par les événements d'une source S3",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/event-driven-transfers",
+   "quote": "Storage Transfer Service can listen to event notifications in AWS, Azure, or Google Cloud to automatically transfer data that has been added or updated in the source location."
+  },
+  {
+   "claim": "Il s'appuie sur les notifications S3",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/event-driven-transfers",
+   "quote": "Amazon S3 Event Notifications sent to Amazon SQS for AWS S3 sources."
+  },
+  {
+   "claim": "Délai de l'ordre de quelques minutes",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/event-driven-transfers",
+   "quote": "Replicate objects from source to backup destination in order of minutes"
+  }
+ ],
+ "pe2-14": [
+  {
+   "claim": "Spot convient aux tâches qui peuvent recommencer",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "You can use Spot VMs in your clusters and node pools to run stateless, batch, or fault-tolerant workloads that can tolerate disruptions"
+  },
+  {
+   "claim": "Une teinte tient les charges critiques hors des Spot",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "To avoid system disruptions, use a node taint to ensure that GKE doesn't schedule critical workloads onto Spot VMs."
+  },
+  {
+   "claim": "Toutes les Spot peuvent disparaître",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms",
+   "quote": "Design your systems under the assumption that GKE might reclaim any or all your Spot VMs at any time"
+  },
+  {
+   "claim": "Une remise de plus de la moitié est possible",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Spot prices give you discounts of up to 91% off of the on-demand price for many machine types"
+  }
+ ],
+ "pe2-15": [
+  {
+   "claim": "Ressources et volumes sauvegardés ensemble",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "Backup for GKE is a managed service for backing up and restoring workloads and persistent data in GKE clusters."
+  },
+  {
+   "claim": "Restauration dans un autre cluster d'une autre région",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "Back up all workloads in a cluster and restore them into a separate cluster in another region."
+  },
+  {
+   "claim": "Le plan choisit la région de stockage",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/how-to/backup-plan",
+   "quote": "and the region in which backup artifacts produced under this plan are stored"
+  },
+  {
+   "claim": "Restauration dans le même cluster",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke",
+   "quote": "selectively roll back a single corrupted or misconfigured workload in the source cluster"
   }
  ],
  "pe3-01": [
@@ -53591,6 +53838,62 @@
    "quote": "Private bucket access lets Cloud CDN or Cloud Load Balancing serve content from private Cloud Storage buckets"
   }
  ],
+ "pe3-11": [
+  {
+   "claim": "Comparaison des droits accordés et utilisés",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "The IAM recommender generates policy insights by comparing a principal's total number of permissions with the permissions that the principal used in the last 90 days."
+  },
+  {
+   "claim": "Elle propose de retirer ou de remplacer le rôle",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "Each role recommendation suggests that you remove or replace a role that gives your principals excess permissions."
+  },
+  {
+   "claim": "Un travail annuel peut être manqué",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "The maximum observation period for role recommendations is 90 days."
+  }
+ ],
+ "pe3-12": [
+  {
+   "claim": "Lecteur fin : valeur réelle",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro",
+   "quote": "User with Fine-Grained Reader role: can see unmasked (unobscured) column data."
+  },
+  {
+   "claim": "Lecteur masqué : valeur masquée",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro",
+   "quote": "User with Masked Reader role: can see masked (obscured) column data."
+  },
+  {
+   "claim": "Les autres : refus",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro",
+   "quote": "User with neither role: permission denied."
+  },
+  {
+   "claim": "Les règles de lignes filtrent des lignes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "Row-level security in BigQuery lets you filter data and restrict access to specific rows in a table"
+  }
+ ],
+ "pe3-13": [
+  {
+   "claim": "Désactiver la clé empêche de s'en servir",
+   "url": "https://docs.cloud.google.com/iam/docs/keys-disable-enable",
+   "quote": "Disabling a service account key prevents you from using the key to authenticate with Google APIs."
+  },
+  {
+   "claim": "Lire ensuite les journaux d'audit",
+   "url": "https://docs.cloud.google.com/docs/security/compromised-credentials",
+   "quote": "Examine your audit logs in the Google Cloud console."
+  },
+  {
+   "claim": "Délai de 72 heures pour prévenir l'autorité",
+   "url": "https://cloud.google.com/blog/products/data-analytics/gdpr-compliance-checklist",
+   "quote": "In the event of a data breach, companies should be prepared to notify regulators within 72 hours, as required under GDPR regulation"
+  }
+ ],
  "pe4-01": [
   {
    "claim": "Les messages exclus ne sont ni stockés ni comptés",
@@ -53747,6 +54050,35 @@
    "claim": "Cloud Storage : une règle verrouillée ne peut plus être retirée",
    "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
    "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has."
+  }
+ ],
+ "pe4-10": [
+  {
+   "claim": "Un planning démarre et arrête les VM automatiquement",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop",
+   "quote": "Instance schedules let you start and stop virtual machine (VM) instances automatically."
+  },
+  {
+   "claim": "Un même planning couvre 70 machines",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop",
+   "quote": "you can attach each instance schedule to up to 1,000 VM instances"
+  },
+  {
+   "claim": "Disques conservés, seuls disques et adresses restent payés",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/stop-start-instance",
+   "quote": "After a stop operation completes, you continue to incur charges for any disks, disk snapshots, or external IP addresses that remain attached to a compute instance."
+  }
+ ],
+ "pe4-11": [
+  {
+   "claim": "Git dit ce qui a changé, quand et par qui, et permet de revenir en arrière",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "By storing your IaC code in a version control system, you can track changes, and identify when changes were made and by whom. If necessary, you can easily roll back to previous versions."
+  },
+  {
+   "claim": "L'infrastructure en code rend les changements cohérents",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "IaC helps you achieve consistency, repeatability, and simplified change management."
   }
  ],
  "pe5-01": [
@@ -53920,6 +54252,57 @@
    "quote": "Apigee offers API producers a developer-focused portal where client app developers can discover your APIs"
   }
  ],
+ "pe5-09": [
+  {
+   "claim": "Un pool privé accède au réseau privé et reste géré par Google",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "Private pools, similar to default pools, are hosted and fully-managed by Cloud Build and scale up and down to zero, with no infrastructure to set up, upgrade, or scale."
+  },
+  {
+   "claim": "Il se relie au VPC du serveur",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "For your builds to access resources in your private network, you can create a private VPC peering connection between your VPC network and the service producer network."
+  },
+  {
+   "claim": "Le pool par défaut est limité pour le réseau privé",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "The default pool has limits on how much you can customize the environment, particularly around private network access."
+  }
+ ],
+ "pe5-10": [
+  {
+   "claim": "L'API isole le site des changements du système derrière",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+   "quote": "This means that you can make changes to your backend while allowing client applications to consume your services without interruption."
+  },
+  {
+   "claim": "Limite de requêtes et cache sont possibles dans la couche API",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+   "quote": "You can also add custom code, conditional logic, fault handling, rate limiting, caching, and many other actions."
+  }
+ ],
+ "pe5-11": [
+  {
+   "claim": "Plus de liste d'adresses",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy is a Cloud SQL connector that provides secure access to your instances without a need for Authorized networks or for configuring SSL."
+  },
+  {
+   "claim": "Accès personnel lié au compte IAM",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication",
+   "quote": "IAM database authentication uses IAM to authenticate a user by using an access token."
+  },
+  {
+   "claim": "Connexion chiffrée",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy automatically encrypts traffic to and from the database"
+  },
+  {
+   "claim": "Le proxy ne crée pas de chemin réseau",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy does not provide a new connectivity path; it relies on existing IP connectivity."
+  }
+ ],
  "pe6-01": [
   {
    "claim": "La trace montre quelle étape prend le temps",
@@ -53964,6 +54347,28 @@
    "claim": "L'alerte passe par Cloud Monitoring",
    "url": "https://docs.cloud.google.com/service-health/docs/configure-alerts-dashboard",
    "quote": "Have a Cloud Monitoring notification channel, which defines where an alert is sent."
+  }
+ ],
+ "pe6-04": [
+  {
+   "claim": "Le regroupement géré réutilise les connexions",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+   "quote": "by absorbing sudden connection spikes and reusing existing database connections"
+  },
+  {
+   "claim": "Il demande l'édition Enterprise Plus, celle de l'énoncé",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+   "quote": "Your instance must be a Cloud SQL Enterprise Plus edition instance."
+  },
+  {
+   "claim": "Un maximum d'instances limite les connexions",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "You can use this setting as a way to control your costs or to limit the number of connections to a backing service, such as to a database."
+  },
+  {
+   "claim": "Avec une marge pour un bref dépassement",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "this maximum setting can be exceeded for a brief period due to circumstances such as traffic spikes"
   }
  ],
  "pe6-05": [
@@ -54020,6 +54425,40 @@
    "claim": "Une file de rebut les met de côté",
    "url": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
    "quote": "To manage undeliverable messages that subscribers can't acknowledge, Pub/Sub can forward them to a dead-letter topic (also known as a dead-letter queue)."
+  }
+ ],
+ "pe6-08": [
+  {
+   "claim": "Mesure continue en production, attribuée au code source",
+   "url": "https://docs.cloud.google.com/profiler/docs/about-profiler",
+   "quote": "Cloud Profiler is a statistical, low-overhead profiler that continuously gathers CPU usage and memory-allocation information from your production applications."
+  },
+  {
+   "claim": "Coût très faible",
+   "url": "https://docs.cloud.google.com/profiler/docs/about-profiler",
+   "quote": "the overhead is commonly less than 0.5 percent, making it an affordable option for always-on profiling in production systems"
+  },
+  {
+   "claim": "Le service Go sur GKE peut indiquer sa version, ce qui permet de comparer",
+   "url": "https://docs.cloud.google.com/profiler/docs/profiling-go",
+   "quote": "For GKE, in profiler.Config set Service with a name for the service being profiled and optionally set ServiceVersion with the service version"
+  }
+ ],
+ "pe6-09": [
+  {
+   "claim": "Tests depuis plusieurs régions, dont l'Asie",
+   "url": "https://docs.cloud.google.com/monitoring/uptime-checks",
+   "quote": "The other uptime-check regions, EUROPE, SOUTH_AMERICA, and ASIA_PACIFIC, each have one checker."
+  },
+  {
+   "claim": "Un certificat expiré fait échouer le test",
+   "url": "https://docs.cloud.google.com/monitoring/uptime-checks",
+   "quote": "Uptime checks fail when a URL has an invalid certificate."
+  },
+  {
+   "claim": "Alerte avant l'expiration du certificat",
+   "url": "https://docs.cloud.google.com/monitoring/uptime-checks",
+   "quote": "to create an alerting policy that notifies you before your certificate expires"
   }
  ]
 }
