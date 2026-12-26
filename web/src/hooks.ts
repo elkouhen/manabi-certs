@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
-import { api, flushAnswers } from './api'
+import { api, flushAnswers, localDay } from './api'
+import { active } from './certs'
 import { t } from './lang'
 
 // Dernière version connue des pages de lecture : elles s'affichent tout de suite, puis se mettent à jour.
@@ -10,18 +11,20 @@ const reusable = (path: string) => /^(dashboard|topics|faq|path|topics\/[^?]+)$/
 /** À la connexion ou à la déconnexion : rien ne passe d'un compte à l'autre. */
 export const forget = () => seen.clear()
 
-export function useLoad<T>(path: string, fresh = false) {
-  const [data, setData] = useState<T | null>(() => (fresh ? null : ((seen.get(path) as T | undefined) ?? null)))
+/** Sans précision, pour la certification à l'écran. */
+export function useLoad<T>(path: string, fresh = false, cert = active()) {
+  const key = `${cert}:${path}`
+  const [data, setData] = useState<T | null>(() => (fresh ? null : ((seen.get(key) as T | undefined) ?? null)))
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     setError(null)
     // Les réponses en cours d'envoi d'abord, pour des chiffres à jour (4 s au plus).
     const sent = Promise.race([flushAnswers(), new Promise((r) => setTimeout(r, 4000))])
-    sent.then(() => api<T>(path)).then((next) => {
-      if (reusable(path)) seen.set(path, next)
+    sent.then(() => api<T>(path, 'GET', undefined, localDay(), cert)).then((next) => {
+      if (reusable(path)) seen.set(key, next)
       setData(next)
     }, (e: Error) => setError(e.message))
-  }, [path])
+  }, [path, key, cert])
   useEffect(load, [load])
   return { data, error, reload: load }
 }

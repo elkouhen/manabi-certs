@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { api, DOMAINS, localDay, savedSession, type Dashboard, type Plan } from './api'
-import { CertSwitch } from './cert'
+import { api, localDay, savedSession, type Dashboard, type Plan } from './api'
+import { CertSwitch, Elsewhere } from './cert'
+import { domain, sheet } from './certs'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
@@ -46,6 +47,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
               <span className="round"><Icon name="arrow" /></span>
             </button>
           )}
+          <Elsewhere />
           <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
           <button className="tile glass session quiet" onClick={() => go('parcours')}>
             <span>
@@ -82,9 +84,9 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
               {data.domains.map((d) => (
                 <li key={d.domain}>
                   <button className="outlook" onClick={() => go(`session/${d.domain}`)}
-                    aria-label={t(`S'entraîner : ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${DOMAINS[d.domain]!.name}, ${weather(d.mastery)}, ${d.mastery}% mastered`)}>
+                    aria-label={t(`S'entraîner : ${domain(d.domain).name}, ${weather(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${domain(d.domain).name}, ${weather(d.mastery)}, ${d.mastery}% mastered`)}>
                     <WeatherIcon mastery={d.mastery} />
-                    <span>{DOMAINS[d.domain]!.short}</span>
+                    <span>{domain(d.domain).short}</span>
                     <Meter value={d.mastery} />
                     <b>{percent(d.mastery)}</b>
                   </button>
@@ -123,7 +125,7 @@ function Welcome({ date, saved, go }: { date: string | null; saved: () => void; 
   return (
     <section className="tile glass">
       <h2>{t('Bienvenue', 'Welcome')}</h2>
-      <p>{t('Commence par dix questions, deux par domaine, pour situer ton niveau.', 'Start with ten questions, two per domain, to see where you stand.')}</p>
+      <p>{t(`Commence par ${2 * sheet().domains.length} questions, deux par domaine, pour situer ton niveau.`, `Start with ${2 * sheet().domains.length} questions, two per domain, to see where you stand.`)}</p>
       <button className="primary" onClick={() => go('session/niveau')}>{t('Faire le test de niveau', 'Take the placement test')}<Icon name="arrow" /></button>
       <a className="guide" href="#/programme">{t("Voir d'abord ce que l'examen attend", 'First see what the exam expects')}</a>
       {!date && (

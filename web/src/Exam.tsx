@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, DOMAINS, type Exam, type ExamSummary } from './api'
-import { CertSwitch } from './cert'
+import { api, type Exam, type ExamSummary } from './api'
+import { CertSwitch, useCert } from './cert'
+import { active, domain, sheet } from './certs'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
@@ -18,6 +19,8 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   const [busy, setBusy] = useState(false)
   const [short, setShort] = useState(false)
   const ready = useRef<HTMLDialogElement>(null)
+  const { full, short: brief } = sheet()
+  const label = (s: boolean) => { const e = s ? brief : full; return t(`${e.questions} questions en ${e.time}`, `${e.questions} questions in ${e.time}`) }
   if (error) return <Retry message={error} retry={reload} />
   const open = data?.find((e) => !e.submitted_at)
   const past = data?.filter((e) => e.submitted_at) ?? []
@@ -31,7 +34,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
     <main className="page" aria-busy={!data}>
       <CertSwitch />
       <h1>{t('Examen blanc', 'Practice exam')}</h1>
-      <p className="lead">{t("Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.", 'Same proportions as the SAP-C03 exam. Explanations come at the end.')}</p>
+      <p className="lead">{t(`Mêmes proportions qu'à l'examen ${sheet().name.split(' ').pop()}. Les corrections arrivent à la fin.`, `Same proportions as the ${sheet().name.split(' ').pop()} exam. Explanations come at the end.`)}</p>
       <LinkRow alone to="programme" title={t("Ce que l'examen attend", 'What the exam expects')} note={t('Programme, format et note', 'Syllabus, format and score')} />
       {data && (open
         ? <>
@@ -48,12 +51,12 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             <div className="formats">{[false, true].map((s) => (
               <button key={String(s)} className={`tile session ${s ? 'quiet' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
                 <span><span className="tile-title">{s ? t('Format court', 'Short format') : t('Examen complet', 'Full exam')}</span>
-                  <span>{s ? '25 questions' : '75 questions'}<br />{s ? t('1 heure', '1 hour') : t('3 heures', '3 hours')}</span></span>
+                  <span>{(s ? brief : full).questions} questions<br />{(s ? brief : full).time}</span></span>
                 <span className="round"><Icon name="arrow" /></span>
               </button>
             ))}</div>
             <dialog ref={ready} className="sheet" aria-label={t('Avant de commencer', 'Before you start')}>
-              <h2>{short ? t('25 questions en 1 heure', '25 questions in 1 hour') : t('75 questions en 3 heures', '75 questions in 3 hours')}</h2>
+              <h2>{label(short)}</h2>
               <ul className="plain">
                 <li>{t("Le chronomètre ne s'arrête pas, même si tu fermes l'app.", 'The timer does not stop, even if you close the app.')}</li>
                 <li>{t('Tu peux marquer une question et y revenir.', 'You can flag a question and come back to it.')}</li>
@@ -72,26 +75,32 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             {past.map((e) => (
               <li key={e.id}>
                 <button className="attempt" onClick={() => go(`examen/${e.id}`)}>
-                  <span className="between"><strong>{e.score}, {e.passed ? t('réussi', 'passed') : t('sous le seuil', 'below the pass mark')}</strong><span className="soft">{dateFormat.format(new Date(e.started_at))}{e.total < 75 && t(', court', ', short')}</span></span>
+                  <span className="between"><strong>{e.score}, {e.passed ? t('réussi', 'passed') : t('sous le seuil', 'below the pass mark')}</strong><span className="soft">{dateFormat.format(new Date(e.started_at))}{e.total < full.questions && t(', court', ', short')}</span></span>
                   <Scale score={e.score ?? 100} passed={!!e.passed} />
                 </button>
               </li>
             ))}
           </ul>
-          <p className="hint">{t('Le trait marque le seuil de 750 sur 1000.', 'The line marks the pass mark, 750 out of 1000.')}</p>
+          <p className="hint">{official() ? t('Le trait marque le seuil de 750 sur 1000.', 'The line marks the pass mark, 750 out of 1000.') : t('Le trait marque 750 sur 1000, le seuil choisi ici : Google ne publie pas le sien.', 'The line marks 750 out of 1000, the pass mark used here: Google does not publish its own.')}</p>
         </section>
       )}
     </main>
   )
 }
 
-const minutes = (e: ExamSummary) => ((Date.parse(e.deadline) - Date.parse(e.started_at)) / 60_000 > 90 ? t('3 heures', '3 hours') : t('1 heure', '1 hour'))
+const minutes = (e: ExamSummary) => (e.total < sheet().full.questions ? sheet().short : sheet().full).time
+/** Le seuil de 750 est celui d'AWS. */
+const official = () => active() === 'sap'
 
 export function ExamView({ id, go }: { id: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Exam>(`exams/${id}`)
   const [done, setDone] = useState<Exam | null>(null)
+  // Une adresse gardée d'avant un changement : l'examen dit lui-même de quelle certification il est.
+  const { cert, choose } = useCert()
+  const other = data && data.cert !== cert ? data.cert : null
+  useEffect(() => { if (other) choose(other) })
   if (error) return <Retry message={error} retry={reload} />
-  if (!data) return <main className="page" aria-busy="true"><p className="lead">{t("Chargement de l'examen…", 'Loading the exam…')}</p></main>
+  if (!data || other) return <main className="page" aria-busy="true"><p className="lead">{t("Chargement de l'examen…", 'Loading the exam…')}</p></main>
   const finished = done ?? (data.submitted_at ? data : null)
   return finished ? <Result exam={finished} go={go} /> : <Runner exam={data} go={go} onDone={setDone} />
 }
@@ -258,15 +267,15 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   return (
     <main className="page">
       <Horizon from={0} clear={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
-        <p><b className="figure">{exam.score}</b> {t('sur 1000, pour 750 requis', 'out of 1000, with 750 required')}</p>
+        <p><b className="figure">{exam.score}</b> {official() ? t('sur 1000, pour 750 requis', 'out of 1000, with 750 required') : t('sur 1000, pour 750 visés', 'out of 1000, with 750 as the target')}</p>
       </Horizon>
-      <p className="hint">{t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.')}</p>
+      <p className="hint">{official() ? t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.') : t("C'est une estimation : Google ne publie ni son barème ni son seuil.", 'This is an estimate: Google publishes neither its scoring nor its pass mark.')}</p>
       {weak && weak.correct < weak.total && (
         <section>
           <h2>{t('Et maintenant ?', 'What now?')}</h2>
           <p className="lead">{t(
-            `${DOMAINS[weak.domain]!.name} : ${plural(weak.total - weak.correct, 'erreur')} sur ${missed.length}. C'est là que tu as le plus à gagner.`,
-            `${DOMAINS[weak.domain]!.name}: ${weak.total - weak.correct} of your ${plural(missed.length, 'mistake')}. This is where you have the most to gain.`,
+            `${domain(weak.domain).name} : ${plural(weak.total - weak.correct, 'erreur')} sur ${missed.length}. C'est là que tu as le plus à gagner.`,
+            `${domain(weak.domain).name}: ${weak.total - weak.correct} of your ${plural(missed.length, 'mistake')}. This is where you have the most to gain.`,
           )}</p>
           <button className="primary" onClick={() => go(`session/${weak.domain}/examen/${exam.id}`)}>{t('Travailler ce domaine', 'Work on this domain')}<Icon name="arrow" /></button>
           <button className="secondary" onClick={() => go(`session/refaire/${missed.slice(0, 10).map((m) => m.q.id).join(',')}/examen/${exam.id}`)}>{t('Refaire', 'Redo')} {missed.length > 10 ? t('10 erreurs', '10 mistakes') : plural(missed.length, t('erreur', 'mistake'))}</button>
@@ -277,7 +286,7 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
         <ul className="tile list">
           {exam.by_domain?.map((d) => (
             <li key={d.domain} className="attempt">
-              <span className="between"><strong>{DOMAINS[d.domain]!.name}</strong><span className="soft">{d.correct} {t('sur', 'of')} {d.total}</span></span>
+              <span className="between"><strong>{domain(d.domain).name}</strong><span className="soft">{d.correct} {t('sur', 'of')} {d.total}</span></span>
               <Meter value={(100 * d.correct) / d.total} />
             </li>
           ))}

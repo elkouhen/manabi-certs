@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { active, type Cert } from './certs'
 import { lang, t, type Lang } from './lang'
 
 // Google revient avec l'erreur dans l'adresse : on la lit, puis on nettoie l'adresse.
@@ -12,14 +13,6 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
-
-export const DOMAINS: Record<number, { short: string; name: string }> = {
-  1: { short: 'Architecture', name: t('Architecture conçue pour le cloud', 'Architecture designed for the cloud') },
-  2: { short: t('Sécurité', 'Security'), name: t('Sécurité, conformité et gouvernance', 'Security, compliance and governance') },
-  3: { short: t('Coûts', 'Cost'), name: t('Optimisation des coûts', 'Cost optimization') },
-  4: { short: t('Résilience', 'Resilience'), name: t('Résilience, migration et continuité', 'Resilience, migration and continuity') },
-  5: { short: t('Opérations', 'Operations'), name: t('Excellence opérationnelle et automatisation', 'Operational excellence and automation') },
-}
 
 export type Domain = { domain: number; weight: number; total: number; seen: number; mastery: number }
 export type Dashboard = {
@@ -38,7 +31,8 @@ export type Dashboard = {
 /** Le programme du jour. */
 export type Plan = { cards: number; questions: number; next: Step | null; done: number; total: number }
 export type Card = { id: string; topic: string; name: string; kind: 'question' | 'number' | 'architecture'; front: string; back: string[] }
-export type Access = { admin: boolean; suspended: boolean }
+/** `cert` : dernière certification choisie. `pca` : Google Cloud a du contenu. */
+export type Access = { admin: boolean; suspended: boolean; cert: Cert; pca: boolean }
 export type Step = {
   stage: 'read' | 'memorize' | 'train'; read: boolean; known: number; cards: number; id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
 export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }
@@ -79,6 +73,7 @@ export type ExamSummary = {
   by_domain: { domain: number; correct: number; total: number }[] | null
 }
 export type Exam = ExamSummary & {
+  cert: Cert
   answers: Record<string, string[]>
   flagged: string[]
   seconds_left: number
@@ -99,7 +94,7 @@ export function localDay(date = new Date()): string {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
-export async function api<T>(path: string, method = 'GET', body?: unknown, day = localDay()): Promise<T> {
+export async function api<T>(path: string, method = 'GET', body?: unknown, day = localDay(), cert = active()): Promise<T> {
   const { data } = await supabase.auth.getSession()
   let response: Response
   try {
@@ -109,6 +104,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown, day =
         Authorization: `Bearer ${data.session?.access_token ?? ''}`,
         'x-today': day,
         'x-lang': lang,
+        'x-cert': cert,
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -177,12 +173,12 @@ export async function recordLearning(item: string, known: boolean) {
 }
 export const pendingCount = () => readPending().length
 
-// Session en cours, gardée sur l'appareil pour la reprendre dans la journée.
+// Session en cours, gardée sur l'appareil pour la reprendre dans la journée. Une par certification.
 export type Saved = { user: string; day: string; lang?: Lang; query: string; back: string; questions: Question[]; answers: string[][] }
-const SAVED = 'eclaircie.session'
+const SAVED = { sap: 'eclaircie.session', pca: 'eclaircie.session.pca' }
 export function savedSession(user: string): Saved | null {
   try {
-    const s: Saved | null = JSON.parse(localStorage.getItem(SAVED) ?? 'null')
+    const s: Saved | null = JSON.parse(localStorage.getItem(SAVED[active()]) ?? 'null')
     return s && s.user === user && s.day === localDay() ? s : null
   } catch {
     return null
@@ -190,7 +186,9 @@ export function savedSession(user: string): Saved | null {
 }
 export function saveSession(s: Omit<Saved, 'day' | 'lang'> | null) {
   try {
-    if (s) localStorage.setItem(SAVED, JSON.stringify({ ...s, day: localDay(), lang }))
-    else localStorage.removeItem(SAVED)
+    if (s) localStorage.setItem(SAVED[active()], JSON.stringify({ ...s, day: localDay(), lang }))
+    else localStorage.removeItem(SAVED[active()])
   } catch { /* stockage plein : la reprise est un confort, pas une nécessité */ }
 }
+/** À la déconnexion : aucune session ne reste sur l'appareil. */
+export const clearSessions = () => Object.values(SAVED).forEach((key) => localStorage.removeItem(key))

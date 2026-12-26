@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { DOMAINS, flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question } from './api'
+import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question } from './api'
+import { domain, sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { NextUp } from './Next'
@@ -120,7 +121,7 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
         </div>
         {questions.length > 1 && <span className="position" aria-hidden="true">{index + 1} {t('sur', 'of')} {questions.length}</span>}
       </div>
-      <p className="soft">{DOMAINS[q.domain]!.name}</p>
+      <p className="soft">{domain(q.domain).name}</p>
       <QuestionCard key={q.id} question={q} selected={answers[index] ?? selected} onSelect={setSelected} revealed={revealed} />
       <div className="dock">
         {revealed && (
@@ -162,7 +163,7 @@ function Done({ questions, answers, scope, again, go }: {
   const missed = results.filter((r) => !r.ok)
   const score = results.length - missed.length
   const title = score === questions.length ? t('Grand soleil', 'Full sun') : score >= 0.8 * questions.length ? t('Belles éclaircies', 'Sunny spells') : score >= 0.5 * questions.length ? t('Ça se dégage', 'Clearing up') : t('Le vent va tourner', 'The wind will turn')
-  const domains = Object.keys(DOMAINS).map(Number).map((d) => {
+  const domains = sheet().domains.map((_, i) => i + 1).map((d) => {
     const own = results.filter((r) => r.q.domain === d)
     return { d, right: own.filter((r) => r.ok).length, total: own.length }
   })
@@ -183,7 +184,7 @@ function Done({ questions, answers, scope, again, go }: {
       {waiting > 0 && <p className="error" role="status">{t('Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.', 'Some answers are not saved yet. They will be sent as soon as the network is back.')}</p>}
       {level && (
         <ul className="tile list">
-          {domains.map((x) => <li key={x.d} className="row-line"><strong>{DOMAINS[x.d]!.name}</strong><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
+          {domains.map((x) => <li key={x.d} className="row-line"><strong>{domain(x.d).name}</strong><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
         </ul>
       )}
       {missed.length > 0 && (
@@ -196,7 +197,7 @@ function Done({ questions, answers, scope, again, go }: {
       )}
       {guided && <NextUp go={go} again={again} />}
       {level && weak
-        ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>{t('Commencer par :', 'Start with:')} {DOMAINS[weak.d]!.short}<Icon name="arrow" /></button>
+        ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>{t('Commencer par :', 'Start with:')} {domain(weak.d).short}<Icon name="arrow" /></button>
         : missed.length > 0 && <button className={guided ? 'link' : 'primary'} onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>{missed.length > 1 ? t(`Refaire mes ${missed.length} erreurs`, `Redo my ${missed.length} mistakes`) : t('Refaire mon erreur', 'Redo my mistake')}{!guided && <Icon name="arrow" />}</button>}
       {!guided && <button className={missed.length ? 'secondary' : 'primary'} onClick={() => go(scope.back)}>{backLabel(scope.back)}</button>}
       {!level && !guided && scope.kind !== 'practice' && <button className="link" onClick={again}>{questions.length < 10 ? t('Recommencer', 'Start again') : t('Faire dix questions de plus', 'Do ten more questions')}</button>}

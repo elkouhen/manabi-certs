@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Confirm } from './Admin'
-import { api, flushAnswers, localDay, saveSession, supabase, type Dashboard } from './api'
+import { api, clearSessions, flushAnswers, localDay, supabase, type Dashboard } from './api'
+import { useCert } from './cert'
+import { sheet } from './certs'
 import { useLoad } from './hooks'
 import { t } from './lang'
 import { LangPicker } from './LangPicker'
@@ -11,6 +13,7 @@ import { LinkRow } from './ui'
 export function Profile({ email, admin }: { email: string; admin: boolean }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard', true)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  const { open } = useCert()
   const [leaving, setLeaving] = useState(false)
   if (error) return <Retry message={error} retry={reload} />
 
@@ -29,7 +32,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
       <LinkRow alone to="apropos" title={t("À propos d'Éclaircie", 'About Éclaircie')} note={t('La méthode, le contenu et les données', 'The method, the content and the data')} />
       {data && (
         <form key={data.exam_date ?? ''} onSubmit={(e) => { e.preventDefault(); save(String(new FormData(e.currentTarget).get('date'))) }}>
-          <label className="field">{t('Date de ton examen', 'Date of your exam')}
+          <label className="field">{t('Date de ton examen', 'Date of your exam')}{open && ` ${sheet().name}`}
             <input type="date" name="date" min={localDay()} defaultValue={data.exam_date ?? ''} required />
           </label>
           <button className="primary">{t('Enregistrer la date', 'Save the date')}</button>
@@ -60,12 +63,12 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
         <Confirm title={t('Supprimer ton compte ?', 'Delete your account?')} action={t('Supprimer mon compte', 'Delete my account')} close={() => setLeaving(false)}
           run={() => {
             setLeaving(false)
-            api('me', 'DELETE').then(() => { saveSession(null); return supabase.auth.signOut({ scope: 'local' }) }, (e: Error) => setStatus({ ok: false, text: e.message }))
+            api('me', 'DELETE').then(() => { clearSessions(); return supabase.auth.signOut({ scope: 'local' }) }, (e: Error) => setStatus({ ok: false, text: e.message }))
           }}>
           {t("Ton compte et toute ta progression seront effacés. C'est définitif.", 'Your account and all your progress will be erased. This cannot be undone.')}
         </Confirm>
       )}
-      <button className="secondary" onClick={() => void flushAnswers().finally(() => saveSession(null)).finally(() => supabase.auth.signOut({ scope: 'local' }))}>{t('Se déconnecter', 'Sign out')}</button>
+      <button className="secondary" onClick={() => void flushAnswers().finally(() => clearSessions()).finally(() => supabase.auth.signOut({ scope: 'local' }))}>{t('Se déconnecter', 'Sign out')}</button>
     </main>
   )
 }

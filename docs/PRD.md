@@ -67,10 +67,13 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 ### 6.2 bis Changer de certification
 - Un sélecteur en haut de l'accueil, de Questions, de la FAQ et de l'examen : AWS SAP-C03 ou Google Cloud PCA.
-- Le choix s'applique à ces quatre pages et reste d'une visite à l'autre, sur le même appareil.
+- Toute l'application suit ce choix, gardé avec le compte : il revient sur un autre appareil.
+- Chaque certification a sa préparation, ses révisions, ses services marqués, sa date d'examen, ses examens blancs et sa
+  session en cours. Seule la série de jours est commune.
+- Des révisions qui attendent dans l'autre certification sont signalées sur l'accueil.
 - Tant que le contenu Google Cloud est en préparation, seul l'administrateur voit le sélecteur. Il y trouve le programme
   et le format officiels de l'examen.
-- Une adresse vers un contenu AWS ramène à AWS.
+- Une adresse vers un service, une question ou un examen ramène à sa certification.
 
 ### 6.3 Parcours d'apprentissage
 - 31 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.

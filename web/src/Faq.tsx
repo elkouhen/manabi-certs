@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
+import { sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
@@ -190,12 +191,12 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       {part === 'retenir' && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
         <Numbers topic={topic} numbers={faq.numbers} />
-        <p className="hint">{t('Relevés dans la documentation AWS en décembre 2026.', 'Taken from the AWS documentation in December 2026.')}</p>
+        <p className="hint">{t(`Relevés dans la documentation ${sheet().vendor} en décembre 2026.`, `Taken from the ${sheet().vendor} documentation in December 2026.`)}</p>
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
       {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
       <section className="sources">
-        <h2>{t('Sur le site AWS', 'On the AWS website')}</h2>
+        <h2>{t(`Sur le site ${sheet().vendor}`, `On the ${sheet().vendor} website`)}</h2>
         <ul>
           {faq.aws_faqs.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{t(`FAQ ${f.name}`, `${f.name} FAQs`)}</a></li>)}
           <li><a href={faq.doc} target="_blank" rel="noreferrer">Documentation</a></li>
@@ -226,7 +227,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
     <>
       <ol>{a.flow.map((step, i) => <li key={i}>{step}</li>)}</ol>
       <p>{a.what}</p>
-      <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation AWS : ${a.name}`, `AWS documentation: ${a.name}`)}>{t('Documentation AWS', 'AWS documentation')}</a>
+      <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${a.name}`, `${sheet().vendor} documentation: ${a.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
       <WantMore topic={topic} label={a.name} text />
     </>
   )
@@ -254,7 +255,7 @@ function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) 
     <details className="more">
       <summary aria-label={t(`En savoir plus : ${o.name}`, `Learn more: ${o.name}`)}>{t('En savoir plus', 'Learn more')}</summary>
       <p>{o.more}</p>
-      <a href={o.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation AWS : ${o.name}`, `AWS documentation: ${o.name}`)}>{t('Documentation AWS', 'AWS documentation')}</a>
+      <a href={o.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${o.name}`, `${sheet().vendor} documentation: ${o.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
     </details>
   )
 }

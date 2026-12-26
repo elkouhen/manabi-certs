@@ -1,20 +1,15 @@
-import { DOMAINS as AWS_DOMAINS } from './api'
 import { CertSwitch } from './cert'
+import { CERTS, type Cert } from './certs'
 import { Sky } from './Sky'
-import { locale, t } from './lang'
+import { percent, t } from './lang'
 
 type Programme = { domains: { weight: number; name: string }[]; share: string; format: string[]; guide: { url: string; label: string } }
 
+const weighted = (cert: Cert, weights: number[]) => weights.map((weight, i) => ({ weight, name: CERTS[cert].domains[i]!.name }))
+
 // Guide officiel et page de l'examen, lus le 26 décembre 2026. Les poids sont approximatifs, comme dans le guide.
 const PCA: Programme = {
-  domains: [
-    { weight: 25, name: t("Concevoir et planifier l'architecture", 'Designing and planning the architecture') },
-    { weight: 17.5, name: t("Gérer et provisionner l'infrastructure", 'Managing and provisioning the infrastructure') },
-    { weight: 17.5, name: t('Sécurité et conformité', 'Security and compliance') },
-    { weight: 15, name: t('Analyser et optimiser les processus', 'Analyzing and optimizing processes') },
-    { weight: 12.5, name: t('Gérer la mise en œuvre', 'Managing implementation') },
-    { weight: 12.5, name: t("Excellence de la solution et de l'exploitation", 'Solution and operations excellence') },
-  ],
+  domains: weighted('pca', [25, 17.5, 17.5, 15, 12.5, 12.5]),
   share: t("Part approximative de chaque domaine dans l'examen.", 'Approximate share of each domain in the exam.'),
   format: [
     t('50 à 60 questions en 2 heures', '50 to 60 questions in 2 hours'),
@@ -27,7 +22,7 @@ const PCA: Programme = {
 
 // Guide officiel SAP-C03 et page de la certification, lus le 26 décembre 2026.
 const SAP: Programme = {
-  domains: [25, 25, 15, 15, 20].map((weight, i) => ({ weight, name: AWS_DOMAINS[i + 1]!.name })),
+  domains: weighted('sap', [25, 25, 15, 15, 20]),
   share: t('Part de chaque domaine dans les questions notées.', 'Share of each domain in the scored questions.'),
   format: [
     t('75 questions en 3 heures', '75 questions in 3 hours'),
@@ -40,7 +35,6 @@ const SAP: Programme = {
   ],
   guide: { url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html', label: t("Guide officiel d'AWS (en anglais)", 'Official AWS guide') },
 }
-const about = new Intl.NumberFormat(locale)
 
 const PAGES = {
   '': null,
@@ -80,19 +74,20 @@ export function Pca({ tab }: { tab: PcaTab }) {
   )
 }
 
-/** Ce que l'examen AWS attend. */
-export function SapProgramme() {
+/** Ce que l'examen attend. */
+export function ExamProgramme({ cert }: { cert: Cert }) {
+  const of = cert === 'pca' ? PCA : SAP
   return (
     <main className="home soon">
       <Sky clear={0} />
       <header>
         <a className="back" href="#/examen">{t('Examen', 'Exam')}</a>
-        <h1>AWS Solutions Architect Professional</h1>
-        <p>{t("Ce qu'AWS attend à l'examen SAP-C03 : concevoir des solutions complexes, et choisir la meilleure parmi plusieurs qui marchent.", 'What AWS expects in the SAP-C03 exam: design complex solutions, and pick the best among several that work.')}</p>
+        <h1>{cert === 'pca' ? 'Professional Cloud Architect' : 'AWS Solutions Architect Professional'}</h1>
+        <p>{cert === 'pca' ? t("Ce que Google attend à l'examen : traduire les besoins d'une entreprise en une architecture sûre, fiable et tenable dans la durée.", 'What Google expects in the exam: turn the needs of a business into an architecture that is secure, reliable and sustainable over time.') : t("Ce qu'AWS attend à l'examen SAP-C03 : concevoir des solutions complexes, et choisir la meilleure parmi plusieurs qui marchent.", 'What AWS expects in the SAP-C03 exam: design complex solutions, and pick the best among several that work.')}</p>
       </header>
       <div className="cols">
-        <div className="home-col"><Syllabus of={SAP} /></div>
-        <div className="home-col"><Format of={SAP} /></div>
+        <div className="home-col"><Syllabus of={of} /></div>
+        <div className="home-col"><Format of={of} /></div>
       </div>
     </main>
   )
@@ -104,7 +99,7 @@ function Syllabus({ of }: { of: Programme }) {
       <h2>{t('Au programme', 'What it covers')}</h2>
       <ol className="syllabus">
         {of.domains.map((d) => (
-          <li key={d.name} className="between"><span>{d.name}</span><b>{t(`${about.format(d.weight)} %`, `${d.weight}%`)}</b></li>
+          <li key={d.name} className="between"><span>{d.name}</span><b>{percent(d.weight)}</b></li>
         ))}
       </ol>
       <p className="soft">{of.share}</p>

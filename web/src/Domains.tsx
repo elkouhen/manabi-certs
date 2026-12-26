@@ -1,4 +1,5 @@
-import { DOMAINS, type Dashboard } from './api'
+import { type Dashboard } from './api'
+import { domain } from './certs'
 import { useLoad } from './hooks'
 import { Retry } from './Retry'
 import { weather, WeatherIcon } from './Sky'
@@ -18,7 +19,7 @@ export function Domains({ go }: { go: (to: string) => void }) {
           <button key={d.domain} className="tile domain" onClick={() => go(`session/${d.domain}/domaines`)}>
             <span className="domain-head">
               <WeatherIcon mastery={d.mastery} />
-              <span><strong>{DOMAINS[d.domain]!.name}</strong>{weather(d.mastery)}</span>
+              <span><strong>{domain(d.domain).name}</strong>{weather(d.mastery)}</span>
               <b>{percent(d.mastery)}</b>
             </span>
             <Meter value={d.mastery} />

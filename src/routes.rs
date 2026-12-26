@@ -319,7 +319,7 @@ async fn learn(user: User, Json(body): Json<LearnBody>) -> Result<Json<Value>> {
     Ok(Json(json!({ "due_on": row.due_on })))
 }
 
-/// Droits du compte connecté, et la dernière certification choisie.
+/// Droits du compte connecté, dernière certification choisie, et si Google Cloud a du contenu.
 async fn me(user: User) -> Result<Json<Value>> {
     let nothing = json!({});
     let (rights, profile) = tokio::try_join!(
@@ -328,6 +328,7 @@ async fn me(user: User) -> Result<Json<Value>> {
     )?;
     let mut me = rights.into_iter().next().ok_or(ApiError::NotFound)?;
     me["cert"] = profile.first().map_or(json!(Cert::default()), |p| p["cert"].clone());
+    me["pca"] = json!(bank::topics(Cert::Pca).next().is_some());
     Ok(Json(me))
 }
 
@@ -581,6 +582,7 @@ impl Exam {
     fn detail(&self) -> Value {
         let reveal = self.submitted_at.is_some();
         let mut out = self.summary();
+        out["cert"] = json!(self.cert);
         out["answers"] = json!(self.answers);
         out["flagged"] = json!(self.flagged);
         out["seconds_left"] = json!((self.deadline - Utc::now()).num_seconds().max(0));

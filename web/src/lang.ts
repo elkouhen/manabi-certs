@@ -25,4 +25,5 @@ export function setLang(next: Lang) {
 }
 
 export const locale = t('fr-FR', 'en-US')
-export const percent = (n: number) => t(`${n} %`, `${n}%`)
+const figure = new Intl.NumberFormat(locale)
+export const percent = (n: number) => t(`${figure.format(n)} %`, `${figure.format(n)}%`)
