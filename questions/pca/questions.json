@@ -541,7 +541,7 @@
   "domain": 3,
   "task": "3.1",
   "topic": "Clés à grande échelle",
-  "stem": "A company has 150 projects. A new rule requires that all new BigQuery datasets and Cloud Storage buckets use customer-managed keys from hardware modules, with regular rotation. The security team creates each key by hand and now needs two weeks to answer a request, so some teams skip the rule. The company wants the teams to work without waiting, and wants resources without such a key to be rejected. Which two actions should you take? (Select TWO.)",
+  "stem": "A company has 150 projects. A new rule requires that all new BigQuery tables and Cloud Storage buckets use customer-managed keys from hardware modules, with regular rotation. The security team creates each key by hand and now needs two weeks to answer a request, so some teams skip the rule. The company wants the teams to work without waiting, and wants resources without such a key to be rejected. Which two actions should you take? (Select TWO.)",
   "options": [
    {
     "id": "a",
@@ -571,7 +571,7 @@
     "id": "e",
     "ok": true,
     "text": "Set an organization policy constraint that rejects new resources of these services without a customer-managed key.",
-    "why": "La création sans clé échoue, dans tous les projets."
+    "why": "Une table ou un bucket créé sans clé est refusé, dans tous les projets."
    }
   ],
   "clues": [
@@ -2387,19 +2387,19 @@
   "domain": 2,
   "task": "2.4",
   "topic": "Commentaires à classer",
-  "stem": "A travel site wants to classify four million customer reviews by theme with Gemini. The reviews are in a BigQuery table, and the result must be in BigQuery by Monday morning. Today is Friday, and nobody reads the result before. A first test with one request per review reached the limit of requests per minute, and the estimated price is twice the budget. The team knows SQL and Python, and wants no server to manage. What should you do?",
+  "stem": "A travel site wants to classify four million customer reviews by theme with Gemini. The reviews are in a BigQuery table, and the result must be in BigQuery at the end of next week. Nobody reads the result before. A first test with one request per review reached the limit of requests per minute, and the estimated price is twice the budget. The team knows SQL and Python, and wants no server to manage. What should you do?",
   "options": [
    {
     "id": "a",
     "ok": true,
-    "text": "Submit a Gemini batch inference job that reads the reviews from BigQuery and writes the themes back to BigQuery.",
-    "why": "Le lot coûte moitié moins, évite la limite par minute et se passe de serveur."
+    "text": "Submit Gemini batch inference jobs that read the reviews from BigQuery and write the themes back to BigQuery.",
+    "why": "Les lots coûtent moitié moins, évitent la limite par minute et se passent de serveur."
    },
    {
     "id": "b",
     "ok": false,
     "text": "Buy Provisioned Throughput for a month, and send the requests in parallel from a managed instance group.",
-    "why": "Une capacité réservée se justifie pour un trafic régulier en direct, pas pour un travail d'un week-end."
+    "why": "Une capacité réservée se justifie pour un trafic régulier en direct, pas pour un travail unique."
    },
    {
     "id": "c",
@@ -2415,7 +2415,7 @@
    }
   ],
   "clues": [
-   "nobody reads the result before",
+   "Nobody reads the result before",
    "limit of requests per minute",
    "twice the budget"
   ],
@@ -2651,7 +2651,7 @@
     "id": "b",
     "ok": true,
     "text": "Run the Terraform configurations with Infrastructure Manager from the reviewed main branch of the repository.",
-    "why": "Un seul chemin, un état gardé et verrouillé par le service, et aucun serveur à tenir."
+    "why": "Un seul chemin, un état gardé par le service, et aucun serveur à tenir."
    },
    {
     "id": "c",
@@ -2879,8 +2879,8 @@
    {
     "id": "d",
     "ok": true,
-    "text": "Ship the archives with Transfer Appliance, then send the new films with Storage Transfer Service over the internet link.",
-    "why": "Le boîtier chiffré évite le lien trop petit. Les 100 Go par semaine passent, eux, très bien."
+    "text": "Ship the archives with two Transfer Appliances, then send the new films with Storage Transfer Service over the internet link.",
+    "why": "Deux boîtiers chiffrés, de 300 To au plus chacun, évitent le lien trop petit. Les 100 Go par semaine passent, eux, très bien."
    }
   ],
   "clues": [
@@ -2991,7 +2991,7 @@
     "id": "b",
     "ok": false,
     "text": "Move the 120 VMs to Spot VMs now, then buy commitments for the VMs that Compute Engine stops too often.",
-    "why": "La production serait interrompue sans prévenir, et les engagements ne couvrent pas les VM Spot."
+    "why": "La production pourrait être arrêtée à tout moment, avec un préavis très court, et les engagements ne couvrent pas les VM Spot."
    },
    {
     "id": "c",
@@ -3044,7 +3044,7 @@
     "id": "d",
     "ok": true,
     "text": "Turn on the detailed billing export to BigQuery now, and build the report by team from the exported data.",
-    "why": "L'export détaillé descend à la ressource et garde l'historique à partir de son activation."
+    "why": "L'export détaillé descend à la ressource et garde l'historique. Activé tard, il ne remonte pas loin."
    },
    {
     "id": "e",
