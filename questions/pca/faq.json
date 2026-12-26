@@ -4601,7 +4601,7 @@
     "group": "Observer",
     "name": "Cloud Monitoring",
     "what": "Métriques, tableaux de bord et alertes, sans rien installer pour la plupart des services.",
-    "more": "Une portée de métriques permet de voir plusieurs projets dans un seul tableau de bord. Pour la mémoire et le disque d'une VM, il faut l'agent Ops. Tes propres métriques, comme le nombre de commandes, valent souvent mieux que le processeur.",
+    "more": "Une portée de métriques permet de voir plusieurs projets dans un seul tableau de bord. Pour la mémoire et l'espace disque occupé d'une VM, il faut l'agent Ops. Tes propres métriques, comme le nombre de commandes, valent souvent mieux que le processeur.",
     "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
    },
    {
@@ -4643,7 +4643,7 @@
     "group": "Observer",
     "name": "Agent Ops",
     "what": "Un programme à installer sur une VM pour ses journaux et ses métriques internes.",
-    "more": "Sans lui, on ne voit ni la mémoire utilisée ni les journaux de l'application. Installe-le partout avec une règle plutôt qu'à la main. À l'examen, « la mémoire n'apparaît pas dans Monitoring » mène ici.",
+    "more": "Sans lui, il manque la mémoire vue par le système et les fichiers de journaux de la VM. Installe-le partout avec une règle plutôt qu'à la main. À l'examen, « la mémoire n'apparaît pas dans Monitoring » mène ici.",
     "doc": "https://docs.cloud.google.com/monitoring/agent/ops-agent"
    },
    {
@@ -4671,7 +4671,7 @@
     "group": "Journaux",
     "name": "Récepteur de journaux",
     "what": "Copie les journaux choisis vers une autre destination.",
-    "more": "BigQuery pour analyser, Cloud Storage pour archiver, Pub/Sub pour un outil externe, un autre bucket pour centraliser. Posé sur l'organisation, il prend tous les projets, même futurs. Donne à son compte le droit d'écrire dans la destination : oubli classique.",
+    "more": "BigQuery pour analyser, Cloud Storage pour archiver, Pub/Sub pour un outil externe, un autre bucket pour centraliser. Agrégé, au niveau de l'organisation, il prend tous les projets, même futurs. Donne à son compte le droit d'écrire dans la destination : oubli classique.",
     "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
    },
    {
@@ -4797,7 +4797,7 @@
    {
     "part": "assembler",
     "q": "Comment vérifier un plan de reprise ?",
-    "a": "Joue-le pour de vrai, chronomètre, compare au RTO et au RPO, puis corrige. Au moins une fois par an."
+    "a": "Joue-le pour de vrai, chronomètre, compare au RTO et au RPO, puis corrige. Recommence souvent, par exemple chaque trimestre."
    },
    {
     "part": "assembler",
@@ -5197,7 +5197,7 @@
    },
    {
     "value": "25 jours",
-    "what": "Moins que cela pour copier 300 To sur un Transfer Appliance déjà reçu."
+    "what": "Moins que cela pour recevoir un Transfer Appliance et y copier 300 To. Puis il faut le renvoyer."
    },
    {
     "value": "1 jour",
@@ -5258,7 +5258,7 @@
     "group": "Serveurs",
     "name": "Migrate to Containers",
     "what": "Transforme une VM en conteneur, sans réécrire l'application.",
-    "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une base de données ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
+    "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une grosse base très sollicitée ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
     "doc": "https://docs.cloud.google.com/migrate/containers/docs"
    },
    {
@@ -5461,7 +5461,7 @@
      "BigQuery",
      "Looker"
     ],
-    "what": "L'export garde le détail de chaque ressource. Active-le dès le premier jour : il ne remonte pas loin dans le passé.",
+    "what": "L'export détaillé descend à chaque ressource. Active-le dès le premier jour : il ne remonte pas loin dans le passé.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
    },
    {
@@ -5541,7 +5541,7 @@
     "group": "Limiter",
     "name": "Budget et alertes",
     "what": "Prévient quand la dépense, ou sa prévision, passe un seuil.",
-    "more": "Un budget d'alerte n'arrête rien : c'est le piège classique. Un plafond de dépense existe pour certains services et les met en pause. Sinon, l'alerte part dans Pub/Sub et ton code agit. Compte un délai de mesure.",
+    "more": "Un budget d'alerte n'arrête rien : c'est le piège classique. Un plafond de dépense existe pour certains services et les met en pause ; les disques et les VM, eux, continuent de coûter. Sinon, l'alerte part dans Pub/Sub et ton code agit. Compte un délai de mesure.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
    },
    {
