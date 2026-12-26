@@ -705,5 +705,216 @@
   "takeaway": "« Pourquoi ce paquet ne passe-t-il pas ? » : Connectivity Tests, avant toute capture.",
   "twist": "Et s'il fallait savoir quels flux coûtent le plus cher ? Les journaux de flux donneraient les volumes.",
   "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
+ },
+ {
+  "id": "p1-04",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Choisir où faire tourner",
+  "stem": "A travel company is moving a stateless booking API to Google Cloud. The API is already packaged as a container, and it is written in a language that needs a specific system library. Traffic is close to zero at night and grows thirty times within minutes when a promotion starts. The team has four developers, no Kubernetes experience, and wants to pay as little as possible when nobody uses the API. Which platform should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A regional GKE Standard cluster with the cluster autoscaler and the horizontal Pod autoscaler, with a minimum of one node in each zone.",
+    "why": "Un cluster à exploiter sans expérience de Kubernetes, et des nœuds payés toute la nuit."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A Cloud Run service that uses the existing container image, with request-based billing and the default setting of zero minimum instances.",
+    "why": "Il accepte n'importe quel conteneur, suit le pic et descend à zéro la nuit, sans serveur à gérer."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A managed instance group of Compute Engine VMs that run the container, with autoscaling on CPU use and at least two VMs in different zones.",
+    "why": "Des VM à maintenir, un démarrage plus lent face au pic, et au moins deux machines payées la nuit."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A set of Cloud Run functions, one for each API method, that the team rewrites in a language that the functions runtime supports.",
+    "why": "Réécrire l'API n'apporte rien : l'image existe déjà et Cloud Run la fait tourner telle quelle."
+   }
+  ],
+  "clues": [
+   "already packaged as a container",
+   "close to zero at night",
+   "no Kubernetes experience"
+  ],
+  "takeaway": "Conteneur sans état, trafic en dents de scie, petite équipe : Cloud Run.",
+  "twist": "Et si l'application gardait un état sur disque et demandait des opérateurs Kubernetes ? GKE deviendrait le bon choix.",
+  "doc": "https://docs.cloud.google.com/run/docs/fit-for-run"
+ },
+ {
+  "id": "p1-05",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Traitement long par lots",
+  "stem": "An insurance company converts about 40,000 scanned documents every night. Each document takes two minutes, and the documents do not depend on each other. The conversion program is a container that runs once and exits. The whole batch must finish in less than six hours, a failed document must be retried without starting the batch again, and the company does not want to manage servers. Which solution should you choose?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A Cloud Run service with a request timeout of 60 minutes, called once by Cloud Scheduler, that converts all of the documents in the same request.",
+    "why": "Une seule requête ne peut pas durer plus d'une heure, et le lot demande des centaines d'heures de calcul."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A Compute Engine VM with many vCPUs that starts every night with an instance schedule, converts the documents from a script, and then stops.",
+    "why": "Une seule machine à administrer, et un échec en cours de route reprend le script à la main."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A Cloud Run worker pool with a fixed number of instances that stays active all day and reads the names of the documents from a Pub/Sub subscription.",
+    "why": "Il resterait payé toute la journée pour un travail de nuit, et le programme devrait être réécrit pour lire une file."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "A Cloud Run job started by Cloud Scheduler, with the documents split between many parallel tasks and a number of retries set for each task.",
+    "why": "Les tâches se partagent le lot en parallèle, chacune est relancée seule, et tout s'arrête à la fin."
+   }
+  ],
+  "clues": [
+   "do not depend on each other",
+   "runs once and exits",
+   "retried without starting the batch again"
+  ],
+  "takeaway": "Un programme qui travaille puis s'arrête, découpable : job Cloud Run avec des tâches parallèles.",
+  "twist": "Et si chaque document devait être converti dès son arrivée ? Eventarc appellerait un service Cloud Run à chaque dépôt.",
+  "doc": "https://docs.cloud.google.com/run/docs/create-jobs"
+ },
+ {
+  "id": "p2-03",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Protéger un site public",
+  "stem": "A ticketing site runs on Cloud Run behind a global external Application Load Balancer. A Cloud Armor policy on the load balancer blocks SQL injection and limits the number of requests per client. During a test, the security team sends malicious requests to the run.app address of the service, and the requests reach the application. The site must stay public for customers. What should you do with the least effort?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Remove public access from the service, and grant the Cloud Run Invoker role to the identities of the customers who buy tickets on the site.",
+    "why": "Les clients n'ont pas d'identité IAM : le site public cesserait de marcher."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Add a filter to the code of the application that detects SQL injection, and limit the number of requests per client with a counter in Memorystore.",
+    "why": "Refaire Cloud Armor à la main, et l'adresse directe resterait ouverte."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Set the ingress of the service to internal and Cloud Load Balancing, so that requests from the internet must go through the load balancer.",
+    "why": "L'adresse directe refuse alors internet. Tout passe par le répartiteur, donc par Cloud Armor."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a VPC firewall rule that denies the traffic from the internet to the service, except for the IP address ranges of the load balancer.",
+    "why": "Un pare-feu VPC protège des VM. Il ne filtre pas l'adresse publique de Cloud Run."
+   }
+  ],
+  "clues": [
+   "run.app address",
+   "must stay public for customers",
+   "least effort"
+  ],
+  "takeaway": "Un répartiteur protège le site ? Ferme l'accès direct avec le réglage d'entrée de Cloud Run.",
+  "twist": "Et si le site ne servait qu'aux employés ? IAP activé sur le service demanderait la connexion.",
+  "doc": "https://docs.cloud.google.com/run/docs/securing/ingress"
+ },
+ {
+  "id": "p4-03",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Livraison progressive",
+  "stem": "A payment API runs on Cloud Run. Each release currently replaces the previous version for all users at once, and the last incident affected every customer for 40 minutes while the team rebuilt the old image. The team wants to test a new version on its own URL in production, expose it to a small part of the traffic, and return to the previous version within seconds. The team does not want to add another product. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Deploy each new revision with no traffic and a tag, test it at the address of the tag, then move the traffic by percentages between the revisions.",
+    "why": "L'étiquette donne l'adresse de test, les pourcentages limitent l'effet, et l'ancienne révision reste prête."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a second Cloud Run service for the new version, and change the DNS record of the API to its address when the tests are successful.",
+    "why": "Le DNS bascule tout le monde d'un coup, et le retour attend l'expiration des caches."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Keep the image of the previous version in Artifact Registry with an immutable tag, and deploy this image again if the error rate of the new version rises.",
+    "why": "On évite la reconstruction, mais chaque version touche toujours tous les clients d'un coup."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Set the maximum number of instances of the new revision to one, so that only a small part of the requests can reach the new version of the API.",
+    "why": "Un plafond d'instances ne partage pas le trafic : les requêtes en trop échoueraient."
+   }
+  ],
+  "clues": [
+   "on its own URL in production",
+   "small part of the traffic",
+   "within seconds"
+  ],
+  "takeaway": "Canari et retour immédiat sur Cloud Run : révision sans trafic, étiquette, puis pourcentages.",
+  "twist": "Et s'il fallait une approbation avant la production, sur trois environnements ? Cloud Deploy gérerait ces étapes.",
+  "doc": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+ },
+ {
+  "id": "p6-02",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Latence et base saturée",
+  "stem": "A Cloud Run service reads from a Cloud SQL database. The first requests each morning take eight seconds because the container needs time to start. When traffic rises quickly, the service creates hundreds of instances and the database refuses new connections. The service cannot be rewritten this quarter, and the database cannot be made larger. Which two changes should you make? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on session affinity, so that each user keeps the same instance and the service opens fewer connections to the database.",
+    "why": "L'affinité ne réduit pas le nombre d'instances, et elle n'est pas garantie."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Set a number of minimum instances, so that instances are ready before the first requests of the day arrive.",
+    "why": "Des instances prêtes suppriment l'attente du démarrage."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Set the concurrency to 1, so that each instance handles one request at a time and uses only one connection to the database.",
+    "why": "Il faudrait encore plus d'instances, donc au moins autant de connexions."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Set a maximum number of instances that matches the number of connections that the database can accept.",
+    "why": "Le plafond borne le total des connexions, sans toucher au code."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Raise the request timeout to 60 minutes, so that the requests can wait until the database accepts new connections again.",
+    "why": "Les requêtes attendraient plus longtemps, mais la base resterait saturée."
+   }
+  ],
+  "clues": [
+   "first requests each morning take eight seconds",
+   "hundreds of instances",
+   "cannot be rewritten"
+  ],
+  "takeaway": "Démarrage lent : instances minimales. Base saturée : instances maximales.",
+  "twist": "Et si le service devait servir encore plus de monde ? Un pool de connexions devant la base laisserait relever le plafond.",
+  "doc": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
  }
 ]

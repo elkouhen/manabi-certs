@@ -17556,6 +17556,838 @@
    "quote": "When this route is invoked, it calls a Lambda function that stores your connection ID in DynamoDB."
   }
  ],
+ "faq/gcp-iam/architectures/Administration de VM sans IP publique": [
+  {
+   "claim": "La VM n'a pas d'IP externe",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "Your VM instance doesn't require an external IP address for IAP TCP forwarding."
+  },
+  {
+   "claim": "SSH",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "You can connect to Linux instances that don't have an external IP address by tunneling SSH traffic through IAP."
+  },
+  {
+   "claim": "RDP",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "You can connect to Windows instances that don't have an external IP address by tunneling RDP traffic through IAP"
+  },
+  {
+   "claim": "IAP vérifie l'identité et le rôle",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "it can only be accessed through the proxy by principals, also known as users, who have the correct Identity and Access Management (IAM) (IAM) role"
+  },
+  {
+   "claim": "ni bastion",
+   "url": "https://docs.cloud.google.com/compute/docs/connect/ssh-best-practices/network-access",
+   "quote": "By acting as an intermediary between client devices and VMs, IAP TCP-forwarding performs functions that are commonly performed by bastion hosts or jump servers."
+  }
+ ],
+ "faq/gcp-iam/architectures/Déploiement GitHub sans clé": [
+  {
+   "claim": "Le jeton de GitHub est échangé contre un jeton Google de courte durée",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you can let workflows in that repository use their GitHub OIDC token to obtain short-lived Google Cloud credentials"
+  },
+  {
+   "claim": "Aucune clé de compte de service à stocker ni à renouveler",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "This approach helps you avoid the maintenance overhead and security risks of managing service account keys."
+  }
+ ],
+ "faq/gcp-iam/architectures/Employés sans compte Google": [
+  {
+   "claim": "L'employé se connecte chez son fournisseur habituel",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Users can then access Google Cloud using single sign-on (SSO), through your IdP."
+  },
+  {
+   "claim": "Rien n'est copié dans Google",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation federates identities from your IdP, so it doesn't store user accounts in Google Cloud."
+  },
+  {
+   "claim": "les rôles visent ses groupes",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "If you use this attribute to grant access in IAM, every member in the mapped groups is granted access."
+  }
+ ],
+ "faq/gcp-iam/intro": [
+  {
+   "claim": "Les rôles descendent aux enfants",
+   "url": "https://docs.cloud.google.com/iam/docs/overview",
+   "quote": "This means that granting a principal a role on a container resource gives the principal access to both the container resource and the resources in that container."
+  },
+  {
+   "claim": "Les rôles s'accordent sur l'organisation, un dossier, un projet ou une ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control",
+   "quote": "You can set allow policies at different levels of the resource hierarchy."
+  }
+ ],
+ "faq/gcp-iam/items/Comment donner accès à un bucket depuis une VM ?": [
+  {
+   "claim": "Attacher à la VM un compte de service",
+   "url": "https://docs.cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances",
+   "quote": "Google recommends that you attach a user-managed service account to the VM on which the application or workload is running."
+  },
+  {
+   "claim": "Donner Storage Object Viewer sur ce bucket",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "if you want to let your application's service account access objects in a Cloud Storage bucket, you can grant the service account the Storage Object Viewer role"
+  },
+  {
+   "claim": "Un compte dédié",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts",
+   "quote": "Create dedicated service accounts for each application, and avoid using default service accounts."
+  },
+  {
+   "claim": "Aucune clé à copier",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-creds",
+   "quote": "workloads on that instance can use the Cloud Client Libraries to access Google Cloud services"
+  }
+ ],
+ "faq/gcp-iam/items/Comment donner un droit GKE à un pod, sans clé ?": [
+  {
+   "claim": "Workload Identity Federation for GKE : le rôle IAM vise le compte de service Kubernetes",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+   "quote": "For example, you could give read permissions on a Cloud Storage bucket to all Pods that use the database-reader Kubernetes ServiceAccount."
+  }
+ ],
+ "faq/gcp-iam/items/Comment interdire les clés de compte de service partout ?": [
+  {
+   "claim": "La contrainte d'organisation bloque leur création, avec une exception pour les rares projets qui en ont besoin",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+   "quote": "Use organization policy constraints to prevent creating new service account keys, and allow exceptions only for projects that have demonstrated that they cannot use a more secure alternative."
+  },
+  {
+   "claim": "À la racine, la contrainte vaut partout",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "quote": "When an organization policy is set on a resource, all descendants of that resource inherit the organization policy by default."
+  }
+ ],
+ "faq/gcp-iam/items/Comment limiter les données à l'Europe ?": [
+  {
+   "claim": "La contrainte gcp.resourceLocations avec un groupe de lieux",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations",
+   "quote": "When setting up locations, you should use the in: prefix and a Value Group."
+  },
+  {
+   "claim": "Elle vaut pour les nouvelles ressources",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations",
+   "quote": "Services that support the resource location constraint are prevented from creating new resources in locations that would violate the constraint."
+  }
+ ],
+ "faq/gcp-iam/items/Comment savoir qui a lu des données ?": [
+  {
+   "claim": "Seul BigQuery écrit les journaux Data Access par défaut",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data."
+  },
+  {
+   "claim": "à activer avant l'incident",
+   "url": "https://docs.cloud.google.com/logging/docs/audit",
+   "quote": "To record Data Access audit logs for Google Cloud services other than BigQuery, you must explicitly enable them."
+  }
+ ],
+ "faq/gcp-iam/items/Comment séparer les tâches d'un administrateur ?": [
+  {
+   "claim": "Séparer les tâches entre des groupes différents",
+   "url": "https://docs.cloud.google.com/docs/security/security-best-practices-catalog/recommended-iam-groups",
+   "quote": "Configure your IAM roles to implement separation of duties within your environment and to align with your risk appetite and organizational structure."
+  },
+  {
+   "claim": "Aucun ne cumule les trois",
+   "url": "https://docs.cloud.google.com/kms/docs/separation-of-duties",
+   "quote": "Separation of duties is the concept of ensuring that one principal does not have all necessary permissions required to complete a malicious action."
+  }
+ ],
+ "faq/gcp-iam/items/Compte de service : identité ou ressource ?": [
+  {
+   "claim": "Il reçoit des rôles pour agir",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "This means that you can grant service accounts access to Google Cloud resources."
+  },
+  {
+   "claim": "D'autres reçoivent des rôles sur lui",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "This means that you can give other principals permission to access the service account."
+  }
+ ],
+ "faq/gcp-iam/items/Dans quel ordre IAM décide-t-il ?": [
+  {
+   "claim": "D'abord la limite d'accès du principal",
+   "url": "https://docs.cloud.google.com/iam/docs/policy-types",
+   "quote": "If the principal isn't eligible to access the resource, then IAM prevents them from accessing the resource."
+  },
+  {
+   "claim": "Puis les refus, avant les autorisations",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "This is because IAM always checks relevant deny policies before checking relevant allow policies."
+  },
+  {
+   "claim": "Un seul blocage suffit",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "When a principal is denied a permission, they can't do anything that requires that permission, regardless of the IAM roles they've been granted."
+  }
+ ],
+ "faq/gcp-iam/items/Label ou tag ?": [
+  {
+   "claim": "Label : trier et lire la facture",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Filter resources by label in Cloud Billing, export Cloud Billing data to BigQuery"
+  },
+  {
+   "claim": "Tag : porter une condition dans une politique",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Tags can be referenced by allow policy conditions and deny policy conditions"
+  },
+  {
+   "claim": "Tag : avec héritage",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "When a tag value is attached to a resource, by default, all descendants of the resource inherit the same tag value."
+  }
+ ],
+ "faq/gcp-iam/items/Où accorder un rôle ?": [
+  {
+   "claim": "Accorder au plus bas, sur la ressource si possible",
+   "url": "https://docs.cloud.google.com/iam/docs/using-iam-securely",
+   "quote": "Grant roles at the smallest scope needed."
+  },
+  {
+   "claim": "Un rôle sur un dossier ou l'organisation descend à tout ce qu'il contient",
+   "url": "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control",
+   "quote": "IAM roles granted at this level are inherited by all resources under the organization."
+  }
+ ],
+ "faq/gcp-iam/items/Policy Analyzer, Troubleshooter ou Simulator ?": [
+  {
+   "claim": "Analyzer : qui a accès",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/overview",
+   "quote": "lets you find out what principals have access to which Google Cloud resources based on your IAM allow policies"
+  },
+  {
+   "claim": "Troubleshooter : pourquoi cet accès est refusé",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/overview",
+   "quote": "Why isn't this user able to view the allow policy of this Cloud Storage bucket?"
+  },
+  {
+   "claim": "Simulator : l'effet d'un changement avant de le faire",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/overview",
+   "quote": "Each of these simulators lets you see how a change to a policy of that type would affect access for your principals before you commit to making the change."
+  }
+ ],
+ "faq/gcp-iam/items/Politique IAM ou politique d'organisation ?": [
+  {
+   "claim": "IAM : qui peut agir",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "quote": "Identity and Access Management focuses on who, and lets the administrator authorize who can take action on specific resources based on permissions."
+  },
+  {
+   "claim": "Politique d'organisation : quelles configurations sont permises",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "quote": "Organization Policy focuses on what, and lets the administrator set restrictions on specific resources to determine how they can be configured."
+  },
+  {
+   "claim": "Même pour un administrateur",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+   "quote": "Because neither the Owner (roles/owner) nor the Editor (roles/editor) role includes this permission, constraints can also be effective in non-production environments where some principals might have Owner or Editor access to projects."
+  }
+ ],
+ "faq/gcp-iam/items/Politique deny ou principal access boundary ?": [
+  {
+   "claim": "Deny bloque des permissions sur tes ressources",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "When a deny policy is attached to one of these resources, the principals in the policy can't use the specified permissions to access the resource, or any of the resource's descendants."
+  },
+  {
+   "claim": "La boundary empêche tes identités d'atteindre des ressources hors de la liste",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "If a principal is ineligible to access a resource, then their access to that resource is limited, regardless of the roles they've been granted."
+  }
+ ],
+ "faq/gcp-iam/items/Rôle prédéfini ou personnalisé ?": [
+  {
+   "claim": "Prédéfini d'abord : Google le maintient",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "We recommend that you prioritize using predefined roles because they're managed by Google and offer a balance of security and convenience."
+  },
+  {
+   "claim": "Personnalisé si aucun prédéfini ne convient au moindre privilège",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "If you need a role that closely adheres to the principle of least privilege, and you can't find a predefined role that fits your security requirements, use custom roles."
+  }
+ ],
+ "faq/gcp-iam/items/Un retrait de droit est-il immédiat ?": [
+  {
+   "claim": "Compte en général 2 minutes pour une politique, parfois 7 ou plus",
+   "url": "https://docs.cloud.google.com/iam/docs/access-change-propagation",
+   "quote": "Typically 2 minutes, potentially 7 minutes or longer"
+  },
+  {
+   "claim": "Jusqu'à des heures pour un groupe",
+   "url": "https://docs.cloud.google.com/iam/docs/access-change-propagation",
+   "quote": "Typically several minutes, potentially hours or longer"
+  }
+ ],
+ "faq/gcp-iam/items/Une nouvelle politique d'organisation corrige-t-elle l'existant ?": [
+  {
+   "claim": "En général non, une nouvelle politique d'organisation ne corrige pas l'existant",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "quote": "the application of new organization policies is usually not retroactive"
+  },
+  {
+   "claim": "Les ressources déjà en faute restent à corriger",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview",
+   "quote": "You will need to address this violation manually."
+  }
+ ],
+ "faq/gcp-iam/items/Workforce Identity Federation ou Google Cloud Directory Sync ?": [
+  {
+   "claim": "La fédération ne copie rien",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation federates identities from your IdP, so it doesn't store user accounts in Google Cloud."
+  },
+  {
+   "claim": "Directory Sync copie les comptes vers Cloud Identity",
+   "url": "https://docs.cloud.google.com/architecture/identity/federating-gcp-with-active-directory-synchronizing-user-accounts",
+   "quote": "This document shows you how to set up user and group provisioning between Active Directory and your Cloud Identity or Google Workspace account by using Google Cloud Directory Sync (GCDS)."
+  }
+ ],
+ "faq/gcp-iam/items/Workload ou Workforce Identity Federation ?": [
+  {
+   "claim": "Workload : des programmes hors de Google Cloud",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "Workload Identity Federation lets you grant on-premises or multicloud workloads access to Google Cloud resources by using federated identities instead of service account keys."
+  },
+  {
+   "claim": "Workforce : des personnes avec leur fournisseur habituel",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation lets you use your external IdP to authenticate your workforce"
+  }
+ ],
+ "faq/gcp-iam/items/À qui appartient un projet créé par un employé ?": [
+  {
+   "claim": "Le projet appartient à l'organisation et reste quand l'employé part",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "With an organization resource, your project resources belong to your organization, not to the employee who created them. This means that your organization retains project resources when an employee leaves the company."
+  }
+ ],
+ "faq/gcp-iam/numbers/L'usage observé au plus par le recommandeur IAM pour repérer les droits en trop.": [
+  {
+   "claim": "90 jours d'usage observés au plus",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "The maximum observation period for role recommendations is 90 days."
+  }
+ ],
+ "faq/gcp-iam/numbers/La conservation des journaux Admin Activity, dans le bucket _Required.": [
+  {
+   "claim": "400 jours de conservation dans le bucket _Required",
+   "url": "https://docs.cloud.google.com/logging/docs/store-log-entries",
+   "quote": "Log entries in this log bucket are retained for 400 days; you can't change this retention period."
+  }
+ ],
+ "faq/gcp-iam/numbers/La durée par défaut d'un jeton d'accès obtenu pour un compte de service.": [
+  {
+   "claim": "1 heure par défaut pour un jeton d'accès de compte de service",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-creds",
+   "quote": "By default, these tokens expire after 1 hour."
+  }
+ ],
+ "faq/gcp-iam/numbers/Le maximum de rôles personnalisés par projet, et autant pour l'organisation.": [
+  {
+   "claim": "300 rôles personnalisés par projet et autant par organisation",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "You can only create 300 per organization and 300 per project."
+  }
+ ],
+ "faq/gcp-iam/numbers/Le maximum par compte de service. Le mieux est de n'en créer aucune.": [
+  {
+   "claim": "10 clés au maximum par compte de service",
+   "url": "https://docs.cloud.google.com/iam/docs/keys-create-delete",
+   "quote": "A service account can have up to 10 keys."
+  },
+  {
+   "claim": "Le mieux est de n'en créer aucune",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts",
+   "quote": "We recommend that you avoid using service account keys whenever possible."
+  }
+ ],
+ "faq/gcp-iam/objects/Allow policy": [
+  {
+   "claim": "Une seule par ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/allow-policies",
+   "quote": "You can attach only one allow policy to each resource."
+  },
+  {
+   "claim": "les droits se cumulent avec ceux des parents",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "Allow policies are inherited by descendants, and allow policies at lower levels are additive."
+  },
+  {
+   "claim": "ajoute une politique deny pour retirer un droit hérité",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "allow policies can be superseded by deny policies, which let you restrict permissions at the project, folder, and organization level"
+  },
+  {
+   "claim": "écrire la politique entière avec setIamPolicy efface ce qui n'y figure plus",
+   "url": "https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access",
+   "quote": "Setting a new allow policy permanently overwrites the existing allow policy on the resource."
+  }
+ ],
+ "faq/gcp-iam/objects/Basic role": [
+  {
+   "claim": "Les trois actuels sont Reader, Writer et Admin ; Viewer, Editor et Owner sont les anciens",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "The basic roles in IAM are Admin (roles/admin), Writer (roles/writer), and Reader (roles/reader)."
+  },
+  {
+   "claim": "ils restent en service",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "Legacy basic roles are still actively maintained and available for use."
+  },
+  {
+   "claim": "les anciens n'acceptent pas de condition IAM",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "you can't add conditions to role bindings for legacy basic roles"
+  },
+  {
+   "claim": "des milliers de permissions ; à éviter en production",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "Basic roles include thousands of permissions across all Google Cloud services. In production environments, do not grant basic roles unless there is no alternative."
+  }
+ ],
+ "faq/gcp-iam/objects/Deny policy": [
+  {
+   "claim": "Interdit même au rôle Owner ; lue avant les allow",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "regardless of the IAM roles they've been granted. This is because IAM always checks relevant deny policies before checking relevant allow policies."
+  },
+  {
+   "claim": "se pose sur un projet, un dossier ou l'organisation, pas sur un bucket ou une VM",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "Each deny policy is attached to an organization, folder, or project."
+  },
+  {
+   "claim": "et descend",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "deny policies are inherited by all lower-level resources in that project, folder, or organization"
+  },
+  {
+   "claim": "exceptions possibles",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "The principals that are exempt from the deny rule."
+  },
+  {
+   "claim": "conditions sur les tags",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "You can use deny policies to deny permissions based on tags without adding an IAM Condition to every role grant."
+  },
+  {
+   "claim": "toutes les permissions ne sont pas prises en charge",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "Only some permissions can be denied."
+  }
+ ],
+ "faq/gcp-iam/objects/Folder": [
+  {
+   "claim": "Un groupe de projets ou de dossiers",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "Because folders can contain projects and other folders, each folder can then include subfolders to represent different teams."
+  },
+  {
+   "claim": "Il porte des politiques allow, deny et d'organisation",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "folder resources act as a policy inheritance point for allow, deny, and organization policies"
+  },
+  {
+   "claim": "Il sert à déléguer : le chef d'un service reçoit les droits sur son dossier",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "Folder resources let you delegate administration rights."
+  },
+  {
+   "claim": "Il faut une organisation pour en créer",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "An organization resource is required to use folders."
+  },
+  {
+   "claim": "des dossiers par filiale quand les règles diffèrent",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "Your business has different regulatory and compliance standards for regions or subsidiaries."
+  },
+  {
+   "claim": "par environnement quand production et développement diffèrent",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "You have separate application environments that have different policy and administration requirements."
+  }
+ ],
+ "faq/gcp-iam/objects/Google group": [
+  {
+   "claim": "On donne les rôles au groupe, pas aux personnes",
+   "url": "https://docs.cloud.google.com/iam/docs/using-iam-securely",
+   "quote": "Grant roles to groups instead of individual users when possible. It is easier to update the members of a group than to update the principals in your allow policies."
+  },
+  {
+   "claim": "quelques minutes à se propager, parfois des heures",
+   "url": "https://docs.cloud.google.com/iam/docs/access-change-propagation",
+   "quote": "Typically several minutes, potentially hours or longer"
+  },
+  {
+   "claim": "Pour couper un accès, ne compte pas seulement sur le groupe",
+   "url": "https://docs.cloud.google.com/iam/docs/access-change-propagation",
+   "quote": "In general, adding a principal to a group propagates faster than removing a principal from a group."
+  }
+ ],
+ "faq/gcp-iam/objects/IAM condition": [
+  {
+   "claim": "s'écrit sur la liaison entre une identité et un rôle ; accès qui expire à une date",
+   "url": "https://docs.cloud.google.com/iam/docs/allow-policies",
+   "quote": "The role binding in the allow policy is conditional; it grants the role to the prod-dev group"
+  },
+  {
+   "claim": "un rôle limité aux ressources qui portent un tag",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview",
+   "quote": "Tags can be referenced by allow policy conditions and deny policy conditions"
+  },
+  {
+   "claim": "une liaison sans condition pour le même rôle l'emporte",
+   "url": "https://docs.cloud.google.com/iam/docs/allow-policies",
+   "quote": "If a principal is bound to a role, and the role binding does not have a condition, then the principal always has that role."
+  },
+  {
+   "claim": "Les anciens rôles de base ne l'acceptent pas",
+   "url": "https://docs.cloud.google.com/iam/docs/conditions-overview",
+   "quote": "You cannot use conditions when you grant legacy basic roles, including Owner (roles/owner), Editor (roles/editor), and Viewer (roles/viewer)."
+  }
+ ],
+ "faq/gcp-iam/objects/IAM recommender": [
+  {
+   "claim": "retirer ou réduire les rôles trop larges ; moindre privilège",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "Each role recommendation suggests that you remove or replace a role that gives your principals excess permissions."
+  },
+  {
+   "claim": "sur 90 jours au plus",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+   "quote": "The maximum observation period for role recommendations is 90 days."
+  },
+  {
+   "claim": "Policy Simulator rejoue les accès récents contre la nouvelle politique",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/iam-simulator-overview",
+   "quote": "Replays the access attempts again using the proposed allow policy"
+  }
+ ],
+ "faq/gcp-iam/objects/Identity-Aware Proxy (IAP)": [
+  {
+   "claim": "vérifie la connexion et le rôle IAM, sans VPN",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "When a user tries to access an IAP-secured resource, IAP performs authentication and authorization checks."
+  },
+  {
+   "claim": "sans VPN",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "they're subject to the fine-grained access controls implemented by the product in use without requiring a VPN"
+  },
+  {
+   "claim": "une machine sans IP externe",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "enable administrative access to VM instances that either don't have external IP addresses or don't permit direct access over the internet"
+  },
+  {
+   "claim": "la plage 35.235.240.0/20",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "allows ingress traffic from the IP range 35.235.240.0/20. This range contains all IP addresses that IAP uses for TCP forwarding."
+  },
+  {
+   "claim": "qui atteint la VM par un autre chemin contourne IAP",
+   "url": "https://docs.cloud.google.com/iap/docs/concepts-overview",
+   "quote": "users who can access the application-serving port of the virtual machine (VM) can bypass IAP authentication"
+  }
+ ],
+ "faq/gcp-iam/objects/Organization": [
+  {
+   "claim": "liée à un compte Google Workspace ou Cloud Identity, et un seul",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "A Google Workspace or Cloud Identity account can be associated with exactly one organization resource."
+  },
+  {
+   "claim": "Les projets lui appartiennent, pas à l'employé",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "With an organization resource, your project resources belong to your organization, not to the employee who created them."
+  },
+  {
+   "claim": "un droit de l'équipe réseau se donne ici",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "you can grant the Network Admin role to your networking team at the organization level"
+  },
+  {
+   "claim": "un rôle accordé ici descend partout",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "are inherited by every resource in the organization"
+  },
+  {
+   "claim": "une politique allow plus bas ne peut pas le retirer",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "Allow policies are inherited by descendants, and allow policies at lower levels are additive."
+  }
+ ],
+ "faq/gcp-iam/objects/Policy Troubleshooter": [
+  {
+   "claim": "Tu donnes l'identité, la ressource et la permission ; il lit les politiques allow et deny",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "Given a principal, a resource, and a permission, Policy Troubleshooter examines the allow policies, deny policies, and Principal Access Boundary (PAB) policies that impact the principal's access."
+  },
+  {
+   "claim": "montre celle qui décide",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "It also lists the relevant policies and explains how they affect the principal's access."
+  },
+  {
+   "claim": "Policy Analyzer : qui a accès",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/policy-analyzer-overview",
+   "quote": "lets you find out which principals (for example, users, service accounts, groups, and domains) have what access to which Google Cloud resources"
+  },
+  {
+   "claim": "Policy Simulator : que se passe-t-il si je change",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/iam-simulator-overview",
+   "quote": "lets you see how a change to an allow policy might affect a principal's access before you commit to making the change"
+  },
+  {
+   "claim": "il ne voit pas les refus de VPC Service Controls",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "It also does not diagnose access issues related to VPC Service Controls."
+  }
+ ],
+ "faq/gcp-iam/objects/Predefined role": [
+  {
+   "claim": "tenu à jour par Google, qui ajoute les nouvelles permissions",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "are maintained by Google, and are updated automatically when new permissions, features, or services are added to Google Cloud"
+  },
+  {
+   "claim": "le choix par défaut",
+   "url": "https://docs.cloud.google.com/iam/docs/choose-role-type",
+   "quote": "Generally, we recommend that you use predefined roles instead of basic or custom roles."
+  },
+  {
+   "claim": "accorde-le au plus bas",
+   "url": "https://docs.cloud.google.com/iam/docs/using-iam-securely",
+   "quote": "Grant roles at the smallest scope needed."
+  },
+  {
+   "claim": "donné à un groupe",
+   "url": "https://docs.cloud.google.com/iam/docs/using-iam-securely",
+   "quote": "Grant roles to groups instead of individual users when possible."
+  }
+ ],
+ "faq/gcp-iam/objects/Project": [
+  {
+   "claim": "API activées, facturation, droits",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+   "quote": "It is essential for creating, enabling, and using all Google Cloud services, managing APIs, enabling billing, adding and removing collaborators, and managing permissions."
+  },
+  {
+   "claim": "un nom modifiable",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
+   "quote": "You can edit the project name at any time during or after project creation."
+  },
+  {
+   "claim": "un identifiant unique au monde",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
+   "quote": "A globally unique identifier for your project."
+  },
+  {
+   "claim": "un numéro attribué par Google",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects",
+   "quote": "A project number is an automatically generated unique identifier for your project."
+  },
+  {
+   "claim": "Un projet supprimé reste récupérable 30 jours",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects",
+   "quote": "Project owners can restore a deleted project within the 30-day recovery period that begins when the project is shut down."
+  },
+  {
+   "claim": "séparer production et développement veut dire des projets différents",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+   "quote": "projects can be used to segregate environments (for example, production vs. staging) and teams from each other"
+  }
+ ],
+ "faq/gcp-iam/objects/Service account impersonation": [
+  {
+   "claim": "Il faut le rôle Service Account Token Creator",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "The Service Account Token Creator role (roles/iam.serviceAccountTokenCreator) lets principals create short-lived credentials for a service account."
+  },
+  {
+   "claim": "un jeton d'une heure par défaut",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-creds",
+   "quote": "By default, these tokens expire after 1 hour."
+  },
+  {
+   "claim": "le journal montre la plupart du temps les deux identités",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-impersonation",
+   "quote": "most audit logs include both their identity and the identity of the service account they're impersonating"
+  },
+  {
+   "claim": "Utile pour tester en local",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-impersonation",
+   "quote": "You can also use impersonation to locally develop applications that can only run as a service account"
+  },
+  {
+   "claim": "Service Account User permet d'attacher le compte",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "The Service Account User role (roles/iam.serviceAccountUser) lets a principal attach a service account to a resource."
+  },
+  {
+   "claim": "pas de créer un jeton",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-permissions",
+   "quote": "This role does not allow principals to create short-lived credentials for service accounts"
+  }
+ ],
+ "faq/gcp-iam/objects/Service account key": [
+  {
+   "claim": "Par défaut, elle n'expire jamais : elle marche jusqu'à sa suppression",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+   "quote": "By default, service account keys that you create and download from IAM don't have an expiry time and stay valid until you delete them."
+  },
+  {
+   "claim": "Le dernier recours",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-creds",
+   "quote": "You should choose a more secure alternative to service account keys whenever possible."
+  },
+  {
+   "claim": "Dans Google Cloud, attache le compte à la ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "The most common way to let an application authenticate as a service account is to attach a service account to the resource running the application."
+  },
+  {
+   "claim": "Dehors, utilise Workload Identity Federation",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts",
+   "quote": "configure Workload Identity Federation to let applications running on-premises or on other cloud providers use a service account"
+  },
+  {
+   "claim": "Les organisations créées depuis le 3 mai 2024 en bloquent la création par défaut",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations",
+   "quote": "Google Cloud security baseline constraints are enforced for all organizations created on or after May 3, 2024."
+  }
+ ],
+ "faq/gcp-iam/objects/Service account": [
+  {
+   "claim": "une identité",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "Service accounts are principals. This means that you can grant service accounts access to Google Cloud resources."
+  },
+  {
+   "claim": "et une ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "However, service accounts are also resources. This means that you can give other principals permission to access the service account."
+  },
+  {
+   "claim": "un compte par application ; n'utilise pas le compte par défaut",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts",
+   "quote": "Create dedicated service accounts for each application, and avoid using default service accounts."
+  },
+  {
+   "claim": "attache-le à la VM",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "The most common way to let an application authenticate as a service account is to attach a service account to the resource running the application."
+  },
+  {
+   "claim": "le compte par défaut peut avoir reçu Editor",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts",
+   "quote": "Depending on your organization policy configuration, these service accounts might be automatically granted the Editor role (roles/editor) on your Google Cloud project"
+  }
+ ],
+ "faq/gcp-iam/objects/Service agent": [
+  {
+   "claim": "créé et géré par Google, pour qu'un service agisse à ta place",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "Service accounts that are created and managed by Google Cloud, and that allow services to access resources on your behalf."
+  },
+  {
+   "claim": "apparaît après l'activation d'une API",
+   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
+   "quote": "Google Cloud creates the service agent at some point after you activate and use the API"
+  },
+  {
+   "claim": "reçoit seul le rôle",
+   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
+   "quote": "When the service agent is created, Google Cloud grants this role automatically."
+  },
+  {
+   "claim": "lui donner accès à ta clé Cloud KMS",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys",
+   "quote": "Once you give the service agent access to an encryption key, that service agent encrypts"
+  },
+  {
+   "claim": "Ne donne jamais un rôle d'agent de service à une personne",
+   "url": "https://docs.cloud.google.com/iam/docs/service-agents",
+   "quote": "Do not grant service agent roles to any principals except service agents."
+  },
+  {
+   "claim": "ne retire pas le sien : le service cesserait de marcher",
+   "url": "https://docs.cloud.google.com/compute/docs/access/service-accounts",
+   "quote": "this will cause managed instance groups and autoscaling to stop working"
+  }
+ ],
+ "faq/gcp-iam/objects/Workforce Identity Federation": [
+  {
+   "claim": "Connecte des personnes avec ton fournisseur d'identité",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation lets you use your external IdP to authenticate your workforce"
+  },
+  {
+   "claim": "sans compte Google ; rien à synchroniser",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "you don't need to use tools to synchronize user identities from your IdP to Google-managed identities that require Google Accounts"
+  },
+  {
+   "claim": "contrairement à Google Cloud Directory Sync",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "you don't need to use Cloud Identity's Google Cloud Directory Sync (GCDS)"
+  },
+  {
+   "claim": "Le pool se crée au niveau de l'organisation",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Pools are configured at the Google Cloud organization level"
+  },
+  {
+   "claim": "les rôles peuvent viser les groupes",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "If you use this attribute to grant access in IAM, every member in the mapped groups is granted access."
+  },
+  {
+   "claim": "workload pour les programmes",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "For automated workloads, use Workload Identity Federation."
+  }
+ ],
+ "faq/gcp-iam/objects/Workload Identity Federation": [
+  {
+   "claim": "AWS, Azure ; OIDC ou SAML",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "Use Workload Identity Federation to let your workloads access resources from AWS or Azure, X.509 Certificates, Active Directory, Deployment pipelines, or OIDC or SAML providers."
+  },
+  {
+   "claim": "Un pool décrit les identités externes",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "A workload identity pool is an entity that lets you manage external identities."
+  },
+  {
+   "claim": "un jeton Google de courte durée",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "obtain a short-lived OAuth 2.0 access token"
+  },
+  {
+   "claim": "un pool par environnement externe",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+   "quote": "we recommend creating a new pool for each non-Google Cloud environment that needs to access Google Cloud resources"
+  },
+  {
+   "claim": "pour GitHub, ajoute une condition",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you must use an attribute condition that restricts access to tokens issued by your GitHub organization, GitLab group, or HCP Terraform organization"
+  }
+ ],
  "faq/hybride/architectures/Direct Connect chiffré": [
   {
    "claim": "Direct Connect ne chiffre pas par défaut",
@@ -36044,6 +36876,128 @@
    "claim": "chevauchement : pas de Transit Gateway",
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "A transit gateway doesn't support routing between VPCs with identical CIDRs"
+  }
+ ],
+ "p1-01": [
+  {
+   "claim": "Un dossier par filiale convient à des filiales issues d'acquisitions, aux règles propres",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "This hierarchy uses subsidiaries or regions as the highest folder level in the resource hierarchy."
+  },
+  {
+   "claim": "Chaque filiale gère les accès à ses projets",
+   "url": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy",
+   "quote": "Each subsidiary uses IAM to restrict access to their projects and Google Cloud resources."
+  },
+  {
+   "claim": "Les rôles de lecture posés sur l'organisation descendent partout",
+   "url": "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control",
+   "quote": "IAM roles granted at this level are inherited by all resources under the organization."
+  }
+ ],
+ "p3-01": [
+  {
+   "claim": "Une politique deny l'emporte sur tout rôle, Owner compris",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "With deny policies, you can define deny rules that prevent certain principals from using certain permissions, regardless of the roles they're granted."
+  },
+  {
+   "claim": "Posée sur l'organisation, elle vaut pour tous les projets, futurs compris",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "When you attach a deny policy to a project, folder, or organization, the policy is also effective for all resources inside that project, folder, or organization."
+  },
+  {
+   "claim": "Un groupe peut être exempté",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "These principals are not denied the specified permissions even if they are listed in deniedPrincipals, or are part of a group listed in deniedPrincipals."
+  },
+  {
+   "claim": "Les politiques allow s'additionnent",
+   "url": "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control",
+   "quote": "The effective allow policy for a resource is the union of the allow policy set at that resource and the allow policy inherited from its parent."
+  }
+ ],
+ "p3-02": [
+  {
+   "claim": "Le jeton OIDC de GitHub est échangé contre un jeton court, sans clé",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you can let workflows in that repository use their GitHub OIDC token to obtain short-lived Google Cloud credentials."
+  },
+  {
+   "claim": "La condition d'attribut filtre les jetons acceptés",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "If the attribute condition evaluates to true for a given credential, the credential is accepted."
+  },
+  {
+   "claim": "Workforce sert aux personnes, Workload aux programmes",
+   "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+   "quote": "Workforce Identity Federation federates user identities whereas Workload Identity Federation federates workload identities."
+  }
+ ],
+ "p3-03": [
+  {
+   "claim": "Hors de la liste, un rôle accordé par un tiers ne sert à rien",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "If a principal is ineligible to access a resource, then their access to that resource is limited, regardless of the roles they've been granted."
+  },
+  {
+   "claim": "La boundary se lie à un ensemble qui contient les employés",
+   "url": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies",
+   "quote": "Contains all identities in the specified Google Workspace domain."
+  },
+  {
+   "claim": "Le partage restreint au domaine protège l'organisation contre les identités externes, pas l'inverse",
+   "url": "https://docs.cloud.google.com/organization-policy/restrict-domains",
+   "quote": "only principals that belong to allowed domains or organizations can be granted IAM roles in your Google Cloud organization."
+  },
+  {
+   "claim": "Une politique deny ne vaut que sous son point d'attache",
+   "url": "https://docs.cloud.google.com/iam/docs/deny-overview",
+   "quote": "the principals in the policy can't use the specified permissions to access the resource, or any of the resource's descendants."
+  }
+ ],
+ "p4-01": [
+  {
+   "claim": "Policy Troubleshooter examine les politiques allow et deny",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "Given a principal, a resource, and a permission, Policy Troubleshooter examines the allow policies, deny policies, and Principal Access Boundary (PAB) policies that impact the principal's access."
+  },
+  {
+   "claim": "Il montre la politique en cause",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "It also lists the relevant policies and explains how they affect the principal's access."
+  },
+  {
+   "claim": "Il ne voit pas VPC Service Controls",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access",
+   "quote": "To troubleshoot issues with VPC Service Controls, use the VPC Service Controls violation analyzer."
+  },
+  {
+   "claim": "Le simulateur montre l'effet d'un changement, sur les accès des 90 derniers jours",
+   "url": "https://docs.cloud.google.com/policy-intelligence/docs/iam-simulator-overview",
+   "quote": "Policy Simulator determines which access attempts from the last 90 days have different results under the proposed allow policy and the current allow policy."
+  }
+ ],
+ "p5-01": [
+  {
+   "claim": "Token Creator permet l'impersonation",
+   "url": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation",
+   "quote": "This predefined role contains the iam.serviceAccounts.getAccessToken permission, which is required to impersonate a service account."
+  },
+  {
+   "claim": "L'impersonation alimente les identifiants locaux par défaut de l'application",
+   "url": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation",
+   "quote": "You can use service account impersonation to set up a local Application Default Credentials (ADC) file."
+  },
+  {
+   "claim": "Service Account User sert à attacher le compte à une ressource",
+   "url": "https://docs.cloud.google.com/iam/docs/service-account-overview",
+   "quote": "you could grant a user the Service Account User role (roles/iam.serviceAccountUser) on a service account to let the user attach that service account to resources."
+  },
+  {
+   "claim": "Editor donne des milliers de permissions",
+   "url": "https://docs.cloud.google.com/iam/docs/roles-overview",
+   "quote": "Basic roles include thousands of permissions across all Google Cloud services."
   }
  ]
 }

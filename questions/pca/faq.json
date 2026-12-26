@@ -86,7 +86,7 @@
     "group": "Hiérarchie",
     "name": "Project",
     "what": "L'unité de base : API activées, facturation, droits et ressources.",
-    "more": "Il a un nom modifiable, un identifiant unique au monde et un numéro attribué par Google. Presque toute ressource vit dans un projet. À l'examen, séparer production et développement veut dire des projets différents, pas des réseaux différents dans le même projet. Un projet supprimé reste récupérable 30 jours.",
+    "more": "Il a un nom modifiable, un identifiant unique au monde et un numéro attribué par Google. Presque toute ressource vit dans un projet. À l'examen, séparer production et développement veut dire des projets différents, pas des réseaux différents dans le même projet. Un projet supprimé reste récupérable 30 jours, mais certaines données, dans Cloud Storage par exemple, peuvent partir plus tôt.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"
    },
    {
@@ -170,7 +170,7 @@
     "group": "Identités",
     "name": "Service agent",
     "what": "Un compte de service créé et géré par Google, pour qu'un service agisse à ta place.",
-    "more": "Il apparaît après l'activation d'une API et reçoit seul le rôle dont il a besoin. Exemple : il faut lui donner accès à ta clé Cloud KMS pour qu'un service chiffre avec elle. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
+    "more": "Il apparaît après l'activation d'une API et reçoit seul le rôle dont il a besoin. Un droit reste à donner à la main : l'accès à ta clé Cloud KMS, pour qu'un service chiffre avec elle. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-agents"
    },
    {
@@ -694,6 +694,354 @@
     "part": "retenir",
     "q": "Un projet peut-il être dans deux périmètres ?",
     "a": "Non, un seul. Pour échanger entre deux périmètres, écris des règles d'entrée et de sortie."
+   }
+  ]
+ },
+ "gcp-run": {
+  "intro": "Fait tourner un conteneur sans serveur ni cluster à gérer. Il ajoute des instances avec le trafic et descend à zéro quand il n'y en a plus.",
+  "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+  "architectures": [
+   {
+    "name": "Site web mondial",
+    "flow": [
+     "Utilisateurs",
+     "Répartiteur externe mondial",
+     "Cloud Run, deux régions",
+     "Spanner"
+    ],
+    "what": "Chaque utilisateur va vers la région la plus proche. Cloud Run est régional : c'est le répartiteur de charge qui réunit les régions.",
+    "doc": "https://docs.cloud.google.com/run/docs/multiple-regions"
+   },
+   {
+    "name": "Traiter un fichier dès son arrivée",
+    "flow": [
+     "Cloud Storage",
+     "Eventarc",
+     "Cloud Run",
+     "BigQuery"
+    ],
+    "what": "Le dépôt d'un fichier déclenche le service. Sans fichier, aucune instance ne tourne et rien n'est facturé.",
+    "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
+   },
+   {
+    "name": "Traitement de nuit",
+    "flow": [
+     "Cloud Scheduler",
+     "Job Cloud Run",
+     "Tâches en parallèle",
+     "Cloud Storage"
+    ],
+    "what": "Le job découpe le travail en tâches indépendantes, puis s'arrête. Pas de serveur à garder allumé pour une heure par nuit.",
+    "doc": "https://docs.cloud.google.com/run/docs/create-jobs"
+   },
+   {
+    "name": "Application interne avec base privée",
+    "flow": [
+     "Identity-Aware Proxy",
+     "Cloud Run",
+     "Direct VPC egress",
+     "Cloud SQL"
+    ],
+    "what": "IAP demande la connexion de l'employé, sans code dans l'application. La base n'a qu'une adresse privée.",
+    "doc": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "60 minutes",
+    "what": "La durée maximale d'une requête à un service, 5 minutes par défaut."
+   },
+   {
+    "value": "7 jours",
+    "what": "La durée maximale d'une tâche de job, 10 minutes par défaut."
+   },
+   {
+    "value": "10 000 tâches",
+    "what": "Le maximum pour un job, exécutées en parallèle si tu le veux."
+   },
+   {
+    "value": "1 000 requêtes",
+    "what": "Le plus grand nombre de requêtes en même temps sur une instance."
+   },
+   {
+    "value": "100 instances",
+    "what": "Le plafond par défaut d'une révision, que tu peux relever."
+   },
+   {
+    "value": "100 ms",
+    "what": "Le pas de facturation du processeur et de la mémoire."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Ce qui tourne",
+    "name": "Service Cloud Run",
+    "what": "Répond à des requêtes HTTP ou à des événements, derrière une adresse HTTPS.",
+    "more": "Le choix par défaut pour un site, une API ou un microservice sans état. Il parle aussi HTTP/2, WebSocket et gRPC. À l'examen, « conteneur », « trafic variable » et « le moins d'exploitation possible » mènent à lui. Piège : l'instance est jetable, donc aucun fichier ni session ne doit y rester.",
+    "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+   },
+   {
+    "group": "Ce qui tourne",
+    "name": "Job Cloud Run",
+    "what": "Fait un travail puis s'arrête : lot de nuit, migration de base, facture.",
+    "more": "Il n'écoute aucune requête. Il se lance à la main, par Cloud Scheduler ou depuis Workflows. Il se découpe en tâches parallèles, chacune relancée seule en cas d'échec. Une tâche peut durer bien plus longtemps qu'une requête à un service. À l'examen, un traitement de plusieurs heures par lots de fichiers va vers un job, pas vers un service.",
+    "doc": "https://docs.cloud.google.com/run/docs/create-jobs"
+   },
+   {
+    "group": "Ce qui tourne",
+    "name": "Pool de workers",
+    "what": "Tourne en continu pour lire une file : Kafka, Pub/Sub en mode pull.",
+    "more": "Il n'a pas d'adresse HTTP ni de répartition de charge. Par défaut, tu fixes toi-même le nombre d'instances ; un outil à part peut le régler selon la longueur de la file. Choisis-le quand le programme va chercher les messages. Si les messages peuvent être poussés en HTTP, un service avec Pub/Sub push descend à zéro et coûte moins.",
+    "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+   },
+   {
+    "group": "Ce qui tourne",
+    "name": "Fonction Cloud Run",
+    "what": "Tu écris une fonction, Google construit le conteneur. L'ex-Cloud Functions.",
+    "more": "Elle tourne sur Cloud Run, avec les mêmes réglages. Pratique pour un petit code qui réagit à un événement. À l'examen, choisis la fonction pour quelques lignes sans dépendance particulière, et le conteneur quand il faut un langage, une bibliothèque système ou un binaire de ton choix.",
+    "doc": "https://docs.cloud.google.com/run/docs/functions/overview"
+   },
+   {
+    "group": "Ce qui tourne",
+    "name": "Conteneur annexe",
+    "what": "Un second conteneur dans la même instance : agent, proxy, collecteur.",
+    "more": "Un seul conteneur reçoit les requêtes, les autres l'aident et partagent son réseau local. Tu peux fixer l'ordre de démarrage. Utile pour envoyer des métriques ou placer un proxy devant une application que tu ne peux pas modifier. Ils partagent aussi le cycle de vie : toute l'instance grandit ou s'arrête ensemble.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/services/containers"
+   },
+   {
+    "group": "Ce qui tourne",
+    "name": "GPU",
+    "what": "Un GPU sur une instance, sans réservation, pour servir un modèle d'IA.",
+    "more": "L'instance démarre en quelques secondes et peut descendre à zéro, ce qui convient à un modèle ouvert appelé de temps en temps. Une instance a un GPU au plus. Pour un entraînement sur beaucoup de machines, regarde plutôt GKE, Compute Engine ou les services d'IA gérés de Google.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/services/gpu"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Concurrence",
+    "what": "Le nombre de requêtes qu'une instance traite en même temps.",
+    "more": "Plus elle est haute, moins il faut d'instances, donc moins tu paies. Baisse-la à 1 si le code ne sait pas traiter deux requêtes à la fois. Piège : beaucoup d'instances ouvrent beaucoup de connexions à la base. Limite le nombre maximal d'instances ou ajoute un pool de connexions.",
+    "doc": "https://docs.cloud.google.com/run/docs/about-concurrency"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Instances minimales",
+    "what": "Des instances gardées prêtes, pour éviter le démarrage à froid.",
+    "more": "Quand un service est descendu à zéro, la première requête attend le démarrage du conteneur. Une instance minimale supprime cette attente, mais elle est facturée même sans trafic. À l'examen, c'est la réponse à « les premières requêtes du matin sont lentes ». L'option de surcroît de processeur au démarrage aide aussi, sans instance permanente.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/min-instances"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Instances maximales",
+    "what": "Un plafond qui protège ton budget et ta base de données.",
+    "more": "Une fois le plafond atteint, les requêtes attendent puis peuvent être refusées. Le plafond peut être dépassé un court moment. Règle-le selon ce que la base accepte : cent instances avec dix connexions chacune font mille connexions. Pose-le sur le service plutôt que sur chaque révision.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Mode de facturation",
+    "what": "À la requête, ou à l'instance pendant toute sa vie.",
+    "more": "À la requête, le processeur n'est donné que pendant le traitement : parfait pour un trafic irrégulier. À l'instance, il est toujours donné : il faut ce mode pour un travail qui continue après la réponse, et il revient moins cher pour un trafic régulier. Piège : un traitement en arrière-plan qui se fige après la réponse vient du premier mode.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/billing-settings"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Délai de requête",
+    "what": "Le temps laissé au service pour répondre avant l'erreur 504.",
+    "more": "Augmente-le pour un rapport long ou une connexion WebSocket, sans dépasser le maximum. Au-delà d'un quart d'heure, Google conseille de prévoir la reprise après une coupure. Si le travail dure plus, passe à un job. L'appelant a aussi son délai : un abonnement Pub/Sub push attend 10 minutes au plus.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/request-timeout"
+   },
+   {
+    "group": "Mise à l'échelle et coût",
+    "name": "Affinité de session",
+    "what": "Renvoie un client vers la même instance, si possible.",
+    "more": "Elle aide un cache local, mais elle n'est pas garantie : une instance peut disparaître à tout moment. À l'examen, une réponse qui garde le panier ou la session en mémoire et compte sur l'affinité est fausse. Range l'état dans Memorystore, Firestore ou une base de données.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/session-affinity"
+   },
+   {
+    "group": "Livrer",
+    "name": "Révision",
+    "what": "Une version figée du service : image et réglages. Chaque changement en crée une.",
+    "more": "Elle ne se modifie pas. Revenir en arrière, c'est renvoyer le trafic vers l'ancienne révision, en quelques secondes et sans reconstruire. Une révision qui ne reçoit rien ne coûte rien, sauf si tu lui as demandé des instances minimales.",
+    "doc": "https://docs.cloud.google.com/run/docs/resource-model"
+   },
+   {
+    "group": "Livrer",
+    "name": "Partage du trafic",
+    "what": "Envoie 5 % des requêtes à la nouvelle révision, puis augmente.",
+    "more": "C'est le déploiement canari, sans autre outil. Déploie d'abord sans trafic, avec une étiquette qui donne à la révision sa propre adresse de test. Si les erreurs montent, remets tout sur l'ancienne. Pour enchaîner plusieurs environnements avec approbation, ajoute Cloud Deploy.",
+    "doc": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+   },
+   {
+    "group": "Livrer",
+    "name": "Déploiement depuis le code",
+    "what": "Une commande construit l'image et la déploie, sans Docker sur ton poste.",
+    "more": "Cloud Build construit, avec ton Dockerfile s'il existe, sinon avec les buildpacks de Google qui reconnaissent le langage. L'image va dans Artifact Registry. Très bien pour démarrer. En entreprise, une chaîne de livraison qui teste et signe l'image reste préférable.",
+    "doc": "https://docs.cloud.google.com/run/docs/deploying-source-code"
+   },
+   {
+    "group": "Livrer",
+    "name": "Sondes de santé",
+    "what": "Startup : prête à servir ? Liveness : à redémarrer ?",
+    "more": "La sonde de démarrage retient le trafic tant que l'application se prépare, ce qui protège une application lente à charger. La sonde de vie redémarre une instance bloquée. Piège : une sonde de vie qui teste la base de données redémarre toutes les instances quand c'est la base qui est en panne.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/healthchecks"
+   },
+   {
+    "group": "Accès et sécurité",
+    "name": "Identité du service",
+    "what": "Le compte de service avec lequel ton code appelle les API de Google.",
+    "more": "Sans choix de ta part, c'est le compte par défaut de Compute Engine, souvent trop puissant. Crée un compte par service, avec juste ses rôles. Aucune clé à fournir : les bibliothèques de Google trouvent le jeton seules. Ne confonds pas avec l'appelant du service, qui a besoin du rôle Cloud Run Invoker.",
+    "doc": "https://docs.cloud.google.com/run/docs/securing/service-identity"
+   },
+   {
+    "group": "Accès et sécurité",
+    "name": "Cloud Run Invoker",
+    "what": "Le rôle IAM qui permet d'appeler un service ou de lancer un job.",
+    "more": "Par défaut, un service refuse un appel sans jeton. Entre deux services, donne ce rôle au compte de service de l'appelant, et envoie un jeton d'identité avec la requête. Pour un site public, autorise l'accès public. À l'examen, une clé d'API écrite dans le code n'est pas la bonne réponse entre deux services.",
+    "doc": "https://docs.cloud.google.com/run/docs/authenticating/overview"
+   },
+   {
+    "group": "Accès et sécurité",
+    "name": "Réglage d'entrée",
+    "what": "D'où peut venir une requête : partout, le réseau interne, ou un répartiteur.",
+    "more": "Choisis « interne et répartiteur de charge » quand Cloud Armor protège le site : sinon, l'adresse run.app permet de passer à côté. Ce réglage porte sur le réseau, IAM porte sur l'identité ; les deux se cumulent. « Interne » accepte ton réseau VPC et certains services de Google.",
+    "doc": "https://docs.cloud.google.com/run/docs/securing/ingress"
+   },
+   {
+    "group": "Accès et sécurité",
+    "name": "Secrets",
+    "what": "Un mot de passe lu dans Secret Manager, en fichier ou en variable.",
+    "more": "Monté en fichier, il est relu à chaque accès : une rotation est prise en compte sans redéployer. En variable, il est lu au démarrage de l'instance ; fixe alors un numéro de version. Le compte du service a besoin du rôle Secret Manager Secret Accessor. Ne mets jamais un secret dans l'image.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/services/secrets"
+   },
+   {
+    "group": "Accès et sécurité",
+    "name": "Binary Authorization",
+    "what": "Refuse le déploiement d'une image qui n'a pas été approuvée.",
+    "more": "Ta chaîne de livraison signe l'image après les tests ; sans signature, le déploiement échoue. La même politique sert pour GKE. À l'examen, « seules les images construites par notre chaîne peuvent aller en production » mène ici. L'analyse d'Artifact Registry trouve les failles, elle ne bloque pas seule.",
+    "doc": "https://docs.cloud.google.com/run/docs/securing/binary-authorization"
+   },
+   {
+    "group": "Relier",
+    "name": "Eventarc",
+    "what": "Livre à ton service les événements de Google Cloud : fichier déposé, message.",
+    "more": "Un déclencheur relie une source, un filtre et une destination. Il capte aussi des actions notées dans les journaux d'audit. Préfère-le à un service qui interroge en boucle. Piège : un événement peut arriver deux fois, donc le traitement doit pouvoir se répéter sans dégât.",
+    "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
+   },
+   {
+    "group": "Relier",
+    "name": "Cloud Tasks",
+    "what": "Une file qui appelle ton service au rythme que tu fixes, avec reprise.",
+    "more": "Elle lisse un pic et protège un système lent derrière le service. Tu choisis le débit, le nombre d'essais et l'heure d'exécution. Ne confonds pas avec Pub/Sub, qui diffuse un message à plusieurs abonnés sans connaître leur travail. Cloud Tasks vise un destinataire précis.",
+    "doc": "https://docs.cloud.google.com/run/docs/triggering/using-tasks"
+   },
+   {
+    "group": "Relier",
+    "name": "Volume Cloud Storage",
+    "what": "Un bucket vu comme un dossier par le conteneur.",
+    "more": "Pratique pour lire un modèle ou des fichiers sans changer le code. Il ne remplace pas un vrai système de fichiers : pas de verrou, et deux écritures du même fichier s'écrasent. Pour un partage avec verrou, monte Filestore en NFS. Le disque du conteneur, lui, est en mémoire et disparaît avec l'instance.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que se passe-t-il sans trafic ?",
+    "a": "Le service descend à zéro instance et n'est plus facturé, sauf si tu gardes des instances minimales."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que doit faire le conteneur pour marcher ici ?",
+    "a": "Écouter sur 0.0.0.0, au port donné par la variable PORT, et ne garder aucun état sur place."
+   },
+   {
+    "part": "comprendre",
+    "q": "Un service Cloud Run est-il mondial ?",
+    "a": "Non, il est régional et réparti sur plusieurs zones. Pour plusieurs régions, ajoute un répartiteur de charge externe mondial."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi mon traitement se fige-t-il après la réponse ?",
+    "a": "Avec la facturation à la requête, le processeur est coupé ou très réduit dès que la réponse est partie. Passe à la facturation à l'instance."
+   },
+   {
+    "part": "choisir",
+    "q": "Service ou job ?",
+    "a": "Service : on l'appelle et il répond. Job : on le lance, il travaille et s'arrête."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Run ou GKE ?",
+    "a": "Cloud Run pour du sans état avec peu d'exploitation. GKE pour un besoin de Kubernetes, d'état ou de réglages fins des machines."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Run ou App Engine ?",
+    "a": "Cloud Run pour une nouvelle application : il accepte tout conteneur. App Engine surtout pour l'existant."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Run ou Compute Engine ?",
+    "a": "Compute Engine si le logiciel exige un système précis, un disque local durable ou une licence liée à la machine."
+   },
+   {
+    "part": "choisir",
+    "q": "Pub/Sub ou Cloud Tasks ?",
+    "a": "Pub/Sub : un événement pour plusieurs abonnés. Cloud Tasks : une tâche pour un destinataire, avec un débit fixé."
+   },
+   {
+    "part": "choisir",
+    "q": "Facturation à la requête ou à l'instance ?",
+    "a": "À la requête pour un trafic irrégulier. À l'instance pour un trafic régulier ou un travail en arrière-plan."
+   },
+   {
+    "part": "choisir",
+    "q": "Direct VPC egress ou connecteur ?",
+    "a": "Direct VPC egress d'abord : rien à faire tourner ni à payer en plus. Le connecteur là où l'accès direct ne convient pas."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger un site Cloud Run des attaques web ?",
+    "a": "Répartiteur de charge externe avec Cloud Armor devant, et entrée limitée au répartiteur pour fermer l'adresse run.app."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment livrer sans risque une nouvelle version ?",
+    "a": "Déploie la révision sans trafic, teste-la par son étiquette, puis donne-lui 5 %, 50 % et 100 % des requêtes."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment un service en appelle-t-il un autre, privé ?",
+    "a": "Le compte de l'appelant reçoit Cloud Run Invoker sur l'autre service, et la requête porte un jeton d'identité."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réserver une application interne aux employés ?",
+    "a": "Active IAP directement sur le service et donne l'accès à leur groupe. L'application n'a pas de page de connexion à écrire."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter de saturer Cloud SQL ?",
+    "a": "Limite le nombre maximal d'instances et le nombre de connexions par instance, ou place un pool de connexions entre les deux."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de temps peut durer une requête ?",
+    "a": "Une heure au plus. Au-delà, utilise un job, dont une tâche peut durer plusieurs jours."
+   },
+   {
+    "part": "retenir",
+    "q": "Où ranger un fichier à garder ?",
+    "a": "Dans Cloud Storage ou une base. Le disque de l'instance est en mémoire et disparaît avec elle."
+   },
+   {
+    "part": "retenir",
+    "q": "Comment revenir à la version précédente ?",
+    "a": "Renvoie tout le trafic vers la révision précédente. Elle est toujours là : rien à reconstruire."
+   },
+   {
+    "part": "retenir",
+    "q": "IAP sur le service ou sur le répartiteur ?",
+    "a": "Sur l'un ou l'autre, jamais les deux. Google conseille de l'activer directement sur Cloud Run."
    }
   ]
  }
