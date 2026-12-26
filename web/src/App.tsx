@@ -98,12 +98,12 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
         <span className="brand" aria-hidden="true">Éclaircie</span>
-        <CertSwitch />
         {TABS.map((item) => (
           <a key={item.to} href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
             <Icon name={item.icon} />{item.label}
           </a>
         ))}
+        <CertSwitch />
       </nav>
     </Fragment>
   )

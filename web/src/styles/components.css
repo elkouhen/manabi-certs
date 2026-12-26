@@ -44,6 +44,7 @@
 .meter { display: block; height: 0.5rem; overflow: hidden; background: var(--track); mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent 0 12.5%) 0 0 / calc(100% + 3px) 100%; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent 0 12.5%) 0 0 / calc(100% + 3px) 100%; }
 .meter i { display: block; height: 100%; background: var(--sun); transition: width 0.7s ease-out; }
 .horizon .meter i { animation: fill 0.9s 0.15s ease-out backwards; }
+@keyframes veil { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fill { from { width: 0; } }
 
 /* Boutons */
@@ -124,20 +125,28 @@
 
 @media (min-width: 60rem) {
   .sheet { margin: auto; padding: var(--s5); border-radius: var(--r-l); }
-  .horizon { min-height: 17rem; padding-block: var(--s5) var(--s6); }
-  .page:has(+ .tabs)::after { content: none; }
-  .tabs { inset: 0 auto 0 0; width: var(--rail); margin: 0; padding: var(--s6) var(--s4); flex-direction: column; gap: var(--s1); border-radius: 0; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-right: 1px solid var(--line); }
-  .tabs::before { inset: calc(var(--s6) + var(--t-xl) * 1.5 + var(--s4) + var(--tap) + var(--s5) + 2 * var(--s1)) var(--s4) auto; width: auto; height: 3rem; border-radius: var(--r-s); background: var(--sunken); transform: translateY(calc((100% + var(--s1)) * var(--at, 0))); }
-  .tabs a { flex: none; height: 3rem; padding-inline: var(--s4); grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--s3); font-size: var(--t-m); font-weight: 500; }
-  .tabs [aria-current] { color: var(--ink); font-weight: 600; }
+  .horizon { min-height: 20rem; padding-block: var(--s5) var(--s6); }
+  .page:has(+ .tabs) > .horizon { padding-top: calc(var(--top) + var(--s3)); }
+  /* Ce qui défile s'efface sous la barre. Tant que le ciel est derrière elle, rien ne le cache. */
+  .page:has(+ .tabs)::after, main.home::after { content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: calc(var(--top) + var(--s2)); background: linear-gradient(var(--bg) 80%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; mask-image: none; -webkit-mask-image: none; pointer-events: none; }
+  .page:has(> .horizon)::after, main.home::after { opacity: 0; }
+  @supports (animation-timeline: scroll()) {
+    .page:has(> .horizon)::after, main.home::after { animation: veil linear both; animation-timeline: scroll(); animation-range: 13rem 17rem; }
+  }
+  /* La même barre de verre que sur mobile, en haut : le nom, les onglets au centre, la certification. */
+  .tabs { inset: var(--s3) max(var(--gutter), (100% - 68rem) / 2) auto; max-width: none; margin: 0; padding: var(--s2); display: grid; grid-template-columns: 1fr repeat(5, var(--tab)) 1fr; align-items: center; }
+  .tabs::before { inset: var(--s2) auto var(--s2) calc(50% - 2.5 * var(--tab)); width: var(--tab); background: var(--sunken); }
+  .tabs a { height: var(--tap); grid-auto-flow: column; align-items: center; gap: var(--s2); font-size: var(--t-s); }
+  .tabs [aria-current] { color: var(--ink); }
   .tabs [aria-current] .icon { color: var(--action); }
-  /* La certification se choisit dans le menu, visible partout : plus besoin de son nom en haut des pages. */
-  .tabs .cert { display: flex; justify-content: space-between; align-self: stretch; margin-bottom: var(--s5); border-radius: var(--r-s); white-space: nowrap; font-size: var(--t-s); }
+  .tabs .cert { display: flex; justify-self: end; white-space: nowrap; }
+  /* La certification se choisit dans la barre, visible partout : plus besoin de son nom en haut des pages. */
   main .cert { display: none; }
-  .brand { display: block; margin: 0 var(--s4) var(--s4); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.03em; }
+  .brand { display: block; margin-left: var(--s4); font-size: var(--t-l); font-weight: 600; letter-spacing: -0.03em; }
   .topic .meter { max-width: 26rem; }
   .tile { padding: var(--s5); }
   .tile.list { padding-block: 0; }
   .page:has(+ .tabs) > :is(.primary, .secondary), .next-up > * { width: auto; min-width: 18rem; justify-self: start; }
 }
-@media (min-width: 60rem) and (hover: hover) { .tabs a:not([aria-current]):hover { border-radius: var(--r-s); color: var(--ink); } }
+@media (min-width: 60rem) and (hover: hover) { .tabs a:not([aria-current]):hover { color: var(--ink); } }
+@media (min-width: 60rem) and (max-width: 72rem) { .tabs a .icon { display: none; } }

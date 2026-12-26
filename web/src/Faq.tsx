@@ -176,8 +176,10 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   return (
     <>
       <p className="intro">{faq.intro}</p>
-      <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')} ref={top} tabIndex={-1}>
-        {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => setPart(p)}>{PARTS[p].name}</button>)}
+      <div className="stick" ref={top} tabIndex={-1}>
+        <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
+          {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => setPart(p)}>{PARTS[p].name}</button>)}
+        </div>
       </div>
       <p className="lead">{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
       {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (

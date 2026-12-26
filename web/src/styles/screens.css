@@ -156,7 +156,8 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 
 /* FAQ d'un service en quatre temps */
 .intro { font-size: var(--t-l); line-height: 1.5; }
-.parts { position: sticky; top: calc(var(--s2) + env(safe-area-inset-top)); z-index: 1; scroll-margin-top: var(--s2); box-shadow: 0 0 0 0.5rem var(--bg); }
+/* Une bande pleine : ce qui défile disparaît derrière elle. */
+.stick { position: sticky; top: calc(var(--s2) + env(safe-area-inset-top)); z-index: 1; scroll-margin-top: var(--s2); background: var(--bg); box-shadow: 0 0 0 0.5rem var(--bg); }
 .parts > * { padding-inline: var(--s1); font-size: var(--t-xs); }
 .family { display: grid; gap: var(--s2); margin-top: var(--s4); }
 .objects { gap: var(--s4); }
@@ -251,8 +252,8 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 
 @media (min-width: 60rem) {
   /* Le ciel est un bandeau, comme en tête des fiches : les cartes se lisent sur un fond calme. */
-  .home { padding-top: var(--s5); }
-  .home > .sky { position: absolute; grid-column: 1 / -1; inset: 0 0 auto; height: 21rem; }
+  .home { padding-top: calc(var(--top) + var(--s3)); }
+  .home > .sky { position: absolute; grid-column: 1 / -1; inset: 0 0 auto; height: 24rem; }
   .home > .sky::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--veil)); }
   .home header { min-height: 15.5rem; display: grid; align-content: space-between; }
   .home header > p:last-child { padding-bottom: var(--s5); }
@@ -271,9 +272,9 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
   .next-step { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
   .next-step .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
   /* Ce qui défile passe sous toute la largeur des étapes, pas à côté d'elles. */
-  .page:has(+ .tabs) > .parts { box-shadow: 0 0 0 0.5rem var(--bg), 28rem 0 0 0.5rem var(--bg); }
+  .page:has(+ .tabs) > .stick { top: var(--top); scroll-margin-top: var(--top); }
+  .page:has(+ .tabs) > .stick > .segments { max-width: 40rem; }
   .home > .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: var(--s4); align-items: start; }
-  .home::after { content: none; }
   /* L'énoncé reste à gauche pendant qu'on compare les réponses à droite. */
   .player:has(> .question) { --measure: 76rem; }
   .player > .question { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: repeat(3, auto) 1fr; column-gap: var(--s7); padding-top: var(--s4); }
