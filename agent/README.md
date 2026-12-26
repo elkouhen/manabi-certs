@@ -55,7 +55,8 @@ relecteurs peuvent partager ses angles morts et ne remplacent pas une personne c
 ## Passer à Google Cloud
 
 Sans changement : la démarche, les lots, les réponses figées, les preuves, le contrôle des citations et des chiffres, les
-rapports. Rien de ce qui suit n'est encore fait.
+rapports. Les outils et les agents lisent maintenant les deux certifications : ajouter `--cert pca` à `creer`, et `--google` à
+`cherche`. Les textes piégés de PCA sont dans `essai-pca.json`.
 
 La certification visée est Professional Cloud Architect (PCA), dans la même application que SAP-C03. Lu le 26 décembre 2026 sur la
 [page de l'examen](https://cloud.google.com/learn/certification/cloud-architect) et dans son
@@ -67,19 +68,7 @@ La certification visée est Professional Cloud Architect (PCA), dans la même ap
 | Domaines | 5 : 25, 25, 15, 15 et 20 % | 6 : environ 25, 17,5, 17,5, 15, 12,5 et 12,5 % |
 | Études de cas | aucune | 2 par examen sur 4 publiées, 20 à 30 % des questions |
 
-À changer dans les agents :
-
-- `relecteur.mjs`, `allowed` : `docs.cloud.google.com` et `cloud.google.com`. Les anciennes adresses `cloud.google.com/…/docs`
-  redirigent vers `docs.cloud.google.com`.
-- `lot.mjs`, commande `cherche` : <https://developerknowledge.googleapis.com/mcp>, outil `search_documents`. Il a répondu sans
-  clé à un essai ; Google conseille une clé d'API pour un usage régulier. La réponse n'a pas la forme de celle d'AWS.
-- `lot.mjs` et `relecteur.mjs` : les fichiers lus et `etat.json`, à séparer par certification.
-- `essai.json` : de nouveaux pièges, écrits à partir de la documentation Google Cloud, avant toute vraie relecture.
-- `.claude/agents/` : le rôle, le nom de l'examen, les domaines autorisés, les exemples.
-- `.mcp.json` : le serveur de Google à côté de celui d'AWS.
-
-À décider pour l'application : comment montrer une étude de cas à côté de sa question. Les
-domaines, leurs poids, la durée et les adresses `docs.aws.amazon.com` sont écrits dans `src/` et `web/src/`.
+À décider pour l'application : comment montrer une étude de cas à côté de sa question.
 
 Le piège principal sera de transposer AWS. Un VPC de Google Cloud, par exemple, est mondial et non régional : écrire chaque
 fiche depuis la documentation de Google, jamais par analogie.

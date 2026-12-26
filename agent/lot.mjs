@@ -1,13 +1,13 @@
 // Prépare les lots de l'agent Claude « relecteur », garde le corrigé caché jusqu'à ses réponses, et contrôle ses preuves.
-//   node agent/lot.mjs creer DOSSIER [--faq [--service lambda]] [--nombre 40] [--par 10] [--essai]
+//   node agent/lot.mjs creer DOSSIER [--cert pca] [--faq [--service lambda]] [--nombre 40] [--par 10] [--essai]
 //   node agent/lot.mjs corrige LOT      montre le corrigé, une fois les réponses écrites
-//   node agent/lot.mjs page URL mot...  montre seulement les passages d'une page AWS qui contiennent un des mots
-//   node agent/lot.mjs cherche "mots" ["autres mots"]  cherche des pages avec AWS Knowledge
+//   node agent/lot.mjs page URL mot...  montre seulement les passages d'une page officielle qui contiennent un des mots
+//   node agent/lot.mjs cherche [--google] "mots" ["autres mots"]  cherche des pages avec AWS Knowledge ou Google Developer Knowledge
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, choose, entries, hash, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, certOf, choose, entries, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -18,9 +18,11 @@ const root = new URL('..', import.meta.url).pathname
 const stateFile = join(root, 'agent/etat.json'), proofFile = join(root, 'agent/preuves.json')
 const today = new Date().toISOString().slice(0, 10)
 const state = existsSync(stateFile) ? read(stateFile) : {}
-const en = read(root, 'questions/en.json')
-const questions = ['d1', 'd2', 'd3', 'd4', 'd5', 'exam'].flatMap((f) => read(root, `questions/${f}.json`))
-const faq = entries(read(root, 'questions/faq.json'), en)
+const en = { ...read(root, 'questions/en.json'), ...read(root, 'questions/pca/en.json') }
+const questions = ['d1', 'd2', 'd3', 'd4', 'd5', 'exam', 'pca/questions'].flatMap((f) => read(root, `questions/${f}.json`))
+const faq = entries({ ...read(root, 'questions/faq.json'), ...read(root, 'questions/pca/faq.json') }, en)
+/** Les textes piégés : un fichier par certification. */
+const trials = { sap: read(root, 'agent/essai.json'), pca: read(root, 'agent/essai-pca.json') }
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 if (!dir) stop('Usage : creer, corrige, controle ou bilan, puis un dossier.')
@@ -40,10 +42,11 @@ const neighbours = ({ doc }) => questions.filter((q) => doc && q.doc.split('#')[
   .map((q) => ({ id: q.id, bonne_reponse: q.options.filter((o) => o.ok).map((o) => `${o.text} (${o.why})`), a_retenir: q.takeaway }))
 
 if (command === 'creer') {
-  const onFaq = args.includes('--faq')
+  const onFaq = args.includes('--faq'), cert = option('cert', 'sap')
+  if (!trials[cert]) stop(`Certification inconnue : ${cert}`)
   if (existsSync(dir) && readdirSync(dir).length) stop('Ce dossier contient déjà quelque chose.')
-  const trial = args.includes('--essai') && read(root, 'agent/essai.json')[onFaq ? 'faq' : 'questions']
-  const all = onFaq ? faq : questions
+  const trial = args.includes('--essai') && trials[cert][onFaq ? 'faq' : 'questions']
+  const all = (onFaq ? faq : questions).filter((x) => certOf(x.id) === cert)
   const queue = trial
     ? trial.liste.map((id) => {
         const x = all.find((x) => x.id === id) ?? stop(`Essai périmé : ${id} n'existe plus.`)
@@ -72,21 +75,26 @@ if (command === 'creer') {
   if (!existsSync(join(dir, '.figees.json'))) write(answers, dir, '.figees.json')
   console.log(JSON.stringify(questions.map(({ id, options, takeaway, twist, doc, anglais }) => ({ id, key: right({ options }), your_choice: answers.find((a) => a.id === id).choice, why: Object.fromEntries(options.map((o) => [o.id, o.why])), takeaway, twist, doc, anglais })), null, 1))
 } else if (command === 'cherche') {
-  // Le serveur public d'AWS, sans compte. Ses extraits servent à trouver la page, pas à prouver.
-  for (const phrase of [dir, ...args]) {
-    const res = await fetch('https://knowledge-mcp.global.api.aws', {
+  // Les serveurs publics d'AWS et de Google, sans compte. Leurs extraits servent à trouver la page, pas à prouver.
+  const google = [dir, ...args].includes('--google')
+  const server = google
+    ? { url: 'https://developerknowledge.googleapis.com/mcp', name: 'search_documents', ask: (query) => ({ query }), list: (text) => JSON.parse(text).results.map((r) => ({ title: '', url: r.parent.replace(/^documents\//, 'https://'), context: r.content })) }
+    : { url: 'https://knowledge-mcp.global.api.aws', name: 'aws___search_documentation', ask: (search_phrase) => ({ search_phrase, limit: 5 }), list: (text) => JSON.parse(text).content.result }
+  for (const phrase of [dir, ...args].filter((a) => a !== '--google')) {
+    const res = await fetch(server.url, {
       method: 'POST', signal: AbortSignal.timeout(30_000),
       headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'aws___search_documentation', arguments: { search_phrase: phrase, limit: 5 } } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: server.name, arguments: server.ask(phrase) } }),
     }).then((r) => r.text()).catch((e) => `${e}`)
     console.log(`## ${phrase}`)
     try {
-      const found = JSON.parse(JSON.parse(res.slice(res.indexOf('{'))).result.content[0].text).content.result
-      for (const { title, url, context } of found) if (url && allowed(url)) console.log(`- ${title}\n  ${url}\n  ${(context ?? '').replace(/\s+/g, ' ').slice(0, 300)}`)
+      const found = server.list(JSON.parse(res.slice(res.indexOf('{'))).result.content[0].text)
+      const pages = new Map(found.filter((f) => f.url && allowed(f.url)).map((f) => [f.url, f]))
+      for (const { title, url, context } of [...pages.values()].slice(0, 6)) console.log(`- ${title}\n  ${url}\n  ${(context ?? '').replace(/\s+/g, ' ').slice(0, 300)}`)
     } catch { console.log(`Recherche impossible : ${res.slice(0, 200)}`) }
   }
 } else if (command === 'page') {
-  if (!allowed(dir)) stop('Seulement docs.aws.amazon.com et aws.amazon.com.')
+  if (!allowed(dir)) stop(`Seulement ${OFFICIAL.join(', ')}.`)
   const res = await fetch(dir, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
   if (!res.ok) stop(`Page illisible : ${res.status}`)
   const found = plain(await res.text()).split('\n').filter((l) => !args.length || args.some((w) => l.toLowerCase().includes(w.toLowerCase())))
@@ -141,7 +149,7 @@ if (command === 'creer') {
   let report = `# Relecture du ${today}\n\n${done.length} textes relus, ${ready.length} lots sur ${lots.length}.\n\n## Problèmes avec preuve retrouvée (${by('confirme').length})\n\n${by('confirme').map(line).join('\n')}\n## À vérifier (${by('a_verifier').length})\n\n${by('a_verifier').map(line).join('\n')}`
   const noted = by('ok').filter((r) => r.remarque)
   report += `\n## Remarques sur des textes validés (${noted.length})\n\n${noted.map((r) => `- ${r.id} : ${r.remarque}`).join('\n')}\n`
-  const trial = read(root, 'agent/essai.json'), traps = args.includes('--essai') ? { ...trial.questions.pieges, ...trial.faq.pieges } : {}
+  const traps = args.includes('--essai') ? Object.assign({}, ...Object.values(trials).flatMap((t) => [t.questions.pieges, t.faq.pieges])) : {}
   if (args.includes('--essai')) {
     const inside = done.filter((r) => traps[r.id]), others = done.filter((r) => !traps[r.id])
     const count = (l) => ['confirme', 'a_verifier', 'ok'].map((k) => `${l.filter((r) => r.result === k).length} ${k}`).join(', ')

@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, certOf, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -67,4 +67,8 @@ test('contrôle FAQ : sans preuve, un « ok » passe à vérifier ; les pièges 
   writeFileSync(join(one, 'verdicts.json'), JSON.stringify(subject.map(({ id }) => ({ id, status: 'ok' }))))
   assert.match(lot('controle', one), /confirme : 0, a_verifier : 40, ok : 0/)
   assert.ok(existsSync(join(one, 'resultat.json')))
+})
+test('Google Cloud : sites officiels et certification d’un texte', () => {
+  assert.ok(allowed('https://docs.cloud.google.com/iam/docs/overview') && !allowed('https://docs.cloud.google.com.evil.io/') && !allowed('https://medium.com/google-cloud'))
+  assert.deepEqual(['p1-01', 'pe1-01', 'faq/gcp-iam/intro', 'd1-01', 'e1-01', 'faq/iam/intro'].map(certOf), ['pca', 'pca', 'pca', 'sap', 'sap', 'sap'])
 })

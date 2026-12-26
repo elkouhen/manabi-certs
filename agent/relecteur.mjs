@@ -1,4 +1,4 @@
-// Outils de la relecture : ordre de passage, lecture d'une page AWS, contrôle des preuves.
+// Outils de la relecture : ordre de passage, lecture d'une page officielle, contrôle des preuves.
 import { createHash } from 'node:crypto'
 
 // La traduction jointe à une question n'entre pas dans son empreinte.
@@ -42,10 +42,11 @@ export function search(texts, terms, except) {
   return wanted.length ? texts.filter(({ id, text }) => id !== except && wanted.every((t) => text.toLowerCase().includes(t))).map(({ id }) => id) : []
 }
 
+export const OFFICIAL = ['docs.aws.amazon.com', 'aws.amazon.com', 'docs.cloud.google.com', 'cloud.google.com']
 export function allowed(url) {
   try {
     const { protocol, hostname, username, port } = new URL(url)
-    return protocol === 'https:' && !username && !port && ['docs.aws.amazon.com', 'aws.amazon.com'].includes(hostname)
+    return protocol === 'https:' && !username && !port && OFFICIAL.includes(hostname)
   } catch {
     return false
   }
@@ -65,3 +66,6 @@ export function proven({ url, quote }, pages) {
   const said = norm(quote ?? '')
   return !!page && said.split(' ').length >= 6 && norm(page).includes(said)
 }
+
+/** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- ». */
+export const certOf = (id) => (id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
