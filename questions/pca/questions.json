@@ -3890,7 +3890,7 @@
   "domain": 2,
   "task": "2.3",
   "topic": "Des nœuds GPU réservés",
-  "stem": "A startup created a GKE Standard cluster with GPU nodes for an image service. Later, it added a node pool without GPUs to the same cluster for its website. The team now finds pods of the website on these expensive nodes, and sometimes the image pods stay pending because the nodes are full. The image service is not used at night. The team wants GPUs for the image service only, and no GPU node when there is no work. What should you do?",
+  "stem": "A startup created a GKE Standard cluster with GPU nodes for an image service. Later, it added a node pool without GPUs to the same cluster for its website. The team now finds pods of the website on these expensive nodes, and sometimes the image pods stay pending because the nodes are full. The image service has no pod at night. The team wants GPUs for the image service only, and no GPU node when there is no work. What should you do?",
   "options": [
    {
     "id": "a",
@@ -5592,8 +5592,8 @@
    {
     "id": "b",
     "ok": false,
-    "text": "Run the simulations at noon instead of at night, in the present region, when the scientists are at the office.",
-    "why": "L'heure peut jouer un peu, mais les résultats sont attendus le lendemain matin et la région reste la même."
+    "text": "Give the simulations more time each night in the present region, and let the scientists read the results later.",
+    "why": "Le même calcul étalé sur plus d'heures, avec la même énergie, n'émet pas moins."
    },
    {
     "id": "c",
@@ -5638,7 +5638,7 @@
     "id": "b",
     "ok": true,
     "text": "Use Cloud CDN signed cookies that cover the folder of the documentary and expire after four hours.",
-    "why": "Un seul cookie ouvre tous les petits fichiers, depuis le cache, puis cesse de valoir."
+    "why": "Un seul cookie ouvre tous les petits fichiers, puis cesse de valoir. Retire aussi l'accès public du bucket, sinon le lien direct marche encore."
    },
    {
     "id": "c",
@@ -5689,7 +5689,7 @@
     "id": "c",
     "ok": true,
     "text": "A Hyperdisk Balanced volume, with its provisioned IOPS raised for these days and lowered afterwards.",
-    "why": "Taille et performance se règlent séparément, pendant que le volume est utilisé."
+    "why": "Taille et performance se règlent séparément, volume en service. Le passage à Hyperdisk demande d'abord une migration, à planifier."
    },
    {
     "id": "d",
@@ -5766,7 +5766,7 @@
     "id": "a",
     "ok": true,
     "text": "Enforce an organization policy that prevents default service accounts from getting the Editor role.",
-    "why": "La règle vaut pour tous les projets à venir, sans dépendre de la mémoire de chacun."
+    "why": "La règle vaut pour tous les projets à venir. Les organisations récentes l'ont déjà par défaut, pas les anciennes."
    },
    {
     "id": "b",
@@ -5911,7 +5911,7 @@
     "id": "b",
     "ok": true,
     "text": "Replace the card numbers with tokens in a small service in its own project, and store only the tokens elsewhere.",
-    "why": "Les autres systèmes ne voient plus aucun vrai numéro : l'audit peut se concentrer sur ce service."
+    "why": "L'audit se concentre sur ce service et sur le paiement ; les commandes, les rapports et les appels ne voient plus que des jetons."
    },
    {
     "id": "c",
@@ -6024,7 +6024,7 @@
   ],
   "takeaway": "Changement important : un premier cas fréquent et simple, des mesures décidées avant, une sortie de secours.",
   "twist": "Et que mesurer ? La part d'appels réglés sans agent, la satisfaction et le coût par appel, comparés à la situation d'avant.",
-  "doc": "https://docs.cloud.google.com/dialogflow/cx/docs/basics",
+  "doc": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization",
   "topics": [
    "gcp-ai",
    "gcp-mig"
@@ -6042,7 +6042,7 @@
     "id": "a",
     "ok": true,
     "text": "A backup vault with an enforced retention of 30 days, in a project that other people administer.",
-    "why": "Pendant ce délai, personne ne peut effacer les sauvegardes, même avec tous les droits sur les VM."
+    "why": "Pendant ce délai, personne ne peut effacer les sauvegardes. Verrouille la durée, pour que nul ne puisse la réduire."
    },
    {
     "id": "b",
