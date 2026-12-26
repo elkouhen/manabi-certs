@@ -7,7 +7,7 @@ import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
 import { Corrections, isRight } from './Session'
 import { locale, t } from './lang'
-import { Horizon, Meter, Scale } from './ui'
+import { Horizon, LinkRow, Meter, Scale } from './ui'
 
 const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -32,6 +32,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
       <CertSwitch />
       <h1>{t('Examen blanc', 'Practice exam')}</h1>
       <p className="lead">{t("Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.", 'Same proportions as the SAP-C03 exam. Explanations come at the end.')}</p>
+      <LinkRow alone to="programme" title={t("Ce que l'examen attend", 'What the exam expects')} note={t('Programme, format et note', 'Syllabus, format and score')} />
       {data && (open
         ? <>
             <button className="tile session" onClick={() => go(`examen/${open.id}`)}>

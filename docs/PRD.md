@@ -63,6 +63,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Services que l'élève a marqués « à retravailler », s'il y en a.
 - Avancement du parcours, révisions des 7 prochains jours, maîtrise par domaine.
 - Premier lancement : test de niveau de 10 questions, deux par domaine.
+- Page « Ce que l'examen attend », depuis l'accueil et l'examen : domaines et poids, format, note, guide officiel.
 
 ### 6.2 bis Changer de certification
 - Un sélecteur en haut de l'accueil, de Questions, de la FAQ et de l'examen : AWS SAP-C03 ou Google Cloud PCA.

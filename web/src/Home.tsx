@@ -91,6 +91,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
                 </li>
               ))}
             </ul>
+            <a className="guide" href="#/programme">{t("Ce que l'examen attend", 'What the exam expects')}</a>
           </section>
         </div>
       </div>
@@ -124,6 +125,7 @@ function Welcome({ date, saved, go }: { date: string | null; saved: () => void; 
       <h2>{t('Bienvenue', 'Welcome')}</h2>
       <p>{t('Commence par dix questions, deux par domaine, pour situer ton niveau.', 'Start with ten questions, two per domain, to see where you stand.')}</p>
       <button className="primary" onClick={() => go('session/niveau')}>{t('Faire le test de niveau', 'Take the placement test')}<Icon name="arrow" /></button>
+      <a className="guide" href="#/programme">{t("Voir d'abord ce que l'examen attend", 'First see what the exam expects')}</a>
       {!date && (
         <form className="date-form" onSubmit={(e) => {
           e.preventDefault()

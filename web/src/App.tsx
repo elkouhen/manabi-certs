@@ -13,7 +13,7 @@ import { Home } from './Home'
 import { forget, useRoute } from './hooks'
 import { Icon } from './Icon'
 import { Path, PathStep } from './Path'
-import { isPcaTab, Pca, type PcaTab } from './Pca'
+import { isPcaTab, Pca, SapProgramme, type PcaTab } from './Programme'
 import { Profile } from './Profile'
 import { Session, scopeOf } from './Session'
 import { TopicPage, Topics } from './Topics'
@@ -69,10 +69,10 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   const [page, arg, id, ...rest] = route.split('/')
   // Tout le contenu détaillé est encore celui d'AWS : une adresse précise ramène à cette certification.
   const { cert, choose } = useCert()
-  const detail = !!arg || ['session', 'cartes', 'domaines', 'parcours'].includes(page ?? '')
+  const detail = !!arg || ['session', 'cartes', 'domaines', 'parcours', 'programme'].includes(page ?? '')
   useEffect(() => { if (cert === 'pca' && detail) choose('sap') })
   const pca = cert === 'pca' && !detail && isPcaTab(page ?? '') ? (page ?? '') as PcaTab : null
-  const tab = page === 'domaines' ? 'sujets' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
+  const tab = page === 'domaines' ? 'sujets' : page === 'programme' ? 'examen' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
@@ -86,6 +86,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'faq' ? (arg === 'architectures' ? <Architectures /> : arg ? <FaqTopic key={arg} id={arg} /> : <Faq />)
         : page === 'parcours' ? (arg ? <PathStep key={arg} id={arg} go={go} /> : <Path />)
         : page === 'domaines' ? <Domains go={go} />
+        : page === 'programme' ? <SapProgramme />
         : page === 'examen' ? <ExamHome go={go} />
         : page === 'apropos' ? <About signedIn />
         : page === 'admin' && access?.admin ? <Admin />
