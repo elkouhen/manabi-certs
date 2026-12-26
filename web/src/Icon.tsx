@@ -9,6 +9,7 @@ const PATHS = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5',
+  bookmark: 'M6 4h12v16l-6-4.5L6 20Z',
   flag: 'M6 21V4h12l-3 4.5 3 4.5H6',
 }
 export type IconName = keyof typeof PATHS

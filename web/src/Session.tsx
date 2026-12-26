@@ -21,12 +21,13 @@ export type Scope = {
   kind?: 'single' | 'level' | 'practice' | 'resume'
 }
 
-/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/parcours/{id}, session/question/{id}/{sujet}, session/revision, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
+/** Adresses : session, session/{domaine}/{retour}, session/sujet/{id}, session/parcours/{id}, session/question/{id}/{sujet}, session/revision, session/marques, session/refaire/{ids}/{retour}, session/niveau, session/reprise. */
 export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
   const param = encodeURIComponent(id ?? '')
   if (arg === 'sujet') return { query: `?topic=${param}`, back: `sujets/${id}` }
   if (arg === 'parcours') return { query: `?topic=${param}`, back: 'parcours' }
   if (arg === 'revision') return { query: '?due=true', back: '' }
+  if (arg === 'marques') return { query: '?marked=true', back: 'sujets' }
   if (arg === 'question') return { query: `?question=${param}`, back: ['sujets', ...rest].join('/'), kind: 'single' }
   if (arg === 'refaire') return { query: `?ids=${param}`, back: rest.join('/'), kind: 'practice' }
   if (arg === 'niveau') return { query: '?level=true', back: '', kind: 'level' }
@@ -35,7 +36,7 @@ export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
 }
 
 const backLabel = (back: string) =>
-  back.startsWith('parcours') ? t('Revenir au parcours', 'Back to the path') : back.startsWith('sujets') ? t('Revenir au sujet', 'Back to the topic') : back.startsWith('domaines') ? t('Revenir aux domaines', 'Back to the domains')
+  back.startsWith('parcours') ? t('Revenir au parcours', 'Back to the path') : back === 'sujets' ? t('Revenir aux services', 'Back to the services') : back.startsWith('sujets') ? t('Revenir au sujet', 'Back to the topic') : back.startsWith('domaines') ? t('Revenir aux domaines', 'Back to the domains')
     : back.startsWith('examen') ? t("Revenir au résultat de l'examen", 'Back to the exam result') : t("Revenir à l'accueil", 'Back to home')
 
 type Props = { scope: Scope; user: string; go: (to: string) => void }

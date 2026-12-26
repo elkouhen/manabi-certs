@@ -3,6 +3,7 @@ import type { Topic, TopicDetail } from './api'
 import { FaqList } from './Faq'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { MarkedSession, MarkTopic } from './Marked'
 import { Retry } from './Retry'
 import { t } from './lang'
 import { Horizon, LinkRow, Meter } from './ui'
@@ -46,7 +47,8 @@ export function Topics() {
     return words.every((w) => text.includes(w))
   }) ?? []
   const groups = [...new Set(found.map((t) => t.group))]
-  const first = words.length ? [] : found.filter((t) => t.missed > 0).sort((a, b) => b.missed - a.missed).slice(0, 3)
+  const marked = words.length ? [] : found.filter((t) => t.marked)
+  const first = words.length ? [] : found.filter((t) => t.missed > 0 && !t.marked).sort((a, b) => b.missed - a.missed).slice(0, 3)
   return (
     <main className="page wide" aria-busy={!data}>
       <TrainingHead by="topics" />
@@ -55,6 +57,13 @@ export function Topics() {
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Chercher un service', 'Search for a service')} aria-label={t('Chercher un service', 'Search for a service')} />
       </label>
       {data && !found.length && <p className="lead" role="status">{t('Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».', 'No service found. Try another word, such as “Kafka” or “encryption”.')}</p>}
+      {marked.length > 0 && (
+        <section>
+          <h2>{t('À retravailler', 'To work on')}</h2>
+          <ul className="tile list">{marked.map((t) => <TopicRow key={t.id} topic={t} />)}</ul>
+          <MarkedSession />
+        </section>
+      )}
       {first.length > 0 && (
         <section>
           <h2>{t('À travailler en premier', 'Work on these first')}</h2>
@@ -89,10 +98,13 @@ export function TopicHorizon({ topic, back }: { topic: TopicDetail; back: { to: 
   const right = topic.questions.filter((q) => q.state === 'right').length
   const clear = (100 * right) / topic.questions.length
   return (
-    <Horizon clear={clear} title={topic.name} back={back}>
-      <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
-      <Meter value={clear} />
-    </Horizon>
+    <>
+      <Horizon clear={clear} title={topic.name} back={back}>
+        <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
+        <Meter value={clear} />
+      </Horizon>
+      <MarkTopic topic={topic} />
+    </>
   )
 }
 

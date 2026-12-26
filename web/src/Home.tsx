@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, DOMAINS, localDay, savedSession, type Dashboard, type Plan } from './api'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { MarkedTile } from './Marked'
 import { nextMove, STAGES } from './Next'
 import { Retry } from './Retry'
 import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
@@ -55,6 +56,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
         </div>
 
         <div className="home-col">
+          <MarkedTile list={data.marked} />
           <section className="tile glass">
             <h2>{t('Révisions à venir', 'Upcoming reviews')}</h2>
             {!data.forecast.some(Boolean) ? <p>{t('Rien à revoir cette semaine. Les questions que tu feras reviendront ici au bon moment.', 'Nothing to review this week. The questions you answer will come back here at the right time.')}</p> : <ol className="week">

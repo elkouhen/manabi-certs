@@ -46,6 +46,17 @@ pub fn read_id(topic: &str) -> String {
     format!("{topic}:lu")
 }
 
+/// Marque « à retravailler » qu'un élève pose lui-même sur un sujet.
+pub fn mark_id(topic: &str) -> String {
+    format!("{topic}:retravailler")
+}
+
+/// Sujets marqués « à retravailler », dans l'ordre du parcours.
+pub fn marked(learned: &[Learned]) -> Vec<&'static bank::Topic> {
+    let is_marked = |t: &&bank::Topic| learned.iter().any(|l| l.known && l.item_id == mark_id(&t.id));
+    TOPICS.iter().filter(is_marked).collect()
+}
+
 /// Cartes par sujet. Les comparatifs dominent, mêlés aux chiffres et aux architectures.
 pub static CARDS: LazyLock<HashMap<&'static str, Vec<Card>>> = LazyLock::new(|| {
     TOPICS.iter().map(|t| (t.id.as_str(), deck(t))).collect()
@@ -91,9 +102,9 @@ pub fn get(id: &str) -> Option<&'static Card> {
     CARDS.get(id.split(':').next()?)?.iter().find(|c| c.id == id)
 }
 
-/// Une carte, ou la marque de lecture d'un sujet.
+/// Une carte, ou une marque posée sur un sujet : lu, ou à retravailler.
 pub fn exists(item: &str) -> bool {
-    get(item).is_some() || TOPICS.iter().any(|t| read_id(&t.id) == item)
+    get(item).is_some() || TOPICS.iter().any(|t| read_id(&t.id) == item || mark_id(&t.id) == item)
 }
 
 fn is_due(l: &Learned, today: NaiveDate) -> bool {
@@ -184,6 +195,19 @@ mod tests {
         let read = learn(&read_id("iam"), None, true, day("2026-12-28"), None);
         assert_eq!((read.level, read.due_on), (None, None));
         assert!(due(&[read], day("2027-12-28")).is_empty());
+    }
+
+    #[test]
+    fn a_topic_is_marked_until_it_is_unmarked() {
+        let today = day("2026-12-28");
+        let mark = |topic: &str, on| learn(&mark_id(topic), None, on, today, None);
+        assert!(exists(&mark_id("iam")) && !exists(&mark_id("rien")));
+        let ids = |l: &[Learned]| marked(l).iter().map(|t| t.id.as_str()).collect::<Vec<_>>();
+        assert!(ids(&[learn(&read_id("iam"), None, true, today, None)]).is_empty());
+        // L'ordre du parcours, pas celui des marques.
+        let list = [mark("sagemaker", true), mark("iam", true), mark("vpc", false)];
+        assert_eq!(ids(&list), ["iam", "sagemaker"]);
+        assert!(due(&list, day("2027-12-28")).is_empty(), "une marque ne se révise pas");
     }
 
     #[test]

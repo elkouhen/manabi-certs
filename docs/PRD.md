@@ -60,6 +60,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ### 6.2 Accueil
 - Préparation en pourcentage, série de jours, jours restants.
 - **Un seul bouton, « Commencer »** : les cartes à revoir, puis les questions à revoir, puis la suite du parcours.
+- Services que l'élève a marqués « à retravailler », s'il y en a.
 - Avancement du parcours, révisions des 7 prochains jours, maîtrise par domaine.
 - Premier lancement : test de niveau de 10 questions, deux par domaine.
 
@@ -75,6 +76,9 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 ### 6.4 Questions et révision espacée
 - Session mélangée de 10 questions, ou entraînement par service ou par domaine.
+- L'élève marque « à retravailler » les services qu'il connaît le moins, depuis leur page. Ils remontent sur
+  l'accueil, dans Questions et dans la FAQ, avec une session de 10 questions sur eux seuls. La marque suit le
+  compte et ne change ni la préparation, ni les révisions, ni le parcours.
 - Correction immédiate : raison de chaque option, mots décisifs de l'énoncé, idée à retenir,
   variante « Et si… », lien AWS et FAQ du service.
 - Une erreur revient le lendemain. Une réussite revient après 4, 8, 16, 30, puis 45 jours, et

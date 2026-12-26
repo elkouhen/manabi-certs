@@ -148,6 +148,7 @@ async fn dashboard(user: User) -> Result<Json<Value>> {
         },
         "exam_date": exam_date,
         "plan": path::plan(&reviews, &learned, user.today),
+        "marked": cards::marked(&learned).iter().map(|t| json!({ "id": t.id, "name": t.name })).collect::<Vec<_>>(),
     })))
 }
 
@@ -196,6 +197,9 @@ struct SessionQuery {
     /// Seulement les questions à revoir aujourd'hui.
     #[serde(default)]
     due: bool,
+    /// Seulement les sujets marqués « à retravailler ».
+    #[serde(default)]
+    marked: bool,
 }
 
 async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<Value>> {
@@ -218,6 +222,12 @@ async fn session(user: User, Query(query): Query<SessionQuery>) -> Result<Json<V
         None if query.due => select::due(&reviews(&user.db).await?, user.today),
         None if query.level => {
             select::mixed(select::LEVEL_MIX, &select::times_seen(&reviews(&user.db).await?, &[]), &mut rng)
+        }
+        None if query.marked => {
+            let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
+            let topics = cards::marked(&learned);
+            let in_scope = |q: &Question| topics.iter().any(|t| t.questions.contains(&q.id));
+            select::session(&reviews, user.today, in_scope, 10, &mut rng)
         }
         None => {
             let in_scope = |q: &Question| {
@@ -244,12 +254,14 @@ fn state(reviews: &[Review], id: &str) -> &'static str {
 }
 
 async fn topics(user: User) -> Result<Json<Value>> {
-    let reviews = reviews(&user.db).await?;
+    let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
+    let marked = cards::marked(&learned);
     let list = bank::TOPICS.iter().map(|t| {
         let count = |s| t.questions.iter().filter(|id| state(&reviews, id) == s).count();
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
             "total": t.questions.len(), "right": count("right"), "missed": count("missed"),
+            "marked": marked.iter().any(|m| m.id == t.id),
         })
     });
     Ok(Json(list.collect()))
@@ -381,20 +393,21 @@ async fn admin_resolve(user: User, Path(id): Path<i64>) -> Result<Json<Value>> {
 }
 
 /// Toutes les FAQ d'un coup, pour chercher dedans sans autre appel.
-async fn faq(_: User) -> Json<Value> {
+async fn faq(user: User) -> Result<Json<Value>> {
+    let marked = cards::marked(&learned(&user.db).await?);
     let list = bank::TOPICS.iter().map(|t| {
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
-            "faq": bank::FAQ.get(&t.id),
+            "faq": bank::FAQ.get(&t.id), "marked": marked.iter().any(|m| m.id == t.id),
         })
     });
-    Json(list.collect())
+    Ok(Json(list.collect()))
 }
 
 /// Les énoncés seulement : le titre d'une question donne souvent la réponse.
 async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
     let topic = bank::topic(&id).ok_or(ApiError::NotFound)?;
-    let reviews = reviews(&user.db).await?;
+    let (reviews, learned) = tokio::try_join!(reviews(&user.db), learned(&user.db))?;
     let mut questions: Vec<_> = topic
         .questions
         .iter()
@@ -408,6 +421,7 @@ async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
         .collect();
     Ok(Json(json!({
         "id": topic.id, "name": topic.name, "questions": questions, "faq": bank::FAQ.get(&topic.id),
+        "marked": cards::marked(&learned).iter().any(|m| m.id == topic.id),
     })))
 }
 

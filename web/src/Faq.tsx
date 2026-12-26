@@ -8,7 +8,7 @@ import { useWanted, WantMore } from './Wanted'
 import { t } from './lang'
 import { LinkRow } from './ui'
 
-type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords'> & { faq: TopicDetail['faq'] }
+type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { faq: TopicDetail['faq'] }
 
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''
@@ -72,6 +72,7 @@ export function Faq() {
     .filter((e) => e.items.length + e.objects.length + e.numbers.length + e.architectures.length)
   const total = answers.reduce((n, e) => n + e.items.length + e.objects.length + e.numbers.length + e.architectures.length, 0)
   const groups = [...new Set(services.map((e) => e.group))]
+  const marked = words.length ? [] : services.filter((e) => e.marked)
   return (
     <main className="page wide" aria-busy={!data}>
       <FaqHead by="services" />
@@ -91,6 +92,9 @@ export function Faq() {
       {answers.map((e) => (
         <section key={e.id}><h2>{e.name}</h2>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></section>
       ))}
+      {marked.length > 0 && (
+        <section><h2>{t('À retravailler', 'To work on')}</h2><ul className="tile list">{marked.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
+      )}
       {words.length === 0 && <div className="chapters">{groups.map((group, i) => (
         <section key={group}>
           <h2>{i + 1}. {group}</h2>

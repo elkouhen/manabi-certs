@@ -32,6 +32,8 @@ export type Dashboard = {
   today: { answers: number; correct: number }
   exam_date: string | null
   plan: Plan
+  /** Services que l'élève a marqués « à retravailler ». */
+  marked: { id: string; name: string }[]
 }
 /** Le programme du jour. */
 export type Plan = { cards: number; questions: number; next: Step | null; done: number; total: number }
@@ -54,10 +56,11 @@ export type Question = {
   twist?: string
   topics?: { id: string; name: string }[]
 }
-export type Topic = { id: string; name: string; group: string; keywords: string; total: number; right: number; missed: number }
+export type Topic = { id: string; name: string; group: string; keywords: string; total: number; right: number; missed: number; marked: boolean }
 export type TopicDetail = {
   id: string
   name: string
+  marked: boolean
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
   faq: { intro: string; doc: string; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
 }
