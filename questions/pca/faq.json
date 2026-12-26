@@ -697,6 +697,632 @@
    }
   ]
  },
+ "gcp-lb": {
+  "intro": "La porte d'entrée de tes applications : répartir le trafic, garder le contenu près des utilisateurs, arrêter les attaques.",
+  "doc": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
+  "architectures": [
+   {
+    "name": "Site mondial protégé",
+    "flow": [
+     "Utilisateur",
+     "Cloud Armor",
+     "Répartiteur mondial",
+     "Cloud Run, deux régions"
+    ],
+    "what": "Une seule adresse IP pour le monde. Chacun va à la région la plus proche, et les attaques sont arrêtées avant ton application.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/https"
+   },
+   {
+    "name": "Images et pages rapides",
+    "flow": [
+     "Utilisateur",
+     "Cloud CDN",
+     "Répartiteur mondial",
+     "Cloud Storage"
+    ],
+    "what": "Le contenu fréquent est servi depuis le bord du réseau. Le bucket ne voit que les demandes nouvelles.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/overview"
+   },
+   {
+    "name": "Service interne partagé",
+    "flow": [
+     "VM ou pod",
+     "Répartiteur interne",
+     "Groupe de VM"
+    ],
+    "what": "Le service a une adresse privée, sans exposition à internet. Les VM peuvent changer, l'adresse reste.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/l7-internal"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "Couche 7 et 4",
+    "what": "HTTP pour les Application Load Balancers, TCP et UDP pour les Network Load Balancers."
+   },
+   {
+    "value": "30 secondes",
+    "what": "Le délai par défaut accordé à un backend pour répondre. À augmenter pour un long téléchargement."
+   },
+   {
+    "value": "1 adresse IP",
+    "what": "Ce que voit le monde entier avec un répartiteur mondial."
+   },
+   {
+    "value": "3 modes",
+    "what": "Les modes de cache de Cloud CDN : contenu statique, en-têtes de l'origine, ou tout."
+   },
+   {
+    "value": "Sensibilité 1",
+    "what": "Le niveau conseillé pour démarrer une règle WAF, en mode aperçu."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Répartiteurs",
+    "name": "Application Load Balancer externe mondial",
+    "what": "Pour HTTP et HTTPS, une seule adresse IP dans le monde entier.",
+    "more": "Il envoie chaque utilisateur vers le backend sain le plus proche qui a de la place, et bascule seul vers une autre région. C'est la réponse à « utilisateurs dans le monde », « Cloud CDN » ou « une seule adresse ». Il utilise le réseau de Google (niveau Premium).",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/https"
+   },
+   {
+    "group": "Répartiteurs",
+    "name": "Application Load Balancer externe régional",
+    "what": "Pour HTTP, dans une seule région.",
+    "more": "Choisis-le quand une règle impose que le chiffrement TLS s'arrête dans un pays donné, ou pour utiliser le niveau Standard, moins cher. Tu perds la bascule vers une autre région et Cloud CDN.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/application-load-balancer"
+   },
+   {
+    "group": "Répartiteurs",
+    "name": "Application Load Balancer interne",
+    "what": "Répartit des appels HTTP entre services privés.",
+    "more": "Son adresse vient de ton sous-réseau. Il sait router selon le chemin, utile pour des microservices. La version entre régions sert des backends de plusieurs régions et bascule si l'une tombe. Il lui faut un sous-réseau réservé aux proxys.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/l7-internal"
+   },
+   {
+    "group": "Répartiteurs",
+    "name": "Network Load Balancer passthrough",
+    "what": "Transmet les paquets tels quels. Le serveur voit la vraie adresse du client.",
+    "more": "À choisir pour UDP, pour garder l'adresse IP source ou pour éviter tout intermédiaire. Le serveur répond directement au client. Il n'arrête pas TLS et ne lit pas HTTP : pas de routage par chemin. À l'examen, « UDP » ou « adresse IP du client conservée » mène ici.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer"
+   },
+   {
+    "group": "Répartiteurs",
+    "name": "Network Load Balancer proxy",
+    "what": "Pour du TCP qui n'est pas du HTTP, avec ou sans TLS.",
+    "more": "Le répartiteur termine la connexion du client et en ouvre une autre vers le serveur. Il peut donc être mondial et décharger TLS. Pas d'UDP. Pour du HTTP, prends toujours un Application Load Balancer.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer"
+   },
+   {
+    "group": "Pièces",
+    "name": "Service de backend",
+    "what": "Le réglage central : qui reçoit le trafic, combien et selon quelles règles.",
+    "more": "Il porte le contrôle de santé, la capacité de chaque groupe, le délai de réponse, Cloud CDN et la règle Cloud Armor. Le drainage laisse finir les demandes en cours avant de retirer une VM. Des erreurs 502 pendant une réduction viennent souvent d'un drainage absent.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/backend-service"
+   },
+   {
+    "group": "Pièces",
+    "name": "Carte d'URL",
+    "what": "Choisit le backend selon le nom de domaine et le chemin.",
+    "more": "Exemple : /images vers un bucket, /api vers Cloud Run, le reste vers des VM. Elle sait aussi partager le trafic par poids, rediriger et réécrire une adresse. C'est la façon de migrer une application morceau par morceau, derrière une seule adresse.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/https"
+   },
+   {
+    "group": "Pièces",
+    "name": "Groupe de points de terminaison (NEG)",
+    "what": "Désigne un backend qui n'est pas un groupe de VM.",
+    "more": "Zonal pour des pods, sans serveur pour Cloud Run, hybride pour un serveur sur site ou dans un autre cloud, internet pour une adresse extérieure, Private Service Connect pour un service publié. À l'examen, « répartir entre Google Cloud et le centre de données » mène au NEG hybride.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/negs"
+   },
+   {
+    "group": "Pièces",
+    "name": "Contrôle de santé",
+    "what": "Interroge chaque backend et écarte ceux qui ne répondent plus.",
+    "more": "Premier réflexe quand tous les backends sont déclarés malades alors que l'application marche : une règle de pare-feu doit laisser entrer les plages d'adresses des sondes de Google. Cloud Run n'utilise pas ce contrôle : pour lui, active la détection d'anomalies.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts"
+   },
+   {
+    "group": "Pièces",
+    "name": "Affinité de session",
+    "what": "Envoie toujours le même client au même backend, si possible.",
+    "more": "Ce n'est pas une garantie : si le backend disparaît, la session avec. Mieux vaut garder l'état dans Memorystore ou une base, et laisser n'importe quel serveur répondre. À l'examen, l'affinité est rarement la meilleure réponse à une perte de session.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/backend-service"
+   },
+   {
+    "group": "Pièces",
+    "name": "Certificate Manager",
+    "what": "Obtient et renouvelle les certificats TLS du répartiteur.",
+    "more": "Avec un certificat géré par Google, plus d'expiration oubliée. L'autorisation par DNS permet de préparer le certificat avant de déplacer le site, donc sans coupure. Conseillé à la place des certificats classiques de Compute Engine.",
+    "doc": "https://docs.cloud.google.com/certificate-manager/docs/overview"
+   },
+   {
+    "group": "Pièces",
+    "name": "Niveau de réseau Premium ou Standard",
+    "what": "Premium passe par le réseau de Google. Standard passe par internet.",
+    "more": "Premium, le choix par défaut, entre au point le plus proche de l'utilisateur : plus rapide et nécessaire pour un répartiteur mondial. Standard coûte moins et suffit pour un service régional sans exigence de vitesse.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview"
+   },
+   {
+    "group": "Pièces",
+    "name": "Service Extensions",
+    "what": "Ajoute ton propre code sur le chemin du trafic.",
+    "more": "Deux formes : un petit module exécuté sur place, ou un appel vers ton service. Utile pour modifier un en-tête ou vérifier un jeton propre à ton entreprise. N'y va que si la carte d'URL et Cloud Armor ne suffisent pas.",
+    "doc": "https://docs.cloud.google.com/service-extensions/docs/overview"
+   },
+   {
+    "group": "Cache",
+    "name": "Cloud CDN",
+    "what": "Garde les réponses près des utilisateurs, derrière le répartiteur mondial.",
+    "more": "Il s'active sur un service de backend ou un bucket. Il baisse la latence, la charge et le coût de sortie. Il n'aide pas une page différente pour chaque personne. Pour diffuser de la vidéo ou de très gros fichiers, regarde Media CDN.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/overview"
+   },
+   {
+    "group": "Cache",
+    "name": "Mode de cache",
+    "what": "Dit ce que Cloud CDN a le droit de garder.",
+    "more": "Par défaut, le contenu statique. Autre choix : suivre les en-têtes de ton application. Le mode qui force tout est dangereux : une page privée pourrait être servie à un autre utilisateur. À l'examen, c'est la cause d'un client qui voit le compte d'un autre.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/caching"
+   },
+   {
+    "group": "Cache",
+    "name": "Clé de cache",
+    "what": "Ce qui rend une réponse unique dans le cache : hôte, chemin, paramètres.",
+    "more": "Si peu de demandes viennent du cache, regarde d'abord ici. Un paramètre de suivi publicitaire dans l'adresse crée une entrée par visiteur : retire-le de la clé. Pour changer un fichier, préfère un nouveau nom à une invalidation.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/caching"
+   },
+   {
+    "group": "Cache",
+    "name": "Cookie signé",
+    "what": "Ouvre un ensemble de fichiers à un abonné, pour un temps limité.",
+    "more": "À choisir quand un abonné lit des dizaines de fichiers, comme un cours vidéo découpé. Pour un seul fichier, une URL signée suffit. L'application vérifie l'abonnement, puis pose le cookie ; Cloud CDN contrôle la signature.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies"
+   },
+   {
+    "group": "Protection",
+    "name": "Règle de sécurité Cloud Armor",
+    "what": "Une liste de règles qui acceptent ou refusent une demande.",
+    "more": "Elle s'attache au service de backend et agit au bord du réseau de Google. Elle filtre par adresse IP, pays ou contenu de la demande. Vérifie que personne ne contourne le répartiteur : ferme l'accès direct aux VM ou à Cloud Run.",
+    "doc": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
+   },
+   {
+    "group": "Protection",
+    "name": "Règles WAF préconfigurées",
+    "what": "Des signatures prêtes contre l'injection SQL, le XSS et d'autres attaques.",
+    "more": "Elles viennent du jeu de règles OWASP. Démarre en mode aperçu : la règle note ce qu'elle aurait bloqué, sans rien couper. Retire les signatures qui gênent de vrais utilisateurs, puis active. Elles ne remplacent pas la correction de l'application.",
+    "doc": "https://docs.cloud.google.com/armor/docs/waf-rules"
+   },
+   {
+    "group": "Protection",
+    "name": "Limitation de débit",
+    "what": "Ralentit ou bannit un client qui envoie trop de demandes.",
+    "more": "Deux actions : limiter au seuil, ou bannir pour un temps. Le client se reconnaît à son adresse IP, un en-tête ou un cookie. Bon choix contre l'essai de mots de passe sur une page de connexion ou l'abus d'une API.",
+    "doc": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview"
+   },
+   {
+    "group": "Protection",
+    "name": "Protection adaptative",
+    "what": "Apprend le trafic normal et signale une attaque qui y ressemble.",
+    "more": "Elle propose une règle qui vise l'attaque, à appliquer après examen ou automatiquement. Les alertes complètes demandent Cloud Armor Enterprise. À l'examen, elle répond à une attaque HTTP venue de milliers d'adresses, que le blocage d'adresses ne suit pas.",
+    "doc": "https://docs.cloud.google.com/armor/docs/adaptive-protection-overview"
+   },
+   {
+    "group": "Protection",
+    "name": "Cloud Armor Enterprise",
+    "what": "L'abonnement qui ajoute protection adaptative, renseignement et aide d'experts.",
+    "more": "À regarder pour une entreprise souvent visée par des attaques. Le niveau Standard protège déjà des attaques réseau classiques derrière un répartiteur mondial et facture les règles à l'usage.",
+    "doc": "https://docs.cloud.google.com/armor/docs/managed-protection-overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Faut-il préparer le répartiteur avant un pic ?",
+    "a": "Non, il suit la charge seul. Prépare plutôt tes backends et tes quotas."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que veut dire passthrough ?",
+    "a": "Les paquets traversent sans être modifiés. Un proxy, lui, termine la connexion et en ouvre une autre."
+   },
+   {
+    "part": "comprendre",
+    "q": "Où Cloud Armor arrête-t-il une attaque ?",
+    "a": "Au bord du réseau de Google, avant tes serveurs."
+   },
+   {
+    "part": "choisir",
+    "q": "Quel répartiteur choisir ?",
+    "a": "HTTP : Application. TCP sans HTTP : proxy. UDP ou adresse du client à garder : passthrough. Puis externe ou interne, mondial ou régional."
+   },
+   {
+    "part": "choisir",
+    "q": "Mondial ou régional ?",
+    "a": "Mondial pour des utilisateurs dispersés et une bascule entre régions. Régional si TLS doit s'arrêter dans un pays."
+   },
+   {
+    "part": "choisir",
+    "q": "Répartiteur ou bascule par DNS ?",
+    "a": "Répartiteur : bascule en quelques secondes, une adresse. DNS : les réponses gardées en mémoire retardent la bascule."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud CDN ou Media CDN ?",
+    "a": "Cloud CDN pour un site ou une API. Media CDN pour la vidéo et les gros téléchargements."
+   },
+   {
+    "part": "choisir",
+    "q": "URL signée ou cookie signé ?",
+    "a": "URL pour un fichier. Cookie pour un ensemble de fichiers."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud Armor ou pare-feu VPC ?",
+    "a": "Cloud Armor lit les demandes HTTP au répartiteur. Le pare-feu filtre adresses et ports au niveau des VM. Garde les deux."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment servir Cloud Run dans deux régions ?",
+    "a": "Un service par région, un NEG sans serveur pour chacun, un répartiteur mondial devant, et la détection d'anomalies."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment empêcher de contourner Cloud Armor ?",
+    "a": "Pour Cloud Run, n'accepte que le trafic interne et du répartiteur. Pour des VM, pas d'IP externe."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment migrer un site page par page ?",
+    "a": "Un répartiteur avec une carte d'URL : les nouveaux chemins vers Google Cloud, les autres vers le site actuel par un NEG hybride."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment mettre une règle WAF en service sans risque ?",
+    "a": "Mode aperçu, lecture des journaux, réglage des signatures, puis application."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment améliorer un cache peu efficace ?",
+    "a": "Retire les paramètres inutiles de la clé, allonge la durée de vie, et vérifie que l'application n'envoie pas de cookie avec les images."
+   },
+   {
+    "part": "retenir",
+    "q": "Cloud CDN marche-t-il avec un répartiteur régional ?",
+    "a": "Non. Il lui faut un Application Load Balancer externe mondial ou classique."
+   },
+   {
+    "part": "retenir",
+    "q": "Pourquoi tous les backends sont-ils malades ?",
+    "a": "Souvent, le pare-feu bloque les sondes de Google. Ouvre leurs plages d'adresses."
+   },
+   {
+    "part": "retenir",
+    "q": "Un NEG sans serveur a-t-il un contrôle de santé ?",
+    "a": "Non. La détection d'anomalies écarte une région qui renvoie des erreurs."
+   },
+   {
+    "part": "retenir",
+    "q": "Le proxy change-t-il l'adresse du client ?",
+    "a": "Oui. Avec HTTP, lis l'en-tête X-Forwarded-For pour la retrouver."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on répartir de l'UDP avec un proxy ?",
+    "a": "Non. Il faut un répartiteur passthrough."
+   },
+   {
+    "part": "retenir",
+    "q": "Un certificat géré se renouvelle-t-il seul ?",
+    "a": "Oui, tant que le domaine pointe vers le répartiteur ou que l'autorisation DNS reste en place."
+   }
+  ]
+ },
+ "gcp-hyb": {
+  "intro": "Relier Google Cloud à un centre de données ou à un autre cloud, et faire en sorte que les noms se résolvent des deux côtés.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
+  "architectures": [
+   {
+    "name": "VPN qui résiste à une panne",
+    "flow": [
+     "Centre de données",
+     "Deux tunnels",
+     "HA VPN",
+     "VPC"
+    ],
+    "what": "Deux tunnels et le routage BGP : si l'un tombe, le trafic passe par l'autre sans intervention.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies"
+   },
+   {
+    "name": "Interconnect pour la production",
+    "flow": [
+     "Centre de données",
+     "Deux villes",
+     "Quatre liens",
+     "VPC"
+    ],
+    "what": "Deux liens dans chaque ville, dans des domaines de maintenance différents. C'est la forme qui garantit 99,99 %.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability"
+   },
+   {
+    "name": "Réseau central avec Network Connectivity Center",
+    "flow": [
+     "Réseaux VPC",
+     "Hub",
+     "VPN et Interconnect"
+    ],
+    "what": "Chaque réseau se branche au hub et voit les autres. Plus besoin d'un peering entre chaque paire.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "99,99 %",
+    "what": "La garantie de HA VPN avec deux tunnels bien placés, ou de quatre liens Interconnect dans deux villes."
+   },
+   {
+    "value": "99,9 %",
+    "what": "La garantie de Classic VPN, l'ancien modèle."
+   },
+   {
+    "value": "10, 100 ou 400 Gbit/s",
+    "what": "La vitesse d'un lien Dedicated Interconnect."
+   },
+   {
+    "value": "50 Mbit/s à 50 Gbit/s",
+    "what": "La taille d'une liaison Partner Interconnect."
+   },
+   {
+    "value": "1 à 3 Gbit/s",
+    "what": "Le débit d'un tunnel Cloud VPN, selon la taille des paquets."
+   },
+   {
+    "value": "10 km",
+    "what": "La longueur maximale de la fibre entre ton routeur et celui de Google, en Dedicated Interconnect."
+   }
+  ],
+  "objects": [
+   {
+    "group": "VPN",
+    "name": "HA VPN",
+    "what": "Un tunnel chiffré sur internet, avec deux interfaces. Le choix par défaut.",
+    "more": "Prêt en peu de temps et peu cher. Pour la garantie de 99,99 %, monte un tunnel sur chaque interface, avec un routage BGP. À l'examen, « rapidement », « chiffré » ou « budget limité » mène ici. Si le débit doit être fort et régulier, regarde Interconnect.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+   },
+   {
+    "group": "VPN",
+    "name": "Classic VPN",
+    "what": "L'ancien VPN : une interface, une seule adresse, des routes fixes.",
+    "more": "À garder seulement si l'équipement d'en face ne sait pas parler BGP. Sa garantie est de 99,9 %. Dans une question d'examen, le remplacer par HA VPN est souvent la bonne amélioration.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+   },
+   {
+    "group": "VPN",
+    "name": "Tunnel VPN",
+    "what": "Le lien IPsec entre deux passerelles.",
+    "more": "Plusieurs tunnels se partagent le trafic pour augmenter le débit. Piège : si deux tunnels actifs sont pleins à plus de la moitié, la perte de l'un sature l'autre. Compte la capacité avec un tunnel en moins.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/topologies"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Dedicated Interconnect",
+    "what": "Une fibre directe entre ton routeur et celui de Google.",
+    "more": "Pour de gros débits réguliers, par liens de 10, 100 ou 400 Gbit/s. Il faut être présent dans un site d'interconnexion et compter des semaines d'installation. Le trafic ne passe pas par internet, mais il n'est pas chiffré d'office.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Partner Interconnect",
+    "what": "La même idée, en passant par un opérateur déjà relié à Google.",
+    "more": "À choisir si ton centre de données est loin d'un site d'interconnexion, ou si 10 Gbit/s sont de trop. L'opérateur a son propre contrat et sa propre garantie : la chaîne vaut ce que vaut son maillon le plus faible.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Cross-Cloud Interconnect",
+    "what": "Un lien direct entre Google Cloud et un autre cloud, comme AWS ou Azure.",
+    "more": "Google fournit la connexion physique, sans matériel de ta part. À choisir pour un gros échange régulier entre deux clouds. Pour un petit débit ou un essai, un HA VPN entre les deux clouds suffit.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Rattachement VLAN",
+    "what": "Relie un Interconnect à un réseau VPC, dans une région.",
+    "more": "Un même lien physique porte plusieurs rattachements, donc plusieurs réseaux. Chacun a un débit choisi et un Cloud Router. Place des rattachements dans deux régions pour survivre à la perte de l'une.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Chiffrement sur Interconnect",
+    "what": "MACsec ou HA VPN par-dessus, car le lien privé n'est pas chiffré.",
+    "more": "MACsec chiffre entre ton routeur et l'entrée du réseau de Google, à pleine vitesse. HA VPN sur Interconnect chiffre jusqu'à la passerelle VPN, avec IPsec. À l'examen, « Interconnect » et « tout doit être chiffré » dans le même énoncé mènent à l'un des deux.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect"
+   },
+   {
+    "group": "Interconnect",
+    "name": "Domaine de disponibilité en périphérie",
+    "what": "Une zone de maintenance dans une ville. Google n'arrête pas les deux à la fois.",
+    "more": "Deux liens dans le même domaine peuvent tomber pour la même maintenance. Pour 99,9 %, prends deux domaines dans une ville. Pour 99,99 %, deux domaines dans chacune de deux villes, soit quatre liens.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability"
+   },
+   {
+    "group": "Relier et router",
+    "name": "Cloud Router",
+    "what": "Échange les routes en BGP avec l'autre réseau. Il ne transporte pas le trafic.",
+    "more": "Un nouveau sous-réseau est annoncé tout seul. Tu peux aussi annoncer une plage choisie, par exemple une seule grande plage. Pour que des sites voient des sous-réseaux d'autres régions, mets le routage dynamique du VPC en mode mondial.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
+   },
+   {
+    "group": "Relier et router",
+    "name": "Hub Network Connectivity Center",
+    "what": "Un point central qui relie réseaux VPC, VPN et Interconnect.",
+    "more": "Il évite un peering entre chaque paire de réseaux, qui en plus n'est pas transitif. À choisir quand le nombre de réseaux monte et que tous doivent joindre les sites. Les plages d'adresses ne doivent pas se chevaucher.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+   },
+   {
+    "group": "Relier et router",
+    "name": "Rayon hybride",
+    "what": "Une branche du hub faite d'un VPN, d'un Interconnect ou d'un routeur virtuel.",
+    "more": "Avec le transfert de site à site, deux bureaux se parlent en passant par le réseau de Google, sans lien direct entre eux. Vérifie que la région choisie propose cette fonction.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+   },
+   {
+    "group": "Relier et router",
+    "name": "Peering direct",
+    "what": "Une liaison publique avec le réseau de Google, surtout pour Google Workspace.",
+    "more": "Il ne donne pas accès aux adresses privées de ton VPC et n'a pas de garantie. À l'examen, c'est en général une mauvaise réponse : pour joindre un VPC, il faut VPN ou Interconnect.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product"
+   },
+   {
+    "group": "DNS",
+    "name": "Zone publique",
+    "what": "Les noms de ton domaine, visibles sur internet.",
+    "more": "Cloud DNS répond depuis le monde entier. Avant de déplacer un site, baisse la durée de vie (TTL) des enregistrements : la bascule se verra plus vite. Active DNSSEC pour empêcher une réponse falsifiée.",
+    "doc": "https://docs.cloud.google.com/dns/docs/overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Zone privée",
+    "what": "Des noms visibles seulement depuis les réseaux VPC choisis.",
+    "more": "Le même nom peut donner une adresse publique au dehors et une adresse privée au dedans : c'est le DNS à double vue. Avec un VPC partagé, crée la zone dans le projet hôte.",
+    "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Zone de transfert",
+    "what": "Envoie les questions sur un domaine vers le serveur DNS du site.",
+    "more": "C'est le sens Google Cloud vers le site : une VM demande un nom interne de l'entreprise. Le pare-feu du site doit accepter les questions venues de Cloud DNS, et ses routes doivent renvoyer la réponse vers le VPC.",
+    "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Règle de serveur entrant",
+    "what": "Donne au site une adresse où poser ses questions à Cloud DNS.",
+    "more": "C'est l'autre sens : un serveur du site demande un nom privé de Google Cloud. Le serveur DNS du site transmet la question à cette adresse, par le VPN ou l'Interconnect. Il faut souvent les deux sens dans une architecture hybride.",
+    "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Zone d'appairage DNS",
+    "what": "Un réseau VPC répond avec les noms d'un autre réseau.",
+    "more": "Utile avec un réseau central : lui seul transmet au site, et les autres réseaux lui posent leurs questions. Elle ne demande pas de peering réseau entre les deux.",
+    "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Règle de routage DNS",
+    "what": "Répond selon le lieu, un poids ou l'état de la cible.",
+    "more": "Elle sait basculer vers une adresse de secours quand la cible ne répond plus. Mais les réponses restent en mémoire chez les clients : la bascule prend du temps. Pour un site HTTP, un répartiteur mondial réagit plus vite.",
+    "doc": "https://docs.cloud.google.com/dns/docs/routing-policies-overview"
+   },
+   {
+    "group": "DNS",
+    "name": "Règle de réponse",
+    "what": "Change la réponse donnée à tes réseaux pour certains noms.",
+    "more": "Sert à bloquer un domaine dangereux, ou à envoyer les noms des API Google vers l'adresse protégée par VPC Service Controls, sans créer une zone pour chaque nom.",
+    "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Interconnect chiffre-t-il le trafic ?",
+    "a": "Non, pas d'office. Ajoute MACsec, HA VPN par-dessus, ou TLS dans l'application."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert BGP ?",
+    "a": "Les deux réseaux s'annoncent leurs routes. Si un lien tombe, le trafic change de chemin tout seul."
+   },
+   {
+    "part": "comprendre",
+    "q": "Cloud Router est-il un goulot ?",
+    "a": "Non. Il échange des routes, le trafic ne passe pas par lui."
+   },
+   {
+    "part": "choisir",
+    "q": "VPN ou Interconnect ?",
+    "a": "VPN pour commencer vite, à bas coût. Interconnect pour un gros débit régulier et une latence stable."
+   },
+   {
+    "part": "choisir",
+    "q": "Dedicated ou Partner Interconnect ?",
+    "a": "Dedicated à partir de 10 Gbit/s, avec un site d'interconnexion proche. Partner sinon."
+   },
+   {
+    "part": "choisir",
+    "q": "Peering VPC ou Network Connectivity Center ?",
+    "a": "Peering pour deux ou trois réseaux. Le hub dès que tous doivent se parler et joindre les sites."
+   },
+   {
+    "part": "choisir",
+    "q": "MACsec ou HA VPN sur Interconnect ?",
+    "a": "MACsec pour la pleine vitesse du lien. HA VPN si la règle demande IPsec."
+   },
+   {
+    "part": "choisir",
+    "q": "Comment relier Google Cloud à AWS ?",
+    "a": "HA VPN pour un débit modeste. Cross-Cloud Interconnect pour un gros volume régulier."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment avoir 99,99 % avec HA VPN ?",
+    "a": "Un tunnel sur chacune des deux interfaces, vers le même site, avec BGP des deux côtés."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment préparer une panne d'Interconnect ?",
+    "a": "Des liens dans deux villes. À défaut, un HA VPN de secours avec une route moins prioritaire."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment résoudre les noms dans les deux sens ?",
+    "a": "Zone de transfert de Google Cloud vers le site, règle de serveur entrant du site vers Google Cloud."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment joindre les API Google depuis le site sans internet ?",
+    "a": "VPN ou Interconnect, puis un point d'accès Private Service Connect, et un DNS qui envoie les noms vers lui."
+   },
+   {
+    "part": "assembler",
+    "q": "Que faire si les adresses se chevauchent ?",
+    "a": "Ni peering ni route simple. Change une plage, passe par Private Service Connect, ou traduis les adresses avec un NAT privé."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment annoncer les sous-réseaux d'autres régions ?",
+    "a": "Mets le routage dynamique du VPC en mode mondial, puis vérifie les routes reçues par le site."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de liens pour 99,99 % en Interconnect ?",
+    "a": "Quatre : deux dans chacune de deux villes, dans des domaines différents."
+   },
+   {
+    "part": "retenir",
+    "q": "Un second lien dans le même domaine suffit-il ?",
+    "a": "Non. Une seule maintenance peut arrêter les deux."
+   },
+   {
+    "part": "retenir",
+    "q": "Classic VPN sait-il faire du BGP ?",
+    "a": "Aujourd'hui, compte sur HA VPN pour le routage dynamique. Classic VPN sert aux routes fixes."
+   },
+   {
+    "part": "retenir",
+    "q": "Le peering VPC transmet-il l'accès au site ?",
+    "a": "Seulement si tu échanges les routes personnalisées. Il n'est pas transitif entre plusieurs réseaux."
+   },
+   {
+    "part": "retenir",
+    "q": "Pourquoi une bascule DNS est-elle lente ?",
+    "a": "Les clients gardent l'ancienne réponse jusqu'à la fin de sa durée de vie."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de temps pour un Dedicated Interconnect ?",
+    "a": "Des semaines, avec une commande et une installation. En attendant, monte un HA VPN."
+   }
+  ]
+ },
  "gcp-gce": {
   "intro": "Des machines virtuelles, avec le système de ton choix. Le bon outil quand un logiciel exige un serveur, ou pour déplacer l'existant tel quel.",
   "doc": "https://docs.cloud.google.com/compute/docs/instances",
