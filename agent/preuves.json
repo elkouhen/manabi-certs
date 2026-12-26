@@ -17556,6 +17556,1596 @@
    "quote": "When this route is invoked, it calls a Lambda function that stores your connection ID in DynamoDB."
   }
  ],
+ "faq/gcp-bq/architectures/Analyse presque en direct": [
+  {
+   "claim": "Pub/Sub écrit seul dans la table",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "A BigQuery subscription is a type of export subscription that writes messages to an existing BigQuery table as they are received."
+  },
+  {
+   "claim": "Abonnement si le message va tel quel dans la table",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "The overhead of running a Dataflow job is not necessary when messages don't require additional processing before storing them in a BigQuery table; you can use a BigQuery subscription instead."
+  },
+  {
+   "claim": "Dataflow pour nettoyer, enrichir ou regrouper",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "However, a Dataflow pipeline is recommended for Pub/Sub systems where more complex data transformation is required before the data is stored in a BigQuery table, especially if you want to window or aggregate across messages."
+  }
+ ],
+ "faq/gcp-bq/architectures/Lac de données gouverné": [
+  {
+   "claim": "Les fichiers restent dans le bucket",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "BigLake tables let you query structured data in Cloud Storage, Amazon S3, and Blob Storage with access delegation."
+  },
+  {
+   "claim": "Les droits se donnent sur la table, jamais sur les fichiers",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "you only have to grant users access to the BigLake table"
+  },
+  {
+   "claim": "les droits par ligne et par colonne marchent aussi",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "This lets you enforce fine-grained security at the table level, including row-level and column-level security."
+  }
+ ],
+ "faq/gcp-bq/architectures/Partage avec un partenaire": [
+  {
+   "claim": "Partage des données avec d'autres entreprises, sans copie. Ancien nom : Analytics Hub",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "BigQuery sharing (formerly Analytics Hub) is a data exchange platform that lets you securely share, discover, and access data across organizational boundaries without replicating data."
+  },
+  {
+   "claim": "L'abonné voit un jeu de données lié, toujours à jour",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "Subscribers can query standard tables and views in real time, but they can't add or update objects in the dataset."
+  },
+  {
+   "claim": "paie ses requêtes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "Queries run against the shared data (on-demand or capacity pricing)"
+  }
+ ],
+ "faq/gcp-bq/intro": [
+  {
+   "claim": "L'entrepôt de données sans serveur de Google Cloud, sans machine à gérer",
+   "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+   "quote": "Its serverless architecture lets you use languages like SQL and Python to answer your organization's biggest questions with zero infrastructure management."
+  }
+ ],
+ "faq/gcp-bq/items/Abonnement BigQuery ou Dataflow ?": [
+  {
+   "claim": "Abonnement si le message va tel quel dans la table",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "The overhead of running a Dataflow job is not necessary when messages don't require additional processing before storing them in a BigQuery table; you can use a BigQuery subscription instead."
+  },
+  {
+   "claim": "Dataflow pour nettoyer, enrichir ou regrouper",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "However, a Dataflow pipeline is recommended for Pub/Sub systems where more complex data transformation is required before the data is stored in a BigQuery table, especially if you want to window or aggregate across messages."
+  }
+ ],
+ "faq/gcp-bq/items/BigQuery peut-il servir une application en direct ?": [
+  {
+   "claim": "Pas pour lire une ligne à la fois",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-performance-compute",
+   "quote": "BigQuery focuses on Online Analytical Processing (OLAP) by using table scans and not point lookups."
+  },
+  {
+   "claim": "C'est le rôle de Bigtable",
+   "url": "https://docs.cloud.google.com/bigtable/docs/overview",
+   "quote": "Bigtable is ideal for storing large amounts of single-keyed data with low latency."
+  },
+  {
+   "claim": "ou de Cloud SQL",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-performance-compute",
+   "quote": "consider a database designed to support OLTP use cases such as Cloud SQL"
+  }
+ ],
+ "faq/gcp-bq/items/Combien de temps peut-on revenir en arrière ?": [
+  {
+   "claim": "Sept jours au plus",
+   "url": "https://docs.cloud.google.com/bigquery/docs/table-snapshots-intro",
+   "quote": "With BigQuery time travel, you can only access a table's data from seven days ago or more recently."
+  },
+  {
+   "claim": "Pour plus, garde des snapshots de table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/table-snapshots-intro",
+   "quote": "With table snapshots, you can preserve a table's data from a specified point in time for as long as you want."
+  }
+ ],
+ "faq/gcp-bq/items/Comment cacher les salaires à une équipe ?": [
+  {
+   "claim": "Une étiquette sur la colonne",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+   "quote": "Assign policy tags to your BigQuery columns."
+  },
+  {
+   "claim": "masquage pour ceux qui n'ont pas le droit",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+   "quote": "You can also combine column-level access control with dynamic data masking to obscure sensitive data values for unauthorized users instead of blocking access entirely."
+  }
+ ],
+ "faq/gcp-bq/items/Comment connaître le coût avant de lancer ?": [
+  {
+   "claim": "Un essai à blanc donne le volume lu",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+   "quote": "Perform a dry run for queries, unless the target table is masked with row-level security, in which case dry runs always return 0 bytes to prevent side-channel attacks."
+  },
+  {
+   "claim": "Pour une table regroupée, c'est un maximum",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+   "quote": "For clustered tables, the estimation of the number of bytes billed for a query is an upper bound, and can be higher than the actual number of bytes billed after running the query."
+  }
+ ],
+ "faq/gcp-bq/items/Comment garder des journaux à analyser longtemps ?": [
+  {
+   "claim": "Un routage Cloud Logging vers une table partitionnée",
+   "url": "https://docs.cloud.google.com/logging/docs/export/bigquery",
+   "quote": "When creating a sink to route your logs to BigQuery, you can use either date-sharded tables or partitioned tables."
+  },
+  {
+   "claim": "avec une durée de vie des partitions",
+   "url": "https://docs.cloud.google.com/bigquery/docs/managing-partitioned-tables",
+   "quote": "This setting specifies how long BigQuery keeps the data in each partition."
+  }
+ ],
+ "faq/gcp-bq/items/Comment protéger la production des requêtes d'essai ?": [
+  {
+   "claim": "Deux réservations séparées, production et essais",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-workload-management",
+   "quote": "For example, you can create separate prod and test reservations so test jobs don't compete with production queries"
+  },
+  {
+   "claim": "chacune avec ses projets",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-workload-management",
+   "quote": "by creating additional reservations and assigning projects to these reservations"
+  },
+  {
+   "claim": "et son plafond",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-workload-management",
+   "quote": "Reservation predictability lets you set the absolute maximum number of consumed slots on a reservation."
+  }
+ ],
+ "faq/gcp-bq/items/Comment restaurer une table effacée hier ?": [
+  {
+   "claim": "Copie-la depuis un instant d'avant la suppression",
+   "url": "https://docs.cloud.google.com/bigquery/docs/restore-deleted-tables",
+   "quote": "You can restore a table that was deleted but is still within the time travel window by copying the table to a new table, using the @<time> time decorator."
+  }
+ ],
+ "faq/gcp-bq/items/Comment réduire une facture BigQuery ?": [
+  {
+   "claim": "Partition, regroupement",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "You can combine table clustering with table partitioning to achieve finely-grained sorting for further query optimization."
+  },
+  {
+   "claim": "colonnes choisies",
+   "url": "https://cloud.google.com/bigquery/pricing",
+   "quote": "When you run a query, you're charged according to the data processed in the columns you select"
+  },
+  {
+   "claim": "estimation avant exécution",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+   "quote": "Best practice: Before running queries, preview them to estimate costs."
+  },
+  {
+   "claim": "quota quotidien",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+   "quote": "Best practice: Use custom daily query quotas to limit the amount of data processed per day."
+  }
+ ],
+ "faq/gcp-bq/items/Comment suivre Cloud SQL presque en direct ?": [
+  {
+   "claim": "Datastream envoie les changements vers BigQuery",
+   "url": "https://docs.cloud.google.com/datastream/docs/destination-bigquery",
+   "quote": "Datastream lets you replicate change data from your sources directly into BigQuery tables for near real-time analytics."
+  },
+  {
+   "claim": "depuis Cloud SQL",
+   "url": "https://docs.cloud.google.com/datastream/docs/sources",
+   "quote": "and managed services such as Cloud SQL, AlloyDB for PostgreSQL, and Amazon RDS"
+  },
+  {
+   "claim": "sans requête lourde sur la base",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "with low latency, and with minimal impact to the performance of your source"
+  }
+ ],
+ "faq/gcp-bq/items/Partition ou regroupement ?": [
+  {
+   "claim": "Souvent les deux",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "In this approach, you first segment data into partitions, and then you cluster the data within each partition by the clustering columns."
+  },
+  {
+   "claim": "Regroupement sur les autres filtres fréquents",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "Clustering can improve query performance and reduce costs, because queries that filter or aggregate by clustered columns scan only the relevant blocks, not the entire table or partition."
+  }
+ ],
+ "faq/gcp-bq/items/Peut-on interroger S3 sans le copier ?": [
+  {
+   "claim": "interroger S3 sans le copier, avec BigQuery Omni",
+   "url": "https://docs.cloud.google.com/bigquery/docs/omni-introduction",
+   "quote": "analyze data across multiple public clouds from a unified interface without copying data"
+  }
+ ],
+ "faq/gcp-bq/items/Que voit un utilisateur sans règle de ligne ?": [
+  {
+   "claim": "Aucune ligne, dès qu'une règle existe sur la table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "The users that are not in the grantee_list cannot see any rows."
+  }
+ ],
+ "faq/gcp-bq/items/Stockage et calcul sont-ils liés ?": [
+  {
+   "claim": "Ils grandissent à part",
+   "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+   "quote": "BigQuery's separation of compute and storage layers lets each layer dynamically allocate resources without impacting the performance or availability of the other."
+  },
+  {
+   "claim": "Ils se paient à part",
+   "url": "https://cloud.google.com/bigquery/pricing",
+   "quote": "Storage pricing is the cost to store data that you load into BigQuery."
+  }
+ ],
+ "faq/gcp-bq/items/Table BigQuery ou BigLake ?": [
+  {
+   "claim": "BigQuery pour la vitesse",
+   "url": "https://docs.cloud.google.com/bigquery/docs/external-tables",
+   "quote": "Query performance for external tables might be slow compared to querying data in a standard BigQuery table."
+  },
+  {
+   "claim": "fichiers dans le bucket lus par d'autres outils",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "You can access data in BigLake tables based on Cloud Storage from other data processing tools by using BigQuery connectors."
+  }
+ ],
+ "faq/gcp-bq/items/Une zone multirégionale protège-t-elle d'une région perdue ?": [
+  {
+   "claim": "Une zone multirégionale ne protège pas d'une région perdue",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reliability-intro",
+   "quote": "Selecting a multi-region location doesn't provide cross-region replication or regional redundancy."
+  },
+  {
+   "claim": "Les copies restent dans deux zones d'une même région",
+   "url": "https://docs.cloud.google.com/bigquery/docs/locations",
+   "quote": "BigQuery automatically stores copies of your data in two different zones within a single region in the selected location."
+  },
+  {
+   "claim": "Ajoute une réplication vers une autre région",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reliability-intro",
+   "quote": "you can use cross-region dataset replication to continuously replicate your data to a geographically distinct region"
+  }
+ ],
+ "faq/gcp-bq/items/Vue autorisée ou sécurité par ligne ?": [
+  {
+   "claim": "Vue pour un sous-ensemble à partager",
+   "url": "https://docs.cloud.google.com/bigquery/docs/authorized-views",
+   "quote": "In BigQuery, authorized views and authorized materialized views let you share a subset of data from a dataset with specific users and groups (principals)."
+  },
+  {
+   "claim": "Par ligne quand la même table sert à tous",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "Row-level security in BigQuery lets you filter data and restrict access to specific rows in a table based on qualifying user conditions."
+  }
+ ],
+ "faq/gcp-bq/items/Vue, vue matérialisée ou BI Engine ?": [
+  {
+   "claim": "Vue pour simplifier",
+   "url": "https://docs.cloud.google.com/bigquery/docs/views-intro",
+   "quote": "Logical views let you reuse complex queries and simplify calculation and join logic."
+  },
+  {
+   "claim": "vue matérialisée pour un total répété",
+   "url": "https://docs.cloud.google.com/bigquery/docs/materialized-views-intro",
+   "quote": "High-frequency BI dashboards and repeated aggregations over large base tables."
+  },
+  {
+   "claim": "BI Engine pour des tableaux de bord rapides",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro",
+   "quote": "You can use BigQuery BI Engine to accelerate SQL queries and interactive business intelligence (BI) dashboards in BigQuery without manual tuning or data tiering."
+  }
+ ],
+ "faq/gcp-bq/items/À la demande ou capacité ?": [
+  {
+   "claim": "À la demande pour un usage irrégulier, capacité pour un budget prévisible",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-intro",
+   "quote": "Predictable billing through baselines and commitments"
+  },
+  {
+   "claim": "Usage lourd et régulier",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-intro",
+   "quote": "Optional slot commitments for steady-state workloads"
+  }
+ ],
+ "faq/gcp-bq/numbers/Jusqu'où revenir dans le passé d'une table, par défaut. Réglable de 2 à 7.": [
+  {
+   "claim": "7 jours par défaut",
+   "url": "https://docs.cloud.google.com/bigquery/docs/time-travel",
+   "quote": "You can access changed or deleted data from any point within the time travel window, which covers the past seven days by default."
+  },
+  {
+   "claim": "Réglable de 2 à 7",
+   "url": "https://docs.cloud.google.com/bigquery/docs/time-travel",
+   "quote": "You can set the duration of the time travel window, from a minimum of two days to a maximum of seven days."
+  }
+ ],
+ "faq/gcp-bq/numbers/Le nombre maximal de colonnes de regroupement d'une table.": [
+  {
+   "claim": "4 colonnes de regroupement au maximum",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "You can only specify up to four clustering columns."
+  }
+ ],
+ "faq/gcp-bq/numbers/Où BigQuery garde tes données d'office, dans une seule région.": [
+  {
+   "claim": "2 zones, dans une seule région",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reliability-intro",
+   "quote": "In either case, BigQuery automatically stores copies of your data in two different Google Cloud zones within a single region in the selected location."
+  }
+ ],
+ "faq/gcp-bq/numbers/Sans modification, une partition passe au prix de stockage longue durée, plus bas.": [
+  {
+   "claim": "Sans modification pendant 90 jours, une partition passe au prix de stockage longue durée",
+   "url": "https://cloud.google.com/bigquery/pricing",
+   "quote": "If a partition hasn't been modified in the last 90 days, the data in that partition is considered long term storage and is charged at the discounted price."
+  }
+ ],
+ "faq/gcp-bq/numbers/Standard, Enterprise et Enterprise Plus, quand tu paies la capacité.": [
+  {
+   "claim": "3 éditions quand tu paies la capacité",
+   "url": "https://docs.cloud.google.com/bigquery/docs/editions-intro",
+   "quote": "BigQuery provides three editions which support different types of workloads and the features associated with them. You can enable editions when you reserve BigQuery capacity."
+  }
+ ],
+ "faq/gcp-bq/objects/BI Engine": [
+  {
+   "claim": "Garde en mémoire les données des tableaux de bord",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro",
+   "quote": "BigQuery BI Engine is a fast, in-memory analysis service that accelerates many SQL queries in BigQuery by intelligently caching the data that you use most frequently."
+  },
+  {
+   "claim": "Les requêtes ne changent pas",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro",
+   "quote": "while continuing to use your existing BI tools and custom applications without modification"
+  },
+  {
+   "claim": "ne garder en mémoire que la période affichée",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro",
+   "quote": "you can partition your tables by time so that only the latest partitions are loaded into memory"
+  }
+ ],
+ "faq/gcp-bq/objects/BigQuery ML": [
+  {
+   "claim": "Entraîne et utilise un modèle avec du SQL",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bqml-introduction",
+   "quote": "BigQuery ML lets you create and run machine learning (ML) models by using either GoogleSQL queries or the Google Cloud console."
+  },
+  {
+   "claim": "sans sortir les données",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bqml-introduction",
+   "quote": "by removing the need to move data from the data warehouse"
+  },
+  {
+   "claim": "Il peut aussi appeler Gemini sur du texte",
+   "url": "https://docs.cloud.google.com/bigquery/docs/generative-ai-overview",
+   "quote": "Generate text by using a Gemini model and the AI.GENERATE_TEXT function."
+  },
+  {
+   "claim": "la plateforme d'IA de Google Cloud",
+   "url": "https://docs.cloud.google.com/bigquery/docs/bqml-introduction",
+   "quote": "BigQuery ML integrates with Agent Platform, which is the end-to-end platform for AI and ML in Google Cloud."
+  }
+ ],
+ "faq/gcp-bq/objects/BigQuery Omni": [
+  {
+   "claim": "Interroge des données restées dans Amazon S3 ou Azure",
+   "url": "https://docs.cloud.google.com/bigquery/docs/omni-introduction",
+   "quote": "lets you run BigQuery analytics on data stored in Amazon Simple Storage Service (Amazon S3) or Azure Blob Storage by using BigLake tables"
+  },
+  {
+   "claim": "Le calcul a lieu dans l'autre cloud",
+   "url": "https://docs.cloud.google.com/bigquery/docs/omni-introduction",
+   "quote": "BigQuery Omni extends this architecture by running the BigQuery query engine in other clouds."
+  },
+  {
+   "claim": "planifie une copie",
+   "url": "https://docs.cloud.google.com/bigquery/docs/omni-introduction",
+   "quote": "Set up automated data transfer into BigQuery on a scheduled, managed basis."
+  }
+ ],
+ "faq/gcp-bq/objects/BigQuery sharing": [
+  {
+   "claim": "Partage des données avec d'autres entreprises, sans copie. Ancien nom : Analytics Hub",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "BigQuery sharing (formerly Analytics Hub) is a data exchange platform that lets you securely share, discover, and access data across organizational boundaries without replicating data."
+  },
+  {
+   "claim": "L'abonné voit un jeu de données lié, toujours à jour",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "Subscribers can query standard tables and views in real time, but they can't add or update objects in the dataset."
+  },
+  {
+   "claim": "paie ses requêtes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "Queries run against the shared data (on-demand or capacity pricing)"
+  },
+  {
+   "claim": "Tu peux couper l'accès à tout moment",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-manage-subscriptions",
+   "quote": "When you revoke a subscription as a BigQuery sharing publisher, the subscriber can no longer query the linked dataset."
+  },
+  {
+   "claim": "salle blanche de données",
+   "url": "https://docs.cloud.google.com/bigquery/docs/data-clean-rooms",
+   "quote": "This collaboration occurs without moving or revealing the underlying data."
+  }
+ ],
+ "faq/gcp-bq/objects/Dataform": [
+  {
+   "claim": "Transforme les données dans BigQuery avec du SQL versionné",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "Dataform is a service for data analysts to develop, test, control versions, and schedule complex workflows for data transformation in BigQuery."
+  },
+  {
+   "claim": "Il lance les étapes dans le bon ordre",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "Manage a large number of tables and their dependencies."
+  },
+  {
+   "claim": "vérifie les résultats avec des tests",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "Test data correctness with quality tests on source and output tables."
+  },
+  {
+   "claim": "Pour du flux continu, prends Dataflow",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Dataflow is a Google Cloud service that provides unified stream and batch data processing at scale."
+  }
+ ],
+ "faq/gcp-bq/objects/Jeu de données": [
+  {
+   "claim": "Range des tables, avec leurs droits d'accès",
+   "url": "https://docs.cloud.google.com/bigquery/docs/datasets-intro",
+   "quote": "Datasets are top-level containers that are used to organize and control access to your tables and views."
+  },
+  {
+   "claim": "Le lieu se choisit à la création",
+   "url": "https://docs.cloud.google.com/bigquery/docs/datasets-intro",
+   "quote": "The dataset location can only be set at creation time."
+  },
+  {
+   "claim": "Une requête ordinaire ne mélange pas des tables de lieux différents",
+   "url": "https://docs.cloud.google.com/bigquery/docs/datasets-intro",
+   "quote": "All tables that are referenced in a query must be stored in datasets in the same location."
+  },
+  {
+   "claim": "Une zone comme « EU » répond à une règle sur le lieu",
+   "url": "https://docs.cloud.google.com/bigquery/docs/datasets-intro",
+   "quote": "if you choose EU or an EU-based region for the dataset location, your Core BigQuery Customer Data resides in the EU"
+  },
+  {
+   "claim": "Une zone multirégionale ne protège pas d'une région perdue",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reliability-intro",
+   "quote": "Selecting a multi-region location doesn't provide cross-region replication or regional redundancy."
+  }
+ ],
+ "faq/gcp-bq/objects/Knowledge Catalog": [
+  {
+   "claim": "Ancien nom : Dataplex",
+   "url": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction",
+   "quote": "As of April 10, 2026, Dataplex Universal Catalog is now called Knowledge Catalog."
+  },
+  {
+   "claim": "savoir d'où elle vient",
+   "url": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction",
+   "quote": "Trace column-level transformations across pipelines to track where your data comes from and how it has changed."
+  },
+  {
+   "claim": "si sa qualité est bonne",
+   "url": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction",
+   "quote": "You can then use the resulting context graph to discover assets, verify data quality, and ground generative AI applications to reduce hallucinations."
+  }
+ ],
+ "faq/gcp-bq/objects/Looker": [
+  {
+   "claim": "Le modèle LookML dit une fois pour toutes ce que veut dire un calcul",
+   "url": "https://docs.cloud.google.com/looker/docs/what-is-lookml",
+   "quote": "meaning you write SQL expressions once, in one place, and Looker uses the code repeatedly to generate ad hoc SQL queries"
+  },
+  {
+   "claim": "Data Studio, ex-Looker Studio",
+   "url": "https://docs.cloud.google.com/looker/docs/studio",
+   "quote": "Looker Studio is now called Data Studio."
+  },
+  {
+   "claim": "rapport simple et gratuit",
+   "url": "https://docs.cloud.google.com/looker/docs/studio",
+   "quote": "Data Studio is a no-cost tool that turns your data into informative, easy to read, easy to share, and fully customizable dashboards and reports."
+  }
+ ],
+ "faq/gcp-bq/objects/Reprise après sinistre gérée": [
+  {
+   "claim": "Il faut l'édition Enterprise Plus",
+   "url": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery",
+   "quote": "Disaster recovery is only supported with the Enterprise Plus edition."
+  },
+  {
+   "claim": "Copie les données et réserve le calcul dans une autre région",
+   "url": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery",
+   "quote": "Standby compute capacity in the paired region is included in the Enterprise Plus reservation."
+  },
+  {
+   "claim": "La bascule forcée est immédiate",
+   "url": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery",
+   "quote": "A hard failover immediately promotes the secondary region's reservation and dataset replicas to become the primary."
+  },
+  {
+   "claim": "mais peut perdre les dernières données",
+   "url": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery",
+   "quote": "Because of this, data loss can occur during hard failover."
+  },
+  {
+   "claim": "Une zone multirégionale ne protège pas d'une région perdue",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reliability-intro",
+   "quote": "Selecting a multi-region location doesn't provide cross-region replication or regional redundancy."
+  }
+ ],
+ "faq/gcp-bq/objects/Slot": [
+  {
+   "claim": "L'unité de calcul de BigQuery",
+   "url": "https://docs.cloud.google.com/bigquery/docs/slots",
+   "quote": "A BigQuery slot is a virtual compute unit used by BigQuery to execute SQL queries, Python code, or other job types."
+  },
+  {
+   "claim": "À la demande, tu paies les données lues",
+   "url": "https://docs.cloud.google.com/bigquery/docs/slots",
+   "quote": "With this model, you are charged for the amount of data processed (measured in TiB) by each query."
+  },
+  {
+   "claim": "tu partages un plafond de slots",
+   "url": "https://cloud.google.com/bigquery/pricing",
+   "quote": "With on-demand pricing, you will generally have access to up to 2,000 concurrent slots, shared among all queries in a single project."
+  },
+  {
+   "claim": "Avec une réservation, tu paies les slots",
+   "url": "https://docs.cloud.google.com/bigquery/docs/slots",
+   "quote": "With the capacity-based model, you pay for the slot capacity allocated for your queries over time."
+  },
+  {
+   "claim": "Des requêtes qui attendent manquent de slots",
+   "url": "https://docs.cloud.google.com/bigquery/docs/slots",
+   "quote": "If a query requests more slots than are available, BigQuery queues up individual units of work and waits for slots to become available."
+  }
+ ],
+ "faq/gcp-bq/objects/Storage Write API": [
+  {
+   "claim": "La façon conseillée d'envoyer des lignes en continu",
+   "url": "https://docs.cloud.google.com/bigquery/docs/write-api",
+   "quote": "For new projects, we recommend using the Storage Write API (gRPC) instead of the Storage Write API (REST)."
+  },
+  {
+   "claim": "une ligne écrite une seule fois",
+   "url": "https://docs.cloud.google.com/bigquery/docs/write-api",
+   "quote": "Exactly-once write semantics through the use of stream offsets."
+  },
+  {
+   "claim": "l'abonnement BigQuery évite tout code",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "You don't need to configure a separate subscriber client."
+  }
+ ],
+ "faq/gcp-bq/objects/Sécurité par colonne": [
+  {
+   "claim": "Une étiquette sur la colonne",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+   "quote": "Assign policy tags to your BigQuery columns."
+  },
+  {
+   "claim": "Classe les colonnes par sensibilité, puis donne le droit par étiquette",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+   "quote": "Use IAM policies to restrict access to each policy tag."
+  },
+  {
+   "claim": "masquage pour ceux qui n'ont pas le droit",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+   "quote": "You can also combine column-level access control with dynamic data masking to obscure sensitive data values for unauthorized users instead of blocking access entirely."
+  }
+ ],
+ "faq/gcp-bq/objects/Sécurité par ligne": [
+  {
+   "claim": "Chaque groupe ne voit que ses lignes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "ensuring that users and groups see only the subset of data relevant to their roles"
+  },
+  {
+   "claim": "un utilisateur sans règle ne voit plus aucune ligne",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "The users that are not in the grantee_list cannot see any rows."
+  }
+ ],
+ "faq/gcp-bq/objects/Table BigLake": [
+  {
+   "claim": "L'utilisateur a droit à la table, pas au bucket ; droits par ligne et par colonne",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "so you grant users access only to the BigLake table, not to the underlying datastore"
+  },
+  {
+   "claim": "les droits par ligne et par colonne marchent aussi",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "This lets you enforce fine-grained security at the table level, including row-level and column-level security."
+  },
+  {
+   "claim": "fichiers dans le bucket lus par d'autres outils",
+   "url": "https://docs.cloud.google.com/bigquery/docs/biglake-intro",
+   "quote": "You can access data in BigLake tables based on Cloud Storage from other data processing tools by using BigQuery connectors."
+  },
+  {
+   "claim": "Une table BigQuery ordinaire reste en général plus rapide",
+   "url": "https://docs.cloud.google.com/bigquery/docs/external-tables",
+   "quote": "Query performance for external tables might be slow compared to querying data in a standard BigQuery table."
+  }
+ ],
+ "faq/gcp-bq/objects/Table partitionnée": [
+  {
+   "claim": "Découpée par nombre",
+   "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
+   "quote": "You can partition a table based on ranges of values in a specific INTEGER column."
+  },
+  {
+   "claim": "Une requête ne lit que les morceaux utiles",
+   "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
+   "quote": "BigQuery can scan the partitions that match the filter and skip the rest"
+  },
+  {
+   "claim": "Oblige même à filtrer",
+   "url": "https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables",
+   "quote": "When you create a partitioned table, you can require the use of predicate filters by enabling the Require partition filter option."
+  },
+  {
+   "claim": "Une durée de vie efface seule les vieilles partitions",
+   "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
+   "quote": "Set a partition expiration time to automatically delete entire partitions after a specified period of time."
+  }
+ ],
+ "faq/gcp-bq/objects/Table regroupée (clustering)": [
+  {
+   "claim": "Trie les données selon les colonnes filtrées",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "Clustered tables in BigQuery sort data in storage blocks based on the values in user-defined clustered columns."
+  },
+  {
+   "claim": "Utile pour une colonne qui a beaucoup de valeurs différentes",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "If your queries filter on columns that have many distinct values (high cardinality), clustering accelerates these queries"
+  },
+  {
+   "claim": "L'économie n'est pas connue avant l'exécution",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "The cost of queries over clustered tables can only be determined after the query is run."
+  },
+  {
+   "claim": "à la différence d'une partition",
+   "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+   "quote": "Partitioning provides granular query cost estimates before you run a query."
+  }
+ ],
+ "faq/gcp-bq/objects/Vue autorisée": [
+  {
+   "claim": "Les lecteurs ont droit à la vue, pas à la table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/authorized-views",
+   "quote": "Principals can view the shared data and run queries on it, but they can't access the source dataset directly."
+  },
+  {
+   "claim": "Place la vue dans un autre jeu de données que la source",
+   "url": "https://docs.cloud.google.com/bigquery/docs/authorized-views",
+   "quote": "This must be a different dataset than the dataset used in the source query."
+  }
+ ],
+ "faq/gcp-bq/objects/Vue matérialisée": [
+  {
+   "claim": "Un résultat calculé d'avance et tenu à jour",
+   "url": "https://docs.cloud.google.com/bigquery/docs/materialized-views-intro",
+   "quote": "BigQuery precomputes materialized views in the background when base tables change."
+  },
+  {
+   "claim": "BigQuery peut s'en servir seul, même si la requête vise la table d'origine",
+   "url": "https://docs.cloud.google.com/bigquery/docs/materialized-views-intro",
+   "quote": "Queries against base tables can automatically reroute to the materialized view, or you can query the view directly."
+  },
+  {
+   "claim": "Une vue simple refait tout le calcul à chaque fois",
+   "url": "https://docs.cloud.google.com/bigquery/docs/views-intro",
+   "quote": "the query that defines a logical view runs each time the view is queried"
+  }
+ ],
+ "faq/gcp-bq/objects/Édition et réservation": [
+  {
+   "claim": "Tu paies une capacité de calcul au lieu du volume lu",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-intro",
+   "quote": "With capacity-based billing, you allocate processing capacity for workloads with the option of automatically scaling capacity up and down when needed."
+  },
+  {
+   "claim": "L'autoscaling ajoute des slots jusqu'à ton plafond",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-workload-management",
+   "quote": "Reservation predictability lets you set the absolute maximum number of consumed slots on a reservation."
+  },
+  {
+   "claim": "Deux réservations séparées, production et essais",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-workload-management",
+   "quote": "For example, you can create separate prod and test reservations so test jobs don't compete with production queries"
+  }
+ ],
+ "faq/gcp-flux/architectures/Flux en temps réel": [
+  {
+   "claim": "Dataflow regroupe et écrit dans BigQuery",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Dataflow reads the data from Pub/Sub and writes it to BigQuery. During this stage, Dataflow might transform or aggregate the data."
+  },
+  {
+   "claim": "par fenêtre de temps",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "Windowing functions group unbounded collections by the timestamps of the individual elements."
+  },
+  {
+   "claim": "gère les données en retard",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "You can allow late data with the Apache Beam SDK."
+  },
+  {
+   "claim": "Pub/Sub absorbe les pics",
+   "url": "https://docs.cloud.google.com/bigquery/docs/write-api",
+   "quote": "Pub/Sub can play the role of a buffer with its message retention capabilities"
+  }
+ ],
+ "faq/gcp-flux/architectures/Un événement, plusieurs services": [
+  {
+   "claim": "Chaque abonnement reçoit une copie de tous les messages",
+   "url": "https://docs.cloud.google.com/pubsub/docs/pubsub-basics",
+   "quote": "Each subscription receives a copy of A and B messages from the topic."
+  },
+  {
+   "claim": "Si l'un est en panne, les autres continuent",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "helps ensure publisher and subscriber independence"
+  }
+ ],
+ "faq/gcp-flux/architectures/Étapes qui s'enchaînent": [
+  {
+   "claim": "Appelle des services dans l'ordre",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow."
+  },
+  {
+   "claim": "Il gère les erreurs, réessaie",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "including automated HTTP call retries with exponential back-offs, custom error handlers, and other advanced features"
+  },
+  {
+   "claim": "garde l'avancement, les attentes",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "A workflow can hold state, retry, poll, or wait for up to a year."
+  },
+  {
+   "claim": "Eventarc lance Workflows",
+   "url": "https://docs.cloud.google.com/eventarc/docs/overview",
+   "quote": "Public endpoints of private and public Google Kubernetes Engine (GKE) services Workflows"
+  }
+ ],
+ "faq/gcp-flux/intro": [
+  {
+   "claim": "recevoir des messages",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "Pub/Sub is an asynchronous and scalable messaging service that decouples services producing messages from services processing those messages."
+  },
+  {
+   "claim": "les transformer en continu ou par lots",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Dataflow uses the same programming model for both batch and stream analytics."
+  },
+  {
+   "claim": "enchaîner les étapes",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow."
+  }
+ ],
+ "faq/gcp-flux/items/Comment annuler une commande à moitié faite ?": [
+  {
+   "claim": "pour chaque étape une action inverse, lancée si la suite échoue",
+   "url": "https://docs.cloud.google.com/workflows/docs/best-practice",
+   "quote": "If a transaction fails, the saga executes compensating transactions that counteract the preceding failures in the sequence."
+  }
+ ],
+ "faq/gcp-flux/items/Comment déployer un traitement sans perdre de messages ?": [
+  {
+   "claim": "Les messages attendent dans l'abonnement",
+   "url": "https://docs.cloud.google.com/pubsub/docs/replay-overview",
+   "quote": "A snapshot retains the unacknowledged messages of the source subscription at the time of creation of the snapshot, and any messages published to the topic after the snapshot is created."
+  },
+  {
+   "claim": "Prends un instantané avant, pour pouvoir rejouer",
+   "url": "https://docs.cloud.google.com/pubsub/docs/replay-overview",
+   "quote": "Incorporating snapshots into your deployment process gives you a way to recover from bugs in new subscriber code."
+  }
+ ],
+ "faq/gcp-flux/items/Comment envoyer un gros fichier par message ?": [
+  {
+   "claim": "10 Mo au maximum pour un message Pub/Sub",
+   "url": "https://docs.cloud.google.com/pubsub/quotas",
+   "quote": "Message size (the data field): 10MB"
+  },
+  {
+   "claim": "Dépose-le dans Cloud Storage",
+   "url": "https://docs.cloud.google.com/pubsub/docs/migrating-from-kafka-to-pubsub",
+   "quote": "You can indirectly send larger payloads by first storing the object in Cloud Storage"
+  }
+ ],
+ "faq/gcp-flux/items/Comment protéger une API lente ?": [
+  {
+   "claim": "Une file Cloud Tasks avec un débit maximal",
+   "url": "https://docs.cloud.google.com/tasks/docs/configuring-queues",
+   "quote": "The rate limit determines the maximum steady-state rate at which tasks can be dispatched by an active queue"
+  },
+  {
+   "claim": "des reprises espacées",
+   "url": "https://docs.cloud.google.com/tasks/docs/configuring-queues",
+   "quote": "If a task doesn't complete successfully, Cloud Tasks retries the task with an exponential backoff according to the parameters you have set."
+  }
+ ],
+ "faq/gcp-flux/items/Comment réduire le coût d'un cluster Spark ?": [
+  {
+   "claim": "Un cluster par traitement, puis supprime-le",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "When you're done with a cluster, you can turn it off, so you don't spend money on an idle cluster."
+  },
+  {
+   "claim": "des nœuds secondaires Spot",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/compute/secondary-vms",
+   "quote": "There are three types of secondary workers: spot VMs, standard preemptible VMs, and non-preemptible VMs."
+  },
+  {
+   "claim": "les données dans Cloud Storage plutôt que dans HDFS",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/connectors/cloud-storage",
+   "quote": "When you shut down a Hadoop cluster, unlike HDFS, you continue to have access to your data in Cloud Storage."
+  },
+  {
+   "claim": "le mode sans serveur évite le cluster",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/overview",
+   "quote": "lets you run Spark workloads without requiring you to provision and manage your own cluster"
+  }
+ ],
+ "faq/gcp-flux/items/Comment supporter les doublons ?": [
+  {
+   "claim": "Garde l'identifiant de l'événement et ignore ceux déjà vus",
+   "url": "https://docs.cloud.google.com/eventarc/docs/retry-events",
+   "quote": "For example, persist state somewhere recording that a given event ID has already been processed."
+  }
+ ],
+ "faq/gcp-flux/items/Dataflow ou Spark ?": [
+  {
+   "claim": "Spark pour du code Spark existant, en changeant peu de code",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "which lets you move existing projects into Managed Service for Apache Spark on clusters without redevelopment"
+  },
+  {
+   "claim": "Dataflow pour du neuf, surtout en flux",
+   "url": "https://cloud.google.com/dataflow",
+   "quote": "Dataflow is a fully managed streaming platform that is easy-to-use and scalable to help accelerate real-time decision making and customer experiences."
+  }
+ ],
+ "faq/gcp-flux/items/Dataform, Dataflow ou Data Fusion ?": [
+  {
+   "claim": "SQL dans BigQuery : Dataform",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "Dataform is a service for data analysts to develop, test, control versions, and schedule complex workflows for data transformation in BigQuery."
+  },
+  {
+   "claim": "Code ou flux : Dataflow",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Apache Beam lets you write pipelines using a language-specific SDK."
+  },
+  {
+   "claim": "Sans code : Data Fusion",
+   "url": "https://cloud.google.com/data-fusion",
+   "quote": "Visual point-and-click interface enabling code-free deployment of ETL/ELT data pipelines"
+  },
+  {
+   "claim": "beaucoup de sources sur site et dans le cloud",
+   "url": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview",
+   "quote": "A pipeline is a way to visually design data and control flows to extract, transform, blend, aggregate, and load data from various on-premises and cloud data sources."
+  }
+ ],
+ "faq/gcp-flux/items/Dataproc et Composer existent-ils encore ?": [
+  {
+   "claim": "Ancien nom : Dataproc",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "is the new name for the product formerly known as \"Dataproc on Compute Engine\" (cluster deployment)"
+  },
+  {
+   "claim": "Ancien nom : Cloud Composer",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview",
+   "quote": "Cloud Composer is evolving to become Managed Service for Apache Airflow"
+  }
+ ],
+ "faq/gcp-flux/items/Flux ou lot ?": [
+  {
+   "claim": "Lot si une fois par jour suffit : c'est moins cher",
+   "url": "https://docs.cloud.google.com/bigquery/docs/batch-loading-data",
+   "quote": "There is no charge for batch loading data into BigQuery using the shared slot pool."
+  },
+  {
+   "claim": "moins cher par lots avec Dataflow",
+   "url": "https://cloud.google.com/dataflow/pricing",
+   "quote": "Dataflow provides an option with discounted vCPU and memory pricing for batch processing."
+  },
+  {
+   "claim": "Flux si la réponse perd sa valeur en quelques minutes",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Streaming pipelines can achieve low latency."
+  }
+ ],
+ "faq/gcp-flux/items/L'ordre est-il garanti par défaut ?": [
+  {
+   "claim": "Pas d'ordre garanti par défaut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "If message ordering is not enabled, then a subscription receives messages without an expected ordering."
+  },
+  {
+   "claim": "Il faut une clé d'ordre",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "To achieve message ordering, set the same ordering key on all related messages that should be received in order."
+  },
+  {
+   "claim": "et l'option sur l'abonnement",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "To receive messages in order, you must enable message ordering in the subscription."
+  }
+ ],
+ "faq/gcp-flux/items/La livraison unique marche-t-elle en push ?": [
+  {
+   "claim": "seulement en pull",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "Only the pull subscription type supports exactly-once delivery, including subscribers that use the StreamingPull API."
+  },
+  {
+   "claim": "La livraison unique ne marche pas en push",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "Push and export subscriptions don't support exactly-once delivery."
+  }
+ ],
+ "faq/gcp-flux/items/Pourquoi un message peut-il arriver deux fois ?": [
+  {
+   "claim": "Pub/Sub renvoie un message non confirmé à temps",
+   "url": "https://docs.cloud.google.com/pubsub/docs/push",
+   "quote": "If you send a negative acknowledgment or the acknowledgment deadline expires, Pub/Sub resends the message."
+  },
+  {
+   "claim": "prévois les doublons",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscribe-best-practices",
+   "quote": "Your system must be built to tolerate these occasional duplicates."
+  }
+ ],
+ "faq/gcp-flux/items/Pub/Sub ou Cloud Tasks ?": [
+  {
+   "claim": "Pub/Sub pour annoncer un fait à qui veut, des receveurs que l'émetteur ne connaît pas",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "Publishers don't need to know anything about their subscribers."
+  },
+  {
+   "claim": "Cloud Tasks pour demander un travail précis à un destinataire choisi",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "In particular, a publisher specifies an endpoint where each message is to be delivered."
+  },
+  {
+   "claim": "à un rythme choisi",
+   "url": "https://docs.cloud.google.com/tasks/docs/dual-overview",
+   "quote": "These queues dispatch requests at a reliable, configurable rate."
+  }
+ ],
+ "faq/gcp-flux/items/Pub/Sub ou Kafka géré ?": [
+  {
+   "claim": "Kafka si les applications l'utilisent déjà, avec peu de changements",
+   "url": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/choose-kafka-pubsub",
+   "quote": "If you want to move your existing Kafka workloads to the Cloud with minimal code changes, Managed Service for Apache Kafka is the ideal choice."
+  },
+  {
+   "claim": "Pour du neuf, Pub/Sub",
+   "url": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/choose-kafka-pubsub",
+   "quote": "For new workloads or users new to streaming on Google Cloud, Pub/Sub is recommended due to its ease of use."
+  }
+ ],
+ "faq/gcp-flux/items/Push ou pull ?": [
+  {
+   "claim": "Push convient à Cloud Run",
+   "url": "https://docs.cloud.google.com/pubsub/docs/push",
+   "quote": "They also work well with serverless and autoscaling service technologies, such as Cloud Run functions, Cloud Run, and Google Kubernetes Engine."
+  },
+  {
+   "claim": "Pull pour un gros débit",
+   "url": "https://cloud.google.com/pubsub",
+   "quote": "Low-latency pull delivery is available when exposing webhooks is not an option or for efficient handling of higher throughput streams."
+  },
+  {
+   "claim": "seulement en pull",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "Only the pull subscription type supports exactly-once delivery, including subscribers that use the StreamingPull API."
+  }
+ ],
+ "faq/gcp-flux/items/Que coûte Workflows au repos ?": [
+  {
+   "claim": "Workflows ne coûte rien au repos",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is serverless, scaling up as needed, and no charges are incurred while idle."
+  },
+  {
+   "claim": "Un environnement Airflow allumé coûte même au repos",
+   "url": "https://cloud.google.com/composer/pricing",
+   "quote": "Managed Service for Apache Airflow environments are billed in short time intervals, for the actual time period when it was running."
+  }
+ ],
+ "faq/gcp-flux/items/Que devient un abonnement oublié ?": [
+  {
+   "claim": "Il expire après 31 jours sans activité, par défaut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscription-overview",
+   "quote": "By default, subscriptions expire after 31 days of subscriber inactivity or if there are no updates made to the subscription."
+  },
+  {
+   "claim": "Règle cette durée",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscription-overview",
+   "quote": "Using subscription expiration policies, you can configure the inactivity duration or make the subscription persistent regardless of activity."
+  }
+ ],
+ "faq/gcp-flux/items/Workflows ou Airflow ?": [
+  {
+   "claim": "Workflows pour enchaîner des API",
+   "url": "https://docs.cloud.google.com/workflows/docs/choose-orchestration",
+   "quote": "Workflows orchestrates multiple HTTP-based services into a durable and stateful workflow."
+  },
+  {
+   "claim": "Airflow pour des chaînes de données",
+   "url": "https://docs.cloud.google.com/workflows/docs/choose-orchestration",
+   "quote": "Managed Airflow is designed to orchestrate data driven workflows (particularly ETL/ELT)."
+  },
+  {
+   "claim": "avec dates et dépendances",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview",
+   "quote": "A DAG is a collection of tasks that you want to schedule and run, organized in a way that reflects their relationships and dependencies."
+  }
+ ],
+ "faq/gcp-flux/items/À quoi sert une file entre deux services ?": [
+  {
+   "claim": "Elle absorbe les pics",
+   "url": "https://docs.cloud.google.com/bigquery/docs/write-api",
+   "quote": "Pub/Sub can play the role of a buffer with its message retention capabilities"
+  },
+  {
+   "claim": "Elle garde le travail si le second service tombe",
+   "url": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+   "quote": "When a subscriber application can't acknowledge a message, Pub/Sub retries delivery until the acknowledgment deadline is met or the message expires."
+  },
+  {
+   "claim": "Une file entre deux services",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "It's equally effective as a messaging-oriented middleware for service integration or as a queue to parallelize tasks."
+  }
+ ],
+ "faq/gcp-flux/numbers/Ce que promet la livraison par défaut : prévois les doublons.": [
+  {
+   "claim": "1 fois ou plus par défaut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "Pub/Sub delivers each message at least once, so the Pub/Sub service might redeliver messages."
+  },
+  {
+   "claim": "prévois les doublons",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscribe-best-practices",
+   "quote": "Your system must be built to tolerate these occasional duplicates."
+  }
+ ],
+ "faq/gcp-flux/numbers/La conservation par défaut d'un message non confirmé.": [
+  {
+   "claim": "7 jours, conservation par défaut d'un message non confirmé",
+   "url": "https://docs.cloud.google.com/pubsub/quotas",
+   "quote": "By default, retains unacknowledged messages in persistent storage for 7 days from the time of publication."
+  },
+  {
+   "claim": "7 jours",
+   "url": "https://docs.cloud.google.com/pubsub/docs/topic-properties",
+   "quote": "Message retention duration of seven days"
+  }
+ ],
+ "faq/gcp-flux/numbers/La plus longue conservation des messages d'un sujet, pour les relire.": [
+  {
+   "claim": "31 jours au plus pour un sujet, pour les relire",
+   "url": "https://docs.cloud.google.com/pubsub/docs/topic-properties",
+   "quote": "Specifies how long the Pub/Sub topic retains messages after publication."
+  },
+  {
+   "claim": "31 jours",
+   "url": "https://docs.cloud.google.com/pubsub/docs/choosing-pubsub-or-cloud-tasks",
+   "quote": "Task/message retention | 31 days | Up to 31 days"
+  }
+ ],
+ "faq/gcp-flux/numbers/La taille maximale d'un message Pub/Sub. Au-delà, envoie l'adresse d'un fichier.": [
+  {
+   "claim": "10 Mo au maximum pour un message Pub/Sub",
+   "url": "https://docs.cloud.google.com/pubsub/quotas",
+   "quote": "Message size (the data field): 10MB"
+  },
+  {
+   "claim": "Au-delà, envoie l'adresse d'un fichier",
+   "url": "https://docs.cloud.google.com/pubsub/docs/migrating-from-kafka-to-pubsub",
+   "quote": "You can indirectly send larger payloads by first storing the object in Cloud Storage"
+  }
+ ],
+ "faq/gcp-flux/numbers/Le délai habituel entre l'envoi et la réception d'un message.": [
+  {
+   "claim": "100 ms, le délai habituel",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "Pub/Sub allows services to communicate asynchronously, with latencies typically on the order of 100 milliseconds."
+  }
+ ],
+ "faq/gcp-flux/objects/Abonnement d'export": [
+  {
+   "claim": "Écrit les messages dans BigQuery, sans code",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "A BigQuery subscription is a type of export subscription that writes messages to an existing BigQuery table as they are received."
+  },
+  {
+   "claim": "ou Cloud Storage",
+   "url": "https://docs.cloud.google.com/pubsub/docs/cloudstorage",
+   "quote": "A Cloud Storage subscription is a type of export subscription that writes messages to an existing Cloud Storage bucket as they are received."
+  },
+  {
+   "claim": "Un message au mauvais format peut partir vers un sujet de rebut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "To forward such undeliverable messages, configure a dead-letter topic on the BigQuery subscription."
+  },
+  {
+   "claim": "Dès qu'il faut enrichir ou regrouper, passe à Dataflow",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "However, a Dataflow pipeline is recommended for Pub/Sub systems where more complex data transformation is required before the data is stored in a BigQuery table, especially if you want to window or aggregate across messages."
+  },
+  {
+   "claim": "dédoublonner",
+   "url": "https://docs.cloud.google.com/pubsub/docs/bigquery",
+   "quote": "This is typically achieved through deduplication mechanisms within the Dataflow pipeline."
+  }
+ ],
+ "faq/gcp-flux/objects/Abonnement push ou pull": [
+  {
+   "claim": "Push : Pub/Sub appelle ton service",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscriber",
+   "quote": "Push subscriptions use the Pub/Sub server to initiate requests to your subscriber application to deliver messages."
+  },
+  {
+   "claim": "Pull : ton service vient chercher",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscriber",
+   "quote": "Pull subscriptions use a subscriber client to request messages from the Pub/Sub server."
+  },
+  {
+   "claim": "Push convient à Cloud Run",
+   "url": "https://docs.cloud.google.com/pubsub/docs/push",
+   "quote": "They also work well with serverless and autoscaling service technologies, such as Cloud Run functions, Cloud Run, and Google Kubernetes Engine."
+  },
+  {
+   "claim": "Pull pour un gros débit",
+   "url": "https://cloud.google.com/pubsub",
+   "quote": "Low-latency pull delivery is available when exposing webhooks is not an option or for efficient handling of higher throughput streams."
+  },
+  {
+   "claim": "un traitement qui règle son propre rythme",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscriber",
+   "quote": "The subscriber client controls the rate of delivery."
+  },
+  {
+   "claim": "Pub/Sub renvoie un message non confirmé à temps",
+   "url": "https://docs.cloud.google.com/pubsub/docs/push",
+   "quote": "If you send a negative acknowledgment or the acknowledgment deadline expires, Pub/Sub resends the message."
+  }
+ ],
+ "faq/gcp-flux/objects/Chargement ELT ou ETL": [
+  {
+   "claim": "ELT : charge le brut dans BigQuery, puis transforme en SQL",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "After raw data is extracted from source systems and loaded into BigQuery, Dataform helps you to transform it into a well-defined, tested, and documented suite of data tables."
+  },
+  {
+   "claim": "ETL : transforme avant avec Dataflow",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "ETL (extract-transform-load) workflows that ingest data into a data warehouse such as BigQuery."
+  },
+  {
+   "claim": "masquer des données sensibles avant qu'elles arrivent",
+   "url": "https://docs.cloud.google.com/dataflow/docs/guides/templates/provided-templates",
+   "quote": "Data Masking/Tokenization from Cloud Storage to BigQuery (using Cloud DLP)"
+  }
+ ],
+ "faq/gcp-flux/objects/Cloud Data Fusion": [
+  {
+   "claim": "Sans code : Data Fusion",
+   "url": "https://cloud.google.com/data-fusion",
+   "quote": "Visual point-and-click interface enabling code-free deployment of ETL/ELT data pipelines"
+  },
+  {
+   "claim": "beaucoup de sources sur site et dans le cloud",
+   "url": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview",
+   "quote": "A pipeline is a way to visually design data and control flows to extract, transform, blend, aggregate, and load data from various on-premises and cloud data sources."
+  },
+  {
+   "claim": "SQL dans BigQuery : Dataform",
+   "url": "https://docs.cloud.google.com/dataform/docs/overview",
+   "quote": "Dataform is a service for data analysts to develop, test, control versions, and schedule complex workflows for data transformation in BigQuery."
+  },
+  {
+   "claim": "Dataform coûte moins à faire vivre",
+   "url": "https://docs.cloud.google.com/dataform/pricing",
+   "quote": "Dataform is a free service. However, there may be associated costs with using the product."
+  },
+  {
+   "claim": "une instance Data Fusion se paie tant qu'elle existe",
+   "url": "https://cloud.google.com/data-fusion/pricing",
+   "quote": "usage is measured as the length of time, in minutes, between the time a Cloud Data Fusion instance is created to the time it is deleted"
+  }
+ ],
+ "faq/gcp-flux/objects/Cloud Scheduler": [
+  {
+   "claim": "Lance une action à heure fixe, comme cron",
+   "url": "https://docs.cloud.google.com/scheduler/docs/overview",
+   "quote": "Cloud Scheduler lets you set up scheduled units of work to be executed at defined times or regular intervals. These work units are commonly known as cron jobs."
+  },
+  {
+   "claim": "Bon choix pour un job Cloud Run chaque nuit",
+   "url": "https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule",
+   "quote": "This page describes how to execute Cloud Run jobs on a schedule using Cloud Scheduler."
+  },
+  {
+   "claim": "il lance un Workflows",
+   "url": "https://docs.cloud.google.com/workflows/docs/schedule-workflow",
+   "quote": "This page shows you how to use Cloud Scheduler to run a workflow on a particular schedule"
+  }
+ ],
+ "faq/gcp-flux/objects/Cloud Tasks": [
+  {
+   "claim": "Cloud Tasks pour demander un travail précis à un destinataire choisi",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "In particular, a publisher specifies an endpoint where each message is to be delivered."
+  },
+  {
+   "claim": "à un rythme choisi",
+   "url": "https://docs.cloud.google.com/tasks/docs/dual-overview",
+   "quote": "These queues dispatch requests at a reliable, configurable rate."
+  },
+  {
+   "claim": "programmer un appel dans une heure",
+   "url": "https://docs.cloud.google.com/tasks/docs/creating-http-target-tasks",
+   "quote": "You can schedule a task at a future time."
+  },
+  {
+   "claim": "protéger une API lente",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "Cloud Tasks provides tools for queue and task management unavailable to Pub/Sub publishers"
+  },
+  {
+   "claim": "Pub/Sub pour annoncer un fait à qui veut, des receveurs que l'émetteur ne connaît pas",
+   "url": "https://docs.cloud.google.com/tasks/docs/comp-pub-sub",
+   "quote": "Publishers don't need to know anything about their subscribers."
+  }
+ ],
+ "faq/gcp-flux/objects/Clé d'ordre": [
+  {
+   "claim": "Livre dans l'ordre les messages qui portent la même clé",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "Messages published with the same ordering key are expected to be received in order."
+  },
+  {
+   "claim": "Le numéro de client",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "Examples of ordering keys include customer IDs or the primary key of a row in a database."
+  },
+  {
+   "claim": "Une seule clé limiterait le débit",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "The publishing throughput on each ordering key is limited to 1 MBps."
+  },
+  {
+   "claim": "Publie les messages d'une clé dans la même région",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "In addition, you must publish all messages with the same ordering key in the same region."
+  },
+  {
+   "claim": "Un message bloqué retient les suivants de sa clé",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "Redeliveries of a message trigger redelivery of all subsequent messages for that key, even acknowledged ones."
+  }
+ ],
+ "faq/gcp-flux/objects/Eventarc": [
+  {
+   "claim": "Envoie un événement de Google Cloud vers ton service",
+   "url": "https://docs.cloud.google.com/eventarc/standard/docs/overview",
+   "quote": "Eventarc routes events from an event provider (the source) to interested event consumers."
+  },
+  {
+   "claim": "Un fichier arrive, une action est notée dans les journaux d'audit",
+   "url": "https://docs.cloud.google.com/eventarc/standard/docs/overview",
+   "quote": "Events from Google providers are sent either directly from the source (for example, Cloud Storage) or through Cloud Audit Logs entries."
+  },
+  {
+   "claim": "appelle Cloud Run ou lance Workflows",
+   "url": "https://docs.cloud.google.com/eventarc/docs/overview",
+   "quote": "Public endpoints of private and public Google Kubernetes Engine (GKE) services Workflows"
+  },
+  {
+   "claim": "parle un format standard, CloudEvents",
+   "url": "https://docs.cloud.google.com/eventarc/standard/docs/overview",
+   "quote": "Eventarc delivers events in a CloudEvents format to event destinations."
+  },
+  {
+   "claim": "Il évite d'écrire le branchement soi-même",
+   "url": "https://docs.cloud.google.com/eventarc/standard/docs/overview",
+   "quote": "Eventarc lets you build event-driven architectures without having to implement, customize, or maintain the underlying infrastructure."
+  }
+ ],
+ "faq/gcp-flux/objects/Fenêtre et données en retard": [
+  {
+   "claim": "Regroupe un flux sans fin par tranche de temps",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "Windowing functions divide unbounded collections into logical components, or windows."
+  },
+  {
+   "claim": "Glissante : une moyenne mobile",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "To take running averages of data, use hopping windows."
+  },
+  {
+   "claim": "De session : jusqu'à une pause",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "A session window contains elements within a gap duration of another element."
+  },
+  {
+   "claim": "Le filigrane (watermark) estime quand une fenêtre est complète",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "A watermark is a threshold that indicates when Dataflow expects all of the data in a window to have arrived."
+  },
+  {
+   "claim": "gère les données en retard",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines",
+   "quote": "You can allow late data with the Apache Beam SDK."
+  }
+ ],
+ "faq/gcp-flux/objects/Livraison unique": [
+  {
+   "claim": "Un message confirmé n'est plus livré à nouveau",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "No redelivery occurs after the message is successfully acknowledged."
+  },
+  {
+   "claim": "seulement en pull",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "Only the pull subscription type supports exactly-once delivery, including subscribers that use the StreamingPull API."
+  },
+  {
+   "claim": "dans une région",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "The exactly-once delivery guarantee only applies when subscribers connect to the service in the same region."
+  },
+  {
+   "claim": "Elle ne supprime pas le doublon créé par l'émetteur",
+   "url": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+   "quote": "A subscription might receive multiple copies of the same message due to publish side duplicates, even with exactly-once delivery enabled."
+  }
+ ],
+ "faq/gcp-flux/objects/Managed Service for Apache Airflow": [
+  {
+   "claim": "Ancien nom : Cloud Composer",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview",
+   "quote": "Cloud Composer is evolving to become Managed Service for Apache Airflow"
+  },
+  {
+   "claim": "Airflow pour des chaînes de données",
+   "url": "https://docs.cloud.google.com/workflows/docs/choose-orchestration",
+   "quote": "Managed Airflow is designed to orchestrate data driven workflows (particularly ETL/ELT)."
+  },
+  {
+   "claim": "avec dates et dépendances",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview",
+   "quote": "A DAG is a collection of tasks that you want to schedule and run, organized in a way that reflects their relationships and dependencies."
+  },
+  {
+   "claim": "des reprises à une date passée",
+   "url": "https://docs.cloud.google.com/composer/docs/composer-3/schedule-and-trigger-dags",
+   "quote": "You can use backfill to execute DAG runs for a certain range of dates."
+  },
+  {
+   "claim": "Un environnement Airflow allumé coûte même au repos",
+   "url": "https://cloud.google.com/composer/pricing",
+   "quote": "Managed Service for Apache Airflow environments are billed in short time intervals, for the actual time period when it was running."
+  },
+  {
+   "claim": "Workflows pour enchaîner des API",
+   "url": "https://docs.cloud.google.com/workflows/docs/choose-orchestration",
+   "quote": "Workflows orchestrates multiple HTTP-based services into a durable and stateful workflow."
+  }
+ ],
+ "faq/gcp-flux/objects/Managed Service for Apache Kafka": [
+  {
+   "claim": "Un cluster Kafka géré",
+   "url": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview",
+   "quote": "is a Google Cloud service that helps you run secure, scalable open source Apache Kafka clusters"
+  },
+  {
+   "claim": "Kafka si les applications l'utilisent déjà, avec peu de changements",
+   "url": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/choose-kafka-pubsub",
+   "quote": "If you want to move your existing Kafka workloads to the Cloud with minimal code changes, Managed Service for Apache Kafka is the ideal choice."
+  },
+  {
+   "claim": "Pour du neuf, Pub/Sub",
+   "url": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/choose-kafka-pubsub",
+   "quote": "For new workloads or users new to streaming on Google Cloud, Pub/Sub is recommended due to its ease of use."
+  },
+  {
+   "claim": "cluster et partitions à dimensionner avec Kafka, pas avec Pub/Sub",
+   "url": "https://docs.cloud.google.com/pubsub/docs/choose-pubsub-kafka",
+   "quote": "However, you must manage the cluster size and configure several other properties based on the scaling needs of your topics."
+  }
+ ],
+ "faq/gcp-flux/objects/Managed Service for Apache Spark": [
+  {
+   "claim": "Ancien nom : Dataproc",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "is the new name for the product formerly known as \"Dataproc on Compute Engine\" (cluster deployment)"
+  },
+  {
+   "claim": "Spark pour du code Spark existant, en changeant peu de code",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "which lets you move existing projects into Managed Service for Apache Spark on clusters without redevelopment"
+  },
+  {
+   "claim": "Un cluster par traitement, puis supprime-le",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "When you're done with a cluster, you can turn it off, so you don't spend money on an idle cluster."
+  },
+  {
+   "claim": "les données dans Cloud Storage plutôt que dans HDFS",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/connectors/cloud-storage",
+   "quote": "When you shut down a Hadoop cluster, unlike HDFS, you continue to have access to your data in Cloud Storage."
+  },
+  {
+   "claim": "le mode sans serveur évite le cluster",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/overview",
+   "quote": "lets you run Spark workloads without requiring you to provision and manage your own cluster"
+  }
+ ],
+ "faq/gcp-flux/objects/Modèle Dataflow": [
+  {
+   "claim": "Un pipeline tout prêt, lancé sans écrire de code",
+   "url": "https://docs.cloud.google.com/dataflow/docs/guides/templates/provided-templates",
+   "quote": "Google provides open source Dataflow templates that you can use instead of writing pipeline code."
+  },
+  {
+   "claim": "de Cloud Storage vers Bigtable",
+   "url": "https://docs.cloud.google.com/dataflow/docs/guides/templates/provided/avro-to-bigtable",
+   "quote": "You can use the template to copy data from Cloud Storage to Bigtable."
+  },
+  {
+   "claim": "Tu peux aussi publier le tien",
+   "url": "https://docs.cloud.google.com/dataflow/docs/concepts/dataflow-templates",
+   "quote": "You can create your own custom Dataflow templates, and Google provides pre-built templates for common scenarios."
+  },
+  {
+   "claim": "sans connaître Beam",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "You can deploy these templates without knowing any Apache Beam programming concepts."
+  }
+ ],
+ "faq/gcp-flux/objects/Pipeline Dataflow": [
+  {
+   "claim": "les transformer en continu ou par lots",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Dataflow uses the same programming model for both batch and stream analytics."
+  },
+  {
+   "claim": "Google crée les machines",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "When you run a Dataflow job, the Dataflow service allocates a pool of worker VMs to execute the pipeline."
+  },
+  {
+   "claim": "en ajoute et rééquilibre le travail",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "Dataflow can dynamically rebalance work among the VMs, so that parallel work completes more efficiently"
+  },
+  {
+   "claim": "Chaque donnée est traitée une seule fois par défaut",
+   "url": "https://docs.cloud.google.com/dataflow/docs/overview",
+   "quote": "By default, Dataflow provides exactly-once processing of every record."
+  }
+ ],
+ "faq/gcp-flux/objects/Schéma Pub/Sub": [
+  {
+   "claim": "Refuse un message qui n'a pas la forme attendue",
+   "url": "https://docs.cloud.google.com/pubsub/docs/schemas",
+   "quote": "If a specific message does not conform to the schema, the message is not published."
+  },
+  {
+   "claim": "peut évoluer par versions",
+   "url": "https://docs.cloud.google.com/pubsub/docs/schemas",
+   "quote": "You can also create additional revisions for a schema."
+  },
+  {
+   "claim": "Avro ou Protocol Buffers",
+   "url": "https://docs.cloud.google.com/pubsub/docs/schemas",
+   "quote": "first in the Avro format and then in the Protocol Buffer format"
+  },
+  {
+   "claim": "plusieurs équipes",
+   "url": "https://docs.cloud.google.com/pubsub/docs/schemas",
+   "quote": "Schemas facilitate inter-team consumption of data streams in your organization"
+  }
+ ],
+ "faq/gcp-flux/objects/Sujet de rebut": [
+  {
+   "claim": "Met de côté un message qui échoue plusieurs fois",
+   "url": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+   "quote": "After an approximately configured number of delivery attempts, Pub/Sub can forward the undeliverable message to a dead-letter topic."
+  },
+  {
+   "claim": "un message illisible revient jusqu'à son expiration",
+   "url": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+   "quote": "Pub/Sub retries delivery until the acknowledgment deadline is met or the message expires"
+  },
+  {
+   "claim": "Ajoute un délai croissant entre les essais",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscription-retry-policy",
+   "quote": "To address immediate redelivery issues, Pub/Sub lets you configure an exponential backoff policy."
+  }
+ ],
+ "faq/gcp-flux/objects/Sujet et abonnement": [
+  {
+   "claim": "Chaque abonnement reçoit une copie de tous les messages",
+   "url": "https://docs.cloud.google.com/pubsub/docs/pubsub-basics",
+   "quote": "Each subscription receives a copy of A and B messages from the topic."
+  },
+  {
+   "claim": "Plusieurs copies d'un même service partagent un abonnement et se répartissent le travail",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscriber",
+   "quote": "Multiple subscribers can make pull calls to the same subscription. Each subscriber receives a subset of messages."
+  },
+  {
+   "claim": "L'émetteur ne connaît pas les receveurs",
+   "url": "https://docs.cloud.google.com/pubsub/docs/choosing-pubsub-or-cloud-tasks",
+   "quote": "Publishers do not need to know anything about their subscribers."
+  }
+ ],
+ "faq/gcp-flux/objects/Workflows": [
+  {
+   "claim": "Appelle des services dans l'ordre",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow."
+  },
+  {
+   "claim": "Workflows ne coûte rien au repos",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "Workflows is serverless, scaling up as needed, and no charges are incurred while idle."
+  },
+  {
+   "claim": "Il gère les erreurs, réessaie",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "including automated HTTP call retries with exponential back-offs, custom error handlers, and other advanced features"
+  },
+  {
+   "claim": "garde l'avancement, les attentes",
+   "url": "https://docs.cloud.google.com/workflows/docs/overview",
+   "quote": "A workflow can hold state, retry, poll, or wait for up to a year."
+  },
+  {
+   "claim": "pour chaque étape une action inverse, lancée si la suite échoue",
+   "url": "https://docs.cloud.google.com/workflows/docs/best-practice",
+   "quote": "If a transaction fails, the saga executes compensating transactions that counteract the preceding failures in the sequence."
+  }
+ ],
  "faq/gcp-gce/architectures/Base de données sur VM, haute disponibilité": [
   {
    "claim": "Le disque est écrit dans deux zones à la fois",
@@ -23187,6 +24777,820 @@
    "claim": "Disparaît avec l'instance",
    "url": "https://docs.cloud.google.com/run/docs/container-contract",
    "quote": "Data written to the file system doesn't persist when the instance stops."
+  }
+ ],
+ "faq/gcp-sec/architectures/Analyser sans voir les noms": [
+  {
+   "claim": "Les identifiants deviennent des jetons avant l'analyse",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "Replace customer IDs and primary keys with consistent cryptographic tokens so teams can join and aggregate tables in BigQuery without exposing sensitive identifiers."
+  },
+  {
+   "claim": "Le même client garde le même jeton",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "Given the same crypto key and context tweak, a table of data will be replaced with the same obfuscated form each time it is transformed"
+  }
+ ],
+ "faq/gcp-sec/architectures/Chiffrer avec ta clé": [
+  {
+   "claim": "La clé vit dans un projet à part",
+   "url": "https://docs.cloud.google.com/kms/docs/reference/permissions-and-roles",
+   "quote": "Consider hosting your keys in a separate Google Cloud project from the data protected by those keys."
+  },
+  {
+   "claim": "L'agent du service a le droit de chiffrer, pas ceux qui administrent les clés",
+   "url": "https://docs.cloud.google.com/kms/docs/separation-of-duties",
+   "quote": "we recommend that the service account is the only principal authorized to use the key for encryption and decryption"
+  }
+ ],
+ "faq/gcp-sec/intro": [
+  {
+   "claim": "Garder la main sur les clés",
+   "url": "https://docs.cloud.google.com/kms/docs/key-management-service",
+   "quote": "Control and manage your encryption keys, including choice of location, protection level, creation, access control, rotation, use, and destruction."
+  },
+  {
+   "claim": "sortir les mots de passe du code",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/overview",
+   "quote": "Secret Manager is a secrets and credential management service that lets you store and manage sensitive data such as API keys, usernames, passwords, certificates, and more."
+  },
+  {
+   "claim": "trouver les données sensibles",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+   "quote": "This service continuously monitors your data, classifies it, and shows you where sensitive and high-risk data reside."
+  },
+  {
+   "claim": "voir les attaques",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "continuously monitors your organization or projects and identifies threats within your systems in near-real time"
+  }
+ ],
+ "faq/gcp-sec/items/Certificate Manager ou CA Service ?": [
+  {
+   "claim": "Certificate Manager pour un site public",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/overview",
+   "quote": "Certificate Manager only supports the Public Certificate Authority and the Let's Encrypt CA for issuing publicly trusted Google-managed certificates."
+  },
+  {
+   "claim": "CA Service pour des certificats internes",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "lets you simplify and automate the deployment, management, and security of private certificate authorities (CA)"
+  }
+ ],
+ "faq/gcp-sec/items/Cloud KMS ou Secret Manager ?": [
+  {
+   "claim": "KMS garde des clés que tu ne lis jamais",
+   "url": "https://docs.cloud.google.com/docs/security/key-management-deep-dive",
+   "quote": "Decrypted key material can't be exported or viewed through the API interface or another user interface."
+  },
+  {
+   "claim": "Secret Manager rend un mot de passe à qui y a droit",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/overview",
+   "quote": "Your secret data is automatically and transparently decrypted when accessed by an authorized user."
+  }
+ ],
+ "faq/gcp-sec/items/Clé logicielle, HSM ou externe ?": [
+  {
+   "claim": "Logicielle par défaut",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Software keys are a good choice for use cases that do not have specific regulatory requirements for a higher FIPS 140-3 validation level."
+  },
+  {
+   "claim": "HSM si une norme le demande",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Cloud HSM helps you enforce regulatory compliance for your workloads in Google Cloud."
+  },
+  {
+   "claim": "Externe si Google ne doit pas détenir la clé",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm",
+   "quote": "In all cases, the key resides on the external system, and is never sent to Google."
+  }
+ ],
+ "faq/gcp-sec/items/Comment imposer CMEK partout ?": [
+  {
+   "claim": "Une contrainte d'organisation refuse les ressources sans ta clé",
+   "url": "https://docs.cloud.google.com/kms/docs/cmek-org-policy",
+   "quote": "To require CMEK protection for your organization, configure the constraints/gcp.restrictNonCmekServices organization policy."
+  },
+  {
+   "claim": "Autokey crée les clés à la demande",
+   "url": "https://docs.cloud.google.com/kms/docs/cmek",
+   "quote": "With Autokey, key rings and keys are generated on demand as part of resource creation"
+  }
+ ],
+ "faq/gcp-sec/items/Comment n'admettre que des images vérifiées ?": [
+  {
+   "claim": "Analyse dans Artifact Registry",
+   "url": "https://docs.cloud.google.com/artifact-analysis/docs/container-scanning-overview",
+   "quote": "Artifact Analysis scans new images when they're uploaded to Artifact Registry."
+  },
+  {
+   "claim": "Signature par la chaîne de livraison",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/attestations",
+   "quote": "The attestation is created by signing the image's unique digest."
+  },
+  {
+   "claim": "Binary Authorization au déploiement",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+   "quote": "Binary Authorization enforces deploy-time security controls to help you deploy only trusted container images."
+  }
+ ],
+ "faq/gcp-sec/items/Comment protéger une application d'IA ?": [
+  {
+   "claim": "Model Armor sur les échanges",
+   "url": "https://docs.cloud.google.com/model-armor/overview",
+   "quote": "It works by proactively screening LLM prompts and responses, protecting against various risks and ensuring responsible AI practices."
+  },
+  {
+   "claim": "Sensitive Data Protection sur les documents",
+   "url": "https://docs.cloud.google.com/model-armor/overview",
+   "quote": "Sensitive Data Protection can identify sensitive elements, context, and documents to help you reduce the risk of data leakage going into and out of AI workloads."
+  },
+  {
+   "claim": "Un compte de service aux droits réduits",
+   "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security",
+   "quote": "have only the minimum required IAM permissions"
+  }
+ ],
+ "faq/gcp-sec/items/Comment répondre à une demande d'effacement ?": [
+  {
+   "claim": "Détruis la clé, et les données deviennent illisibles",
+   "url": "https://docs.cloud.google.com/docs/security/deletion",
+   "quote": "renders data unreadable by deleting the encryption keys that are needed to decrypt that data"
+  },
+  {
+   "claim": "Toutes les copies, sauvegardes comprises",
+   "url": "https://docs.cloud.google.com/docs/security/deletion",
+   "quote": "Without the encryption key that was used to encrypt specific customer data, the customer data is unrecoverable even during its remaining lifespan on Google's backup systems."
+  }
+ ],
+ "faq/gcp-sec/items/Event Threat Detection bloque-t-il une attaque ?": [
+  {
+   "claim": "Event Threat Detection signale l'attaque",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "When Event Threat Detection detects a threat, it writes a finding to Security Command Center."
+  },
+  {
+   "claim": "À toi de prévoir la réponse",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/how-to-investigate-threats",
+   "quote": "you need to respond to the threat and manage the lifecycle of the finding in Security Command Center"
+  }
+ ],
+ "faq/gcp-sec/items/La rotation chiffre-t-elle à nouveau les données ?": [
+  {
+   "claim": "La rotation ne chiffre pas à nouveau les données",
+   "url": "https://docs.cloud.google.com/kms/docs/key-rotation",
+   "quote": "Rotating keys creates new active key versions, but doesn't re-encrypt your data and doesn't disable or delete previous key versions."
+  },
+  {
+   "claim": "L'ancienne version doit rester active",
+   "url": "https://docs.cloud.google.com/kms/docs/re-encrypt-data",
+   "quote": "Cloud KMS automatically uses the correct key version to decrypt data, as long as the key version is not disabled, scheduled for destruction, or destroyed."
+  }
+ ],
+ "faq/gcp-sec/items/Les données sont-elles chiffrées sans clé à moi ?": [
+  {
+   "claim": "Les données sont toujours chiffrées, sans clé à soi",
+   "url": "https://docs.cloud.google.com/docs/security/encryption/default-encryption",
+   "quote": "All data that is stored by Google is encrypted at the storage layer using the Advanced Encryption Standard (AES) algorithm, AES-256."
+  },
+  {
+   "claim": "Une clé à toi ajoute le contrôle, pas un chiffrement plus fort",
+   "url": "https://docs.cloud.google.com/kms/docs/cmek",
+   "quote": "The difference from Google Cloud's default encryption is that CMEK protection uses a key that a customer controls."
+  }
+ ],
+ "faq/gcp-sec/items/Masquer, remplacer ou hacher ?": [
+  {
+   "claim": "Masquer pour afficher",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data",
+   "quote": "Masking sensitive data by partially or fully replacing characters with a symbol, such as an asterisk (*) or hash (#)."
+  },
+  {
+   "claim": "Jeton réversible pour retrouver plus tard",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "A one-way token has been transformed irreversibly, while a two-way token can be reversed."
+  },
+  {
+   "claim": "Hachage sans jamais revenir",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "The hashed output of the transformation is always the same length and can't be re-identified."
+  },
+  {
+   "claim": "Hachage pour relier",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "This method is suitable when cross-record correlation is required for statistical analysis"
+  }
+ ],
+ "faq/gcp-sec/items/Peut-on déplacer une clé vers une autre région ?": [
+  {
+   "claim": "On ne peut pas déplacer une clé vers une autre région",
+   "url": "https://docs.cloud.google.com/kms/docs/object-hierarchy",
+   "quote": "Cloud KMS resources can't be moved to a different location after they are created."
+  }
+ ],
+ "faq/gcp-sec/items/Qu'est-ce que le chiffrement par enveloppe ?": [
+  {
+   "claim": "Une clé chiffre les données, une autre chiffre cette clé",
+   "url": "https://docs.cloud.google.com/kms/docs/key-management-service",
+   "quote": "Wrapping DEKs with key encryption keys (KEKs) is called envelope encryption."
+  },
+  {
+   "claim": "On change la seconde sans réécrire les données",
+   "url": "https://docs.cloud.google.com/kms/docs/key-rotation",
+   "quote": "Rotating keys creates new active key versions, but doesn't re-encrypt your data and doesn't disable or delete previous key versions."
+  }
+ ],
+ "faq/gcp-sec/items/Que faire si une clé d'API a fui ?": [
+  {
+   "claim": "Remplace-la d'abord",
+   "url": "https://docs.cloud.google.com/docs/security/compromised-credentials",
+   "quote": "If you suspect a credential is compromised, revoke and reissue it."
+  },
+  {
+   "claim": "Puis cherche dans les journaux",
+   "url": "https://docs.cloud.google.com/docs/security/compromised-credentials",
+   "quote": "Investigate unauthorized access and resources after revoking credentials"
+  },
+  {
+   "claim": "L'effacer du code ne suffit pas : l'historique la garde",
+   "url": "https://docs.cloud.google.com/secure-source-manager/docs/enable-data-loss-prevention",
+   "quote": "Because Git retains the history of all commits, sensitive material can still be recovered from previous commits."
+  }
+ ],
+ "faq/gcp-sec/items/Que se passe-t-il si la clé externe ne répond plus ?": [
+  {
+   "claim": "Les données ne s'ouvrent plus si la clé externe ne répond plus",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm-architectures",
+   "quote": "If an EKM service becomes unavailable, reads and writes from the data planes for integrated Google Cloud services might fail."
+  }
+ ],
+ "faq/gcp-sec/items/Quel niveau de Security Command Center choisir ?": [
+  {
+   "claim": "Premium pour les menaces et les chemins d'attaque",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "plus advanced security and compliance posture management, attack paths, threat detection, and compliance monitoring for Google Cloud only"
+  },
+  {
+   "claim": "Enterprise s'arrête en mai 2027",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "The Security Command Center Enterprise service tier will shut down on May 21, 2027."
+  }
+ ],
+ "faq/gcp-sec/items/Qui est responsable de la sécurité ?": [
+  {
+   "claim": "Google protège l'infrastructure",
+   "url": "https://docs.cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate",
+   "quote": "the cloud provider always remains responsible for the underlying network and infrastructure"
+  },
+  {
+   "claim": "Toi, tes données et tes droits d'accès",
+   "url": "https://docs.cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate",
+   "quote": "You remain responsible for your access controls and the data that you choose to store in the application."
+  },
+  {
+   "claim": "La limite dépend du service",
+   "url": "https://docs.cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate",
+   "quote": "responsibilities are defined based on the type of workload that you're running and the cloud services that you require"
+  }
+ ],
+ "faq/gcp-sec/items/Security Command Center ou Google SecOps ?": [
+  {
+   "claim": "Security Command Center surveille Google Cloud",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "plus advanced security and compliance posture management, attack paths, threat detection, and compliance monitoring for Google Cloud only"
+  },
+  {
+   "claim": "SecOps réunit les journaux de toute l'entreprise pour enquêter",
+   "url": "https://docs.cloud.google.com/chronicle/docs/overview",
+   "quote": "designed for enterprises to privately retain, analyze, and search the massive amounts of security and network telemetry they generate"
+  }
+ ],
+ "faq/gcp-sec/numbers/L'arrêt du niveau Enterprise de Security Command Center. Choisis Premium.": [
+  {
+   "claim": "Arrêt du niveau Enterprise en Mai 2027",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "The Security Command Center Enterprise service tier will shut down on May 21, 2027."
+  },
+  {
+   "claim": "Choisis Premium",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "the organization will automatically move to the Premium service tier on or after May 21, 2027"
+  }
+ ],
+ "faq/gcp-sec/numbers/Le chiffrement appliqué d'office à toutes les données stockées.": [
+  {
+   "claim": "AES-256 appliqué d'office à toutes les données stockées",
+   "url": "https://docs.cloud.google.com/docs/security/encryption/default-encryption",
+   "quote": "All data that is stored by Google is encrypted at the storage layer using the Advanced Encryption Standard (AES) algorithm, AES-256."
+  }
+ ],
+ "faq/gcp-sec/numbers/Le délai par défaut avant qu'une version de clé soit vraiment détruite.": [
+  {
+   "claim": "Le délai par défaut avant destruction d'une version de clé est de 30 jours",
+   "url": "https://docs.cloud.google.com/kms/docs/destroy-restore",
+   "quote": "The default scheduled for destruction duration is 30 days."
+  }
+ ],
+ "faq/gcp-sec/numbers/Le niveau FIPS 140-2 des clés gardées dans Cloud HSM.": [
+  {
+   "claim": "Cloud HSM : FIPS 140-2 Niveau 3",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "With Cloud HSM, you can generate encryption keys and perform cryptographic operations in FIPS 140-2 Level 3 validated HSMs."
+  }
+ ],
+ "faq/gcp-sec/numbers/Logiciel, HSM partagé, HSM dédié ou clé externe : où vit la clé.": [
+  {
+   "claim": "Logiciel",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Software Cloud KMS keys with the SOFTWARE protection level are used for cryptographic operations that are performed in software."
+  },
+  {
+   "claim": "HSM partagé",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Multi-tenant hardware Cloud HSM keys with the HSM protection level are stored in a Google-owned Hardware Security Module (HSM)."
+  },
+  {
+   "claim": "HSM dédié",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Each instance is a cluster of dedicated partitions on HSMs in a Google Cloud region."
+  },
+  {
+   "claim": "Clé externe",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "keys that you manage in a supported external key management (EKM) partner service"
+  }
+ ],
+ "faq/gcp-sec/objects/Access Transparency": [
+  {
+   "claim": "Le journal des accès du personnel de Google",
+   "url": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview",
+   "quote": "Access Transparency logs record the actions that Google personnel take when accessing Customer Data."
+  },
+  {
+   "claim": "Qui, quand, sur quoi et pourquoi",
+   "url": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview",
+   "quote": "the affected resource and action, the time of the action, the reason for the action, and information about the accessor"
+  },
+  {
+   "claim": "Cloud Audit Logs montre tes propres utilisateurs",
+   "url": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview",
+   "quote": "Cloud Audit Logs records the actions that members of your Google Cloud organization have taken"
+  },
+  {
+   "claim": "Accord avant : Access Approval",
+   "url": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview",
+   "quote": "If you need to approve access requests by Google personnel before they can access your Google Cloud resources, see the Access Approval documentation."
+  }
+ ],
+ "faq/gcp-sec/objects/Anonymisation des données": [
+  {
+   "claim": "Masquer cache des caractères",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data",
+   "quote": "Masking sensitive data by partially or fully replacing characters with a symbol, such as an asterisk (*) or hash (#)."
+  },
+  {
+   "claim": "Remplacer par un jeton garde les jointures",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "Given the same crypto key and context tweak, a table of data will be replaced with the same obfuscated form each time it is transformed"
+  },
+  {
+   "claim": "Décaler les dates garde les écarts",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/concepts-date-shifting",
+   "quote": "Date shifting techniques randomly shift a set of dates but preserve the sequence and duration of a period of time."
+  },
+  {
+   "claim": "Regrouper transforme un âge en tranche",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/transformations-reference",
+   "quote": "replacing a specific age with an age range"
+  }
+ ],
+ "faq/gcp-sec/objects/Assured Workloads": [
+  {
+   "claim": "Un dossier qui impose les règles d'une norme ou d'un pays",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/overview",
+   "quote": "the controls within the data boundary define guardrails for all resources within that folder or project"
+  },
+  {
+   "claim": "Lieux autorisés",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/overview",
+   "quote": "let you specify a Google Cloud region where your data must reside"
+  },
+  {
+   "claim": "Services permis",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/overview",
+   "quote": "Support for Google Cloud products and services varies by data boundary."
+  },
+  {
+   "claim": "Type de clés",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/key-management",
+   "quote": "Assured Workloads mandates the use of customer-managed encryption keys (CMEK) to support these data boundaries."
+  },
+  {
+   "claim": "Qui, chez Google, peut aider",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/overview",
+   "quote": "You can control which Google personnel can access your data when fulfilling support tasks."
+  },
+  {
+   "claim": "La conformité reste ta responsabilité",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/shared-responsibility",
+   "quote": "some of which rely on customers undertaking their responsibilities to configure Google Cloud to adequately protect their data"
+  },
+  {
+   "claim": "Il signale un écart",
+   "url": "https://docs.cloud.google.com/assured-workloads/docs/overview",
+   "quote": "Assured Workloads monitors for organization policy constraint violations and resource violations"
+  }
+ ],
+ "faq/gcp-sec/objects/Certificate Authority Service": [
+  {
+   "claim": "Ta propre autorité de certification privée",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "lets you simplify and automate the deployment, management, and security of private certificate authorities (CA)"
+  },
+  {
+   "claim": "Services qui se parlent en mTLS",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "Intraservice identity: mTLS certificates used by microservices."
+  },
+  {
+   "claim": "VPN",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "Client authentication certificates used as user identity for zero trust networking, VPN, document signing, email, smartcard, and more."
+  },
+  {
+   "claim": "Elle peut dépendre de ton autorité sur site",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "Bring your own root CA and configure other CAs to chain up to the existing root CA running on-premises or anywhere else outside Google Cloud."
+  },
+  {
+   "claim": "Pour un site public, Certificate Manager",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/overview",
+   "quote": "Certificate Manager only supports the Public Certificate Authority and the Let's Encrypt CA for issuing publicly trusted Google-managed certificates."
+  },
+  {
+   "claim": "Les navigateurs ne connaissent pas une autorité privée",
+   "url": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview",
+   "quote": "A private PKI sends certificates only to clients that inherently trust the organization to have the appropriate controls"
+  }
+ ],
+ "faq/gcp-sec/objects/Chemin d'attaque": [
+  {
+   "claim": "D'internet à une ressource précieuse",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn",
+   "quote": "Risk Engine always starts the simulated attacks from the public internet"
+  },
+  {
+   "claim": "Le score aide à choisir quoi corriger d'abord",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn",
+   "quote": "help you identify and prioritize high-risk exposure routes to your high-value cloud resources"
+  },
+  {
+   "claim": "Déclare tes ressources de grande valeur",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn",
+   "quote": "To get scores that accurately reflect your security priorities, you must define a high-value resource set."
+  }
+ ],
+ "faq/gcp-sec/objects/Cloud External Key Manager": [
+  {
+   "claim": "La clé reste chez un partenaire, hors de Google",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm",
+   "quote": "In all cases, the key resides on the external system, and is never sent to Google."
+  },
+  {
+   "claim": "Si le gestionnaire externe ne répond plus, tes données ne s'ouvrent plus",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm-architectures",
+   "quote": "If an EKM service becomes unavailable, reads and writes from the data planes for integrated Google Cloud services might fail."
+  },
+  {
+   "claim": "Un accès par le réseau VPC est plus sûr que par internet",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "This better availability means that there's less of a chance of your Cloud EKM keys and the resources they protect becoming unavailable."
+  }
+ ],
+ "faq/gcp-sec/objects/Cloud HSM": [
+  {
+   "claim": "FIPS 140-2 niveau 3, boîtier matériel certifié",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "With Cloud HSM, you can generate encryption keys and perform cryptographic operations in FIPS 140-2 Level 3 validated HSMs."
+  },
+  {
+   "claim": "Même usage qu'une clé logicielle",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "You can use Cloud HSM keys the same way you use Cloud KMS keys."
+  },
+  {
+   "claim": "Plus cher",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Hardware key versions are more expensive, but they provide substantial security benefits relative to software keys."
+  },
+  {
+   "claim": "Partitions réservées",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Each instance is a cluster of dedicated partitions on HSMs in a Google Cloud region."
+  },
+  {
+   "claim": "Ton propre contrôle d'administration",
+   "url": "https://docs.cloud.google.com/kms/docs/protection-levels",
+   "quote": "Your instance administrators have administrative control of your instance."
+  }
+ ],
+ "faq/gcp-sec/objects/Cloud KMS Autokey": [
+  {
+   "claim": "Crée la bonne clé au moment où une équipe crée une ressource",
+   "url": "https://docs.cloud.google.com/kms/docs/cmek",
+   "quote": "With Autokey, key rings and keys are generated on demand as part of resource creation"
+  },
+  {
+   "claim": "Il choisit le lieu",
+   "url": "https://docs.cloud.google.com/kms/docs/autokey-overview",
+   "quote": "Autokey creates keys in the same location as the resource to be protected."
+  },
+  {
+   "claim": "Il choisit le niveau HSM, la rotation et les droits selon les bonnes pratiques",
+   "url": "https://docs.cloud.google.com/kms/docs/autokey-overview",
+   "quote": "including the Multi-tenant Cloud HSM protection level, separation of duties, key rotation, location, and key specificity"
+  }
+ ],
+ "faq/gcp-sec/objects/Clé gérée par le client (CMEK)": [
+  {
+   "claim": "Ta clé Cloud KMS protège la clé qui chiffre les données",
+   "url": "https://docs.cloud.google.com/kms/docs/key-management-service",
+   "quote": "Wrapping DEKs with key encryption keys (KEKs) is called envelope encryption."
+  },
+  {
+   "claim": "Tu choisis le lieu, la rotation et qui l'utilise",
+   "url": "https://docs.cloud.google.com/kms/docs/key-management-service",
+   "quote": "Control and manage your encryption keys, including choice of location, protection level, creation, access control, rotation, use, and destruction."
+  },
+  {
+   "claim": "La désactiver rend les données illisibles",
+   "url": "https://docs.cloud.google.com/kms/docs/cmek",
+   "quote": "If the service agent has permission to decrypt using the key, and you have not disabled or destroyed the key, the service agent provides encrypt and decrypt use of the key. Otherwise, the request fails."
+  }
+ ],
+ "faq/gcp-sec/objects/Destruction de clé": [
+  {
+   "claim": "Pendant le délai, on peut encore annuler",
+   "url": "https://docs.cloud.google.com/kms/docs/destroy-restore",
+   "quote": "During the scheduled for destruction duration, you can restore a key version to cancel its destruction."
+  },
+  {
+   "claim": "Définitive, données perdues",
+   "url": "https://docs.cloud.google.com/kms/docs/destroy-restore",
+   "quote": "Any data encrypted with this key version can't be decrypted."
+  },
+  {
+   "claim": "Désactive d'abord la version",
+   "url": "https://docs.cloud.google.com/kms/docs/destroy-restore",
+   "quote": "We recommend disabling key versions prior to scheduling them for destruction"
+  },
+  {
+   "claim": "Effacer des données partout, sauvegardes comprises",
+   "url": "https://docs.cloud.google.com/docs/security/deletion",
+   "quote": "Without the encryption key that was used to encrypt specific customer data, the customer data is unrecoverable even during its remaining lifespan on Google's backup systems."
+  }
+ ],
+ "faq/gcp-sec/objects/Découverte des données": [
+  {
+   "claim": "Parcourt sans arrêt l'organisation",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+   "quote": "This service continuously monitors your data, classifies it, and shows you where sensitive and high-risk data reside."
+  },
+  {
+   "claim": "Un profil par table",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+   "quote": "One table data profile for each table."
+  },
+  {
+   "claim": "Un profil par bucket",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+   "quote": "One file store data profile for each bucket."
+  },
+  {
+   "claim": "L'inspection trouve chaque occurrence",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "The inspection service lets you perform a deep scan of an individual resource to find instances of sensitive data."
+  }
+ ],
+ "faq/gcp-sec/objects/Event Threat Detection": [
+  {
+   "claim": "Signale une attaque presque en direct",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "continuously monitors your organization or projects and identifies threats within your systems in near-real time"
+  },
+  {
+   "claim": "Lit les journaux",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "Event Threat Detection monitors the Cloud Logging stream for your organization or projects."
+  },
+  {
+   "claim": "Données copiées, minage de cryptomonnaie",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "to detect threats such as malware, cryptocurrency mining, and data exfiltration"
+  },
+  {
+   "claim": "Il fait partie de Security Command Center Premium",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "Event Threat Detection is a built-in service for the Security Command Center Premium tier"
+  },
+  {
+   "claim": "Il alerte, il ne bloque pas",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview",
+   "quote": "When Event Threat Detection detects a threat, it writes a finding to Security Command Center."
+  },
+  {
+   "claim": "Pour empêcher une fuite, ajoute VPC Service Controls",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Service perimeters help reduce data exfiltration risks by controlling access based on context, such as identity and network origin."
+  }
+ ],
+ "faq/gcp-sec/objects/Google Security Operations": [
+  {
+   "claim": "Garde et fouille les journaux de sécurité",
+   "url": "https://docs.cloud.google.com/chronicle/docs/overview",
+   "quote": "designed for enterprises to privately retain, analyze, and search the massive amounts of security and network telemetry they generate"
+  },
+  {
+   "claim": "Une équipe de sécurité enquête et répond aux incidents",
+   "url": "https://docs.cloud.google.com/chronicle/docs/secops/secops-overview",
+   "quote": "Security teams use it to collect and retain security telemetry and to detect, search, investigate, and respond to threats."
+  },
+  {
+   "claim": "Il réunit les autres clouds",
+   "url": "https://docs.cloud.google.com/chronicle/docs/overview",
+   "quote": "Integration with third-party cloud APIs to facilitate ingestion of logs, including sources like Office 365 and Azure AD."
+  }
+ ],
+ "faq/gcp-sec/objects/Jeton réversible": [
+  {
+   "claim": "Un jeton que seul le détenteur de la clé peut ouvrir",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "the same cryptographic key that can generate new tokens can also reverse tokens"
+  },
+  {
+   "claim": "Garde la clé dans Cloud KMS",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "For maximum security, Cloud KMS is the preferred method."
+  },
+  {
+   "claim": "Hachage : sans retour possible",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "The hashed output of the transformation is always the same length and can't be re-identified."
+  },
+  {
+   "claim": "Même jeton à chaque fois",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "Given the same crypto key and context tweak, a table of data will be replaced with the same obfuscated form each time it is transformed"
+  }
+ ],
+ "faq/gcp-sec/objects/Model Armor": [
+  {
+   "claim": "Filtre les questions et les réponses d'une application d'IA",
+   "url": "https://docs.cloud.google.com/model-armor/overview",
+   "quote": "It works by proactively screening LLM prompts and responses, protecting against various risks and ensuring responsible AI practices."
+  },
+  {
+   "claim": "Il repère une tentative de détourner le modèle",
+   "url": "https://docs.cloud.google.com/model-armor/overview",
+   "quote": "Block adversarial inputs that attempt to bypass system guardrails"
+  },
+  {
+   "claim": "Un modèle de Google ou un autre",
+   "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security",
+   "quote": "Implement a dedicated, model-agnostic security service like Model Armor"
+  }
+ ],
+ "faq/gcp-sec/objects/Secret": [
+  {
+   "claim": "Un mot de passe, une clé d'API ou un certificat",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/overview",
+   "quote": "Secret Manager is a secrets and credential management service that lets you store and manage sensitive data such as API keys, usernames, passwords, certificates, and more."
+  },
+  {
+   "claim": "Rôle sur le secret précis",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices",
+   "quote": "use secret level IAM bindings, or IAM Conditions to limit access to the necessary subset of secrets"
+  },
+  {
+   "claim": "Sépare production et test dans deux projets",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices",
+   "quote": "Segment applications and environments (staging or production) into separate projects"
+  },
+  {
+   "claim": "Si une règle impose un lieu, crée un secret régional",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices",
+   "quote": "Choose regional secrets if you have strict data residency and sovereignty requirements."
+  }
+ ],
+ "faq/gcp-sec/objects/Security Command Center": [
+  {
+   "claim": "Standard, gratuit",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "The Standard tier is offered at no additional charge"
+  },
+  {
+   "claim": "Standard : le niveau de base",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "Supports basic security and compliance posture management for Google Cloud only."
+  },
+  {
+   "claim": "Premium : menaces, chemins d'attaque et suivi des normes",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "plus advanced security and compliance posture management, attack paths, threat detection, and compliance monitoring for Google Cloud only"
+  },
+  {
+   "claim": "Enterprise s'arrête en mai 2027",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/service-tiers",
+   "quote": "The Security Command Center Enterprise service tier will shut down on May 21, 2027."
+  }
+ ],
+ "faq/gcp-sec/objects/Sensitive Data Protection": [
+  {
+   "claim": "L'ancien nom est Cloud DLP",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "Cloud Data Loss Prevention (Cloud DLP) is now a part of Sensitive Data Protection."
+  },
+  {
+   "claim": "Trouve et masque les données sensibles",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "Sensitive Data Protection helps you discover, classify, and de-identify sensitive data inside and outside Google Cloud."
+  },
+  {
+   "claim": "Il fouille un bucket ou BigQuery",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "You can inspect a BigQuery table, a Cloud Storage bucket or folder, and a Datastore kind."
+  },
+  {
+   "claim": "Nettoyer un texte à la volée",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "If you want to inspect, de-identify, or re-identify data synchronously, use the inline content methods of the DLP API."
+  },
+  {
+   "claim": "Numéros de carte dans des fichiers",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview",
+   "quote": "the report tells you how many credit card numbers are in a Cloud Storage bucket and the exact location of each instance"
+  }
+ ],
+ "faq/gcp-sec/objects/Séparation des rôles": [
+  {
+   "claim": "Celui qui gère les clés ne doit pas pouvoir lire les données",
+   "url": "https://docs.cloud.google.com/kms/docs/separation-of-duties",
+   "quote": "Separation of duties is the concept of ensuring that one principal does not have all necessary permissions required to complete a malicious action."
+  },
+  {
+   "claim": "Mets les clés dans un projet à part",
+   "url": "https://docs.cloud.google.com/kms/docs/reference/permissions-and-roles",
+   "quote": "Consider hosting your keys in a separate Google Cloud project from the data protected by those keys."
+  },
+  {
+   "claim": "Sans propriétaire au quotidien",
+   "url": "https://docs.cloud.google.com/kms/docs/reference/permissions-and-roles",
+   "quote": "Without the owner role, no member in the project can both create a key and use it to decrypt data or for signing"
+  },
+  {
+   "claim": "Le droit de chiffrer et déchiffrer au seul agent du service",
+   "url": "https://docs.cloud.google.com/kms/docs/separation-of-duties",
+   "quote": "we recommend that the service account is the only principal authorized to use the key for encryption and decryption"
+  }
+ ],
+ "faq/gcp-sec/objects/Version de clé": [
+  {
+   "claim": "La rotation crée une nouvelle version et ne chiffre pas à nouveau l'existant",
+   "url": "https://docs.cloud.google.com/kms/docs/key-rotation",
+   "quote": "Rotating keys creates new active key versions, but doesn't re-encrypt your data and doesn't disable or delete previous key versions."
+  },
+  {
+   "claim": "La rotation automatique vaut pour les clés symétriques seulement",
+   "url": "https://docs.cloud.google.com/kms/docs/key-rotation",
+   "quote": "Cloud Key Management Service does not support automatic rotation of asymmetric keys."
+  },
+  {
+   "claim": "Les anciennes restent lisibles avec la leur",
+   "url": "https://docs.cloud.google.com/kms/docs/re-encrypt-data",
+   "quote": "Cloud KMS automatically uses the correct key version to decrypt data, as long as the key version is not disabled, scheduled for destruction, or destroyed."
+  }
+ ],
+ "faq/gcp-sec/objects/Version de secret": [
+  {
+   "claim": "Chaque changement crée une version",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "To rotate a secret, add a new secret version to an existing secret."
+  },
+  {
+   "claim": "On peut revenir à la précédente",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/overview",
+   "quote": "you can revert to a previous, known-good version"
+  },
+  {
+   "claim": "Un numéro de version plutôt que « latest »",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices",
+   "quote": "Reference secrets by their version number rather than using the latest alias."
+  },
+  {
+   "claim": "Désactive la version quelques jours",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/best-practices",
+   "quote": "you can disable and wait a week so that you can be sure there are no lingering dependencies before permanently deleting data"
   }
  ],
  "faq/gcp-sql/architectures/Base qui survit à une zone": [
@@ -43863,6 +46267,72 @@
    "quote": "You can trigger your Cloud Run functions from events in a Firestore database."
   }
  ],
+ "p1-13": [
+  {
+   "claim": "L'adresse source du joueur arrive intacte",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/network/networklb-backend-service",
+   "quote": "The load balancer preserves the source IP addresses of incoming packets."
+  },
+  {
+   "claim": "Il prend l'UDP",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/network/networklb-backend-service",
+   "quote": "Backend service-based regional external passthrough Network Load Balancers can load-balance TCP, UDP, ESP, GRE, ICMP, and ICMPv6 traffic."
+  },
+  {
+   "claim": "Un serveur malade ne reçoit plus de nouveaux joueurs",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/network/networklb-backend-service",
+   "quote": "Health check information is used to determine eligible backends for new connections"
+  },
+  {
+   "claim": "Le proxy Network Load Balancer ne traite que TCP ou SSL",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/tcp",
+   "quote": "This load balancer can be configured to handle either TCP or SSL traffic"
+  }
+ ],
+ "p1-14": [
+  {
+   "claim": "HA VPN sur Interconnect chiffre le trafic",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect",
+   "quote": "HA VPN over Cloud Interconnect lets you encrypt the traffic that traverses your Dedicated Interconnect or Partner Interconnect connections."
+  },
+  {
+   "claim": "Interconnect seul n'est pas chiffré",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "Cloud Interconnect doesn't encrypt traffic by default."
+  },
+  {
+   "claim": "Un tunnel porte 1 à 3 Gbit/s : 200 Mbit/s passent, 80 Gbit/s demanderaient beaucoup de tunnels",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/quotas",
+   "quote": "250,000 packets per second is roughly equivalent to 1 Gbps to 3 Gbps, depending on the average packet size within the tunnel."
+  },
+  {
+   "claim": "MACsec existe sur les liens de 100 Gbit/s, donc pour 80 Gbit/s",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/macsec-overview",
+   "quote": "MACsec for Cloud Interconnect is supported on all Cloud Interconnect 100‑Gbps and 400‑Gbps connections, regardless of location."
+  }
+ ],
+ "p1-15": [
+  {
+   "claim": "On déplace les traitements sans les réécrire",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "which lets you move existing projects into Managed Service for Apache Spark on clusters without redevelopment"
+  },
+  {
+   "claim": "On éteint le cluster et on ne paie plus de machines inactives",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "When you're done with a cluster, you can turn it off, so you don't spend money on an idle cluster."
+  },
+  {
+   "claim": "Les données restent, grâce à Cloud Storage",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview",
+   "quote": "You won't need to worry about losing data, because Managed Service for Apache Spark is integrated with Cloud Storage, BigQuery, and Bigtable."
+  },
+  {
+   "claim": "Un engagement se paie même sans usage",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You are billed monthly for your committed resources until the end of your commitment term, regardless of whether or not you use those resources."
+  }
+ ],
  "p2-01": [
   {
    "claim": "Un compte de service attaché donne son identité aux applications de la VM",
@@ -43961,6 +46431,23 @@
    "claim": "Variante : Pub/Sub push marche avec Cloud Run",
    "url": "https://docs.cloud.google.com/pubsub/docs/push",
    "quote": "They also work well with serverless and autoscaling service technologies, such as Cloud Run functions, Cloud Run, and Google Kubernetes Engine."
+  }
+ ],
+ "p2-07": [
+  {
+   "claim": "La règle de serveur entrant ouvre la résolution du VPC au site",
+   "url": "https://docs.cloud.google.com/dns/docs/server-policies-overview",
+   "quote": "To make a VPC network's name resolution services available to on-premises networks that are connected to the VPC network by using Cloud VPN tunnels"
+  },
+  {
+   "claim": "Elle crée des adresses internes à interroger",
+   "url": "https://docs.cloud.google.com/dns/docs/server-policies-overview",
+   "quote": "Inbound server policy entry points are internal IPv4 addresses sourced from the primary IPv4 address range of every subnet"
+  },
+  {
+   "claim": "La zone de transfert envoie les questions vers les serveurs du site",
+   "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
+   "quote": "located in your VPC network, or in an on-premises network connected to your VPC network by Cloud VPN or Cloud Interconnect"
   }
  ],
  "p3-01": [
@@ -44158,29 +46645,85 @@
  ],
  "p3-10": [
   {
-   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "claim": "Le verrou empêche de réduire ou de retirer la règle",
    "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
-   "quote": "When you lock a bucket's retention policy, you prevent the policy from ever being removed or the retention period from ever being reduced"
+   "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has."
   },
   {
    "claim": "Archive se lit en quelques millisecondes",
    "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
-   "quote": "your data is available within milliseconds, not hours or days."
+   "quote": "your data is available within milliseconds, not hours or days"
   },
   {
-   "claim": "Archive est la classe la moins chère, pour un accès de moins d'une fois par an",
+   "claim": "Archive coûte moins cher à stocker que Coldline",
    "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
-   "quote": "Archive storage is the best choice for data that you plan to access less than once a year."
+   "quote": "Archive storage is more cost-effective, as it offers the lowest storage costs."
   },
   {
-   "claim": "Un blocage se lève par qui a storage.objects.update",
-   "url": "https://docs.cloud.google.com/storage/docs/holding-objects",
-   "quote": "you should have storage.buckets.update, storage.buckets.get, storage.objects.update, and storage.objects.get permissions on the relevant bucket."
-  },
-  {
-   "claim": "Durée propre à chaque objet : Object Retention Lock",
+   "claim": "Object Retention Lock agit objet par objet",
    "url": "https://docs.cloud.google.com/storage/docs/object-lock",
    "quote": "Object Retention Lock lets you define data retention requirements on a per-object basis."
+  }
+ ],
+ "p3-12": [
+  {
+   "claim": "La clé externe n'est jamais détenue par Google",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm",
+   "quote": "In all cases, the key resides on the external system, and is never sent to Google."
+  },
+  {
+   "claim": "La banque peut couper l'accès à tout moment depuis son gestionnaire",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm",
+   "quote": "You can revoke this access at any time."
+  },
+  {
+   "claim": "Aucune copie de la clé chez Google, donc le blocage agit à la requête suivante",
+   "url": "https://docs.cloud.google.com/kms/docs/ekm",
+   "quote": "Externally managed keys are never cached or stored within Google Cloud."
+  }
+ ],
+ "p3-13": [
+  {
+   "claim": "Même numéro, même jeton dans plusieurs tables",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "a table of data will be replaced with the same obfuscated form each time it is transformed"
+  },
+  {
+   "claim": "Le jeton déterministe est réversible avec la clé",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "Can be re-identified using the cryptographic key, surrogate annotation, and any context tweak."
+  },
+  {
+   "claim": "Avec un hachage, on ne retrouve jamais le patient",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+   "quote": "The hashed output of the transformation is always the same length and can't be re-identified."
+  },
+  {
+   "claim": "CMEK ne cache rien à un lecteur autorisé de la table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption",
+   "quote": "anyone with permission to the BigQuery table can access the data, even if they don't have direct access to the Cloud KMS key"
+  }
+ ],
+ "p3-15": [
+  {
+   "claim": "Chaque groupe ne voit que les lignes de son pays",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "These policies act as filters to hide or display certain rows of data, depending on whether a user or group is in an allowed list."
+  },
+  {
+   "claim": "Les deux protections vont ensemble sur une table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro",
+   "quote": "Row-level access policies can coexist on a table with column-level security"
+  },
+  {
+   "claim": "Les requêtes qui nomment la colonne masquée marchent encore",
+   "url": "https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro",
+   "quote": "selectively obscure sensitive column data for specific user groups while still letting those users query the column"
+  },
+  {
+   "claim": "La clé CMEK n'écarte pas un lecteur de la table",
+   "url": "https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption",
+   "quote": "anyone with permission to the BigQuery table can access the data, even if they don't have direct access to the Cloud KMS key"
   }
  ],
  "p4-01": [
@@ -44391,6 +46934,40 @@
    "claim": "Valkey : au moins un réplica par fragment pour la haute disponibilité",
    "url": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas",
    "quote": "To enable high availability for your instance, you must provision at least 1 replica for every shard."
+  }
+ ],
+ "p6-07": [
+  {
+   "claim": "Sans règle d'entrée pour les sondes, les backends sont vus comme malades",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "If you don't have ingress allow firewall rules that permit the health check, the implied deny ingress rule blocks inbound traffic."
+  },
+  {
+   "claim": "Il faut ouvrir l'entrée aux sondes",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "For the health check probes, you must create an ingress allow firewall rule that allows health check probes to reach your backend instances."
+  }
+ ],
+ "p6-08": [
+  {
+   "claim": "Après quelques essais, le message va dans le sujet de rebut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+   "quote": "After an approximately configured number of delivery attempts, Pub/Sub can forward the undeliverable message to a dead-letter topic."
+  },
+  {
+   "claim": "Un seek à l'heure actuelle marque tout comme acquitté : les commandes valides en attente sont perdues",
+   "url": "https://docs.cloud.google.com/pubsub/docs/replay-overview",
+   "quote": "Seeking to a time marks every message received by Pub/Sub before the time as acknowledged"
+  },
+  {
+   "claim": "Avec l'ordre, un message non acquitté retarde les autres",
+   "url": "https://docs.cloud.google.com/pubsub/docs/ordering",
+   "quote": "Unacknowledged messages for a given ordering key can potentially delay delivery of messages for other ordering keys"
+  },
+  {
+   "claim": "Un message contraire au schéma est refusé à l'envoi",
+   "url": "https://docs.cloud.google.com/pubsub/docs/publish-topics-schema",
+   "quote": "When a message does not match any of the schema revisions allowed by the topic, Pub/Sub returns an INVALID_ARGUMENT error to the publish request."
   }
  ]
 }

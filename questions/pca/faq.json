@@ -373,7 +373,7 @@
      "Secret Manager",
      "Cloud SQL"
     ],
-    "what": "Le service lit le secret avec son identité. Chaque lecture laisse une trace, et le secret se change sans toucher au code.",
+    "what": "Le service lit le secret avec son identité. Le secret se change sans toucher au code.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
    },
    {
@@ -415,7 +415,7 @@
     "group": "Clés",
     "name": "Trousseau de clés",
     "what": "Range des clés dans un lieu précis.",
-    "more": "Le lieu ne se change plus après la création, et il doit convenir au service qui utilise la clé : un bucket en Europe demande une clé dans le même lieu. Un trousseau ne se supprime pas. Range par application et par environnement.",
+    "more": "Le lieu ne se change plus après la création, et il doit convenir au service qui utilise la clé : un bucket en Europe demande une clé dans le même lieu. Range par application et par environnement.",
     "doc": "https://docs.cloud.google.com/kms/docs/object-hierarchy"
    },
    {
@@ -484,8 +484,8 @@
    {
     "group": "Secrets et certificats",
     "name": "Rotation de secret",
-    "what": "Un rappel programmé. C'est à toi de changer le mot de passe.",
-    "more": "Secret Manager envoie un message Pub/Sub à la date prévue. Une fonction crée alors le nouveau mot de passe dans la base, puis une nouvelle version. Le piège : croire que le mot de passe change seul. Mieux encore, supprime le mot de passe avec l'authentification IAM.",
+    "what": "Un rappel programmé. Le plus souvent, c'est à toi de changer le mot de passe.",
+    "more": "Secret Manager envoie un message Pub/Sub à la date prévue. Une fonction crée alors le nouveau mot de passe dans la base, puis une nouvelle version. Exception : pour Cloud SQL (PostgreSQL ou SQL Server), un secret régional peut changer seul. Mieux encore, supprime le mot de passe avec l'authentification IAM.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations"
    },
    {
@@ -575,8 +575,8 @@
    {
     "group": "Conformité",
     "name": "Access Approval",
-    "what": "Google doit te demander ton accord avant d'ouvrir tes données.",
-    "more": "La demande arrive avec sa raison, tu acceptes ou refuses. Le piège : sans personne pour répondre, un ticket urgent attend. Prévois qui approuve, même la nuit.",
+    "what": "Google te demande ton accord avant d'accéder à tes données, sauf exceptions.",
+    "more": "La demande arrive avec sa raison, tu acceptes ou refuses. Le piège : sans personne pour répondre, un ticket urgent attend. Prévois qui approuve, même la nuit. Une panne urgente ou une obligation légale peut passer outre.",
     "doc": "https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview"
    }
   ],
@@ -664,7 +664,7 @@
    {
     "part": "retenir",
     "q": "Secret Manager change-t-il le mot de passe seul ?",
-    "a": "Non. Il prévient par Pub/Sub. Ton code fait le changement."
+    "a": "En général non : il prévient par Pub/Sub et ton code agit. Un secret régional pour Cloud SQL peut, lui, changer seul."
    },
    {
     "part": "retenir",
@@ -3388,7 +3388,7 @@
     "group": "Bigtable",
     "name": "Stockage SSD ou HDD",
     "what": "Le type de disque des clusters. SSD sauf cas rare.",
-    "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Le type se choisit à la création et ne se change plus : il faut créer une autre instance et y recopier les données.",
+    "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Le type se choisit à la création et ne se change plus : il faut créer une autre instance et y restaurer une sauvegarde.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd"
    },
    {
@@ -3699,7 +3699,7 @@
     "group": "Interroger et payer",
     "name": "Paiement à la demande",
     "what": "Tu paies le volume lu par chaque requête.",
-    "more": "Bon choix pour un usage irrégulier ou un début. LIMIT ne réduit pas la facture : c'est la quantité lue qui compte. Choisis tes colonnes au lieu de SELECT *. Fixe un quota quotidien par personne ou par projet : c'est le vrai frein.",
+    "more": "Bon choix pour un usage irrégulier ou un début. LIMIT ne réduit pas la facture d'une table non regroupée : c'est la quantité lue qui compte. Choisis tes colonnes au lieu de SELECT *. Fixe un quota quotidien par personne ou par projet : c'est le vrai frein.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
    },
    {
@@ -3776,7 +3776,7 @@
     "group": "Résister",
     "name": "Voyage dans le temps",
     "what": "Lit ou restaure une table comme elle était il y a quelques jours.",
-    "more": "C'est la réparation la plus simple après une suppression ou une mise à jour ratée. Au-delà de la fenêtre, il faut un snapshot de table ou un export. Réduire la fenêtre baisse le coût d'une table souvent réécrite, si tu paies le stockage physique.",
+    "more": "C'est la réparation la plus simple après une suppression ou une mise à jour ratée. Au-delà, compte sur un snapshot de table ou un export. En dernier recours, le support de Google peut rendre une donnée pendant sept jours de plus. Réduire la fenêtre baisse le coût d'une table souvent réécrite, si tu paies le stockage physique.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/time-travel"
    },
    {
@@ -3812,7 +3812,7 @@
    {
     "part": "comprendre",
     "q": "Pourquoi LIMIT ne baisse-t-il pas la facture ?",
-    "a": "BigQuery lit d'abord les colonnes entières, puis coupe le résultat. Filtre sur la partition à la place."
+    "a": "BigQuery lit d'abord les colonnes, puis coupe le résultat. Seule une table regroupée peut s'arrêter avant. Filtre plutôt sur la partition."
    },
    {
     "part": "comprendre",
@@ -4018,7 +4018,7 @@
     "group": "Pub/Sub",
     "name": "Retour en arrière (seek)",
     "what": "Relit des messages déjà traités, ou saute un retard inutile.",
-    "more": "Prends un instantané avant de déployer une version risquée du service : en cas d'erreur, reviens à cet instant et traite à nouveau. Il faut avoir demandé la conservation des messages confirmés ou celle du sujet.",
+    "more": "Prends un instantané avant de déployer une version risquée du service : en cas d'erreur, reviens à cet instant et traite à nouveau. Pour revenir à une date, sans instantané, il faut avoir demandé la conservation des messages confirmés ou celle du sujet.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/replay-overview"
    },
    {
@@ -4213,6 +4213,326 @@
     "part": "retenir",
     "q": "Que coûte Workflows au repos ?",
     "a": "Rien. Airflow, lui, garde un environnement allumé."
+   }
+  ]
+ },
+ "gcp-ai": {
+  "intro": "Utiliser Gemini, bâtir des agents, ou entraîner ses propres modèles. Vertex AI s'appelle maintenant la plateforme Gemini.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/overview",
+  "architectures": [
+   {
+    "name": "Répondre avec les documents de l'entreprise",
+    "flow": [
+     "Question",
+     "Recherche dans les documents",
+     "Gemini",
+     "Réponse avec sources"
+    ],
+    "what": "Le modèle répond à partir des extraits trouvés, et cite ses sources. Aucun entraînement : on met à jour les documents.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview"
+   },
+   {
+    "name": "Agent en production",
+    "flow": [
+     "Utilisateur",
+     "Model Armor",
+     "Agent",
+     "Outils et API"
+    ],
+    "what": "Model Armor filtre les demandes et les réponses. L'agent n'a que les droits dont il a besoin, et une personne valide les actions graves.",
+    "doc": "https://docs.cloud.google.com/model-armor/overview"
+   },
+   {
+    "name": "Modèle maison, de bout en bout",
+    "flow": [
+     "BigQuery",
+     "Pipelines",
+     "Model Registry",
+     "Point d'accès",
+     "Surveillance"
+    ],
+    "what": "La chaîne prépare, entraîne, compare et déploie. La surveillance dit quand les données ont changé et qu'il faut recommencer.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "200 modèles",
+    "what": "Le catalogue en propose davantage : Gemini, modèles ouverts et partenaires."
+   },
+   {
+    "value": "50 %",
+    "what": "La remise d'un traitement Gemini par lots, quand la réponse peut attendre."
+   },
+   {
+    "value": "100 exemples",
+    "what": "L'ordre de grandeur pour envisager un ajustement du modèle."
+   },
+   {
+    "value": "0 entraînement",
+    "what": "Google n'entraîne pas ses modèles avec tes données sans ton accord."
+   },
+   {
+    "value": "2 façons",
+    "what": "Une prédiction arrive en direct ou par lots. Par lots, aucun serveur ne reste allumé."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Modèles génératifs",
+    "name": "Gemini",
+    "what": "La famille de modèles de Google : texte, image, son, vidéo, code.",
+    "more": "Les versions Flash sont rapides et peu chères, les versions Pro raisonnent mieux. Commence par la plus petite qui réussit tes tests. Pour des demandes répétées avec le même long document, le cache réduit le prix.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/beginners-guide"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Jardin de modèles",
+    "what": "Le catalogue de modèles de Google, de partenaires et ouverts.",
+    "more": "On y choisit un modèle, on l'essaie, on le déploie. Un modèle ouvert se déploie sur tes machines si tu veux le contrôler entièrement. Un modèle géré se paie à l'usage, sans machine.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/model-garden"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Ancrage (grounding)",
+    "what": "Relie la réponse à une source vérifiable.",
+    "more": "La source peut être Google Search, pour l'actualité, ou tes documents. Cela réduit les réponses inventées sans les supprimer : montre les sources à l'utilisateur. C'est le premier geste quand un assistant « invente ».",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/tools/grounding"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Ajustement (tuning)",
+    "what": "Entraîne un peu plus un modèle avec tes exemples.",
+    "more": "Il apprend un style, un format ou un tri particulier. Il n'est pas fait pour apporter des faits qui changent : pour cela, prends la recherche dans les documents. Ordre d'essai : bonne consigne, puis exemples, puis documents, puis ajustement.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Débit réservé",
+    "what": "Un abonnement qui garantit la capacité d'un modèle.",
+    "more": "À choisir pour une application en direct au trafic lourd et régulier, qui ne doit pas recevoir de refus. Le prix devient fixe. Pour un usage variable, garde le paiement à l'usage ; pour un travail de nuit, les lots.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Traitement par lots",
+    "what": "Envoie des milliers de demandes d'un coup, à moitié prix.",
+    "more": "Résumer un an de tickets, classer un catalogue, traduire des fiches. Les entrées et les résultats sont dans Cloud Storage ou BigQuery. À éviter dès qu'une personne attend la réponse.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference"
+   },
+   {
+    "group": "Modèles génératifs",
+    "name": "Évaluation",
+    "what": "Mesure la qualité des réponses avant et après un changement.",
+    "more": "Écris d'abord un jeu de questions avec la réponse attendue. Relance-le à chaque nouvelle consigne ou version de modèle. Sans cela, « c'est mieux » n'est qu'une impression, et un changement de modèle devient un pari.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/models/evaluation"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Moteur RAG",
+    "what": "Cherche dans tes documents et donne les bons extraits au modèle.",
+    "more": "Les documents sont découpés, indexés, puis retrouvés par le sens. Respecte les droits : un employé ne doit pas lire par l'assistant ce qu'il ne peut pas ouvrir. Mauvaises réponses ? Regarde d'abord les extraits trouvés, pas le modèle.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Recherche vectorielle",
+    "what": "Trouve ce qui se ressemble par le sens, parmi des millions d'éléments.",
+    "more": "Produits proches, images voisines, passages utiles. Si tes données sont déjà dans AlloyDB, Cloud SQL, Spanner ou BigQuery, leur recherche vectorielle évite un système de plus. Garde Vector Search pour les très gros volumes à faible latence.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/overview"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Agent Search",
+    "what": "Un moteur de recherche tout prêt sur ton site ou tes documents. Ancien nom : Vertex AI Search.",
+    "more": "À choisir quand l'énoncé veut une recherche de qualité, vite, sans spécialiste de l'IA. Il donne aussi une réponse rédigée et des recommandations. Pour régler chaque étape toi-même, prends plutôt le moteur RAG.",
+    "doc": "https://docs.cloud.google.com/generative-ai-app-builder/docs"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Agent et ses outils",
+    "what": "Un modèle qui choisit et enchaîne des actions pour atteindre un but.",
+    "more": "L'Agent Development Kit sert à l'écrire, l'environnement d'exécution géré à le faire tourner, avec sessions et mémoire. Donne-lui peu d'outils et des droits étroits. Si les étapes sont toujours les mêmes, Workflows est plus sûr et moins cher.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/scale"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Gemini Enterprise",
+    "what": "L'assistant pour les employés, relié aux outils de l'entreprise.",
+    "more": "Il cherche dans les documents, les messages et les logiciels reliés par des connecteurs, sans écrire de code. À choisir pour l'usage interne. Pour une fonction dans ton propre produit, appelle Gemini par son API.",
+    "doc": "https://docs.cloud.google.com/gemini/enterprise/docs"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "API prête à l'emploi",
+    "what": "Vision, parole, traduction, langage : un appel, aucun entraînement.",
+    "more": "La réponse la plus simple pour lire une image, transcrire un appel ou traduire un texte. N'entraîne un modèle que si le besoin est particulier, comme reconnaître tes propres pièces défectueuses.",
+    "doc": "https://docs.cloud.google.com/vision/docs"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "Document AI",
+    "what": "Lit des factures, formulaires et contrats et en sort des champs.",
+    "more": "Il va plus loin qu'une simple lecture de texte : il sait que ce nombre est le total. Prévois une relecture humaine quand la confiance est faible. Bon premier projet d'IA : gain clair et résultat facile à vérifier.",
+    "doc": "https://docs.cloud.google.com/document-ai/docs/overview"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "AutoML et entraînement sur mesure",
+    "what": "AutoML crée un modèle depuis tes données. Sur mesure : tu écris le code.",
+    "more": "Ordre à suivre : API prête, puis BigQuery ML ou AutoML, puis sur mesure. Chaque étape demande plus de données, de compétences et d'entretien. Le sur mesure se lance dans un conteneur, avec GPU ou TPU, payés seulement pendant l'entraînement.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "Chaîne d'entraînement (Pipelines)",
+    "what": "Rejoue toutes les étapes du modèle, de la même façon, et garde la trace.",
+    "more": "On sait quel jeu de données a produit quel modèle : utile pour un audit. Elle se relance sur planning ou quand la surveillance voit un écart. Un carnet lancé à la main ne suffit pas en production.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "Registre et surveillance de modèles",
+    "what": "Range les versions, et alerte quand les données réelles s'éloignent.",
+    "more": "Écart avec l'entraînement (skew) ou dérive dans le temps (drift) : le modèle vieillit sans panne visible. Déploie une nouvelle version sur une petite part du trafic, compare, puis élargis. Le retour en arrière reste possible.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview"
+   },
+   {
+    "group": "Apprentissage automatique",
+    "name": "Feature Store",
+    "what": "Sert les mêmes données calculées à l'entraînement et en direct.",
+    "more": "Exemple : « nombre d'achats sur 30 jours ». Sans lui, deux équipes la calculent de deux façons et le modèle se trompe en direct. Les données restent dans BigQuery, le service les sert vite.",
+    "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/overview"
+   },
+   {
+    "group": "Matériel et sécurité",
+    "name": "GPU ou TPU",
+    "what": "Des puces pour l'IA. La TPU vient de Google.",
+    "more": "TPU : gros modèles faits de calculs de matrices, avec JAX, PyTorch ou TensorFlow. GPU : plus universel, code existant ou opérations particulières. Pour un petit modèle, un processeur ordinaire suffit. Spot réduit le coût d'un entraînement qui sauve son avancement.",
+    "doc": "https://docs.cloud.google.com/tpu/docs/intro-to-tpu"
+   },
+   {
+    "group": "Matériel et sécurité",
+    "name": "AI Hypercomputer",
+    "what": "L'ensemble matériel et logiciel de Google pour l'IA à grande échelle.",
+    "more": "Il réunit TPU, GPU, réseau rapide, stockage et réservations. À citer pour entraîner un très grand modèle ou servir des millions de demandes avec ses propres machines. Pour appeler Gemini, tu n'as rien de tout cela à gérer.",
+    "doc": "https://docs.cloud.google.com/ai-hypercomputer/docs/overview"
+   },
+   {
+    "group": "Matériel et sécurité",
+    "name": "Model Armor",
+    "what": "Filtre ce qui entre dans un modèle et ce qui en sort.",
+    "more": "Il repère les consignes cachées, les essais de contournement, les données sensibles et les liens dangereux. Il marche avec plusieurs modèles. Il complète les droits étroits de l'agent, il ne les remplace pas.",
+    "doc": "https://docs.cloud.google.com/model-armor/overview"
+   },
+   {
+    "group": "Matériel et sécurité",
+    "name": "Lieu de traitement",
+    "what": "La région où le modèle lit tes données.",
+    "more": "Un point d'accès mondial peut traiter la demande n'importe où. Si la loi impose l'Europe, appelle le point d'accès « eu » ou une région européenne. Le Royaume-Uni et la Suisse n'en font pas partie. Vérifie aussi où vont les journaux.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/resources/data-residency"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Vertex AI existe-t-il encore ?",
+    "a": "Oui, sous le nom de plateforme Gemini, ou Gemini Enterprise Agent Platform. L'examen peut garder l'ancien nom."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi un modèle invente-t-il ?",
+    "a": "Il écrit ce qui est probable, pas ce qui est vérifié. Donne-lui des sources et demande-lui de les citer."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce qu'un embedding ?",
+    "a": "Une suite de nombres qui représente le sens. Deux textes proches ont des nombres proches."
+   },
+   {
+    "part": "choisir",
+    "q": "Recherche dans les documents ou ajustement ?",
+    "a": "Documents pour des faits qui changent. Ajustement pour un style ou un format."
+   },
+   {
+    "part": "choisir",
+    "q": "Gemini ou BigQuery ML ?",
+    "a": "Gemini pour le texte, l'image et le langage. BigQuery ML pour prévoir un nombre depuis des tables."
+   },
+   {
+    "part": "choisir",
+    "q": "Agent Search ou moteur RAG ?",
+    "a": "Agent Search pour aller vite. Moteur RAG pour garder la main sur chaque étape."
+   },
+   {
+    "part": "choisir",
+    "q": "Prédiction en direct ou par lots ?",
+    "a": "En direct si quelqu'un attend. Par lots pour une liste traitée la nuit, sans serveur allumé."
+   },
+   {
+    "part": "choisir",
+    "q": "Agent ou enchaînement fixe ?",
+    "a": "Enchaînement fixe si tu connais les étapes. Agent si elles dépendent de la demande."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger un assistant public ?",
+    "a": "Model Armor, droits étroits, limite de débit, sources citées, et passage à un humain en cas de doute."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire le coût d'un assistant ?",
+    "a": "Modèle plus petit, consigne plus courte, cache, lots pour le différé, et mesure du coût par conversation."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment respecter les droits sur les documents ?",
+    "a": "Transmets l'identité de l'utilisateur à la recherche, et filtre avant que le modèle voie l'extrait."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment mettre un modèle en production sans risque ?",
+    "a": "Version au registre, 5 % du trafic, comparaison, élargissement, et l'ancienne prête à reprendre."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment prouver d'où vient un modèle ?",
+    "a": "Une chaîne Pipelines garde données, code et réglages. Le registre relie la version à cette trace."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment choisir un premier projet d'IA ?",
+    "a": "Un gain mesurable, des données déjà là, une erreur sans gravité, et une personne qui vérifie."
+   },
+   {
+    "part": "retenir",
+    "q": "Google entraîne-t-il ses modèles avec mes données ?",
+    "a": "Non, sauf ta permission ou ta demande. Des copies de courte durée peuvent exister : lis les règles de conservation."
+   },
+   {
+    "part": "retenir",
+    "q": "Le point d'accès mondial reste-t-il en Europe ?",
+    "a": "Non, il ne promet aucun lieu."
+   },
+   {
+    "part": "retenir",
+    "q": "Quand une TPU est-elle un mauvais choix ?",
+    "a": "Calculs de très haute précision, peu de matrices, ou beaucoup d'opérations écrites à la main."
+   },
+   {
+    "part": "retenir",
+    "q": "Un point d'accès coûte-t-il sans trafic ?",
+    "a": "Un modèle déployé sur tes machines, oui en général. Un appel à Gemini se paie à l'usage."
+   },
+   {
+    "part": "retenir",
+    "q": "Pourquoi un modèle baisse-t-il avec le temps ?",
+    "a": "Les données réelles changent : nouveaux produits, nouvelles habitudes. Surveille la dérive et réentraîne."
+   },
+   {
+    "part": "retenir",
+    "q": "Faut-il toujours de l'IA ?",
+    "a": "Non. Une règle simple ou une requête SQL est plus sûre, moins chère et facile à expliquer."
    }
   ]
  },
@@ -4822,6 +5142,614 @@
     "part": "retenir",
     "q": "Que tester avant de livrer ?",
     "a": "Unités à chaque changement, intégration en préproduction, charge avant un pic, et la restauration des données."
+   }
+  ]
+ },
+ "gcp-mig": {
+  "intro": "Déplacer serveurs, bases et fichiers : évaluer, préparer une base solide, migrer par vagues, puis améliorer.",
+  "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
+  "architectures": [
+   {
+    "name": "Migration par vagues",
+    "flow": [
+     "Inventaire",
+     "Socle : réseau, IAM, projets",
+     "Vague pilote",
+     "Vagues suivantes"
+    ],
+    "what": "Commence par une application simple et utile. Elle révèle les oublis avant que la paie ou le site de vente soient en jeu.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "name": "Base déplacée presque sans arrêt",
+    "flow": [
+     "Base sur site",
+     "Database Migration Service",
+     "Cloud SQL",
+     "Passage au nouveau système"
+    ],
+    "what": "Une copie complète, puis les changements en continu. L'arrêt ne dure que le temps de la bascule.",
+    "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
+   },
+   {
+    "name": "Gros volume et peu de réseau",
+    "flow": [
+     "Transfer Appliance",
+     "Cloud Storage",
+     "Changements récents par le réseau"
+    ],
+    "what": "Le boîtier emporte la masse des données. Storage Transfer Service rattrape ce qui a changé pendant le voyage.",
+    "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "4 phases",
+    "what": "Évaluer, préparer le socle, déployer, puis optimiser."
+   },
+   {
+    "value": "1 To",
+    "what": "Sous ce volume, une simple commande suffit souvent. Au-dessus, prends un service de transfert."
+   },
+   {
+    "value": "9 mois",
+    "what": "Le temps pour envoyer 300 To sur un lien de 100 Mbit/s."
+   },
+   {
+    "value": "25 jours",
+    "what": "Moins que cela pour copier 300 To sur un Transfer Appliance déjà reçu."
+   },
+   {
+    "value": "1 jour",
+    "what": "Le temps pour envoyer 10 To sur un lien de 1 Gbit/s bien rempli."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Préparer",
+    "name": "Déplacer à l'identique (rehost)",
+    "what": "On déplace la VM telle quelle.",
+    "more": "Le plus rapide et le moins risqué au départ. À choisir quand un bail finit bientôt ou que le code ne peut pas changer. L'application ne profite pas encore du cloud : prévois une étape d'amélioration après, sinon la facture déçoit.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Préparer",
+    "name": "Déplacer et améliorer (replatform)",
+    "what": "On change quelques pièces, sans réécrire.",
+    "more": "Exemple : la base passe dans Cloud SQL et l'application dans un conteneur. Le bon milieu quand l'équipe veut moins d'exploitation tout de suite. À l'examen, « peu de changements de code » et « service géré » mènent ici.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Préparer",
+    "name": "Transformer ou reconstruire (refactor, rebuild)",
+    "what": "On change l'architecture pour profiter du cloud.",
+    "more": "Cher et long, mais utile pour l'application qui fait vivre l'entreprise et n'arrive plus à grandir. Découpe-la morceau par morceau derrière une façade, plutôt que tout d'un coup. Pour un outil banal, achète plutôt un logiciel en ligne.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Préparer",
+    "name": "Migration Center",
+    "what": "Fait l'inventaire de tes serveurs et estime le coût dans Google Cloud.",
+    "more": "Il découvre machines et usage réel, propose des tailles et aide à comparer les coûts. C'est la première réponse quand l'énoncé dit « personne ne sait ce qui tourne ». Complète avec les équipes : un outil ne devine pas l'importance d'une application.",
+    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
+   },
+   {
+    "group": "Préparer",
+    "name": "Zone d'accueil",
+    "what": "Le socle posé avant la première application.",
+    "more": "Dossiers et projets, identités, réseau et lien vers le site, journaux, règles d'organisation, budgets. Écris-le en Terraform. Sauter cette étape fait gagner deux semaines et perdre deux ans.",
+    "doc": "https://docs.cloud.google.com/docs/enterprise/cloud-setup"
+   },
+   {
+    "group": "Préparer",
+    "name": "Vague de migration",
+    "what": "Un groupe d'applications qui partent ensemble.",
+    "more": "Celles qui se parlent beaucoup restent dans la même vague, sinon chaque appel traverse le lien vers le site. Chaque vague a un test, une date de bascule et un moyen de revenir. La première est petite.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Serveurs",
+    "name": "Migrate to Virtual Machines",
+    "what": "Copie des VM de VMware, AWS ou Azure vers Compute Engine, pendant qu'elles tournent.",
+    "more": "Les données se copient en arrière-plan. Tu lances un clone de test dans un réseau isolé, puis tu bascules avec un court arrêt. La source reste là pour revenir en arrière. Adapte la taille de la VM à l'usage réel au passage.",
+    "doc": "https://docs.cloud.google.com/migrate/virtual-machines/docs/5.0/discover/architecture"
+   },
+   {
+    "group": "Serveurs",
+    "name": "Migrate to Containers",
+    "what": "Transforme une VM en conteneur, sans réécrire l'application.",
+    "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une base de données ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
+    "doc": "https://docs.cloud.google.com/migrate/containers/docs"
+   },
+   {
+    "group": "Serveurs",
+    "name": "Google Cloud VMware Engine",
+    "what": "Ton environnement VMware, sur des machines gérées par Google.",
+    "more": "Mêmes outils, mêmes VM, mêmes adresses si besoin. À choisir quand il faut quitter un site vite avec des centaines de VM VMware, ou quand l'équipe ne connaît que cela. Plus cher que des VM ajustées : vois-le souvent comme une étape.",
+    "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
+   },
+   {
+    "group": "Bases de données",
+    "name": "Database Migration Service",
+    "what": "Déplace MySQL, PostgreSQL, SQL Server ou Oracle vers une base gérée.",
+    "more": "En continu : copie complète, puis changements, puis bascule courte. En une fois : plus simple, mais avec un arrêt plus long. Entre moteurs différents, comme d'Oracle à PostgreSQL, il aide à convertir le schéma et le code : garde du temps pour tester.",
+    "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
+   },
+   {
+    "group": "Bases de données",
+    "name": "Datastream",
+    "what": "Suit les changements d'une base et les envoie ailleurs, sans serveur.",
+    "more": "Son usage courant : alimenter BigQuery presque en direct depuis une base de production, sans la charger de requêtes. Pour déplacer une base une bonne fois, prends plutôt Database Migration Service.",
+    "doc": "https://docs.cloud.google.com/datastream/docs/overview"
+   },
+   {
+    "group": "Bases de données",
+    "name": "BigQuery Migration Service",
+    "what": "Aide à quitter un entrepôt comme Teradata ou Snowflake.",
+    "more": "Il évalue l'existant, traduit le SQL et aide à vérifier les résultats. Fais tourner les deux entrepôts en parallèle et compare les chiffres avant d'arrêter l'ancien. Migre rapport par rapport, pas table par table.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/migration-intro"
+   },
+   {
+    "group": "Fichiers et données",
+    "name": "Storage Transfer Service",
+    "what": "Copie des fichiers vers Cloud Storage, en grand et sur planning.",
+    "more": "Depuis Amazon S3 ou Azure : rien à installer. Depuis un site : des agents sur tes machines. Il reprend après une coupure, vérifie les données et sait limiter le débit. Pour quelques gigaoctets, la commande gcloud storage suffit.",
+    "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
+   },
+   {
+    "group": "Fichiers et données",
+    "name": "Transfer Appliance",
+    "what": "Un boîtier que Google t'envoie, que tu remplis et renvoies.",
+    "more": "Fais le calcul d'abord : volume divisé par débit. Si le réseau demande des mois, prends le boîtier. Les données y sont chiffrées, puis effacées après le transfert. Prévois les délais de livraison, et une copie des changements faits entre-temps.",
+    "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+   },
+   {
+    "group": "Fichiers et données",
+    "name": "Outil gcloud storage",
+    "what": "Une commande pour copier des fichiers vers un bucket.",
+    "more": "Elle envoie plusieurs morceaux en parallèle. Bon choix sous un téraoctet, ou dans un script. Pour une copie qui dure des jours, un service géré reprend mieux après une coupure.",
+    "doc": "https://docs.cloud.google.com/storage-transfer/docs/transfer-options"
+   },
+   {
+    "group": "Protéger",
+    "name": "Backup and DR Service",
+    "what": "Sauvegarde VM et bases depuis un seul endroit, dans un coffre inaltérable.",
+    "more": "Le coffre refuse l'effacement avant la date prévue, même à un administrateur : c'est la défense contre un rançongiciel. Il couvre aussi les bases installées sur une VM, avec une sauvegarde cohérente.",
+    "doc": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-dr"
+   },
+   {
+    "group": "Protéger",
+    "name": "Plan de retour",
+    "what": "Comment revenir à l'ancien système si la bascule échoue.",
+    "more": "Décide avant : qui dit stop, à quelle heure, sur quel signe. Une copie des nouvelles données vers l'ancienne base permet de revenir sans perte. Baisse la durée de cache DNS quelques jours avant, pour que le changement d'adresse soit rapide.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Protéger",
+    "name": "Licences",
+    "what": "Le droit d'utiliser ton logiciel dans le cloud.",
+    "more": "Certaines licences se comptent par processeur physique : il faut alors des nœuds à locataire unique. D'autres se paient à l'usage avec l'image. Vérifie Windows, SQL Server et Oracle avant de choisir l'architecture, pas après.",
+    "doc": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes"
+   },
+   {
+    "group": "Protéger",
+    "name": "Hybride ou plusieurs clouds",
+    "what": "Garder une partie ailleurs, pour un temps ou pour toujours.",
+    "more": "Bonnes raisons : une loi, une latence en usine, un bail pas fini, une fusion. Mauvaise raison : « au cas où ». Chaque frontière ajoute une facture de réseau, des identités et des pannes. Garde proches les services qui se parlent beaucoup.",
+    "doc": "https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns"
+   },
+   {
+    "group": "Préparer",
+    "name": "Coût total (TCO)",
+    "what": "Tout ce que coûte un système, pas seulement les machines.",
+    "more": "Côté site : matériel, salle, énergie, licences, équipe, renouvellement. Côté cloud : usage, réseau sortant, support, formation, migration. Compare sur trois à cinq ans. Copier la taille des serveurs actuels fausse le calcul.",
+    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Par quoi commence une migration ?",
+    "a": "Par l'inventaire : quoi, pour qui, relié à quoi, utilisé combien."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi ne pas tout réécrire ?",
+    "a": "C'est long, risqué et rarement rentable. Réserve cet effort aux applications qui font gagner l'entreprise."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que faire des applications inutiles ?",
+    "a": "Les arrêter. C'est la migration la moins chère."
+   },
+   {
+    "part": "choisir",
+    "q": "Réseau ou Transfer Appliance ?",
+    "a": "Divise le volume par le débit. Moins d'une ou deux semaines : réseau. Des mois : boîtier."
+   },
+   {
+    "part": "choisir",
+    "q": "Database Migration Service ou Datastream ?",
+    "a": "Le premier pour déplacer une base. Le second pour copier sans fin ses changements, surtout vers BigQuery."
+   },
+   {
+    "part": "choisir",
+    "q": "VMware Engine ou Compute Engine ?",
+    "a": "VMware Engine pour partir vite sans rien changer. Compute Engine pour payer moins, avec un peu de travail."
+   },
+   {
+    "part": "choisir",
+    "q": "Copie unique ou continue ?",
+    "a": "Unique si un arrêt de quelques heures est accepté. Continue sinon."
+   },
+   {
+    "part": "choisir",
+    "q": "Quelle application déplacer en premier ?",
+    "a": "Une simple, utile, avec peu de liens et une équipe motivée. Ni la plus critique ni la plus insignifiante."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire l'arrêt d'une base ?",
+    "a": "Copie continue, base en lecture seule quelques minutes, dernière vérification, puis nouvelle adresse."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment vérifier que les données sont bonnes ?",
+    "a": "Compare le nombre de lignes, des totaux et un échantillon. Fais valider un rapport par le métier."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment tester une VM migrée sans risque ?",
+    "a": "Un clone dans un projet et un réseau isolés, pour qu'il ne parle pas à la production."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder les mêmes adresses IP ?",
+    "a": "Préfère des noms DNS. Si c'est impossible, VMware Engine ou un sous-réseau hybride, le temps de migrer."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment préparer les équipes ?",
+    "a": "Formation tôt, un petit groupe expert, des modèles prêts à copier, et des rôles clairs pour le jour J."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger les sauvegardes d'un rançongiciel ?",
+    "a": "Un coffre inaltérable, dans un autre projet, avec d'autres administrateurs, et des restaurations testées."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de temps prennent 10 To sur 100 Mbit/s ?",
+    "a": "Environ dix jours si le lien est à toi seul. Compte plus en pratique."
+   },
+   {
+    "part": "retenir",
+    "q": "Le boîtier contient-il des données lisibles ?",
+    "a": "Non, elles sont chiffrées. Tu peux utiliser ta propre clé."
+   },
+   {
+    "part": "retenir",
+    "q": "Quand optimiser les tailles ?",
+    "a": "Un peu avant, selon l'usage réel, puis après quelques semaines avec les recommandations."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on migrer depuis AWS ?",
+    "a": "Oui : VM, bases et fichiers S3 ont chacun leur outil. Compte le trafic sortant facturé par AWS."
+   },
+   {
+    "part": "retenir",
+    "q": "Quand éteindre l'ancien système ?",
+    "a": "Après une période d'observation et une sauvegarde finale gardée selon la loi. Mais éteins-le : sinon, tu paies deux fois."
+   },
+   {
+    "part": "retenir",
+    "q": "Une migration réduit-elle toujours les coûts ?",
+    "a": "Non. À l'identique, elle peut coûter plus. Le gain vient des bonnes tailles, des arrêts et des services gérés."
+   }
+  ]
+ },
+ "gcp-cost": {
+  "intro": "Savoir qui dépense quoi, fixer des limites, payer moins, et justifier un choix devant l'entreprise.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization",
+  "architectures": [
+   {
+    "name": "Voir la dépense par équipe",
+    "flow": [
+     "Projets étiquetés",
+     "Export de facturation",
+     "BigQuery",
+     "Looker"
+    ],
+    "what": "L'export garde le détail de chaque ressource. Active-le dès le premier jour : il ne remonte pas loin dans le passé.",
+    "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+   },
+   {
+    "name": "Réagir à un dépassement",
+    "flow": [
+     "Budget",
+     "Pub/Sub",
+     "Fonction Cloud Run",
+     "Action choisie"
+    ],
+    "what": "L'alerte déclenche du code : prévenir l'équipe, ou couper la facturation d'un projet d'essai. Jamais celle de la production.",
+    "doc": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+   },
+   {
+    "name": "Baisser la facture dans le bon ordre",
+    "flow": [
+     "Éteindre l'inutile",
+     "Ajuster les tailles",
+     "S'engager"
+    ],
+    "what": "Un engagement pris avant l'ajustement paie le gaspillage pour un à trois ans.",
+    "doc": "https://docs.cloud.google.com/docs/cuds"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "1 ou 3 ans",
+    "what": "La durée d'un engagement. Il se paie même sans usage."
+   },
+   {
+    "value": "50, 90 et 100 %",
+    "what": "Les seuils d'alerte souvent choisis pour un budget. Ajoute la prévision."
+   },
+   {
+    "value": "6 piliers",
+    "what": "Exploitation, sécurité, fiabilité, coût, performance et durabilité : le cadre de Google."
+   },
+   {
+    "value": "1 projet",
+    "what": "Un projet a un seul compte de facturation à la fois."
+   },
+   {
+    "value": "90 jours",
+    "what": "Une ressource non lue depuis ce temps mérite une question, voire une classe moins chère."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Voir et répartir",
+    "name": "Compte de facturation",
+    "what": "Ce qui paie un ou plusieurs projets.",
+    "more": "Il vit à part des projets : être propriétaire d'un projet ne donne pas la main dessus. Un seul compte pour l'entreprise suffit souvent et réunit les remises. Prends-en plusieurs pour des filiales qui paient séparément.",
+    "doc": "https://docs.cloud.google.com/billing/docs/concepts"
+   },
+   {
+    "group": "Voir et répartir",
+    "name": "Étiquette (label)",
+    "what": "Un mot-clé sur une ressource, repris dans la facture.",
+    "more": "Équipe, application, environnement : trois suffisent pour commencer. Impose-les dans les modules Terraform, car on n'étiquette pas le passé. Les tags, eux, servent à appliquer des règles et des droits.",
+    "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels"
+   },
+   {
+    "group": "Voir et répartir",
+    "name": "Export de facturation",
+    "what": "Envoie le détail de la facture dans BigQuery, chaque jour.",
+    "more": "L'export détaillé descend à la ressource, comme une VM précise. Il sert à refacturer les équipes ou à trouver une hausse. L'active-t-on trop tard, l'historique manque : c'est un geste du premier jour.",
+    "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+   },
+   {
+    "group": "Voir et répartir",
+    "name": "Centre FinOps",
+    "what": "Montre les économies faites et celles qui restent.",
+    "more": "Il réunit les recommandations de plusieurs projets et chiffre leur gain. Utile pour une revue mensuelle avec les équipes : chacune garde la main sur ses ressources, le centre donne la vue d'ensemble.",
+    "doc": "https://docs.cloud.google.com/billing/docs/how-to/finops-hub"
+   },
+   {
+    "group": "Limiter",
+    "name": "Budget et alertes",
+    "what": "Prévient quand la dépense, ou sa prévision, passe un seuil.",
+    "more": "Un budget d'alerte n'arrête rien : c'est le piège classique. Un plafond de dépense existe pour certains services et les met en pause. Sinon, l'alerte part dans Pub/Sub et ton code agit. Compte un délai de mesure.",
+    "doc": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+   },
+   {
+    "group": "Limiter",
+    "name": "Quota",
+    "what": "Une limite sur le nombre de ressources ou d'appels.",
+    "more": "Il protège d'une erreur ou d'un vol de clé. Baisse-le dans les projets d'essai. Demande une hausse avant un lancement ou un plan de reprise : la région de secours doit avoir assez de quota. Un quota n'est pas une réservation de machines.",
+    "doc": "https://docs.cloud.google.com/docs/quotas/overview"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Engagement (CUD)",
+    "what": "Une remise contre une promesse d'usage ou de dépense, sur un ou trois ans.",
+    "more": "Sur une ressource : pour des VM stables dans une région. Sur une dépense : plus souple, entre types de machines ou services. Engage-toi sur le minimum que tu utilises toute l'année, et laisse les pics au prix normal ou en Spot.",
+    "doc": "https://docs.cloud.google.com/docs/cuds"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Recommandations (Active Assist)",
+    "what": "Google observe l'usage et propose des économies.",
+    "more": "VM trop grande, disque sans VM, base au repos, adresse inutilisée, projet abandonné. Elles touchent aussi la sécurité et la fiabilité. Vérifie avant d'appliquer : un serveur calme aujourd'hui peut servir à la clôture annuelle.",
+    "doc": "https://docs.cloud.google.com/recommender/docs/whatis-activeassist"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Niveau de réseau Standard",
+    "what": "Un trafic sortant moins cher, qui passe par l'internet ordinaire.",
+    "more": "Premium garde le trafic sur le réseau de Google jusqu'au plus près de l'utilisateur. Standard convient à un service régional où la latence compte peu. Un répartiteur global demande Premium.",
+    "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Trafic sortant",
+    "what": "Ce qui quitte une région ou Google Cloud se paie.",
+    "more": "Garde le calcul près des données, dans la même région. Ajoute Cloud CDN pour les fichiers publics. Avec un gros trafic vers ton site, Interconnect baisse le prix par gigaoctet. Entre zones aussi, le trafic peut être facturé.",
+    "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Arrêt hors des heures de travail",
+    "what": "Éteindre les environnements de test la nuit et le week-end.",
+    "more": "Une semaine a 168 heures, un bureau en utilise une cinquantaine : le gain dépasse souvent la moitié. Une planification d'instances le fait seule. Les services qui descendent à zéro, comme Cloud Run, n'en ont pas besoin.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop"
+   },
+   {
+    "group": "Décider",
+    "name": "Investissement ou dépense courante",
+    "what": "CapEx : on achète du matériel. OpEx : on paie l'usage.",
+    "more": "Le cloud transforme un achat tous les cinq ans en facture mensuelle. Plus souple, mais variable : la direction financière voudra des budgets et des prévisions. Un engagement remet une part de prévisible.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization"
+   },
+   {
+    "group": "Décider",
+    "name": "Indicateur de réussite (KPI)",
+    "what": "Le chiffre métier qui dit si le projet a réussi.",
+    "more": "« Le site répond en moins d'une seconde pour 95 % des clients » se mesure ; « le site est moderne » non. À l'examen, relie chaque choix technique à un besoin de l'énoncé : coût, délai, conformité ou croissance.",
+    "doc": "https://docs.cloud.google.com/architecture/framework"
+   },
+   {
+    "group": "Décider",
+    "name": "Construire, acheter ou modifier",
+    "what": "Écrire son logiciel, en acheter un, ou adapter l'existant.",
+    "more": "Construis ce qui te distingue de tes concurrents. Achète le reste : paie, messagerie, suivi des clients. Compte l'entretien sur des années, pas seulement le développement, et la sortie : récupérer ses données doit rester possible.",
+    "doc": "https://docs.cloud.google.com/architecture/framework"
+   },
+   {
+    "group": "Décider",
+    "name": "Well-Architected Framework",
+    "what": "Le guide de Google pour juger une architecture.",
+    "more": "Six piliers, et des vues transverses comme l'IA. L'examen s'en inspire : une bonne réponse sert le besoin sans abîmer les autres piliers. Deux réponses marchent ? Garde celle qui demande le moins d'exploitation et tient les contraintes.",
+    "doc": "https://docs.cloud.google.com/architecture/framework"
+   },
+   {
+    "group": "Décider",
+    "name": "Empreinte carbone",
+    "what": "Mesure les émissions liées à ton usage de Google Cloud.",
+    "more": "Le choix de la région compte beaucoup : l'électricité n'est pas la même partout. Éteindre l'inutile et ajuster les tailles servent le coût et le climat. Un traitement qui peut attendre peut tourner dans une région plus propre, si la loi le permet.",
+    "doc": "https://docs.cloud.google.com/carbon-footprint/docs/view-carbon-data"
+   },
+   {
+    "group": "Décider",
+    "name": "Niveau de support",
+    "what": "L'aide de Google, plus ou moins rapide selon le contrat.",
+    "more": "Standard pour des projets en développement, Enhanced pour la production, Premium pour des systèmes critiques avec un interlocuteur désigné. Compare le prix au coût d'une heure d'arrêt.",
+    "doc": "https://docs.cloud.google.com/support/docs/overview"
+   },
+   {
+    "group": "Décider",
+    "name": "Gestion du changement",
+    "what": "Préparer les personnes, pas seulement les machines.",
+    "more": "Qui est touché, qui décide, qui peut bloquer, qui former. Commence par une équipe volontaire et montre un résultat. À l'examen, un projet bloqué par des compétences se règle par la formation et un pilote, pas par un outil de plus.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence"
+   },
+   {
+    "group": "Voir et répartir",
+    "name": "Calculateur de prix",
+    "what": "Estime la facture avant de construire.",
+    "more": "Note tes hypothèses : heures, volumes, trafic sortant. Ajoute les journaux, les sauvegardes et le support, souvent oubliés. Compare avec la vraie facture après un mois, puis corrige l'estimation.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Coût par unité",
+    "what": "La dépense divisée par ce qu'elle produit : une commande, un client.",
+    "more": "Une facture qui double quand les ventes triplent est une bonne nouvelle. Ce chiffre le montre, pas le total. Il aide aussi à fixer un prix de vente et à repérer une version de l'application qui consomme trop.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Un budget bloque-t-il la dépense ?",
+    "a": "Non, il alerte. Seul un plafond de dépense, pour certains services, les met en pause."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre label et tag ?",
+    "a": "Le label sert à trier la facture. Le tag sert à appliquer des règles et des droits."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi séparer les projets par application ?",
+    "a": "Coûts, droits et quotas se lisent alors sans calcul. Supprimer un essai supprime tout ce qu'il contient."
+   },
+   {
+    "part": "choisir",
+    "q": "Engagement sur ressource ou sur dépense ?",
+    "a": "Ressource pour des VM qui ne changent pas. Dépense si les types de machines ou les régions vont évoluer."
+   },
+   {
+    "part": "choisir",
+    "q": "Spot, engagement ou prix normal ?",
+    "a": "Engagement pour le socle, prix normal pour les pics, Spot pour ce qui peut être interrompu."
+   },
+   {
+    "part": "choisir",
+    "q": "Par où commencer pour réduire ?",
+    "a": "Par les trois plus grosses lignes de la facture, pas par ce qui est facile à voir."
+   },
+   {
+    "part": "choisir",
+    "q": "Premium ou Standard pour le réseau ?",
+    "a": "Premium pour des utilisateurs dans le monde. Standard pour un service local où le prix prime."
+   },
+   {
+    "part": "choisir",
+    "q": "Service géré ou VM moins chère ?",
+    "a": "Ajoute le temps de l'équipe au prix de la VM. Le service géré gagne souvent."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment refacturer chaque équipe ?",
+    "a": "Labels imposés, export dans BigQuery, tableau partagé, et une règle claire pour les coûts communs."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger un projet d'essai ?",
+    "a": "Quota bas, budget avec alerte, régions limitées par une règle d'organisation, arrêt la nuit."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment expliquer une hausse soudaine ?",
+    "a": "Dans l'export, compare deux semaines par service, puis par projet, puis par ressource."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment convaincre une direction financière ?",
+    "a": "Coût total sur trois ans, hypothèses visibles, gain métier, et un pilote qui vérifie les chiffres."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment préparer un pic de ventes ?",
+    "a": "Test de charge, quotas augmentés, réservations si besoin, budget prévu, et retour à la normale planifié."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment choisir entre deux architectures ?",
+    "a": "Liste les contraintes fermes, élimine, puis compare coût, exploitation et risque. Écris la raison du choix."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on annuler un engagement ?",
+    "a": "Non, en règle générale. Commence plus petit que le besoin moyen."
+   },
+   {
+    "part": "retenir",
+    "q": "L'entrée de données est-elle payante ?",
+    "a": "Le trafic entrant est gratuit en général. C'est la sortie qui se paie."
+   },
+   {
+    "part": "retenir",
+    "q": "Un quota garantit-il des machines ?",
+    "a": "Non. Pour être sûr d'en avoir dans une zone, fais une réservation."
+   },
+   {
+    "part": "retenir",
+    "q": "Qui voit la facture ?",
+    "a": "Ceux qui ont un rôle sur le compte de facturation. Donne la lecture aux équipes, l'administration à peu de monde."
+   },
+   {
+    "part": "retenir",
+    "q": "Que devient un projet sans facturation ?",
+    "a": "Ses services payants s'arrêtent, et des ressources peuvent être perdues. À éviter en production."
+   },
+   {
+    "part": "retenir",
+    "q": "Que faire si deux réponses sont bonnes ?",
+    "a": "Relis la contrainte : le moins cher, le plus rapide ou le moins d'exploitation. Un seul mot décide souvent."
    }
   ]
  }

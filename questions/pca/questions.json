@@ -2096,6 +2096,88 @@
   "doc": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
  },
  {
+  "id": "p1-17",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Assistant qui invente",
+  "stem": "An insurance company built an assistant with Gemini for its 3,000 advisers. The assistant answers questions about the contracts, but it sometimes invents clauses. The contracts change every week, and each adviser is allowed to read only the contracts of their own region. The company wants answers that cite the contract, and has no team to train models. The first version must be ready within a month. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Tune the Gemini model each week with the new contracts, and deploy one tuned model for each of the regions.",
+    "why": "Un ajustement apprend un style, pas des faits à citer, et il faudrait recommencer chaque semaine."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the temperature of the model, and add a sentence to the prompt that forbids the assistant from inventing clauses.",
+    "why": "Une température plus haute rend les réponses plus variées, et une interdiction ne donne aucune source."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Train a custom language model on TPUs with all of the contracts, and review its answers by hand before sending them.",
+    "why": "L'entreprise n'a ni l'équipe ni le temps, et les contrats changent chaque semaine."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Ground the answers on the contracts with a managed search that filters by the region of the adviser and returns the sources.",
+    "why": "Les contrats se mettent à jour dans l'index, le filtre respecte les droits, et la réponse cite le texte."
+   }
+  ],
+  "clues": [
+   "sometimes invents clauses",
+   "contracts change every week",
+   "only the contracts of their own region"
+  ],
+  "takeaway": "Des faits qui changent et des sources à citer : ancre la réponse sur les documents, avec les droits du lecteur.",
+  "twist": "Et si le contenu était bon mais le ton trop froid ? Une meilleure consigne avec des exemples, puis un ajustement si cela ne suffit pas.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/models/tools/grounding"
+ },
+ {
+  "id": "p2-08",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Commentaires à classer",
+  "stem": "A travel site wants to classify four million customer reviews by theme with Gemini. The reviews are in a BigQuery table, and the result must be in BigQuery by Monday morning. Today is Friday, and nobody reads the result before. A first test with one request per review reached the limit of requests per minute, and the estimated price is twice the budget. The team knows SQL and Python, and wants no server to manage. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Submit a Gemini batch inference job that reads the reviews from BigQuery and writes the themes back to BigQuery.",
+    "why": "Le lot coûte moitié moins, évite la limite par minute et se passe de serveur."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Buy Provisioned Throughput for a month, and send the requests in parallel from a managed instance group.",
+    "why": "Une capacité réservée se justifie pour un trafic régulier en direct, pas pour un travail d'un week-end."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Deploy an open model from the model garden on GPU virtual machines, and keep the endpoint for the next reviews.",
+    "why": "Il faudrait gérer des machines, et payer un point d'accès au repos ensuite."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Send the reviews to a Pub/Sub topic, and call the model from Cloud Run with a retry after each refused request.",
+    "why": "Le prix reste le même, et la limite par minute ralentit toujours l'ensemble."
+   }
+  ],
+  "clues": [
+   "nobody reads the result before",
+   "limit of requests per minute",
+   "twice the budget"
+  ],
+  "takeaway": "Beaucoup de demandes et personne qui attend : traitement par lots, à moitié prix.",
+  "twist": "Et si chaque nouveau commentaire devait être classé dès son arrivée ? Un appel en direct, à l'unité, avec un petit modèle.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference"
+ },
+ {
   "id": "p6-09",
   "domain": 6,
   "task": "6.2",
@@ -2305,5 +2387,175 @@
   "takeaway": "Un seul chemin vers la production : code relu, exécution gérée, accès humain temporaire.",
   "twist": "Et comment repérer un changement fait quand même à la main ? Un plan Terraform lancé chaque nuit montrerait l'écart.",
   "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+ },
+ {
+  "id": "p1-16",
+  "domain": 1,
+  "task": "1.4",
+  "topic": "Quitter un centre de données",
+  "stem": "A manufacturer must leave its data center in four months. It runs 400 VMware virtual machines, and the operations team only knows the VMware tools. Several applications have hard-coded IP addresses, and their vendors no longer exist. Management wants no application change before the move, and accepts to pay more for a while. After the move, the company wants to modernize the applications one by one with Google Cloud services. Which plan should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Rewrite the applications as containers on GKE during the four months, starting with the applications that have hard-coded addresses.",
+    "why": "Réécrire avant de partir contredit le délai et la demande de ne rien changer."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Move the VMs to Google Cloud VMware Engine with their current addresses, then modernize the applications in later waves.",
+    "why": "Mêmes outils et mêmes adresses : le délai devient tenable, et la suite se fait sans pression."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Convert all the VMs with Migrate to Containers, and run them on a regional GKE Autopilot cluster with new addresses.",
+    "why": "De nouvelles adresses casseraient les applications, et l'équipe ne connaît pas Kubernetes."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Sign a new lease for the data center for three years, and connect it to Google Cloud with a Dedicated Interconnect.",
+    "why": "L'entreprise doit partir ; cela repousse seulement le problème."
+   }
+  ],
+  "clues": [
+   "leave its data center in four months",
+   "hard-coded IP addresses",
+   "no application change before the move"
+  ],
+  "takeaway": "Partir vite de VMware sans rien changer : VMware Engine d'abord, modernisation ensuite.",
+  "twist": "Et si les adresses pouvaient changer et que le budget comptait plus ? Migrate to Virtual Machines vers Compute Engine, à la bonne taille.",
+  "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
+ },
+ {
+  "id": "p5-04",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Archives à déplacer",
+  "stem": "A film studio has 400 TB of archives on file servers, and wants them in Cloud Storage within two months. The internet link of the studio has a bandwidth of 200 Mbps, and half of it is needed for daily work. New films add about 100 GB per week. The studio cannot install a larger link this year. The security team requires that the data is encrypted during the whole move. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Run the gcloud storage command on each file server with parallel uploads, and pause it during working hours.",
+    "why": "À 100 Mbit/s, il faudrait environ un an, sans compter les pauses."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Install Storage Transfer Service agents on the servers, with a bandwidth limit of 100 Mbps, and start with the oldest films.",
+    "why": "L'outil est bon, mais le lien reste trop petit : environ un an."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a Cloud VPN tunnel to Google Cloud, and mount a Filestore share on the file servers to copy the archives.",
+    "why": "Un tunnel n'ajoute pas de débit, et Filestore n'est pas la destination."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Ship the archives with Transfer Appliance, then send the new films with Storage Transfer Service over the internet link.",
+    "why": "Le boîtier chiffré évite le lien trop petit. Les 100 Go par semaine passent, eux, très bien."
+   }
+  ],
+  "clues": [
+   "400 TB of archives",
+   "within two months",
+   "bandwidth of 200 Mbps"
+  ],
+  "takeaway": "Volume divisé par débit : si le résultat se compte en mois, envoie un boîtier, puis les changements par le réseau.",
+  "twist": "Et si les archives étaient dans Amazon S3 ? Storage Transfer Service les copierait de cloud à cloud, sans passer par le studio.",
+  "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+ },
+ {
+  "id": "p4-06",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Engagement trop tôt",
+  "stem": "Six months ago, a media company moved 120 VMs to Compute Engine with the same sizes as its old servers. The average CPU use is 9%. Forty of the VMs are test machines that nobody uses at night or on weekends. The finance director wants to cut the bill quickly, and has found a page about three-year commitments with a large discount. The production workload is stable for the coming years. In which order should you work?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Buy three-year resource commitments for the 120 VMs now, then review the sizes of the machines when the contract ends.",
+    "why": "L'entreprise paierait trois ans des machines dix fois trop grandes."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Move the 120 VMs to Spot VMs now, then buy commitments for the VMs that Compute Engine stops too often.",
+    "why": "La production serait interrompue sans prévenir, et les engagements ne couvrent pas les VM Spot."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Schedule the shutdown of the test VMs, apply the rightsizing recommendations, then commit to the stable baseline that remains.",
+    "why": "On retire d'abord le gaspillage, puis on obtient la remise sur ce qui sert vraiment."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a budget with alerts at 50% and 100% of the current bill, then wait for a full year of data before any change.",
+    "why": "Une alerte ne réduit rien, et les données montrent déjà le gaspillage."
+   }
+  ],
+  "clues": [
+   "average CPU use is 9%",
+   "nobody uses at night or on weekends",
+   "three-year commitments"
+  ],
+  "takeaway": "Dans l'ordre : éteindre, ajuster, puis s'engager sur le minimum stable.",
+  "twist": "Et si les types de machines allaient changer l'an prochain ? Un engagement flexible, sur la dépense, suivrait le changement.",
+  "doc": "https://docs.cloud.google.com/docs/cuds"
+ },
+ {
+  "id": "p4-07",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Qui dépense quoi",
+  "stem": "A group has 60 projects and one billing account. Twelve teams share these projects, and some of the projects are used by several teams. Each month, the finance team spends a week splitting the bill by hand, and the teams dispute the result. Finance wants an automatic report by team, down to the level of the resource, with the history of the coming year. The teams keep their projects as they are. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Require a team label on every resource, set by the shared Terraform modules and checked before each deployment.",
+    "why": "Le label suit la ressource jusque dans la facture, même dans un projet partagé."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one billing account for each team, and link every project to the billing accounts of all of its teams.",
+    "why": "Un projet n'a qu'un seul compte de facturation à la fois."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Give the Owner role on the billing account to the twelve team leaders, so that each can download the monthly invoice.",
+    "why": "La facture mensuelle ne descend pas à la ressource, et ces droits sont bien trop larges."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on the detailed billing export to BigQuery now, and build the report by team from the exported data.",
+    "why": "L'export détaillé descend à la ressource et garde l'historique à partir de son activation."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Create a budget for each of the 60 projects, and send the budget alerts of each project to the finance team by email.",
+    "why": "Une alerte dit qu'un seuil est passé, pas quelle équipe a dépensé."
+   }
+  ],
+  "clues": [
+   "some of the projects are used by several teams",
+   "down to the level of the resource",
+   "The teams keep their projects"
+  ],
+  "takeaway": "Répartir la facture : labels imposés à la création et export détaillé dans BigQuery, dès le premier jour.",
+  "twist": "Et pour les coûts communs, comme l'Interconnect ? Une règle écrite, par exemple au prorata de l'usage, évite la dispute.",
+  "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
  }
 ]
