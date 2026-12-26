@@ -53284,6 +53284,23 @@
    "quote": "Displays the estimated greenhouse gas emissions associated with the usage of covered Google Cloud services for the selected billing account for the past complete month broken down by Google Cloud region."
   }
  ],
+ "pe1-16": [
+  {
+   "claim": "Data Boost lit la table avec un calcul serverless séparé, sans gêner l'application, et ne fait que lire",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "Data Boost is a serverless compute service designed to run high-throughput read jobs on your Bigtable data without impacting the performance of the clusters that handle your application traffic."
+  },
+  {
+   "claim": "Les écritures de moins de 35 minutes peuvent manquer ; une heure de retard est acceptée",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "Data that was written or replicated to your target cluster more than 35 minutes before your read request is readable by Data Boost."
+  },
+  {
+   "claim": "Data Boost ne peut pas écrire",
+   "url": "https://docs.cloud.google.com/bigtable/docs/data-boost-overview",
+   "quote": "You can't send write or delete requests with Data Boost."
+  }
+ ],
  "pe1-17": [
   {
    "claim": "Workflows garde l'état, réessaie et attend plus de deux jours",
@@ -53470,6 +53487,59 @@
    "claim": "L'API sait retirer l'identité des patients",
    "url": "https://docs.cloud.google.com/healthcare-api/docs/concepts/de-identification",
    "quote": "De-identification is the process of removing identifying information from data."
+  }
+ ],
+ "pe1-27": [
+  {
+   "claim": "Données partagées en direct, sans copie",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "Subscribing to a listing creates a linked dataset in your project without replicating data."
+  },
+  {
+   "claim": "Le groupe voit l'usage",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction",
+   "quote": "You can also manage subscriptions and view the usage metrics for your listings."
+  },
+  {
+   "claim": "Retirer un accès est une seule action",
+   "url": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-manage-subscriptions",
+   "quote": "When you revoke a subscription as a BigQuery sharing publisher, the subscriber can no longer query the linked dataset."
+  }
+ ],
+ "pe1-28": [
+  {
+   "claim": "Pub/Sub vers Dataflow vers BigQuery",
+   "url": "https://docs.cloud.google.com/pubsub/docs/overview",
+   "quote": "You can then use a stream processing tool, such as Dataflow, which delivers the events to databases."
+  },
+  {
+   "claim": "Rien n'est perdu si le traitement s'arrête : Pub/Sub garde les messages, 7 jours par défaut",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscription-properties",
+   "quote": "The Message retention duration option specifies how long Pub/Sub retains messages after publication."
+  }
+ ],
+ "pe1-29": [
+  {
+   "claim": "Coupe-circuit et dégradation maîtrisée protègent du service lent ou en panne",
+   "url": "https://docs.cloud.google.com/architecture/scalable-and-resilient-apps",
+   "quote": "You can help reduce traffic to an overloaded service or failing service by adopting techniques like the circuit breaker pattern, exponential backoffs, and graceful degradation."
+  },
+  {
+   "claim": "Un contenu moins précis garde le système disponible",
+   "url": "https://docs.cloud.google.com/architecture/framework/reliability/graceful-degradation",
+   "quote": "Graceful degradation ensures continued availability of the system and prevents complete failure, even if the system's work isn't optimal."
+  }
+ ],
+ "pe1-30": [
+  {
+   "claim": "Paie non modifiable : déplacement tel quel",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
+   "quote": "If you cannot refactor a workload to migrate and cannot decommission the workload, you must use a rehost migration."
+  },
+  {
+   "claim": "Site en conteneurs : replatform pour l'élasticité",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
+   "quote": "A replatform migration is best for organizations that want to take advantage of all the core competencies of the cloud."
   }
  ],
  "pe2-01": [
@@ -53860,6 +53930,47 @@
    "quote": "Batch jobs are processed asynchronously and are not designed for real-time applications."
   }
  ],
+ "pe2-20": [
+  {
+   "claim": "Émission et renouvellement automatiques",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/overview",
+   "quote": "Using Certificate Manager, you can automatically issue and renew Google-managed certificates."
+  },
+  {
+   "claim": "HTTPS prêt avant l'arrivée du domaine, grâce au DNS",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/domain-authorization",
+   "quote": "Using this method, Certificate Manager can provision certificates in advance, before the target proxy is ready to serve network traffic."
+  },
+  {
+   "claim": "Une carte associe chaque nom à son certificat",
+   "url": "https://docs.cloud.google.com/certificate-manager/docs/how-it-works",
+   "quote": "A certificate map references one or more certificate map entries that assign specific certificates to specific hostnames."
+  }
+ ],
+ "pe2-21": [
+  {
+   "claim": "Prévoir 150 % du besoin sur trois zones",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+   "quote": "By overprovisioning to 150%, you can ensure that if 1/3 of the capacity is lost, 100% of traffic is supported by the remaining zones."
+  }
+ ],
+ "pe2-22": [
+  {
+   "claim": "Le réplica prend les lectures et soulage l'instance principale",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "The read replica processes queries, read requests, and analytics traffic, thus reducing the load on the primary instance."
+  },
+  {
+   "claim": "Le retard vient de la réplication asynchrone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Data and other changes on the primary instance are asynchronously replicated and applied to the read replica."
+  },
+  {
+   "claim": "Le secours ne sert aucune lecture",
+   "url": "https://docs.cloud.google.com/solutions/setting-up-cloud-sql-for-postgresql-for-production",
+   "quote": "unlike Active Data Guard, the standby instance is not open for reads while acting"
+  }
+ ],
  "pe3-01": [
   {
    "claim": "Secret Manager garde les mots de passe hors du code",
@@ -54147,6 +54258,57 @@
    "quote": "Workforce Identity Federation lets you use your external IdP to authenticate your workforce—users and groups of users, such as employees, partners, and contractors."
   }
  ],
+ "pe3-17": [
+  {
+   "claim": "Rôle Invoker au compte de service appelant",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "For private services that require credentials for access, you can grant the Cloud Run Invoker role to a calling service account."
+  },
+  {
+   "claim": "Jeton signé par Google dans l'appel",
+   "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+   "quote": "configure your calling service to add a Google-signed OpenID Connect ID token as part of the request."
+  },
+  {
+   "claim": "L'entrée réseau est évaluée avant IAM",
+   "url": "https://docs.cloud.google.com/run/docs/securing/ingress",
+   "quote": "The network ingress setting is evaluated first at the network perimeter."
+  }
+ ],
+ "pe3-18": [
+  {
+   "claim": "Accès selon l'identité, sans bastion",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "In contrast, using a DNS-based endpoint only requires setting up IAM permissions."
+  },
+  {
+   "claim": "Pas de bastion à maintenir",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "The DNS-based endpoint eliminates the need for a bastion host or proxy nodes to access the control plane from other VPC networks or external locations."
+  },
+  {
+   "claim": "VPC Service Controls protège aussi ce point d'accès",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation",
+   "quote": "By using both IAM policies and VPC Service Controls to control access to the DNS-based endpoint, you create a multi-layer security model for your cluster control plane."
+  },
+  {
+   "claim": "Un niveau d'accès peut porter sur l'appareil",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Context-aware access to resources is based on client attributes, such as identity type (service account or user), identity, device data, and network origin"
+  }
+ ],
+ "pe3-19": [
+  {
+   "claim": "Google n'entraîne pas ses modèles sans permission",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance",
+   "quote": "Google won't use your data to train or fine-tune any AI/ML models without your prior permission or instruction."
+  },
+  {
+   "claim": "Zéro conservation : plusieurs réglages à traiter",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance",
+   "quote": "To achieve zero data retention for Google trained models, customers must take additional specific actions within each of these areas:"
+  }
+ ],
  "pe4-01": [
   {
    "claim": "Les messages exclus ne sont ni stockés ni comptés",
@@ -54334,6 +54496,23 @@
    "quote": "IaC helps you achieve consistency, repeatability, and simplified change management."
   }
  ],
+ "pe4-12": [
+  {
+   "claim": "Requester Pays facture l'accès au projet du demandeur",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "With Requester Pays enabled on your bucket, you can require requesters to include a billing project in their requests, thus billing the requester's project."
+  },
+  {
+   "claim": "Le propriétaire garde le coût du stockage",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "Data storage charges, including early deletion charges, are always applied to the project that contains the bucket, even if Requester Pays is enabled."
+  },
+  {
+   "claim": "Archive : frais d'accès plus élevés",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage also has higher costs for data access and operations, as well as a 365-day minimum storage duration."
+  }
+ ],
  "pe4-13": [
   {
    "claim": "Autopilot facture les demandes des pods",
@@ -54373,6 +54552,42 @@
    "claim": "Le blocage du projet vaut pour tous",
    "url": "https://docs.cloud.google.com/resource-manager/docs/project-liens",
    "quote": "A lien blocks anyone from deleting a project until an Organization Administrator or Project Owner removes the lien."
+  }
+ ],
+ "pe4-16": [
+  {
+   "claim": "Comparer le coût total, dont celui de la gestion",
+   "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value",
+   "quote": "consider not only the cost of provisioning and using the resources, but also the cost of managing them."
+  },
+  {
+   "claim": "Migration Center produit des rapports de coût total",
+   "url": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview",
+   "quote": "Generate total cost of ownership reports based on the migration preferences that you specify according to your business objectives and constraints."
+  }
+ ],
+ "pe4-17": [
+  {
+   "claim": "Une anomalie est un écart par rapport à l'habitude, par projet",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/manage-anomalies",
+   "quote": "These anomalies are spikes or deviations in usage costs that differ from your expected spend, when compared to historical spending patterns."
+  },
+  {
+   "claim": "Les anomalies déclenchent des notifications",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/manage-anomalies",
+   "quote": "By default, Cloud Billing admins receive email notifications for every individual anomaly."
+  }
+ ],
+ "pe4-18": [
+  {
+   "claim": "Procédure écrite et tenue à jour",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems",
+   "quote": "You must regularly review and update the runbook to ensure that it remains current and effective."
+  },
+  {
+   "claim": "Entraînement régulier des équipes",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems",
+   "quote": "Regular training and preparation helps to ensure that teams are equipped with the knowledge and skills to respond to incidents effectively."
   }
  ],
  "pe5-01": [
@@ -54636,6 +54851,18 @@
    "quote": "When a major version is deprecated, Cloud SQL upgrades all deprecated major version instances to the default major version automatically."
   }
  ],
+ "pe5-16": [
+  {
+   "claim": "Même code partout",
+   "url": "https://docs.cloud.google.com/docs/authentication/application-default-credentials",
+   "quote": "When you use ADC, your code can run in either a development or production environment without changing how your application authenticates to Google Cloud services and APIs."
+  },
+  {
+   "claim": "Ailleurs, le compte attaché est pris par le serveur de métadonnées",
+   "url": "https://docs.cloud.google.com/docs/authentication/application-default-credentials",
+   "quote": "it uses the metadata server to get credentials for the service where the code is running."
+  }
+ ],
  "pe6-01": [
   {
    "claim": "La trace montre quelle étape prend le temps",
@@ -54816,6 +55043,45 @@
    "claim": "Les journaux Admin Activity notent la création des VM, pas le trafic",
    "url": "https://docs.cloud.google.com/logging/docs/audit",
    "quote": "For example, these logs record when users create VM instances or change Identity and Access Management permissions."
+  }
+ ],
+ "pe6-12": [
+  {
+   "claim": "Relever la limite est la solution directe",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/oom-events",
+   "quote": "this is the most direct solution. Edit the Pod manifest to provide a higher resources.limits.memory value that accommodates the app's peak usage."
+  },
+  {
+   "claim": "OOMKilled et code 137",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/oom-events",
+   "quote": "An Exit Code of 137 also indicates an OOM kill."
+  },
+  {
+   "claim": "Le conteneur dépasse sa limite",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/oom-events",
+   "quote": "A container-level OOM kill occurs when a container attempts to exceed its predefined memory limit."
+  }
+ ],
+ "pe6-14": [
+  {
+   "claim": "Prévenu quand une erreur est nouvelle",
+   "url": "https://docs.cloud.google.com/error-reporting/docs/notifications",
+   "quote": "When an error event can't be grouped with existing errors, indicating a new issue."
+  },
+  {
+   "claim": "Les erreurs semblables sont regroupées",
+   "url": "https://docs.cloud.google.com/error-reporting/docs/grouping-errors",
+   "quote": "aggregating application error events into error groups based on their root cause."
+  },
+  {
+   "claim": "La version concernée est visible sur GKE",
+   "url": "https://docs.cloud.google.com/error-reporting/docs/viewing-errors",
+   "quote": "if you have error groups for the Kubernetes Container Services resource, then you can filter first by service and then by version:"
+  },
+  {
+   "claim": "Un groupe peut être ignoré",
+   "url": "https://docs.cloud.google.com/error-reporting/docs/managing-errors",
+   "quote": "A state for hiding an error group from your list."
   }
  ]
 }

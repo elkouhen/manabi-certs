@@ -8122,7 +8122,7 @@
     "id": "a",
     "ok": true,
     "text": "On a Cloud Run service with a GPU, which starts an instance for a request and returns to zero afterwards.",
-    "why": "Le modèle de l'équipe tourne tel quel, et rien n'est payé entre deux interviews."
+    "why": "Le modèle de l'équipe tourne tel quel. L'instance s'arrête au plus tard une dizaine de minutes après la dernière demande, puis plus rien n'est payé."
    },
    {
     "id": "b",
@@ -8269,7 +8269,7 @@
     "id": "c",
     "ok": true,
     "text": "Set a short timeout and a circuit breaker, and show the best sellers when the suggestions do not arrive.",
-    "why": "La page s'affiche toujours, avec un contenu un peu moins personnel."
+    "why": "La page s'affiche toujours, avec un contenu un peu moins personnel qu'avant."
    },
    {
     "id": "d",
@@ -8285,7 +8285,7 @@
   ],
   "takeaway": "Service secondaire en panne : délai court, coupe-circuit, contenu de remplacement. L'essentiel continue.",
   "twist": "Et si c'était le paiement qui ralentissait ? Il est essentiel : garde la commande et encaisse un peu plus tard, avec une file.",
-  "doc": "https://docs.cloud.google.com/architecture/framework/reliability/graceful-degradation",
+  "doc": "https://docs.cloud.google.com/architecture/scalable-and-resilient-apps",
   "topics": [
    "gcp-run",
    "gcp-ops"
@@ -8621,7 +8621,7 @@
   "domain": 3,
   "task": "3.2",
   "topic": "L'accès du support",
-  "stem": "A ministry stores files in Google Cloud. Its rules say that no person at the provider may read these files without a written agreement for each case, and that all of these accesses must be recorded. The ministry sometimes opens support cases, and accepts that the answer takes longer. Its own administrators are already controlled by IAM and by audit logs. Which feature should you turn on?",
+  "stem": "A ministry stores files in Google Cloud. Its rules ask for an agreement, for each case, before a person at the provider reads these files, and for a record of all of these accesses. The ministry sometimes opens support cases, and accepts that the answer takes longer. Its own administrators are already controlled by IAM and by audit logs. Which feature should you turn on?",
   "options": [
    {
     "id": "a",
@@ -8639,7 +8639,7 @@
     "id": "c",
     "ok": true,
     "text": "Access Approval, which asks the ministry to approve each access, together with Access Transparency logs.",
-    "why": "Chaque accès attend un accord signé, et les journaux montrent ce qui a été fait."
+    "why": "Chaque demande attend un accord, sauf quelques exclusions prévues, comme une panne urgente. Les journaux montrent ce qui a été fait."
    },
    {
     "id": "d",
@@ -8649,9 +8649,9 @@
    }
   ],
   "clues": [
-   "no person at the provider",
+   "before a person at the provider reads",
    "for each case",
-   "must be recorded"
+   "a record of all of these accesses"
   ],
   "takeaway": "Accès du fournisseur : Access Transparency montre, Access Approval demande avant.",
   "twist": "Et pour pouvoir refuser même techniquement ? Une clé gérée hors de Google, avec Cloud EKM, peut être coupée à tout moment.",
@@ -8711,7 +8711,7 @@
   "domain": 4,
   "task": "4.2",
   "topic": "Une dépense qui surprend",
-  "stem": "A research lab has a monthly budget of 50,000 dollars, with alerts at 50%, 90% and 100%. On the 3rd of the month, a script with a mistake created many GPUs in one project, which cost 6,000 dollars in two days. No budget alert was sent, because the total was still far below 50%. The lab found the problem on the 11th. It wants to detect such a jump much earlier. What should you add first?",
+  "stem": "A research lab has a monthly budget of 50,000 dollars, with alerts at 50%, 90% and 100%. On the 3rd of the month, a script with a mistake created many GPUs in one project, which cost 6,000 dollars in two days. No budget alert was sent, because the total was still far below 50%. The lab found the problem on the 11th, because nobody reads the cost emails sent to an old address. It wants to detect such a jump much earlier. What should you add first?",
   "options": [
    {
     "id": "a",
@@ -8734,7 +8734,7 @@
    {
     "id": "d",
     "ok": true,
-    "text": "Notifications for cost anomalies, which compare the spend of each project with its usual level.",
+    "text": "Cost anomaly notifications sent to the team, which compare each project with its usual level of spend.",
     "why": "Un saut inhabituel se voit même quand le total du mois est encore bas."
    }
   ],
@@ -8811,7 +8811,7 @@
    {
     "id": "a",
     "ok": true,
-    "text": "A quota for each insurer, linked to its API product, and a spike arrest policy that smooths sudden bursts.",
+    "text": "A quota for each insurer, linked to its API product, and a spike arrest policy that rejects sudden bursts.",
     "why": "Le quota suit le contrat de chacun, et l'autre règle protège le système d'une rafale."
    },
    {
@@ -8838,7 +8838,7 @@
    "allow different volumes",
    "400 requests per second"
   ],
-  "takeaway": "Quota : combien sur une longue durée, par client. Lissage : à quelle vitesse, pour protéger le système.",
+  "takeaway": "Quota : combien sur une longue durée, par client. Limite de rafale : à quelle vitesse, pour protéger le système.",
   "twist": "Et que doit faire le programme de l'assureur quand il reçoit une erreur 429 ? Attendre de plus en plus longtemps avant de réessayer.",
   "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy",
   "topics": [
@@ -8863,7 +8863,7 @@
     "id": "b",
     "ok": true,
     "text": "Remove the path, and let Application Default Credentials find the user or the attached service account.",
-    "why": "Sur le portable, la bibliothèque prend la connexion du développeur ; ailleurs, le compte attaché. Le code ne change pas."
+    "why": "Sur le portable, le développeur se connecte une fois avec gcloud ; ailleurs, la bibliothèque prend le compte attaché. Le code ne change pas."
    },
    {
     "id": "c",
@@ -8972,7 +8972,7 @@
    "contains only the image and the port",
    "stays at 2"
   ],
-  "takeaway": "Autoscaler horizontal en pourcentage : il faut une demande de CPU sur chaque conteneur.",
+  "takeaway": "Autoscaler horizontal en pourcentage : il lui faut une demande de CPU, sur chaque conteneur ou, en version récente, sur le pod.",
   "twist": "Et en mode Autopilot ? GKE ajoute des demandes par défaut quand elles manquent, mais mieux vaut fixer les tiennes.",
   "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
   "topics": [
