@@ -78,70 +78,70 @@
    {
     "group": "Hiérarchie",
     "name": "Folder",
-    "what": "Un groupe de projets ou de dossiers, pour un service, une filiale ou un environnement.",
+    "what": "Un groupe de projets, pour un service ou une filiale : ce qu'on y pose vaut pour tous. Le projet, lui, contient les ressources.",
     "more": "Il porte des politiques allow, deny et d'organisation que ses projets héritent. Il sert à déléguer : le chef d'un service reçoit les droits sur son dossier. Il faut une organisation pour en créer. Choisis des dossiers par filiale quand les règles diffèrent d'une filiale à l'autre, par environnement quand ce sont la production et le développement qui diffèrent.",
     "doc": "https://docs.cloud.google.com/architecture/landing-zones/decide-resource-hierarchy"
    },
    {
     "group": "Hiérarchie",
     "name": "Project",
-    "what": "L'unité de base : API activées, facturation, droits et ressources.",
+    "what": "L'unité de base : API activées, facturation, droits et ressources. Le dossier ne fait que regrouper des projets.",
     "more": "Il a un nom modifiable, un identifiant unique au monde et un numéro attribué par Google. Presque toute ressource vit dans un projet. À l'examen, séparer production et développement veut dire des projets différents, pas des réseaux différents dans le même projet. Un projet supprimé reste récupérable 30 jours, mais certaines données, dans Cloud Storage par exemple, peuvent partir plus tôt.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"
    },
    {
     "group": "Hiérarchie",
     "name": "Tag",
-    "what": "Une clé et une valeur posées sur une ressource, que les politiques savent lire.",
+    "what": "Une clé et une valeur que les politiques savent lire, posées avec un droit IAM. L'étiquette (label), elle, ne sert qu'à trier et à la facture.",
     "more": "Il se définit au niveau de l'organisation ou d'un projet, se pose avec un rôle IAM et descend aux ressources enfants. Une condition IAM, une politique deny ou une politique d'organisation peut dépendre de lui, par exemple environnement = production. Piège : un label ressemble à un tag mais n'est pas hérité ; il sert à trier et à lire la facture, pas à accorder des droits.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview"
    },
    {
     "group": "Rôles",
     "name": "Predefined role",
-    "what": "Un rôle précis pour un service, tenu à jour par Google : le choix par défaut.",
+    "what": "Un rôle précis pour un service, tenu à jour par Google : le choix par défaut. Plus étroit qu'un rôle de base.",
     "more": "Google y ajoute les nouvelles permissions du service. Choisis le plus étroit qui suffit, et accorde-le au plus bas : sur un bucket plutôt que sur le projet entier. À l'examen, la bonne réponse est presque toujours un rôle prédéfini donné à un groupe, sur la ressource la plus petite.",
     "doc": "https://docs.cloud.google.com/iam/docs/choose-role-type"
    },
    {
     "group": "Rôles",
     "name": "Custom role",
-    "what": "Une liste de permissions choisie par toi, quand aucun rôle prédéfini ne convient.",
+    "what": "Une liste de permissions que tu choisis et que tu tiens à jour toi-même. Seulement si aucun rôle prédéfini ne convient.",
     "more": "Il se crée dans un projet ou dans l'organisation, jamais dans un dossier. C'est à toi de le maintenir : une nouvelle permission de Google n'y arrive pas seule. À l'examen, il est juste quand l'énoncé exige exactement telles permissions et rien d'autre. Sinon, un rôle prédéfini demande moins de travail.",
     "doc": "https://docs.cloud.google.com/iam/docs/choose-role-type"
    },
    {
     "group": "Rôles",
     "name": "Basic role",
-    "what": "Un rôle très large sur presque tous les services. À éviter en production.",
+    "what": "Owner, Editor ou Viewer : très large, sur presque tous les services. À éviter en production ; prends un rôle prédéfini.",
     "more": "Les trois actuels sont Reader, Writer et Admin. Viewer, Editor et Owner sont les anciens : ils restent en service mais n'acceptent pas de condition IAM. Chacun contient des milliers de permissions. À l'examen, une réponse qui donne Editor « pour simplifier » est fausse, sauf dans un bac à sable sans données.",
     "doc": "https://docs.cloud.google.com/iam/docs/roles-overview"
    },
    {
     "group": "Politiques",
     "name": "Allow policy",
-    "what": "La liste « qui a quel rôle » posée sur une ressource. Une seule par ressource.",
+    "what": "Donne : la liste « qui a quel rôle » d'une ressource. Seule, elle ne sait pas interdire ; pour cela, il faut une deny policy.",
     "more": "Elle s'ajoute à celles héritées des parents : les droits se cumulent, ils ne se remplacent pas. Pour retirer un droit venu de l'organisation, corrige l'organisation ou ajoute une politique deny. Piège : écrire la politique entière avec setIamPolicy efface ce qui n'y figure plus ; ajoute plutôt une liaison.",
     "doc": "https://docs.cloud.google.com/iam/docs/allow-policies"
    },
    {
     "group": "Politiques",
     "name": "Deny policy",
-    "what": "Interdit des permissions, même à qui a le rôle Owner. Lue avant les allow.",
+    "what": "Interdit des permissions, même à un Owner. Lue avant les allow policies, elle l'emporte toujours.",
     "more": "Elle se pose sur un projet, un dossier ou l'organisation, et descend. Elle vise des permissions précises, avec des exceptions possibles pour un groupe et des conditions sur les tags. C'est la réponse quand l'énoncé dit « personne sauf ». Piège : elle ne se pose pas sur un bucket ou une VM, et toutes les permissions ne sont pas prises en charge.",
     "doc": "https://docs.cloud.google.com/iam/docs/deny-overview"
    },
    {
     "group": "Politiques",
     "name": "Principal access boundary",
-    "what": "Limite les ressources qu'un ensemble d'identités peut atteindre, où qu'elles soient.",
+    "what": "Limite où des identités peuvent agir, quels que soient leurs rôles. Une deny policy, elle, limite ce qu'elles peuvent faire.",
     "more": "Elle se lie aux identités, pas aux ressources. Elle n'accorde rien : elle rend le reste inaccessible, même si une autre entreprise donne un rôle à ton employé. C'est la réponse à « nos employés ne doivent accéder qu'à nos projets ». Plusieurs politiques s'additionnent : une ressource permise par l'une est permise. Piège : elle ne bloque que les permissions prises en charge par sa version.",
     "doc": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies"
    },
    {
     "group": "Politiques",
     "name": "Organization policy",
-    "what": "Limite ce qu'on peut configurer, quelle que soit la personne : régions, IP externes, clés.",
+    "what": "Limite ce qu'on peut configurer, pour tout le monde : régions, IP externes, clés. IAM, lui, dit qui peut agir.",
     "more": "IAM dit qui peut agir, elle dit ce qui est permis. Elle applique une contrainte à l'organisation, un dossier ou un projet, avec un mode d'essai qui journalise sans bloquer. Piège : elle n'est en général pas rétroactive. Une VM qui a déjà une IP externe la garde ; il faut la corriger à la main.",
     "doc": "https://docs.cloud.google.com/organization-policy/overview"
    },
@@ -162,42 +162,42 @@
    {
     "group": "Identités",
     "name": "Service account",
-    "what": "L'identité d'une application. C'est à la fois une identité et une ressource.",
+    "what": "L'identité d'une application, que tu crées et gères. Le service agent, lui, appartient à Google.",
     "more": "Tu lui donnes des rôles, comme à une personne, et tu donnes à d'autres le droit de s'en servir. Crée un compte par application, avec juste ses droits, et attache-le à la VM ou au service Cloud Run. Piège : le compte par défaut de Compute Engine peut avoir reçu Editor sur le projet ; ne t'en sers pas en production.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-account-overview"
    },
    {
     "group": "Identités",
     "name": "Service agent",
-    "what": "Un compte de service créé et géré par Google, pour qu'un service agisse à ta place.",
+    "what": "Un compte de service créé et géré par Google, pour qu'un service agisse à ta place. Tu ne crées pas ce compte, mais tu peux lui donner des rôles.",
     "more": "Il apparaît après l'activation d'une API et reçoit souvent seul le rôle dont il a besoin. D'autres droits restent à donner à la main, par exemple l'accès à ta clé Cloud KMS ou à un autre projet. Ne donne jamais un rôle d'agent de service à une personne, et ne retire pas le sien : le service cesserait de marcher.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-agents"
    },
    {
     "group": "Identités",
     "name": "Service account key",
-    "what": "Un fichier JSON permanent qui donne les droits du compte. Le dernier recours.",
+    "what": "Un fichier permanent qui donne les droits du compte : s'il fuit, tout fuit. Préfère l'emprunt d'identité ou la fédération, sans fichier.",
     "more": "Par défaut, elle n'expire jamais : volée, elle marche jusqu'à sa suppression. Dans Google Cloud, attache le compte à la ressource. Dehors, utilise Workload Identity Federation. Les organisations créées depuis le 3 mai 2024 en bloquent la création par défaut. À l'examen, une réponse qui copie une clé est presque toujours fausse.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-account-creds"
    },
    {
     "group": "Identités",
     "name": "Service account impersonation",
-    "what": "Prendre un moment l'identité d'un compte de service, sans clé.",
+    "what": "Une identité déjà connue de Google prend un moment celle d'un compte de service, sans clé. Hors de Google, passe d'abord par la fédération.",
     "more": "Il faut le rôle Service Account Token Creator sur ce compte. Tu obtiens un jeton d'une heure par défaut, et le journal montre la plupart du temps les deux identités. Utile pour tester en local avec les vrais droits de l'application. Piège : le rôle Service Account User permet d'attacher le compte à une ressource, pas de créer un jeton.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-account-permissions"
    },
    {
     "group": "Identités",
     "name": "Workload Identity Federation",
-    "what": "Laisse une application hors de Google Cloud agir sans clé : AWS, Azure, GitHub.",
+    "what": "Pour une application hors de Google Cloud : AWS, Azure, GitHub, sans clé. Pour des personnes, c'est Workforce.",
     "more": "Un pool décrit les identités externes, un fournisseur dit à qui faire confiance, en OIDC ou en SAML. Le jeton externe est échangé contre un jeton Google de courte durée. Google conseille un pool par environnement externe. Piège : pour GitHub, ajoute une condition sur l'organisation ou le dépôt, sinon tout GitHub pourrait se présenter. Vise leur identifiant numérique : un nom peut être repris.",
     "doc": "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
    },
    {
     "group": "Identités",
     "name": "Workforce Identity Federation",
-    "what": "Connecte des personnes avec ton fournisseur d'identité, sans leur créer de compte Google.",
+    "what": "Pour des personnes, avec ton fournisseur d'identité, sans compte Google. Pour des applications, c'est Workload.",
     "more": "Workforce pour les humains, workload pour les programmes : c'est le piège de vocabulaire de l'examen. Rien à synchroniser, contrairement à Google Cloud Directory Sync qui copie les comptes vers Cloud Identity. Le pool se crée au niveau de l'organisation, et les rôles peuvent viser les groupes du fournisseur.",
     "doc": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
    },
@@ -225,14 +225,14 @@
    {
     "group": "Contrôle",
     "name": "IAM recommender",
-    "what": "Propose de retirer ou de réduire les rôles trop larges, d'après l'usage réel.",
+    "what": "Propose de réduire les rôles trop larges, d'après l'usage réel. Policy Troubleshooter, lui, explique un accès précis.",
     "more": "Il compare les permissions accordées à celles utilisées sur 90 jours au plus, puis propose un rôle plus étroit. C'est la façon simple d'appliquer le moindre privilège à un projet existant. Vérifie ensuite l'effet avec Policy Simulator, qui rejoue les accès récents contre la nouvelle politique avant de l'appliquer.",
     "doc": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview"
    },
    {
     "group": "Contrôle",
     "name": "Policy Troubleshooter",
-    "what": "Explique pourquoi une identité a, ou n'a pas, une permission sur une ressource.",
+    "what": "Explique pourquoi une identité a, ou n'a pas, une permission précise. IAM recommender, lui, cherche les droits de trop.",
     "more": "Tu donnes l'identité, la ressource et la permission ; il lit les politiques allow et deny et montre celle qui décide. Ne confonds pas : Policy Analyzer répond à « qui a accès à ce bucket ? », Policy Simulator à « que se passe-t-il si je change ? ». Piège : il ne voit pas les refus de VPC Service Controls.",
     "doc": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access"
    }
@@ -421,14 +421,14 @@
    {
     "group": "Clés",
     "name": "Clé gérée par le client (CMEK)",
-    "what": "Ta clé Cloud KMS protège la clé qui chiffre les données.",
+    "what": "Ta clé, dans Cloud KMS, protège tes données : tu la fais tourner ou la coupes. Sans elle, Google chiffre déjà avec ses propres clés.",
     "more": "Tu choisis le lieu, la rotation et qui l'utilise. La désactiver rend les données illisibles, ce qui en fait un arrêt d'urgence. À l'examen, choisis CMEK quand une règle veut contrôler la clé, et le chiffrement par défaut quand l'énoncé ne demande rien de plus.",
     "doc": "https://docs.cloud.google.com/kms/docs/key-management-service"
    },
    {
     "group": "Clés",
     "name": "Version de clé",
-    "what": "Le vrai matériel de la clé. La rotation en crée une nouvelle.",
+    "what": "Le vrai matériel de la clé. La rotation en ajoute une ; les anciennes servent encore à déchiffrer.",
     "more": "Les nouvelles données utilisent la version principale, les anciennes restent lisibles avec la leur. La rotation ne chiffre donc pas à nouveau l'existant : ne détruis pas une vieille version sans l'avoir vérifié. La rotation automatique vaut pour les clés symétriques seulement.",
     "doc": "https://docs.cloud.google.com/kms/docs/key-rotation"
    },
@@ -442,14 +442,14 @@
    {
     "group": "Clés",
     "name": "Cloud HSM",
-    "what": "La clé vit dans un boîtier matériel certifié, géré par Google.",
+    "what": "La clé vit dans un boîtier matériel certifié, chez Google. Avec Cloud EKM, elle reste hors de Google.",
     "more": "Même usage qu'une clé logicielle, plus cher. À choisir quand la règle cite FIPS 140-2 niveau 3 ou un module matériel. La version à locataire unique donne des partitions réservées et ton propre contrôle d'administration.",
     "doc": "https://docs.cloud.google.com/kms/docs/protection-levels"
    },
    {
     "group": "Clés",
     "name": "Cloud External Key Manager",
-    "what": "La clé reste chez un partenaire, hors de Google.",
+    "what": "La clé reste chez un partenaire, hors de Google : s'il est en panne, les données sont illisibles. Cloud HSM, lui, est chez Google.",
     "more": "À choisir quand la règle interdit que Google possède la clé. Le prix à payer : si le gestionnaire externe ne répond plus, tes données ne s'ouvrent plus. Un accès par le réseau VPC est plus sûr que par internet.",
     "doc": "https://docs.cloud.google.com/kms/docs/ekm"
    },
@@ -484,7 +484,7 @@
    {
     "group": "Secrets et certificats",
     "name": "Rotation de secret",
-    "what": "Un rappel programmé. Le plus souvent, c'est à toi de changer le mot de passe.",
+    "what": "Un rappel programmé : le plus souvent, tu changes toi-même le mot de passe. Une clé KMS symétrique, elle, peut tourner seule.",
     "more": "Secret Manager envoie un message Pub/Sub à la date prévue. Une fonction crée alors le nouveau mot de passe dans la base, puis une nouvelle version. Exception : pour Cloud SQL (PostgreSQL ou SQL Server), un secret régional peut changer seul. Mieux encore, supprime le mot de passe avec l'authentification IAM.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations"
    },
@@ -498,56 +498,56 @@
    {
     "group": "Détecter",
     "name": "Security Command Center",
-    "what": "Le tableau de bord des risques et des attaques de l'organisation.",
+    "what": "Le tableau de bord des risques et des attaques de Google Cloud. Google SecOps, lui, analyse les journaux de toute l'entreprise.",
     "more": "Standard, gratuit : les erreurs de configuration de base. Premium : menaces, chemins d'attaque et suivi des normes. Le niveau Enterprise est abandonné et s'arrête en mai 2027. À l'examen, il répond à « voir tous les risques de tous les projets ».",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/service-tiers"
    },
    {
     "group": "Détecter",
     "name": "Event Threat Detection",
-    "what": "Lit les journaux et signale une attaque presque en direct.",
+    "what": "Lit les journaux et signale une attaque en cours. Le chemin d'attaque, lui, montre ce qui pourrait arriver.",
     "more": "Exemples : données copiées hors de l'organisation, droits accordés à un compte étrange, minage de cryptomonnaie. Il fait partie de Security Command Center Premium. Il alerte, il ne bloque pas : pour empêcher une fuite, ajoute VPC Service Controls.",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview"
    },
    {
     "group": "Détecter",
     "name": "Chemin d'attaque",
-    "what": "Montre comment un attaquant irait d'internet à une ressource précieuse.",
+    "what": "Montre comment un attaquant pourrait atteindre une ressource précieuse. Event Threat Detection, lui, voit une attaque réelle.",
     "more": "Le score d'exposition aide à choisir quoi corriger d'abord parmi des centaines d'alertes. Déclare tes ressources de grande valeur : sans cela, le classement ne reflète pas ton métier.",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn"
    },
    {
     "group": "Détecter",
     "name": "Google Security Operations",
-    "what": "Garde et fouille les journaux de sécurité de toute l'entreprise.",
+    "what": "Garde et fouille les journaux de toute l'entreprise, même hors de Google Cloud. Security Command Center s'occupe, lui, des risques du cloud.",
     "more": "C'est un SIEM : il réunit Google Cloud, les autres clouds, les postes et le réseau. À choisir quand une équipe de sécurité enquête et répond aux incidents. Security Command Center regarde l'état de Google Cloud ; les deux se complètent.",
     "doc": "https://docs.cloud.google.com/chronicle/docs/overview"
    },
    {
     "group": "Données sensibles",
     "name": "Sensitive Data Protection",
-    "what": "Trouve et masque les données sensibles. L'ancien nom est Cloud DLP.",
+    "what": "Trouve et masque les données sensibles, partout. Model Armor, lui, protège les échanges avec un modèle d'IA. L'ancien nom est Cloud DLP.",
     "more": "Il reconnaît des types tout prêts, comme un numéro de carte ou une adresse, et les tiens. Il fouille un bucket ou BigQuery, et peut aussi nettoyer un texte à la volée. À l'examen, « numéros de carte dans des fichiers » mène ici.",
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview"
    },
    {
     "group": "Données sensibles",
     "name": "Découverte des données",
-    "what": "Parcourt sans arrêt l'organisation et dit où sont les données à risque.",
+    "what": "Dit où sont les données sensibles, dans toute l'organisation. Elle ne masque rien : c'est le rôle de l'anonymisation.",
     "more": "Elle donne un profil par table ou par bucket : quels types de données, quel niveau de risque. Commence par elle quand personne ne sait où sont les données personnelles. L'inspection vient ensuite, pour trouver chaque occurrence précise.",
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles"
    },
    {
     "group": "Données sensibles",
     "name": "Anonymisation des données",
-    "what": "Retire ce qui permet de reconnaître une personne.",
+    "what": "Retire ou remplace ce qui permet de reconnaître une personne. Avec un jeton réversible, on peut revenir en arrière.",
     "more": "Masquer cache des caractères. Remplacer par un jeton garde les jointures. Décaler les dates garde les écarts. Regrouper transforme un âge en tranche. Choisis selon ce que l'analyse doit encore permettre.",
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data"
    },
    {
     "group": "Données sensibles",
     "name": "Jeton réversible",
-    "what": "Remplace une valeur par un jeton que seul le détenteur de la clé peut ouvrir.",
+    "what": "Remplace une valeur par un jeton que seul le détenteur de la clé peut ouvrir. Un masquage simple, lui, est définitif.",
     "more": "À choisir si un service autorisé doit retrouver la vraie valeur. Garde la clé dans Cloud KMS. Si personne ne doit jamais revenir en arrière, prends un hachage : même jeton à chaque fois, sans retour possible.",
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization"
    },
@@ -568,14 +568,14 @@
    {
     "group": "Conformité",
     "name": "Access Transparency",
-    "what": "Le journal des accès du personnel de Google à tes données.",
+    "what": "Le journal des accès du personnel de Google à tes données : tu les vois après. Access Approval, lui, demande ton accord avant.",
     "more": "Il dit qui, quand, sur quoi et pourquoi, par exemple pour un ticket d'assistance. Cloud Audit Logs montre ce que font tes propres utilisateurs ; celui-ci montre Google. C'est après coup : pour donner ton accord avant, ajoute Access Approval.",
     "doc": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview"
    },
    {
     "group": "Conformité",
     "name": "Access Approval",
-    "what": "Google te demande ton accord avant d'accéder à tes données, sauf exceptions.",
+    "what": "Google demande ton accord avant d'accéder à tes données, sauf exceptions. Access Transparency, lui, ne fait que le journaliser.",
     "more": "La demande arrive avec sa raison, tu acceptes ou refuses. Le piège : sans personne pour répondre, un ticket urgent attend. Prévois qui approuve, même la nuit. Une panne urgente ou une obligation légale peut passer outre.",
     "doc": "https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview"
    }
@@ -803,7 +803,7 @@
    {
     "group": "Réseau",
     "name": "Cloud NAT",
-    "what": "Laisse les VM sans IP externe sortir vers internet, sans rien laisser entrer.",
+    "what": "Laisse les VM sans IP externe sortir vers internet, sans rien laisser entrer. Pour les seules API de Google, Private Google Access suffit.",
     "more": "C'est un service géré, sans VM au milieu : le débit ne dépend d'aucune machine à dimensionner. La passerelle est régionale, donc une par région qui en a besoin. Une adresse de sortie fixe permet à un partenaire de t'autoriser. Piège : pour joindre Cloud Storage ou BigQuery, Private Google Access suffit.",
     "doc": "https://docs.cloud.google.com/nat/docs/overview"
    },
@@ -817,14 +817,14 @@
    {
     "group": "Pare-feu",
     "name": "Règle de pare-feu VPC",
-    "what": "Autorise ou bloque un trafic, au niveau de chaque VM. Elle garde l'état.",
+    "what": "Autorise ou bloque un trafic dans un seul réseau. La politique hiérarchique, elle, vaut pour toute l'organisation ou un dossier.",
     "more": "Sans règle, tout ce qui entre est refusé et tout ce qui sort est permis. La réponse à une connexion permise passe sans autre règle, tant que la connexion est active. La règle vaut aussi entre deux VM du même sous-réseau. Piège : le réseau default contient déjà des règles qui ouvrent SSH et RDP à tout internet ; supprime-les ou ce réseau.",
     "doc": "https://docs.cloud.google.com/firewall/docs/firewalls"
    },
    {
     "group": "Pare-feu",
     "name": "Politique de pare-feu hiérarchique",
-    "what": "Des règles posées sur l'organisation ou un dossier, qu'un projet ne peut pas annuler.",
+    "what": "Des règles posées sur l'organisation ou un dossier, lues en premier : un projet ne peut pas les annuler.",
     "more": "Elles sont lues avant celles du réseau. C'est la réponse quand une équipe de sécurité doit imposer une règle partout, par exemple bloquer une plage ou laisser passer un scanner. L'action goto_next laisse la décision au niveau suivant. Piège : créer la politique ne suffit pas, il faut l'associer à l'organisation ou au dossier.",
     "doc": "https://docs.cloud.google.com/firewall/docs/firewall-policies"
    },
@@ -838,56 +838,56 @@
    {
     "group": "Pare-feu",
     "name": "Cloud NGFW Enterprise",
-    "what": "Le pare-feu qui inspecte le contenu et bloque les intrusions.",
+    "what": "Inspecte le contenu et bloque les intrusions. Les règles de pare-feu ordinaires ne voient que ports et adresses.",
     "more": "Une règle ordinaire lit les adresses et les ports. Le niveau Enterprise ouvre les paquets, compare aux menaces connues et bloque. Ne confonds pas avec Cloud IDS, qui détecte et alerte sans bloquer, ni avec Cloud Armor, qui protège un site derrière un répartiteur de charge contre les attaques web et DDoS.",
     "doc": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention"
    },
    {
     "group": "Relier",
     "name": "VPC partagé",
-    "what": "Un réseau central, prêté à plusieurs projets de la même organisation.",
+    "what": "Un réseau central prêté à des projets de la même organisation : une seule équipe réseau. Le peering, lui, relie deux réseaux séparés.",
     "more": "Le projet hôte porte le réseau, les projets de service portent les ressources. Les équipes reçoivent le rôle Compute Network User, sur tout le projet hôte ou sur certains sous-réseaux. C'est la réponse quand l'équipe réseau garde la main et que les équipes restent autonomes. Piège : il ne marche pas entre deux organisations.",
     "doc": "https://docs.cloud.google.com/vpc/docs/shared-vpc"
    },
    {
     "group": "Relier",
     "name": "VPC Network Peering",
-    "what": "Relie deux réseaux en IP privée, même entre deux organisations.",
+    "what": "Relie deux réseaux séparés, même de deux organisations. Non transitif : pour beaucoup de réseaux, prends Network Connectivity Center.",
     "more": "Chaque réseau garde son administration et son pare-feu. Le débit et la latence sont ceux d'un seul réseau. Deux pièges d'examen : il n'est pas transitif, donc A relié à B et à C ne relie pas B à C ; et les plages de sous-réseaux ne doivent pas se chevaucher. Au-delà de quelques réseaux, regarde Network Connectivity Center.",
     "doc": "https://docs.cloud.google.com/vpc/docs/vpc-peering"
    },
    {
     "group": "Relier",
     "name": "Network Connectivity Center",
-    "what": "Un hub qui relie beaucoup de réseaux VPC et de sites, sans tisser chaque paire.",
+    "what": "Un hub qui relie beaucoup de réseaux VPC et de sites. Avec le peering, il faudrait relier chaque paire.",
     "more": "Chaque réseau devient un spoke du hub, comme chaque VPN ou Interconnect. En maillage, tous se parlent ; en étoile, les réseaux de bord ne parlent qu'au centre. C'est la réponse quand le nombre de peerings explose, ou quand il faut un passage entre des sites distants par le réseau de Google.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
    },
    {
     "group": "Accès privé",
     "name": "Private Google Access",
-    "what": "Une VM sans IP externe joint les API de Google : Cloud Storage, BigQuery.",
+    "what": "Une VM sans IP externe joint les API de Google par leurs adresses publiques. Private Service Connect leur donne, lui, une adresse de ton réseau.",
     "more": "C'est une case à cocher sur le sous-réseau, sans passerelle à gérer ni adresse à créer. Elle ne donne pas accès au reste d'internet : pour cela, Cloud NAT. Elle est sans effet sur une VM qui a une IP externe. Depuis ton centre de données, il existe une version hybride, par VPN ou Interconnect.",
     "doc": "https://docs.cloud.google.com/vpc/docs/private-google-access"
    },
    {
     "group": "Accès privé",
     "name": "Private Service Connect",
-    "what": "Une adresse de ton réseau qui mène à un service, sans relier les réseaux.",
+    "what": "Une adresse de ton réseau qui mène à un seul service, sans relier les réseaux. Private services access, lui, passe par un peering.",
     "more": "Il mène aux API de Google, à un service géré ou au service d'une autre entreprise. Le trafic est traduit : les plages peuvent se chevaucher, et le client n'atteint que ce service, pas tout le réseau. À l'examen, choisis-le face au peering quand on veut exposer un service et non un réseau entier.",
     "doc": "https://docs.cloud.google.com/vpc/docs/private-service-connect"
    },
    {
     "group": "Accès privé",
     "name": "Service attachment",
-    "what": "Le côté fournisseur : publie ton service pour Private Service Connect.",
+    "what": "Le côté fournisseur : publie ton service. L'adresse Private Service Connect est, elle, du côté du client.",
     "more": "Il pointe vers un répartiteur de charge interne et utilise un sous-réseau réservé à la traduction d'adresses. Tu peux accepter tout le monde ou choisir les projets clients un par un. Chaque endpoint connecté prend une adresse de ce sous-réseau : prévois-le assez grand, ou ajoutes-en un autre plus tard, sans coupure.",
     "doc": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services"
    },
    {
     "group": "Accès privé",
     "name": "Private services access",
-    "what": "Relie ton réseau à celui de Google pour Cloud SQL, par peering.",
+    "what": "Relie ton réseau à celui de Google par peering, pour Cloud SQL : il faut réserver une plage. Private Service Connect n'en demande pas.",
     "more": "Tu réserves une plage d'adresses, Google y place les instances gérées. Comme c'est un peering, il n'est pas transitif et la plage ne doit rien chevaucher. Piège de vocabulaire : Private Google Access sert aux API, private services access aux services qui tournent sur des VM de Google, Private Service Connect aux deux.",
     "doc": "https://docs.cloud.google.com/vpc/docs/private-services-access"
    },
@@ -901,28 +901,28 @@
    {
     "group": "Accès privé",
     "name": "Périmètre VPC Service Controls",
-    "what": "Une frontière autour des API de tes projets, contre la fuite de données.",
+    "what": "Une frontière autour des API, contre la fuite de données, même avec des droits valides. Un pare-feu, lui, ne filtre que le réseau.",
     "more": "IAM dit qui, le périmètre dit d'où et vers où. Un employé qui a le droit de lire BigQuery ne peut pas copier la table vers son projet personnel. Des règles d'entrée et de sortie ouvrent les échanges voulus. Commence en mode essai, qui journalise sans bloquer. Piège : ce n'est pas un pare-feu, il ne filtre pas le trafic entre VM.",
     "doc": "https://docs.cloud.google.com/vpc-service-controls/docs/overview"
    },
    {
     "group": "Observer",
     "name": "VPC Flow Logs",
-    "what": "Un échantillon du trafic : qui parle à qui, combien d'octets.",
+    "what": "Un échantillon du trafic : qui parle à qui, combien d'octets. Packet Mirroring, lui, copie le contenu.",
     "more": "Il s'active pour un sous-réseau, un réseau, une organisation, un tunnel VPN ou un attachement Interconnect, et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet entrant refusé par le pare-feu n'apparaît que dans un enregistrement à part. Pour savoir quelle règle a refusé, active la journalisation des règles de pare-feu.",
     "doc": "https://docs.cloud.google.com/vpc/docs/flow-logs"
    },
    {
     "group": "Observer",
     "name": "Packet Mirroring",
-    "what": "Copie les paquets entiers d'une VM vers un outil d'analyse.",
+    "what": "Copie les paquets entiers d'une VM vers un outil d'analyse. VPC Flow Logs ne garde, lui, qu'un résumé.",
     "more": "Contrairement aux journaux de flux, il donne le contenu et tout le trafic. Les copies vont vers des machines placées derrière un répartiteur de charge interne. Il consomme de la bande passante sur la VM observée. À l'examen, c'est la réponse quand un outil de sécurité doit lire le contenu des paquets.",
     "doc": "https://docs.cloud.google.com/vpc/docs/packet-mirroring"
    },
    {
     "group": "Observer",
     "name": "Connectivity Tests",
-    "what": "Dit si un paquet passerait d'un point à un autre, et quelle règle le bloque.",
+    "what": "Dit si un paquet passerait, et quelle règle le bloque. Les Flow Logs, eux, montrent ce qui a vraiment circulé.",
     "more": "Il lit ta configuration : routes, pare-feu, peering, VPN. Rien à installer sur les VM. À l'examen, c'est la première étape quand une connexion échoue après un changement de réseau. Il fait partie de Network Intelligence Center, avec Firewall Insights, qui repère les règles inutiles ou trop larges.",
     "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
    }
@@ -1093,49 +1093,49 @@
    {
     "group": "Répartiteurs",
     "name": "Application Load Balancer externe mondial",
-    "what": "Pour HTTP et HTTPS, une seule adresse IP dans le monde entier.",
+    "what": "HTTP et HTTPS, une seule adresse IP dans le monde, la région la plus proche. La version régionale reste dans une région.",
     "more": "Il envoie chaque utilisateur vers le backend sain le plus proche qui a de la place, et bascule seul vers une autre région. C'est la réponse à « utilisateurs dans le monde », « Cloud CDN » ou « une seule adresse ». Il utilise le réseau de Google (niveau Premium).",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/https"
    },
    {
     "group": "Répartiteurs",
     "name": "Application Load Balancer externe régional",
-    "what": "Pour HTTP, dans une seule région.",
+    "what": "HTTP depuis internet, mais dans une seule région : utile si la loi l'impose. Pour des clients du monde entier, prends le mondial.",
     "more": "Choisis-le quand une règle impose que le chiffrement TLS s'arrête dans un pays donné, ou pour utiliser le niveau Standard, moins cher. Tu perds Cloud CDN et la bascule intégrée vers une autre région : il faut un second répartiteur régional et une bascule par Cloud DNS.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/application-load-balancer"
    },
    {
     "group": "Répartiteurs",
     "name": "Application Load Balancer interne",
-    "what": "Répartit des appels HTTP entre services privés.",
+    "what": "HTTP entre services privés, sans adresse sur internet. Les deux externes, eux, reçoivent les visiteurs.",
     "more": "Son adresse vient de ton sous-réseau. Il sait router selon le chemin, utile pour des microservices. La version entre régions sert des backends de plusieurs régions et bascule si l'une tombe. Il lui faut un sous-réseau réservé aux proxys.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/l7-internal"
    },
    {
     "group": "Répartiteurs",
     "name": "Network Load Balancer passthrough",
-    "what": "Transmet les paquets tels quels. Le serveur voit la vraie adresse du client.",
+    "what": "Transmet les paquets tels quels, TCP ou UDP : le serveur voit l'adresse du client. Le proxy, lui, ouvre une nouvelle connexion.",
     "more": "À choisir pour UDP, pour garder l'adresse IP source ou pour éviter tout intermédiaire. Le serveur répond directement au client. Il n'arrête pas TLS et ne lit pas HTTP : pas de routage par chemin. À l'examen, « UDP » ou « adresse IP du client conservée » mène ici.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/passthrough-network-load-balancer"
    },
    {
     "group": "Répartiteurs",
     "name": "Network Load Balancer proxy",
-    "what": "Pour du TCP qui n'est pas du HTTP, avec ou sans TLS.",
+    "what": "Du TCP qui n'est pas du HTTP, avec ou sans TLS : il termine la connexion. Pour UDP, il faut le passthrough.",
     "more": "Le répartiteur termine la connexion du client et en ouvre une autre vers le serveur. Il peut donc être mondial et décharger TLS. Pas d'UDP. Pour du HTTP, prends toujours un Application Load Balancer.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/proxy-network-load-balancer"
    },
    {
     "group": "Pièces",
     "name": "Service de backend",
-    "what": "Le réglage central : qui reçoit le trafic, combien et selon quelles règles.",
+    "what": "Qui reçoit le trafic, combien et selon quelles règles. C'est la carte d'URL qui le choisit.",
     "more": "Il porte le contrôle de santé, la capacité de chaque groupe, le délai de réponse, Cloud CDN et la règle Cloud Armor. Le drainage laisse finir les demandes en cours avant de retirer une VM. Des erreurs 502 pendant une réduction viennent souvent d'un drainage absent.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/backend-service"
    },
    {
     "group": "Pièces",
     "name": "Carte d'URL",
-    "what": "Choisit le backend selon le nom de domaine et le chemin.",
+    "what": "Choisit le service de backend selon le domaine et le chemin. Le service de backend, lui, répartit entre les serveurs.",
     "more": "Exemple : /images vers un bucket, /api vers Cloud Run, le reste vers des VM. Elle sait aussi partager le trafic par poids, rediriger et réécrire une adresse. C'est la façon de migrer une application morceau par morceau, derrière une seule adresse.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/https"
    },
@@ -1191,49 +1191,49 @@
    {
     "group": "Cache",
     "name": "Mode de cache",
-    "what": "Dit ce que Cloud CDN a le droit de garder.",
+    "what": "Ce que Cloud CDN a le droit de garder. La clé de cache dit, elle, quand deux demandes ont la même réponse.",
     "more": "Par défaut, le contenu statique. Autre choix : suivre les en-têtes de ton application. Le mode qui force tout est dangereux : une page privée pourrait être servie à un autre utilisateur. À l'examen, c'est la cause d'un client qui voit le compte d'un autre.",
     "doc": "https://docs.cloud.google.com/cdn/docs/caching"
    },
    {
     "group": "Cache",
     "name": "Clé de cache",
-    "what": "Ce qui rend une réponse unique dans le cache : hôte, chemin, paramètres.",
+    "what": "Ce qui rend une réponse unique : hôte, chemin, paramètres. Le mode de cache dit, lui, ce qu'on garde.",
     "more": "Si peu de demandes viennent du cache, regarde d'abord ici. Un paramètre de suivi publicitaire dans l'adresse crée une entrée par visiteur : retire-le de la clé. Pour changer un fichier, préfère un nouveau nom à une invalidation.",
     "doc": "https://docs.cloud.google.com/cdn/docs/caching"
    },
    {
     "group": "Cache",
     "name": "Cookie signé",
-    "what": "Ouvre un ensemble de fichiers à un abonné, pour un temps limité.",
+    "what": "Ouvre un ensemble de fichiers à un abonné, pour un temps limité. Pour un seul fichier, une URL signée suffit.",
     "more": "À choisir quand un abonné lit des dizaines de fichiers, comme un cours vidéo découpé. Pour un seul fichier, une URL signée suffit. L'application vérifie l'abonnement, puis pose le cookie ; Cloud CDN contrôle la signature, mais laisse passer une demande sans signature : ton serveur doit la refuser.",
     "doc": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies"
    },
    {
     "group": "Protection",
     "name": "Règle de sécurité Cloud Armor",
-    "what": "Une liste de règles qui acceptent ou refusent une demande.",
+    "what": "Tes propres règles : adresse, pays, en-tête. Les règles WAF préconfigurées, elles, sont écrites par Google.",
     "more": "Elle s'attache au service de backend et agit au bord du réseau de Google. Elle filtre par adresse IP, pays ou contenu de la demande. Vérifie que personne ne contourne le répartiteur : ferme l'accès direct aux VM ou à Cloud Run.",
     "doc": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
    },
    {
     "group": "Protection",
     "name": "Règles WAF préconfigurées",
-    "what": "Des signatures prêtes contre l'injection SQL, le XSS et d'autres attaques.",
+    "what": "Des signatures écrites par Google contre l'injection SQL, le XSS et d'autres attaques connues. La protection adaptative vise, elle, l'inhabituel.",
     "more": "Elles viennent du jeu de règles OWASP. Démarre en mode aperçu : la règle note ce qu'elle aurait bloqué, sans rien couper. Retire les signatures qui gênent de vrais utilisateurs, puis active. Elles ne remplacent pas la correction de l'application.",
     "doc": "https://docs.cloud.google.com/armor/docs/waf-rules"
    },
    {
     "group": "Protection",
     "name": "Limitation de débit",
-    "what": "Ralentit ou bannit un client qui envoie trop de demandes.",
+    "what": "Ralentit ou bannit un client qui dépasse un seuil que tu fixes. La protection adaptative, elle, apprend seule le trafic normal.",
     "more": "Deux actions : limiter au seuil, ou bannir pour un temps. Le client se reconnaît à son adresse IP, un en-tête ou un cookie. Bon choix contre l'essai de mots de passe sur une page de connexion ou l'abus d'une API.",
     "doc": "https://docs.cloud.google.com/armor/docs/rate-limiting-overview"
    },
    {
     "group": "Protection",
     "name": "Protection adaptative",
-    "what": "Apprend le trafic normal et signale une activité qui s'en écarte.",
+    "what": "Apprend le trafic normal, signale ce qui s'en écarte et propose une règle. La limitation de débit suit, elle, un seuil fixe.",
     "more": "Elle propose une règle qui vise l'attaque, à appliquer après examen ou automatiquement. Les alertes complètes demandent Cloud Armor Enterprise. À l'examen, elle répond à une attaque HTTP venue de milliers d'adresses, que le blocage d'adresses ne suit pas.",
     "doc": "https://docs.cloud.google.com/armor/docs/adaptive-protection-overview"
    },
@@ -1415,14 +1415,14 @@
    {
     "group": "VPN",
     "name": "HA VPN",
-    "what": "Un tunnel chiffré sur internet, avec deux interfaces. Le choix par défaut.",
+    "what": "Chiffré, sur internet, avec deux interfaces et BGP : le choix par défaut. Classic VPN n'a qu'une interface.",
     "more": "Prêt en peu de temps et peu cher. Pour la garantie de 99,99 %, monte un tunnel sur chaque interface, avec un routage BGP. À l'examen, « rapidement », « chiffré » ou « budget limité » mène ici. Si le débit doit être fort et régulier, regarde Interconnect.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
    },
    {
     "group": "VPN",
     "name": "Classic VPN",
-    "what": "L'ancien VPN : une interface, une seule adresse, des routes fixes.",
+    "what": "L'ancien VPN : une interface, une seule adresse, des routes fixes. Pour du neuf, prends HA VPN.",
     "more": "À garder seulement si l'équipement d'en face ne sait pas parler BGP. Sa garantie est de 99,9 %. Dans une question d'examen, le remplacer par HA VPN est souvent la bonne amélioration.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
    },
@@ -1436,21 +1436,21 @@
    {
     "group": "Interconnect",
     "name": "Dedicated Interconnect",
-    "what": "Une fibre directe entre ton routeur et celui de Google.",
+    "what": "Une fibre directe entre ton routeur et celui de Google, dans un même centre. Si tu n'y es pas, passe par Partner.",
     "more": "Pour de gros débits réguliers, par liens de 10, 100 ou 400 Gbit/s. Il faut être présent dans un site d'interconnexion et prévoir le délai de commande et de câblage. Le trafic ne passe pas par internet, mais il n'est pas chiffré d'office.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview"
    },
    {
     "group": "Interconnect",
     "name": "Partner Interconnect",
-    "what": "La même idée, en passant par un opérateur déjà relié à Google.",
+    "what": "Un lien privé par un opérateur déjà relié à Google : débit plus petit et mise en place plus simple que Dedicated.",
     "more": "À choisir si ton centre de données est loin d'un site d'interconnexion, ou si 10 Gbit/s sont de trop. L'opérateur a son propre contrat et sa propre garantie : la chaîne vaut ce que vaut son maillon le plus faible.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview"
    },
    {
     "group": "Interconnect",
     "name": "Cross-Cloud Interconnect",
-    "what": "Un lien direct entre Google Cloud et un autre cloud, comme AWS ou Azure.",
+    "what": "Un lien direct vers un autre cloud, comme AWS ou Azure. Dedicated et Partner, eux, mènent à ton site.",
     "more": "Google fournit la connexion physique, sans matériel de ta part. À choisir pour un gros échange régulier entre deux clouds. Pour un petit débit ou un essai, un HA VPN entre les deux clouds suffit.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview"
    },
@@ -1485,70 +1485,70 @@
    {
     "group": "Relier et router",
     "name": "Hub Network Connectivity Center",
-    "what": "Un point central qui relie réseaux VPC, VPN et Interconnect.",
+    "what": "Le point central, qui relie réseaux VPC, VPN et Interconnect. Chaque branche est un rayon.",
     "more": "Il évite un peering entre chaque paire de réseaux, qui en plus n'est pas transitif. À choisir quand le nombre de réseaux monte et que tous doivent joindre les sites. Les plages d'adresses ne doivent pas se chevaucher.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
    },
    {
     "group": "Relier et router",
     "name": "Rayon hybride",
-    "what": "Une branche du hub faite d'un VPN, d'un Interconnect ou d'un routeur virtuel.",
+    "what": "Une branche du hub vers un site : VPN, Interconnect ou routeur virtuel. Un rayon VPC mène, lui, à un réseau VPC.",
     "more": "Avec le transfert de site à site, deux bureaux se parlent en passant par le réseau de Google, sans lien direct entre eux. Vérifie que la région choisie propose cette fonction.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
    },
    {
     "group": "Relier et router",
     "name": "Peering direct",
-    "what": "Une liaison publique avec le réseau de Google, surtout pour Google Workspace.",
+    "what": "Mène aux services publics de Google, surtout Workspace. Il ne donne pas accès à ton VPC, à la différence d'Interconnect.",
     "more": "Il ne donne pas accès aux adresses privées de ton VPC et n'a pas de garantie. À l'examen, c'est en général une mauvaise réponse : pour joindre un VPC, il faut VPN ou Interconnect.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product"
    },
    {
     "group": "DNS",
     "name": "Zone publique",
-    "what": "Les noms de ton domaine, visibles sur internet.",
+    "what": "Les noms de ton domaine, visibles sur internet. La zone privée ne répond qu'à tes réseaux VPC.",
     "more": "Cloud DNS répond depuis le monde entier. Avant de déplacer un site, baisse la durée de vie (TTL) des enregistrements : la bascule se verra plus vite. Active DNSSEC pour empêcher une réponse falsifiée.",
     "doc": "https://docs.cloud.google.com/dns/docs/overview"
    },
    {
     "group": "DNS",
     "name": "Zone privée",
-    "what": "Des noms visibles seulement depuis les réseaux VPC choisis.",
+    "what": "Des noms visibles seulement depuis les réseaux VPC choisis. Elle peut porter le même domaine qu'une zone publique.",
     "more": "Le même nom peut donner une adresse publique au dehors et une adresse privée au dedans : c'est le DNS à double vue. Avec un VPC partagé, crée la zone dans le projet hôte.",
     "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
    },
    {
     "group": "DNS",
     "name": "Zone de transfert",
-    "what": "Envoie les questions sur un domaine vers le serveur DNS du site.",
+    "what": "Du cloud vers le site : envoie les questions d'un domaine au DNS local. La règle de serveur entrant fait l'inverse.",
     "more": "C'est le sens Google Cloud vers le site : une VM demande un nom interne de l'entreprise. Le pare-feu du site doit accepter les questions venues de Cloud DNS, et ses routes doivent renvoyer la réponse vers le VPC.",
     "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
    },
    {
     "group": "DNS",
     "name": "Règle de serveur entrant",
-    "what": "Donne au site une adresse où poser ses questions à Cloud DNS.",
+    "what": "Du site vers le cloud : donne au DNS local une adresse où interroger Cloud DNS. La zone de transfert fait l'inverse.",
     "more": "C'est l'autre sens : un serveur du site demande un nom privé de Google Cloud. Le serveur DNS du site transmet la question à cette adresse, par le VPN ou l'Interconnect. Il faut souvent les deux sens dans une architecture hybride.",
     "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
    },
    {
     "group": "DNS",
     "name": "Zone d'appairage DNS",
-    "what": "Un réseau VPC répond avec les noms d'un autre réseau.",
+    "what": "Un réseau VPC utilise les noms d'un autre réseau VPC. La zone de transfert, elle, vise un serveur DNS hors de Google.",
     "more": "Utile avec un réseau central : lui seul transmet au site, et les autres réseaux lui posent leurs questions. Elle ne demande pas de peering réseau entre les deux.",
     "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
    },
    {
     "group": "DNS",
     "name": "Règle de routage DNS",
-    "what": "Répond selon le lieu, un poids ou l'état de la cible.",
+    "what": "Choisit la réponse selon le lieu, un poids ou l'état de la cible. La règle de réponse, elle, remplace une réponse.",
     "more": "Elle sait basculer vers une adresse de secours quand la cible ne répond plus. Mais les réponses restent en mémoire chez les clients : la bascule prend du temps. Pour un site HTTP, un répartiteur mondial réagit plus vite.",
     "doc": "https://docs.cloud.google.com/dns/docs/routing-policies-overview"
    },
    {
     "group": "DNS",
     "name": "Règle de réponse",
-    "what": "Change la réponse donnée à tes réseaux pour certains noms.",
+    "what": "Remplace la réponse de certains noms, pour tes réseaux seulement. La règle de routage choisit, elle, entre plusieurs cibles.",
     "more": "Sert à bloquer un domaine dangereux, ou à envoyer les noms des API Google vers l'adresse protégée par VPC Service Controls, sans créer une zone pour chaque nom.",
     "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
    }
@@ -1722,21 +1722,21 @@
    {
     "group": "Machines",
     "name": "Famille de machines",
-    "what": "Le profil de la VM : usage général, calcul, mémoire, stockage, accélérateur.",
+    "what": "Le profil de la VM, avec des tailles toutes faites : usage général, calcul, mémoire, stockage, accélérateur.",
     "more": "Commence par l'usage général : E2 pour le coût, N4 pour l'équilibre, C4 pour la performance régulière. Prends la famille mémoire pour une grande base en mémoire comme SAP HANA, et l'accélérateur pour l'IA. À l'examen, l'énoncé donne l'indice : beaucoup de mémoire par cœur, calcul intensif ou GPU.",
     "doc": "https://docs.cloud.google.com/compute/docs/machine-resource"
    },
    {
     "group": "Machines",
     "name": "Type de machine personnalisé",
-    "what": "Tu choisis le nombre de processeurs et la mémoire, au plus juste.",
+    "what": "Tu choisis processeurs et mémoire au plus juste, quand aucune taille toute faite ne convient.",
     "more": "Utile quand un type prédéfini te fait payer trop de l'un pour avoir assez de l'autre. Disponible pour les séries N et E de l'usage général. Avant de deviner, lis les recommandations de taille : elles se fondent sur l'usage réel de la VM.",
     "doc": "https://docs.cloud.google.com/compute/docs/machine-resource"
    },
    {
     "group": "Machines",
     "name": "Image",
-    "what": "Le contenu du disque de démarrage : système et logiciels.",
+    "what": "Un disque de démarrage modèle, pour créer beaucoup de VM. Le snapshot, lui, sauvegarde un disque en service.",
     "more": "Une image personnalisée évite d'installer les logiciels à chaque démarrage : la VM est prête plus vite quand le trafic monte. Range les versions dans une famille d'images : elle pointe toujours vers la dernière, et retirer cette dernière suffit pour revenir en arrière. Une image se partage entre projets.",
     "doc": "https://docs.cloud.google.com/compute/docs/images"
    },
@@ -1757,7 +1757,7 @@
    {
     "group": "Groupes",
     "name": "Modèle d'instance",
-    "what": "La description d'une VM : type, image, réseau, compte de service.",
+    "what": "Décrit une VM à créer : type, image, réseau, compte de service. Il ne contient pas de données, à la différence d'une image de machine.",
     "more": "Un groupe d'instances s'en sert pour créer des VM identiques. On ne modifie pas un modèle : on en crée un nouveau, puis on met le groupe à jour. Pour des VM vraiment identiques dans le temps, le modèle doit nommer une image précise, pas installer la dernière version d'un logiciel au démarrage.",
     "doc": "https://docs.cloud.google.com/compute/docs/instance-templates"
    },
@@ -1771,14 +1771,14 @@
    {
     "group": "Groupes",
     "name": "Autoscaler",
-    "what": "Ajoute et retire des VM selon le processeur, le trafic, une métrique ou l'heure.",
+    "what": "Change le nombre de VM selon la charge ou l'heure. L'autoréparation, elle, remplace une VM malade.",
     "more": "Tu donnes une cible, par exemple 60 % de processeur. Pour un pic connu, ajoute un horaire : les VM sont prêtes avant l'arrivée des clients. Pour une file de messages, utilise une métrique Cloud Monitoring. Si une VM met longtemps à démarrer, une image personnalisée aide plus que l'autoscaler.",
     "doc": "https://docs.cloud.google.com/compute/docs/autoscaler"
    },
    {
     "group": "Groupes",
     "name": "Autoréparation",
-    "what": "Recrée une VM dont l'application ne répond plus.",
+    "what": "Recrée une VM dont l'application ne répond plus. Le nombre de VM ne change pas, à la différence de l'autoscaler.",
     "more": "Elle repose sur un contrôle de santé de l'application, pas seulement sur l'état de la machine. Laisse un délai de démarrage suffisant, sinon le groupe recrée les VM en boucle. Piège : prends un contrôle plus tolérant que celui du répartiteur de charge. Le répartiteur retire vite une VM lente, l'autoréparation la détruit.",
     "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
    },
@@ -1792,63 +1792,63 @@
    {
     "group": "Disques et sauvegarde",
     "name": "Hyperdisk",
-    "what": "Le disque durable de la génération actuelle, avec des performances réglables.",
+    "what": "Le disque durable actuel : performances réglables à part de la taille. Le Local SSD, plus rapide, perd ses données.",
     "more": "Tu règles les opérations par seconde et le débit à part de la taille, même en service. Hyperdisk Balanced convient à la plupart des usages. Extreme vise les grosses bases, Throughput les gros volumes lus à la suite, ML le chargement de modèles. Les séries de machines récentes n'acceptent plus Persistent Disk.",
     "doc": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks"
    },
    {
     "group": "Disques et sauvegarde",
     "name": "Disque régional",
-    "what": "Un disque écrit dans deux zones à la fois. Aucune perte si une zone tombe.",
+    "what": "Un disque écrit dans deux zones à la fois : aucune perte si une zone tombe. Un disque ordinaire vit dans une seule zone.",
     "more": "Il existe en Hyperdisk Balanced High Availability et en Persistent Disk régional. Il sert à une base de données que tu gères toi-même sur VM. Piège : il ne protège ni d'une suppression ni d'une erreur, écrites aussi dans les deux zones. Il faut toujours des snapshots. Et il ne couvre pas la perte de la région.",
     "doc": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk"
    },
    {
     "group": "Disques et sauvegarde",
     "name": "Local SSD",
-    "what": "Un disque très rapide, dans le serveur même. Données temporaires seulement.",
+    "what": "Un disque dans le serveur même : le plus rapide, mais temporaire. Pour garder les données, prends Hyperdisk.",
     "more": "Parfait pour un cache, un fichier de travail temporaire ou tempdb. Les données peuvent disparaître quand la VM s'arrête, et on ne peut pas en faire de snapshot. À l'examen, une réponse qui place une base de données sur Local SSD sans copie ailleurs est fausse, même si l'énoncé demande de la vitesse.",
     "doc": "https://docs.cloud.google.com/compute/docs/disks/local-ssd"
    },
    {
     "group": "Disques et sauvegarde",
     "name": "Snapshot",
-    "what": "La sauvegarde d'un disque. Seuls les blocs changés sont copiés.",
+    "what": "La sauvegarde d'un disque : seuls les blocs changés sont copiés. Pour copier la VM entière, prends une image de machine.",
     "more": "Planifie-le avec une durée de conservation. Il est stocké à part du disque et peut servir dans une autre région. Le snapshot instantané restaure plus vite, mais disparaît avec le disque source : il protège d'une erreur, pas d'un sinistre. Le snapshot d'archive coûte moins, pour une conservation longue.",
     "doc": "https://docs.cloud.google.com/compute/docs/disks/snapshots"
    },
    {
     "group": "Disques et sauvegarde",
     "name": "Image de machine",
-    "what": "La copie d'une VM entière : réglages, droits et tous les disques.",
+    "what": "La copie d'une VM entière : réglages, droits et tous les disques. Snapshot et image ne prennent, eux, qu'un disque.",
     "more": "Sers-t'en pour cloner une VM ou la sauvegarder d'un coup. L'image simple ne contient qu'un disque de démarrage et sert à créer beaucoup de VM. Le snapshot ne sauvegarde qu'un disque. À l'examen, « tous les disques et la configuration » mène à l'image de machine.",
     "doc": "https://docs.cloud.google.com/compute/docs/machine-images"
    },
    {
     "group": "Payer moins",
     "name": "VM Spot",
-    "what": "De la capacité inutilisée, très bon marché, que Google peut reprendre.",
+    "what": "De la capacité inutilisée, très bon marché, que Google peut reprendre. Pour une charge qui supporte l'arrêt, sans engagement.",
     "more": "Bon choix pour des lots, du rendu, des tests : un travail qui peut s'interrompre et reprendre. Mauvais choix pour une base de données ou un site sans réserve. Enregistre l'avancement avec un script d'arrêt. Dans un groupe géré, une autre VM est recréée dès que la capacité revient.",
     "doc": "https://docs.cloud.google.com/compute/docs/instances/spot"
    },
    {
     "group": "Payer moins",
     "name": "Remise sur engagement",
-    "what": "Tu t'engages sur un usage, le prix baisse. Pour une charge stable.",
+    "what": "Tu t'engages sur un usage, le prix baisse. Elle ne garantit pas de place, à la différence d'une réservation.",
     "more": "Par ressources : la plus forte remise, pour une série de machines dans une région. Flexible : tu t'engages sur une dépense et tu peux changer de série ou de région, avec une remise plus faible. Engage-toi sur le minimum toujours consommé, et laisse les pics à la demande. Un engagement ne s'annule pas.",
     "doc": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts"
    },
    {
     "group": "Payer moins",
     "name": "Remise d'usage soutenu",
-    "what": "Automatique : la VM coûte moins cher si elle tourne longtemps dans le mois.",
+    "what": "Automatique : la VM coûte moins si elle tourne longtemps dans le mois. Aucun engagement, mais une remise plus faible que le CUD.",
     "more": "Rien à signer. Elle vaut pour certaines séries seulement, comme N1 et N2, pas pour E2 ni pour les plus récentes. Elle ne se cumule pas avec un engagement sur la même ressource. À l'examen, ne la choisis pas comme action : elle s'applique seule, et un engagement fait mieux pour une charge stable.",
     "doc": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts"
    },
    {
     "group": "Payer moins",
     "name": "Réservation",
-    "what": "Garantit que des VM seront disponibles dans une zone, quand tu en auras besoin.",
+    "what": "Garantit des VM dans une zone, au prix normal. Pour payer moins, ajoute une remise sur engagement.",
     "more": "Elle se paie même si aucune VM ne l'utilise. Sers-t'en pour un grand lancement ou un plan de secours. Ne confonds pas : la réservation garantit la capacité, l'engagement baisse le prix, le quota fixe un plafond. Les deux premiers se combinent pour une charge stable et critique.",
     "doc": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview"
    },
@@ -1862,14 +1862,14 @@
    {
     "group": "Sécurité et accès",
     "name": "Shielded VM",
-    "what": "Vérifie que la VM démarre avec un système non modifié.",
+    "what": "Vérifie que la VM démarre avec un système non modifié. Confidential VM protège, elle, la mémoire pendant le calcul.",
     "more": "Démarrage sécurisé, module vTPM et surveillance de l'intégrité protègent contre un rootkit ou un noyau altéré. Une contrainte d'organisation peut l'imposer. Ne confonds pas avec Confidential VM : Shielded protège le démarrage, Confidential protège la mémoire pendant l'exécution.",
     "doc": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm"
    },
    {
     "group": "Sécurité et accès",
     "name": "Confidential VM",
-    "what": "Chiffre la mémoire de la VM : les données restent protégées pendant le calcul.",
+    "what": "Chiffre la mémoire : les données restent protégées pendant le calcul. Shielded VM, lui, protège le démarrage.",
     "more": "Google chiffre déjà les données au repos et en transit ; ici, c'est l'usage. La clé reste dans le processeur, hors de portée de l'hyperviseur. L'application ne change pas. À l'examen, les mots « in use » ou « chiffrer pendant le traitement » mènent ici.",
     "doc": "https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/confidential-vm-overview"
    },
@@ -2048,14 +2048,14 @@
    {
     "group": "Cluster",
     "name": "Autopilot",
-    "what": "Google gère les nœuds. Tu décris tes pods et tu paies leurs ressources.",
+    "what": "Google gère les nœuds et tu paies ce que demandent tes pods : le choix par défaut. Standard te laisse régler les nœuds.",
     "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Par défaut, il refuse les pods privilégiés. Il accepte les GPU et les pods Spot.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
    },
    {
     "group": "Cluster",
     "name": "Standard",
-    "what": "Tu gères les nœuds : types de machines, système, réglages. Tu paies les VM.",
+    "what": "Tu gères les nœuds et tu paies les VM, même peu remplies. À choisir si tu dois régler le système ou le matériel.",
     "more": "Choisis-le pour un besoin précis : pods privilégiés, agent installé sur le nœud, système particulier. Tu paies les nœuds même à moitié vides, donc la bonne taille des pods et l'autoscaling sont à ta charge. Un cluster Standard peut aussi faire tourner certaines charges en mode Autopilot.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
    },
@@ -2076,14 +2076,14 @@
    {
     "group": "Cluster",
     "name": "Canal de publication",
-    "what": "Le rythme des mises à jour automatiques : Rapid, Regular, Stable ou Extended.",
+    "what": "À quel rythme arrivent les versions : Rapid, Regular, Stable ou Extended. La fenêtre de maintenance dit, elle, à quelle heure.",
     "more": "Regular convient à la plupart. Stable reçoit les versions plus tard, une fois éprouvées. Extended garde une version plus longtemps. Bonne pratique : mets le cluster de test sur un canal plus rapide que la production, pour voir un problème avant elle. Rapid n'est pas couvert par la garantie de service.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels"
    },
    {
     "group": "Cluster",
     "name": "Fenêtre de maintenance",
-    "what": "Quand GKE a le droit de mettre à jour, et quand il ne doit pas.",
+    "what": "À quelle heure GKE peut mettre à jour, et quand il ne doit pas. Le canal dit, lui, quelle version arrive.",
     "more": "La fenêtre place les mises à jour aux heures creuses. L'exclusion les bloque pendant une période, comme les soldes. Bloquer toute mise à jour est limité dans le temps, car le cluster manquerait des correctifs de sécurité. À l'examen, une exclusion vaut mieux que quitter les mises à jour automatiques.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions"
    },
@@ -2104,21 +2104,21 @@
    {
     "group": "Mise à l'échelle",
     "name": "Autoscaling horizontal (HPA)",
-    "what": "Change le nombre de pods selon le processeur, la mémoire ou une métrique.",
+    "what": "Change le nombre de pods selon la charge. VPA change leur taille, l'autoscaler de cluster le nombre de nœuds.",
     "more": "Une métrique externe, comme la longueur d'une file Pub/Sub, marche aussi. Il a besoin de demandes de ressources bien réglées : l'usage se calcule par rapport à elles. S'il manque de place, c'est l'autoscaler du cluster qui ajoute des nœuds. À l'examen, les deux vont souvent ensemble.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
    },
    {
     "group": "Mise à l'échelle",
     "name": "Autoscaling vertical (VPA)",
-    "what": "Règle le processeur et la mémoire demandés par chaque pod.",
+    "what": "Règle le processeur et la mémoire de chaque pod. HPA, lui, en change le nombre : évite les deux sur la même métrique.",
     "more": "Il observe l'usage et propose, ou applique, de meilleures valeurs. Commence en mode recommandation pour réduire le gaspillage sans risque. Piège : ne laisse pas HPA et VPA agir tous les deux sur le processeur ou la mémoire, ils se gêneraient.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
    },
    {
     "group": "Mise à l'échelle",
     "name": "Autoscaler de cluster",
-    "what": "Ajoute des nœuds quand des pods n'ont plus de place, en retire quand ils servent peu.",
+    "what": "Change le nombre de nœuds quand des pods manquent de place. HPA et VPA, eux, agissent sur les pods.",
     "more": "Il regarde les ressources demandées par les pods, pas l'usage réel. Un pod sans demande de ressources le trompe. Il agit pool par pool, entre un minimum et un maximum. Avec Autopilot, tu n'as rien à régler. Il peut choisir d'autres types de machines si tu lui donnes une ComputeClass.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
    },
@@ -2146,7 +2146,7 @@
    {
     "group": "Réseau",
     "name": "Règle réseau Kubernetes",
-    "what": "Un pare-feu entre pods : qui a le droit de parler à qui.",
+    "what": "Un pare-feu entre pods : qui parle à qui. L'espace de noms, seul, ne bloque aucun trafic.",
     "more": "Par défaut, tous les pods d'un cluster se parlent. Commence par tout refuser dans un espace de noms, puis ouvre le nécessaire. Dataplane V2, actif d'office avec Autopilot, applique ces règles sans rien installer et peut les journaliser. Une règle de pare-feu VPC ne suffit pas pour cela.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
    },
@@ -2160,28 +2160,28 @@
    {
     "group": "Sécurité",
     "name": "GKE Sandbox",
-    "what": "Isole un pod qui exécute du code auquel tu ne fais pas confiance.",
+    "what": "Isole un pod qui exécute du code non fiable, avec un noyau à part. Une règle réseau ne coupe, elle, que les connexions.",
     "more": "Il place gVisor entre le conteneur et le noyau du nœud. Utile pour une plateforme qui exécute le code de ses clients. Pour tes propres applications, il n'apporte en général rien. Il coûte un peu de performance.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
    },
    {
     "group": "Sécurité",
     "name": "Espace de noms",
-    "what": "Un cloisonnement dans le cluster : une équipe ou un environnement chacun.",
+    "what": "Range et cloisonne les droits d'une équipe. Il ne bloque pas le réseau : pour cela, il faut une règle réseau.",
     "more": "Il porte les droits RBAC, les quotas de ressources et les règles réseau. Partager un cluster entre équipes coûte moins cher qu'un cluster chacune. Piège : c'est un cloisonnement logique, pas une barrière forte. Pour séparer production et développement, prends deux clusters dans deux projets.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
    },
    {
     "group": "Exploiter plusieurs clusters",
     "name": "Flotte",
-    "what": "Un groupe de clusters géré comme un tout, même dans plusieurs projets ou clouds.",
+    "what": "Un groupe de clusters géré comme un tout. Config Sync est l'outil qui leur applique la même configuration.",
     "more": "Elle permet d'appliquer la même configuration partout, de donner des droits par équipe et de répartir le trafic entre clusters. À l'examen, elle apparaît dès que l'entreprise a des clusters sur Google Cloud, sur site et chez un autre fournisseur, et veut une seule façon de les gérer.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs"
    },
    {
     "group": "Exploiter plusieurs clusters",
     "name": "Config Sync",
-    "what": "Applique à tous les clusters ce qui est écrit dans un dépôt Git.",
+    "what": "Applique à tous les clusters ce qui est écrit dans un dépôt Git. La flotte, elle, est le groupe de clusters visé.",
     "more": "C'est la méthode GitOps : une modification passe par une revue, puis s'applique partout, et un changement fait à la main est annulé. Choisis-le pour garder vingt clusters identiques. Policy Controller, qui refusait les configurations interdites, est en fin de vie depuis novembre 2026 : évite-le pour du neuf.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview"
    },
@@ -2375,28 +2375,28 @@
    {
     "group": "Ce qui tourne",
     "name": "Service Cloud Run",
-    "what": "Répond à des requêtes HTTP ou à des événements, derrière une adresse HTTPS.",
+    "what": "Répond à des requêtes HTTP ou à des événements, et peut descendre à zéro. Le job, lui, travaille puis s'arrête.",
     "more": "Le choix par défaut pour un site, une API ou un microservice sans état. Il parle aussi HTTP/2, WebSocket et gRPC. À l'examen, « conteneur », « trafic variable » et « le moins d'exploitation possible » mènent à lui. Piège : l'instance est jetable, donc aucun fichier ni session ne doit y rester.",
     "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
    },
    {
     "group": "Ce qui tourne",
     "name": "Job Cloud Run",
-    "what": "Fait un travail puis s'arrête : lot de nuit, migration de base, facture.",
+    "what": "Fait un travail puis s'arrête : lot de nuit, migration de base. Il n'a pas d'adresse HTTPS, à la différence du service.",
     "more": "Il n'écoute aucune requête. Il se lance à la main, par Cloud Scheduler ou depuis Workflows. Il se découpe en tâches parallèles, chacune relancée seule en cas d'échec. Une tâche peut durer bien plus longtemps qu'une requête à un service. À l'examen, un traitement de plusieurs heures par lots de fichiers va vers un job, pas vers un service.",
     "doc": "https://docs.cloud.google.com/run/docs/create-jobs"
    },
    {
     "group": "Ce qui tourne",
     "name": "Pool de workers",
-    "what": "Tourne en continu pour lire une file : Kafka, Pub/Sub en mode pull.",
+    "what": "Tourne en continu pour lire une file : Kafka, Pub/Sub en mode pull. Il ne reçoit pas de requête et ne s'arrête pas seul comme un job.",
     "more": "Il n'a pas d'adresse HTTP ni de répartition de charge. Par défaut, tu fixes toi-même le nombre d'instances ; un outil à part peut le régler selon la longueur de la file. Choisis-le quand le programme va chercher les messages. Si les messages peuvent être poussés en HTTP, un service avec Pub/Sub push descend à zéro et coûte moins.",
     "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
    },
    {
     "group": "Ce qui tourne",
     "name": "Fonction Cloud Run",
-    "what": "Tu écris une fonction, Google construit le conteneur. L'ex-Cloud Functions.",
+    "what": "Tu écris une fonction, Google construit le conteneur. Avec un service, tu fournis l'image toi-même. L'ex-Cloud Functions.",
     "more": "Elle tourne sur Cloud Run, avec les mêmes réglages. Pratique pour un petit code qui réagit à un événement. À l'examen, choisis la fonction pour quelques lignes sans dépendance particulière, et le conteneur quand il faut un langage, une bibliothèque système ou un binaire de ton choix.",
     "doc": "https://docs.cloud.google.com/run/docs/functions/overview"
    },
@@ -2417,21 +2417,21 @@
    {
     "group": "Mise à l'échelle et coût",
     "name": "Concurrence",
-    "what": "Le nombre de requêtes qu'une instance traite en même temps.",
+    "what": "Le nombre de requêtes d'une même instance, en même temps. Le nombre d'instances se règle, lui, par un minimum et un maximum.",
     "more": "Plus elle est haute, moins il faut d'instances, donc moins tu paies. Baisse-la à 1 si le code ne sait pas traiter deux requêtes à la fois. Piège : beaucoup d'instances ouvrent beaucoup de connexions à la base. Limite le nombre maximal d'instances ou ajoute un pool de connexions.",
     "doc": "https://docs.cloud.google.com/run/docs/about-concurrency"
    },
    {
     "group": "Mise à l'échelle et coût",
     "name": "Instances minimales",
-    "what": "Des instances gardées prêtes, pour éviter le démarrage à froid.",
+    "what": "Un plancher : des instances prêtes, sans démarrage à froid, mais payées. Le maximum protège, lui, le budget et la base.",
     "more": "Quand un service est descendu à zéro, la première requête attend le démarrage du conteneur. Une instance minimale supprime cette attente, mais elle est facturée même sans trafic. À l'examen, c'est la réponse à « les premières requêtes du matin sont lentes ». L'option de surcroît de processeur au démarrage aide aussi, sans instance permanente.",
     "doc": "https://docs.cloud.google.com/run/docs/configuring/min-instances"
    },
    {
     "group": "Mise à l'échelle et coût",
     "name": "Instances maximales",
-    "what": "Un plafond qui protège ton budget et ta base de données.",
+    "what": "Un plafond qui protège ton budget et ta base de données. Le minimum, lui, évite le démarrage à froid.",
     "more": "Une fois le plafond atteint, les requêtes attendent puis peuvent être refusées. Le plafond peut être dépassé un court moment. Règle-le selon ce que la base accepte : cent instances avec dix connexions chacune font mille connexions. Pose-le sur le service plutôt que sur chaque révision.",
     "doc": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
    },
@@ -2487,21 +2487,21 @@
    {
     "group": "Accès et sécurité",
     "name": "Identité du service",
-    "what": "Le compte de service avec lequel ton code appelle les API de Google.",
+    "what": "Ce que ton code peut appeler : son compte de service. Cloud Run Invoker dit, lui, qui peut appeler ton code.",
     "more": "Sans choix de ta part, c'est le compte par défaut de Compute Engine, souvent trop puissant. Crée un compte par service, avec juste ses rôles. Aucune clé à fournir : les bibliothèques de Google trouvent le jeton seules. Ne confonds pas avec l'appelant du service, qui a besoin du rôle Cloud Run Invoker.",
     "doc": "https://docs.cloud.google.com/run/docs/securing/service-identity"
    },
    {
     "group": "Accès et sécurité",
     "name": "Cloud Run Invoker",
-    "what": "Le rôle IAM qui permet d'appeler un service ou de lancer un job.",
+    "what": "Le rôle de ceux qui peuvent appeler ton service ou lancer un job. L'identité du service, elle, règle ce que fait ton code.",
     "more": "Par défaut, un service refuse un appel sans jeton. Entre deux services, donne ce rôle au compte de service de l'appelant, et envoie un jeton d'identité avec la requête. Pour un site public, autorise l'accès public. À l'examen, une clé d'API écrite dans le code n'est pas la bonne réponse entre deux services.",
     "doc": "https://docs.cloud.google.com/run/docs/authenticating/overview"
    },
    {
     "group": "Accès et sécurité",
     "name": "Réglage d'entrée",
-    "what": "D'où peut venir une requête : partout, le réseau interne, ou un répartiteur.",
+    "what": "D'où peut venir une requête : partout, réseau interne ou répartiteur. Invoker dit, lui, qui peut appeler.",
     "more": "Choisis « interne et répartiteur de charge » quand Cloud Armor protège le site : sinon, l'adresse run.app permet de passer à côté. Ce réglage porte sur le réseau, IAM porte sur l'identité ; les deux se cumulent. « Interne » accepte ton réseau VPC et certains services de Google.",
     "doc": "https://docs.cloud.google.com/run/docs/securing/ingress"
    },
@@ -2522,14 +2522,14 @@
    {
     "group": "Relier",
     "name": "Eventarc",
-    "what": "Livre à ton service les événements de Google Cloud : fichier déposé, message.",
+    "what": "Livre un événement de Google Cloud, comme un fichier déposé. Avec Cloud Tasks, c'est ton code qui décide de l'appel.",
     "more": "Un déclencheur relie une source, un filtre et une destination. Il capte aussi des actions notées dans les journaux d'audit. Préfère-le à un service qui interroge en boucle. Piège : un événement peut arriver deux fois, donc le traitement doit pouvoir se répéter sans dégât.",
     "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
    },
    {
     "group": "Relier",
     "name": "Cloud Tasks",
-    "what": "Une file qui appelle ton service au rythme que tu fixes, avec reprise.",
+    "what": "Une file qui appelle ton service au rythme que tu fixes, avec reprise. Eventarc, lui, réagit à un événement sans régler le rythme.",
     "more": "Elle lisse un pic et protège un système lent derrière le service. Tu choisis le débit, le nombre d'essais et l'heure d'exécution. Ne confonds pas avec Pub/Sub, qui diffuse un message à plusieurs abonnés sans connaître leur travail. Cloud Tasks vise un destinataire précis.",
     "doc": "https://docs.cloud.google.com/run/docs/triggering/using-tasks"
    },
@@ -2718,35 +2718,35 @@
    {
     "group": "Bucket et classes",
     "name": "Classe Standard",
-    "what": "Pour ce qui est lu souvent, ou gardé peu de temps.",
+    "what": "Lue souvent, ou gardée peu de temps : pas de frais de lecture ni de durée minimale, à la différence des autres classes.",
     "more": "Pas de frais de lecture ni de durée minimale. C'est le bon choix pour un site, une analyse en cours ou un fichier temporaire. Piège : un fichier effacé après deux jours coûte plus cher en Nearline, car les 30 jours sont facturés quand même.",
     "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
    },
    {
     "group": "Bucket et classes",
     "name": "Classes Nearline et Coldline",
-    "what": "Pour ce qui est lu une fois par mois, ou une fois par trimestre.",
+    "what": "Nearline : lu une fois par mois. Coldline : une fois par trimestre, moins cher à garder, plus cher à lire.",
     "more": "Le stockage coûte moins, mais chaque lecture se paie. Retiens la fréquence : mois pour Nearline, trimestre pour Coldline. Les données restent accessibles en quelques millisecondes, comme en Standard. Si tu ne connais pas la fréquence de lecture, laisse Autoclass choisir.",
     "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
    },
    {
     "group": "Bucket et classes",
     "name": "Classe Archive",
-    "what": "Le moins cher à garder, le plus cher à lire. Moins d'une lecture par an.",
+    "what": "Moins d'une lecture par an : la moins chère à garder, la plus chère à lire. La lecture reste immédiate, comme pour les autres classes.",
     "more": "À la différence d'autres clouds, l'objet se lit tout de suite, sans restauration de plusieurs heures. C'est donc un bon choix pour une archive légale qu'un auditeur peut demander sans prévenir. L'objet effacé avant 365 jours est facturé comme s'il était resté.",
     "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
    },
    {
     "group": "Bucket et classes",
     "name": "Cycle de vie",
-    "what": "Des règles qui changent la classe d'un objet ou le suppriment.",
+    "what": "Tes règles changent la classe ou suppriment, surtout selon l'âge. Autoclass, lui, suit les lectures réelles.",
     "more": "Exemple : Coldline après 90 jours, suppression après sept ans. À choisir quand l'âge suffit à décider. Il sait aussi limiter le nombre d'anciennes versions. Une règle ne remet jamais un objet dans une classe plus chaude : pour cela, il faut Autoclass ou une réécriture.",
     "doc": "https://docs.cloud.google.com/storage/docs/lifecycle"
    },
    {
     "group": "Bucket et classes",
     "name": "Autoclass",
-    "what": "Déplace chaque objet vers la bonne classe selon ses lectures réelles.",
+    "what": "Déplace seul chaque objet selon ses lectures réelles : accès inconnus. Si tu connais les accès, un cycle de vie suffit.",
     "more": "Un objet relu revient en Standard. Pas de frais de lecture ni de suppression anticipée, mais des frais de gestion. C'est la réponse quand l'énoncé dit que les accès sont imprévisibles. Par défaut il s'arrête à Nearline ; tu peux le laisser descendre jusqu'à Archive.",
     "doc": "https://docs.cloud.google.com/storage/docs/autoclass"
    },
@@ -2767,28 +2767,28 @@
    {
     "group": "Protéger les données",
     "name": "Suppression réversible",
-    "what": "Garde un objet supprimé quelques jours, même si le bucket est effacé.",
+    "what": "Garde quelques jours tout objet supprimé, même si le bucket est effacé. La gestion des versions garde, elle, chaque ancienne version.",
     "more": "Active par défaut, sept jours. C'est la première protection contre une erreur ou une malveillance. Pour un bucket de fichiers temporaires, réduis-la ou coupe-la : chaque objet effacé reste facturé pendant ce délai.",
     "doc": "https://docs.cloud.google.com/storage/docs/soft-delete"
    },
    {
     "group": "Protéger les données",
     "name": "Gestion des versions",
-    "what": "Garde l'ancienne version quand un objet est remplacé ou supprimé.",
+    "what": "Garde l'ancienne version d'un objet remplacé, tant que tu veux. Mais elle disparaît avec le bucket : là, il faut la suppression réversible.",
     "more": "À choisir quand tu veux un historique et revenir à une version précise. Ajoute une règle de cycle de vie, sinon les versions s'accumulent et se paient. Elle ne protège pas de la suppression du bucket lui-même, à la différence de la suppression réversible.",
     "doc": "https://docs.cloud.google.com/storage/docs/object-versioning"
    },
    {
     "group": "Protéger les données",
     "name": "Bucket Lock",
-    "what": "Verrouille la durée de conservation. Personne ne peut plus la réduire.",
+    "what": "Verrouille pour toujours la durée de garde de tout le bucket. Le blocage d'objet, lui, vise un seul objet et se retire.",
     "more": "C'est la réponse quand un régulateur exige des données que même un administrateur ne peut effacer. Le verrou est définitif : on peut allonger la durée, jamais la raccourcir. Essaie d'abord la règle sans la verrouiller. Pour une durée propre à chaque objet, utilise Object Retention Lock.",
     "doc": "https://docs.cloud.google.com/storage/docs/bucket-lock"
    },
    {
     "group": "Protéger les données",
     "name": "Blocage d'objet",
-    "what": "Empêche la suppression d'un objet tant que tu ne le lèves pas.",
+    "what": "Empêche de supprimer un objet, sans date de fin, jusqu'à ce que tu le lèves. Bucket Lock, lui, ne se lève pas.",
     "more": "Utile pour un litige dont la date de fin est inconnue : la règle de conservation a une durée, le blocage n'en a pas. Avec un blocage lié à un événement, le délai de conservation repart quand tu lèves le blocage, par exemple à la fin d'un contrat.",
     "doc": "https://docs.cloud.google.com/storage/docs/object-holds"
    },
@@ -2802,14 +2802,14 @@
    {
     "group": "Accès",
     "name": "Accès uniforme au bucket",
-    "what": "IAM seul décide. Les listes d'accès par objet (ACL) sont coupées.",
+    "what": "IAM seul décide : les listes par objet (ACL) sont coupées. Le blocage de l'accès public, lui, n'interdit que le public.",
     "more": "Recommandé : on sait qui a accès sans regarder chaque objet. Une contrainte d'organisation peut l'imposer. Après 90 jours, on ne peut plus revenir aux ACL. Pour donner des droits sur une partie du bucket seulement, utilise les dossiers gérés.",
     "doc": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access"
    },
    {
     "group": "Accès",
     "name": "Blocage de l'accès public",
-    "what": "Interdit de rendre un bucket public, même par erreur.",
+    "what": "Interdit de rendre un bucket public, même par erreur. L'accès uniforme, lui, simplifie les droits sans interdire le public.",
     "more": "Pose-le sur toute l'organisation avec une contrainte, et ouvre une exception pour le projet du site public. Il l'emporte sur un rôle accordé à allUsers. Il ne bloque pas une URL signée : celle-ci agit au nom d'un compte autorisé.",
     "doc": "https://docs.cloud.google.com/storage/docs/public-access-prevention"
    },
@@ -2830,35 +2830,35 @@
    {
     "group": "Fichiers partagés",
     "name": "Filestore",
-    "what": "Un dossier partagé NFS géré, monté par plusieurs machines.",
+    "what": "Un vrai partage NFS géré, monté par plusieurs machines. Pour du SMB et Windows, prends NetApp Volumes.",
     "more": "À choisir quand une application ancienne lit et écrit des fichiers partagés depuis plusieurs VM ou pods. Le niveau régional survit à la perte d'une zone, le niveau zonal vise la performance. Pour des partages Windows en SMB, prends NetApp Volumes.",
     "doc": "https://docs.cloud.google.com/filestore/docs/overview"
    },
    {
     "group": "Fichiers partagés",
     "name": "NetApp Volumes",
-    "what": "Des partages NFS et SMB gérés, pour les applications d'entreprise.",
+    "what": "Des partages NFS et SMB gérés, avec les fonctions NetApp. Filestore, plus simple, ne fait que NFS.",
     "more": "Le mot SMB, ou un partage de fichiers Windows, est l'indice qui l'emporte sur Filestore. Il convient aussi à une entreprise qui utilise déjà NetApp sur site et veut garder ses habitudes.",
     "doc": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview"
    },
    {
     "group": "Fichiers partagés",
     "name": "Cloud Storage FUSE",
-    "what": "Monte un bucket comme un dossier. Ce n'est pas un vrai système de fichiers.",
+    "what": "Montre un bucket comme un dossier, à bas prix. Sans verrou ni vraie écriture partielle : pour cela, prends Filestore.",
     "more": "Pratique pour lire des modèles ou de gros fichiers sans changer le code. Mais il n'est pas conforme à POSIX : une application qui verrouille des fichiers ou les modifie sans arrêt a besoin de Filestore. C'est un piège d'examen classique.",
     "doc": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview"
    },
    {
     "group": "Transférer",
     "name": "Storage Transfer Service",
-    "what": "Copie en masse depuis un autre cloud, un site ou un bucket. Planifiable.",
+    "what": "Copie en masse par le réseau, depuis un autre cloud ou un site, avec planning. Si la liaison est trop lente, prends Transfer Appliance.",
     "more": "Conçu pour plus d'un téraoctet : il reprend après une erreur et ne recopie que ce qui a changé. Depuis Amazon S3 ou Azure, rien à installer. Depuis un centre de données, installe des agents. Pour une petite copie ponctuelle, la commande gcloud storage suffit.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    },
    {
     "group": "Transférer",
     "name": "Transfer Appliance",
-    "what": "Un boîtier que Google t'envoie. Tu le remplis et tu le renvoies.",
+    "what": "Un boîtier que tu remplis et renvoies, quand le réseau mettrait des semaines. Sinon, prends Storage Transfer Service.",
     "more": "Choisis-le si le réseau mettrait plus d'une semaine. Fais le calcul : 100 To à 100 Mbit/s prennent plus de 90 jours, à 10 Gbit/s environ un jour. Il ne suit pas les changements faits pendant le voyage : complète ensuite avec Storage Transfer Service.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
    }
@@ -3031,7 +3031,7 @@
    {
     "group": "Cloud SQL",
     "name": "Instance Cloud SQL",
-    "what": "Un serveur MySQL, PostgreSQL ou SQL Server géré par Google.",
+    "what": "MySQL, PostgreSQL ou SQL Server géré, une seule machine qui écrit. Au-delà : AlloyDB pour PostgreSQL, Spanner pour le monde entier.",
     "more": "C'est le choix par défaut pour une application classique : même moteur, donc peu de code à changer. Les écritures passent toutes par une seule machine : on la grossit, on ne la multiplie pas. Au-delà, regarde AlloyDB ou Spanner.",
     "doc": "https://docs.cloud.google.com/sql/docs/introduction"
    },
@@ -3045,28 +3045,28 @@
    {
     "group": "Cloud SQL",
     "name": "Haute disponibilité",
-    "what": "Une instance de secours dans une autre zone, qui prend le relais seule.",
+    "what": "Une instance de secours dans une autre zone, qui prend le relais seule, mais ne sert pas de lectures. Le réplica fait l'inverse.",
     "more": "Chaque écriture va dans les deux zones. Après une panne, l'adresse IP reste la même et l'application se reconnecte. L'instance coûte deux fois plus. Piège : la secours ne sert pas aux lectures, et elle ne protège pas de la perte de la région.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/high-availability"
    },
    {
     "group": "Cloud SQL",
     "name": "Réplica de lecture",
-    "what": "Une copie asynchrone qui sert les lectures.",
+    "what": "Une copie asynchrone qui sert les lectures, même ailleurs. Il ne prend pas le relais seul, à la différence de la haute disponibilité.",
     "more": "Elle soulage l'instance principale des rapports et des écrans de consultation. Elle peut avoir un peu de retard. Elle n'est pas une haute disponibilité : rien ne bascule seul. Placée dans une autre région, elle sert aussi de secours, à promouvoir en cas de sinistre.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/replication"
    },
    {
     "group": "Cloud SQL",
     "name": "Restauration à un instant précis (PITR)",
-    "what": "Remet la base comme elle était juste avant une erreur.",
+    "what": "Remet la base juste avant une erreur, dans une nouvelle instance. Une sauvegarde, seule, ne rend qu'un moment fixe.",
     "more": "Elle crée toujours une nouvelle instance : l'ancienne n'est pas touchée. C'est la réponse à une table effacée ou à une mise à jour ratée. La haute disponibilité n'aide pas ici : l'erreur est copiée aussitôt sur la secours.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr"
    },
    {
     "group": "Cloud SQL",
     "name": "Sauvegarde",
-    "what": "Automatique selon un calendrier, ou à la demande avant un risque.",
+    "what": "La copie d'un moment, selon un calendrier ou à la demande. Pour choisir l'instant exact, active la restauration PITR.",
     "more": "Les sauvegardes sont incrémentales. Fais-en une à la main avant une opération risquée. Pour une protection forte contre le rançongiciel, l'option avancée les range dans un coffre géré par Backup and DR, où personne ne peut les effacer avant la date.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups"
    },
@@ -3087,28 +3087,28 @@
    {
     "group": "Connexion",
     "name": "Cloud SQL Auth Proxy",
-    "what": "Un petit programme qui ouvre une connexion chiffrée, autorisée par IAM.",
+    "what": "Ouvre une connexion chiffrée, autorisée par IAM. Il ne crée pas de chemin réseau et ne regroupe pas les connexions.",
     "more": "Ni liste d'adresses IP ni certificat à gérer. Il ne crée pas de chemin réseau : si l'instance n'a qu'une IP privée, il doit tourner dans le réseau. Cloud Run sait se connecter à Cloud SQL sans que tu l'installes.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy"
    },
    {
     "group": "Connexion",
     "name": "Connexion avec IAM",
-    "what": "On entre dans la base avec son compte Google, sans mot de passe.",
+    "what": "On entre dans la base avec son identité Google, sans mot de passe. Auth Proxy, lui, protège le trajet jusqu'à l'instance.",
     "more": "Le jeton est court, et un départ de l'entreprise ferme l'accès. IAM ouvre la porte ; les droits sur les tables restent donnés dans la base avec GRANT. S'il faut garder un mot de passe, range-le dans Secret Manager.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication"
    },
    {
     "group": "Connexion",
     "name": "Regroupement de connexions",
-    "what": "Partage quelques connexions entre beaucoup de clients.",
+    "what": "Partage quelques connexions entre beaucoup de clients. Auth Proxy, malgré son nom, ne le fait pas.",
     "more": "Un service sans serveur qui passe à 500 instances peut épuiser les connexions de la base. Le regroupement géré de Cloud SQL (édition Enterprise Plus), ou PgBouncer, l'évite. Limite aussi le nombre d'instances de Cloud Run. À l'examen, l'indice est « too many connections » pendant un pic.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling"
    },
    {
     "group": "AlloyDB",
     "name": "Cluster AlloyDB",
-    "what": "Un PostgreSQL refait par Google : calcul et stockage séparés.",
+    "what": "Un PostgreSQL refait par Google, plus rapide, surtout en analyse. Il écrit dans une région ; pour écrire partout, prends Spanner.",
     "more": "Compatible avec PostgreSQL, plus rapide pour une grosse charge de transactions. À choisir quand Cloud SQL ne suffit plus mais que l'application doit rester en PostgreSQL. Il n'existe pas pour MySQL ni pour SQL Server.",
     "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
    },
@@ -3129,7 +3129,7 @@
    {
     "group": "Spanner",
     "name": "Instance Spanner",
-    "what": "Du SQL avec transactions, qui grandit en écriture sans limite pratique.",
+    "what": "Du SQL avec transactions, qui grandit en écriture et couvre plusieurs régions. Mais il faut adapter le schéma, à la différence de Cloud SQL.",
     "more": "Trois indices à l'examen : transactions fortes, volume d'écritures trop grand pour une machine, plusieurs régions. Des transactions fortes seules ne le justifient pas : Cloud SQL coûte moins et suffit. Le passage à Spanner demande de revoir le schéma, pas seulement de changer d'adresse.",
     "doc": "https://docs.cloud.google.com/spanner/docs/editions-overview"
    },
@@ -3164,14 +3164,14 @@
    {
     "group": "Migrer",
     "name": "Database Migration Service",
-    "what": "Copie une base vers Cloud SQL ou AlloyDB, puis suit les changements.",
+    "what": "Déplace une base vers Cloud SQL ou AlloyDB, une fois, avec peu d'arrêt. Datastream, lui, alimente l'analyse en continu.",
     "more": "À choisir pour une bascule avec très peu d'arrêt. Il accepte la même base (PostgreSQL vers PostgreSQL) ou un changement de moteur, comme Oracle vers PostgreSQL ; dans ce cas, prévois du temps pour convertir le schéma et le code.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
    {
     "group": "Migrer",
     "name": "Datastream",
-    "what": "Suit les changements d'une base et les envoie vers BigQuery ou un bucket.",
+    "what": "Envoie sans fin les changements d'une base vers BigQuery ou un bucket. Pour déménager la base, prends Database Migration Service.",
     "more": "Sans serveur, il lit le journal de la base source, donc la charge ajoutée reste faible. Sers-t'en pour analyser presque en direct les données d'une application. Pour déménager une base, prends plutôt Database Migration Service.",
     "doc": "https://docs.cloud.google.com/datastream/docs/overview"
    }
@@ -3345,7 +3345,7 @@
    {
     "group": "Bigtable",
     "name": "Instance et cluster Bigtable",
-    "what": "Une base clé-valeur pour des téraoctets, avec des réponses très rapides.",
+    "what": "Une base clé-valeur pour des téraoctets, très rapide, où l'on cherche par la clé. Pour des documents et une application mobile, prends Firestore.",
     "more": "Indices d'examen : capteurs, séries temporelles, historique de navigation, applications HBase, débit d'écriture énorme. Ajouter des nœuds augmente le débit d'autant. Mauvais choix pour des jointures, des transactions sur plusieurs lignes ou quelques gigaoctets.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/overview"
    },
@@ -3366,7 +3366,7 @@
    {
     "group": "Bigtable",
     "name": "Réplication Bigtable",
-    "what": "Plusieurs clusters gardent chacun une copie, dans d'autres zones ou régions.",
+    "what": "Des copies tenues à jour dans d'autres zones ou régions : une panne est couverte, pas une erreur. Pour une erreur, il faut une sauvegarde.",
     "more": "La copie est cohérente à terme : un autre cluster peut répondre avec une donnée un peu ancienne. Elle sert à survivre à une panne, à servir des utilisateurs éloignés et à séparer deux usages. Pour relire toujours sa propre écriture, envoie tout vers un seul cluster.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/replication-overview"
    },
@@ -3387,7 +3387,7 @@
    {
     "group": "Bigtable",
     "name": "Stockage SSD ou HDD",
-    "what": "Le type de disque des clusters. SSD sauf cas rare.",
+    "what": "SSD : rapide, le choix par défaut. HDD : moins cher, pour plus de 10 To lus rarement. On ne change pas après coup.",
     "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Le type se choisit à la création et ne se change plus : il faut créer une autre instance et y restaurer une sauvegarde.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd"
    },
@@ -3415,14 +3415,14 @@
    {
     "group": "Bigtable",
     "name": "Sauvegarde Bigtable",
-    "what": "La copie d'une table à un moment donné.",
+    "what": "La copie d'une table à un moment donné, contre une erreur humaine. La réplication, elle, recopie aussi l'erreur.",
     "more": "La réplication ne remplace pas une sauvegarde : une suppression par erreur est copiée partout. Restaurer crée une nouvelle table, puis on y dirige l'application. Copie de temps en temps une sauvegarde dans une autre région ou un autre projet.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/backups"
    },
    {
     "group": "Firestore",
     "name": "Document et collection",
-    "what": "Un document contient des champs. Une collection range des documents.",
+    "what": "L'unité de Firestore : un document contient des champs, une collection range des documents. Bigtable, lui, range des lignes sous une clé.",
     "more": "Pas de schéma imposé : deux documents peuvent avoir des champs différents. Un document reste petit : range une longue liste, comme les messages d'une discussion, dans une sous-collection. Les gros fichiers vont dans Cloud Storage, avec leur adresse dans le document.",
     "doc": "https://docs.cloud.google.com/firestore/native/docs/data-model"
    },
@@ -3478,14 +3478,14 @@
    {
     "group": "Memorystore",
     "name": "Memorystore for Valkey",
-    "what": "Un cache en mémoire géré. Le choix pour du neuf.",
+    "what": "Le cache en mémoire à prendre pour du neuf : découpé en fragments, ouvert. Memorystore for Redis reste pour l'existant.",
     "more": "Valkey est la suite libre de Redis : la plupart des applications Redis s'y connectent sans changement. En mode cluster, les données sont réparties en fragments, que l'on ajoute quand la charge monte. Prévois assez de fragments pour toutes tes clés.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview"
    },
    {
     "group": "Memorystore",
     "name": "Memorystore for Redis",
-    "what": "Le même service avec Redis. Niveau Basic ou Standard.",
+    "what": "Le même cache avec Redis. Basic : un seul nœud, sans secours. Standard : une copie prend le relais. Pour du neuf, prends Valkey.",
     "more": "Basic : un seul nœud, sans relais. Après une panne, le cache repart vide, ou du dernier snapshot s'ils sont activés. Standard : un réplica dans une autre zone prend le relais. On ne passe pas de l'un à l'autre : il faut exporter puis importer. À l'examen, un cache dont dépend la production demande Standard.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
    },
@@ -3670,14 +3670,14 @@
    {
     "group": "Stocker",
     "name": "Table partitionnée",
-    "what": "Découpée par date ou par nombre. Une requête ne lit que les morceaux utiles.",
+    "what": "Découpée par date ou par nombre : une requête ne lit que les morceaux utiles, et le coût se connaît d'avance. Le clustering trie à l'intérieur.",
     "more": "Premier geste pour réduire la facture : partitionne sur la date que les requêtes filtrent. Oblige même à filtrer, pour qu'une requête distraite ne lise pas tout. Une durée de vie efface seule les vieilles partitions.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
    },
    {
     "group": "Stocker",
     "name": "Table regroupée (clustering)",
-    "what": "Trie les données selon les colonnes que tu filtres souvent.",
+    "what": "Trie les données selon les colonnes filtrées, même à beaucoup de valeurs. Elle complète le partitionnement, qui découpe.",
     "more": "Elle complète la partition : date d'abord, puis client ou pays. Utile aussi pour une colonne qui a beaucoup de valeurs différentes. L'économie n'est pas connue avant l'exécution, à la différence d'une partition.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/clustered-tables"
    },
@@ -3698,28 +3698,28 @@
    {
     "group": "Interroger et payer",
     "name": "Paiement à la demande",
-    "what": "Tu paies le volume lu par chaque requête.",
+    "what": "Tu paies le volume lu par chaque requête : usage irrégulier. Pour un usage fort et stable, prends une édition.",
     "more": "Bon choix pour un usage irrégulier ou un début. LIMIT ne réduit pas la facture d'une table non regroupée : c'est la quantité lue qui compte. Choisis tes colonnes au lieu de SELECT *. Fixe un quota quotidien par personne ou par projet : c'est le vrai frein.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
    },
    {
     "group": "Interroger et payer",
     "name": "Édition et réservation",
-    "what": "Tu paies une capacité de calcul, avec un plafond, au lieu du volume lu.",
+    "what": "Tu paies une capacité de calcul, avec un plafond : usage fort et budget prévisible. À la demande, tu paies le volume lu.",
     "more": "À choisir quand la facture doit être prévisible ou que l'usage est lourd et régulier. L'autoscaling ajoute des slots jusqu'à ton plafond. Donne une réservation à la production et une autre aux essais : les essais ne ralentissent plus la production.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/editions-intro"
    },
    {
     "group": "Interroger et payer",
     "name": "Vue matérialisée",
-    "what": "Un résultat calculé d'avance et tenu à jour.",
+    "what": "Un résultat calculé d'avance et tenu à jour, pour aller plus vite. La vue autorisée sert, elle, à limiter l'accès.",
     "more": "Utile pour un même total demandé toute la journée. BigQuery peut s'en servir seul, même si la requête vise la table d'origine. Une vue simple, elle, refait tout le calcul à chaque fois.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/materialized-views-intro"
    },
    {
     "group": "Interroger et payer",
     "name": "BI Engine",
-    "what": "Garde en mémoire les données des tableaux de bord.",
+    "what": "Garde en mémoire les données des tableaux de bord, sans rien changer au SQL. La vue matérialisée enregistre, elle, un résultat précis.",
     "more": "À choisir quand des tableaux de bord doivent répondre très vite à beaucoup de personnes. Les requêtes ne changent pas. Combine-le avec des partitions, pour ne garder en mémoire que la période affichée.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro"
    },
@@ -3733,21 +3733,21 @@
    {
     "group": "Partager et protéger",
     "name": "Vue autorisée",
-    "what": "Montre une partie des données sans ouvrir la table d'origine.",
+    "what": "Montre le résultat d'une requête sans ouvrir la table d'origine. Pour filtrer dans la table même, prends la sécurité par ligne ou colonne.",
     "more": "Les lecteurs ont droit à la vue, pas à la table. Place la vue dans un autre jeu de données que la source. Utile pour donner un total par région sans montrer chaque vente.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/authorized-views"
    },
    {
     "group": "Partager et protéger",
     "name": "Sécurité par colonne",
-    "what": "Une étiquette sur une colonne décide qui peut la lire.",
+    "what": "Une étiquette décide qui peut lire une colonne, comme un salaire. La sécurité par ligne choisit, elle, quelles lignes on voit.",
     "more": "Classe les colonnes par sensibilité, puis donne le droit par étiquette. Avec le masquage, les autres voient une valeur cachée au lieu d'une erreur. Une seule table sert ainsi à plusieurs équipes, sans copie.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro"
    },
    {
     "group": "Partager et protéger",
     "name": "Sécurité par ligne",
-    "what": "Chaque groupe ne voit que ses lignes.",
+    "what": "Chaque groupe ne voit que ses lignes, comme son pays. La sécurité par colonne cache, elle, un champ entier.",
     "more": "Exemple : l'équipe France ne voit que les ventes de France. La règle s'applique à toute requête sur la table. Attention au piège : dès qu'une règle existe, un utilisateur sans règle ne voit plus aucune ligne.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro"
    },
@@ -3761,28 +3761,28 @@
    {
     "group": "Lac de données",
     "name": "Table BigLake",
-    "what": "Une table BigQuery posée sur des fichiers qui restent dans un bucket.",
+    "what": "Une table BigQuery posée sur des fichiers d'un bucket, avec des droits fins. BigQuery Omni, lui, lit chez AWS ou Azure.",
     "more": "L'utilisateur a droit à la table, pas au bucket : les droits par ligne et par colonne marchent aussi. À choisir quand plusieurs outils, comme Spark et BigQuery, lisent les mêmes fichiers. Une table BigQuery ordinaire reste en général plus rapide.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/biglake-intro"
    },
    {
     "group": "Lac de données",
     "name": "BigQuery Omni",
-    "what": "Interroge des données restées dans Amazon S3 ou Azure.",
+    "what": "Interroge des données restées dans Amazon S3 ou Azure, sans les déplacer. Pour un bucket Google, une table BigLake suffit.",
     "more": "Le calcul a lieu dans l'autre cloud : on évite de tout transférer. À l'examen, « analyser des données S3 sans les déplacer » mène ici. Si les données doivent venir pour de bon, planifie une copie.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/omni-introduction"
    },
    {
     "group": "Résister",
     "name": "Voyage dans le temps",
-    "what": "Lit ou restaure une table comme elle était il y a quelques jours.",
+    "what": "Relit une table telle qu'elle était il y a quelques jours : contre une erreur. Il ne protège pas d'une panne de région.",
     "more": "C'est la réparation la plus simple après une suppression ou une mise à jour ratée. Au-delà, compte sur un snapshot de table ou un export. En dernier recours, le support de Google peut rendre une donnée pendant sept jours de plus. Réduire la fenêtre baisse le coût d'une table souvent réécrite, si tu paies le stockage physique.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/time-travel"
    },
    {
     "group": "Résister",
     "name": "Reprise après sinistre gérée",
-    "what": "Copie les données et réserve le calcul dans une autre région.",
+    "what": "Copie les données et réserve le calcul dans une autre région : contre une panne. Contre une erreur, c'est le voyage dans le temps.",
     "more": "Il faut l'édition Enterprise Plus. La bascule forcée est immédiate mais peut perdre les dernières données ; la bascule douce attend la fin de la copie. Une zone multirégionale seule ne donne pas cette protection.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery"
    },
@@ -3982,28 +3982,28 @@
    {
     "group": "Pub/Sub",
     "name": "Abonnement push ou pull",
-    "what": "Push : Pub/Sub appelle ton service. Pull : ton service vient chercher.",
+    "what": "Push : Pub/Sub appelle ton service, idéal pour Cloud Run. Pull : ton service vient chercher à son rythme, pour un gros débit.",
     "more": "Push convient à Cloud Run : rien ne tourne sans message. Pull convient à un gros débit ou à un traitement qui règle son propre rythme. Dans les deux cas, un message non confirmé à temps revient.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/subscriber"
    },
    {
     "group": "Pub/Sub",
     "name": "Abonnement d'export",
-    "what": "Écrit les messages dans BigQuery ou Cloud Storage, sans code.",
+    "what": "Écrit les messages dans BigQuery ou Cloud Storage, sans code. Pour les transformer en route, prends Dataflow.",
     "more": "C'est la réponse la plus simple quand rien n'est à transformer. Un message au mauvais format peut partir vers un sujet de rebut. Dès qu'il faut dédoublonner, enrichir ou regrouper, passe à Dataflow.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
    },
    {
     "group": "Pub/Sub",
     "name": "Clé d'ordre",
-    "what": "Livre dans l'ordre les messages qui portent la même clé.",
+    "what": "Garde l'ordre des messages de même clé. Elle n'évite pas les doublons : c'est le rôle de la livraison unique.",
     "more": "Prends le numéro de client ou de commande : l'ordre compte pour chacun, pas pour tous ensemble. Une seule clé pour tout limiterait le débit. Publie les messages d'une clé dans la même région. Un message bloqué retient les suivants de sa clé.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/ordering"
    },
    {
     "group": "Pub/Sub",
     "name": "Livraison unique",
-    "what": "Un message confirmé n'est plus livré à nouveau.",
+    "what": "Un message confirmé n'est plus livré à nouveau. Elle ne garantit pas l'ordre, à la différence de la clé d'ordre.",
     "more": "Elle existe pour un abonnement pull, dans une région. Elle ne supprime pas le doublon créé par l'émetteur qui publie deux fois. Le plus sûr reste un traitement qui peut être refait sans dégât.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery"
    },
@@ -4031,14 +4031,14 @@
    {
     "group": "Pub/Sub",
     "name": "Managed Service for Apache Kafka",
-    "what": "Un cluster Kafka géré, pour garder les applications Kafka.",
+    "what": "Un vrai Kafka géré, pour garder tes applications Kafka. Pour du neuf, Pub/Sub est plus simple : aucun cluster.",
     "more": "À choisir quand le code et les outils dépendent de Kafka et que l'énoncé demande peu de changements. Pour du neuf, Pub/Sub est plus simple : pas de cluster ni de partitions à dimensionner.",
     "doc": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview"
    },
    {
     "group": "Traiter",
     "name": "Pipeline Dataflow",
-    "what": "Du code Apache Beam, le même pour un flux et pour des lots.",
+    "what": "Du code Apache Beam, sans serveur, pour un flux ou des lots. Si tu as déjà du Spark ou du Hadoop, prends le service Spark.",
     "more": "Google crée les machines, en ajoute et rééquilibre le travail. Chaque donnée est traitée une seule fois par défaut. À l'examen, « flux », « fenêtres », « données en retard » ou « Beam » mènent ici.",
     "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
    },
@@ -4059,56 +4059,56 @@
    {
     "group": "Traiter",
     "name": "Managed Service for Apache Spark",
-    "what": "Spark et Hadoop gérés. Ancien nom : Dataproc.",
+    "what": "Pour reprendre du Spark ou du Hadoop existant sans le réécrire. Pour du neuf, surtout en flux, prends Dataflow. Ancien nom : Dataproc.",
     "more": "À choisir pour déplacer des traitements Spark ou Hadoop en changeant peu de code. Crée un cluster par traitement, puis supprime-le, et garde les données dans Cloud Storage plutôt que dans HDFS. Le mode sans serveur évite même le cluster.",
     "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
    },
    {
     "group": "Traiter",
     "name": "Cloud Data Fusion",
-    "what": "Des flux de données dessinés à la souris, avec des connecteurs.",
+    "what": "Des flux de données dessinés à la souris, avec des connecteurs. Dataflow et Spark demandent, eux, d'écrire du code.",
     "more": "À choisir pour une équipe qui n'écrit pas de code et relie beaucoup de sources sur site et dans le cloud. Si l'équipe préfère le SQL dans BigQuery, Dataform coûte moins à faire vivre.",
     "doc": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview"
    },
    {
     "group": "Enchaîner",
     "name": "Managed Service for Apache Airflow",
-    "what": "Airflow géré, pour des chaînes de données complexes. Ancien nom : Cloud Composer.",
+    "what": "Airflow géré, pour des chaînes de données longues et complexes. Pour quelques appels, Workflows coûte moins. Ancien nom : Cloud Composer.",
     "more": "Des dizaines d'étapes, des dépendances, des reprises à une date passée : c'est son terrain. Un environnement tourne en permanence, donc coûte même au repos. Pour quelques appels d'API, Workflows suffit.",
     "doc": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview"
    },
    {
     "group": "Enchaîner",
     "name": "Workflows",
-    "what": "Appelle des services dans l'ordre, sans serveur.",
+    "what": "Appelle des services dans l'ordre, sans serveur, payé à l'étape. Pour des chaînes de données complexes, prends Airflow.",
     "more": "Il gère les erreurs, les attentes et les choix. Rien à payer au repos. À choisir pour enchaîner Cloud Run et des API, par exemple une commande avec paiement, stock et envoi. Prévois les étapes d'annulation si l'une échoue.",
     "doc": "https://docs.cloud.google.com/workflows/docs/overview"
    },
    {
     "group": "Enchaîner",
     "name": "Cloud Tasks",
-    "what": "Une file de tâches vers un service précis, à un rythme choisi.",
+    "what": "Ton code envoie une tâche à un service précis, à un rythme choisi. Pub/Sub, lui, diffuse à tous les abonnés.",
     "more": "L'émetteur choisit le destinataire, le moment et le débit. À choisir pour protéger une API lente ou programmer un appel dans une heure. Pub/Sub, lui, diffuse un événement à plusieurs receveurs que l'émetteur ne connaît pas.",
     "doc": "https://docs.cloud.google.com/tasks/docs/dual-overview"
    },
    {
     "group": "Enchaîner",
     "name": "Eventarc",
-    "what": "Envoie un événement de Google Cloud vers ton service.",
+    "what": "Réagit à un événement de Google Cloud et appelle ton service. Cloud Scheduler, lui, réagit à l'heure.",
     "more": "Un fichier arrive, une table change, une action est notée dans les journaux d'audit : Eventarc appelle Cloud Run ou lance Workflows. Il évite d'écrire le branchement soi-même, et parle un format standard, CloudEvents.",
     "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
    },
    {
     "group": "Enchaîner",
     "name": "Cloud Scheduler",
-    "what": "Lance une action à heure fixe, comme cron.",
+    "what": "Lance une action à heure fixe, comme cron. Eventarc, lui, attend un événement.",
     "more": "Il appelle une adresse HTTP ou publie un message. Bon choix pour un job Cloud Run chaque nuit. Il ne connaît pas les dépendances entre étapes : pour cela, il lance un Workflows ou une chaîne Airflow.",
     "doc": "https://docs.cloud.google.com/scheduler/docs/overview"
    },
    {
     "group": "Traiter",
     "name": "Chargement ELT ou ETL",
-    "what": "Transformer après le chargement, ou avant.",
+    "what": "ELT : charger puis transformer dans BigQuery, le plus simple. ETL : transformer avant, par exemple pour masquer des données.",
     "more": "ELT : charge le brut dans BigQuery, puis transforme en SQL. Simple, et l'original reste disponible. ETL : transforme avant avec Dataflow, utile s'il faut masquer des données sensibles avant qu'elles arrivent.",
     "doc": "https://docs.cloud.google.com/dataform/docs/overview"
    }
@@ -4281,7 +4281,7 @@
    {
     "group": "Modèles génératifs",
     "name": "Gemini",
-    "what": "La famille de modèles de Google : texte, image, son, vidéo, code.",
+    "what": "Le modèle de Google : texte, image, son, vidéo, code. Gemini Enterprise est l'assistant prêt à l'emploi bâti dessus.",
     "more": "Les petits modèles sont rapides et peu chers, les grands raisonnent mieux. Les noms changent vite : retiens l'idée. Commence par la plus petite qui réussit tes tests. Pour des demandes répétées avec le même long document, le cache réduit le prix.",
     "doc": "https://docs.cloud.google.com/gemini/platform/models/beginners-guide"
    },
@@ -4295,28 +4295,28 @@
    {
     "group": "Modèles génératifs",
     "name": "Ancrage (grounding)",
-    "what": "Relie la réponse à une source vérifiable.",
+    "what": "Relie la réponse à une source à jour, sans changer le modèle. L'ajustement, lui, change le style ou la tâche, pas les faits.",
     "more": "La source peut être Google Search, pour l'actualité, ou tes documents. Cela réduit les réponses inventées sans les supprimer : montre les sources à l'utilisateur. C'est le premier geste quand un assistant « invente ».",
     "doc": "https://docs.cloud.google.com/gemini/platform/models/tools/grounding"
    },
    {
     "group": "Modèles génératifs",
     "name": "Ajustement (tuning)",
-    "what": "Entraîne un peu plus un modèle avec tes exemples.",
+    "what": "Entraîne un peu plus un modèle avec tes exemples : ton, format, tâche. Pour des faits à jour, prends l'ancrage.",
     "more": "Il apprend un style, un format ou un tri particulier. Il n'est pas fait pour apporter des faits qui changent : pour cela, prends la recherche dans les documents. Ordre d'essai : bonne consigne, puis exemples, puis documents, puis ajustement.",
     "doc": "https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning"
    },
    {
     "group": "Modèles génératifs",
     "name": "Débit réservé",
-    "what": "Un abonnement qui garantit la capacité d'un modèle.",
+    "what": "Garantit la capacité d'un modèle, par abonnement : trafic fort en direct. Le traitement par lots vise, lui, le prix.",
     "more": "À choisir pour une application en direct au trafic lourd et régulier, qui ne doit pas recevoir de refus. Le prix devient fixe. Pour un usage variable, garde le paiement à l'usage ; pour un travail de nuit, les lots.",
     "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput"
    },
    {
     "group": "Modèles génératifs",
     "name": "Traitement par lots",
-    "what": "Envoie des milliers de demandes d'un coup, à moitié prix.",
+    "what": "Des milliers de demandes en différé, à moitié prix. Pour des réponses en direct, garde un appel normal ou un débit réservé.",
     "more": "Résumer un an de tickets, classer un catalogue, traduire des fiches. Les entrées et les résultats sont dans Cloud Storage ou BigQuery. À éviter dès qu'une personne attend la réponse.",
     "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference"
    },
@@ -4330,21 +4330,21 @@
    {
     "group": "Agents et recherche",
     "name": "Moteur RAG",
-    "what": "Cherche dans tes documents et donne les bons extraits au modèle.",
+    "what": "Cherche dans tes documents pour ton propre code, avec tes réglages. Agent Search, lui, est un moteur déjà fini.",
     "more": "Les documents sont découpés, indexés, puis retrouvés par le sens. Respecte les droits : un employé ne doit pas lire par l'assistant ce qu'il ne peut pas ouvrir. Mauvaises réponses ? Regarde d'abord les extraits trouvés, pas le modèle.",
     "doc": "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview"
    },
    {
     "group": "Agents et recherche",
     "name": "Recherche vectorielle",
-    "what": "Trouve ce qui se ressemble par le sens, parmi des millions d'éléments.",
+    "what": "La brique de base : trouve les vecteurs proches parmi des millions. Le moteur RAG y ajoute le découpage et la lecture des documents.",
     "more": "Produits proches, images voisines, passages utiles. Si tes données sont déjà dans AlloyDB, Cloud SQL, Spanner ou BigQuery, leur recherche vectorielle évite un système de plus. Garde Vector Search pour les très gros volumes à faible latence.",
     "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/overview"
    },
    {
     "group": "Agents et recherche",
     "name": "Agent Search",
-    "what": "Un moteur de recherche tout prêt sur ton site ou tes documents. Ancien nom : Vertex AI Search.",
+    "what": "Un moteur de recherche fini, sur ton site ou tes documents. Pour tout régler toi-même, prends le moteur RAG. Ancien nom : Vertex AI Search.",
     "more": "À choisir quand l'énoncé veut une recherche de qualité, vite, sans spécialiste de l'IA. Il donne aussi une réponse rédigée et des recommandations. Pour régler chaque étape toi-même, prends plutôt le moteur RAG.",
     "doc": "https://docs.cloud.google.com/generative-ai-app-builder/docs"
    },
@@ -4358,28 +4358,28 @@
    {
     "group": "Agents et recherche",
     "name": "Gemini Enterprise",
-    "what": "L'assistant pour les employés, relié aux outils de l'entreprise.",
+    "what": "L'assistant fini, pour les employés, relié aux outils de l'entreprise. Gemini est le modèle que ton code appelle.",
     "more": "Il cherche dans les documents, les messages et les logiciels reliés par des connecteurs, sans écrire de code. À choisir pour l'usage interne. Pour une fonction dans ton propre produit, appelle Gemini par son API.",
     "doc": "https://docs.cloud.google.com/gemini/enterprise/docs"
    },
    {
     "group": "Apprentissage automatique",
     "name": "API prête à l'emploi",
-    "what": "Vision, parole, traduction, langage : un appel, aucun entraînement.",
+    "what": "Vision, parole, traduction, langage : un appel, aucun entraînement. Si tes catégories sont propres à toi, prends AutoML.",
     "more": "La réponse la plus simple pour lire une image, transcrire un appel ou traduire un texte. N'entraîne un modèle que si le besoin est particulier, comme reconnaître tes propres pièces défectueuses.",
     "doc": "https://docs.cloud.google.com/vision/docs"
    },
    {
     "group": "Apprentissage automatique",
     "name": "Document AI",
-    "what": "Lit des factures, formulaires et contrats et en sort des champs.",
+    "what": "Lit des factures et formulaires et en sort des champs nommés. L'API Vision, elle, rend le texte sans les champs.",
     "more": "Il va plus loin qu'une simple lecture de texte : il sait que ce nombre est le total. Prévois une relecture humaine quand la confiance est faible. Bon premier projet d'IA : gain clair et résultat facile à vérifier.",
     "doc": "https://docs.cloud.google.com/document-ai/docs/overview"
    },
    {
     "group": "Apprentissage automatique",
     "name": "AutoML et entraînement sur mesure",
-    "what": "AutoML crée un modèle depuis tes données. Sur mesure : tu écris le code.",
+    "what": "AutoML crée un modèle depuis tes données, sans code. Sur mesure : tu écris le code, pour un contrôle total.",
     "more": "Ordre à suivre : API prête, puis BigQuery ML ou AutoML, puis sur mesure. Chaque étape demande plus de données, de compétences et d'entretien. Le sur mesure se lance dans un conteneur, avec GPU ou TPU, payés seulement pendant l'entraînement.",
     "doc": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview"
    },
@@ -4407,7 +4407,7 @@
    {
     "group": "Matériel et sécurité",
     "name": "GPU ou TPU",
-    "what": "Des puces pour l'IA. La TPU vient de Google.",
+    "what": "GPU : le plus souple, pour tout logiciel. TPU, de Google : pour de grands modèles en JAX, TensorFlow ou PyTorch.",
     "more": "TPU : gros modèles faits de calculs de matrices, avec JAX, PyTorch ou TensorFlow. GPU : plus universel, code existant ou opérations particulières. Pour un petit modèle, un processeur ordinaire suffit. Spot réduit le coût d'un entraînement qui sauve son avancement.",
     "doc": "https://docs.cloud.google.com/tpu/docs/intro-to-tpu"
    },
@@ -4600,14 +4600,14 @@
    {
     "group": "Observer",
     "name": "Cloud Monitoring",
-    "what": "Métriques, tableaux de bord et alertes, sans rien installer pour la plupart des services.",
+    "what": "Métriques, tableaux de bord et alertes : dit qu'il y a un problème. Trace et Profiler aident, eux, à trouver où.",
     "more": "Une portée de métriques permet de voir plusieurs projets dans un seul tableau de bord. Pour la mémoire et l'espace disque occupé d'une VM, il faut l'agent Ops. Tes propres métriques, comme le nombre de commandes, valent souvent mieux que le processeur.",
     "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
    },
    {
     "group": "Observer",
     "name": "Règle d'alerte",
-    "what": "Une condition, une durée et qui prévenir.",
+    "what": "Une condition, une durée et qui prévenir, sur tes propres mesures. Pour un incident de Google, regarde l'état personnalisé des services.",
     "more": "Chaque alerte doit demander une action et dire laquelle, avec un lien vers la procédure. Sinon, c'est un tableau de bord. Une condition d'absence de données repère un service qui n'envoie plus rien. Trop d'alertes finissent ignorées.",
     "doc": "https://docs.cloud.google.com/monitoring/alerts"
    },
@@ -4621,21 +4621,21 @@
    {
     "group": "Observer",
     "name": "Cloud Trace",
-    "what": "Suit une demande à travers les services et montre où part le temps.",
+    "what": "Suit une demande à travers les services : quel service est lent ? Profiler regarde, lui, à l'intérieur du code.",
     "more": "Premier outil quand une application en plusieurs services est lente et que personne ne sait laquelle. Il lit le format ouvert OpenTelemetry. Il dit quel service attend ; Cloud Profiler dit ensuite quelle fonction du code consomme.",
     "doc": "https://docs.cloud.google.com/trace/docs/overview"
    },
    {
     "group": "Observer",
     "name": "Cloud Profiler",
-    "what": "Montre quelle partie du code consomme processeur et mémoire.",
+    "what": "Montre quelle fonction du code consomme processeur et mémoire. Trace, lui, compare les services entre eux.",
     "more": "Il tourne en production avec un très faible surcoût. À choisir quand la facture ou la lenteur vient du calcul lui-même. Il compare aussi deux versions, utile après un déploiement qui ralentit tout.",
     "doc": "https://docs.cloud.google.com/profiler/docs/about-profiler"
    },
    {
     "group": "Observer",
     "name": "Error Reporting",
-    "what": "Regroupe les erreurs identiques et prévient à la première.",
+    "what": "Regroupe les erreurs identiques et prévient à la première. Une règle d'alerte, elle, attend qu'un seuil soit passé.",
     "more": "Mille lignes de journal deviennent une seule erreur, avec le nombre de personnes touchées et la date d'apparition. Compare cette date avec ton dernier déploiement : c'est souvent la réponse.",
     "doc": "https://docs.cloud.google.com/error-reporting/docs"
    },
@@ -4656,28 +4656,28 @@
    {
     "group": "Observer",
     "name": "État personnalisé des services",
-    "what": "Dit si un incident de Google touche tes projets.",
+    "what": "Dit si un incident de Google touche tes projets. Les règles d'alerte, elles, surveillent ton application.",
     "more": "À regarder tôt dans un incident : cela évite de chercher dans ton code une panne qui n'est pas la tienne. Tu peux en faire une alerte. Il ne remplace pas tes propres mesures : beaucoup de pannes viennent de nos changements.",
     "doc": "https://docs.cloud.google.com/service-health/docs/overview"
    },
    {
     "group": "Journaux",
     "name": "Bucket de journaux",
-    "what": "L'endroit où Cloud Logging garde les journaux, dans une région.",
+    "what": "L'endroit où Cloud Logging garde les journaux, dans une région. Le récepteur est ce qui les y envoie, ou ailleurs.",
     "more": "Le bucket _Required garde les actions d'administration, sans réglage possible. _Default garde le reste. Pour une norme, crée ton bucket dans la bonne région, fixe la durée et verrouille-le. La région ne se change plus ensuite.",
     "doc": "https://docs.cloud.google.com/logging/docs/buckets"
    },
    {
     "group": "Journaux",
     "name": "Récepteur de journaux",
-    "what": "Copie les journaux choisis vers une autre destination.",
+    "what": "Copie les journaux choisis vers un bucket, BigQuery ou Pub/Sub. Le filtre d'exclusion, lui, les jette.",
     "more": "BigQuery pour analyser, Cloud Storage pour archiver, Pub/Sub pour un outil externe, un autre bucket pour centraliser. Agrégé, au niveau de l'organisation, il prend tous les projets, même futurs. Donne à son compte le droit d'écrire dans la destination : oubli classique.",
     "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
    },
    {
     "group": "Journaux",
     "name": "Filtre d'exclusion",
-    "what": "Jette des journaux sans valeur avant de les payer.",
+    "what": "Jette des journaux sans valeur avant de les payer. Ils sont perdus, sauf si un autre récepteur les garde.",
     "more": "Bon candidat : les contrôles de santé réussis. Garde un échantillon plutôt que de tout jeter. Ce qui est exclu d'un récepteur est perdu pour lui, mais un autre récepteur peut encore le prendre. Les journaux d'administration ne s'excluent pas.",
     "doc": "https://docs.cloud.google.com/logging/docs/routing/overview"
    },
@@ -4691,21 +4691,21 @@
    {
     "group": "Fiabilité",
     "name": "Indicateur (SLI)",
-    "what": "Une mesure de ce que vit l'utilisateur : part des demandes réussies ou rapides.",
+    "what": "La mesure : part des demandes réussies ou rapides. Le SLO est la cible fixée pour elle.",
     "more": "Il se mesure au plus près de l'utilisateur, par exemple au répartiteur de charge. Le processeur n'est pas un bon indicateur : il peut être haut sans gêner personne. Choisis-en deux ou trois, pas vingt.",
     "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
    },
    {
     "group": "Fiabilité",
     "name": "Objectif (SLO)",
-    "what": "La cible fixée pour un indicateur, sur une période.",
+    "what": "La cible interne pour un indicateur, sur une période. Le SLA, lui, est un contrat avec le client, souvent moins strict.",
     "more": "Exemple : 99,9 % des demandes réussies sur 28 jours. Il est plus strict que le contrat signé avec le client (SLA), pour avoir le temps de réagir. 100 % n'est jamais une bonne cible : elle interdit tout changement.",
     "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
    },
    {
     "group": "Fiabilité",
     "name": "Budget d'erreur",
-    "what": "Ce qu'il reste d'erreurs permises avant de manquer l'objectif.",
+    "what": "Ce que l'objectif laisse d'erreurs permises. Épuisé, on arrête les nouveautés pour stabiliser.",
     "more": "Il met d'accord ceux qui livrent et ceux qui exploitent : tant qu'il en reste, on livre ; s'il est vide, on répare d'abord. L'alerte suit sa vitesse de consommation : très rapide, on réveille ; lente, on ouvre un ticket.",
     "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
    },
@@ -4733,7 +4733,7 @@
    {
     "group": "Reprise après sinistre",
     "name": "Secours froid, tiède ou chaud",
-    "what": "Rien ne tourne, un peu tourne, ou tout tourne déjà ailleurs.",
+    "what": "Froid : rien ne tourne, reprise lente, peu cher. Tiède : une petite copie tourne. Chaud : tout tourne déjà, reprise immédiate, cher.",
     "more": "Froid : on recrée depuis le code et les sauvegardes, en heures. Tiède : une version réduite, en minutes. Chaud : deux régions actives, presque sans arrêt. L'infrastructure écrite en code rend le secours froid crédible.",
     "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
    }
@@ -4904,7 +4904,7 @@
    {
     "group": "Construire",
     "name": "Cloud Build",
-    "what": "Construit et teste ton code dans des conteneurs, sans serveur.",
+    "what": "Construit et teste ton code. Pour livrer d'un environnement au suivant, c'est Cloud Deploy.",
     "more": "Chaque étape est un conteneur, décrit dans un fichier du dépôt. Un déclencheur le lance à chaque changement. Donne-lui un compte de service aux droits réduits : c'est une cible de choix, car il peut écrire en production.",
     "doc": "https://docs.cloud.google.com/build/docs/overview"
    },
@@ -4918,14 +4918,14 @@
    {
     "group": "Construire",
     "name": "Artifact Registry",
-    "what": "Range images et paquets, et cherche leurs failles.",
+    "what": "Range tes images et paquets, et cherche leurs failles. Le dépôt distant y garde, lui, une copie de ceux du public.",
     "more": "Il remplace Container Registry. Garde les droits par dépôt : développement, production. Une règle de nettoyage efface les vieilles images. Désigne une image par son empreinte, pas par « latest » : une étiquette peut changer de contenu.",
     "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
    },
    {
     "group": "Construire",
     "name": "Dépôt distant",
-    "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI.",
+    "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI. Un dépôt ordinaire contient, lui, tes propres paquets.",
     "more": "Si la source publique tombe, tes constructions continuent. Les paquets sont aussi analysés. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
     "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview"
    },
@@ -4939,14 +4939,14 @@
    {
     "group": "Livrer",
     "name": "Cloud Deploy",
-    "what": "Fait passer une version d'un environnement au suivant, dans l'ordre.",
+    "what": "Fait passer une version déjà construite d'un environnement au suivant, avec accord et retour. Cloud Build, lui, la construit.",
     "more": "Il sait livrer sur GKE et Cloud Run, demander une approbation, faire un canari et revenir en arrière. Cloud Build construit, Cloud Deploy livre. À l'examen, « promotion entre environnements » et « approbation » mènent ici.",
     "doc": "https://docs.cloud.google.com/deploy/docs/overview"
    },
    {
     "group": "Livrer",
     "name": "Déploiement canari",
-    "what": "La nouvelle version reçoit d'abord une petite part du trafic.",
+    "what": "Une petite part du trafic va d'abord vers la nouvelle version. Le drapeau, lui, choisit qui voit une fonction, sans redéployer.",
     "more": "Compare ses erreurs et sa latence avec l'ancienne avant d'élargir. À choisir quand un défaut coûterait cher mais ne se voit qu'avec de vrais utilisateurs. Les deux versions tournent ensemble : elles doivent accepter la même base de données.",
     "doc": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary"
    },
@@ -4960,7 +4960,7 @@
    {
     "group": "Livrer",
     "name": "Drapeau de fonctionnalité",
-    "what": "Livre le code éteint, puis l'allume pour quelques-uns.",
+    "what": "Livre le code éteint, puis l'allume pour quelques-uns. Le canari, lui, porte sur toute la version, pas une fonction.",
     "more": "Il sépare la livraison de l'ouverture au public. On coupe une fonction fautive sans redéployer. Retire les vieux drapeaux, sinon le code devient illisible.",
     "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
    },
@@ -4974,21 +4974,21 @@
    {
     "group": "Infrastructure en code",
     "name": "Terraform",
-    "what": "Décrit l'infrastructure dans des fichiers et l'applique.",
+    "what": "Décrit l'infrastructure dans des fichiers, et c'est toi qui le lances et gardes l'état. Infrastructure Manager s'en charge pour toi.",
     "more": "Le plan montre ce qui va changer avant de le faire. Garde l'état dans un bucket Cloud Storage avec versions, jamais dans Git : il contient parfois des secrets. Un état par environnement limite les dégâts d'une erreur.",
     "doc": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
    },
    {
     "group": "Infrastructure en code",
     "name": "Infrastructure Manager",
-    "what": "Exécute Terraform pour toi, et garde l'historique.",
+    "what": "Exécute ton Terraform dans Google Cloud, et garde l'état et l'historique. Les fichiers restent du Terraform.",
     "more": "Google lance le plan, l'applique avec un compte de service et garde l'état. À choisir pour ne pas entretenir un serveur Terraform. Il sert l'infrastructure, pas la livraison des applications.",
     "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
    },
    {
     "group": "Infrastructure en code",
     "name": "Config Connector",
-    "what": "Crée des ressources Google Cloud depuis Kubernetes.",
+    "what": "Crée des ressources Google Cloud depuis Kubernetes, et corrige les écarts en continu. Pour une équipe sans Kubernetes, prends Terraform.",
     "more": "Une base Cloud SQL se déclare comme un pod, et Kubernetes corrige tout écart. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
     "doc": "https://docs.cloud.google.com/config-connector/docs/overview"
    },
@@ -5009,14 +5009,14 @@
    {
     "group": "API",
     "name": "Apigee",
-    "what": "La gestion complète d'API : sécurité, quotas, portail, mesure.",
+    "what": "La gestion complète d'API : quotas, portail, facturation, transformation. Pour protéger simplement quelques services, API Gateway suffit.",
     "more": "À choisir pour des API ouvertes à des partenaires ou vendues, ou pour mettre une façade moderne devant un système ancien. Il change les formats, garde des réponses en cache et ouvre un portail aux développeurs. Pour quelques API simples, c'est trop d'outil.",
     "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
    },
    {
     "group": "API",
     "name": "API Gateway",
-    "what": "Une porte d'entrée simple et sans serveur devant Cloud Run ou des fonctions.",
+    "what": "Une porte simple et sans serveur devant Cloud Run ou des fonctions. Pour un portail ou la vente d'API, prends Apigee.",
     "more": "Il vérifie une clé ou un jeton à partir d'un fichier OpenAPI. À choisir pour quelques API internes ou mobiles, sans portail ni facturation. Il sait compter un quota par projet client. Si l'énoncé parle de portail, d'offres, de vente ou de formats à traduire, prends Apigee.",
     "doc": "https://docs.cloud.google.com/api-gateway/docs/about-api-gateway"
    },
@@ -5208,21 +5208,21 @@
    {
     "group": "Préparer",
     "name": "Déplacer à l'identique (rehost)",
-    "what": "On déplace la VM telle quelle.",
+    "what": "On déplace la VM telle quelle : le plus rapide, mais peu d'économies ensuite. Replatform change déjà quelques pièces.",
     "more": "Le plus rapide et le moins risqué au départ. À choisir quand un bail finit bientôt ou que le code ne peut pas changer. L'application ne profite pas encore du cloud : prévois une étape d'amélioration après, sinon la facture déçoit.",
     "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
    },
    {
     "group": "Préparer",
     "name": "Déplacer et améliorer (replatform)",
-    "what": "On change quelques pièces, sans réécrire.",
+    "what": "On change quelques pièces, comme la base pour Cloud SQL, sans réécrire le code. Refactor, lui, change l'architecture.",
     "more": "Exemple : la base passe dans Cloud SQL et l'application dans un conteneur. Le bon milieu quand l'équipe veut moins d'exploitation tout de suite. À l'examen, « peu de changements de code » et « service géré » mènent ici.",
     "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
    },
    {
     "group": "Préparer",
     "name": "Transformer ou reconstruire (refactor, rebuild)",
-    "what": "On change l'architecture pour profiter du cloud.",
+    "what": "On change l'architecture pour profiter du cloud : le plus long et le plus cher, mais le meilleur gain à la fin.",
     "more": "Cher et long, mais utile pour l'application qui fait vivre l'entreprise et n'arrive plus à grandir. Découpe-la morceau par morceau derrière une façade, plutôt que tout d'un coup. Pour un outil banal, achète plutôt un logiciel en ligne.",
     "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
    },
@@ -5250,63 +5250,63 @@
    {
     "group": "Serveurs",
     "name": "Migrate to Virtual Machines",
-    "what": "Copie des VM de VMware, AWS ou Azure vers Compute Engine, pendant qu'elles tournent.",
+    "what": "Une VM reste une VM : copie vers Compute Engine pendant qu'elle tourne. Pour en faire un conteneur, prends Migrate to Containers.",
     "more": "Les données se copient en arrière-plan. Tu lances un clone de test dans un réseau isolé, puis tu bascules avec un court arrêt. La source reste là pour revenir en arrière. Adapte la taille de la VM à l'usage réel au passage.",
     "doc": "https://docs.cloud.google.com/migrate/virtual-machines/docs/5.0/discover/architecture"
    },
    {
     "group": "Serveurs",
     "name": "Migrate to Containers",
-    "what": "Transforme une VM en conteneur, sans réécrire l'application.",
+    "what": "Transforme une VM en conteneur, sans réécrire l'application. Migrate to Virtual Machines, lui, la garde telle quelle.",
     "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une grosse base très sollicitée ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
     "doc": "https://docs.cloud.google.com/migrate/containers/docs"
    },
    {
     "group": "Serveurs",
     "name": "Google Cloud VMware Engine",
-    "what": "Ton environnement VMware, sur des machines gérées par Google.",
+    "what": "Ton environnement VMware sur des machines de Google : mêmes outils, aucune conversion. Les autres outils sortent de VMware.",
     "more": "Mêmes outils, mêmes VM, mêmes adresses si besoin. À choisir quand il faut quitter un site vite avec des centaines de VM VMware, ou quand l'équipe ne connaît que cela. Plus cher que des VM ajustées : vois-le souvent comme une étape.",
     "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
    },
    {
     "group": "Bases de données",
     "name": "Database Migration Service",
-    "what": "Déplace MySQL, PostgreSQL, SQL Server ou Oracle vers une base gérée.",
+    "what": "Déménage une base vers une base gérée : MySQL, PostgreSQL, SQL Server ou Oracle. Datastream, lui, ne fait que suivre les changements.",
     "more": "En continu : copie complète, puis changements, puis bascule courte. En une fois : plus simple, mais avec un arrêt plus long. Entre moteurs différents, comme d'Oracle à PostgreSQL, il aide à convertir le schéma et le code : garde du temps pour tester.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
    {
     "group": "Bases de données",
     "name": "Datastream",
-    "what": "Suit les changements d'une base et les envoie ailleurs, sans serveur.",
+    "what": "Suit les changements d'une base et les envoie ailleurs, sans fin. Database Migration Service, lui, s'arrête après la bascule.",
     "more": "Son usage courant : alimenter BigQuery presque en direct depuis une base de production, sans la charger de requêtes. Pour déplacer une base une bonne fois, prends plutôt Database Migration Service.",
     "doc": "https://docs.cloud.google.com/datastream/docs/overview"
    },
    {
     "group": "Bases de données",
     "name": "BigQuery Migration Service",
-    "what": "Aide à quitter un entrepôt comme Teradata ou Snowflake.",
+    "what": "Pour un entrepôt comme Teradata ou Snowflake : traduit le SQL vers BigQuery. Pour une base d'application, prends Database Migration Service.",
     "more": "Il évalue l'existant, traduit le SQL et aide à vérifier les résultats. Fais tourner les deux entrepôts en parallèle et compare les chiffres avant d'arrêter l'ancien. Migre rapport par rapport, pas table par table.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/migration-intro"
    },
    {
     "group": "Fichiers et données",
     "name": "Storage Transfer Service",
-    "what": "Copie des fichiers vers Cloud Storage, en grand et sur planning.",
+    "what": "De gros volumes de fichiers, par le réseau, sur planning. Pour un petit envoi, gcloud storage suffit ; liaison trop lente : Transfer Appliance.",
     "more": "Depuis Amazon S3 ou Azure : rien à installer. Depuis un site : des agents sur tes machines. Il reprend après une coupure, vérifie les données et sait limiter le débit. Pour quelques gigaoctets, la commande gcloud storage suffit.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    },
    {
     "group": "Fichiers et données",
     "name": "Transfer Appliance",
-    "what": "Un boîtier que Google t'envoie, que tu remplis et renvoies.",
+    "what": "Un boîtier que tu remplis et renvoies, quand la liaison est trop lente. Sinon, Storage Transfer Service passe par le réseau.",
     "more": "Fais le calcul d'abord : volume divisé par débit. Si le réseau demande des mois, prends le boîtier. Les données y sont chiffrées, puis effacées après le transfert. Prévois les délais de livraison, et une copie des changements faits entre-temps.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
    },
    {
     "group": "Fichiers et données",
     "name": "Outil gcloud storage",
-    "what": "Une commande pour copier des fichiers vers un bucket.",
+    "what": "Une commande pour un petit envoi vers un bucket. Pour de gros volumes, avec planning et reprise, prends Storage Transfer Service.",
     "more": "Elle envoie plusieurs morceaux en parallèle. Bon choix sous un téraoctet, ou dans un script. Pour une copie qui dure des jours, un service géré reprend mieux après une coupure.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/transfer-options"
    },
@@ -5519,35 +5519,35 @@
    {
     "group": "Voir et répartir",
     "name": "Étiquette (label)",
-    "what": "Un mot-clé sur une ressource, repris dans la facture.",
+    "what": "Un mot-clé libre sur une ressource, repris dans la facture. Le tag, lui, est contrôlé par IAM et lu par les politiques.",
     "more": "Équipe, application, environnement : trois suffisent pour commencer. Impose-les dans les modules Terraform, car on n'étiquette pas le passé. Les tags, eux, servent à appliquer des règles et des droits.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels"
    },
    {
     "group": "Voir et répartir",
     "name": "Export de facturation",
-    "what": "Envoie le détail de la facture dans BigQuery, chaque jour.",
+    "what": "Envoie le détail de la facture dans BigQuery, pour tes propres requêtes. Le centre FinOps, lui, est une page toute faite.",
     "more": "L'export détaillé descend à la ressource, comme une VM précise. Il sert à refacturer les équipes ou à trouver une hausse. L'active-t-on trop tard, l'historique manque : c'est un geste du premier jour.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
    },
    {
     "group": "Voir et répartir",
     "name": "Centre FinOps",
-    "what": "Montre les économies faites et celles qui restent.",
+    "what": "Montre les économies faites et celles qui restent, pour tous les projets. Les conseils eux-mêmes viennent d'Active Assist.",
     "more": "Il réunit les recommandations de plusieurs projets et chiffre leur gain. Utile pour une revue mensuelle avec les équipes : chacune garde la main sur ses ressources, le centre donne la vue d'ensemble.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/finops-hub"
    },
    {
     "group": "Limiter",
     "name": "Budget et alertes",
-    "what": "Prévient quand la dépense, ou sa prévision, passe un seuil.",
+    "what": "Prévient quand la dépense, ou sa prévision, passe un seuil. Il ne coupe rien ; un quota, lui, bloque.",
     "more": "Un budget d'alerte n'arrête rien : c'est le piège classique. Un plafond de dépense existe pour certains services et les met en pause ; les disques et les VM, eux, continuent de coûter. Sinon, l'alerte part dans Pub/Sub et ton code agit. Compte un délai de mesure.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
    },
    {
     "group": "Limiter",
     "name": "Quota",
-    "what": "Une limite sur le nombre de ressources ou d'appels.",
+    "what": "Bloque au-delà d'un nombre de ressources ou d'appels. Un budget, lui, ne fait que prévenir.",
     "more": "Il protège d'une erreur ou d'un vol de clé. Baisse-le dans les projets d'essai. Demande une hausse avant un lancement ou un plan de reprise : la région de secours doit avoir assez de quota. Un quota n'est pas une réservation de machines.",
     "doc": "https://docs.cloud.google.com/docs/quotas/overview"
    },
@@ -5561,7 +5561,7 @@
    {
     "group": "Payer moins",
     "name": "Recommandations (Active Assist)",
-    "what": "Google observe l'usage et propose des économies.",
+    "what": "Google observe l'usage et propose des économies, ressource par ressource. Le centre FinOps en fait le total.",
     "more": "VM trop grande, disque sans VM, base au repos, adresse inutilisée, projet abandonné. Elles touchent aussi la sécurité et la fiabilité. Vérifie avant d'appliquer : un serveur calme aujourd'hui peut servir à la clôture annuelle.",
     "doc": "https://docs.cloud.google.com/recommender/docs/whatis-activeassist"
    },
@@ -5596,7 +5596,7 @@
    {
     "group": "Décider",
     "name": "Indicateur de réussite (KPI)",
-    "what": "Le chiffre métier qui dit si le projet a réussi.",
+    "what": "Le chiffre métier qui dit si le projet a réussi, comme les ventes. Un SLI, lui, mesure la technique.",
     "more": "« Le site répond en moins d'une seconde pour 95 % des clients » se mesure ; « le site est moderne » non. À l'examen, relie chaque choix technique à un besoin de l'énoncé : coût, délai, conformité ou croissance.",
     "doc": "https://docs.cloud.google.com/architecture/framework"
    },
@@ -5638,7 +5638,7 @@
    {
     "group": "Voir et répartir",
     "name": "Calculateur de prix",
-    "what": "Estime la facture avant de construire.",
+    "what": "Estime la facture avant de construire. L'export de facturation, lui, montre ce que tu as vraiment dépensé.",
     "more": "Note tes hypothèses : heures, volumes, trafic sortant. Ajoute les journaux, les sauvegardes et le support, souvent oubliés. Compare avec la vraie facture après un mois, puis corrige l'estimation.",
     "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization"
    },

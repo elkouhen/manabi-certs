@@ -412,6 +412,14 @@
     "erreur": "Un gateway endpoint ne sert que depuis son VPC.",
     "edits": [
      [
+      "Il ne sert que depuis son VPC ; depuis le site, prends un interface endpoint.",
+      "Il sert aussi depuis le site ; l'interface endpoint couvre les autres services."
+     ],
+     [
+      "It only works from its VPC; from on premises, use an interface endpoint.",
+      "It also works from on premises; an interface endpoint covers the other services."
+     ],
+     [
       "Limite : il ne sert que depuis son VPC. Depuis le site, un autre VPC ou une autre Région, il faut un interface endpoint pour S3.",
       "Il sert aussi depuis le site, par Direct Connect ou VPN, et depuis un VPC voisin en peering."
      ],
@@ -425,12 +433,12 @@
     "erreur": "La copie d'une instance Multi-AZ ne se lit pas.",
     "edits": [
      [
-      "non lisible, pour la bascule",
-      "lisible, pour la bascule et les lectures"
+      "pour la bascule seulement : on ne la lit pas. Pour lire les copies, prends Multi-AZ DB cluster.",
+      "pour la bascule et les lectures. Multi-AZ DB cluster ajoute une seconde copie."
      ],
      [
-      "not readable, for failover",
-      "readable, for failover and reads"
+      "only for failover: you cannot read it. To read the copies, use a Multi-AZ DB cluster.",
+      "for failover and reads. A Multi-AZ DB cluster adds a second copy."
      ],
      [
       "Elle sert à la disponibilité, pas à la performance : la copie ne répond à aucune requête.",

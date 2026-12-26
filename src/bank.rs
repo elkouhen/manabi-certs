@@ -430,7 +430,7 @@ mod tests {
             assert_eq!(names.len(), faq.objects.len(), "{} : objet en double", t.id);
             for o in &faq.objects {
                 assert!(!o.group.is_empty(), "{} : {} sans famille", t.id, o.name);
-                assert!((15..=110).contains(&o.what.chars().count()), "{} : {}", t.id, o.name);
+                assert!((15..=170).contains(&o.what.chars().count()), "{} : {}", t.id, o.name);
             }
             for item in &faq.items {
                 assert!(item.q.ends_with(" ?"), "{} : {}", t.id, item.q);
