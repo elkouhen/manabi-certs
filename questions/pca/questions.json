@@ -4484,5 +4484,917 @@
    "gcp-gke"
   ],
   "case": "altostrat"
+ },
+ {
+  "id": "pe1-06",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Copier une base sans la fatiguer",
+  "stem": "Cymbal keeps its orders in a MySQL database that serves the website. Each night, a batch job reads the full tables and loads them into an analysis tool. The job now takes nine hours and slows down the first orders of the morning. The analysts want data in BigQuery that is only a few minutes old. The team is small and does not want to manage servers. Which solution should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Run the same batch job every hour on a larger virtual machine, and write the results of each run to BigQuery.",
+    "why": "Relire les tables entières toutes les heures chargerait encore plus la base."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Let the analysts query the MySQL database from BigQuery with a federated query, each time they need fresh data.",
+    "why": "Leurs grosses requêtes tomberaient sur la base qui sert le site."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Change the website so that it writes each order to MySQL and to BigQuery, with a check of the two at midnight.",
+    "why": "Deux écritures finissent par diverger, et il faudrait modifier le site."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Use Datastream to read the change log of the database, and to copy each of the changes to BigQuery.",
+    "why": "Seuls les changements circulent, presque aussitôt, avec un service sans serveur à gérer."
+   }
+  ],
+  "clues": [
+   "reads the full tables",
+   "only a few minutes old",
+   "does not want to manage servers"
+  ],
+  "takeaway": "Base de production vers BigQuery en continu : lire le journal des changements avec Datastream.",
+  "twist": "Et s'il fallait nettoyer et croiser les changements avant l'arrivée ? Dataflow ferait ce travail entre les deux.",
+  "doc": "https://docs.cloud.google.com/datastream/docs/overview",
+  "topics": [
+   "gcp-flux",
+   "gcp-bq"
+  ],
+  "case": "cymbal"
+ },
+ {
+  "id": "pe1-07",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Analyser sans déplacer",
+  "stem": "A group uses BigQuery for its analysis. It has just bought a company that keeps 400 TB of log files in Amazon S3. A legal agreement forbids any copy of these raw files outside their current cloud for two years. The analysts need small summary tables from the logs, to combine them with their own data in BigQuery. They want to keep one SQL tool. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Query the files where they are with BigQuery Omni and BigLake tables, and move only the summary results.",
+    "why": "Le calcul se fait dans l'autre cloud ; seuls les résumés, que l'accord n'interdit pas, sont transférés."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Copy the files to Cloud Storage with Storage Transfer Service, and delete them as soon as the analysis is finished.",
+    "why": "Même brève, c'est une copie des fichiers bruts hors de leur cloud."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Load the files into native BigQuery tables with the BigQuery Data Transfer Service, in a dataset with limited access.",
+    "why": "L'accès limité ne change rien : les données brutes auraient quitté leur cloud."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Buy a second analysis tool in the other cloud, and ask the analysts to copy the results by hand in a spreadsheet.",
+    "why": "Deux outils et des copies à la main, alors qu'un seul outil SQL est demandé."
+   }
+  ],
+  "clues": [
+   "keeps 400 TB of log files in Amazon S3",
+   "forbids any copy of these raw files",
+   "keep one SQL tool"
+  ],
+  "takeaway": "Données qui doivent rester dans un autre cloud : BigQuery Omni va calculer sur place.",
+  "twist": "Et sans cet accord ? Un transfert vers BigQuery donnerait plus de fonctions et de meilleures performances.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/omni-introduction",
+  "topics": [
+   "gcp-bq"
+  ]
+ },
+ {
+  "id": "pe1-08",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Deux clouds, un gros débit",
+  "stem": "A video platform keeps its accounts in another cloud provider and runs its new video service in Google Cloud. The two parts exchange about 6 Gbps all day, and this will double next year. With VPN tunnels over the internet, the latency changes from one hour to the next. The company has no equipment in a colocation facility and does not want any. Which connection should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Dedicated Interconnect with a router of the company in a colocation facility, connected to each of the two providers.",
+    "why": "Cela marche, mais demande justement le matériel que l'entreprise ne veut pas."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "More HA VPN tunnels between the two clouds, until the total capacity is above the traffic expected for next year.",
+    "why": "Le débit monterait, mais le trafic resterait sur internet, avec sa latence variable."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Cross-Cloud Interconnect, a dedicated physical link that Google installs between its network and the other provider.",
+    "why": "Un lien privé à haut débit et stable, sans matériel à acheter ni à héberger."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "VPC Network Peering between the VPC network and the network of the other provider, with the exchange of routes.",
+    "why": "Ce peering relie des réseaux VPC de Google Cloud, pas ceux d'un autre fournisseur."
+   }
+  ],
+  "clues": [
+   "about 6 Gbps all day",
+   "no equipment in a colocation facility",
+   "the latency changes"
+  ],
+  "takeaway": "Lien privé à haut débit vers un autre cloud, sans matériel : Cross-Cloud Interconnect.",
+  "twist": "Et pour 200 Mbps de trafic peu sensible ? Un HA VPN coûterait bien moins et serait prêt le jour même.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
+  "topics": [
+   "gcp-hyb"
+  ]
+ },
+ {
+  "id": "pe1-09",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Perdre une région, pas les fichiers",
+  "stem": "A notary service stores signed contracts in Cloud Storage and runs its application in two regions of the same country group. The rules of the profession allow the loss of at most 15 minutes of contracts if a whole region fails. The application must then continue in the second region with the same bucket name, and no script to start. Which storage design meets this rule?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A regional bucket in each of the two regions, with a Storage Transfer Service job that copies the new files every hour.",
+    "why": "Jusqu'à une heure de perte, et deux noms de bucket à gérer."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A dual-region bucket that covers the two regions of the application, with turbo replication turned on.",
+    "why": "La réplication turbo vise 15 minutes entre les deux régions, et le bucket garde le même nom après la panne."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A multi-region bucket in the Archive class, with object versioning to protect the contracts from a regional failure.",
+    "why": "La copie par défaut peut prendre plus longtemps, et les versions protègent d'un effacement, pas d'une panne."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A regional bucket with a snapshot each night, which the on-call engineer restores in the second region after a failure.",
+    "why": "Jusqu'à un jour de perte, et une personne à réveiller."
+   }
+  ],
+  "clues": [
+   "at most 15 minutes",
+   "the same bucket name",
+   "no script to start"
+  ],
+  "takeaway": "Perte limitée à 15 minutes entre deux régions : bucket birégional et réplication turbo.",
+  "twist": "Et si quelques heures de perte étaient admises ? La réplication par défaut suffirait, sans le coût du mode turbo.",
+  "doc": "https://docs.cloud.google.com/storage/docs/availability-durability",
+  "topics": [
+   "gcp-gcs"
+  ]
+ },
+ {
+  "id": "pe1-10",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Prédire avec du SQL",
+  "stem": "EHR Healthcare wants to predict which patients may miss their appointment, in order to call them. Three years of history are already in BigQuery. The analysts know SQL well, but nobody in the team writes Python or manages machine learning servers. The compliance team wants no new copy of the data outside BigQuery. A first result is expected in two weeks. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Export the tables to Cloud Storage, and train a neural network with a custom container on virtual machines with GPUs.",
+    "why": "Une copie de plus, et un travail de spécialiste que l'équipe n'a pas."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Send the history of each patient to a chatbot, and ask it to guess whether the patient will come to the appointment.",
+    "why": "Une estimation sans mesure de sa justesse, avec des données de santé envoyées une par une."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Train a classification model with BigQuery ML, evaluate it on recent months, and predict with a SQL query.",
+    "why": "Les analystes restent en SQL, les données restent dans BigQuery, et l'évaluation dit si le modèle vaut quelque chose."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Hire a data science team, and wait for its choice of tools before starting any work on this subject this year.",
+    "why": "Un premier résultat est attendu dans deux semaines."
+   }
+  ],
+  "clues": [
+   "already in BigQuery",
+   "know SQL well",
+   "no new copy of the data"
+  ],
+  "takeaway": "Données dans BigQuery et équipe SQL : BigQuery ML entraîne, évalue et prédit sur place.",
+  "twist": "Et pour prédire en direct dans l'application, en quelques millisecondes ? Le modèle serait déployé sur un point d'accès dédié.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/bqml-introduction",
+  "topics": [
+   "gcp-bq",
+   "gcp-ai"
+  ],
+  "case": "ehr"
+ },
+ {
+  "id": "pe2-05",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Une base qui bascule seule",
+  "stem": "A ticket shop runs on a single Cloud SQL for PostgreSQL instance in one zone. When this zone failed last month, the shop was closed for three hours, while an engineer restored a backup. The company now accepts a stop of a few minutes at most, with no loss of committed sales. The application must keep the same connection settings. The failure of a whole region is not in the scope. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a read replica in another zone, and ask the on-call engineer to promote it as soon as the first zone fails.",
+    "why": "La copie est asynchrone, des ventes peuvent manquer, et il faut une personne et une nouvelle adresse."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Take a backup every hour, and prepare a script that restores the last one to a new instance in another zone.",
+    "why": "Jusqu'à une heure de ventes perdues, puis le temps de la restauration."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the database to a larger machine, because a larger instance is less exposed to the failure of a zone.",
+    "why": "La taille ne protège pas d'une panne de zone."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on the high availability configuration, with a standby in a second zone of the region.",
+    "why": "Les écritures sont copiées de façon synchrone, et la bascule est automatique avec la même adresse."
+   }
+  ],
+  "clues": [
+   "a few minutes at most",
+   "no loss of committed sales",
+   "the same connection settings"
+  ],
+  "takeaway": "Panne de zone : haute disponibilité. Panne de région : réplica dans une autre région. Erreur humaine : sauvegardes.",
+  "twist": "Et pour soulager la base des lectures ? Il faut un réplica de lecture : l'instance de secours ne répond à aucune requête.",
+  "doc": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+  "topics": [
+   "gcp-sql"
+  ]
+ },
+ {
+  "id": "pe2-06",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Des mises à jour au bon moment",
+  "stem": "A flower shop chain runs its orders on a GKE Standard cluster in the Regular release channel. An automatic upgrade of the nodes started on a Saturday afternoon and slowed down the orders. The team wants to keep the automatic upgrades, but only at night between Monday and Thursday. It also wants no upgrade at all during the ten days before Mother’s Day. Which two settings should you add? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Leave the release channel, and upgrade the cluster by hand when an engineer has some free time for this work.",
+    "why": "L'équipe veut garder l'automatisme, et une mise à jour oubliée laisse des failles ouvertes."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A maintenance window that repeats on the nights of the chosen days, and is long enough for an upgrade.",
+    "why": "GKE lance alors ses mises à jour automatiques seulement dans ces créneaux."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The Rapid release channel, so that each of the upgrades is smaller and is finished before the busy hours.",
+    "why": "Ce canal apporte plus de mises à jour, plus tôt, et moins éprouvées."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A larger node pool on Saturdays, so that the orders are not slowed down when an upgrade starts.",
+    "why": "On paierait plus chaque samedi sans contrôler le moment de la mise à jour."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "A maintenance exclusion for the ten days before the event, so that no automatic upgrade starts in this period.",
+    "why": "L'exclusion suspend les mises à jour automatiques entre deux dates."
+   }
+  ],
+  "clues": [
+   "keep the automatic upgrades",
+   "only at night between Monday and Thursday",
+   "no upgrade at all during the ten days"
+  ],
+  "takeaway": "GKE : la fenêtre dit quand mettre à jour, l'exclusion dit quand ne pas le faire.",
+  "twist": "Et pour que les commandes tiennent pendant une mise à jour ? Plusieurs réplicas et un budget d'interruption gardent assez de pods en vie.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions",
+  "topics": [
+   "gcp-gke"
+  ]
+ },
+ {
+  "id": "pe2-07",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Cloud Run vers une base privée",
+  "stem": "A team deploys an API on Cloud Run. The API must read a PostgreSQL database on a virtual machine that has only an internal address, in a subnet of the same region. The first deployment fails with a connection timeout. The security team refuses to give an external address to the database. The team wants the lowest latency and no extra machine to pay for or to maintain. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Direct VPC egress on the service, with a firewall rule that allows its subnet range to reach the database port.",
+    "why": "Le service reçoit des adresses du sous-réseau et joint la base sans intermédiaire."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A Cloud NAT gateway in the region, so that the requests of the API reach the database through a fixed address.",
+    "why": "Cloud NAT sert à sortir vers internet, pas à entrer dans le VPC."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Internal ingress on the Cloud Run service, so that the service and the database are in the same private network.",
+    "why": "Ce réglage filtre qui appelle le service ; il ne change pas ce que le service peut joindre."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A virtual machine with a proxy between the API and the database, with a second one in case the first one fails.",
+    "why": "Deux machines à payer et à maintenir, ce que l'équipe ne veut pas."
+   }
+  ],
+  "clues": [
+   "has only an internal address",
+   "connection timeout",
+   "no extra machine to pay for"
+  ],
+  "takeaway": "Entrée et sortie sont deux réglages : pour joindre un VPC depuis Cloud Run, règle la sortie.",
+  "twist": "Et si la base était une instance Cloud SQL ? La connexion intégrée de Cloud Run fonctionnerait aussi, sans réglage de réseau.",
+  "doc": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+  "topics": [
+   "gcp-run",
+   "gcp-vpc"
+  ]
+ },
+ {
+  "id": "pe2-08",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Licences liées au matériel",
+  "stem": "An engineering company moves its calculation software to Compute Engine. The license of the software is paid per physical processor core, and the vendor asks for a proof of the number of cores in use. The company already owns the licenses for three more years and wants to use them. It needs about forty virtual machines, and wants to choose the physical servers on which they run. Which option should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Forty Spot VMs in one zone, with a label that contains the license number on each of the virtual machines.",
+    "why": "Un label ne dit rien du serveur physique, et une VM Spot peut s'arrêter en plein calcul."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Standard VMs with a compact placement policy, so that all of them run close to each other in the same zone.",
+    "why": "Les VM seraient proches, mais sur des serveurs partagés et non choisis."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Sole-tenant nodes in a node group, with affinity labels that place the virtual machines on these nodes.",
+    "why": "Les serveurs sont réservés à l'entreprise, et leurs cœurs physiques peuvent être comptés."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Confidential VMs for all of the machines, with a report on the processor of each one that is sent to the vendor.",
+    "why": "Ce mode chiffre la mémoire ; il ne réserve pas de serveur et ne compte pas les cœurs."
+   }
+  ],
+  "clues": [
+   "per physical processor core",
+   "proof of the number of cores",
+   "choose the physical servers"
+  ],
+  "takeaway": "Licence par cœur physique, ou serveur non partagé exigé : nœuds à locataire unique.",
+  "twist": "Et si la licence se comptait par processeur virtuel ? Des VM ordinaires, moins chères et plus simples, suffiraient.",
+  "doc": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+  "topics": [
+   "gcp-gce"
+  ]
+ },
+ {
+  "id": "pe3-04",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Seulement nos images",
+  "stem": "A bank builds its container images in a pipeline that scans them and runs the tests. An audit found three images on the production GKE cluster that an engineer had built on a laptop and deployed by hand. The bank wants the cluster itself to refuse every image that did not go through the pipeline, even if the person has the right to deploy. An emergency deployment must stay possible, with a trace. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A weekly report of the images that run on the cluster, which the security team compares with the list of the pipeline.",
+    "why": "Le contrôle viendrait après coup, l'image aurait déjà tourné plusieurs jours."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Binary Authorization on the cluster, with an attestation that only the pipeline can sign at the end of the tests.",
+    "why": "Le cluster vérifie l'attestation à chaque déploiement, et le passage d'urgence laisse une trace dans l'audit."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A network policy that blocks the traffic between the pods, so that an unknown image cannot call the other services.",
+    "why": "L'image inconnue tournerait quand même ; seul son réseau serait limité."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Artifact Registry with vulnerability scanning turned on, and an alert to the engineer when a new weakness is found.",
+    "why": "L'analyse signale des failles, elle n'empêche pas le déploiement."
+   }
+  ],
+  "clues": [
+   "the cluster itself to refuse",
+   "even if the person has the right to deploy",
+   "emergency deployment must stay possible"
+  ],
+  "takeaway": "Analyser informe, attester prouve, Binary Authorization refuse.",
+  "twist": "Et pour essayer la règle sans rien bloquer ? Le mode simulation note les refus dans les journaux d'audit.",
+  "doc": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+  "topics": [
+   "gcp-cicd",
+   "gcp-gke"
+  ]
+ },
+ {
+  "id": "pe3-05",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Trouver les données personnelles",
+  "stem": "KnightMotives has had data breaches, and must now respect the European data protection rules. Its data is spread over hundreds of BigQuery tables and Cloud Storage buckets, in more than eighty projects. Nobody can say which ones contain names, addresses or license plates, and new tables appear every week. The security team wants a map that stays up to date without asking each team. What should you use?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A form that each project owner fills in once per year, with the list of the personal data that the project contains.",
+    "why": "La liste serait fausse dès la semaine suivante."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A label named “personal” that developers add to the tables, with an alert when a new table has no label.",
+    "why": "L'étiquette dépend de ce que chacun sait ou oublie ; personne ne regarde le contenu."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Customer-managed encryption keys on all of the tables and buckets, with a rotation of the keys every 90 days.",
+    "why": "Chiffrer protège, mais ne dit pas où sont les données personnelles."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "The discovery service of Sensitive Data Protection, turned on for the organization with a regular schedule.",
+    "why": "Il examine les données de tous les projets, y compris les nouvelles, et classe leur sensibilité."
+   }
+  ],
+  "clues": [
+   "Nobody can say which ones contain",
+   "new tables appear every week",
+   "stays up to date"
+  ],
+  "takeaway": "Avant de protéger, savoir où sont les données : la découverte de Sensitive Data Protection.",
+  "twist": "Et une fois les tables trouvées ? Masque ou remplace les valeurs, limite l'accès, et supprime ce qui ne sert plus.",
+  "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+  "topics": [
+   "gcp-sec"
+  ],
+  "case": "knightmotives"
+ },
+ {
+  "id": "pe3-06",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Chiffrer aussi la mémoire",
+  "stem": "Two research hospitals want to analyze their patient files together on a virtual machine in Google Cloud. The data is already encrypted on disk and on the network. Their lawyers also ask for the data to be encrypted while the program works on it, and for a proof that the machine really runs in this mode. The program is a standard Linux application that nobody wants to rewrite. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "A Confidential VM, with a check of its attestation report before the hospitals send their data to it.",
+    "why": "La mémoire est chiffrée par le processeur, sans changer l'application, et l'attestation le prouve."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A Shielded VM, with Secure Boot and the integrity monitoring of the machine turned on before the first start.",
+    "why": "Cela protège le démarrage contre un logiciel modifié, pas les données en mémoire."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A customer-supplied encryption key for the disk of the machine, which only the two hospitals keep on their side.",
+    "why": "La clé protège le disque ; pendant le calcul, la mémoire resterait en clair."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A sole-tenant node for the machine, so that no other customer of Google Cloud runs on the same physical server.",
+    "why": "Le serveur n'est plus partagé, mais la mémoire n'est toujours pas chiffrée."
+   }
+  ],
+  "clues": [
+   "encrypted while the program works on it",
+   "a proof that the machine really runs in this mode",
+   "nobody wants to rewrite"
+  ],
+  "takeaway": "Au repos, en transit, en cours d'usage : pour ce troisième état, Confidential VM.",
+  "twist": "Et si les hôpitaux ne voulaient pas se montrer leurs données l'un à l'autre ? Confidential Space n'ouvre les données qu'au programme convenu.",
+  "doc": "https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/confidential-vm-overview",
+  "topics": [
+   "gcp-gce",
+   "gcp-sec"
+  ]
+ },
+ {
+  "id": "pe4-04",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "S'engager sans se figer",
+  "stem": "A software company has spent at least 20,000 dollars per month on computing for two years. The detail changes often: the teams move from one machine series to another, open new regions, and shift some services from Compute Engine to GKE Autopilot and Cloud Run. The finance team wants a discount in exchange for a commitment of one year, but refuses to block these changes. Which option should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Resource-based commitments for the vCPUs and the memory of the machine series that the teams use this month.",
+    "why": "La remise peut être plus forte, mais elle est liée à une série et à une région, qui changent souvent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Spot VMs for all of the services of the company, because they give a discount with no commitment of any kind.",
+    "why": "Des services permanents ne supportent pas d'être arrêtés à tout moment."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Sustained use discounts, after a request to the support team to apply them to all of the computing services.",
+    "why": "Elles sont automatiques, limitées à certaines séries de Compute Engine, et ne se demandent pas."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "A flexible committed use discount, based on an hourly spend that stays below the usual level of the company.",
+    "why": "L'engagement porte sur une dépense, pas sur une machine : il suit les équipes d'un service à l'autre."
+   }
+  ],
+  "clues": [
+   "from one machine series to another",
+   "refuses to block these changes",
+   "a commitment of one year"
+  ],
+  "takeaway": "Usage stable et fixe : engagement sur les ressources. Dépense stable mais mouvante : engagement flexible.",
+  "twist": "Et à quel niveau s'engager ? Sous le minimum observé : la partie engagée se paie même si elle ne sert pas.",
+  "doc": "https://docs.cloud.google.com/docs/cuds",
+  "topics": [
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe4-05",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Un plan de reprise par besoin",
+  "stem": "EHR Healthcare writes its disaster recovery plan. The first draft runs all of its 45 applications in two regions at the same time. The cost is twice the budget. The patient portal must be back within minutes. The billing application can wait for four hours, and the training website for three days. The management asks how to reduce the cost without a risk for the patients. Which two actions should you recommend? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Agree with the business on a recovery time and an acceptable data loss for each of the applications.",
+    "why": "Ces deux chiffres disent combien chaque application mérite de dépenser."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Keep the two regions for all of the applications, and reduce the size of the machines by half in each region.",
+    "why": "Le portail pourrait manquer de puissance, et le site de formation coûterait encore trop."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Protect all of the applications with a backup each night, and restore them by hand after a disaster.",
+    "why": "Bon marché, mais le portail des patients serait arrêté bien plus que quelques minutes."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Remove the plan for the billing application, because the patients do not use it when they see a doctor.",
+    "why": "Elle peut attendre quatre heures, pas disparaître."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Choose a pattern for each group: active in two regions, warm standby, or restore from a backup.",
+    "why": "Le portail garde la solution chère, les autres prennent celle qui suffit à leur délai."
+   }
+  ],
+  "clues": [
+   "all of its 45 applications",
+   "back within minutes",
+   "can wait for four hours"
+  ],
+  "takeaway": "RTO et RPO d'abord, avec le métier ; le schéma de reprise et son coût en découlent.",
+  "twist": "Et comment savoir si le plan marche ? Un exercice régulier, où l'on bascule vraiment et où l'on mesure le temps.",
+  "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+  "topics": [
+   "gcp-cost",
+   "gcp-mig"
+  ],
+  "case": "ehr"
+ },
+ {
+  "id": "pe4-06",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Une dépense BigQuery prévisible",
+  "stem": "A retail group pays BigQuery on demand. The queries run all day, and the bill changes from 30,000 to 80,000 dollars from one month to the next. At the end of the month, the reports of the finance team become slow because the marketing team runs large queries at the same time. The group wants a maximum cost that it can plan, and enough power for the finance team at any time. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A LIMIT clause at the end of all of the queries of the marketing team, with a check by a script each evening.",
+    "why": "LIMIT réduit les lignes affichées, pas les données lues sur une table ordinaire."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Slot reservations for each team, with a baseline for finance and a maximum size for the autoscaling.",
+    "why": "La finance garde sa capacité, et le maximum fixe le plafond de la dépense de calcul."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A budget with an email alert at 100% of the target, sent to the managers of the two teams at the same time.",
+    "why": "Une alerte de budget prévient, elle n'arrête ni la dépense ni la concurrence entre équipes."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A copy of the data in a second project for the marketing team, with the same on-demand price as in the first one.",
+    "why": "Les équipes seraient séparées, mais la facture resterait imprévisible, avec un double stockage."
+   }
+  ],
+  "clues": [
+   "a maximum cost that it can plan",
+   "enough power for the finance team",
+   "on demand"
+  ],
+  "takeaway": "À la demande, on paie les données lues ; avec des réservations, une capacité que l'on plafonne et que l'on partage.",
+  "twist": "Et pour quelques requêtes par semaine ? Le paiement à la demande resterait le moins cher, avec un quota par jour.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/reservations-intro",
+  "topics": [
+   "gcp-bq",
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe5-04",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "La mauvaise cible",
+  "stem": "A consultant works for five customers and uses the gcloud CLI on one computer. Each customer has its own Google account and its own project. Yesterday, the consultant deleted a test instance, and discovered that the command had run in the project of another customer. The consultant changes the account and the project by hand many times per day. What is the simplest way to reduce this risk?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create one named gcloud configuration per customer, and select it before the work or with a flag on the command.",
+    "why": "Le compte, le projet et la région changent ensemble, sous un nom clair."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Ask the five customers to give the Owner role on their projects to one single account of the consultant.",
+    "why": "Un seul compte tout-puissant rendrait l'erreur encore plus grave."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Download a service account key for each customer, and copy the right one over the last one before each command.",
+    "why": "On échangerait encore des fichiers à la main, avec cinq clés à protéger en plus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Install the gcloud CLI five times in different folders, and open the right folder in the terminal for each customer.",
+    "why": "Les cinq installations liraient par défaut les mêmes réglages de l'utilisateur."
+   }
+  ],
+  "clues": [
+   "its own Google account and its own project",
+   "changes the account and the project by hand",
+   "the simplest way"
+  ],
+  "takeaway": "Plusieurs clients ou environnements avec gcloud : une configuration nommée pour chacun.",
+  "twist": "Et pour empêcher vraiment un effacement en production ? Il faut un droit en moins ou une protection contre la suppression.",
+  "doc": "https://docs.cloud.google.com/sdk/docs/configurations",
+  "topics": [
+   "gcp-cicd"
+  ]
+ },
+ {
+  "id": "pe5-05",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Une version qui se vérifie seule",
+  "stem": "Altostrat releases its media service to GKE with Cloud Deploy. Each release goes to all of the pods at once, and an engineer then opens a few pages by hand to see if it works. Two bad releases reached all of the users this month. The team wants to expose a new version to a few users first, and to stop alone if the automatic tests fail. What should you configure in the delivery pipeline?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A second engineer for the manual check, and a release only on Tuesday mornings, when most of the team is there.",
+    "why": "Tous les utilisateurs recevraient encore la mauvaise version en même temps."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "An approval before production, given by the manager after a reading of the list of changes in the new version.",
+    "why": "Lire une liste ne montre pas si la version fonctionne."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "A canary strategy with several percentages, and a verification step that runs the tests in each of the phases.",
+    "why": "Peu d'utilisateurs voient la nouvelle version au début, et un test en échec arrête la suite."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A rollback of the release each evening, and a new deployment in the morning if no user has written to the support.",
+    "why": "Les utilisateurs serviraient de test, et la version changerait chaque jour sans raison."
+   }
+  ],
+  "clues": [
+   "to all of the pods at once",
+   "a few users first",
+   "if the automatic tests fail"
+  ],
+  "takeaway": "Livraison sûre : une petite part du trafic, un test automatique, puis la suite.",
+  "twist": "Et pour revenir à la version d'avant ? Cloud Deploy sait redéployer la dernière version qui marchait.",
+  "doc": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+  "topics": [
+   "gcp-cicd"
+  ],
+  "case": "altostrat"
+ },
+ {
+  "id": "pe5-06",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Trente services qui se parlent",
+  "stem": "A delivery company has thirty microservices on GKE, written in five languages. The security team wants all of the calls between them to be encrypted, with an identity for each service. The developers have started to write this in each service, together with the retries and the timeouts, and each language does it in a different way. How should you advise them to continue?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Write a common library for each of the five languages, and ask all of the teams to update it at the same time.",
+    "why": "Cinq bibliothèques à maintenir, et trente services à relivrer à chaque changement."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give an external address with a certificate to each of the services, so that all of the calls use HTTPS on the internet.",
+    "why": "Des appels internes sortiraient sur internet, sans identité pour l'appelant."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Put the thirty services in a single container, so that the calls between them stay in the memory of one process.",
+    "why": "On perdrait tout l'intérêt de services livrés séparément."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Use Cloud Service Mesh, which handles mutual TLS, retries and timeouts outside the code of the services.",
+    "why": "Des proxys gèrent ces règles de la même façon pour tous, quel que soit le langage."
+   }
+  ],
+  "clues": [
+   "written in five languages",
+   "an identity for each service",
+   "each language does it in a different way"
+  ],
+  "takeaway": "Mêmes règles de réseau et de sécurité pour beaucoup de services : un maillage, pas du code répété.",
+  "twist": "Et pour trois services seulement ? Un maillage serait trop lourd : des règles réseau et une bibliothèque suffiraient.",
+  "doc": "https://docs.cloud.google.com/service-mesh/docs/overview",
+  "topics": [
+   "gcp-gke",
+   "gcp-sec"
+  ]
+ },
+ {
+  "id": "pe6-03",
+  "domain": 6,
+  "task": "6.2",
+  "topic": "Est-ce nous, ou Google ?",
+  "stem": "During the last three incidents, the on-call engineers of an online bank spent about forty minutes looking for a mistake in their own code. The cause was each time a disruption of a Google Cloud service in the region that they use. They learned it from a social network. The bank wants to be told quickly when an event at Google affects its own projects, in the same tool as its other alerts. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A page that the engineers open at each incident, with a link to the public status of all of the cloud providers.",
+    "why": "Il faut encore penser à l'ouvrir, et elle ne dit pas si tes projets sont touchés."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Alerts from Personalized Service Health, for the projects and the services that the bank uses.",
+    "why": "Ces événements concernent tes projets, et l'alerte arrive par Cloud Monitoring comme les autres."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A support case for each incident, with a request to confirm that no service of Google has a problem at the moment.",
+    "why": "La réponse viendrait après une partie des quarante minutes, à chaque incident."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "An uptime check on the website of the bank from six places in the world, with a message to all of the engineers.",
+    "why": "Il dit que le site ne répond plus, pas d'où vient la panne."
+   }
+  ],
+  "clues": [
+   "a disruption of a Google Cloud service",
+   "affects its own projects",
+   "in the same tool as its other alerts"
+  ],
+  "takeaway": "Premier réflexe d'un incident : est-ce chez nous ou chez le fournisseur ? Personalized Service Health répond.",
+  "twist": "Et si la panne vient bien de Google ? Lance ton plan de reprise : attendre n'est un choix que si le métier l'accepte.",
+  "doc": "https://docs.cloud.google.com/service-health/docs/overview",
+  "topics": [
+   "gcp-ops"
+  ]
+ },
+ {
+  "id": "pe6-04",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Trop de connexions",
+  "stem": "A concert website runs on Cloud Run with a Cloud SQL for PostgreSQL Enterprise Plus database. When the sales open, the service goes from 5 to 300 instances. The database then refuses connections with the message “too many clients”, while its CPU stays at 35%. Each instance opens up to ten connections. The queries themselves are fast. Which two changes should you make? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Double the size of the database machine before each opening, and reduce it again when the sales are finished.",
+    "why": "Le CPU n'est qu'à 35 % : la limite vient du nombre de connexions, pas de la puissance."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Turn on Managed Connection Pooling, so that many clients share a smaller number of database connections.",
+    "why": "Les instances se connectent au groupe, qui réutilise peu de connexions vers PostgreSQL."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Remove the limit of connections in the application, so that each request gets its own connection to the database.",
+    "why": "C'est aggraver la cause de la panne."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Lower the number of connections of each instance, and set a maximum number of instances for the service.",
+    "why": "300 instances à dix connexions en demandent 3 000 ; ces deux réglages bornent le total."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Add a cross-region read replica, and send the purchases to it when the main database refuses a connection.",
+    "why": "Un réplica de lecture n'accepte aucun achat."
+   }
+  ],
+  "clues": [
+   "too many clients",
+   "its CPU stays at 35%",
+   "opens up to ten connections"
+  ],
+  "takeaway": "Calcul élastique devant une base classique : compte instances fois connexions, et mets un groupe entre les deux.",
+  "twist": "Et si le CPU était à 95 % avec peu de connexions ? Il faudrait chercher les requêtes lentes, puis agrandir ou mettre en cache.",
+  "doc": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+  "topics": [
+   "gcp-sql",
+   "gcp-run"
+  ]
  }
 ]
