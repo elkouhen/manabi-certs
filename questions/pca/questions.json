@@ -707,6 +707,258 @@
   "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
  },
  {
+  "id": "p1-06",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Payer le juste prix",
+  "stem": "A game publisher runs 200 Compute Engine VMs of the same series in one region all year long. Every evening, a player peak adds up to 150 more VMs for four hours. Every night, 300 VMs analyze the logs of the day; this analysis can stop at any moment and resume from its last checkpoint. The publisher wants to pay as little as possible without changing the applications. The game servers must never be interrupted by Google to take back capacity. Which purchase plan should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Use Spot VMs for the 200 permanent VMs and for the evening peak, and use on-demand VMs for the analysis so that it always finishes before the morning.",
+    "why": "C'est l'inverse : les serveurs de jeu seraient interrompus, et l'analyse supporte l'arrêt."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Buy a three-year resource-based commitment for 650 VMs, so that all of the workloads of the publisher receive the largest discount all day.",
+    "why": "Les VM du soir et de la nuit seraient payées toute la journée, même éteintes."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Buy a resource-based commitment for the 200 permanent VMs, use on-demand VMs for the evening peak, and use Spot VMs for the analysis.",
+    "why": "L'engagement couvre la base stable, l'à la demande suit le pic, et Spot convient à un travail qui reprend."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create reservations for the 350 VMs of the game, use on-demand VMs for the analysis, and rely on sustained use discounts to lower the price.",
+    "why": "Une réservation garantit la capacité, elle ne baisse pas le prix, et elle se paie même inutilisée."
+   }
+  ],
+  "clues": [
+   "all year long",
+   "resume from its last checkpoint",
+   "must never be interrupted"
+  ],
+  "takeaway": "Base stable : engagement. Pic : à la demande. Travail interruptible : Spot.",
+  "twist": "Et si l'éditeur devait changer de série de machines dans l'année ? Un engagement flexible suivrait, avec une remise un peu plus faible.",
+  "doc": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts"
+ },
+ {
+  "id": "p2-04",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Mise à jour d'un groupe de VM",
+  "stem": "A bank runs a web application on a regional managed instance group of 12 VMs behind a load balancer. All of the 12 VMs are needed during the day. The team must deploy a new version of the application during working hours. It wants to expose the new version to a small part of the users first, and the number of VMs that serve traffic must never drop below 12. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a new instance template, start a canary update with a small target size for it, set maxUnavailable to 0, and complete the rolling update later.",
+    "why": "Le groupe accepte deux modèles : une petite part passe d'abord à la nouvelle version. Avec 0 VM en moins, la capacité reste entière."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Change the instance template of the group in place, and let autohealing recreate the VMs one after the other when their health check fails.",
+    "why": "Un modèle ne se modifie pas, et l'autoréparation n'est pas un outil de déploiement."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Connect to each VM with SSH, replace the application files, and restart the service on one VM at a time while the others serve the users.",
+    "why": "Une VM manque à chaque redémarrage, et la prochaine VM créée reprendrait l'ancienne version."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Set the maximum surge to 0 and maxUnavailable to 3, and start a proactive rolling update of the whole group to the new instance template.",
+    "why": "Trois VM seraient retirées à la fois, et tous les utilisateurs passeraient à la nouvelle version sans essai."
+   }
+  ],
+  "clues": [
+   "small part of the users first",
+   "must never drop below 12",
+   "during working hours"
+  ],
+  "takeaway": "Groupe géré : canari avec deux modèles, et maxUnavailable à 0 pour garder toute la capacité.",
+  "twist": "Et si le quota empêchait de créer une VM de plus ? Il faudrait accepter maxUnavailable à 1, ou demander un quota plus haut.",
+  "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+ },
+ {
+  "id": "p6-03",
+  "domain": 6,
+  "task": "6.3",
+  "topic": "Boucle de recréation",
+  "stem": "After a release, the VMs of a managed instance group are deleted and recreated again and again. The application now needs six minutes to load its data before it answers. The autohealing health check of the group starts after an initial delay of two minutes, and the load balancer uses the same health check. The team wants to stop the loop, keep the automatic repair of broken VMs, and avoid sending users to a VM that is not ready. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn off autohealing on the group, and ask the operations team to recreate the broken VMs by hand when an alert is received.",
+    "why": "La boucle s'arrête, mais on perd la réparation automatique."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the maximum size of the autoscaler, so that enough VMs are always running while the other VMs of the group are being recreated.",
+    "why": "On crée plus de VM, qui entrent toutes dans la même boucle."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Remove the health check from the load balancer, so that the VMs receive traffic at once and are no longer marked as unhealthy by the group.",
+    "why": "Les utilisateurs arriveraient sur des VM pas prêtes, et l'autoréparation continuerait à les détruire."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Raise the initial delay of the autohealing policy above the loading time, and use a more tolerant health check for it than for the load balancer.",
+    "why": "Le groupe laisse le temps de charger. Le répartiteur garde son contrôle strict et n'envoie personne avant que la VM soit prête."
+   }
+  ],
+  "clues": [
+   "needs six minutes to load",
+   "initial delay of two minutes",
+   "keep the automatic repair"
+  ],
+  "takeaway": "VM recréées en boucle après un démarrage plus long : augmente le délai initial de l'autoréparation.",
+  "twist": "Et si les six minutes venaient de l'installation de logiciels ? Une image personnalisée réduirait le démarrage lui-même.",
+  "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
+ },
+ {
+  "id": "p1-07",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Choisir le mode du cluster",
+  "stem": "A logistics company wants to move 60 containerized microservices to Google Kubernetes Engine. The services rely on Kubernetes operators and custom resources. The platform team has two people, who do not want to choose machine types, patch nodes, or watch the free space on the nodes. The services do not need privileged containers. The application must stay available if one zone fails, and the company wants to pay for the resources that the pods request. Which cluster should you create?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A zonal GKE Standard cluster with node auto-upgrade and the cluster autoscaler, and a second zonal cluster in another zone as a cold standby.",
+    "why": "L'équipe garderait les nœuds à gérer et paierait les VM, et la bascule serait manuelle."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A regional GKE Standard cluster with one large node pool that has enough free capacity for the peak and for the loss of one zone.",
+    "why": "Il survit à une zone, mais l'équipe choisit et paie les machines, même vides."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A set of 60 Cloud Run services, with the operators rewritten as Cloud Run jobs that Cloud Scheduler starts every minute.",
+    "why": "Les opérateurs et ressources personnalisées ont besoin de l'API Kubernetes."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "A GKE Autopilot cluster in the region, with resource requests on each pod and several replicas of each service.",
+    "why": "Autopilot est toujours régional, gère les nœuds à ta place et facture les ressources demandées par les pods."
+   }
+  ],
+  "clues": [
+   "Kubernetes operators and custom resources",
+   "do not want to choose machine types",
+   "resources that the pods request"
+  ],
+  "takeaway": "Besoin de Kubernetes, petite équipe, pas de pod privilégié : GKE Autopilot.",
+  "twist": "Et si un outil de sécurité devait installer un module dans le noyau des nœuds ? Il faudrait un cluster Standard.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+ },
+ {
+  "id": "p2-05",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Suivre une file de messages",
+  "stem": "A GKE Standard cluster runs workers that read orders from a Pub/Sub subscription. During a sale, the CPU use of the workers stays near 20% because they wait for an external payment service, but the backlog of the subscription grows to several hours. When the team adds workers by hand, some pods stay in the Pending state. The team wants the system to follow the backlog without manual work. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Configure horizontal Pod autoscaling with a CPU target of 15%, so that the workers scale out as soon as their use rises a little.",
+    "why": "Le processeur ne reflète pas l'attente : la cible serait atteinte même sans message en retard."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Configure horizontal Pod autoscaling with an external metric that is based on the number of undelivered messages in the subscription.",
+    "why": "Le nombre de pods suit alors le vrai retard, celui de la file."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Turn on vertical Pod autoscaling in automatic mode, so that each of the workers receives more CPU and memory during the sale.",
+    "why": "Les pods n'en manquent pas : ils attendent un service externe."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on the cluster autoscaler for the node pool, with a maximum size that can host the number of workers that is needed at the peak.",
+    "why": "Les pods en attente n'ont pas de place : l'autoscaler ajoute les nœuds qui manquent."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Raise the priority class of the workers, so that they evict the other pods of the cluster when no node has enough free capacity.",
+    "why": "On déplacerait le problème vers les autres services du cluster."
+   }
+  ],
+  "clues": [
+   "CPU use of the workers stays near 20%",
+   "backlog of the subscription grows",
+   "stay in the Pending state"
+  ],
+  "takeaway": "Une file qui s'allonge : HPA sur une métrique externe pour les pods, autoscaler de cluster pour les nœuds.",
+  "twist": "Et si les workers étaient sans état et recevaient les messages en HTTP ? Pub/Sub push vers Cloud Run suivrait la charge seul.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+ },
+ {
+  "id": "p3-09",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Droits des pods",
+  "stem": "Three applications share the nodes of a GKE Standard cluster. The invoicing application must read a Cloud Storage bucket, and the two others must not have access to it. Today the service account of the nodes has a role on the bucket, so every pod can read it. The security team forbids service account keys. The solution must keep working when pods move from one node to another. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a service account key for the invoicing application, store it in a Kubernetes Secret, and mount the Secret only in the pods of this application.",
+    "why": "La règle interdit les clés, et un Secret se lit par quiconque a les droits sur l'espace de noms."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create a separate node pool with its own service account for the invoicing application, and give the role on the bucket to this account.",
+    "why": "Cela marche tant qu'aucun autre pod n'arrive sur ce pool, et le compte du nœud reste partagé. Moins précis et plus cher."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Turn on Workload Identity Federation for GKE, remove the role from the account of the nodes, and grant it to the Kubernetes service account of the application.",
+    "why": "Le droit suit l'identité du pod, où qu'il tourne, avec des jetons courts et sans clé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a Kubernetes network policy that lets only the pods of the invoicing application send traffic to the IP addresses of the Cloud Storage API.",
+    "why": "Une règle réseau filtre des adresses partagées par beaucoup de services Google. Le droit IAM resterait ouvert à tous."
+   }
+  ],
+  "clues": [
+   "every pod can read it",
+   "forbids service account keys",
+   "pods move from one node to another"
+  ],
+  "takeaway": "Un droit par application dans un cluster partagé : Workload Identity Federation for GKE.",
+  "twist": "Et si ces applications tournaient sur Cloud Run ? Un compte de service par service suffirait.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+ },
+ {
   "id": "p1-04",
   "domain": 1,
   "task": "1.2",

@@ -697,6 +697,646 @@
    }
   ]
  },
+ "gcp-gce": {
+  "intro": "Des machines virtuelles, avec le système de ton choix. Le bon outil quand un logiciel exige un serveur, ou pour déplacer l'existant tel quel.",
+  "doc": "https://docs.cloud.google.com/compute/docs/instances",
+  "architectures": [
+   {
+    "name": "Site qui résiste à la perte d'une zone",
+    "flow": [
+     "Répartiteur de charge",
+     "Groupe d'instances régional",
+     "VM dans trois zones",
+     "Cloud SQL HA"
+    ],
+    "what": "Le groupe répartit les VM sur trois zones et remplace celles qui ne répondent plus. L'état vit dans la base, pas dans les VM.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs"
+   },
+   {
+    "name": "Calcul par lots à petit prix",
+    "flow": [
+     "File de tâches",
+     "Groupe de VM Spot",
+     "Cloud Storage"
+    ],
+    "what": "Chaque VM enregistre son avancement dans Cloud Storage. Si Google la reprend, une autre continue le travail.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/spot"
+   },
+   {
+    "name": "Base de données sur VM, haute disponibilité",
+    "flow": [
+     "VM active",
+     "Disque répliqué sur deux zones",
+     "VM de secours"
+    ],
+    "what": "Le disque est écrit dans deux zones à la fois. Si une zone tombe, la VM de secours attache la copie, sans donnée perdue.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "91 %",
+    "what": "La remise maximale d'une VM Spot sur le prix à la demande."
+   },
+   {
+    "value": "30 secondes",
+    "what": "Le préavis par défaut avant l'arrêt d'une VM Spot."
+   },
+   {
+    "value": "1 ou 3 ans",
+    "what": "La durée d'un engagement d'usage, jusqu'à 70 % moins cher."
+   },
+   {
+    "value": "30 %",
+    "what": "La remise automatique la plus forte pour un usage soutenu sur le mois, sur N1 et N2."
+   },
+   {
+    "value": "60 jours",
+    "what": "La durée maximale d'une VM suspendue, avant son arrêt."
+   },
+   {
+    "value": "2 zones",
+    "what": "Le nombre de zones où un disque régional écrit chaque donnée."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Machines",
+    "name": "Famille de machines",
+    "what": "Le profil de la VM : usage général, calcul, mémoire, stockage, accélérateur.",
+    "more": "Commence par l'usage général : E2 pour le coût, N4 pour l'équilibre, C4 pour la performance régulière. Prends la famille mémoire pour une grande base en mémoire comme SAP HANA, et l'accélérateur pour l'IA. À l'examen, l'énoncé donne l'indice : beaucoup de mémoire par cœur, calcul intensif ou GPU.",
+    "doc": "https://docs.cloud.google.com/compute/docs/machine-resource"
+   },
+   {
+    "group": "Machines",
+    "name": "Type de machine personnalisé",
+    "what": "Tu choisis le nombre de processeurs et la mémoire, au plus juste.",
+    "more": "Utile quand un type prédéfini te fait payer trop de l'un pour avoir assez de l'autre. Disponible pour les séries N et E de l'usage général. Avant de deviner, lis les recommandations de taille : elles se fondent sur l'usage réel de la VM.",
+    "doc": "https://docs.cloud.google.com/compute/docs/machine-resource"
+   },
+   {
+    "group": "Machines",
+    "name": "Image",
+    "what": "Le contenu du disque de démarrage : système et logiciels.",
+    "more": "Une image personnalisée évite d'installer les logiciels à chaque démarrage : la VM est prête plus vite quand le trafic monte. Range les versions dans une famille d'images : elle pointe toujours vers la dernière, et retirer cette dernière suffit pour revenir en arrière. Une image se partage entre projets.",
+    "doc": "https://docs.cloud.google.com/compute/docs/images"
+   },
+   {
+    "group": "Machines",
+    "name": "Migration à chaud",
+    "what": "Google déplace ta VM vers un autre serveur pendant une maintenance, sans l'arrêter.",
+    "more": "Le système, les adresses et les disques ne changent pas. Tu n'as rien à faire. Piège : une VM Spot ou une VM avec GPU n'en profite pas, elle est arrêtée. Et ce n'est pas une protection contre la perte d'une zone : pour cela, il faut des VM dans plusieurs zones.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process"
+   },
+   {
+    "group": "Machines",
+    "name": "Nœud à locataire unique",
+    "what": "Un serveur physique réservé à tes VM.",
+    "more": "Deux raisons de le choisir à l'examen : une licence attachée aux cœurs ou aux processeurs physiques, ou une règle qui interdit de partager le matériel. Tu paies le serveur entier. Ne le confonds pas avec une réservation, qui garantit de la capacité sans isoler le matériel.",
+    "doc": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes"
+   },
+   {
+    "group": "Groupes",
+    "name": "Modèle d'instance",
+    "what": "La description d'une VM : type, image, réseau, compte de service.",
+    "more": "Un groupe d'instances s'en sert pour créer des VM identiques. On ne modifie pas un modèle : on en crée un nouveau, puis on met le groupe à jour. Pour des VM vraiment identiques dans le temps, le modèle doit nommer une image précise, pas installer la dernière version d'un logiciel au démarrage.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instance-templates"
+   },
+   {
+    "group": "Groupes",
+    "name": "Groupe d'instances géré (MIG)",
+    "what": "Des VM identiques, remplacées, multipliées et mises à jour automatiquement.",
+    "more": "C'est la base de presque toute application sur VM. Il recrée une VM perdue, suit la charge et déploie une nouvelle version. Choisis-le régional, pour qu'il survive à la perte d'une zone. Un groupe non géré ne fait que rassembler des VM différentes derrière un répartiteur de charge.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instance-groups"
+   },
+   {
+    "group": "Groupes",
+    "name": "Autoscaler",
+    "what": "Ajoute et retire des VM selon le processeur, le trafic, une métrique ou l'heure.",
+    "more": "Tu donnes une cible, par exemple 60 % de processeur. Pour un pic connu, ajoute un horaire : les VM sont prêtes avant l'arrivée des clients. Pour une file de messages, utilise une métrique Cloud Monitoring. Si une VM met longtemps à démarrer, une image personnalisée aide plus que l'autoscaler.",
+    "doc": "https://docs.cloud.google.com/compute/docs/autoscaler"
+   },
+   {
+    "group": "Groupes",
+    "name": "Autoréparation",
+    "what": "Recrée une VM dont l'application ne répond plus.",
+    "more": "Elle repose sur un contrôle de santé de l'application, pas seulement sur l'état de la machine. Laisse un délai de démarrage suffisant, sinon le groupe recrée les VM en boucle. Piège : prends un contrôle plus tolérant que celui du répartiteur de charge. Le répartiteur retire vite une VM lente, l'autoréparation la détruit.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
+   },
+   {
+    "group": "Groupes",
+    "name": "Mise à jour progressive",
+    "what": "Remplace les VM par petits groupes, avec la nouvelle version.",
+    "more": "maxSurge fixe combien de VM en plus, maxUnavailable combien de VM en moins pendant l'opération. Pour garder toute la capacité, mets maxUnavailable à 0. Pour un canari, donne deux modèles au groupe et une petite part au nouveau. Pour revenir en arrière, remets l'ancien modèle.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Hyperdisk",
+    "what": "Le disque durable de la génération actuelle, avec des performances réglables.",
+    "more": "Tu règles les opérations par seconde et le débit à part de la taille, même en service. Hyperdisk Balanced convient à la plupart des usages. Extreme vise les grosses bases, Throughput les gros volumes lus à la suite, ML le chargement de modèles. Les séries de machines récentes n'acceptent plus Persistent Disk.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Disque régional",
+    "what": "Un disque écrit dans deux zones à la fois. Aucune perte si une zone tombe.",
+    "more": "Il existe en Hyperdisk Balanced High Availability et en Persistent Disk régional. Il sert à une base de données que tu gères toi-même sur VM. Piège : il ne protège ni d'une suppression ni d'une erreur, écrites aussi dans les deux zones. Il faut toujours des snapshots. Et il ne couvre pas la perte de la région.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Local SSD",
+    "what": "Un disque très rapide, dans le serveur même. Données temporaires seulement.",
+    "more": "Parfait pour un cache, un fichier d'échange ou tempdb. Les données peuvent disparaître quand la VM s'arrête, et on ne peut pas en faire de snapshot. À l'examen, une réponse qui place une base de données sur Local SSD sans copie ailleurs est fausse, même si l'énoncé demande de la vitesse.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/local-ssd"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Snapshot",
+    "what": "La sauvegarde d'un disque. Seuls les blocs changés sont copiés.",
+    "more": "Planifie-le avec une durée de conservation. Il est stocké à part du disque et peut servir dans une autre région. Le snapshot instantané restaure plus vite, mais disparaît avec le disque source : il protège d'une erreur, pas d'un sinistre. Le snapshot d'archive coûte moins, pour une conservation longue.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/snapshots"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Image de machine",
+    "what": "La copie d'une VM entière : réglages, droits et tous les disques.",
+    "more": "Sers-t'en pour cloner une VM ou la sauvegarder d'un coup. L'image simple ne contient qu'un disque de démarrage et sert à créer beaucoup de VM. Le snapshot ne sauvegarde qu'un disque. À l'examen, « tous les disques et la configuration » mène à l'image de machine.",
+    "doc": "https://docs.cloud.google.com/compute/docs/machine-images"
+   },
+   {
+    "group": "Payer moins",
+    "name": "VM Spot",
+    "what": "De la capacité inutilisée, très bon marché, que Google peut reprendre.",
+    "more": "Bon choix pour des lots, du rendu, des tests : un travail qui peut s'interrompre et reprendre. Mauvais choix pour une base de données ou un site sans réserve. Enregistre l'avancement avec un script d'arrêt. Dans un groupe géré, une autre VM est recréée dès que la capacité revient.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/spot"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Remise sur engagement",
+    "what": "Tu t'engages sur un usage, le prix baisse. Pour une charge stable.",
+    "more": "Par ressources : la plus forte remise, pour une série de machines dans une région. Flexible : tu t'engages sur une dépense et tu peux changer de série ou de région, avec une remise plus faible. Engage-toi sur le minimum toujours consommé, et laisse les pics à la demande. Un engagement ne s'annule pas.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Remise d'usage soutenu",
+    "what": "Automatique : la VM coûte moins cher si elle tourne longtemps dans le mois.",
+    "more": "Rien à signer. Elle vaut pour certaines séries seulement, comme N1 et N2, pas pour E2 ni pour les plus récentes. Elle ne se cumule pas avec un engagement sur la même ressource. À l'examen, ne la choisis pas comme action : elle s'applique seule, et un engagement fait mieux pour une charge stable.",
+    "doc": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts"
+   },
+   {
+    "group": "Payer moins",
+    "name": "Réservation",
+    "what": "Garantit que des VM seront disponibles dans une zone, quand tu en auras besoin.",
+    "more": "Elle se paie même si aucune VM ne l'utilise. Sers-t'en pour un grand lancement ou un plan de secours. Ne confonds pas : la réservation garantit la capacité, l'engagement baisse le prix, le quota fixe un plafond. Les deux premiers se combinent pour une charge stable et critique.",
+    "doc": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview"
+   },
+   {
+    "group": "Sécurité et accès",
+    "name": "OS Login",
+    "what": "Ouvre SSH avec le compte Google et un rôle IAM, sans gérer de clés.",
+    "more": "Un employé qui part perd l'accès à toutes les VM d'un coup. Il remplace les clés posées dans les métadonnées, que personne ne pense à retirer. Impose-le à toute l'organisation avec une contrainte. Il se marie bien avec IAP, qui amène la connexion jusqu'à une VM sans IP externe.",
+    "doc": "https://docs.cloud.google.com/compute/docs/oslogin"
+   },
+   {
+    "group": "Sécurité et accès",
+    "name": "Shielded VM",
+    "what": "Vérifie que la VM démarre avec un système non modifié.",
+    "more": "Démarrage sécurisé, module vTPM et surveillance de l'intégrité protègent contre un rootkit ou un noyau altéré. Une contrainte d'organisation peut l'imposer. Ne confonds pas avec Confidential VM : Shielded protège le démarrage, Confidential protège la mémoire pendant l'exécution.",
+    "doc": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm"
+   },
+   {
+    "group": "Sécurité et accès",
+    "name": "Confidential VM",
+    "what": "Chiffre la mémoire de la VM : les données restent protégées pendant le calcul.",
+    "more": "Google chiffre déjà les données au repos et en transit ; ici, c'est l'usage. La clé reste dans le processeur, hors de portée de l'hyperviseur. L'application ne change pas. À l'examen, les mots « in use » ou « chiffrer pendant le traitement » mènent ici.",
+    "doc": "https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/confidential-vm-overview"
+   },
+   {
+    "group": "Sécurité et accès",
+    "name": "VM Manager",
+    "what": "Corrige, inventorie et configure les systèmes de toutes tes VM.",
+    "more": "Il planifie les correctifs Linux et Windows, montre les VM en retard et installe des logiciels par règle. C'est la réponse quand il faut mettre à jour des centaines de VM durables. Pour un groupe géré, on préfère refaire l'image et remplacer les VM.",
+    "doc": "https://docs.cloud.google.com/compute/docs/vm-manager"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Une VM est-elle liée à une zone ?",
+    "a": "Oui. Pour survivre à la perte d'une zone, il en faut plusieurs, par exemple dans un groupe géré régional."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que paie-t-on quand une VM est arrêtée ?",
+    "a": "Plus le processeur ni la mémoire, mais toujours les disques et les adresses IP réservées."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que fait Google pendant une maintenance ?",
+    "a": "Il déplace la VM à chaud vers un autre serveur. Les VM Spot et celles avec GPU sont arrêtées à la place."
+   },
+   {
+    "part": "choisir",
+    "q": "Compute Engine, GKE ou Cloud Run ?",
+    "a": "Cloud Run d'abord pour un conteneur sans état. GKE pour Kubernetes. Compute Engine pour un logiciel qui exige un serveur."
+   },
+   {
+    "part": "choisir",
+    "q": "Spot, engagement ou à la demande ?",
+    "a": "Engagement pour la base stable, à la demande pour les pics, Spot pour ce qui peut s'interrompre."
+   },
+   {
+    "part": "choisir",
+    "q": "Engagement par ressources ou flexible ?",
+    "a": "Par ressources si la série et la région ne changent pas : meilleure remise. Flexible si elles peuvent changer."
+   },
+   {
+    "part": "choisir",
+    "q": "Snapshot, image ou image de machine ?",
+    "a": "Snapshot : sauvegarder un disque. Image : créer beaucoup de VM. Image de machine : copier une VM entière."
+   },
+   {
+    "part": "choisir",
+    "q": "Persistent Disk ou Hyperdisk ?",
+    "a": "Hyperdisk pour du neuf : performances réglables, et seul accepté par les dernières séries."
+   },
+   {
+    "part": "choisir",
+    "q": "Groupe géré ou non géré ?",
+    "a": "Géré pour des VM identiques : réparation, mise à l'échelle, mises à jour. Non géré pour des VM différentes à regrouper."
+   },
+   {
+    "part": "choisir",
+    "q": "Réservation ou engagement ?",
+    "a": "Réservation : la VM sera disponible. Engagement : elle coûtera moins cher. On peut combiner les deux."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment déployer une version sans perdre de capacité ?",
+    "a": "Mise à jour progressive du groupe avec maxUnavailable à 0 et maxSurge à 1 ou plus : une VM neuve est prête avant d'en retirer une."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment préparer un pic prévu à 9 heures ?",
+    "a": "Ajoute un horaire à l'autoscaler pour qu'il monte avant 9 heures, et garde la cible de processeur pour le reste."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment ouvrir SSH sans clé ni IP externe ?",
+    "a": "OS Login pour l'identité et les droits, IAP pour transporter la connexion jusqu'à la VM."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment survivre à la perte d'une région avec des VM ?",
+    "a": "Un groupe géré dans chaque région derrière un répartiteur mondial, et des données copiées d'une région à l'autre."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment corriger des centaines de VM anciennes ?",
+    "a": "VM Manager planifie les correctifs et montre les VM en retard. Garde un snapshot récent avant de commencer."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on réduire un disque ?",
+    "a": "Non, seulement l'agrandir. Pour réduire, crée un disque plus petit et copie les données."
+   },
+   {
+    "part": "retenir",
+    "q": "Le Local SSD garde-t-il les données ?",
+    "a": "Ne compte pas dessus : elles peuvent être perdues dès que la VM s'arrête. Garde l'original sur un disque durable."
+   },
+   {
+    "part": "retenir",
+    "q": "Faut-il activer la remise d'usage soutenu ?",
+    "a": "Non, elle est automatique sur les séries concernées. E2 et les séries récentes n'en ont pas."
+   },
+   {
+    "part": "retenir",
+    "q": "Une réservation est-elle gratuite si elle ne sert pas ?",
+    "a": "Non. Elle est facturée comme si les VM tournaient, jusqu'à sa suppression."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de zones pour un groupe régional ?",
+    "a": "Trois par défaut. Prévois de quoi servir le trafic si l'une d'elles disparaît."
+   }
+  ]
+ },
+ "gcp-gke": {
+  "intro": "Kubernetes géré par Google. À choisir quand tu as besoin de Kubernetes lui-même : beaucoup de services, de l'état, des réglages fins.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview",
+  "architectures": [
+   {
+    "name": "Cluster de production",
+    "flow": [
+     "Répartiteur de charge",
+     "Gateway",
+     "Pods",
+     "Cluster régional"
+    ],
+    "what": "Le plan de contrôle et les nœuds sont répartis sur plusieurs zones. Une mise à jour ou la perte d'une zone n'arrête pas le service.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters"
+   },
+   {
+    "name": "Une application dans deux régions",
+    "flow": [
+     "Répartiteur mondial",
+     "Gateway multi-cluster",
+     "Cluster A",
+     "Cluster B"
+    ],
+    "what": "Chaque utilisateur va au cluster le plus proche en bonne santé. Si une région tombe, l'autre prend tout le trafic.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multi-cluster-gateways"
+   },
+   {
+    "name": "Pod qui lit un bucket, sans clé",
+    "flow": [
+     "Pod",
+     "Compte de service Kubernetes",
+     "IAM",
+     "Cloud Storage"
+    ],
+    "what": "Le rôle IAM vise le compte Kubernetes du pod. Chaque application a ses propres droits, même sur un nœud partagé.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "99,95 %",
+    "what": "La disponibilité garantie du plan de contrôle d'un cluster régional ou Autopilot."
+   },
+   {
+    "value": "99,5 %",
+    "what": "La même garantie pour un cluster zonal : une seule zone, donc moins sûr."
+   },
+   {
+    "value": "3 zones",
+    "what": "Où GKE place par défaut les nœuds d'un cluster régional."
+   },
+   {
+    "value": "100 clusters",
+    "what": "Le maximum par région, et autant de clusters zonaux par zone."
+   },
+   {
+    "value": "90 jours",
+    "what": "La durée maximale d'une exclusion qui bloque toute mise à jour."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Cluster",
+    "name": "Autopilot",
+    "what": "Google gère les nœuds. Tu décris tes pods et tu paies leurs ressources.",
+    "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Il refuse les pods privilégiés. Il accepte les GPU et les pods Spot.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
+   },
+   {
+    "group": "Cluster",
+    "name": "Standard",
+    "what": "Tu gères les nœuds : types de machines, système, réglages. Tu paies les VM.",
+    "more": "Choisis-le pour un besoin précis : pods privilégiés, agent installé sur le nœud, système particulier. Tu paies les nœuds même à moitié vides, donc la bonne taille des pods et l'autoscaling sont à ta charge. Un cluster Standard peut aussi faire tourner certaines charges en mode Autopilot.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+   },
+   {
+    "group": "Cluster",
+    "name": "Cluster régional",
+    "what": "Plan de contrôle copié sur plusieurs zones. Le choix pour la production.",
+    "more": "Pendant une mise à jour du plan de contrôle, tu peux encore déployer. Un cluster zonal ne le permet pas et disparaît avec sa zone. Piège : on ne change pas de type après la création, il faut un nouveau cluster. Autre piège : le nombre de nœuds demandé vaut pour chaque zone, donc trois fois plus au total.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/configuration-overview"
+   },
+   {
+    "group": "Cluster",
+    "name": "Pool de nœuds",
+    "what": "Un ensemble de nœuds identiques dans un cluster Standard.",
+    "more": "Crée un pool par besoin : GPU, grande mémoire, Spot. Une teinte sur les nœuds et une tolérance sur les pods réservent le pool aux bonnes charges. Mets toujours un pool normal à côté d'un pool Spot, pour les composants du système et les services critiques.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pools"
+   },
+   {
+    "group": "Cluster",
+    "name": "Canal de publication",
+    "what": "Le rythme des mises à jour automatiques : Rapid, Regular, Stable ou Extended.",
+    "more": "Regular convient à la plupart. Stable reçoit les versions plus tard, une fois éprouvées. Extended garde une version plus longtemps. Bonne pratique : mets le cluster de test sur un canal plus rapide que la production, pour voir un problème avant elle. Rapid n'est pas couvert par la garantie de service.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels"
+   },
+   {
+    "group": "Cluster",
+    "name": "Fenêtre de maintenance",
+    "what": "Quand GKE a le droit de mettre à jour, et quand il ne doit pas.",
+    "more": "La fenêtre place les mises à jour aux heures creuses. L'exclusion les bloque pendant une période, comme les soldes. Bloquer toute mise à jour est limité dans le temps, car le cluster manquerait des correctifs de sécurité. À l'examen, une exclusion vaut mieux que quitter les mises à jour automatiques.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/maintenance-windows-and-exclusions"
+   },
+   {
+    "group": "Cluster",
+    "name": "Mise à jour des nœuds",
+    "what": "Surge remplace les nœuds peu à peu. Blue-green garde les anciens en réserve.",
+    "more": "Surge est le mode par défaut, le moins cher. Blue-green double les nœuds un moment, mais permet un retour rapide : choisis-le pour une charge fragile. Dans les deux cas, un PodDisruptionBudget dit combien de pods doivent rester en service pendant l'opération.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies"
+   },
+   {
+    "group": "Cluster",
+    "name": "Volume persistant",
+    "what": "Le disque d'un pod qui garde un état, même s'il change de nœud.",
+    "more": "Un disque Compute Engine est monté par un seul nœud en écriture. Pour un fichier partagé par plusieurs pods, prends Filestore. Pour qu'un pod redémarre dans une autre zone, choisis un disque régional. À l'examen, préfère souvent une base gérée, comme Cloud SQL, à une base dans le cluster.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
+   },
+   {
+    "group": "Mise à l'échelle",
+    "name": "Autoscaling horizontal (HPA)",
+    "what": "Change le nombre de pods selon le processeur, la mémoire ou une métrique.",
+    "more": "Une métrique externe, comme la longueur d'une file Pub/Sub, marche aussi. Il a besoin de demandes de ressources bien réglées : l'usage se calcule par rapport à elles. S'il manque de place, c'est l'autoscaler du cluster qui ajoute des nœuds. À l'examen, les deux vont souvent ensemble.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+   },
+   {
+    "group": "Mise à l'échelle",
+    "name": "Autoscaling vertical (VPA)",
+    "what": "Règle le processeur et la mémoire demandés par chaque pod.",
+    "more": "Il observe l'usage et propose, ou applique, de meilleures valeurs. Commence en mode recommandation pour réduire le gaspillage sans risque. Piège : ne laisse pas HPA et VPA agir tous les deux sur le processeur ou la mémoire, ils se gêneraient.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
+   },
+   {
+    "group": "Mise à l'échelle",
+    "name": "Autoscaler de cluster",
+    "what": "Ajoute des nœuds quand des pods n'ont plus de place, en retire quand ils sont vides.",
+    "more": "Il regarde les ressources demandées par les pods, pas l'usage réel. Un pod sans demande de ressources le trompe. Il agit pool par pool, entre un minimum et un maximum. Avec Autopilot, tu n'as rien à régler. Il peut choisir d'autres types de machines si tu lui donnes une ComputeClass.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+   },
+   {
+    "group": "Mise à l'échelle",
+    "name": "ComputeClass",
+    "what": "Une liste de types de nœuds, par ordre de préférence.",
+    "more": "Exemple : d'abord du Spot, sinon des machines à la demande. GKE essaie dans l'ordre et revient au meilleur choix quand il redevient libre. C'est la façon simple d'obtenir un prix bas sans rester bloqué quand la capacité Spot manque. Elle marche en Autopilot et en Standard.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-custom-compute-classes"
+   },
+   {
+    "group": "Réseau",
+    "name": "Point d'accès du plan de contrôle",
+    "what": "L'adresse que kubectl appelle. Limite qui peut la joindre.",
+    "more": "Google conseille l'accès par nom DNS : il se protège avec IAM et VPC Service Controls, sans bastion ni liste d'adresses à tenir. L'accès par IP peut être limité à des réseaux autorisés ou à une adresse interne. Les nœuds, eux, n'ont pas besoin d'IP externe : Cloud NAT leur donne une sortie.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation"
+   },
+   {
+    "group": "Réseau",
+    "name": "Gateway API",
+    "what": "Déclare un répartiteur de charge et ses routes. Le successeur d'Ingress.",
+    "more": "L'équipe plateforme crée la passerelle, chaque équipe ajoute ses routes : un seul répartiteur, partagé sans se marcher dessus. Elle sait partager le trafic par pourcentage et viser plusieurs clusters. Ingress marche toujours, mais choisis Gateway pour du neuf.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api"
+   },
+   {
+    "group": "Réseau",
+    "name": "Règle réseau Kubernetes",
+    "what": "Un pare-feu entre pods : qui a le droit de parler à qui.",
+    "more": "Par défaut, tous les pods d'un cluster se parlent. Commence par tout refuser dans un espace de noms, puis ouvre le nécessaire. Dataplane V2, actif d'office avec Autopilot, applique ces règles sans rien installer et peut les journaliser. Une règle de pare-feu VPC ne suffit pas pour cela.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+   },
+   {
+    "group": "Sécurité",
+    "name": "Workload Identity Federation for GKE",
+    "what": "Donne un rôle IAM à un pod, sans fichier de clé.",
+    "more": "Actif d'office avec Autopilot. Sans lui, tous les pods d'un nœud partagent le compte de service du nœud. Accorde le rôle directement au compte de service Kubernetes. Quelques services demandent encore de passer par un compte de service IAM. À l'examen, une clé rangée dans un Secret Kubernetes est fausse.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+   },
+   {
+    "group": "Sécurité",
+    "name": "GKE Sandbox",
+    "what": "Isole un pod qui exécute du code auquel tu ne fais pas confiance.",
+    "more": "Il place gVisor entre le conteneur et le noyau du nœud. Utile pour une plateforme qui exécute le code de ses clients. Pour tes propres applications, il n'apporte en général rien. Il coûte un peu de performance.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
+   },
+   {
+    "group": "Sécurité",
+    "name": "Espace de noms",
+    "what": "Un cloisonnement dans le cluster : une équipe ou un environnement chacun.",
+    "more": "Il porte les droits RBAC, les quotas de ressources et les règles réseau. Partager un cluster entre équipes coûte moins cher qu'un cluster chacune. Piège : c'est un cloisonnement logique, pas une barrière forte. Pour séparer production et développement, prends deux clusters dans deux projets.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
+   },
+   {
+    "group": "Exploiter plusieurs clusters",
+    "name": "Flotte",
+    "what": "Un groupe de clusters géré comme un tout, même dans plusieurs projets ou clouds.",
+    "more": "Elle permet d'appliquer la même configuration partout, de donner des droits par équipe et de répartir le trafic entre clusters. À l'examen, elle apparaît dès que l'entreprise a des clusters sur Google Cloud, sur site et chez un autre fournisseur, et veut une seule façon de les gérer.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs"
+   },
+   {
+    "group": "Exploiter plusieurs clusters",
+    "name": "Config Sync",
+    "what": "Applique à tous les clusters ce qui est écrit dans un dépôt Git.",
+    "more": "C'est la méthode GitOps : une modification passe par une revue, puis s'applique partout, et un changement fait à la main est annulé. Choisis-le pour garder vingt clusters identiques. Policy Controller, qui refusait les configurations interdites, est en fin de vie depuis novembre 2026 : évite-le pour du neuf.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview"
+   },
+   {
+    "group": "Exploiter plusieurs clusters",
+    "name": "Backup for GKE",
+    "what": "Sauvegarde les ressources Kubernetes et les données des volumes.",
+    "more": "Un simple snapshot de disque ne garde pas la configuration des applications. Ce service garde les deux, sur un calendrier, et peut restaurer dans un autre cluster. C'est la réponse pour un plan de reprise d'une charge avec état, ou avant une migration risquée.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que gère Google dans un cluster ?",
+    "a": "Toujours le plan de contrôle. Avec Autopilot, aussi les nœuds, leur sécurité et leurs mises à jour."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle est la différence entre HPA et autoscaler de cluster ?",
+    "a": "HPA ajoute des pods. L'autoscaler de cluster ajoute les nœuds pour les loger. Ils se complètent."
+   },
+   {
+    "part": "comprendre",
+    "q": "Un pod peut-il parler à tous les autres ?",
+    "a": "Oui, tant qu'aucune règle réseau ne s'applique. C'est à toi de fermer."
+   },
+   {
+    "part": "choisir",
+    "q": "Autopilot ou Standard ?",
+    "a": "Autopilot par défaut. Standard si tu dois toucher aux nœuds ou lancer des pods privilégiés."
+   },
+   {
+    "part": "choisir",
+    "q": "Cluster régional ou zonal ?",
+    "a": "Régional pour la production. Zonal pour un test où l'arrêt ne gêne personne."
+   },
+   {
+    "part": "choisir",
+    "q": "HPA ou VPA ?",
+    "a": "HPA quand la charge varie et que l'application se multiplie. VPA quand les pods sont mal dimensionnés."
+   },
+   {
+    "part": "choisir",
+    "q": "Gateway ou Ingress ?",
+    "a": "Gateway pour du neuf : partage entre équipes, trafic par pourcentage, plusieurs clusters. Ingress pour l'existant."
+   },
+   {
+    "part": "choisir",
+    "q": "Un cluster partagé ou un par équipe ?",
+    "a": "Partagé avec des espaces de noms, pour des équipes d'une même entreprise. Séparé quand l'isolation doit être forte."
+   },
+   {
+    "part": "choisir",
+    "q": "Surge ou blue-green ?",
+    "a": "Surge pour la plupart des charges. Blue-green si un retour rapide compte plus que le coût des nœuds en double."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment faire suivre la longueur d'une file Pub/Sub ?",
+    "a": "HPA avec une métrique externe sur les messages en attente, et l'autoscaler de cluster pour les nœuds."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment utiliser Spot sans risquer l'arrêt du service ?",
+    "a": "Une ComputeClass qui préfère Spot puis l'à la demande, plusieurs copies du pod et un PodDisruptionBudget."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder vingt clusters identiques ?",
+    "a": "Une flotte et Config Sync : la configuration vit dans Git et s'applique partout."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment administrer un cluster privé sans bastion ?",
+    "a": "Utilise le point d'accès DNS du plan de contrôle. IAM décide qui entre, sans adresse à autoriser."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter une mise à jour pendant les soldes ?",
+    "a": "Pose une exclusion de maintenance sur la période, et garde le cluster dans son canal de publication."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment restaurer une application avec ses données ?",
+    "a": "Backup for GKE : il garde les ressources Kubernetes et les volumes, et restaure même dans un autre cluster."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on rendre régional un cluster zonal ?",
+    "a": "Non. Il faut créer un cluster régional et y déplacer les applications."
+   },
+   {
+    "part": "retenir",
+    "q": "Que regarde l'autoscaler de cluster ?",
+    "a": "Les ressources demandées par les pods, pas l'usage réel. Remplis toujours les demandes."
+   },
+   {
+    "part": "retenir",
+    "q": "Autopilot accepte-t-il un pod privilégié ?",
+    "a": "Non, par défaut. Un agent qui l'exige pousse vers Standard."
+   },
+   {
+    "part": "retenir",
+    "q": "Où lancer les pods du système si tout est en Spot ?",
+    "a": "Garde un petit pool à la demande : ils ne doivent pas disparaître avec les nœuds Spot."
+   },
+   {
+    "part": "retenir",
+    "q": "Que choisir pour une nouvelle politique de clusters ?",
+    "a": "Pas Policy Controller : Google l'a mis en fin de vie en novembre 2026, avec un arrêt du support fin 2027."
+   }
+  ]
+ },
  "gcp-run": {
   "intro": "Fait tourner un conteneur sans serveur ni cluster à gérer. Il ajoute des instances avec le trafic et descend à zéro quand il n'y en a plus.",
   "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
