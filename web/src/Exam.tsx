@@ -14,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'lon
 
 export function ExamHome({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<ExamSummary[]>('exams')
-  const next = useLoad<{ fresh: number; total: number }>('exams/next').data
+  const next = useLoad<{ fresh: number; total: number; full: boolean; short: boolean }>('exams/next').data
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [short, setShort] = useState(false)
@@ -45,10 +45,11 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
             <p className="hint">{outOf(open.answered, open.total, 'réponse', 'réponses', 'answered')}. {t("Le temps continue de s'écouler.", 'The clock keeps running.')}</p>
           </>
         : <>
-            {next && <p className="hint">{next.fresh === next.total
+            {next && !next.full && <p className="hint">{t(`L'examen complet arrive : ${next.total} questions sur ${full.questions} sont prêtes.`, `The full exam is coming: ${next.total} of ${full.questions} questions are ready.`)}</p>}
+            {next?.full && <p className="hint">{next.fresh === next.total
               ? t(`Les ${next.total} questions de l'examen complet sont nouvelles pour toi : la note sera plus juste.`, `All ${next.total} questions of the full exam are new to you, so the score will be more accurate.`)
               : t(`Prochain examen complet : ${plural(next.fresh, 'question nouvelle', 'questions nouvelles')} sur ${next.total}. Tu connais déjà les autres, la note sera plus flatteuse.`, `Next full exam: ${next.fresh} of ${next.total} questions are new. You already know the others, so the score will look better than it should.`)}</p>}
-            <div className="formats">{[false, true].map((s) => (
+            <div className="formats">{[false, true].filter((s) => !next || (s ? next.short : next.full)).map((s) => (
               <button key={String(s)} className={`tile session ${s ? 'quiet' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
                 <span><span className="tile-title">{s ? t('Format court', 'Short format') : t('Examen complet', 'Full exam')}</span>
                   <span>{(s ? brief : full).questions} questions<br />{(s ? brief : full).time}</span></span>

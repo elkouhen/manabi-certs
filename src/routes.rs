@@ -612,12 +612,19 @@ async fn past_questions(db: &Db, cert: Cert) -> Result<Vec<String>> {
 }
 
 /// Le prochain examen complet : combien de questions jamais vues, donc quel crédit donner à la note.
+/// `full` et `short` : la banque a de quoi composer ce format en entier.
 async fn next_exam(user: User) -> Result<Json<Value>> {
     let (reviews, past) = tokio::try_join!(reviews(&user.db, user.cert), past_questions(&user.db, user.cert))?;
     let seen = select::times_seen(&reviews, &past);
     let exam = select::full_exam(user.cert, &seen, &mut fastrand::Rng::new());
     let fresh = exam.iter().filter(|q| !seen.contains_key(q.id.as_str())).count();
-    Ok(Json(json!({ "fresh": fresh, "total": exam.len() })))
+    let short = select::mixed(user.cert, user.cert.short_mix(), &seen, &mut fastrand::Rng::new());
+    Ok(Json(json!({
+        "fresh": fresh,
+        "total": exam.len(),
+        "full": exam.len() == user.cert.exam_mix().iter().sum::<usize>(),
+        "short": short.len() == user.cert.short_mix().iter().sum::<usize>(),
+    })))
 }
 
 #[derive(Deserialize)]
@@ -633,12 +640,12 @@ async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<
     }
     let (reviews, past) = tokio::try_join!(reviews(&user.db, user.cert), past_questions(&user.db, user.cert))?;
     let (seen, mut rng) = (select::times_seen(&reviews, &past), fastrand::Rng::new());
-    let picked = match query.short {
-        true => select::mixed(user.cert, user.cert.short_mix(), &seen, &mut rng),
-        false => select::full_exam(user.cert, &seen, &mut rng),
+    let (picked, mix) = match query.short {
+        true => (select::mixed(user.cert, user.cert.short_mix(), &seen, &mut rng), user.cert.short_mix()),
+        false => (select::full_exam(user.cert, &seen, &mut rng), user.cert.exam_mix()),
     };
-    if picked.is_empty() {
-        return Err(ApiError::Bad("Pas encore de question pour cette certification."));
+    if picked.len() < mix.iter().sum() {
+        return Err(ApiError::Bad("Pas encore assez de questions pour cet examen."));
     }
     let ids: Vec<_> = picked.into_iter().map(|q| q.id.as_str()).collect();
     let deadline = Utc::now() + TimeDelta::minutes(user.cert.minutes(query.short));
