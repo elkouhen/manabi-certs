@@ -9024,5 +9024,919 @@
    "gcp-cicd"
   ],
   "case": "altostrat"
+ },
+ {
+  "id": "pe1-31",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Où sont nos données ?",
+  "stem": "KnightMotives wants to sell insights from its data. Its analysts lose days to find the right table among hundreds, in several projects. Three tables have almost the same name, and nobody knows which one is correct, who owns it, or from which system it comes. The company wants to keep the data where it is, and let each team stay responsible for its own tables. What should you set up first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "One very large table that contains a copy of all of the data, maintained by a new central team of ten people.",
+    "why": "Une copie de plus, et une équipe centrale qui ne connaît pas chaque métier."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A shared catalog with Knowledge Catalog: owners, descriptions, quality checks and lineage of the tables.",
+    "why": "On cherche au même endroit, on voit l'origine et la qualité, et les données ne bougent pas."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A spreadsheet with the names of all of the tables, filled in by the analysts when they find a new one.",
+    "why": "Le tableur serait faux en quelques semaines, sans origine ni contrôle de qualité."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "The BigQuery Admin role for all of the analysts, so that they can open each of the tables and compare them.",
+    "why": "Trop de droits, et toujours personne pour dire quelle table est juste."
+   }
+  ],
+  "clues": [
+   "lose days to find the right table",
+   "from which system it comes",
+   "keep the data where it is"
+  ],
+  "takeaway": "Données en silos : d'abord un catalogue avec propriétaire, origine et qualité ; déplacer n'est pas la première étape.",
+  "twist": "Et pour que ces fiches restent justes ? Chaque équipe publie ses tables comme un produit, avec un propriétaire nommé.",
+  "doc": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction",
+  "topics": [
+   "gcp-bq",
+   "gcp-flux"
+  ],
+  "case": "knightmotives"
+ },
+ {
+  "id": "pe1-32",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Trouver une image qui ressemble",
+  "stem": "Cymbal wants to let its customers take a photo of an object and see the products that look like it. The catalog has 8 million product images. The text of the catalog is often incomplete. The answer must appear in less than half a second, and new products must be found on the same day. A first trial compares the photo with each image, one by one, and takes four minutes. Which design should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Ask a Gemini model to describe the photo, then search for the exact sentence in the descriptions of the catalog.",
+    "why": "Le texte du catalogue est incomplet, et deux descriptions n'emploient pas les mêmes mots."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run the same comparison on 500 virtual machines, so that each of them handles a small part of the catalog.",
+    "why": "Beaucoup de machines pour refaire tout le travail à chaque photo."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Train a model that gives one of 8 million product numbers, and train it again each night with the new products.",
+    "why": "Un entraînement énorme chaque nuit, avec une ou deux images par produit."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Create an embedding for each image, store them in a vector search index, and query it with the photo.",
+    "why": "Des images proches ont des vecteurs proches ; l'index trouve les voisins en millisecondes et accepte les ajouts."
+   }
+  ],
+  "clues": [
+   "look like it",
+   "8 million product images",
+   "one by one"
+  ],
+  "takeaway": "Chercher par ressemblance : transformer en vecteurs, puis chercher les plus proches dans un index.",
+  "twist": "Et si les produits étaient déjà dans AlloyDB, avec leurs prix ? Sa recherche vectorielle éviterait une seconde base à tenir à jour.",
+  "doc": "https://docs.cloud.google.com/vertex-ai/docs/vector-search/overview",
+  "topics": [
+   "gcp-ai",
+   "gcp-nosql"
+  ],
+  "case": "cymbal"
+ },
+ {
+  "id": "pe1-33",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Près de chacun, partout",
+  "stem": "A language learning application runs on Cloud Run in Belgium. Its users in Asia and in South America wait more than a second for each exercise, and the service was down for an hour when the region had a problem. The service keeps no state, and its database is already in a multi-region configuration. The company wants a short distance for all of the users and no single region to depend on. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Deploy the service in several regions, behind a global external Application Load Balancer with serverless NEGs.",
+    "why": "Chaque utilisateur atteint la région la plus proche ; avec la détection des régions en échec, le trafic passe à une autre."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give more CPU and memory to the instances in Belgium, and set a higher number of minimum instances.",
+    "why": "La distance ne change pas, et tout dépend encore d'une région."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Put Cloud CDN in front of the service in Belgium, and cache the answers of all of the users for one hour.",
+    "why": "Les exercices sont personnels, et une panne de la Belgique arrêterait encore le service."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Deploy one service per region with a different address, and let the users choose their region in the settings.",
+    "why": "Un utilisateur devrait changer d'adresse lui-même le jour d'une panne."
+   }
+  ],
+  "clues": [
+   "in Asia and in South America",
+   "keeps no state",
+   "no single region to depend on"
+  ],
+  "takeaway": "Cloud Run est régional : plusieurs régions et un répartiteur mondial donnent la proximité et la reprise.",
+  "twist": "Et si la base était restée dans une seule région ? Les exercices iraient plus vite, mais chaque écriture ferait encore le voyage.",
+  "doc": "https://docs.cloud.google.com/run/docs/multiple-regions",
+  "topics": [
+   "gcp-run",
+   "gcp-lb"
+  ]
+ },
+ {
+  "id": "pe1-34",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Dix mille calculs, puis plus rien",
+  "stem": "A biology lab must run a program 10,000 times, once per sample, two or three times per month. Each run needs 16 vCPUs and 64 GB of memory for about two hours, and does not depend on the others. At present, a researcher creates virtual machines with a script, watches them, starts the failed runs again, and sometimes forgets to delete them. The lab wants to submit the work and receive the results. What should you use?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A managed instance group with 100 machines that stay on, and a shared document that lists the samples to run.",
+    "why": "Des machines payées entre deux campagnes, et un suivi encore à la main."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A Cloud Run function for each of the samples, with the maximum memory and a call every second by the script.",
+    "why": "Deux heures avec 16 vCPU dépassent ce qu'une fonction peut faire en une requête."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "A Batch job with 10,000 tasks, Spot VMs and automatic retries, which creates and deletes the machines.",
+    "why": "Le service gère la file, les machines et les reprises ; tout s'arrête quand le travail est fini."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A Dataflow streaming pipeline that reads the samples from Pub/Sub, with one worker that is always on.",
+    "why": "Dataflow transforme des flux de données ; ici, on lance un programme existant sur de gros calculs."
+   }
+  ],
+  "clues": [
+   "does not depend on the others",
+   "starts the failed runs again",
+   "two or three times per month"
+  ],
+  "takeaway": "Beaucoup de calculs longs et indépendants : Batch crée les machines, relance et nettoie.",
+  "twist": "Et si les calculs devaient échanger des données entre eux sans cesse ? Il faudrait des machines proches et un réseau rapide, sans Spot.",
+  "doc": "https://docs.cloud.google.com/batch/docs/get-started",
+  "topics": [
+   "gcp-gce"
+  ]
+ },
+ {
+  "id": "pe1-35",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "De vrais dossiers dans un bucket",
+  "stem": "An energy trader prepares data with Spark and writes it to Cloud Storage. At the end, each job renames a temporary folder of 200,000 files to its final name. This takes forty minutes, because each file is copied and then deleted. Twice, a job stopped in the middle, and the analysts read an incomplete folder. The team prepares a new bucket for this work. Which choice solves both problems?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A bucket in the Archive class, because the files of a temporary folder are only read once by the jobs.",
+    "why": "La classe change le prix, pas la façon de renommer, et ajoute des frais de lecture."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A bucket with hierarchical namespace, in which a folder can be renamed in one single operation.",
+    "why": "Le dossier change de nom d'un coup, en entier ou pas du tout, sans recopier les fichiers."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A bucket with object versioning, so that the analysts can go back to the files of the previous day.",
+    "why": "Le renommage resterait lent, et le dossier incomplet serait encore visible."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A multi-region bucket, because the copy of the files is shared between several places at the same time.",
+    "why": "Le lieu des données ne change pas l'opération : copier puis effacer."
+   }
+  ],
+  "clues": [
+   "renames a temporary folder",
+   "copied and then deleted",
+   "an incomplete folder"
+  ],
+  "takeaway": "Bucket classique : le dossier n'est qu'un début de nom. Espace de noms hiérarchique : de vrais dossiers, renommés d'un coup.",
+  "twist": "Et pour un bucket qui existe déjà ? Ce choix se fait à la création seulement : il faut un nouveau bucket et une copie.",
+  "doc": "https://docs.cloud.google.com/storage/docs/hns-overview",
+  "topics": [
+   "gcp-gcs"
+  ]
+ },
+ {
+  "id": "pe2-23",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Une adresse connue du partenaire",
+  "stem": "A payment application on Cloud Run calls the API of a bank. The bank only accepts calls from addresses on its list, and asks for one or two fixed addresses. At present, the calls leave from addresses that change, and the bank refuses them. The team does not want to add a virtual machine. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A global external Application Load Balancer with a reserved address, placed in front of the Cloud Run service.",
+    "why": "Cette adresse sert aux appels qui entrent, pas à ceux qui sortent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A custom domain on the Cloud Run service, and the name of this domain in the request that is sent to the bank.",
+    "why": "La banque contrôle l'adresse d'origine, pas un nom écrit dans la requête."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The list of all of the public address ranges of Google Cloud, sent to the bank and updated each week.",
+    "why": "Des milliers d'adresses partagées avec d'autres clients : aucune banque ne l'accepterait."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Direct VPC egress for all of the outgoing traffic, and a Cloud NAT gateway with a reserved static address.",
+    "why": "Les appels passent par le réseau VPC, puis sortent toujours avec la même adresse."
+   }
+  ],
+  "clues": [
+   "only accepts calls from addresses on its list",
+   "one or two fixed addresses",
+   "does not want to add a virtual machine"
+  ],
+  "takeaway": "Adresse de sortie fixe pour Cloud Run : sortie par le VPC, puis Cloud NAT avec une adresse réservée.",
+  "twist": "Et si rien ne change après le réglage ? Vérifie que tout le trafic passe par le VPC : par défaut, l'internet sort en direct.",
+  "doc": "https://docs.cloud.google.com/run/docs/configuring/static-outbound-ip",
+  "topics": [
+   "gcp-run",
+   "gcp-vpc"
+  ]
+ },
+ {
+  "id": "pe2-24",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Trop de travail par instance",
+  "stem": "Altostrat runs a thumbnail service on Cloud Run. Each request uses one full vCPU for about two seconds. The instances have one vCPU and use the default concurrency. At busy hours, some requests take forty seconds, while the CPU of the instances is at 100% and the memory is fine. With a single request at a time, the answer comes in two seconds. Which change should you make first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Raise the request timeout to one hour, so that the slow requests can end without an error for the users.",
+    "why": "Les utilisateurs attendraient encore quarante secondes."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the memory of each instance to 8 GiB, because an image needs a lot of memory during its processing.",
+    "why": "La mémoire va bien : c'est le CPU qui manque."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Lower the concurrency to one, so that Cloud Run starts more instances in place of filling each of them.",
+    "why": "Chaque requête prend tout le vCPU : une à la fois par instance, et davantage d'instances."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Lower the maximum number of instances, so that the requests are handled by fewer and better used instances.",
+    "why": "Elles sont déjà pleines : en avoir moins allongerait l'attente."
+   }
+  ],
+  "clues": [
+   "one full vCPU",
+   "use the default concurrency",
+   "is at 100%"
+  ],
+  "takeaway": "Requête qui attend beaucoup : concurrence haute. Requête qui calcule beaucoup : concurrence basse.",
+  "twist": "Et pour un service qui appelle surtout une base de données ? Une concurrence élevée évite de payer des instances qui attendent.",
+  "doc": "https://docs.cloud.google.com/run/docs/about-concurrency",
+  "topics": [
+   "gcp-run"
+  ],
+  "case": "altostrat"
+ },
+ {
+  "id": "pe2-25",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Un volume présent dans deux zones",
+  "stem": "EHR Healthcare runs an old application on a regional GKE cluster. It is a single pod that writes files to a persistent volume, and it cannot run with two replicas. When a zone failed, Kubernetes tried to start the pod in another zone, but the pod stayed pending, because its disk existed only in the failed zone. The application may stop for a few minutes, but must not lose any file. What should you change?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Use a StorageClass that creates regional persistent disks, replicated between two zones of the cluster.",
+    "why": "Le disque existe aussi dans la seconde zone : le pod peut y redémarrer avec ses fichiers."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Use a local SSD in each of the zones, and let the application copy its files between them when it starts.",
+    "why": "Un disque local disparaît avec son nœud, et la zone perdue ne peut plus rien copier."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Raise the number of replicas of the pod to three, with one replica in each of the zones of the cluster.",
+    "why": "L'énoncé dit que l'application ne supporte pas deux réplicas."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Take a snapshot of the disk each night, and create a new volume from it by hand when a zone fails.",
+    "why": "Jusqu'à un jour de fichiers perdus."
+   }
+  ],
+  "clues": [
+   "cannot run with two replicas",
+   "existed only in the failed zone",
+   "must not lose any file"
+  ],
+  "takeaway": "Un disque zonal attache le pod à sa zone. Disque régional : deux copies synchrones, donc deux zones possibles.",
+  "twist": "Et si le disque était effacé par erreur ? Les deux copies disparaîtraient : il faut aussi des sauvegardes.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/regional-pd",
+  "topics": [
+   "gcp-gke",
+   "gcp-gcs"
+  ],
+  "case": "ehr"
+ },
+ {
+  "id": "pe2-26",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Un modèle qui vieillit",
+  "stem": "KnightMotives uses a model to predict the failure of batteries. It was right in 92% of the cases in January and in 78% in September, after new cars entered the market. A data scientist trains it again by hand from a notebook, with steps that nobody else can repeat. The company wants to see the loss of quality early, and to train and publish the model in a way that anyone in the team can repeat. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A larger machine for the notebook, and a reminder in the calendar of the data scientist every three months.",
+    "why": "Le travail dépendrait toujours d'une seule personne, à date fixe."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A copy of the January model, put back in production when the quality goes below 80% for one full month.",
+    "why": "C'est ce modèle qui ne connaît pas les nouvelles voitures."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A rule that refuses the predictions for the new cars, until they have been on the market for three years.",
+    "why": "On abandonnerait le besoin au lieu de corriger le modèle."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Monitoring of the model inputs and results, and a pipeline that trains, evaluates and registers a new version.",
+    "why": "La dérive déclenche une alerte, et la même suite d'étapes produit une version comparée à l'ancienne."
+   }
+  ],
+  "clues": [
+   "after new cars entered the market",
+   "nobody else can repeat",
+   "see the loss of quality early"
+  ],
+  "takeaway": "Un modèle vieillit quand le monde change : surveiller la dérive, et réentraîner par un pipeline, pas à la main.",
+  "twist": "Et si la nouvelle version était moins bonne ? L'étape d'évaluation l'arrête, et l'ancienne reste en production.",
+  "doc": "https://docs.cloud.google.com/vertex-ai/docs/pipelines/introduction",
+  "topics": [
+   "gcp-ai"
+  ],
+  "case": "knightmotives"
+ },
+ {
+  "id": "pe3-21",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Des clés SSH oubliées",
+  "stem": "A game studio has 150 Linux VMs. The SSH keys of the engineers are in the metadata of the projects. An audit finds the keys of eleven people who left the studio, and one key that belongs to nobody known. All of the engineers have a Google account in Cloud Identity, which is closed on the day they leave. The studio wants the SSH access to follow these accounts, with a second factor. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one shared key for all of the engineers, and change it each time that a person leaves the studio.",
+    "why": "Une clé partagée ne dit plus qui se connecte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Remove the twelve keys that the audit found, and plan the same audit for the same month of the next year.",
+    "why": "Les prochains départs laisseraient leurs clés pendant un an."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Turn on OS Login with two-factor authentication, and give the login roles to groups through IAM.",
+    "why": "L'accès dépend du compte et du rôle : un compte fermé ne se connecte plus, sans clé à chercher."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Move the keys from the metadata of the projects to the metadata of each of the 150 virtual machines.",
+    "why": "Les mêmes clés, dans 150 endroits au lieu de quelques-uns."
+   }
+  ],
+  "clues": [
+   "people who left the studio",
+   "closed on the day they leave",
+   "a second factor"
+  ],
+  "takeaway": "SSH sur des VM : OS Login lie l'accès au compte Google et à IAM. Fini les clés dans les métadonnées.",
+  "twist": "Et si quelqu'un remet une clé dans les métadonnées ? Quand OS Login est actif, la VM ignore ces clés ; une règle d'organisation peut l'imposer.",
+  "doc": "https://docs.cloud.google.com/compute/docs/oslogin",
+  "topics": [
+   "gcp-gce",
+   "gcp-iam"
+  ]
+ },
+ {
+  "id": "pe3-22",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Bloquer l'attaque, pas le client",
+  "stem": "A public library has a search page behind a global external Application Load Balancer. The logs show many attempts of SQL injection. An engineer turned on all of the preconfigured Cloud Armor rules in blocking mode. Within an hour, readers could no longer search for titles with an apostrophe, and the rules were removed. The library wants protection without blocking its readers. How should you proceed?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn the same rules on again, and publish a list of the characters that the readers must not use in a search.",
+    "why": "Un titre contient des apostrophes : le lecteur n'a rien fait de mal."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Start the SQL injection rules in preview at low sensitivity, study the matches, tune them, then block.",
+    "why": "L'aperçu montre dans les journaux ce qui serait bloqué, sans gêner personne."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Block the addresses of the attempts by hand each morning, from the list of the logs of the previous day.",
+    "why": "L'attaquant change d'adresse en quelques minutes."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Keep the page without a rule, because the load balancer already removes the dangerous parts of each request.",
+    "why": "Un répartiteur ne contrôle pas le contenu sans règle de sécurité."
+   }
+  ],
+  "clues": [
+   "titles with an apostrophe",
+   "in blocking mode",
+   "without blocking its readers"
+  ],
+  "takeaway": "Règle de pare-feu web : aperçu, réglage sur le vrai trafic, puis blocage.",
+  "twist": "Et cela suffit-il contre l'injection SQL ? Non : l'application doit aussi utiliser des requêtes paramétrées.",
+  "doc": "https://docs.cloud.google.com/armor/docs/waf-rules",
+  "topics": [
+   "gcp-sec",
+   "gcp-lb"
+  ]
+ },
+ {
+  "id": "pe3-23",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Des données personnelles dans les journaux",
+  "stem": "A pharmacy chain finds that its application writes the full name and the treatment of the customers in Cloud Logging. More than a hundred developers can read these logs. The privacy officer asks for a correction at the source, and for a limit on who can see the logs that already exist, which must be kept for an investigation. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Change the application so that it writes an internal identifier in place of the name and the treatment.",
+    "why": "La donnée qui n'est pas écrite n'a pas à être protégée."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Delete the log bucket today, and create a new one with the same name and the same access for the developers.",
+    "why": "Les journaux doivent être gardés pour l'enquête."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask the hundred developers to sign a document in which they promise not to search for a customer by name.",
+    "why": "Une promesse n'est pas un contrôle d'accès."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Give the developers access to a log view without these entries, and keep the full bucket for a few people.",
+    "why": "La vue filtre ce que chacun peut lire, sans toucher aux journaux d'origine."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Send a copy of all of the logs to BigQuery, where it is easier to search for the names of the customers.",
+    "why": "Une copie de plus des mêmes données personnelles."
+   }
+  ],
+  "clues": [
+   "a correction at the source",
+   "who can see the logs that already exist",
+   "must be kept for an investigation"
+  ],
+  "takeaway": "Données personnelles dans les journaux : ne plus les écrire, puis restreindre l'existant avec une vue.",
+  "twist": "Et pour repérer la prochaine fuite de ce type ? Une analyse régulière de Sensitive Data Protection peut la signaler.",
+  "doc": "https://docs.cloud.google.com/logging/docs/logs-views",
+  "topics": [
+   "gcp-ops",
+   "gcp-sec"
+  ]
+ },
+ {
+  "id": "pe4-19",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Partager la facture d'un cluster",
+  "stem": "Nine teams share two large GKE Standard clusters, with one namespace for each team. The bill shows only the cost of the nodes. The finance manager divides it by nine, and the small teams complain. Each team must pay for what it asks from the cluster, and the manager wants the figures in the billing export that is already in BigQuery. The teams do not want to have nine clusters. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one cluster for each of the teams, so that each of the nine projects receives its own bill.",
+    "why": "Neuf clusters à gérer, ce que les équipes refusent."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Count the pods of each team on the last day of the month, and divide the bill with this number.",
+    "why": "Un pod peut demander cent fois plus qu'un autre, et un seul jour ne dit rien du mois."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Put a label with the name of the team on each of the nodes, and change it when a pod of another team arrives.",
+    "why": "Un nœud porte les pods de plusieurs équipes à la fois."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on GKE cost allocation, which splits the cost of the cluster by namespace and by label in the export.",
+    "why": "La part de chacun suit les ressources demandées par ses pods, dans l'export déjà en place."
+   }
+  ],
+  "clues": [
+   "one namespace for each team",
+   "what it asks from the cluster",
+   "the billing export"
+  ],
+  "takeaway": "Cluster partagé, coût partagé : la répartition des coûts de GKE par espace de noms.",
+  "twist": "Et la capacité que personne ne demande ? Elle apparaît à part : c'est la première économie à chercher.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cost-allocations",
+  "topics": [
+   "gcp-gke",
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe4-20",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Des versions qui s'empilent",
+  "stem": "A design agency turned on object versioning on its Cloud Storage bucket after a mistake. A program overwrites 2 TB of working files each night. Six months later, the bucket shows 2 TB of live files, but the agency pays for more than 300 TB. It wants to be able to come back to any version of the last seven days, and to nothing older. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "A lifecycle rule that deletes the noncurrent versions seven days after they stopped being the live version.",
+    "why": "Chaque nuit crée 2 To d'anciennes versions ; la règle n'en garde qu'une semaine."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A lifecycle rule that deletes all of the objects that are older than seven days, whatever their version.",
+    "why": "Un fichier en cours, inchangé depuis huit jours, serait effacé lui aussi."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The end of the versioning on the bucket, because this action deletes the versions that are stored in it.",
+    "why": "Les anciennes versions restent facturées, et le retour en arrière disparaît."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "The Coldline class for the bucket, in order to pay less for the 300 TB and for the versions to come.",
+    "why": "On garderait tout, avec une durée minimale facturée pour des fichiers remplacés chaque nuit."
+   }
+  ],
+  "clues": [
+   "overwrites 2 TB",
+   "the last seven days",
+   "to nothing older"
+  ],
+  "takeaway": "Le versionnage garde tout, pour toujours : ajoute dès le premier jour une règle sur les anciennes versions.",
+  "twist": "Et la suppression réversible, active par défaut ? Elle garde aussi sept jours : l'agence paierait deux fois la même protection.",
+  "doc": "https://docs.cloud.google.com/storage/docs/lifecycle",
+  "topics": [
+   "gcp-gcs",
+   "gcp-cost"
+  ]
+ },
+ {
+  "id": "pe4-21",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Repartir ailleurs, sans payer double",
+  "stem": "EHR Healthcare has a training website that can stay down for three days after a disaster and may lose one day of data. It runs on Compute Engine and Cloud SQL in one region. The company wants the lowest monthly cost for its recovery plan, and wants to be sure that the plan works if the whole region is lost. Which two elements should the plan contain? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A complete copy of the website that runs all the time in a second region, with a replica of the database.",
+    "why": "Très bien pour quelques minutes d'arrêt, bien trop cher pour trois jours."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Daily backups of the data stored in another region, with a restore test there at least twice per year.",
+    "why": "Un jour de perte accepté, une copie hors de la région, et la preuve qu'elle se restaure."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Daily backups in the same region as the website, because the restore is faster when the data is close to it.",
+    "why": "La sauvegarde serait perdue avec la région."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "The infrastructure described as code, so that it can be created again in another region when it is needed.",
+    "why": "Rien ne tourne avant le sinistre, et tout se recrée en quelques heures."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "A second zone for the virtual machines and high availability for the database, in the present region.",
+    "why": "Cela couvre la perte d'une zone, pas celle de la région."
+   }
+  ],
+  "clues": [
+   "down for three days",
+   "the lowest monthly cost",
+   "if the whole region is lost"
+  ],
+  "takeaway": "Reprise à bas coût : données copiées ailleurs, infrastructure en code, et un essai régulier.",
+  "twist": "Et si la région de secours manquait de VM ce jour-là ? Pour un site critique, une réservation garderait la place, contre paiement.",
+  "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+  "topics": [
+   "gcp-mig",
+   "gcp-cost"
+  ],
+  "case": "ehr"
+ },
+ {
+  "id": "pe5-17",
+  "domain": 5,
+  "task": "5.2",
+  "topic": "Synchroniser un dossier",
+  "stem": "A developer publishes a documentation site from a folder of 60,000 small files to a Cloud Storage bucket. The present script deletes all of the bucket, then sends the 60,000 files again, although about fifty of them change each day. The site is empty for twenty minutes. The developer wants to keep a command line, with only the necessary transfers, and to remove the pages that no longer exist. Which command should replace the script?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "The command gcloud storage cp with the recursive option, after the same complete deletion of the bucket.",
+    "why": "La copie irait plus vite, mais le site serait encore vide pendant ce temps."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "The command gcloud storage rsync with the options for subfolders and for deleting unmatched objects.",
+    "why": "Seules les différences sont envoyées, les pages retirées sont effacées, et le site reste en ligne."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The command gcloud storage mv from the folder to the bucket, so that the files are never in two places.",
+    "why": "Le dossier source du développeur serait vidé, et tout serait renvoyé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "The command gcloud storage buckets update with a new storage class, before each new version of the site.",
+    "why": "Elle change un réglage du bucket, elle n'envoie aucun fichier."
+   }
+  ],
+  "clues": [
+   "about fifty of them change each day",
+   "remove the pages that no longer exist",
+   "The site is empty"
+  ],
+  "takeaway": "Tenir un bucket identique à un dossier : rsync envoie les différences ; l'option d'effacement retire le reste.",
+  "twist": "Et si le dossier source était vide par erreur ? L'option d'effacement viderait le bucket : essaie d'abord à blanc.",
+  "doc": "https://docs.cloud.google.com/sdk/gcloud/reference/storage/rsync",
+  "topics": [
+   "gcp-gcs",
+   "gcp-cicd"
+  ]
+ },
+ {
+  "id": "pe5-18",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Quand le dépôt public ne répond plus",
+  "stem": "The builds of a software company download their base images and their libraries from public repositories on the internet. Last month, one of these sites was down, and no team could deliver for a day. Another time, a library was removed by its author. The company wants its builds to continue in these cases, and wants to scan what enters. The developers do not want to copy each new library by hand. What should you advise?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Retry each failed download every minute for a day, and send a message to the team when the build is late.",
+    "why": "Cela n'aide ni pendant une longue panne, ni pour une bibliothèque retirée."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Add all of the libraries to the Git repository of each application, with an update by hand each quarter.",
+    "why": "Des copies à la main, vite en retard sur les correctifs de sécurité."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Use only the latest version of each library, because it is the last one that an author would remove.",
+    "why": "Une version qui change seule rend les constructions imprévisibles."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Use Artifact Registry remote repositories, which keep a copy of each package after the first download.",
+    "why": "Un paquet déjà utilisé reste disponible, et tout passe par un point que l'on peut analyser."
+   }
+  ],
+  "clues": [
+   "no team could deliver for a day",
+   "removed by its author",
+   "copy each new library by hand"
+  ],
+  "takeaway": "Dépendances publiques : passer par un dépôt distant, qui met en cache et donne un point de contrôle.",
+  "twist": "Et si la bibliothèque n'avait jamais été téléchargée ? Le cache ne l'a pas : la panne du site public se verrait encore.",
+  "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview",
+  "topics": [
+   "gcp-cicd"
+  ]
+ },
+ {
+  "id": "pe5-19",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Un agent qui agit, avec des limites",
+  "stem": "Cymbal builds an assistant that answers questions about orders and can cancel one. In the prototype, the model writes SQL queries that run on the orders database with an administrator account. During a test, a customer asked about “the order of my neighbor” and received the answer. Another sentence made the model cancel thirty orders. How should the developers change the design?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add ten examples of forbidden questions to the prompt, and keep the SQL queries that are written by the model.",
+    "why": "Une autre phrase passerait : la limite doit être dans le code, pas dans la consigne."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Replace the model with a larger one that writes better SQL, with the same account for the orders database.",
+    "why": "Le SQL était correct ; c'est l'accès qui était trop large."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Give the model a few narrow functions, which check the signed-in customer and ask to confirm a cancellation.",
+    "why": "Le modèle choisit la fonction ; le code décide de ce qui est permis, pour ce client seulement."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Let the assistant run without any limit at night, when an employee can correct the wrong orders in the morning.",
+    "why": "Les données d'un autre client seraient déjà divulguées."
+   }
+  ],
+  "clues": [
+   "with an administrator account",
+   "the order of my neighbor",
+   "cancel thirty orders"
+  ],
+  "takeaway": "Agent : des outils étroits, l'identité du client vérifiée par le code, et une confirmation avant tout effet.",
+  "twist": "Et pour savoir après coup ce que l'agent a fait ? Note chaque appel de fonction, avec ses paramètres et le client.",
+  "doc": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/function-calling",
+  "topics": [
+   "gcp-ai",
+   "gcp-iam"
+  ],
+  "case": "cymbal"
+ },
+ {
+  "id": "pe6-15",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "La requête qui ralentit tout",
+  "stem": "A hotel booking site runs on Cloud SQL for PostgreSQL. Since Tuesday, the CPU of the database is at 95% from 6 p.m. to 9 p.m., with the same number of visitors as before. Four applications use this database, and each team says that nothing has changed. You want to find which query causes the load, and which application sends it, before you pay for a larger machine. What should you use?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Query Insights, to sort the queries by load, read the plan of the heaviest one, and find its origin.",
+    "why": "Il montre la part de chaque requête dans la charge, son plan d'exécution, et l'application si elle est étiquetée."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "VPC Flow Logs, to see which of the four applications sends the largest number of bytes to the database.",
+    "why": "Une petite requête sans index peut charger la base avec très peu d'octets."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The Admin Activity audit logs, to read the text of all of the queries that were run on Tuesday evening.",
+    "why": "Ils notent les changements de configuration, pas les requêtes de l'application."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Uptime checks on the four applications, to compare their response times during the evening and the morning.",
+    "why": "On verrait que tout est lent, sans savoir pourquoi."
+   }
+  ],
+  "clues": [
+   "which query causes the load",
+   "Four applications use this database",
+   "before you pay for a larger machine"
+  ],
+  "takeaway": "Base chargée : trouver la requête avant d'agrandir la machine. Souvent, il manque un index.",
+  "twist": "Et si la requête coupable venait d'un rapport ? Un réplica de lecture l'éloignerait des réservations.",
+  "doc": "https://docs.cloud.google.com/sql/docs/postgres/using-query-insights",
+  "topics": [
+   "gcp-sql",
+   "gcp-ops"
+  ]
+ },
+ {
+  "id": "pe6-16",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Les petits paquets passent",
+  "stem": "EHR Healthcare connects a site to Google Cloud with HA VPN. After a change of the network equipment on the site, users can sign in to an application and see short lists. When they open a large document, the page waits and then fails. The tunnels are up, a ping works, and the firewall rules are the same as before. What is the most likely cause to check first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "The IAM roles of the users, which may have lost the permission to read the large documents of the application.",
+    "why": "Un refus d'IAM donne une erreur nette, pas une attente liée à la taille."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "The pre-shared key of the tunnels, which may differ between the site and the gateway of Google Cloud.",
+    "why": "Avec une mauvaise clé, les tunnels ne monteraient pas."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The DNS records of the application, which may point to an old address for some of the users of the site.",
+    "why": "La même application répond déjà pour les petites pages."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "The packet size settings on the new equipment, because the large packets may not fit in the VPN tunnel.",
+    "why": "Le tunnel ajoute des en-têtes : les gros paquets doivent être réduits ou découpés avant le chiffrement."
+   }
+  ],
+  "clues": [
+   "After a change of the network equipment",
+   "a ping works",
+   "open a large document"
+  ],
+  "takeaway": "Petit trafic correct, gros transferts bloqués à travers un VPN : pense à la taille des paquets (MTU et MSS).",
+  "twist": "Et si les petites pages étaient bloquées aussi ? Regarde plutôt les routes, le pare-feu, puis un test de connectivité.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/mtu-considerations",
+  "topics": [
+   "gcp-hyb"
+  ],
+  "case": "ehr"
  }
 ]
