@@ -117,7 +117,7 @@
 .tabs::before { content: ''; position: absolute; z-index: -1; inset: var(--s1) auto var(--s1) var(--s1); width: calc((100% - 2 * var(--s1)) / 5); border-radius: var(--r-full); background: var(--action); transform: translateX(calc(100% * var(--at, 0))); transition: transform var(--glide); }
 .tabs a { flex: 1; min-width: 0; height: var(--control); display: grid; place-content: center; justify-items: center; gap: 0.125rem; border-radius: var(--r-full); color: var(--soft); font-size: var(--t-2xs); font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: color var(--press); }
 .tabs [aria-current] { color: var(--on-action); }
-.brand { display: none; }
+.brand, .tabs .cert { display: none; }
 /* Le contenu s'efface avant la barre : aucun mot ne dépasse autour d'elle. */
 .page:has(+ .tabs)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
 @media (max-width: 23rem) { .tabs { inset-inline: var(--s2); } .tabs a { letter-spacing: -0.02em; } }
@@ -126,13 +126,18 @@
   .sheet { margin: auto; padding: var(--s5); border-radius: var(--r-l); }
   .horizon { min-height: 17rem; padding-block: var(--s5) var(--s6); }
   .page:has(+ .tabs)::after { content: none; }
-  .tabs { inset: 0 auto 0 0; width: var(--rail); margin: 0; padding: var(--s6) var(--s4); flex-direction: column; gap: var(--s1); border-radius: 0; background: var(--bar); box-shadow: none; border-right: 1px solid var(--line); }
-  .tabs::before { inset: calc(var(--s6) + var(--t-xl) * 1.5 + var(--s5) + var(--s1)) var(--s4) auto; width: auto; height: 3rem; transform: translateY(calc((100% + var(--s1)) * var(--at, 0))); }
+  .tabs { inset: 0 auto 0 0; width: var(--rail); margin: 0; padding: var(--s6) var(--s4); flex-direction: column; gap: var(--s1); border-radius: 0; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-right: 1px solid var(--line); }
+  .tabs::before { inset: calc(var(--s6) + var(--t-xl) * 1.5 + var(--s4) + var(--tap) + var(--s5) + 2 * var(--s1)) var(--s4) auto; width: auto; height: 3rem; border-radius: var(--r-s); background: var(--sunken); transform: translateY(calc((100% + var(--s1)) * var(--at, 0))); }
   .tabs a { flex: none; height: 3rem; padding-inline: var(--s4); grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--s3); font-size: var(--t-m); font-weight: 500; }
-  .brand { display: block; margin: 0 var(--s4) var(--s5); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.03em; }
+  .tabs [aria-current] { color: var(--ink); font-weight: 600; }
+  .tabs [aria-current] .icon { color: var(--action); }
+  /* La certification se choisit dans le menu, visible partout : plus besoin de son nom en haut des pages. */
+  .tabs .cert { display: flex; justify-content: space-between; align-self: stretch; margin-bottom: var(--s5); border-radius: var(--r-s); white-space: nowrap; font-size: var(--t-s); }
+  main .cert { display: none; }
+  .brand { display: block; margin: 0 var(--s4) var(--s4); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.03em; }
   .topic .meter { max-width: 26rem; }
   .tile { padding: var(--s5); }
   .tile.list { padding-block: 0; }
-  .page:not(.wide) > .primary, .next-up > * { width: auto; min-width: 18rem; justify-self: start; }
+  .page:has(+ .tabs) > :is(.primary, .secondary), .next-up > * { width: auto; min-width: 18rem; justify-self: start; }
 }
-@media (min-width: 60rem) and (hover: hover) { .tabs a:not([aria-current]):hover { background: var(--bg); color: var(--ink); } }
+@media (min-width: 60rem) and (hover: hover) { .tabs a:not([aria-current]):hover { border-radius: var(--r-s); color: var(--ink); } }

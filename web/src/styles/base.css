@@ -40,6 +40,15 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 .page > .segments, .page > .primary { margin-block: var(--s1); }
 .page form { display: grid; gap: var(--s3); }
 .page.wide { --measure: 68rem; }
+.pair { display: grid; gap: var(--s3); }
+.pair > section:not(.tile) { display: grid; gap: var(--s3); margin-top: var(--s5); }
+.tools { display: flex; flex-wrap: wrap; column-gap: var(--s5); }
+/* Grand écran : toutes les pages partagent la même largeur et le même bord gauche. Ce qui se lit garde une ligne courte. */
+@media (min-width: 60rem) {
+  .page:has(+ .tabs), .home { --measure: 68rem; }
+  .page:has(+ .tabs) > :is(.lead, .intro, .hint, .search, .segments, .filters, form) { max-width: 40rem; }
+  .pair { grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: start; }
+}
 .center { min-height: 80svh; align-content: center; text-align: center; }
 .stack { display: grid; gap: var(--s3); }
 

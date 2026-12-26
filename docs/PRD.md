@@ -71,7 +71,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Toute l'application suit ce choix, gardé avec le compte : il revient sur un autre appareil.
 - Chaque certification a sa préparation, ses révisions, ses services marqués, sa date d'examen, ses examens blancs et sa
   session en cours. Seule la série de jours est commune.
-- Des révisions qui attendent dans l'autre certification sont signalées sur l'accueil.
+- L'accueil ne montre que la certification choisie, rien de l'autre.
 - Ouvert à tous. Au premier lancement, la carte de bienvenue demande quelle certification l'élève prépare.
 - Une adresse vers un service, une question ou un examen ramène à sa certification.
 
@@ -86,7 +86,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Rythme par semaine, calculé avec la date d'examen. Sans date, il n'est pas affiché.
 
 ### 6.4 Questions et révision espacée
-- Session mélangée de 10 questions, ou entraînement par service ou par domaine.
+- Session mélangée de 10 questions, ou entraînement par service ou par domaine. La page d'un service ne contient que ses
+  questions, avec un lien vers sa FAQ.
 - L'élève marque « à retravailler » les services qu'il connaît le moins, depuis leur page. Ils remontent sur
   l'accueil, dans Questions et dans la FAQ, avec une session de 10 questions sur eux seuls. La marque suit le
   compte et ne change ni la préparation, ni les révisions, ni le parcours.

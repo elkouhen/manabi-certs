@@ -35,6 +35,8 @@ export function CertProvider({ access, children }: { access: Access | null; chil
       localStorage.setItem(KEY, next)
     } catch { /* navigation privée : le choix dure le temps de la visite */ }
     setWanted(next)
+    // Un compte qui finit de charger après ce choix ne doit pas l'annuler.
+    setKnown(next)
     // Hors connexion, le choix reste sur cet appareil.
     api('cert', 'PUT', { cert: next }).catch(() => {})
   }
@@ -52,7 +54,9 @@ export function CertSwitch() {
   const button = useRef<HTMLButtonElement>(null)
   const sheet = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    if (changed) button.current?.focus({ preventScroll: true })
+    // Le bouton existe en haut des pages et dans le menu du grand écran : seul celui qu'on voit reprend le focus.
+    if (!changed || !button.current?.offsetParent) return
+    button.current.focus({ preventScroll: true })
     changed = false
   }, [])
   useEffect(() => { if (asking) sheet.current?.showModal() }, [asking])
@@ -118,23 +122,5 @@ function Options({ cert, notes, pick }: { cert: Cert; notes: Record<Cert, string
         </li>
       ))}
     </ul>
-  )
-}
-
-/** Accueil : les révisions qui attendent dans l'autre certification. */
-export function Elsewhere() {
-  const { cert, choose } = useCert()
-  const other = cert === 'sap' ? 'pca' : 'sap'
-  const plan = useLoad<Dashboard>('dashboard', false, other).data?.plan
-  const due = plan ? plan.cards + plan.questions : 0
-  if (!due) return null
-  return (
-    <button className="tile glass session quiet" onClick={() => { choose(other); scrollTo(0, 0) }}>
-      <span>
-        <span className="tile-title">{CERTS[other].name}</span>
-        {t(plural(due, "révision t'attend", "révisions t'attendent"), `${plural(due, 'review')} waiting`)}
-      </span>
-      <span className="round"><Icon name="arrow" /></span>
-    </button>
   )
 }

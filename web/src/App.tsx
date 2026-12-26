@@ -5,7 +5,7 @@ import { Admin } from './Admin'
 import { api, flushAnswers, supabase, type Access } from './api'
 import { Auth } from './Auth'
 import { Cards } from './Cards'
-import { CertProvider, useCert } from './cert'
+import { CertProvider, CertSwitch, useCert } from './cert'
 import { certOf } from './certs'
 import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
@@ -73,8 +73,11 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   const wanted = certOf(route)
   const other = wanted && wanted !== cert ? wanted : null
   useEffect(() => { if (other) choose(other) })
+  // Ancienne adresse d'une FAQ, quand elle était rangée avec les questions.
+  const moved = page === 'sujets' && id === 'faq'
+  useEffect(() => { if (moved) location.replace(`#/faq/${arg}`) }, [moved, arg])
   const tab = page === 'domaines' ? 'sujets' : page === 'programme' ? 'examen' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
-  if (other) return null
+  if (other || moved) return null
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
@@ -83,7 +86,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
 
   return (
     <Fragment key={cert}>
-      {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} faq={id === 'faq'} go={go} /> : <Topics />)
+      {page === 'sujets' ? (arg ? <TopicPage key={arg} id={arg} go={go} /> : <Topics />)
         : page === 'faq' ? (arg === 'architectures' ? <Architectures /> : arg ? <FaqTopic key={arg} id={arg} /> : <Faq />)
         : page === 'parcours' ? (arg ? <PathStep key={arg} id={arg} go={go} /> : <Path />)
         : page === 'domaines' ? <Domains go={go} />
@@ -95,6 +98,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
         <span className="brand" aria-hidden="true">Éclaircie</span>
+        <CertSwitch />
         {TABS.map((item) => (
           <a key={item.to} href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
             <Icon name={item.icon} />{item.label}

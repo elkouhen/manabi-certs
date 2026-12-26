@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, localDay, savedSession, type Dashboard, type Plan } from './api'
-import { CertSwitch, Elsewhere, FirstChoice } from './cert'
+import { CertSwitch, FirstChoice } from './cert'
 import { domain, sheet } from './certs'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
@@ -47,7 +47,6 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
               <span className="round"><Icon name="arrow" /></span>
             </button>
           )}
-          <Elsewhere />
           <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
           <button className="tile glass session quiet" onClick={() => go('parcours')}>
             <span>

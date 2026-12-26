@@ -38,6 +38,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
         </form>
       )}
       {status && <p className={status.ok ? 'good' : 'error'} role="status">{status.text}</p>}
+      <div className="pair">
       <section>
         <h2>{t('Thème', 'Theme')}</h2>
         <ThemePicker />
@@ -57,6 +58,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
         <p>{t("L'app garde ton adresse Google, ta date d'examen, tes réponses, tes cartes et tes signalements. L'administrateur voit ton adresse, ta dernière activité, ton pourcentage de préparation et tes signalements, pas le détail de tes réponses dans la console.", 'The app keeps your Google address, your exam date, your answers, your cards and your reports. The administrator sees your address, your last activity, your readiness percentage and your reports, not the detail of your answers in the console.')}</p>
         {!admin && <button className="link" onClick={() => setLeaving(true)}>{t('Supprimer mon compte', 'Delete my account')}</button>}
       </section>
+      </div>
       {leaving && (
         <Confirm title={t('Supprimer ton compte ?', 'Delete your account?')} action={t('Supprimer mon compte', 'Delete my account')} close={() => setLeaving(false)}
           run={() => {
