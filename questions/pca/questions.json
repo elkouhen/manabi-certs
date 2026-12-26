@@ -2796,7 +2796,7 @@
    "few machine learning specialists",
    "returns nothing"
   ],
-  "takeaway": "Recherche de produits qui apprend des achats, sans spécialiste : le service géré pour le commerce (Discovery AI dans le cas officiel).",
+  "takeaway": "Recherche de produits qui apprend des achats, sans spécialiste : le service géré pour le commerce AI Commerce Search (Discovery AI dans le cas officiel).",
   "twist": "Et pour chercher dans des documents internes ? Agent Search ou le moteur RAG, car il n'y a ni panier ni achat à apprendre.",
   "doc": "https://docs.cloud.google.com/gemini-enterprise-cx/ai-commerce-search/overview",
   "case": "cymbal"
@@ -3723,7 +3723,7 @@
     "id": "b",
     "ok": true,
     "text": "Flex-start VMs, which wait until the capacity is available, then run without interruption for up to seven days.",
-    "why": "Le départ peut attendre, la durée tient dans la limite, et rien n'est payé entre deux entraînements."
+    "why": "La durée tient dans la limite et rien n'est payé entre deux entraînements. Une demande groupée dans un groupe d'instances géré démarre les 64 GPU ensemble."
    },
    {
     "id": "c",
@@ -3890,7 +3890,7 @@
   "domain": 2,
   "task": "2.3",
   "topic": "Des nœuds GPU réservés",
-  "stem": "A startup runs a GKE Standard cluster for its website and for an image service that needs GPUs. The team added a node pool with GPUs. It now finds pods of the website on these expensive nodes, and sometimes the image pods stay pending because the nodes are full. The image service is not used at night. The team wants GPUs for the image service only, and no GPU node when there is no work. What should you do?",
+  "stem": "A startup created a GKE Standard cluster with GPU nodes for an image service. Later, it added a node pool without GPUs to the same cluster for its website. The team now finds pods of the website on these expensive nodes, and sometimes the image pods stay pending because the nodes are full. The image service is not used at night. The team wants GPUs for the image service only, and no GPU node when there is no work. What should you do?",
   "options": [
    {
     "id": "a",
@@ -3902,7 +3902,7 @@
     "id": "b",
     "ok": true,
     "text": "Taint the GPU node pool, add the matching toleration to the image pods only, and let the pool scale down to zero nodes.",
-    "why": "Les autres pods sont repoussés, et l'autoscaler supprime les nœuds GPU quand plus rien n'en a besoin."
+    "why": "Les autres pods sont repoussés, et l'autoscaler supprime les nœuds GPU sans travail. GKE ne pose cette teinte seul que si le pool GPU est ajouté après les autres."
    },
    {
     "id": "c",
@@ -4054,7 +4054,7 @@
     "id": "c",
     "ok": true,
     "text": "Identity-Aware Proxy on the load balancer, with access levels that describe the devices that are allowed.",
-    "why": "Chaque requête est vérifiée avant l'application : la personne par IAM, l'appareil par le niveau d'accès."
+    "why": "Chaque requête est vérifiée avant l'application : la personne par IAM, l'appareil par le niveau d'accès, qui demande une licence Chrome Enterprise Premium."
    },
    {
     "id": "d",
@@ -4093,7 +4093,7 @@
     "id": "b",
     "ok": true,
     "text": "Turn on the Data Access audit logs for Cloud Storage, and route them to a log bucket with a retention of six years.",
-    "why": "Les lectures ne sont notées qu'une fois cette option activée ; le bucket dédié garde la preuve assez longtemps."
+    "why": "Les lectures ne sont notées qu'une fois l'option activée, au nom du compte qui lit : l'application doit donc transmettre l'identité du médecin ou la noter elle-même."
    },
    {
     "id": "c",
