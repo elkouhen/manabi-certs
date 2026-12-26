@@ -3542,7 +3542,7 @@
    "within a minute"
   ],
   "takeaway": "De Pub/Sub à BigQuery sans transformation : un abonnement BigQuery suffit. Dataflow, quand il faut transformer.",
-  "twist": "Et si un message n'a pas le bon format ? Prévois un sujet pour les messages rejetés, sinon ils reviennent sans fin.",
+  "twist": "Et si un message n'a pas le bon format ? Prévois un sujet pour les messages rejetés : sinon Pub/Sub réessaie jusqu'à leur expiration, 7 jours par défaut, puis ils sont perdus.",
   "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
  },
  {
@@ -3831,7 +3831,7 @@
    "6 million times"
   ],
   "takeaway": "Résultats attendus tout de suite : point d'accès en ligne. Beaucoup de lignes sans urgence : prédiction par lots.",
-  "twist": "Et si le conseiller voulait ce score pendant un appel ? Lis d'abord le résultat déjà calculé : un point d'accès n'est utile que si la donnée change dans la journée.",
+  "twist": "Et si le conseiller voulait ce score pendant un appel ? Lis d'abord le résultat déjà calculé. Un point d'accès devient utile si le score dépend d'une donnée du moment, ou d'un client pas encore calculé.",
   "doc": "https://docs.cloud.google.com/vertex-ai/docs/predictions/overview"
  },
  {
@@ -4980,7 +4980,7 @@
    "a slightly lower speed"
   ],
   "takeaway": "Niveau Premium : le réseau de Google jusqu'à l'utilisateur. Niveau Standard : moins cher, par l'internet public.",
-  "twist": "Et si beaucoup de gens prennent le même fichier ? Un cache avec Cloud CDN réduit aussi le travail des VM : compare les deux prix.",
+  "twist": "Et si beaucoup de gens prennent le même fichier ? Cloud CDN réduit aussi le travail des VM, mais il demande le niveau Premium : c'est l'un ou l'autre, compare les prix.",
   "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
  },
  {

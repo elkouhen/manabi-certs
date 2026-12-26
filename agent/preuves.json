@@ -51628,6 +51628,62 @@
    "quote": "Vertex AI Search is being renamed to Agent Search."
   }
  ],
+ "p1-24": [
+  {
+   "claim": "Le SSD local convient au stockage temporaire rapide",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "For workloads that require temporary storage with high performance and low latency, consider using local solid-state drive (Local SSD) disks when you create your compute instance."
+  },
+  {
+   "claim": "Il est plus rapide que Persistent Disk et Hyperdisk",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "Local SSD disks offer superior I/O operations per second (IOPS), and very low latency compared to the persistent storage provided by Google Cloud Hyperdisk and Persistent Disk."
+  },
+  {
+   "claim": "À l'arrêt de la VM, le contenu est perdu par défaut",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "When you stop or suspend an instance, Compute Engine discards the data of any Local SSD disks attached to the instance by default."
+  },
+  {
+   "claim": "Le disque régional écrit dans deux zones",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/about-regional-persistent-disk",
+   "quote": "When you write data to your disk, Compute Engine synchronously replicates that data to the disk replicas in both zones to ensure HA."
+  },
+  {
+   "claim": "Le disque persistant standard est un disque dur",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/persistent-disks",
+   "quote": "Uses standard hard disk drives (HDD)."
+  }
+ ],
+ "p1-25": [
+  {
+   "claim": "Les règles écrites donnent une réponse précise et répétable",
+   "url": "https://cloud.google.com/transform/prompt-probability-data-and-the-gen-ai-mindset",
+   "quote": "When an app needs to look up product prices or validate customer information, it uses functions to call a database and return a precise, repeatable answer."
+  },
+  {
+   "claim": "Un modèle génératif est probabiliste",
+   "url": "https://cloud.google.com/transform/prompt-probability-data-and-the-gen-ai-mindset",
+   "quote": "the foundation models powering generative AI are probabilistic"
+  }
+ ],
+ "p1-26": [
+  {
+   "claim": "Le répartiteur offre une seule adresse externe",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "enables you to run and scale your services behind a single external IP address"
+  },
+  {
+   "claim": "Il porte le certificat HTTPS",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/https",
+   "quote": "For HTTPS load balancing, the target HTTPS proxy uses SSL certificates to prove its identity to clients."
+  },
+  {
+   "claim": "Une VM en échec ne reçoit plus de nouvelles connexions",
+   "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
+   "quote": "Unhealthy backends are not eligible to receive new connections"
+  }
+ ],
  "p2-01": [
   {
    "claim": "Un compte de service attaché donne son identité aux applications de la VM",
@@ -51912,6 +51968,89 @@
    "claim": "ValidatingAdmissionPolicy est la bonne voie actuelle (twist)",
    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/release-notes",
    "quote": "Migrate your admission policies to Kubernetes ValidatingAdmissionPolicies, Pod Security Admission, or self-managed Open Policy Agent (OPA) Gatekeeper."
+  }
+ ],
+ "p2-14": [
+  {
+   "claim": "Le mode automatique, dont le réseau default, utilise 10.128.0.0/9",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "These automatically created subnets use a set of predefined IPv4 ranges that fit within the 10.128.0.0/9 CIDR block."
+  },
+  {
+   "claim": "Le mode personnalisé est recommandé en production",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "We recommend that you use custom mode VPC networks in production."
+  },
+  {
+   "claim": "La plage principale grandit mais ne se remplace pas",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "After you create a subnet, the primary IPv4 range for the subnet can be expanded but not replaced or shrunk."
+  },
+  {
+   "claim": "Une route reçue du bureau, incluse dans un sous-réseau, est ignorée : le chevauchement empêche la connexion",
+   "url": "https://docs.cloud.google.com/vpc/docs/routes",
+   "quote": "Google Cloud doesn't create any local, peering, or NCC dynamic routes for the received conflicting prefixes."
+  },
+  {
+   "claim": "Une règle d'organisation bloque la création du réseau par défaut",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "You can disable the creation of default networks by creating an organization policy with the compute.skipDefaultNetworkCreation constraint."
+  }
+ ],
+ "p2-15": [
+  {
+   "claim": "L'adresse privée évite l'exposition à internet",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip",
+   "quote": "Private IP connections offer better security and lower latency than public IP connections."
+  },
+  {
+   "claim": "Le proxy se passe de réseaux autorisés",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy is a Cloud SQL connector that provides secure access to your instances without a need for Authorized networks or for configuring SSL."
+  },
+  {
+   "claim": "Le proxy contrôle l'accès avec IAM",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy uses IAM permissions to control who and what can connect to your Cloud SQL instances."
+  }
+ ],
+ "p2-17": [
+  {
+   "claim": "Chaque requête d'un client mobile passe par les règles",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "Every database request from a Firestore mobile/web client library is evaluated against your security rules before reading or writing any data."
+  },
+  {
+   "claim": "Les bibliothèques serveur contournent les règles et utilisent IAM",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "These libraries bypass Firestore Security Rules; you secure server access with Identity and Access Management (IAM)."
+  },
+  {
+   "claim": "Une règle peut comparer l'utilisateur connecté au propriétaire",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/rules-conditions",
+   "quote": "Make sure the uid of the requesting user matches name of the user"
+  },
+  {
+   "claim": "L'émulateur teste les règles",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/test-rules-emulator",
+   "quote": "you can write unit tests that check the behavior of your Firestore Security Rules"
+  }
+ ],
+ "p2-18": [
+  {
+   "claim": "L'autoscaler de cluster ajoute des nœuds pour les pods en attente et retire les nœuds peu utilisés",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "The cluster autoscaler adds nodes when unschedulable Pods need capacity and removes underutilized nodes to help to reduce compute costs."
+  },
+  {
+   "claim": "On fixe un minimum et un maximum par pool",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "When you configure a node pool with cluster autoscaler, you specify a minimum and maximum size for the node pool."
+  },
+  {
+   "claim": "Autopilot crée les nœuds lui-même",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler",
+   "quote": "In Autopilot clusters, GKE automatically provisions and scales node pools through node pool auto-creation without manual node management."
   }
  ],
  "p3-01": [
@@ -52278,6 +52417,50 @@
    "quote": "You can control which Google personnel can access your data when fulfilling support tasks."
   }
  ],
+ "p3-18": [
+  {
+   "claim": "Un compte de service limité à sa tâche est recommandé",
+   "url": "https://docs.cloud.google.com/build/docs/securing-builds/configure-user-specified-service-accounts",
+   "quote": "We recommend following the principle of least privilege by assigning permissions and roles to service accounts scoped to the task they performs."
+  },
+  {
+   "claim": "Cloud Deploy peut exiger un accord avant la production",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "For example, you might want to require approval for promotion into a production target."
+  }
+ ],
+ "p3-19": [
+  {
+   "claim": "L'activation au niveau de l'organisation couvre tous les projets",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/activate-scc-overview",
+   "quote": "allowing Security Command Center to access and scan resources and assets across all of the folders and projects in the organization"
+  },
+  {
+   "claim": "Il signale les ressources exposées publiquement et les mauvais réglages",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview",
+   "quote": "Discover and remediate problems such as misconfigurations, publicly exposed resources, leaked credentials, and resources with known risks."
+  },
+  {
+   "claim": "Il trouve les logiciels vulnérables des VM",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/vulnerability-assessment-google-cloud",
+   "quote": "Vulnerability Assessment for Google Cloud lets you discover software vulnerabilities and exposed secrets in Google Cloud resources without installing agents."
+  },
+  {
+   "claim": "Chaque constat a une sévérité",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/finding-severity-classifications",
+   "quote": "The severity property provides a general indicator of how important it is to remediate the findings of a particular finding category"
+  },
+  {
+   "claim": "Les constats sont envoyés à l'équipe rapidement",
+   "url": "https://docs.cloud.google.com/security-command-center/docs/how-to-notifications",
+   "quote": "to a Pub/Sub topic in near-real time"
+  },
+  {
+   "claim": "Une règle d'organisation interdit les buckets publics",
+   "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+   "quote": "When you enforce public access prevention, no one can make data in applicable buckets public through IAM policies or ACLs."
+  }
+ ],
  "p4-01": [
   {
    "claim": "Policy Troubleshooter examine les politiques allow et deny",
@@ -52547,6 +52730,52 @@
    "quote": "Programmatically run evaluations and render side-by-side model comparisons directly in your Colab or Jupyter environment."
   }
  ],
+ "p4-13": [
+  {
+   "claim": "Le niveau Standard vise le coût",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Use Premium Tier to optimize for performance, and use Standard Tier to optimize for cost."
+  },
+  {
+   "claim": "Le trafic sort près de la région",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Outbound traffic is sent through a peering or transit network in a point of presence (PoP) near the region of the Standard Tier IP address."
+  },
+  {
+   "claim": "Le niveau Standard coûte moins cher",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Standard Tier is priced lower than Premium Tier"
+  },
+  {
+   "claim": "La remise sur engagement porte sur des ressources de calcul",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "commit to use a minimum amount of Compute Engine resources (such as vCPUs, memory, or block storage capacity) in a specific region"
+  }
+ ],
+ "p4-14": [
+  {
+   "claim": "Laisser l'entretien à un fournisseur garde les équipes sur le cœur du métier",
+   "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value",
+   "quote": "This choice lets your teams concentrate on their core business activities."
+  },
+  {
+   "claim": "Pour un logiciel en service, l'éditeur assure l'entretien",
+   "url": "https://cloud.google.com/saas",
+   "quote": "In a SaaS business model, the software provider owns and maintains the software."
+  }
+ ],
+ "p4-15": [
+  {
+   "claim": "Automatiser les gestes répétés libère les équipes",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "By automating repetitive tasks, your organization can free up IT staff to focus on more strategic initiatives."
+  },
+  {
+   "claim": "Ce travail répété grandit avec le service",
+   "url": "https://cloud.google.com/blog/products/management-tools/identifying-and-tracking-toil-using-sre-principles",
+   "quote": "manual, repetitive, automatable, tactical, devoid of enduring value, and that scales linearly as a service grows"
+  }
+ ],
  "p5-01": [
   {
    "claim": "Token Creator permet l'impersonation",
@@ -52782,6 +53011,47 @@
    "quote": "If not, the service blocks deployment and writes a message to Cloud Audit Logs that describes why the image is out of compliance."
   }
  ],
+ "p5-11": [
+  {
+   "claim": "Un filtre de fichiers décide du lancement du build",
+   "url": "https://docs.cloud.google.com/build/docs/automating-builds/create-manage-triggers",
+   "quote": "Changes affecting at least one of these files will invoke a build."
+  },
+  {
+   "claim": "Plusieurs dossiers peuvent être indiqués, celui du service et la bibliothèque",
+   "url": "https://docs.cloud.google.com/build/docs/automating-builds/create-manage-triggers",
+   "quote": "You can use glob strings to specify multiple files with wildcard characters."
+  }
+ ],
+ "p5-12": [
+  {
+   "claim": "Une API doit être activée dans chaque projet avant usage",
+   "url": "https://docs.cloud.google.com/service-usage/docs/enabled-service",
+   "quote": "To use most Google Cloud APIs and services, you must first enable them in a Google Cloud project."
+  },
+  {
+   "claim": "gcloud services enable active l'API du projet courant",
+   "url": "https://docs.cloud.google.com/service-usage/docs/enable-disable",
+   "quote": "The gcloud services enable command enables a service with the name specified for the current project."
+  },
+  {
+   "claim": "Ce message 403 signale une API désactivée ; l'activation prend quelques minutes, pas un jour",
+   "url": "https://docs.cloud.google.com/service-health/docs/troubleshooting",
+   "quote": "If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
+  }
+ ],
+ "p5-13": [
+  {
+   "claim": "Les variables d'environnement portent la configuration, et les secrets vont dans Secret Manager",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/environment-variables",
+   "quote": "You can use environment variables for service configuration, but we don't recommend them as a way to store secrets such as database credentials or API keys."
+  },
+  {
+   "claim": "Une image désignée par son empreinte est exactement la même partout",
+   "url": "https://docs.cloud.google.com/run/docs/deploying",
+   "quote": "If you deploy from a container image tag, it will be resolved to a digest and the revision will always serve this particular digest."
+  }
+ ],
  "p6-01": [
   {
    "claim": "L'outil simule le chemin du paquet, sans rien installer sur les VM",
@@ -52997,6 +53267,28 @@
    "claim": "L'alerte réagit avant que l'objectif soit manqué",
    "url": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate",
    "quote": "so that you can respond before an SLO is missed."
+  }
+ ],
+ "p6-12": [
+  {
+   "claim": "Le graphe d'exécution diagnostique une requête lente",
+   "url": "https://docs.cloud.google.com/bigquery/docs/query-insights",
+   "quote": "This document describes how to use the query execution graph to diagnose query performance issues, and to see query performance insights."
+  },
+  {
+   "claim": "Il signale le manque de slots",
+   "url": "https://docs.cloud.google.com/bigquery/docs/query-insights",
+   "quote": "Slot contention occurs when your query has many tasks ready to start executing, but BigQuery can't get enough available slots to execute them."
+  },
+  {
+   "claim": "Le détail des étapes donne le temps d'attente",
+   "url": "https://docs.cloud.google.com/bigquery/docs/query-plan-explanation",
+   "quote": "Time the average worker spent waiting to be scheduled."
+  },
+  {
+   "claim": "Une requête qui manque de slots attend",
+   "url": "https://docs.cloud.google.com/bigquery/docs/slots",
+   "quote": "If a query requests more slots than are available, BigQuery queues up individual units of work and waits for slots to become available."
   }
  ],
  "pe1-01": [
