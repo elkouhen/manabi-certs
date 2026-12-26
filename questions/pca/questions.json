@@ -538,6 +538,47 @@
   "doc": "https://docs.cloud.google.com/service-usage/docs/enable-disable"
  },
  {
+  "id": "p3-20",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Des droits donnés personne par personne",
+  "stem": "A hospital has given IAM roles to 340 people, one by one, on 60 projects. When a nurse changes department, an administrator must find the old roles in several projects, and often forgets some of them. A new employee waits four days for the right access. The human resources system already updates the list of the members of each department in Cloud Identity. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "One Google account per department, with a password that the members of this department share.",
+    "why": "On ne saurait plus qui a ouvert un dossier de patient."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A basic role for the 340 people at the organization level, so that a change of department has no effect.",
+    "why": "Tout le monde verrait tout, dans un hôpital."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Roles that are given to one group per job, whose members follow the human resources system.",
+    "why": "Changer de service change le groupe, donc les droits, le jour même et partout."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A second administrator, who does the same work in the afternoon and corrects the roles that were forgotten.",
+    "why": "Le même travail à la main, avec les mêmes oublis."
+   }
+  ],
+  "clues": [
+   "one by one",
+   "often forgets some of them",
+   "already updates the list of the members"
+  ],
+  "takeaway": "Donner les rôles à des groupes, jamais aux personnes : l'arrivée, le changement et le départ suivent seuls.",
+  "twist": "Et qui peut ajouter un membre à un groupe puissant ? Cette personne donne en fait le droit : limite et surveille ce pouvoir.",
+  "doc": "https://docs.cloud.google.com/iam/docs/using-iam-securely"
+ },
+ {
   "id": "p3-12",
   "domain": 3,
   "task": "3.1",
@@ -1295,6 +1336,88 @@
   "doc": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts"
  },
  {
+  "id": "p2-19",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Garder les images près des lecteurs",
+  "stem": "A cooking magazine serves its pages from Cloud Run behind a global external Application Load Balancer. The photos are in a Cloud Storage bucket, and the application reads each photo and sends it to the reader. The photos never change after publication, and represent 90% of the traffic. Readers in Australia wait three seconds for them, and the instances of the application are busy. What should you configure?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A second Cloud Run service in Australia, which reads the photos from the same bucket in Europe.",
+    "why": "Chaque photo ferait encore le voyage depuis l'Europe."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "More CPU for the Cloud Run service, so that it can send several photos at the same time to each reader.",
+    "why": "L'application resterait au milieu, et la distance aussi."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "A backend bucket on the load balancer for the photos, with Cloud CDN and a long cache duration.",
+    "why": "Les photos sortent du cache le plus proche, et l'application n'y touche plus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A smaller size for the photos, with a lower quality, for all of the readers in all of the countries.",
+    "why": "On gagne un peu de temps en perdant ce qui fait la valeur du magazine."
+   }
+  ],
+  "clues": [
+   "never change after publication",
+   "90% of the traffic",
+   "Readers in Australia"
+  ],
+  "takeaway": "Fichiers qui ne changent pas : du bucket au cache, sans passer par l'application.",
+  "twist": "Et si une photo devait changer ? Publie-la sous un nouveau nom : l'ancien nom peut rester longtemps dans les caches.",
+  "doc": "https://docs.cloud.google.com/cdn/docs/overview"
+ },
+ {
+  "id": "p6-14",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "L'ancienne version ne veut pas partir",
+  "stem": "A team publishes a new version of its website at noon. The pages come from the application, and the file app.js comes from Cloud CDN with a cache duration of one day. After the release, half of the users see an error, because the new page needs functions that the old app.js does not contain. The team invalidates the cache each time, but some browsers still keep the old file. What should you change to prevent this problem for good?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Put a version in the name of the file, such as app.4f2a.js, and refer to this name in the new page.",
+    "why": "Une nouvelle page demande un nouveau nom : aucun cache ne peut répondre avec l'ancien fichier."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn off Cloud CDN for the entire website, so that each file comes from the application every time.",
+    "why": "Le site devient plus lent, et les navigateurs gardent quand même leur copie."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Ask the users to empty the cache of their browser, with a message on the page for one day after a release.",
+    "why": "Peu de gens le feront, et l'erreur les aura déjà fait partir."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Invalidate the cache three times in place of one, at noon, at one o'clock and at two o'clock.",
+    "why": "L'invalidation vide Cloud CDN, pas les navigateurs."
+   }
+  ],
+  "clues": [
+   "a cache duration of one day",
+   "some browsers still keep the old file",
+   "for good"
+  ],
+  "takeaway": "Fichier en cache : un nom par version. L'invalidation sert aux urgences, pas aux livraisons.",
+  "twist": "Et l'ancien fichier, faut-il l'effacer aussitôt ? Non : des pages déjà ouvertes le demandent encore pendant quelque temps.",
+  "doc": "https://docs.cloud.google.com/cdn/docs/cache-invalidation-overview"
+ },
+ {
   "id": "p2-06",
   "domain": 2,
   "task": "2.1",
@@ -1464,6 +1587,89 @@
   "twist": "Et si seules les usines devaient joindre des applications dans le VPC ? Les liens existants suffiraient, sans échange entre sites.",
   "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
   "case": "knightmotives"
+ },
+ {
+  "id": "p1-27",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Quinze sites à relier entre eux",
+  "stem": "A furniture group has fifteen offices, each of them connected to one Google Cloud VPC network with HA VPN. The offices also need to exchange files with each other. At present, they do this through old rented lines, whose contract ends in six months. The network team does not want to create a tunnel between each pair of offices. It wants the traffic between the offices to use the existing connections to Google Cloud. What should you design?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "One hundred and five VPN tunnels between the offices, which are created and followed by a script.",
+    "why": "C'est une liaison par paire, ce que l'équipe refuse."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "A Network Connectivity Center hub, with the VPN tunnels of the fifteen offices attached as spokes.",
+    "why": "Le réseau de Google relie les sites entre eux par les tunnels déjà en place."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A Cloud Storage bucket for each office, in which the other fourteen offices look for new files each hour.",
+    "why": "Cela remplace un échange de fichiers, pas un réseau entre les sites."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A Dedicated Interconnect for each of the offices, because VPN tunnels cannot carry files between offices.",
+    "why": "Quinze liaisons très chères, pour un besoin que les tunnels peuvent porter."
+   }
+  ],
+  "clues": [
+   "a tunnel between each pair of offices",
+   "use the existing connections",
+   "exchange files with each other"
+  ],
+  "takeaway": "Beaucoup de sites : un centre et des branches, pas une liaison par paire.",
+  "twist": "Et que vérifier avant de choisir ? Que les régions des sites acceptent ce transfert de site à site : il n'est pas offert partout.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+ },
+ {
+  "id": "p6-13",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Le tunnel marche, pas la route",
+  "stem": "EHR Healthcare connects a site to a VPC network in custom mode with HA VPN and Cloud Router. The tunnels are up and the BGP sessions are established. The servers of the site reach the VMs in the subnet of the first region. They cannot reach the VMs in a second region, which was added yesterday. The firewall rules allow the range of the site in both regions. The dynamic routing mode of the network is regional. What is the most likely cause?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "The pre-shared key of the tunnels is wrong, so the traffic to the second region cannot be encrypted.",
+    "why": "Les tunnels sont actifs : la clé est bonne."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "The VMs of the second region have no external address, so the servers of the site cannot find them.",
+    "why": "Le VPN utilise les adresses internes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The second region needs its own VPC network, because a VPC network belongs to a single region.",
+    "why": "Un réseau VPC est mondial ; ce sont ses sous-réseaux qui sont régionaux."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Cloud Router announces only the subnets of its own region, until the routing mode is set to global.",
+    "why": "Le site n'a jamais reçu la route vers le nouveau sous-réseau."
+   }
+  ],
+  "clues": [
+   "the BGP sessions are established",
+   "a second region, which was added yesterday",
+   "routing mode of the network is regional"
+  ],
+  "takeaway": "Liaison active mais sous-réseau introuvable : regarde quelles routes sont annoncées, dans les deux sens.",
+  "twist": "Et après le passage en mode global ? Vérifie le prix du trafic entre régions, et envisage une passerelle dans la seconde région.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+  "case": "ehr"
  },
  {
   "id": "p1-06",
@@ -1669,6 +1875,88 @@
   "takeaway": "Données temporaires et très rapides : SSD local. Données à garder : disque persistant ou Cloud Storage.",
   "twist": "Et si l'on arrête la VM le soir ? Le contenu du SSD local est en général perdu : copie d'abord ce qui compte.",
   "doc": "https://docs.cloud.google.com/compute/docs/disks/local-ssd"
+ },
+ {
+  "id": "p2-20",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Des correctifs pour deux cents machines",
+  "stem": "A city hall runs 200 VMs with Linux and Windows on Compute Engine. The security updates are installed by hand, by one person, and some VMs have waited for eight months. An auditor asks for a list of the VMs that lack an important update, and for a regular installation. The updates must happen on Sunday nights, and never on all of the VMs of a zone at the same time. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "A new VM each month for each of the 200 machines, with all of the applications installed again by hand.",
+    "why": "Beaucoup de travail et d'erreurs pour ce qu'un service fait seul."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "VM Manager, with patch compliance reports and a patch deployment planned zone by zone on Sundays.",
+    "why": "Il montre les VM en retard, puis installe les correctifs à l'heure choisie, une zone après l'autre."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "A firewall rule that refuses all of the internet traffic, because a closed VM does not need any update.",
+    "why": "Une machine déjà atteinte peut attaquer les autres de l'intérieur."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Live migration for the 200 VMs, because it installs the updates of the operating system during the move.",
+    "why": "Elle déplace la VM pendant l'entretien de l'hôte ; le système dans la VM ne change pas."
+   }
+  ],
+  "clues": [
+   "a list of the VMs that lack an important update",
+   "on Sunday nights",
+   "Linux and Windows"
+  ],
+  "takeaway": "Sur Compute Engine, les correctifs du système sont à toi : VM Manager les mesure et les planifie.",
+  "twist": "Et si un correctif casse une application ? Commence par un petit groupe de test le dimanche d'avant.",
+  "doc": "https://docs.cloud.google.com/compute/docs/vm-manager"
+ },
+ {
+  "id": "p4-16",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Payer la mémoire sans le reste",
+  "stem": "A company runs 60 VMs with a predefined type of 16 vCPUs and 64 GB of memory. For three months, the monitoring has shown that the application uses 58 GB of memory, but never more than 5 vCPUs. The vendor confirms that the application needs memory and few cores. The company cannot change the application this year. How should you reduce the cost first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Move the application to a type with 4 vCPUs and 16 GB of memory, because the CPU is almost not used.",
+    "why": "L'application a besoin de 58 Go : elle s'arrêterait."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Test a type with fewer vCPUs and the same memory, such as a high-memory or a custom machine type.",
+    "why": "On garde la mémoire utile et on cesse de payer dix vCPU inutiles."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Buy a commitment of three years for the 960 vCPUs, which are used at less than a third at present.",
+    "why": "On fixerait le gaspillage pour trois ans."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Keep the 60 VMs, and run other applications of the company on them to use the vCPUs that are free.",
+    "why": "La mémoire est déjà pleine : il n'y a pas de place."
+   }
+  ],
+  "clues": [
+   "uses 58 GB of memory",
+   "never more than 5 vCPUs",
+   "cannot change the application"
+  ],
+  "takeaway": "Choisir la taille d'après l'usage mesuré de chaque ressource, pas d'après le type d'origine.",
+  "twist": "Et les remises d'engagement ? Après la bonne taille, sur ce qui reste allumé toute l'année.",
+  "doc": "https://docs.cloud.google.com/compute/docs/instances/creating-instance-with-custom-machine-type"
  },
  {
   "id": "p1-07",
@@ -2218,6 +2506,47 @@
   "doc": "https://docs.cloud.google.com/run/docs/configuring/services/environment-variables"
  },
  {
+  "id": "p1-30",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Géré, mais pas enfermé",
+  "stem": "The board of a logistics company accepts Google Cloud, but fears to be unable to leave it one day. A consultant proposes to use only virtual machines and to install every tool by hand. The team has four people and wants to deliver quickly. The applications are web services and one relational database. The board asks for a reasonable way out, not for a move that takes one day. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Containers on Cloud Run and a managed PostgreSQL, with the infrastructure in Terraform and a tested data export.",
+    "why": "Des formats ouverts partout : l'équipe gagne du temps, et la sortie reste possible avec un travail connu."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Only virtual machines, with every tool installed by hand, as the consultant of the company proposes.",
+    "why": "Quatre personnes passeraient leur temps à entretenir des serveurs, pour un départ peut-être jamais décidé."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "The same applications in two clouds at the same time from the first day, with the data copied between both.",
+    "why": "Deux fois le travail et le prix, pour une demande bien plus modeste."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Any service without a limit, because a company that has chosen a cloud provider never needs to change it.",
+    "why": "La crainte du conseil reste sans réponse."
+   }
+  ],
+  "clues": [
+   "a reasonable way out",
+   "has four people",
+   "install every tool by hand"
+  ],
+  "takeaway": "Éviter l'enfermement, c'est choisir des formats ouverts et connaître le prix du départ, pas renoncer aux services gérés.",
+  "twist": "Et pour un service sans équivalent ailleurs, comme BigQuery ? Compare le gain d'aujourd'hui avec le travail de sortie, et note la décision.",
+  "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+ },
+ {
   "id": "p1-08",
   "domain": 1,
   "task": "1.3",
@@ -2424,6 +2753,47 @@
   "case": "altostrat"
  },
  {
+  "id": "p2-21",
+  "domain": 2,
+  "task": "2.2",
+  "topic": "Un bucket vu comme un dossier",
+  "stem": "A team trains image recognition models on Compute Engine. The training program was written by another laboratory, and can only read files from a folder. The 30 TB of images are in a Cloud Storage bucket, and each night the team copies them to disks, which takes hours and doubles the price of the storage. The program reads large files, one after another, and never modifies them. What should you set up?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Cloud Storage FUSE on the VMs, which shows the bucket as a folder that the program can read.",
+    "why": "Le programme ne change pas, et les images restent à un seul endroit."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A rewrite of the program of the laboratory, so that it calls the Cloud Storage API for each image.",
+    "why": "Un long travail sur un code que l'équipe n'a pas écrit."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Larger disks on each of the VMs, so that the copy of the previous nights does not have to be deleted.",
+    "why": "Encore plus de copies des mêmes images."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A Cloud SQL database that contains the images, with a small program that writes them to a folder.",
+    "why": "Une base relationnelle n'est pas faite pour 30 To d'images."
+   }
+  ],
+  "clues": [
+   "can only read files from a folder",
+   "takes hours",
+   "never modifies them"
+  ],
+  "takeaway": "Programme qui veut un dossier, données dans un bucket : Cloud Storage FUSE, pour de grandes lectures.",
+  "twist": "Et si plusieurs VM écrivaient dans le même fichier ? FUSE ne gère pas ce cas : prends un vrai partage, comme Filestore.",
+  "doc": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview"
+ },
+ {
   "id": "p1-10",
   "domain": 1,
   "task": "1.3",
@@ -2594,6 +2964,47 @@
   "doc": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy"
  },
  {
+  "id": "p5-15",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Renommer une colonne sans arrêt",
+  "stem": "A team wants to rename a column in a Cloud SQL database that is used by a service on Cloud Run. During a release, the old and the new version of the service run together for one hour. Last time, the column was renamed first, and the old version failed until the end of the release. The service must not stop, and the team wants to be able to return to the old version. How should you advise them to proceed?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Rename the column in the middle of the release, when half of the traffic is on the new version of the service.",
+    "why": "À tout moment, une des deux versions chercherait un nom qui n'existe pas."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Add a new column, write to both of them, copy the old values, then remove the old one in a later release.",
+    "why": "Les deux versions marchent à chaque étape, et le retour reste possible."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Stop the service for one hour at night, rename the column, and start the new version for all of the users.",
+    "why": "Le service ne doit pas s'arrêter."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create a read replica with the new name of the column, and send the new version of the service to it.",
+    "why": "Un réplica copie la base telle quelle, et n'accepte pas d'écriture."
+   }
+  ],
+  "clues": [
+   "run together for one hour",
+   "must not stop",
+   "return to the old version"
+  ],
+  "takeaway": "Changer une base sans arrêt : ajouter, écrire des deux côtés, copier, puis retirer plus tard.",
+  "twist": "Et quand retirer l'ancienne colonne ? Quand plus aucune version en service ne la lit, retour compris.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
+ },
+ {
   "id": "p1-11",
   "domain": 1,
   "task": "1.3",
@@ -2756,6 +3167,47 @@
   "takeaway": "Application mobile directement sur Firestore : les règles de sécurité sont le seul contrôle. Écris-les avant le lancement.",
   "twist": "Et comment savoir qu'une règle est bonne ? Teste-la avec l'émulateur : un membre, un autre membre, puis personne de connecté.",
   "doc": "https://docs.cloud.google.com/firestore/native/docs/security/get-started"
+ },
+ {
+  "id": "p1-29",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Des paniers qui se vident",
+  "stem": "An online shop runs on a managed instance group. Each VM keeps the shopping carts of its visitors in its own memory. When the group removes a VM in the evening, some of the customers find an empty cart. Session affinity was turned on, but the problem continues. The carts are small, are read on each page, and must be found again in a few milliseconds. What should you change in the design?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Set the minimum size of the group to its maximum, so that no VM is removed during the evening.",
+    "why": "On paie le maximum jour et nuit, et une panne viderait encore des paniers."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the duration of the session affinity, so that each of the customers returns to the same VM longer.",
+    "why": "L'affinité ne sert à rien quand la VM n'existe plus."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Write the carts to a file in Cloud Storage, which is read again by the VM for each of the pages.",
+    "why": "Trop lent pour une lecture à chaque page."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Store the carts in Memorystore, outside of the VMs, so that any VM can read any of the carts.",
+    "why": "Les VM ne gardent plus rien : on peut en ajouter ou en retirer sans rien perdre."
+   }
+  ],
+  "clues": [
+   "in its own memory",
+   "When the group removes a VM",
+   "in a few milliseconds"
+  ],
+  "takeaway": "Pour changer de taille sans perte, un serveur ne garde rien : l'état vit dans un service partagé.",
+  "twist": "Et si Memorystore s'arrête ? Prends un niveau avec réplica, et garde les paniers importants dans une base durable.",
+  "doc": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
  },
  {
   "id": "p4-04",
@@ -3094,6 +3546,47 @@
   "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
  },
  {
+  "id": "p5-16",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Dans le bon ordre, pour chaque compte",
+  "stem": "A bank publishes the movements of its accounts to Pub/Sub. A service reads them and calculates the balance. Sometimes, “account closed” arrives before “last withdrawal” for the same account, and the calculation fails. The order between two different accounts has no importance. There are 3 million accounts, and the service must continue to process many messages in parallel. What should the developers use?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "One topic and one subscription for each of the 3 million accounts, which are read by the same service.",
+    "why": "Un nombre impossible de sujets à gérer."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "A single instance of the service that reads one message at a time, for all of the accounts of the bank.",
+    "why": "L'ordre d'arrivée resterait faux, et tout irait lentement."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "The account number as the ordering key, with message ordering turned on for the subscription.",
+    "why": "Pub/Sub garde l'ordre pour une même clé, et les autres comptes avancent en parallèle."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "A pause of ten seconds in the service before each message, so that the late messages have time to arrive.",
+    "why": "Un message peut avoir onze secondes de retard, et tout serait ralenti."
+   }
+  ],
+  "clues": [
+   "for the same account",
+   "between two different accounts has no importance",
+   "many messages in parallel"
+  ],
+  "takeaway": "L'ordre coûte cher : demande-le seulement là où il compte, avec une clé par compte.",
+  "twist": "Et si un message d'un compte échoue sans fin ? Les suivants de ce compte attendent derrière lui : prévois un sujet pour les messages rejetés.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/ordering"
+ },
+ {
   "id": "p1-17",
   "domain": 1,
   "task": "1.5",
@@ -3340,6 +3833,48 @@
   "takeaway": "Résultats attendus tout de suite : point d'accès en ligne. Beaucoup de lignes sans urgence : prédiction par lots.",
   "twist": "Et si le conseiller voulait ce score pendant un appel ? Lis d'abord le résultat déjà calculé : un point d'accès n'est utile que si la donnée change dans la journée.",
   "doc": "https://docs.cloud.google.com/vertex-ai/docs/predictions/overview"
+ },
+ {
+  "id": "p2-22",
+  "domain": 2,
+  "task": "2.4",
+  "topic": "Un assistant qui lit de vieux documents",
+  "stem": "Altostrat gave its support team an assistant that searches the help articles and writes an answer with Gemini. The answers were good in June. In October, the assistant still explains a menu that was removed in August, and shows the old article as its source. The articles are corrected each week in a Cloud Storage bucket. The index of the search was built once, on the first day. What should the team do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Tune the Gemini model on the new articles each week, so that it forgets the menu that was removed.",
+    "why": "Le modèle répète fidèlement la source trouvée : c'est la source qui est vieille."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the temperature of the model, so that it gives more varied answers about the menus.",
+    "why": "On aurait des réponses plus variées, toujours sur le vieux menu."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Add the date of the day to the prompt, and ask the model to ignore the articles that seem too old.",
+    "why": "Le bon article n'est pas dans l'index : le modèle ne peut pas le trouver."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Refresh the search index each time that the articles change, and remove those that no longer exist.",
+    "why": "L'assistant cherche dans l'index : il doit suivre le bucket."
+   }
+  ],
+  "clues": [
+   "shows the old article as its source",
+   "corrected each week",
+   "was built once"
+  ],
+  "takeaway": "Un assistant ne sait que ce que son index contient : l'actualisation fait partie de la solution.",
+  "twist": "Et comment voir le problème avant les utilisateurs ? Pose chaque semaine les mêmes questions, dont la bonne réponse est connue.",
+  "doc": "https://docs.cloud.google.com/generative-ai-app-builder/docs/refresh-data",
+  "case": "altostrat"
  },
  {
   "id": "p6-09",
@@ -3593,6 +4128,136 @@
   "takeaway": "Un geste fréquent et connu doit devenir un service automatique. Recruter ne supprime pas la répétition.",
   "twist": "Et par quelle demande commencer ? Multiplie la fréquence par la durée : la plus grande somme de minutes d'abord.",
   "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
+ },
+ {
+  "id": "p4-17",
+  "domain": 4,
+  "task": "4.3",
+  "topic": "Dans quel ordre redémarrer ?",
+  "stem": "Cymbal tests the restart of its shop in a second region. The teams start their services all at once. The shop fails because the product database is not ready, the database fails because its secrets are not there, and nobody can sign in, because the access of the engineers depends on a server in the lost region. The test takes eleven hours in place of three. Which two changes should be made to the recovery plan? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Write the dependencies between the services, and restart in this order: access, network, data, applications.",
+    "why": "Chaque étape trouve prêt ce dont elle a besoin."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Ask each team to restart its service again every five minutes, until all of the services are working.",
+    "why": "C'est ce désordre qui a pris onze heures."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Prepare an emergency access for the engineers that does not depend on the region that is lost.",
+    "why": "Sans connexion, personne ne peut appliquer le plan."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Remove the secrets from Secret Manager, and write them in the code of each of the applications.",
+    "why": "On crée une faille pour gagner une étape."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Change the goal in the plan to eleven hours, because the test has shown that it is the real duration.",
+    "why": "On accepterait un défaut que l'on sait corriger."
+   }
+  ],
+  "clues": [
+   "all at once",
+   "depends on a server in the lost region",
+   "its secrets are not there"
+  ],
+  "takeaway": "Reprise : d'abord pouvoir se connecter, puis réseau, secrets et données, enfin les applications.",
+  "twist": "Et cet accès d'urgence, qui le surveille ? Range-le à part, déclenche une alerte à chaque usage, et essaie-le deux fois par an.",
+  "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+  "case": "cymbal"
+ },
+ {
+  "id": "p4-18",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Parler aux dirigeants",
+  "stem": "An architect sends the directors of an airline a monthly report of forty charts: CPU, memory, number of pods, requests per second. The directors do not read it. Last month, they refused the budget for a second database, because they “saw no problem”, although the booking page had failed on two evenings and 3,000 bookings were lost. What should the architect change in the report?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add more detail to each of the charts, with a page that explains the meaning of a pod and of a vCPU.",
+    "why": "Les dirigeants n'ont pas à apprendre ce qu'est un pod pour décider."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Send the same report each week, so that the directors have more opportunities to look at the charts.",
+    "why": "Quatre fois plus de pages non lues."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Stop the report, and present the technical charts only when a director asks a question about them.",
+    "why": "Le prochain risque resterait invisible."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Show three results that matter to them, such as lost bookings, with the choice to make and its price.",
+    "why": "3 000 réservations perdues face au prix d'une base : la décision devient possible."
+   }
+  ],
+  "clues": [
+   "The directors do not read it",
+   "3,000 bookings were lost",
+   "refused the budget"
+  ],
+  "takeaway": "À chacun sa mesure : l'effet sur l'activité pour les dirigeants, les détails techniques pour l'équipe.",
+  "twist": "Et que faire des quarante graphiques ? Ils restent utiles à l'équipe, dans un tableau de bord.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals"
+ },
+ {
+  "id": "p5-14",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Des journaux que l'on peut interroger",
+  "stem": "The developers of a bank application on Cloud Run write their logs as sentences, such as “Payment of customer 4512 refused after 320 ms by bank B”. To count the refused payments per bank, an engineer copies the text to a spreadsheet and cuts it by hand. All of the lines have the same severity, so the errors are hidden among the messages. What should you advise the developers to do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Write each line as JSON, with a severity and separate fields for the bank, the delay and the result.",
+    "why": "Cloud Logging lit ces champs : on filtre, on compte et on alerte sans découper du texte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Write longer sentences, with more details about each payment, so that an engineer understands them alone.",
+    "why": "Plus agréable à lire une par une, toujours impossible à compter."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Write the logs to a file in the container, and download this file at the end of each of the days.",
+    "why": "Le fichier disparaît avec l'instance."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Write only the errors, and remove all of the other messages of the application from the code.",
+    "why": "On perd le nombre total, donc la part des refus."
+   }
+  ],
+  "clues": [
+   "as sentences",
+   "cuts it by hand",
+   "the same severity"
+  ],
+  "takeaway": "Journal structuré : un événement, des champs, une gravité. La machine lit d'abord, la personne ensuite.",
+  "twist": "Et le numéro du client ? N'écris que ce qui sert au diagnostic, et jamais un numéro de carte ou un mot de passe.",
+  "doc": "https://docs.cloud.google.com/logging/docs/structured-logging"
  },
  {
   "id": "p5-02",
@@ -4317,6 +4982,47 @@
   "takeaway": "Niveau Premium : le réseau de Google jusqu'à l'utilisateur. Niveau Standard : moins cher, par l'internet public.",
   "twist": "Et si beaucoup de gens prennent le même fichier ? Un cache avec Cloud CDN réduit aussi le travail des VM : compare les deux prix.",
   "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
+ },
+ {
+  "id": "p1-28",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Combien coûte une heure de panne ?",
+  "stem": "A company plans an internal tool for booking meeting rooms. The project manager asks for a design in two regions with 99.99% availability, “because the cloud allows it”. This design costs 6,000 dollars per month, against 700 dollars for one region with several zones. If the tool stops for two hours, the employees use a paper list, and the company loses almost nothing. What should the architect do first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Design the two regions as requested, because the project manager is responsible for the budget of the tool.",
+    "why": "Le rôle de l'architecte est aussi de montrer ce que cette demande coûte et rapporte."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Choose a single virtual machine without any backup, because the tool has no importance for the company.",
+    "why": "Trop loin dans l'autre sens : les réservations seraient perdues."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Compare the cost of an outage with the price of each design, and propose the region with several zones.",
+    "why": "5 300 dollars de plus par mois pour éviter une perte presque nulle : le calcul décide."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask Google Cloud for a contract that promises 99.99% for a design in one region, at the same price.",
+    "why": "Un engagement écrit rembourse une part de la facture, il n'empêche pas la panne."
+   }
+  ],
+  "clues": [
+   "because the cloud allows it",
+   "loses almost nothing",
+   "6,000 dollars per month"
+  ],
+  "takeaway": "La disponibilité s'achète : son prix se compare à ce que coûte la panne.",
+  "twist": "Et pour la caisse d'un magasin en ligne ? Une heure d'arrêt peut coûter plus que la seconde région : le même calcul donne une autre réponse.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/cost-optimization"
  },
  {
   "id": "pe1-01",

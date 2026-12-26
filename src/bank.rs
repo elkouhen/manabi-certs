@@ -496,9 +496,11 @@ mod tests {
 
     #[test]
     fn bank_covers_a_full_exam_with_margin() {
-        for (d, need) in Cert::Sap.domains().zip(Cert::Sap.exam_mix()) {
-            let size = domain_size(Cert::Sap, d);
-            assert!(size >= need * 2, "domaine {d} : {size} questions");
+        for cert in [Cert::Sap, Cert::Pca] {
+            for (d, need) in cert.domains().zip(cert.exam_mix()) {
+                let size = domain_size(cert, d);
+                assert!(size >= need * 2, "domaine {d} : {size} questions");
+            }
         }
     }
 
