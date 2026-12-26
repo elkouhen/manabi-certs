@@ -11607,7 +11607,7 @@
   "domain": 1,
   "task": "1.3",
   "topic": "Envoyer un gros fichier sans passer par l'application",
-  "stem": "An architecture firm has a web application on Cloud Run. Its customers send plans of up to 5 GB. Each file goes through the application, which copies it to Cloud Storage. The uploads fail often, and the instances stay busy for many minutes. The customers have an account in the application, but no Google account. The bucket must stay private, and a customer may only send the file that the application expects. Which design should you recommend?",
+  "stem": "An architecture firm has a web application on Cloud Run. Its customers send plans of up to 5 GB. Each file goes through the application in small pieces, and the application copies them to Cloud Storage. The uploads fail often, and the instances stay busy for many minutes. The customers have an account in the application, but no Google account. The bucket must stay private, and a customer may only send the file that the application expects. Which design should you recommend?",
   "options": [
    {
     "id": "a",
@@ -11775,7 +11775,7 @@
    "An editor will read each summary"
   ],
   "takeaway": "Le sens est dans l'image et le son : un modèle multimodal, pas seulement une transcription.",
-  "twist": "Et pour cent mille vidéos d'archives ? Un traitement par lots, sans urgence, coûte moins cher que des appels en direct.",
+  "twist": "Et pour une vidéo de trois heures ? Chaque modèle a une durée limite : découpe-la, puis rassemble les résumés.",
   "doc": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/video-understanding",
   "topics": [
    "gcp-ai"
@@ -11889,7 +11889,7 @@
     "id": "a",
     "ok": true,
     "text": "A snapshot schedule on each disk: daily, 30 days of retention, and storage in a multi-region location.",
-    "why": "Plus de geste à oublier, les vieilles copies s'effacent seules, et elles restent si la région tombe."
+    "why": "Plus de geste à oublier, les copies planifiées s'effacent seules après 30 jours, et elles restent si la région tombe. Les 200 anciennes sont à effacer à la main."
    },
    {
     "id": "b",
@@ -11933,7 +11933,7 @@
     "id": "a",
     "ok": false,
     "text": "Replace the partitions by day with one partition per car, so that each query reads a single partition.",
-    "why": "Une table accepte quelques milliers de partitions, pas deux millions."
+    "why": "Une table accepte 10 000 partitions au plus, pas deux millions."
    },
    {
     "id": "b",
@@ -12012,7 +12012,7 @@
    "can read the names of the donors"
   ],
   "takeaway": "Plus le service est géré, moins tu as à entretenir ; mais tes données et tes accès restent toujours à toi.",
-  "twist": "Et pour réduire cette charge ? Cloud Run et Cloud SQL confient à Google le système et le logiciel de la base.",
+  "twist": "Et pour réduire cette charge ? Cloud Run et Cloud SQL confient à Google les serveurs et le logiciel de la base. Le contenu de ton image reste à toi.",
   "doc": "https://docs.cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate",
   "topics": [
    "gcp-sec",
@@ -12048,7 +12048,7 @@
     "id": "d",
     "ok": true,
     "text": "Start in dry run mode, read the violations in the logs, add precise ingress and egress rules, then enforce.",
-    "why": "Rien n'est bloqué pendant l'essai, et les journaux montrent chaque accès qui le serait."
+    "why": "Rien n'est bloqué pendant l'essai, et les journaux montrent presque tous les accès qui le seraient. Vérifie à part les fonctions non couvertes."
    }
   ],
   "clues": [
@@ -12132,7 +12132,7 @@
     "id": "c",
     "ok": true,
     "text": "An access level that checks the state of the device, required in the IAM condition of the application.",
-    "why": "L'accès demande la bonne personne et un appareil géré et chiffré, où qu'il soit."
+    "why": "L'accès demande la bonne personne et un appareil géré et chiffré, où qu'il soit. Il faut une licence Chrome Enterprise Premium."
    },
    {
     "id": "d",
@@ -12193,7 +12193,7 @@
    "before any negotiation of prices"
   ],
   "takeaway": "Ordre des économies : supprimer l'inutile, réduire le trop grand, puis seulement s'engager.",
-  "twist": "Et avant d'effacer un disque sans VM ? Prends un instantané : il coûte peu, et quelqu'un en a peut-être besoin.",
+  "twist": "Et avant d'effacer un disque sans VM ? Prends un instantané, et demande au propriétaire : quelqu'un en a peut-être besoin.",
   "doc": "https://docs.cloud.google.com/recommender/docs/whatis-activeassist",
   "topics": [
    "gcp-cost",
@@ -12363,7 +12363,7 @@
     "id": "d",
     "ok": true,
     "text": "Cloud Scheduler to start Cloud Run jobs with retries, and an alert when an execution fails.",
-    "why": "Rien à entretenir, chaque exécution est gardée, et un échec se voit le jour même."
+    "why": "Rien à entretenir, l'historique garde les dernières exécutions, et un échec se voit le jour même."
    }
   ],
   "clues": [
@@ -12417,7 +12417,7 @@
    "works well on the laptop"
   ],
   "takeaway": "Cloud Run : écouter sur 0.0.0.0 et sur le port donné par PORT.",
-  "twist": "Et si le port est bon mais le démarrage dure cinq minutes ? Le délai est dépassé : réduis le travail fait au démarrage.",
+  "twist": "Et si le port est bon mais le démarrage dure cinq minutes ? Le délai par défaut est dépassé : réduis le travail fait au démarrage.",
   "doc": "https://docs.cloud.google.com/run/docs/troubleshooting",
   "topics": [
    "gcp-run"
@@ -12428,7 +12428,7 @@
   "domain": 6,
   "task": "6.1",
   "topic": "Poser une question à ses journaux",
-  "stem": "After a release, some users of Altostrat say that the player is slow. The structured logs in Cloud Logging contain the country, the version of the application and the time of each start. The team can find single lines, but wants to know the average time per country and per version during the last seven days. It wants the answer today, without a copy of the logs to another system. What should you use?",
+  "stem": "After a release, some users of Altostrat say that the player is slow. The structured logs in Cloud Logging contain the country, the version of the application and the time of each start. The team can find single lines, but wants to know the average time per country and per version during the last seven days. The log bucket was upgraded for analytics last year. The team wants the answer today, without a copy of the logs to another system. What should you use?",
   "options": [
    {
     "id": "a",
@@ -12445,8 +12445,8 @@
    {
     "id": "c",
     "ok": true,
-    "text": "Log Analytics on the log bucket, with a SQL query that groups the lines by country and by version.",
-    "why": "Les journaux déjà présents se lisent en SQL, sur place."
+    "text": "Observability Analytics on the log bucket, with a SQL query that groups by country and version.",
+    "why": "Les journaux déjà présents se lisent en SQL, sur place. Ce service s'appelait Log Analytics."
    },
    {
     "id": "d",
@@ -12460,7 +12460,7 @@
    "the last seven days",
    "without a copy of the logs"
   ],
-  "takeaway": "Trouver une ligne : explorateur de journaux. Calculer sur beaucoup de lignes : SQL avec Log Analytics.",
+  "takeaway": "Trouver une ligne : explorateur de journaux. Calculer sur beaucoup de lignes : SQL avec Observability Analytics.",
   "twist": "Et pour suivre ce temps chaque jour désormais ? Crée une métrique : elle alimente un graphique et une alerte.",
   "doc": "https://docs.cloud.google.com/logging/docs/log-analytics",
   "topics": [
@@ -12505,7 +12505,7 @@
    "no value was below the limit",
    "in ten minutes"
   ],
-  "takeaway": "Une alerte sur une valeur ne voit pas l'absence de valeur : ajoute une condition d'absence.",
+  "takeaway": "Par défaut, une alerte sur une valeur ne voit pas l'absence de valeur : ajoute une condition d'absence.",
   "twist": "Et si une pompe est arrêtée exprès ? Mets l'alerte en pause pour l'entretien, avec une date de fin.",
   "doc": "https://docs.cloud.google.com/monitoring/alerts/using-alerting-ui",
   "topics": [
