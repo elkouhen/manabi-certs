@@ -412,5 +412,298 @@
   "takeaway": "Tester avec les vrais droits d'un compte de service : l'impersonation, avec le rôle Token Creator.",
   "twist": "Et si le but était seulement de déployer le service avec ce compte ? Le rôle Service Account User suffirait pour l'attacher.",
   "doc": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation"
+ },
+ {
+  "id": "p1-02",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Réseau central et équipes autonomes",
+  "stem": "A company has 25 application teams, each with its own Google Cloud project and its own budget. A central network team must control the subnets, the routes, and the firewall rules for all of them, and must connect the network to the data center only once. Application teams must create and manage their own virtual machines without asking the network team. All of the projects belong to one organization. Which design should you choose?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create one VPC network in each project, connect every network to the network of the central team with VPC Network Peering, and give each team the Compute Network Admin role on its own project.",
+    "why": "Chaque équipe gérerait son réseau et son pare-feu : la règle centrale ne tient plus."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create a Shared VPC in a host project that the network team manages, attach the application projects as service projects, and give each team the Compute Network User role on its subnets.",
+    "why": "Le réseau reste entre les mains d'une équipe, avec une seule connexion au centre de données. Les VM restent dans les projets des équipes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move all of the applications to one project with one VPC network, create one subnet for each team, and give each team the Compute Instance Admin role on the project.",
+    "why": "Le rôle vaudrait pour les VM de toutes les équipes, et les budgets seraient mêlés."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Create one VPC network in each project, connect each of them to the data center with its own HA VPN gateway, and copy the firewall rules with a scheduled script.",
+    "why": "Vingt-cinq connexions au lieu d'une, et des règles que chaque équipe peut encore changer."
+   }
+  ],
+  "clues": [
+   "A central network team must control",
+   "to the data center only once",
+   "without asking the network team"
+  ],
+  "takeaway": "Une équipe réseau centrale, des projets autonomes, une organisation : VPC partagé.",
+  "twist": "Et si une filiale avait sa propre organisation Google Cloud ? Le VPC partagé ne la couvrirait pas : il faudrait un peering ou Network Connectivity Center.",
+  "doc": "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+ },
+ {
+  "id": "p1-03",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Exposer un service à des clients",
+  "stem": "A software vendor runs a pricing API behind an internal load balancer in its own VPC network. About 60 customers, each in their own Google Cloud organization, want to call the API over private IP addresses. Many customers use the 10.0.0.0/8 range, which overlaps with the network of the vendor. A customer must be able to reach the API only, and nothing else in the network of the vendor. What should the vendor do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a VPC Network Peering connection with each customer, and add firewall rules that allow only the traffic to the IP address of the internal load balancer.",
+    "why": "Le peering refuse les plages qui se chevauchent, et il relie les réseaux entiers."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Set up a Shared VPC, attach the projects of the customers as service projects, and give the customers access to a subnet that contains the load balancer.",
+    "why": "Un projet de service doit appartenir à la même organisation que le projet hôte."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create an HA VPN tunnel to the network of each customer, exchange the routes with Cloud Router, and filter the traffic with the firewall rules of the vendor.",
+    "why": "Soixante tunnels à gérer, et les plages en conflit empêchent un routage correct."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Publish the load balancer with a Private Service Connect service attachment, and let each customer create an endpoint in its own VPC network.",
+    "why": "Le client appelle une adresse de son réseau. La traduction d'adresses règle le chevauchement, et seule l'API est exposée."
+   }
+  ],
+  "clues": [
+   "each in their own Google Cloud organization",
+   "overlaps with the network of the vendor",
+   "reach the API only"
+  ],
+  "takeaway": "Exposer un service, pas un réseau, avec des plages qui se chevauchent : Private Service Connect.",
+  "twist": "Et si deux filiales voulaient un accès complet dans les deux sens, sans chevauchement ? Le peering suffirait.",
+  "doc": "https://docs.cloud.google.com/vpc/docs/private-service-connect"
+ },
+ {
+  "id": "p2-02",
+  "domain": 2,
+  "task": "2.1",
+  "topic": "Sorties d'une VM privée",
+  "stem": "A team runs a batch application on Compute Engine VMs in one region. A security policy forbids external IP addresses on the VMs. The application downloads packages from a public repository on the internet, and writes several terabytes of results to Cloud Storage each day. The company wants no traffic from the internet to be able to start a connection to the VMs, and does not want to operate any proxy server. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a Cloud NAT gateway in the region, and configure it to serve the subnet of the VMs so that they can reach the public repository.",
+    "why": "Cloud NAT donne une sortie vers internet sans IP externe et sans machine à gérer."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Deploy two VMs with external IP addresses as proxy servers in a managed instance group, and add a default route that points to them.",
+    "why": "Ce sont des serveurs à gérer, avec les IP externes que la règle interdit."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a VPC Service Controls perimeter around the project, and add an egress rule that allows the VMs to reach the public repository.",
+    "why": "Un périmètre protège les API de Google. Il n'ouvre pas de chemin vers internet."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Enable Private Google Access on the subnet of the VMs, so that they can reach the Cloud Storage API from their internal IP addresses.",
+    "why": "Les VM sans IP externe joignent alors Cloud Storage par le réseau de Google."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Create a VPC Network Peering connection between the network of the VMs and the network of the Cloud Storage service, and export the custom routes.",
+    "why": "Cloud Storage n'est pas dans un réseau VPC : on ne peut pas s'y relier par peering."
+   }
+  ],
+  "clues": [
+   "forbids external IP addresses",
+   "public repository on the internet",
+   "does not want to operate any proxy server"
+  ],
+  "takeaway": "VM privée : Cloud NAT pour internet, Private Google Access pour les API de Google.",
+  "twist": "Et si la VM n'écrivait que dans Cloud Storage ? Private Google Access suffirait, sans Cloud NAT.",
+  "doc": "https://docs.cloud.google.com/vpc/docs/private-access-options"
+ },
+ {
+  "id": "p3-07",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Fuite de données",
+  "stem": "A hospital analyzes patient records in BigQuery. The analysts need the permission to read the tables and to run queries. During an audit, a tester with the account of an analyst copied a table to a BigQuery dataset in a personal project outside of the hospital organization. The hospital must block such copies while the analysts keep their current permissions, and wants to find out which legitimate jobs would be affected before anything is blocked. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create a VPC Service Controls perimeter around the projects that hold the data, start it in dry run mode, review the logged violations, and then enforce the perimeter.",
+    "why": "Le périmètre refuse la copie vers un projet extérieur, quels que soient les rôles. Le mode essai montre d'abord les effets."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create an egress firewall rule in the VPC network that denies the traffic to the IP addresses of the BigQuery API, and turn on the logs of the rule for one week.",
+    "why": "La copie se fait entre services de Google, sans passer par ton réseau. Et les requêtes normales seraient coupées."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Replace the BigQuery roles of the analysts with a custom role that has no permission to export tables, and compare the audit logs before and after the change.",
+    "why": "Les analystes doivent garder leurs droits, et pouvoir lire une table suffit pour la copier."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Encrypt the tables with a customer-managed key in Cloud KMS, and rotate the key each week so that a copy made outside of the organization becomes unreadable.",
+    "why": "La copie est écrite avec le chiffrement de sa destination : elle reste lisible."
+   }
+  ],
+  "clues": [
+   "a personal project outside of the hospital organization",
+   "keep their current permissions",
+   "before anything is blocked"
+  ],
+  "takeaway": "Quelqu'un a le droit de lire mais ne doit pas sortir les données : VPC Service Controls, d'abord en mode essai.",
+  "twist": "Et si un partenaire devait recevoir un jeu de données précis ? Une règle de sortie l'autoriserait, sans ouvrir le périmètre.",
+  "doc": "https://docs.cloud.google.com/vpc-service-controls/docs/overview"
+ },
+ {
+  "id": "p3-08",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Règle de pare-feu pour toute l'organisation",
+  "stem": "A security team discovers that several projects allow SSH from the whole internet. The organization has 90 VPC networks in several folders, and project owners must stay free to manage the other firewall rules of their networks. The team wants to block SSH from the internet everywhere, including in networks that will be created later, and project owners must not be able to cancel this rule. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add a VPC firewall rule with priority 0 that denies SSH from the internet to each network, and use a scheduled function to add the rule to new networks.",
+    "why": "Un propriétaire de projet peut supprimer cette règle, et un nouveau réseau reste ouvert entre deux passages."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Turn on Firewall Insights for all of the projects, and ask the project owners to remove each rule that the tool reports as too permissive.",
+    "why": "L'outil signale, il ne bloque rien. Tout repose sur la bonne volonté des propriétaires."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Create a hierarchical firewall policy with a rule that denies SSH from the internet, and associate the policy with the organization.",
+    "why": "Elle est lue avant les règles des réseaux, vaut pour les futurs réseaux, et un projet ne peut pas l'annuler."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Enforce the organization policy that skips the creation of the default network, so that new projects start without the rule that allows SSH from the internet.",
+    "why": "Bonne mesure pour l'avenir, mais elle ne touche ni les réseaux existants ni les règles ajoutées ensuite."
+   }
+  ],
+  "clues": [
+   "stay free to manage the other firewall rules",
+   "networks that will be created later",
+   "must not be able to cancel this rule"
+  ],
+  "takeaway": "Une règle de pare-feu que personne ne peut annuler plus bas : politique hiérarchique sur l'organisation.",
+  "twist": "Et si les administrateurs avaient encore besoin de SSH ? Une règle plus prioritaire laisserait passer la plage d'IAP.",
+  "doc": "https://docs.cloud.google.com/firewall/docs/firewall-policies"
+ },
+ {
+  "id": "p4-02",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Peering et transitivité",
+  "stem": "A company connected its shared-services VPC network to a production network and to a development network with VPC Network Peering. Both networks can reach the shared services. A new monitoring agent in the production network must now read metrics from VMs in the development network, but every connection times out, even with firewall rules that allow the traffic on both sides. The IP ranges do not overlap. The company expects to add 30 more networks that must all reach each other. What is the best solution?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Export and import the custom routes on both of the existing peering connections, so that the shared-services network forwards the traffic between the two other networks.",
+    "why": "Échanger des routes ne rend pas le peering transitif : une route reçue d'un pair n'est pas transmise à un autre."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Create a Network Connectivity Center hub, and attach the networks to it as VPC spokes with a mesh topology.",
+    "why": "Le hub échange les routes entre tous les réseaux, sans créer un peering par paire."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create a VPC Network Peering connection between each pair of networks, and automate the creation of the new connections with Terraform.",
+    "why": "Cela marche pour deux réseaux. Avec une trentaine, il faudrait des centaines de peerings."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Raise the priority of the firewall rules that allow the monitoring traffic, and add the same rules to the shared-services network.",
+    "why": "Le pare-feu n'est pas en cause : aucune route ne mène d'un réseau à l'autre."
+   }
+  ],
+  "clues": [
+   "every connection times out",
+   "30 more networks that must all reach each other",
+   "do not overlap"
+  ],
+  "takeaway": "Le peering n'est pas transitif. Beaucoup de réseaux qui doivent tous se joindre : Network Connectivity Center.",
+  "twist": "Et si les réseaux de développement ne devaient joindre que les services communs ? Une topologie en étoile le permettrait.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+ },
+ {
+  "id": "p6-01",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Diagnostic d'une connexion",
+  "stem": "After a change to the routes and the firewall policies of a large network, an application server can no longer reach a database VM in another subnet. Several teams maintain the rules at the level of the organization, of a folder, and of the network. The operations team cannot install software on the VMs, and wants to find the exact rule or route that drops the traffic as quickly as possible. What should you do first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Turn on VPC Flow Logs for the two subnets, wait for new connections, and look for the packets that the firewall of the database refused.",
+    "why": "Un paquet entrant refusé n'apparaît pas dans les journaux de flux."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Mirror the traffic of the database VM with Packet Mirroring, and analyze the captured packets with a network tool on a group of collector instances.",
+    "why": "Long à mettre en place, et cela montre des paquets, pas la règle fautive."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Remove the firewall policies one after the other, starting with the policy of the organization, and test the connection after each step.",
+    "why": "Cela ouvre le réseau de tous les projets pendant l'essai."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Run a connectivity test from the application server to the database on its port, and read the step at which the simulated packet is dropped.",
+    "why": "L'outil suit la configuration, routes et pare-feu compris, et nomme la règle qui bloque. Rien à installer."
+   }
+  ],
+  "clues": [
+   "cannot install software on the VMs",
+   "exact rule or route",
+   "as quickly as possible"
+  ],
+  "takeaway": "« Pourquoi ce paquet ne passe-t-il pas ? » : Connectivity Tests, avant toute capture.",
+  "twist": "Et s'il fallait savoir quels flux coûtent le plus cher ? Les journaux de flux donneraient les volumes.",
+  "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
  }
 ]

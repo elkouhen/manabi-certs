@@ -135,7 +135,7 @@
     "group": "Politiques",
     "name": "Principal access boundary",
     "what": "Limite les ressources qu'un ensemble d'identités peut atteindre, où qu'elles soient.",
-    "more": "Elle se lie aux identités, pas aux ressources. Elle n'accorde rien : elle rend le reste inaccessible, même si une autre entreprise donne un rôle à ton employé. C'est la réponse à « nos employés ne doivent accéder qu'à nos projets ». Plusieurs politiques s'additionnent : une ressource permise par l'une est permise.",
+    "more": "Elle se lie aux identités, pas aux ressources. Elle n'accorde rien : elle rend le reste inaccessible, même si une autre entreprise donne un rôle à ton employé. C'est la réponse à « nos employés ne doivent accéder qu'à nos projets ». Plusieurs politiques s'additionnent : une ressource permise par l'une est permise. Piège : elle ne bloque que les permissions prises en charge par sa version.",
     "doc": "https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies"
    },
    {
@@ -191,7 +191,7 @@
     "group": "Identités",
     "name": "Workload Identity Federation",
     "what": "Laisse une application hors de Google Cloud agir sans clé : AWS, Azure, GitHub.",
-    "more": "Un pool décrit les identités externes, un fournisseur dit à qui faire confiance, en OIDC ou en SAML. Le jeton externe est échangé contre un jeton Google de courte durée. Google conseille un pool par environnement externe. Piège : pour GitHub, ajoute une condition sur l'organisation ou le dépôt, sinon tout GitHub pourrait se présenter.",
+    "more": "Un pool décrit les identités externes, un fournisseur dit à qui faire confiance, en OIDC ou en SAML. Le jeton externe est échangé contre un jeton Google de courte durée. Google conseille un pool par environnement externe. Piège : pour GitHub, ajoute une condition sur l'organisation ou le dépôt, sinon tout GitHub pourrait se présenter. Vise leur identifiant numérique : un nom peut être repris.",
     "doc": "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
    },
    {
@@ -266,7 +266,7 @@
    {
     "part": "choisir",
     "q": "Politique IAM ou politique d'organisation ?",
-    "a": "IAM : qui peut agir. Politique d'organisation : quelles configurations sont permises, même pour un administrateur."
+    "a": "IAM : qui peut agir. Politique d'organisation : quelles configurations sont permises, même pour le propriétaire d'un projet."
    },
    {
     "part": "choisir",
@@ -296,7 +296,7 @@
    {
     "part": "choisir",
     "q": "Condition IAM datée ou Privileged Access Manager ?",
-    "a": "La condition suffit pour un accès connu à l'avance. PAM ajoute la demande, le motif, l'accord et le retrait à chaque fois."
+    "a": "La condition suffit pour un accès connu à l'avance. PAM accorde le rôle à la demande, avec motif et accord si tu les exiges, puis le retire."
    },
    {
     "part": "choisir",
@@ -321,7 +321,7 @@
    {
     "part": "assembler",
     "q": "Comment limiter les données à l'Europe ?",
-    "a": "Avec la contrainte gcp.resourceLocations et un groupe de lieux européens. Elle vaut pour les nouvelles ressources."
+    "a": "Avec la contrainte gcp.resourceLocations et le groupe in:eu-locations. Elle vaut pour les nouvelles ressources des services compatibles."
    },
    {
     "part": "assembler",
@@ -347,6 +347,353 @@
     "part": "retenir",
     "q": "Comment savoir qui a lu des données ?",
     "a": "Avec les journaux Data Access, à activer avant l'incident. Seul BigQuery les écrit par défaut."
+   }
+  ]
+ },
+ "gcp-vpc": {
+  "intro": "Le réseau privé de tes ressources. Il est mondial : un seul réseau couvre toutes les régions, seuls les sous-réseaux sont régionaux.",
+  "doc": "https://docs.cloud.google.com/vpc/docs/vpc",
+  "architectures": [
+   {
+    "name": "Un réseau commun à toute l'entreprise",
+    "flow": [
+     "Projet hôte",
+     "Sous-réseaux partagés",
+     "Projets de service",
+     "VM, GKE"
+    ],
+    "what": "L'équipe réseau gère sous-réseaux, routes et pare-feu dans le projet hôte. Chaque équipe garde son projet et sa facture.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+   },
+   {
+    "name": "VM privée qui télécharge ses mises à jour",
+    "flow": [
+     "VM sans IP externe",
+     "Cloud NAT",
+     "Internet"
+    ],
+    "what": "La VM sort vers internet, personne ne peut ouvrir une connexion vers elle. Pour les API de Google, active aussi Private Google Access.",
+    "doc": "https://docs.cloud.google.com/nat/docs/overview"
+   },
+   {
+    "name": "Offrir un service à un autre réseau",
+    "flow": [
+     "Client",
+     "Endpoint Private Service Connect",
+     "Service attachment",
+     "Répartiteur interne"
+    ],
+    "what": "Le client appelle une adresse de son propre réseau. Les deux réseaux restent séparés et leurs plages peuvent se chevaucher.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/private-service-connect"
+   },
+   {
+    "name": "Données protégées contre la fuite",
+    "flow": [
+     "VM",
+     "VIP restreinte",
+     "Périmètre VPC Service Controls",
+     "BigQuery"
+    ],
+    "what": "Une copie vers un projet hors du périmètre échoue, même avec un compte volé qui a les bons rôles.",
+    "doc": "https://docs.cloud.google.com/vpc-service-controls/docs/overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "4 adresses",
+    "what": "Inutilisables dans la plage principale de chaque sous-réseau IPv4."
+   },
+   {
+    "value": "/29",
+    "what": "La plus petite plage possible pour un sous-réseau, soit 8 adresses."
+   },
+   {
+    "value": "10.128.0.0/9",
+    "what": "Le bloc des réseaux en mode auto. Évite-le dans tes propres plages."
+   },
+   {
+    "value": "1 460 octets",
+    "what": "La MTU par défaut d'un réseau VPC, réglable jusqu'à 8 896."
+   },
+   {
+    "value": "10 minutes",
+    "what": "Une connexion TCP inactive est coupée après ce délai, non réglable."
+   },
+   {
+    "value": "0 à 65535",
+    "what": "La priorité d'une règle de pare-feu VPC : le plus petit nombre gagne, 1000 par défaut."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Réseau",
+    "name": "Réseau VPC",
+    "what": "Un réseau privé mondial : une VM à Paris et une à Tokyo se parlent en IP privée.",
+    "more": "Pas besoin de relier des régions entre elles : le réseau, ses routes et ses règles de pare-feu sont mondiaux. Il appartient à un projet. À l'examen, une réponse qui crée un réseau par région puis les relie complique pour rien, sauf si l'énoncé demande d'isoler. Pour isoler production et développement, prends deux réseaux.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/vpc"
+   },
+   {
+    "group": "Réseau",
+    "name": "Mode personnalisé",
+    "what": "Tu crées toi-même les sous-réseaux et leurs plages. Le choix pour la production.",
+    "more": "Le mode auto crée un sous-réseau dans chaque région, toujours avec les mêmes plages. Deux réseaux auto ne peuvent donc pas être reliés par peering ni par VPN, et ils risquent de chevaucher ton réseau d'entreprise. On passe de auto à personnalisé, jamais l'inverse. Le réseau default d'un nouveau projet est en mode auto.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/vpc"
+   },
+   {
+    "group": "Réseau",
+    "name": "Sous-réseau",
+    "what": "Une plage d'adresses dans une région. Il couvre toutes les zones de cette région.",
+    "more": "Deux VM de zones différentes peuvent donc être dans le même sous-réseau : pas besoin d'en créer un par zone. Sa plage principale peut s'agrandir sans coupure, mais pas rétrécir. Prévois peu de sous-réseaux, assez grands. Cloud NAT, Private Google Access et les journaux de flux se règlent par sous-réseau.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/subnets"
+   },
+   {
+    "group": "Réseau",
+    "name": "Plage IP d'alias",
+    "what": "Plusieurs adresses internes sur une même VM, une par conteneur ou service.",
+    "more": "Elles viennent de la plage principale ou d'une plage secondaire du sous-réseau. GKE s'en sert pour donner une vraie adresse du réseau à chaque pod : c'est un cluster « VPC-native ». Piège : une plage secondaire trop petite bloque la croissance du cluster. Dimensionne-la avant de créer le cluster.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/alias-ip"
+   },
+   {
+    "group": "Réseau",
+    "name": "Route",
+    "what": "Dit où envoyer un paquet qui sort d'une VM. La plus précise gagne.",
+    "more": "Les routes de sous-réseau se créent seules. Les routes statiques sont les tiennes. Les routes dynamiques viennent de Cloud Router. Piège : par défaut, une route apprise n'est posée que dans la région du Cloud Router. Passe le réseau en routage dynamique mondial pour que toutes les régions joignent ton centre de données.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/routes"
+   },
+   {
+    "group": "Réseau",
+    "name": "Cloud Router",
+    "what": "Échange les routes en BGP avec un autre réseau, pour VPN et Interconnect.",
+    "more": "Quand tu ajoutes un sous-réseau, l'autre côté l'apprend sans rien changer à la main. Il ne transporte pas le trafic : il ne fait que les annonces, donc il n'est pas un goulot d'étranglement. Cloud NAT s'y rattache aussi, pour sa configuration. Il est régional : prévois-en un dans chaque région reliée.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
+   },
+   {
+    "group": "Réseau",
+    "name": "Cloud NAT",
+    "what": "Laisse les VM sans IP externe sortir vers internet, sans rien laisser entrer.",
+    "more": "C'est un service géré, sans VM au milieu : le débit ne dépend d'aucune machine à dimensionner. La passerelle est régionale, donc une par région qui en a besoin. Une adresse de sortie fixe permet à un partenaire de t'autoriser. Piège : pour joindre Cloud Storage ou BigQuery, Private Google Access suffit.",
+    "doc": "https://docs.cloud.google.com/nat/docs/overview"
+   },
+   {
+    "group": "Réseau",
+    "name": "Network Service Tiers",
+    "what": "Premium : le réseau de Google. Standard : internet ordinaire, moins cher.",
+    "more": "En Premium, le trafic d'un utilisateur entre dans le réseau de Google au plus près de lui. En Standard, il traverse les opérateurs d'internet jusqu'à la région. Une adresse IP mondiale exige Premium. À l'examen, Standard est juste pour une application d'une seule région où le coût passe avant la latence.",
+    "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
+   },
+   {
+    "group": "Pare-feu",
+    "name": "Règle de pare-feu VPC",
+    "what": "Autorise ou bloque un trafic, au niveau de chaque VM. Elle garde l'état.",
+    "more": "Sans règle, tout ce qui entre est refusé et tout ce qui sort est permis. Une réponse à une connexion permise passe toujours. La règle vaut aussi entre deux VM du même sous-réseau. Piège : le réseau default contient déjà des règles qui ouvrent SSH et RDP à tout internet ; supprime-les ou ce réseau.",
+    "doc": "https://docs.cloud.google.com/firewall/docs/firewalls"
+   },
+   {
+    "group": "Pare-feu",
+    "name": "Politique de pare-feu hiérarchique",
+    "what": "Des règles posées sur l'organisation ou un dossier, qu'un projet ne peut pas annuler.",
+    "more": "Elles sont lues avant celles du réseau. C'est la réponse quand une équipe de sécurité doit imposer une règle partout, par exemple bloquer une plage ou laisser passer un scanner. L'action goto_next laisse la décision au niveau suivant. Piège : créer la politique ne suffit pas, il faut l'associer à l'organisation ou au dossier.",
+    "doc": "https://docs.cloud.google.com/firewall/docs/firewall-policies"
+   },
+   {
+    "group": "Pare-feu",
+    "name": "Tag sécurisé",
+    "what": "Désigne les VM d'une règle, avec un droit IAM pour le poser.",
+    "more": "Un tag réseau est un simple texte : qui peut modifier une VM peut l'ajouter et ouvrir un accès. Un tag sécurisé demande un rôle IAM, donc une équipe ne peut pas s'ouvrir la base de données toute seule. Il s'utilise dans les politiques de pare-feu, pas dans les règles VPC classiques. Un compte de service peut aussi désigner les VM.",
+    "doc": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview"
+   },
+   {
+    "group": "Pare-feu",
+    "name": "Cloud NGFW Enterprise",
+    "what": "Le pare-feu qui inspecte le contenu et bloque les intrusions.",
+    "more": "Une règle ordinaire lit les adresses et les ports. Le niveau Enterprise ouvre les paquets, compare aux menaces connues et bloque. Ne confonds pas avec Cloud IDS, qui détecte et alerte sans bloquer, ni avec Cloud Armor, qui protège un site derrière un répartiteur de charge contre les attaques web et DDoS.",
+    "doc": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention"
+   },
+   {
+    "group": "Relier",
+    "name": "VPC partagé",
+    "what": "Un réseau central, prêté à plusieurs projets de la même organisation.",
+    "more": "Le projet hôte porte le réseau, les projets de service portent les ressources. Les équipes reçoivent le rôle Compute Network User, sur tout le projet hôte ou sur certains sous-réseaux. C'est la réponse quand l'équipe réseau garde la main et que les équipes restent autonomes. Piège : il ne marche pas entre deux organisations.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+   },
+   {
+    "group": "Relier",
+    "name": "VPC Network Peering",
+    "what": "Relie deux réseaux en IP privée, même entre deux organisations.",
+    "more": "Chaque réseau garde son administration et son pare-feu. Le débit et la latence sont ceux d'un seul réseau. Deux pièges d'examen : il n'est pas transitif, donc A relié à B et à C ne relie pas B à C ; et les plages de sous-réseaux ne doivent pas se chevaucher. Au-delà de quelques réseaux, regarde Network Connectivity Center.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/vpc-peering"
+   },
+   {
+    "group": "Relier",
+    "name": "Network Connectivity Center",
+    "what": "Un hub qui relie beaucoup de réseaux VPC et de sites, sans tisser chaque paire.",
+    "more": "Chaque réseau devient un spoke du hub, comme chaque VPN ou Interconnect. En maillage, tous se parlent ; en étoile, les réseaux de bord ne parlent qu'au centre. C'est la réponse quand le nombre de peerings explose, ou quand il faut un passage entre des sites distants par le réseau de Google.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Private Google Access",
+    "what": "Une VM sans IP externe joint les API de Google : Cloud Storage, BigQuery.",
+    "more": "C'est une case à cocher sur le sous-réseau, sans frais de passerelle ni adresse à créer. Elle ne donne pas accès au reste d'internet : pour cela, Cloud NAT. Elle est sans effet sur une VM qui a une IP externe. Depuis ton centre de données, il existe une version hybride, par VPN ou Interconnect.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/private-google-access"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Private Service Connect",
+    "what": "Une adresse de ton réseau qui mène à un service, sans relier les réseaux.",
+    "more": "Il mène aux API de Google, à un service géré ou au service d'une autre entreprise. Le trafic est traduit : les plages peuvent se chevaucher, et le client n'atteint que ce service, pas tout le réseau. À l'examen, choisis-le face au peering quand on veut exposer un service et non un réseau entier.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/private-service-connect"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Service attachment",
+    "what": "Le côté fournisseur : publie ton service pour Private Service Connect.",
+    "more": "Il pointe vers un répartiteur de charge interne et utilise un sous-réseau réservé à la traduction d'adresses. Tu peux accepter tout le monde ou choisir les projets clients un par un. Chaque client connecté prend une adresse de ce sous-réseau : prévois-le assez grand, ou ajoutes-en un autre plus tard, sans coupure.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Private services access",
+    "what": "Relie ton réseau à celui de Google pour Cloud SQL, par peering.",
+    "more": "Tu réserves une plage d'adresses, Google y place les instances gérées. Comme c'est un peering, il n'est pas transitif et la plage ne doit rien chevaucher. Piège de vocabulaire : Private Google Access sert aux API, private services access aux services qui tournent sur des VM de Google, Private Service Connect aux deux.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/private-services-access"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Direct VPC egress",
+    "what": "Donne à Cloud Run un accès direct à ton réseau VPC.",
+    "more": "Google le conseille plutôt que le connecteur Serverless VPC Access, qui fait tourner des instances payées en permanence et n'en réduit jamais le nombre seul. Cloud Run prend alors des adresses dans ton sous-réseau : prévois-en assez pour les pics. Le connecteur reste utile là où l'accès direct n'est pas possible.",
+    "doc": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+   },
+   {
+    "group": "Accès privé",
+    "name": "Périmètre VPC Service Controls",
+    "what": "Une frontière autour des API de tes projets, contre la fuite de données.",
+    "more": "IAM dit qui, le périmètre dit d'où et vers où. Un employé qui a le droit de lire BigQuery ne peut pas copier la table vers son projet personnel. Des règles d'entrée et de sortie ouvrent les échanges voulus. Commence en mode essai, qui journalise sans bloquer. Piège : ce n'est pas un pare-feu, il ne filtre pas le trafic entre VM.",
+    "doc": "https://docs.cloud.google.com/vpc-service-controls/docs/overview"
+   },
+   {
+    "group": "Observer",
+    "name": "VPC Flow Logs",
+    "what": "Un échantillon du trafic : qui parle à qui, combien d'octets.",
+    "more": "Il s'active par sous-réseau et part dans Cloud Logging. Il aide à trouver un trafic coûteux ou suspect. Deux pièges : c'est un échantillon, pas une preuve complète, et un paquet entrant refusé par le pare-feu n'y apparaît pas. Pour voir les refus, active la journalisation des règles de pare-feu.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/flow-logs"
+   },
+   {
+    "group": "Observer",
+    "name": "Packet Mirroring",
+    "what": "Copie les paquets entiers d'une VM vers un outil d'analyse.",
+    "more": "Contrairement aux journaux de flux, il donne le contenu et tout le trafic. Les copies vont vers des machines placées derrière un répartiteur de charge interne. Il consomme de la bande passante sur la VM observée. À l'examen, c'est la réponse quand un outil de sécurité doit lire le contenu des paquets.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/packet-mirroring"
+   },
+   {
+    "group": "Observer",
+    "name": "Connectivity Tests",
+    "what": "Dit si un paquet passerait d'un point à un autre, et quelle règle le bloque.",
+    "more": "Il lit ta configuration : routes, pare-feu, peering, VPN. Rien à installer sur les VM. À l'examen, c'est la première étape quand une connexion échoue après un changement de réseau. Il fait partie de Network Intelligence Center, avec Firewall Insights, qui repère les règles inutiles ou trop larges.",
+    "doc": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Un réseau VPC est-il régional ?",
+    "a": "Non, il est mondial. Le sous-réseau est régional et couvre toutes les zones de sa région."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que laisse passer un réseau sans aucune règle ?",
+    "a": "Tout ce qui sort, rien de ce qui entre. Même deux VM du même sous-réseau ne se parlent pas sans une règle."
+   },
+   {
+    "part": "comprendre",
+    "q": "Faut-il une règle pour la réponse à une requête ?",
+    "a": "Non. Le pare-feu garde l'état : si la connexion est permise, sa réponse l'est aussi."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert un périmètre si IAM est bien réglé ?",
+    "a": "À bloquer une copie vers l'extérieur par quelqu'un qui a le droit de lire, ou avec un compte volé."
+   },
+   {
+    "part": "choisir",
+    "q": "VPC partagé ou peering ?",
+    "a": "Partagé : une équipe centrale gère un seul réseau, dans une organisation. Peering : deux réseaux gérés à part, même entre organisations."
+   },
+   {
+    "part": "choisir",
+    "q": "Peering ou Private Service Connect ?",
+    "a": "Peering : les deux réseaux se voient. Private Service Connect : un seul service est exposé, et les plages peuvent se chevaucher."
+   },
+   {
+    "part": "choisir",
+    "q": "Peering ou Network Connectivity Center ?",
+    "a": "Peering pour quelques réseaux. Network Connectivity Center quand ils sont nombreux et doivent tous se joindre, sites distants compris."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud NAT ou Private Google Access ?",
+    "a": "Cloud NAT pour internet. Private Google Access pour les API de Google. Une VM privée a souvent besoin des deux."
+   },
+   {
+    "part": "choisir",
+    "q": "Tag réseau ou tag sécurisé ?",
+    "a": "Le tag réseau est un texte que tout éditeur de VM peut ajouter. Le tag sécurisé est contrôlé par IAM : préfère-le pour la sécurité."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud NGFW, Cloud Armor ou Cloud IDS ?",
+    "a": "NGFW filtre le réseau. Armor protège un site derrière un répartiteur de charge. IDS détecte et alerte, sans bloquer."
+   },
+   {
+    "part": "choisir",
+    "q": "Journaux de flux ou Packet Mirroring ?",
+    "a": "Flux : un résumé échantillonné, pour les volumes. Mirroring : tout le contenu, pour un outil de sécurité."
+   },
+   {
+    "part": "choisir",
+    "q": "Niveau Premium ou Standard ?",
+    "a": "Premium : utilisateurs du monde entier, ou adresse IP mondiale. Standard : une seule région et un budget serré."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment laisser chaque équipe créer ses VM, mais pas les règles de réseau ?",
+    "a": "Avec un VPC partagé. Les équipes ont Compute Network User sur leur sous-réseau, l'équipe réseau garde le projet hôte."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment relier Cloud Run à une base Cloud SQL privée ?",
+    "a": "Avec Direct VPC egress vers le réseau, où la base a une adresse privée. Pas d'IP publique sur la base."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment imposer une règle de pare-feu à tous les projets ?",
+    "a": "Avec une politique hiérarchique associée à l'organisation. Elle passe avant les règles de chaque réseau."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment ouvrir un périmètre à un partenaire ?",
+    "a": "Avec une règle d'entrée ou de sortie qui nomme l'identité, le service et le projet. Teste-la d'abord en mode essai."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment joindre les API de Google depuis un centre de données, en privé ?",
+    "a": "Par VPN ou Interconnect, avec le nom private.googleapis.com, ou restricted.googleapis.com si un périmètre protège les données."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on réduire un sous-réseau ?",
+    "a": "Non. On peut agrandir sa plage principale, jamais la réduire ni la remplacer."
+   },
+   {
+    "part": "retenir",
+    "q": "Le peering est-il transitif ?",
+    "a": "Non. Si A est relié à B et à C, B ne joint pas C. Cela vaut aussi pour private services access."
+   },
+   {
+    "part": "retenir",
+    "q": "Un projet peut-il être dans deux périmètres ?",
+    "a": "Non, un seul. Pour échanger entre deux périmètres, écris des règles d'entrée et de sortie."
    }
   ]
  }
