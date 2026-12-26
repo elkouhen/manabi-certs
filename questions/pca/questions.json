@@ -414,6 +414,135 @@
   "doc": "https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation"
  },
  {
+  "id": "p3-12",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Qui détient la clé",
+  "stem": "A European bank wants to store customer files in Cloud Storage. Its regulator requires that the encryption key is never held by the cloud provider and that the bank can cut access to the files at any time from its own systems. The bank already runs a supported key manager with a partner, in two data centers. It accepts that the files cannot be read when this key manager is unavailable. Which solution should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Use Cloud HSM keys as customer-managed keys, and give the administration of the keys only to the security team of the bank.",
+    "why": "La clé vit dans un boîtier de Google : le régulateur le refuse."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Import the key of the bank into Cloud KMS as a software key, and turn on automatic rotation every 90 days.",
+    "why": "Une clé importée est ensuite détenue par Google."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Use Cloud External Key Manager over a VPC connection, with the external keys as customer-managed keys of the buckets.",
+    "why": "La clé reste chez le partenaire. La bloquer là-bas ferme les fichiers aussitôt."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Keep the default encryption at rest, and turn on Access Approval for each request from the staff of the provider.",
+    "why": "L'accord porte sur l'accès du personnel. La clé, elle, reste à Google."
+   }
+  ],
+  "clues": [
+   "never held by the cloud provider",
+   "cut access to the files at any time",
+   "accepts that the files cannot be read"
+  ],
+  "takeaway": "Clé que Google ne doit pas détenir : Cloud External Key Manager, au prix d'une dépendance de plus.",
+  "twist": "Et si la règle demandait seulement un module matériel certifié ? Cloud HSM suffirait, sans dépendre d'un système externe.",
+  "doc": "https://docs.cloud.google.com/kms/docs/ekm"
+ },
+ {
+  "id": "p3-13",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Analyser des données personnelles",
+  "stem": "A health insurer wants to give a team of analysts access to claims data in BigQuery. The analysts must count the claims of the same patient across several tables, but they must never learn who the patient is. A small fraud team must be able to find the real patient number again when a case is confirmed. The insurer does not want to maintain its own encryption code. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Mask the patient number with asterisks in all of the tables, and keep the original tables in another project for the fraud team.",
+    "why": "Tous les patients auraient la même valeur masquée : on ne pourrait plus compter par patient."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Use Sensitive Data Protection to replace the patient number with a deterministic token, with a key in Cloud KMS that only the fraud team can use.",
+    "why": "Le même patient garde le même jeton, donc les comptes marchent. Seule l'équipe fraude peut revenir au numéro."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt the BigQuery dataset with a customer-managed key, and give the analysts the role that lets them read the tables.",
+    "why": "BigQuery déchiffre pour tout lecteur autorisé : les analystes verraient le vrai numéro."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replace the patient number with a one-way hash, and delete the original data so that nobody can read it again.",
+    "why": "Les comptes marcheraient, mais l'équipe fraude ne retrouverait jamais le patient."
+   }
+  ],
+  "clues": [
+   "same patient across several tables",
+   "never learn who the patient is",
+   "find the real patient number again"
+  ],
+  "takeaway": "Relier sans reconnaître, avec retour possible : jeton déterministe réversible.",
+  "twist": "Et si personne ne devait jamais retrouver le patient ? Un hachage avec clé conviendrait mieux.",
+  "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization"
+ },
+ {
+  "id": "p3-14",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Clés à grande échelle",
+  "stem": "A company has 150 projects. A new rule requires that all new BigQuery datasets and Cloud Storage buckets use customer-managed keys from hardware modules, with regular rotation. The security team creates each key by hand and now needs two weeks to answer a request, so some teams skip the rule. The company wants the teams to work without waiting, and wants resources without such a key to be rejected. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Give the Cloud KMS Admin role to every developer, so that each team can create and rotate its own keys in its project.",
+    "why": "Chacun pourrait aussi détruire des clés, et rien n'imposerait la règle."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one global key for the whole company, and share it with all of the projects to avoid new requests.",
+    "why": "Une seule clé pour tout expose tout à la fois, et une clé mondiale ne convient pas aux ressources régionales."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Run a script every night that lists the resources without a customer-managed key and sends an email to their owners.",
+    "why": "On signale après coup, on ne refuse rien."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Turn on Cloud KMS Autokey, so that keys that follow the rule are created on demand with each resource.",
+    "why": "La clé HSM, sa rotation et ses droits arrivent avec la ressource, sans attente."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Set an organization policy constraint that rejects new resources of these services without a customer-managed key.",
+    "why": "La création sans clé échoue, dans tous les projets."
+   }
+  ],
+  "clues": [
+   "keys from hardware modules",
+   "needs two weeks to answer",
+   "resources without such a key to be rejected"
+  ],
+  "takeaway": "CMEK à grande échelle : Autokey pour créer, une contrainte d'organisation pour imposer.",
+  "twist": "Et pour les buckets qui existent déjà ? La contrainte ne les touche pas : il faut leur donner une clé et réécrire les objets.",
+  "doc": "https://docs.cloud.google.com/kms/docs/autokey-overview"
+ },
+ {
   "id": "p1-02",
   "domain": 1,
   "task": "1.3",
@@ -1497,7 +1626,7 @@
     "id": "d",
     "ok": true,
     "text": "Store the records in the Archive class, set a bucket retention policy of six years, and lock this policy with Bucket Lock.",
-    "why": "Le verrou est définitif, même pour un administrateur. Archive se lit en quelques millisecondes."
+    "why": "Le verrou est définitif : même un administrateur ne raccourcit plus la durée. Archive se lit en quelques millisecondes."
    }
   ],
   "clues": [
@@ -1795,5 +1924,175 @@
   "takeaway": "Un cache dont la production dépend a besoin d'un réplica : niveau Standard, ou Valkey avec réplicas.",
   "twist": "Et si l'entreprise refaisait tout à neuf ? Memorystore for Valkey avec un réplica par fragment serait le choix conseillé.",
   "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
+ },
+ {
+  "id": "p4-04",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "Facture d'analyse",
+  "stem": "A retailer pays for BigQuery on demand, and its bill tripled in two months. One table of 90 TB holds five years of sales. Most queries only need the last seven days of one store, but the logs show that each of them reads the whole table. Analysts often write SELECT * with LIMIT 100 to look at the data. The retailer wants to cut the cost without changing the tools of the analysts and without copying data. What should you do first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Ask the analysts to lower the LIMIT value in their queries, and set the expiration of the table to one year.",
+    "why": "LIMIT ne change pas le volume lu, et une expiration effacerait des ventes utiles."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Partition the table by sale date, cluster it by store, and require a filter on the partition column.",
+    "why": "Une requête de sept jours lit alors sept partitions, triées par magasin. Le filtre obligatoire arrête les lectures complètes."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Create one table for each store and each year, and let the analysts choose the right table for each query.",
+    "why": "Des centaines de tables à tenir, et les requêtes des analystes à réécrire."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Export the sales older than one month to Cloud Storage, and delete them from the BigQuery table.",
+    "why": "Les requêtes liraient encore tout le mois, et l'historique sortirait de l'outil."
+   }
+  ],
+  "clues": [
+   "last seven days of one store",
+   "reads the whole table",
+   "SELECT * with LIMIT 100"
+  ],
+  "takeaway": "BigQuery à la demande se paie au volume lu : partitionne sur la date, regroupe sur le filtre suivant.",
+  "twist": "Et si la direction voulait surtout une facture fixe ? Une réservation avec un plafond de slots la rendrait prévisible.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+ },
+ {
+  "id": "p3-15",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Une table, plusieurs équipes",
+  "stem": "A bank keeps all of its loans in one BigQuery table. The analysts of each country may only see the loans of their country. The column with the salary of the customer must be hidden from everyone except the risk team, but the queries of the other teams that name this column must not fail. The bank does not want copies of the table, because past copies became out of date. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Create row-level access policies on the table that filter the rows by country for each group of analysts.",
+    "why": "Chaque groupe interroge la même table et ne reçoit que ses lignes."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one dataset for each country with a scheduled query, and give each group the access to its own dataset.",
+    "why": "Ce sont des copies, avec le retard que la banque veut éviter."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt the table with a customer-managed key, and give the decryption role on the key to the risk team only.",
+    "why": "La clé protège toute la table, pas une colonne, et BigQuery déchiffre pour chaque lecteur autorisé."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Remove the column from the table, and store the salary in a Cloud Storage bucket that only the risk team can read.",
+    "why": "Les requêtes qui nomment la colonne échoueraient."
+   },
+   {
+    "id": "e",
+    "ok": true,
+    "text": "Put a policy tag on the salary column, with a data masking rule for the users who are not in the risk team.",
+    "why": "L'équipe risque lit la valeur, les autres voient une valeur masquée, sans erreur."
+   }
+  ],
+  "clues": [
+   "only see the loans of their country",
+   "must not fail",
+   "does not want copies"
+  ],
+  "takeaway": "Une table pour tous : règles par ligne pour filtrer, étiquette et masquage pour les colonnes.",
+  "twist": "Et si un partenaire extérieur devait voir les totaux par pays ? Un partage BigQuery sur une vue autorisée.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro"
+ },
+ {
+  "id": "p1-15",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Déplacer Hadoop",
+  "stem": "A telecom company runs 300 Spark jobs on an on-premises Hadoop cluster that stores 200 TB in HDFS. The lease of the hardware ends in five months. The jobs run at night for four hours, and the cluster is idle for the rest of the day. The company wants to change as little code as possible, stop paying for idle machines, and keep the data when no job is running. Which approach should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Rewrite the jobs with Apache Beam, run them on Dataflow, and load the result of each job into BigQuery.",
+    "why": "Réécrire 300 traitements en cinq mois contredit la demande."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one permanent managed Spark cluster of the same size, with the data copied to HDFS on persistent disks.",
+    "why": "Le cluster resterait payé vingt heures par jour pour rien."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Install Hadoop on Compute Engine VMs with a committed use discount, and stop the VMs after the last job of the night.",
+    "why": "L'équipe garderait Hadoop à gérer, et un engagement se paie même VM éteinte."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Store the data in Cloud Storage, and run the jobs on managed Spark clusters that are created for the jobs and then deleted.",
+    "why": "Le code change peu : l'adresse des fichiers, surtout. Les données restent quand le cluster disparaît."
+   }
+  ],
+  "clues": [
+   "change as little code as possible",
+   "stop paying for idle machines",
+   "keep the data when no job is running"
+  ],
+  "takeaway": "Spark existant : service Spark géré, clusters éphémères et données dans Cloud Storage.",
+  "twist": "Et si l'équipe ne voulait plus aucun cluster ? Le mode sans serveur de Spark lancerait chaque traitement directement.",
+  "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
+ },
+ {
+  "id": "p6-08",
+  "domain": 6,
+  "task": "6.1",
+  "topic": "Messages qui reviennent",
+  "stem": "An order service on Cloud Run receives messages through a Pub/Sub push subscription. Since yesterday, the number of unacknowledged messages has been growing. The logs show that the same twenty messages fail again and again because of a wrong date format, and that each failure uses an instance for a minute. The other messages are processed, but later and later. The team wants valid orders to flow normally and does not want to lose the twenty orders. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Purge the subscription up to the current time with a seek operation, so that the service starts again with an empty backlog.",
+    "why": "On perdrait les vingt commandes, et toutes les commandes valides en attente."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Raise the acknowledgement deadline to ten minutes, and increase the maximum number of Cloud Run instances.",
+    "why": "Les mêmes messages échoueraient encore, en occupant plus d'instances."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Add a dead-letter topic with a maximum number of delivery attempts, then fix the twenty messages and publish them again.",
+    "why": "Les messages fautifs sortent du chemin après quelques essais et restent disponibles."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Turn on message ordering for the subscription, so that the valid orders are delivered before the faulty ones.",
+    "why": "L'ordre ne trie pas les bons des mauvais : un message bloqué retiendrait même les suivants."
+   }
+  ],
+  "clues": [
+   "same twenty messages fail again and again",
+   "wrong date format",
+   "does not want to lose the twenty orders"
+  ],
+  "takeaway": "Un message qui ne passera jamais : sujet de rebut, alerte, correction, puis nouvelle publication.",
+  "twist": "Et comment éviter le mauvais format dès l'envoi ? Un schéma sur le sujet refuserait le message chez l'émetteur.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
  }
 ]

@@ -350,6 +350,339 @@
    }
   ]
  },
+ "gcp-sec": {
+  "intro": "Garder la main sur les clés, sortir les mots de passe du code, trouver les données sensibles et voir les attaques.",
+  "doc": "https://docs.cloud.google.com/kms/docs/key-management-service",
+  "architectures": [
+   {
+    "name": "Chiffrer avec ta clé",
+    "flow": [
+     "Projet des clés",
+     "Cloud KMS",
+     "Agent de service",
+     "Cloud Storage"
+    ],
+    "what": "La clé vit dans un projet à part. L'agent du service a le droit de chiffrer, pas ceux qui administrent les clés.",
+    "doc": "https://docs.cloud.google.com/kms/docs/separation-of-duties"
+   },
+   {
+    "name": "Un mot de passe jamais dans le code",
+    "flow": [
+     "Cloud Run",
+     "Compte de service",
+     "Secret Manager",
+     "Cloud SQL"
+    ],
+    "what": "Le service lit le secret avec son identité. Chaque lecture laisse une trace, et le secret se change sans toucher au code.",
+    "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
+   },
+   {
+    "name": "Analyser sans voir les noms",
+    "flow": [
+     "Données brutes",
+     "Sensitive Data Protection",
+     "Données masquées",
+     "BigQuery"
+    ],
+    "what": "Les identifiants deviennent des jetons avant l'analyse. Le même client garde le même jeton, donc les jointures marchent encore.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "30 jours",
+    "what": "Le délai par défaut avant qu'une version de clé soit vraiment détruite."
+   },
+   {
+    "value": "Niveau 3",
+    "what": "Le niveau FIPS 140-2 des clés gardées dans Cloud HSM."
+   },
+   {
+    "value": "4 types",
+    "what": "Logiciel, HSM partagé, HSM dédié ou clé externe : où vit la clé."
+   },
+   {
+    "value": "Mai 2027",
+    "what": "L'arrêt du niveau Enterprise de Security Command Center. Choisis Premium."
+   },
+   {
+    "value": "AES-256",
+    "what": "Le chiffrement appliqué d'office à toutes les données stockées."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Clés",
+    "name": "Trousseau de clés",
+    "what": "Range des clés dans un lieu précis.",
+    "more": "Le lieu ne se change plus après la création, et il doit convenir au service qui utilise la clé : un bucket en Europe demande une clé dans le même lieu. Un trousseau ne se supprime pas. Range par application et par environnement.",
+    "doc": "https://docs.cloud.google.com/kms/docs/object-hierarchy"
+   },
+   {
+    "group": "Clés",
+    "name": "Clé gérée par le client (CMEK)",
+    "what": "Ta clé Cloud KMS protège la clé qui chiffre les données.",
+    "more": "Tu choisis le lieu, la rotation et qui l'utilise. La désactiver rend les données illisibles, ce qui en fait un arrêt d'urgence. À l'examen, choisis CMEK quand une règle veut contrôler la clé, et le chiffrement par défaut quand l'énoncé ne demande rien de plus.",
+    "doc": "https://docs.cloud.google.com/kms/docs/key-management-service"
+   },
+   {
+    "group": "Clés",
+    "name": "Version de clé",
+    "what": "Le vrai matériel de la clé. La rotation en crée une nouvelle.",
+    "more": "Les nouvelles données utilisent la version principale, les anciennes restent lisibles avec la leur. La rotation ne chiffre donc pas à nouveau l'existant : ne détruis pas une vieille version sans l'avoir vérifié. La rotation automatique vaut pour les clés symétriques seulement.",
+    "doc": "https://docs.cloud.google.com/kms/docs/key-rotation"
+   },
+   {
+    "group": "Clés",
+    "name": "Destruction de clé",
+    "what": "Programmée, puis définitive. Les données chiffrées sont perdues avec elle.",
+    "more": "Pendant le délai, on peut encore annuler. Désactive d'abord la version et attends : si quelque chose casse, réactive-la. C'est aussi un moyen d'effacer des données partout, sauvegardes comprises.",
+    "doc": "https://docs.cloud.google.com/kms/docs/destroy-restore"
+   },
+   {
+    "group": "Clés",
+    "name": "Cloud HSM",
+    "what": "La clé vit dans un boîtier matériel certifié, géré par Google.",
+    "more": "Même usage qu'une clé logicielle, plus cher. À choisir quand la règle cite FIPS 140-2 niveau 3 ou un module matériel. La version à locataire unique donne des partitions réservées et ton propre contrôle d'administration.",
+    "doc": "https://docs.cloud.google.com/kms/docs/protection-levels"
+   },
+   {
+    "group": "Clés",
+    "name": "Cloud External Key Manager",
+    "what": "La clé reste chez un partenaire, hors de Google.",
+    "more": "À choisir quand la règle interdit que Google possède la clé. Le prix à payer : si le gestionnaire externe ne répond plus, tes données ne s'ouvrent plus. Un accès par le réseau VPC est plus sûr que par internet.",
+    "doc": "https://docs.cloud.google.com/kms/docs/ekm"
+   },
+   {
+    "group": "Clés",
+    "name": "Cloud KMS Autokey",
+    "what": "Crée la bonne clé au moment où une équipe crée une ressource.",
+    "more": "Il choisit le lieu, le niveau HSM, la rotation et les droits selon les bonnes pratiques. À l'examen, il répond à une entreprise qui impose CMEK partout et dont l'équipe sécurité ne suit plus les demandes de clés.",
+    "doc": "https://docs.cloud.google.com/kms/docs/autokey-overview"
+   },
+   {
+    "group": "Clés",
+    "name": "Séparation des rôles",
+    "what": "Celui qui gère les clés ne doit pas pouvoir lire les données.",
+    "more": "Mets les clés dans un projet à part, sans propriétaire au quotidien. Donne l'administration à la sécurité, et le droit de chiffrer et déchiffrer au seul agent du service. Un même compte avec les deux rôles annule la protection.",
+    "doc": "https://docs.cloud.google.com/kms/docs/separation-of-duties"
+   },
+   {
+    "group": "Secrets et certificats",
+    "name": "Secret",
+    "what": "Un mot de passe, une clé d'API ou un certificat, rangé et contrôlé.",
+    "more": "Donne le rôle d'accès sur le secret précis, pas sur tout le projet. Sépare production et test dans deux projets. Si une règle impose un lieu, crée un secret régional. À l'examen, un mot de passe dans le code, une image ou une variable en clair est faux.",
+    "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
+   },
+   {
+    "group": "Secrets et certificats",
+    "name": "Version de secret",
+    "what": "Chaque changement en crée une. On peut revenir à la précédente.",
+    "more": "En production, nomme un numéro de version plutôt que « latest » : un secret erroné ne se répand pas d'un coup. Avant de supprimer, désactive la version quelques jours pour voir si quelqu'un s'en sert encore.",
+    "doc": "https://docs.cloud.google.com/secret-manager/docs/best-practices"
+   },
+   {
+    "group": "Secrets et certificats",
+    "name": "Rotation de secret",
+    "what": "Un rappel programmé. C'est à toi de changer le mot de passe.",
+    "more": "Secret Manager envoie un message Pub/Sub à la date prévue. Une fonction crée alors le nouveau mot de passe dans la base, puis une nouvelle version. Le piège : croire que le mot de passe change seul. Mieux encore, supprime le mot de passe avec l'authentification IAM.",
+    "doc": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations"
+   },
+   {
+    "group": "Secrets et certificats",
+    "name": "Certificate Authority Service",
+    "what": "Ta propre autorité de certification privée, gérée par Google.",
+    "more": "Pour les certificats internes : services qui se parlent en mTLS, appareils, VPN. Elle peut dépendre de ton autorité actuelle sur site. Pour un site public, utilise Certificate Manager : les navigateurs ne connaissent pas une autorité privée.",
+    "doc": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview"
+   },
+   {
+    "group": "Détecter",
+    "name": "Security Command Center",
+    "what": "Le tableau de bord des risques et des attaques de l'organisation.",
+    "more": "Standard, gratuit : les erreurs de configuration de base. Premium : menaces, chemins d'attaque et suivi des normes. Le niveau Enterprise est abandonné et s'arrête en mai 2027. À l'examen, il répond à « voir tous les risques de tous les projets ».",
+    "doc": "https://docs.cloud.google.com/security-command-center/docs/service-tiers"
+   },
+   {
+    "group": "Détecter",
+    "name": "Event Threat Detection",
+    "what": "Lit les journaux et signale une attaque presque en direct.",
+    "more": "Exemples : données copiées hors de l'organisation, droits accordés à un compte étrange, minage de cryptomonnaie. Il fait partie de Security Command Center Premium. Il alerte, il ne bloque pas : pour empêcher une fuite, ajoute VPC Service Controls.",
+    "doc": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview"
+   },
+   {
+    "group": "Détecter",
+    "name": "Chemin d'attaque",
+    "what": "Montre comment un attaquant irait d'internet à une ressource précieuse.",
+    "more": "Le score d'exposition aide à choisir quoi corriger d'abord parmi des centaines d'alertes. Déclare tes ressources de grande valeur : sans cela, le classement ne reflète pas ton métier.",
+    "doc": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn"
+   },
+   {
+    "group": "Détecter",
+    "name": "Google Security Operations",
+    "what": "Garde et fouille les journaux de sécurité de toute l'entreprise.",
+    "more": "C'est un SIEM : il réunit Google Cloud, les autres clouds, les postes et le réseau. À choisir quand une équipe de sécurité enquête et répond aux incidents. Security Command Center regarde l'état de Google Cloud ; les deux se complètent.",
+    "doc": "https://docs.cloud.google.com/chronicle/docs/overview"
+   },
+   {
+    "group": "Données sensibles",
+    "name": "Sensitive Data Protection",
+    "what": "Trouve et masque les données sensibles. L'ancien nom est Cloud DLP.",
+    "more": "Il reconnaît des types tout prêts, comme un numéro de carte ou une adresse, et les tiens. Il fouille un bucket ou BigQuery, et peut aussi nettoyer un texte à la volée. À l'examen, « numéros de carte dans des fichiers » mène ici.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview"
+   },
+   {
+    "group": "Données sensibles",
+    "name": "Découverte des données",
+    "what": "Parcourt sans arrêt l'organisation et dit où sont les données à risque.",
+    "more": "Elle donne un profil par table ou par bucket : quels types de données, quel niveau de risque. Commence par elle quand personne ne sait où sont les données personnelles. L'inspection vient ensuite, pour trouver chaque occurrence précise.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles"
+   },
+   {
+    "group": "Données sensibles",
+    "name": "Anonymisation des données",
+    "what": "Retire ce qui permet de reconnaître une personne.",
+    "more": "Masquer cache des caractères. Remplacer par un jeton garde les jointures. Décaler les dates garde les écarts. Regrouper transforme un âge en tranche. Choisis selon ce que l'analyse doit encore permettre.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data"
+   },
+   {
+    "group": "Données sensibles",
+    "name": "Jeton réversible",
+    "what": "Remplace une valeur par un jeton que seul le détenteur de la clé peut ouvrir.",
+    "more": "À choisir si un service autorisé doit retrouver la vraie valeur. Garde la clé dans Cloud KMS. Si personne ne doit jamais revenir en arrière, prends un hachage : même jeton à chaque fois, sans retour possible.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization"
+   },
+   {
+    "group": "Données sensibles",
+    "name": "Model Armor",
+    "what": "Filtre les questions et les réponses d'une application d'IA.",
+    "more": "Il repère une tentative de détourner le modèle, une donnée sensible ou un contenu dangereux, à l'aller et au retour. Il marche avec un modèle de Google ou un autre. Il complète les droits d'accès, il ne les remplace pas.",
+    "doc": "https://docs.cloud.google.com/model-armor/overview"
+   },
+   {
+    "group": "Conformité",
+    "name": "Assured Workloads",
+    "what": "Un dossier qui impose les règles d'une norme ou d'un pays.",
+    "more": "Il fixe les lieux autorisés, les services permis, le type de clés et qui, chez Google, peut aider. Il signale un écart. À l'examen, il répond à une administration ou à une entreprise soumise à une norme précise. Il aide, mais la conformité reste ta responsabilité.",
+    "doc": "https://docs.cloud.google.com/assured-workloads/docs/overview"
+   },
+   {
+    "group": "Conformité",
+    "name": "Access Transparency",
+    "what": "Le journal des accès du personnel de Google à tes données.",
+    "more": "Il dit qui, quand, sur quoi et pourquoi, par exemple pour un ticket d'assistance. Cloud Audit Logs montre ce que font tes propres utilisateurs ; celui-ci montre Google. C'est après coup : pour donner ton accord avant, ajoute Access Approval.",
+    "doc": "https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview"
+   },
+   {
+    "group": "Conformité",
+    "name": "Access Approval",
+    "what": "Google doit te demander ton accord avant d'ouvrir tes données.",
+    "more": "La demande arrive avec sa raison, tu acceptes ou refuses. Le piège : sans personne pour répondre, un ticket urgent attend. Prévois qui approuve, même la nuit.",
+    "doc": "https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Les données sont-elles chiffrées sans clé à moi ?",
+    "a": "Oui, toujours. Une clé à toi ajoute le contrôle, pas un chiffrement plus fort."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce que le chiffrement par enveloppe ?",
+    "a": "Une clé chiffre les données, une autre clé chiffre cette clé. On change la seconde sans réécrire les données."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qui est responsable de la sécurité ?",
+    "a": "Google protège l'infrastructure. Toi, tes données, tes droits d'accès et ta configuration. La limite dépend du service."
+   },
+   {
+    "part": "choisir",
+    "q": "Clé logicielle, HSM ou externe ?",
+    "a": "Logicielle par défaut. HSM si une norme le demande. Externe si Google ne doit pas détenir la clé."
+   },
+   {
+    "part": "choisir",
+    "q": "Cloud KMS ou Secret Manager ?",
+    "a": "KMS garde des clés que tu ne lis jamais et chiffre pour toi. Secret Manager rend un mot de passe à qui y a droit."
+   },
+   {
+    "part": "choisir",
+    "q": "Masquer, remplacer ou hacher ?",
+    "a": "Masquer pour afficher. Jeton réversible pour retrouver plus tard. Hachage pour relier sans jamais revenir."
+   },
+   {
+    "part": "choisir",
+    "q": "Security Command Center ou Google SecOps ?",
+    "a": "Le premier surveille Google Cloud. Le second réunit les journaux de toute l'entreprise pour enquêter."
+   },
+   {
+    "part": "choisir",
+    "q": "Certificate Manager ou CA Service ?",
+    "a": "Certificate Manager pour un site public. CA Service pour des certificats internes."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment imposer CMEK partout ?",
+    "a": "Une contrainte d'organisation refuse les ressources sans ta clé, et Autokey crée les clés à la demande."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment changer un mot de passe de base sans arrêt ?",
+    "a": "Garde deux utilisateurs : change le mot de passe de celui qui dort, publie la nouvelle version, puis bascule."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment n'admettre que des images vérifiées ?",
+    "a": "Analyse dans Artifact Registry, signature par la chaîne de livraison, puis Binary Authorization au déploiement."
+   },
+   {
+    "part": "assembler",
+    "q": "Que faire si une clé d'API a fui ?",
+    "a": "Remplace-la d'abord, puis cherche dans les journaux ce qu'elle a servi à faire. L'effacer du code ne suffit pas : l'historique la garde."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger une application d'IA ?",
+    "a": "Model Armor sur les échanges, Sensitive Data Protection sur les documents, et un compte de service aux droits réduits."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment répondre à une demande d'effacement ?",
+    "a": "Une clé par client rend l'effacement simple : détruis la clé, et toutes les copies deviennent illisibles."
+   },
+   {
+    "part": "retenir",
+    "q": "La rotation chiffre-t-elle à nouveau les données ?",
+    "a": "Non. Les anciennes données gardent l'ancienne version de clé, qui doit rester active."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on déplacer une clé vers une autre région ?",
+    "a": "Non. Crée une nouvelle clé au bon endroit et chiffre à nouveau."
+   },
+   {
+    "part": "retenir",
+    "q": "Secret Manager change-t-il le mot de passe seul ?",
+    "a": "Non. Il prévient par Pub/Sub. Ton code fait le changement."
+   },
+   {
+    "part": "retenir",
+    "q": "Que se passe-t-il si la clé externe ne répond plus ?",
+    "a": "Les données protégées par elle ne s'ouvrent plus tant qu'elle est absente."
+   },
+   {
+    "part": "retenir",
+    "q": "Event Threat Detection bloque-t-il une attaque ?",
+    "a": "Non, il la signale. À toi de prévoir la réponse."
+   },
+   {
+    "part": "retenir",
+    "q": "Quel niveau de Security Command Center choisir ?",
+    "a": "Premium pour les menaces et les chemins d'attaque. Plus Enterprise : il s'arrête en mai 2027."
+   }
+  ]
+ },
  "gcp-vpc": {
   "intro": "Le réseau privé de tes ressources. Il est mondial : un seul réseau couvre toutes les régions, seuls les sous-réseaux sont régionaux.",
   "doc": "https://docs.cloud.google.com/vpc/docs/vpc",
@@ -2428,7 +2761,7 @@
     "group": "Bucket et classes",
     "name": "Espace de noms hiérarchique",
     "what": "De vrais dossiers, que l'on renomme d'un seul coup.",
-    "more": "Dans un bucket ordinaire, un dossier n'est qu'un début de nom : le renommer réécrit chaque objet. Avec cette option, c'est immédiat, ce qui aide l'analyse de données et l'entraînement de modèles. Elle se choisit à la création du bucket, jamais après.",
+    "more": "Dans un bucket ordinaire, un dossier n'est qu'un début de nom : le renommer réécrit chaque objet. Avec cette option, c'est une seule opération, sans réécrire les objets, ce qui aide l'analyse de données et l'entraînement de modèles. Elle se choisit à la création du bucket, jamais après.",
     "doc": "https://docs.cloud.google.com/storage/docs/hns-overview"
    },
    {
@@ -2671,11 +3004,11 @@
   "numbers": [
    {
     "value": "99,95 %",
-    "what": "La disponibilité garantie de Cloud SQL Enterprise, maintenance non comprise."
+    "what": "La disponibilité garantie de Cloud SQL Enterprise en haute disponibilité, hors maintenance."
    },
    {
     "value": "99,99 %",
-    "what": "Cloud SQL Enterprise Plus, maintenance comprise. Et Spanner dans une région."
+    "what": "Cloud SQL Enterprise Plus en haute disponibilité, maintenance comprise. Et Spanner dans une région."
    },
    {
     "value": "99,999 %",
@@ -2706,7 +3039,7 @@
     "group": "Cloud SQL",
     "name": "Édition Enterprise ou Enterprise Plus",
     "what": "Le niveau de service de l'instance : performance, garantie, maintenance.",
-    "more": "Enterprise Plus garantit 99,99 % maintenance comprise, avec un arrêt de moins d'une seconde lors des opérations prévues. Enterprise garantit 99,95 %, hors maintenance. À l'examen, « presque aucun arrêt pendant la maintenance » mène à Enterprise Plus.",
+    "more": "Avec la haute disponibilité activée, Enterprise Plus garantit 99,99 % maintenance comprise, et les opérations prévues coupent en général moins d'une seconde. Enterprise garantit 99,95 %, hors maintenance. À l'examen, « presque aucun arrêt pendant la maintenance » mène à Enterprise Plus.",
     "doc": "https://docs.cloud.google.com/sql/docs/editions-intro"
    },
    {
@@ -2769,7 +3102,7 @@
     "group": "Connexion",
     "name": "Regroupement de connexions",
     "what": "Partage quelques connexions entre beaucoup de clients.",
-    "more": "Un service sans serveur qui passe à 500 instances peut épuiser les connexions de la base. Le regroupement géré de Cloud SQL, ou PgBouncer, l'évite. Limite aussi le nombre d'instances de Cloud Run. À l'examen, l'indice est « too many connections » pendant un pic.",
+    "more": "Un service sans serveur qui passe à 500 instances peut épuiser les connexions de la base. Le regroupement géré de Cloud SQL (édition Enterprise Plus), ou PgBouncer, l'évite. Limite aussi le nombre d'instances de Cloud Run. À l'examen, l'indice est « too many connections » pendant un pic.",
     "doc": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling"
    },
    {
@@ -2797,7 +3130,7 @@
     "group": "Spanner",
     "name": "Instance Spanner",
     "what": "Du SQL avec transactions, qui grandit en écriture sans limite pratique.",
-    "more": "Trois indices à l'examen : transactions fortes, volume d'écritures trop grand pour une machine, plusieurs régions. S'il en manque deux, Cloud SQL coûte moins et suffit. Le passage à Spanner demande de revoir le schéma, pas seulement de changer d'adresse.",
+    "more": "Trois indices à l'examen : transactions fortes, volume d'écritures trop grand pour une machine, plusieurs régions. Des transactions fortes seules ne le justifient pas : Cloud SQL coûte moins et suffit. Le passage à Spanner demande de revoir le schéma, pas seulement de changer d'adresse.",
     "doc": "https://docs.cloud.google.com/spanner/docs/editions-overview"
    },
    {
@@ -3264,6 +3597,622 @@
     "part": "retenir",
     "q": "Un serveur suit-il les règles de sécurité Firestore ?",
     "a": "Non, il les contourne : c'est IAM qui le limite."
+   }
+  ]
+ },
+ "gcp-bq": {
+  "intro": "L'entrepôt de données sans serveur de Google Cloud : du SQL sur des milliards de lignes, sans machine à gérer.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/introduction",
+  "architectures": [
+   {
+    "name": "Analyse presque en direct",
+    "flow": [
+     "Applications",
+     "Pub/Sub",
+     "Abonnement BigQuery",
+     "BigQuery"
+    ],
+    "what": "Sans transformation à faire, Pub/Sub écrit seul dans la table. Ajoute Dataflow s'il faut nettoyer ou regrouper les données.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
+   },
+   {
+    "name": "Lac de données gouverné",
+    "flow": [
+     "Cloud Storage",
+     "BigLake",
+     "BigQuery",
+     "Looker"
+    ],
+    "what": "Les fichiers restent dans le bucket. Les droits se donnent sur la table, ligne par ligne si besoin, jamais sur les fichiers.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/biglake-intro"
+   },
+   {
+    "name": "Partage avec un partenaire",
+    "flow": [
+     "Table source",
+     "Échange de données",
+     "Projet du partenaire"
+    ],
+    "what": "Le partenaire interroge les données à jour depuis son projet, sans copie, et paie ses propres requêtes.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "7 jours",
+    "what": "Jusqu'où revenir dans le passé d'une table, par défaut. Réglable de 2 à 7."
+   },
+   {
+    "value": "4 colonnes",
+    "what": "Le nombre maximal de colonnes de regroupement d'une table."
+   },
+   {
+    "value": "90 jours",
+    "what": "Sans modification, une partition passe au prix de stockage longue durée, plus bas."
+   },
+   {
+    "value": "2 zones",
+    "what": "Où BigQuery garde tes données d'office, dans une seule région."
+   },
+   {
+    "value": "3 éditions",
+    "what": "Standard, Enterprise et Enterprise Plus, quand tu paies la capacité."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Stocker",
+    "name": "Jeu de données",
+    "what": "Range des tables dans un lieu, avec leurs droits d'accès.",
+    "more": "Le lieu se choisit à la création. Une requête ordinaire ne mélange pas des tables de lieux différents : garde-les ensemble. Une zone comme « EU » répond à une règle sur le lieu, mais elle ne protège pas de la perte d'une région.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/locations"
+   },
+   {
+    "group": "Stocker",
+    "name": "Table partitionnée",
+    "what": "Découpée par date ou par nombre. Une requête ne lit que les morceaux utiles.",
+    "more": "Premier geste pour réduire la facture : partitionne sur la date que les requêtes filtrent. Oblige même à filtrer, pour qu'une requête distraite ne lise pas tout. Une durée de vie efface seule les vieilles partitions.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+   },
+   {
+    "group": "Stocker",
+    "name": "Table regroupée (clustering)",
+    "what": "Trie les données selon les colonnes que tu filtres souvent.",
+    "more": "Elle complète la partition : date d'abord, puis client ou pays. Utile aussi pour une colonne qui a beaucoup de valeurs différentes. L'économie n'est pas connue avant l'exécution, à la différence d'une partition.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/clustered-tables"
+   },
+   {
+    "group": "Stocker",
+    "name": "Storage Write API",
+    "what": "La façon conseillée d'envoyer des lignes en continu.",
+    "more": "Elle peut garantir qu'une ligne est écrite une seule fois. Pour un gros fichier quotidien, un chargement classique suffit. Pour des messages Pub/Sub sans transformation, l'abonnement BigQuery évite tout code.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/write-api"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "Slot",
+    "what": "L'unité de calcul de BigQuery. Une requête en utilise plusieurs.",
+    "more": "À la demande, tu paies les données lues et tu partages un plafond de slots. Avec une réservation, tu paies les slots. Des requêtes qui attendent au même moment manquent de slots, pas de stockage.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/slots"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "Paiement à la demande",
+    "what": "Tu paies le volume lu par chaque requête.",
+    "more": "Bon choix pour un usage irrégulier ou un début. LIMIT ne réduit pas la facture : c'est la quantité lue qui compte. Choisis tes colonnes au lieu de SELECT *. Fixe un quota quotidien par personne ou par projet : c'est le vrai frein.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "Édition et réservation",
+    "what": "Tu paies une capacité de calcul, avec un plafond, au lieu du volume lu.",
+    "more": "À choisir quand la facture doit être prévisible ou que l'usage est lourd et régulier. L'autoscaling ajoute des slots jusqu'à ton plafond. Donne une réservation à la production et une autre aux essais : les essais ne ralentissent plus la production.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/editions-intro"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "Vue matérialisée",
+    "what": "Un résultat calculé d'avance et tenu à jour.",
+    "more": "Utile pour un même total demandé toute la journée. BigQuery peut s'en servir seul, même si la requête vise la table d'origine. Une vue simple, elle, refait tout le calcul à chaque fois.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/materialized-views-intro"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "BI Engine",
+    "what": "Garde en mémoire les données des tableaux de bord.",
+    "more": "À choisir quand des tableaux de bord doivent répondre très vite à beaucoup de personnes. Les requêtes ne changent pas. Combine-le avec des partitions, pour ne garder en mémoire que la période affichée.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/bi-engine-intro"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "BigQuery ML",
+    "what": "Entraîne et utilise un modèle avec du SQL, sans sortir les données.",
+    "more": "À choisir pour une équipe qui connaît SQL et veut une prévision ou un classement. Il peut aussi appeler Gemini sur du texte. Pour un modèle sur mesure ou un suivi complet, regarde la plateforme d'IA de Google Cloud.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/bqml-introduction"
+   },
+   {
+    "group": "Partager et protéger",
+    "name": "Vue autorisée",
+    "what": "Montre une partie des données sans ouvrir la table d'origine.",
+    "more": "Les lecteurs ont droit à la vue, pas à la table. Place la vue dans un autre jeu de données que la source. Utile pour donner un total par région sans montrer chaque vente.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/authorized-views"
+   },
+   {
+    "group": "Partager et protéger",
+    "name": "Sécurité par colonne",
+    "what": "Une étiquette sur une colonne décide qui peut la lire.",
+    "more": "Classe les colonnes par sensibilité, puis donne le droit par étiquette. Avec le masquage, les autres voient une valeur cachée au lieu d'une erreur. Une seule table sert ainsi à plusieurs équipes, sans copie.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro"
+   },
+   {
+    "group": "Partager et protéger",
+    "name": "Sécurité par ligne",
+    "what": "Chaque groupe ne voit que ses lignes.",
+    "more": "Exemple : l'équipe France ne voit que les ventes de France. La règle s'applique à toute requête sur la table. Attention au piège : dès qu'une règle existe, un utilisateur sans règle ne voit plus aucune ligne.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/row-level-security-intro"
+   },
+   {
+    "group": "Partager et protéger",
+    "name": "BigQuery sharing",
+    "what": "Partage des données avec d'autres entreprises, sans copie. Ancien nom : Analytics Hub.",
+    "more": "L'abonné voit un jeu de données lié, toujours à jour, et paie ses requêtes. Tu peux couper l'accès à tout moment. Pour croiser des données sans que personne voie celles de l'autre, utilise une salle blanche de données.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction"
+   },
+   {
+    "group": "Lac de données",
+    "name": "Table BigLake",
+    "what": "Une table BigQuery posée sur des fichiers qui restent dans un bucket.",
+    "more": "L'utilisateur a droit à la table, pas au bucket : les droits par ligne et par colonne marchent aussi. À choisir quand plusieurs outils, comme Spark et BigQuery, lisent les mêmes fichiers. Une table BigQuery ordinaire reste en général plus rapide.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/biglake-intro"
+   },
+   {
+    "group": "Lac de données",
+    "name": "BigQuery Omni",
+    "what": "Interroge des données restées dans Amazon S3 ou Azure.",
+    "more": "Le calcul a lieu dans l'autre cloud : on évite de tout transférer. À l'examen, « analyser des données S3 sans les déplacer » mène ici. Si les données doivent venir pour de bon, planifie une copie.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/omni-introduction"
+   },
+   {
+    "group": "Résister",
+    "name": "Voyage dans le temps",
+    "what": "Lit ou restaure une table comme elle était il y a quelques jours.",
+    "more": "C'est la réparation la plus simple après une suppression ou une mise à jour ratée. Au-delà de la fenêtre, il faut un snapshot de table ou un export. Réduire la fenêtre baisse le coût d'une table souvent réécrite, si tu paies le stockage physique.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/time-travel"
+   },
+   {
+    "group": "Résister",
+    "name": "Reprise après sinistre gérée",
+    "what": "Copie les données et réserve le calcul dans une autre région.",
+    "more": "Il faut l'édition Enterprise Plus. La bascule forcée est immédiate mais peut perdre les dernières données ; la bascule douce attend la fin de la copie. Une zone multirégionale seule ne donne pas cette protection.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery"
+   },
+   {
+    "group": "Partager et protéger",
+    "name": "Looker",
+    "what": "Des tableaux de bord bâtis sur des définitions communes.",
+    "more": "Le modèle LookML dit une fois pour toutes ce que veut dire « chiffre d'affaires ». À choisir quand chaque équipe a son propre calcul. Pour un rapport simple et gratuit, Data Studio, ex-Looker Studio, peut suffire.",
+    "doc": "https://docs.cloud.google.com/looker/docs/intro"
+   },
+   {
+    "group": "Lac de données",
+    "name": "Knowledge Catalog",
+    "what": "L'inventaire des données de l'entreprise. Ancien nom : Dataplex.",
+    "more": "Il aide à trouver une table, à savoir d'où elle vient et si sa qualité est bonne. À choisir quand les données sont dispersées dans beaucoup de projets et que personne ne sait laquelle fait foi.",
+    "doc": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction"
+   },
+   {
+    "group": "Interroger et payer",
+    "name": "Dataform",
+    "what": "Transforme les données dans BigQuery avec du SQL versionné dans Git.",
+    "more": "Il lance les étapes dans le bon ordre et vérifie les résultats avec des tests. À choisir quand l'équipe charge d'abord les données brutes, puis les prépare en SQL. Pour du flux continu ou du code, prends Dataflow.",
+    "doc": "https://docs.cloud.google.com/dataform/docs/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Pourquoi LIMIT ne baisse-t-il pas la facture ?",
+    "a": "BigQuery lit d'abord les colonnes entières, puis coupe le résultat. Filtre sur la partition à la place."
+   },
+   {
+    "part": "comprendre",
+    "q": "BigQuery peut-il servir une application en direct ?",
+    "a": "Pas pour lire une ligne à la fois en quelques millisecondes. C'est le rôle de Bigtable ou de Cloud SQL."
+   },
+   {
+    "part": "comprendre",
+    "q": "Stockage et calcul sont-ils liés ?",
+    "a": "Non. Ils grandissent et se paient à part."
+   },
+   {
+    "part": "choisir",
+    "q": "Partition ou regroupement ?",
+    "a": "Partition sur la date. Regroupement sur les autres filtres fréquents. Souvent les deux."
+   },
+   {
+    "part": "choisir",
+    "q": "À la demande ou capacité ?",
+    "a": "À la demande pour un usage irrégulier. Capacité pour un budget prévisible et un usage lourd."
+   },
+   {
+    "part": "choisir",
+    "q": "Vue, vue matérialisée ou BI Engine ?",
+    "a": "Vue pour simplifier, vue matérialisée pour un total répété, BI Engine pour des tableaux de bord rapides."
+   },
+   {
+    "part": "choisir",
+    "q": "Table BigQuery ou BigLake ?",
+    "a": "BigQuery pour la vitesse. BigLake si les fichiers doivent rester dans le bucket pour d'autres outils."
+   },
+   {
+    "part": "choisir",
+    "q": "Abonnement BigQuery ou Dataflow ?",
+    "a": "Abonnement si le message va tel quel dans la table. Dataflow pour nettoyer, enrichir ou regrouper."
+   },
+   {
+    "part": "choisir",
+    "q": "Vue autorisée ou sécurité par ligne ?",
+    "a": "Vue pour un sous-ensemble ou un total à partager. Par ligne quand la même table sert à tous."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire une facture BigQuery ?",
+    "a": "Partition, regroupement, colonnes choisies, estimation avant exécution, puis quota quotidien."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger la production des requêtes d'essai ?",
+    "a": "Deux réservations séparées, chacune avec ses projets et son plafond."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment suivre Cloud SQL presque en direct ?",
+    "a": "Datastream envoie les changements vers BigQuery, sans requête lourde sur la base."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment restaurer une table effacée hier ?",
+    "a": "Copie-la depuis un instant d'avant la suppression, avec le voyage dans le temps."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment cacher les salaires à une équipe ?",
+    "a": "Une étiquette sur la colonne, avec masquage pour ceux qui n'ont pas le droit."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder des journaux à analyser longtemps ?",
+    "a": "Un routage Cloud Logging vers une table partitionnée, avec une durée de vie des partitions."
+   },
+   {
+    "part": "retenir",
+    "q": "Une zone multirégionale protège-t-elle d'une région perdue ?",
+    "a": "Non. Les copies restent dans deux zones d'une même région. Ajoute une réplication vers une autre région."
+   },
+   {
+    "part": "retenir",
+    "q": "Combien de temps peut-on revenir en arrière ?",
+    "a": "Sept jours au plus. Pour plus, garde des snapshots de table."
+   },
+   {
+    "part": "retenir",
+    "q": "Que voit un utilisateur sans règle de ligne ?",
+    "a": "Aucune ligne, dès qu'une règle existe sur la table."
+   },
+   {
+    "part": "retenir",
+    "q": "Comment connaître le coût avant de lancer ?",
+    "a": "Un essai à blanc donne le volume lu. Pour une table regroupée, c'est un maximum."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on interroger S3 sans le copier ?",
+    "a": "Oui, avec BigQuery Omni, dans les régions où il existe."
+   }
+  ]
+ },
+ "gcp-flux": {
+  "intro": "Faire circuler les données : recevoir des messages, les transformer en continu ou par lots, et enchaîner les étapes.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/overview",
+  "architectures": [
+   {
+    "name": "Flux en temps réel",
+    "flow": [
+     "Appareils",
+     "Pub/Sub",
+     "Dataflow",
+     "BigQuery"
+    ],
+    "what": "Pub/Sub absorbe les pics. Dataflow regroupe par fenêtre de temps et gère les données en retard.",
+    "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
+   },
+   {
+    "name": "Un événement, plusieurs services",
+    "flow": [
+     "Commande",
+     "Pub/Sub",
+     "Trois abonnements",
+     "Cloud Run"
+    ],
+    "what": "Chaque service a son abonnement et reçoit tous les messages. Si l'un est en panne, les autres continuent.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/subscriber"
+   },
+   {
+    "name": "Étapes qui s'enchaînent",
+    "flow": [
+     "Eventarc",
+     "Workflows",
+     "Cloud Run",
+     "Autre API"
+    ],
+    "what": "Workflows appelle chaque service dans l'ordre, réessaie en cas d'erreur et garde l'avancement.",
+    "doc": "https://docs.cloud.google.com/workflows/docs/overview"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "7 jours",
+    "what": "La conservation par défaut d'un message non confirmé."
+   },
+   {
+    "value": "31 jours",
+    "what": "La plus longue conservation des messages d'un sujet, pour les relire."
+   },
+   {
+    "value": "10 Mo",
+    "what": "La taille maximale d'un message Pub/Sub. Au-delà, envoie l'adresse d'un fichier."
+   },
+   {
+    "value": "100 ms",
+    "what": "Le délai habituel entre l'envoi et la réception d'un message."
+   },
+   {
+    "value": "1 fois ou plus",
+    "what": "Ce que promet la livraison par défaut : prévois les doublons."
+   }
+  ],
+  "objects": [
+   {
+    "group": "Pub/Sub",
+    "name": "Sujet et abonnement",
+    "what": "On publie dans un sujet. Chaque abonnement reçoit une copie de tous les messages.",
+    "more": "Plusieurs services, plusieurs abonnements. Plusieurs copies d'un même service partagent un abonnement et se répartissent le travail. L'émetteur ne connaît pas les receveurs : on en ajoute un sans toucher au reste.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/overview"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Abonnement push ou pull",
+    "what": "Push : Pub/Sub appelle ton service. Pull : ton service vient chercher.",
+    "more": "Push convient à Cloud Run : rien ne tourne sans message. Pull convient à un gros débit ou à un traitement qui règle son propre rythme. Dans les deux cas, un message non confirmé à temps revient.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/subscriber"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Abonnement d'export",
+    "what": "Écrit les messages dans BigQuery ou Cloud Storage, sans code.",
+    "more": "C'est la réponse la plus simple quand rien n'est à transformer. Un message au mauvais format peut partir vers un sujet de rebut. Dès qu'il faut dédoublonner, enrichir ou regrouper, passe à Dataflow.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Clé d'ordre",
+    "what": "Livre dans l'ordre les messages qui portent la même clé.",
+    "more": "Prends le numéro de client ou de commande : l'ordre compte pour chacun, pas pour tous ensemble. Une seule clé pour tout limiterait le débit. Publie les messages d'une clé dans la même région. Un message bloqué retient les suivants de sa clé.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/ordering"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Livraison unique",
+    "what": "Un message confirmé n'est plus livré à nouveau.",
+    "more": "Elle existe pour un abonnement pull, dans une région. Elle ne supprime pas le doublon créé par l'émetteur qui publie deux fois. Le plus sûr reste un traitement qui peut être refait sans dégât.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Sujet de rebut",
+    "what": "Met de côté un message qui échoue plusieurs fois.",
+    "more": "Sans lui, un message illisible revient jusqu'à son expiration et gêne les autres. Mets une alerte sur ce sujet, corrige, puis republie. Ajoute un délai croissant entre les essais pour ne pas écraser un service en panne.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Retour en arrière (seek)",
+    "what": "Relit des messages déjà traités, ou saute un retard inutile.",
+    "more": "Prends un instantané avant de déployer une version risquée du service : en cas d'erreur, reviens à cet instant et traite à nouveau. Il faut avoir demandé la conservation des messages confirmés ou celle du sujet.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/replay-overview"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Schéma Pub/Sub",
+    "what": "Refuse un message qui n'a pas la forme attendue.",
+    "more": "L'erreur est vue chez l'émetteur, pas trois services plus loin. Le schéma s'écrit en Avro ou Protocol Buffers et peut évoluer par versions. Il est utile dès que plusieurs équipes publient dans le même sujet.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/schemas"
+   },
+   {
+    "group": "Pub/Sub",
+    "name": "Managed Service for Apache Kafka",
+    "what": "Un cluster Kafka géré, pour garder les applications Kafka.",
+    "more": "À choisir quand le code et les outils dépendent de Kafka et que l'énoncé demande peu de changements. Pour du neuf, Pub/Sub est plus simple : pas de cluster ni de partitions à dimensionner.",
+    "doc": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview"
+   },
+   {
+    "group": "Traiter",
+    "name": "Pipeline Dataflow",
+    "what": "Du code Apache Beam, le même pour un flux et pour des lots.",
+    "more": "Google crée les machines, en ajoute et rééquilibre le travail. Chaque donnée est traitée une seule fois par défaut. À l'examen, « flux », « fenêtres », « données en retard » ou « Beam » mènent ici.",
+    "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
+   },
+   {
+    "group": "Traiter",
+    "name": "Fenêtre et données en retard",
+    "what": "Regroupe un flux sans fin par tranche de temps.",
+    "more": "Fenêtre fixe : un total par minute. Glissante : une moyenne mobile. De session : l'activité d'un utilisateur jusqu'à une pause. Le filigrane (watermark) estime quand une fenêtre est complète ; une règle dit quoi faire de ce qui arrive après.",
+    "doc": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines"
+   },
+   {
+    "group": "Traiter",
+    "name": "Modèle Dataflow",
+    "what": "Un pipeline tout prêt, lancé sans écrire de code.",
+    "more": "Google en fournit pour les cas courants, par exemple de Pub/Sub vers BigQuery ou de Cloud Storage vers Bigtable. Tu peux aussi publier le tien : une équipe le lance alors sans connaître Beam.",
+    "doc": "https://docs.cloud.google.com/dataflow/docs/guides/templates/provided-templates"
+   },
+   {
+    "group": "Traiter",
+    "name": "Managed Service for Apache Spark",
+    "what": "Spark et Hadoop gérés. Ancien nom : Dataproc.",
+    "more": "À choisir pour déplacer des traitements Spark ou Hadoop en changeant peu de code. Crée un cluster par traitement, puis supprime-le, et garde les données dans Cloud Storage plutôt que dans HDFS. Le mode sans serveur évite même le cluster.",
+    "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
+   },
+   {
+    "group": "Traiter",
+    "name": "Cloud Data Fusion",
+    "what": "Des flux de données dessinés à la souris, avec des connecteurs.",
+    "more": "À choisir pour une équipe qui n'écrit pas de code et relie beaucoup de sources sur site et dans le cloud. Si l'équipe préfère le SQL dans BigQuery, Dataform coûte moins à faire vivre.",
+    "doc": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview"
+   },
+   {
+    "group": "Enchaîner",
+    "name": "Managed Service for Apache Airflow",
+    "what": "Airflow géré, pour des chaînes de données complexes. Ancien nom : Cloud Composer.",
+    "more": "Des dizaines d'étapes, des dépendances, des reprises à une date passée : c'est son terrain. Un environnement tourne en permanence, donc coûte même au repos. Pour quelques appels d'API, Workflows suffit.",
+    "doc": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview"
+   },
+   {
+    "group": "Enchaîner",
+    "name": "Workflows",
+    "what": "Appelle des services dans l'ordre, sans serveur.",
+    "more": "Il gère les erreurs, les attentes et les choix. Rien à payer au repos. À choisir pour enchaîner Cloud Run et des API, par exemple une commande avec paiement, stock et envoi. Prévois les étapes d'annulation si l'une échoue.",
+    "doc": "https://docs.cloud.google.com/workflows/docs/overview"
+   },
+   {
+    "group": "Enchaîner",
+    "name": "Cloud Tasks",
+    "what": "Une file de tâches vers un service précis, à un rythme choisi.",
+    "more": "L'émetteur choisit le destinataire, le moment et le débit. À choisir pour protéger une API lente ou programmer un appel dans une heure. Pub/Sub, lui, diffuse un événement à plusieurs receveurs que l'émetteur ne connaît pas.",
+    "doc": "https://docs.cloud.google.com/tasks/docs/dual-overview"
+   },
+   {
+    "group": "Enchaîner",
+    "name": "Eventarc",
+    "what": "Envoie un événement de Google Cloud vers ton service.",
+    "more": "Un fichier arrive, une table change, une action est notée dans les journaux d'audit : Eventarc appelle Cloud Run ou lance Workflows. Il évite d'écrire le branchement soi-même, et parle un format standard, CloudEvents.",
+    "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
+   },
+   {
+    "group": "Enchaîner",
+    "name": "Cloud Scheduler",
+    "what": "Lance une action à heure fixe, comme cron.",
+    "more": "Il appelle une adresse HTTP ou publie un message. Bon choix pour un job Cloud Run chaque nuit. Il ne connaît pas les dépendances entre étapes : pour cela, il lance un Workflows ou une chaîne Airflow.",
+    "doc": "https://docs.cloud.google.com/scheduler/docs/overview"
+   },
+   {
+    "group": "Traiter",
+    "name": "Chargement ELT ou ETL",
+    "what": "Transformer après le chargement, ou avant.",
+    "more": "ELT : charge le brut dans BigQuery, puis transforme en SQL. Simple, et l'original reste disponible. ETL : transforme avant avec Dataflow, utile s'il faut masquer des données sensibles avant qu'elles arrivent.",
+    "doc": "https://docs.cloud.google.com/dataform/docs/overview"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Pourquoi un message peut-il arriver deux fois ?",
+    "a": "Pub/Sub renvoie tout ce qui n'est pas confirmé à temps. Ton traitement doit supporter la répétition."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert une file entre deux services ?",
+    "a": "Elle absorbe les pics et garde le travail si le second service tombe."
+   },
+   {
+    "part": "comprendre",
+    "q": "Flux ou lot ?",
+    "a": "Flux si la réponse perd sa valeur en quelques minutes. Lot si une fois par jour suffit : c'est moins cher."
+   },
+   {
+    "part": "choisir",
+    "q": "Dataflow ou Spark ?",
+    "a": "Spark pour du code Spark existant. Dataflow pour du neuf, surtout en flux."
+   },
+   {
+    "part": "choisir",
+    "q": "Pub/Sub ou Cloud Tasks ?",
+    "a": "Pub/Sub pour annoncer un fait à qui veut. Cloud Tasks pour demander un travail précis à un rythme choisi."
+   },
+   {
+    "part": "choisir",
+    "q": "Workflows ou Airflow ?",
+    "a": "Workflows pour enchaîner des API. Airflow pour des chaînes de données avec dates et dépendances."
+   },
+   {
+    "part": "choisir",
+    "q": "Pub/Sub ou Kafka géré ?",
+    "a": "Kafka si les applications l'utilisent déjà. Pub/Sub sinon."
+   },
+   {
+    "part": "choisir",
+    "q": "Push ou pull ?",
+    "a": "Push vers Cloud Run pour la simplicité. Pull pour un gros débit ou une livraison unique."
+   },
+   {
+    "part": "choisir",
+    "q": "Dataform, Dataflow ou Data Fusion ?",
+    "a": "SQL dans BigQuery : Dataform. Code ou flux : Dataflow. Sans code, beaucoup de sources : Data Fusion."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment supporter les doublons ?",
+    "a": "Garde l'identifiant de l'événement dans la base et ignore ceux déjà vus."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger une API lente ?",
+    "a": "Une file Cloud Tasks avec un débit maximal et des reprises espacées."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment envoyer un gros fichier par message ?",
+    "a": "Dépose-le dans Cloud Storage et envoie son adresse."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment annuler une commande à moitié faite ?",
+    "a": "Avec Workflows, prévois pour chaque étape une action inverse, lancée si la suite échoue."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire le coût d'un cluster Spark ?",
+    "a": "Un cluster par traitement, des nœuds secondaires Spot, les données dans Cloud Storage, ou le mode sans serveur."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment déployer un traitement sans perdre de messages ?",
+    "a": "Les messages attendent dans l'abonnement. Prends un instantané avant, pour pouvoir rejouer."
+   },
+   {
+    "part": "retenir",
+    "q": "Que devient un abonnement oublié ?",
+    "a": "Il expire après 31 jours sans activité, par défaut. Règle cette durée si c'est voulu."
+   },
+   {
+    "part": "retenir",
+    "q": "L'ordre est-il garanti par défaut ?",
+    "a": "Non. Il faut une clé d'ordre et l'option sur l'abonnement."
+   },
+   {
+    "part": "retenir",
+    "q": "La livraison unique marche-t-elle en push ?",
+    "a": "Non, seulement en pull."
+   },
+   {
+    "part": "retenir",
+    "q": "Dataproc et Composer existent-ils encore ?",
+    "a": "Oui, sous de nouveaux noms : services gérés pour Apache Spark et Apache Airflow. L'examen peut garder les anciens."
+   },
+   {
+    "part": "retenir",
+    "q": "Que coûte Workflows au repos ?",
+    "a": "Rien. Airflow, lui, garde un environnement allumé."
    }
   ]
  }

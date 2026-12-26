@@ -18389,6 +18389,1013 @@
    "quote": "Preemptible instances can be deleted at any time, but autohealing will bring the instances back when preemptible capacity becomes available again."
   }
  ],
+ "faq/gcp-gcs/architectures/Archive légale": [
+  {
+   "claim": "Aucune suppression avant la date",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "cannot be deleted or replaced until they reach the age you define in the policy"
+  },
+  {
+   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has"
+  },
+  {
+   "claim": "Le cycle de vie passe à une classe moins chère",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "\"downgrading\" storage classes of objects to help manage costs"
+  }
+ ],
+ "faq/gcp-gcs/architectures/Envoi direct depuis un navigateur": [
+  {
+   "claim": "L'application contrôle l'accès avec sa propre logique et donne un accès limité dans le temps",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "gives the user read, write, or delete access to that resource for a limited time"
+  },
+  {
+   "claim": "Sert à télécharger ou à envoyer un fichier",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "The most common uses for signed URLs are uploads and downloads"
+  },
+  {
+   "claim": "L'envoi va droit au bucket",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "object data moves between requesters and Cloud Storage"
+  }
+ ],
+ "faq/gcp-gcs/architectures/Traiter les fichiers reçus": [
+  {
+   "claim": "Chaque changement d'objet envoie un message dans Pub/Sub",
+   "url": "https://docs.cloud.google.com/storage/docs/pubsub-notifications",
+   "quote": "Pub/Sub notifications sends information about changes to objects in your buckets to Pub/Sub"
+  },
+  {
+   "claim": "Eventarc lance Cloud Run à l'arrivée d'un objet",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/storage-triggers",
+   "quote": "You can trigger Cloud Run services and functions from Cloud Storage by using Eventarc"
+  },
+  {
+   "claim": "Pub/Sub garde et renvoie le message tant qu'il n'est pas traité",
+   "url": "https://docs.cloud.google.com/pubsub/docs/subscription-overview",
+   "quote": "Pub/Sub repeatedly attempts to deliver any message that is not yet acknowledged"
+  }
+ ],
+ "faq/gcp-gcs/intro": [
+  {
+   "claim": "Stockage d'objets de Google Cloud",
+   "url": "https://docs.cloud.google.com/storage/docs/introduction",
+   "quote": "lets you store data as objects in containers called buckets"
+  },
+  {
+   "claim": "Images, sauvegardes, archives, données à analyser",
+   "url": "https://docs.cloud.google.com/storage/docs/introduction",
+   "quote": "distribute web content, store datasets for analytics and machine learning workloads, and archive backups for compliance and disaster recovery"
+  },
+  {
+   "claim": "Filestore est monté par plusieurs machines à la fois",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "Filestore supports multiple concurrent application instances accessing the same file system simultaneously"
+  }
+ ],
+ "faq/gcp-gcs/items/Cloud Storage, Filestore ou disque ?": [
+  {
+   "claim": "Cloud Storage garde des objets",
+   "url": "https://docs.cloud.google.com/storage/docs/introduction",
+   "quote": "lets you store data as objects in containers called buckets"
+  },
+  {
+   "claim": "Filestore est monté par plusieurs machines à la fois",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "Filestore supports multiple concurrent application instances accessing the same file system simultaneously"
+  },
+  {
+   "claim": "Disque d'une VM : Hyperdisk",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+   "quote": "If you need boot or data disks for your virtual machine (VM) instances, containers, and bare metal instances, then Google recommends using Google Cloud Hyperdisk"
+  }
+ ],
+ "faq/gcp-gcs/items/Comment copier chaque nuit un bucket S3 ?": [
+  {
+   "claim": "Tâche planifiée, qui ne recopie que ce qui a changé",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/schedule-transfer-jobs",
+   "quote": "Storage Transfer Service runs an incremental transfer at the frequency you specify"
+  },
+  {
+   "claim": "Accès par rôle à AWS",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/source-amazon-s3",
+   "quote": "To use federated identity to authenticate to AWS"
+  },
+  {
+   "claim": "Depuis Amazon S3 ou Azure, rien à installer",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/sources-and-sinks",
+   "quote": "Transfers from Amazon S3, Azure Blob Storage, URL lists, and between Cloud Storage buckets are agentless"
+  }
+ ],
+ "faq/gcp-gcs/items/Comment garder des données sept ans sans suppression possible ?": [
+  {
+   "claim": "Aucune suppression avant la date",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "cannot be deleted or replaced until they reach the age you define in the policy"
+  },
+  {
+   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has"
+  },
+  {
+   "claim": "Archive convient aux données légales presque jamais lues",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage is the best choice for data that you plan to access less than once a year"
+  }
+ ],
+ "faq/gcp-gcs/items/Comment laisser un client télécharger sa facture ?": [
+  {
+   "claim": "Lien temporaire, sans compte Google",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "Anyone in possession of the signed URL can use it while it's active, regardless of whether they have a valid account"
+  },
+  {
+   "claim": "L'application contrôle l'accès avec sa propre logique et donne un accès limité dans le temps",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "gives the user read, write, or delete access to that resource for a limited time"
+  },
+  {
+   "claim": "Une URL signée de quelques minutes est possible",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "In this example the Signed URL expires in 15 minutes"
+  }
+ ],
+ "faq/gcp-gcs/items/Comment lancer un traitement à l'arrivée d'un fichier ?": [
+  {
+   "claim": "Chaque changement d'objet envoie un message dans Pub/Sub",
+   "url": "https://docs.cloud.google.com/storage/docs/pubsub-notifications",
+   "quote": "Pub/Sub notifications sends information about changes to objects in your buckets to Pub/Sub"
+  },
+  {
+   "claim": "Eventarc lance Cloud Run à l'arrivée d'un objet",
+   "url": "https://docs.cloud.google.com/run/docs/triggering/storage-triggers",
+   "quote": "You can trigger Cloud Run services and functions from Cloud Storage by using Eventarc"
+  },
+  {
+   "claim": "Un même fichier peut être annoncé deux fois",
+   "url": "https://docs.cloud.google.com/storage/docs/pubsub-notifications",
+   "quote": "you could receive multiple messages, with multiple IDs, that represent the same Cloud Storage event"
+  }
+ ],
+ "faq/gcp-gcs/items/Comment lire vite les mêmes données depuis une zone ?": [
+  {
+   "claim": "Rapid Cache garde une copie sur SSD dans la zone",
+   "url": "https://docs.cloud.google.com/storage/docs/rapid/rapid-cache",
+   "quote": "Rapid Cache lets you create SSD-backed zonal read caches for Cloud Storage buckets"
+  },
+  {
+   "claim": "Le cache est dans la zone des machines",
+   "url": "https://docs.cloud.google.com/storage/docs/rapid/rapid-cache",
+   "quote": "Rapid Cache lets you create caches in the same zone as your workloads"
+  },
+  {
+   "claim": "Sans toucher au bucket",
+   "url": "https://docs.cloud.google.com/storage/docs/rapid/rapid-cache",
+   "quote": "Rapid Cache can be enabled on existing buckets without requiring changes to your existing applications or APIs"
+  }
+ ],
+ "faq/gcp-gcs/items/Cycle de vie ou Autoclass ?": [
+  {
+   "claim": "Autoclass quand les accès sont imprévisibles",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "The access patterns for your data are unknown or unpredictable"
+  },
+  {
+   "claim": "Le cycle de vie supprime selon des conditions comme l'âge",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "The Delete action deletes an object when the object meets all conditions specified in the lifecycle rule"
+  },
+  {
+   "claim": "Autoclass déplace les objets entre classes, il ne supprime pas",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "automatically transitions objects in your bucket to appropriate storage classes based on each object's access pattern"
+  }
+ ],
+ "faq/gcp-gcs/items/FUSE remplace-t-il Filestore ?": [
+  {
+   "claim": "FUSE n'est pas conforme à POSIX",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "Cloud Storage FUSE is not POSIX compliant"
+  },
+  {
+   "claim": "Adapté à la lecture de gros fichiers",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/performance",
+   "quote": "Buffered reads can improve sequential read performance for large files"
+  },
+  {
+   "claim": "Filestore offre ce que FUSE n'a pas",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "it lacks some of the more robust characteristics of file storage provided by Filestore"
+  }
+ ],
+ "faq/gcp-gcs/items/Filestore ou NetApp Volumes ?": [
+  {
+   "claim": "Filestore parle NFS",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "While NFSv3 does not encrypt data in transit, the NFSv4.1 protocol supports in-transit data encryption using Kerberos"
+  },
+  {
+   "claim": "NetApp Volumes gère NFS et SMB",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "supports NFS (v3, v4.1, and v4.2), SMB (2.1, 3.0, and 3.1.1)"
+  }
+ ],
+ "faq/gcp-gcs/items/La copie entre régions est-elle immédiate ?": [
+  {
+   "claim": "La copie entre régions est asynchrone : un objet tout juste écrit peut manquer",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "redundancy across regions occurs asynchronously, and any data that does not finish replicating across regions prior to a region becoming unavailable is inaccessible"
+  },
+  {
+   "claim": "12 heures visées sans turbo, pour tous les objets récents",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "100% of newly written objects within a target of 12 hours"
+  },
+  {
+   "claim": "15 minutes visées avec la réplication turbo entre les deux régions",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "turbo replication is designed to replicate 100% of newly written objects to the two regions that constitute a dual-region within the recovery point objective of 15 minutes"
+  }
+ ],
+ "faq/gcp-gcs/items/Les données sont-elles chiffrées sans rien faire ?": [
+  {
+   "claim": "Données toujours chiffrées par défaut",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "Cloud Storage always encrypts your data on the server side, before it is written to disk"
+  },
+  {
+   "claim": "CMEK donne le contrôle de la clé : la faire tourner ou la révoquer",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "You can grant, revoke, and rotate keys on your own schedule"
+  }
+ ],
+ "faq/gcp-gcs/items/Peut-on retirer un Bucket Lock ?": [
+  {
+   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has"
+  },
+  {
+   "claim": "On peut allonger la durée d'une règle verrouillée",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "You can increase the retention period of a locked policy"
+  }
+ ],
+ "faq/gcp-gcs/items/Peut-on revenir aux ACL ?": [
+  {
+   "claim": "Retour aux ACL possible pendant moins de 90 jours, plus ensuite",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "Uniform bucket-level access cannot be disabled after it has been active on a bucket for 90 consecutive days"
+  },
+  {
+   "claim": "Moins de 90 jours",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "The feature has been enabled for less than 90 consecutive days"
+  }
+ ],
+ "faq/gcp-gcs/items/Que veut dire onze neuf de durabilité ?": [
+  {
+   "claim": "Onze neuf de durabilité : la perte par panne est presque impossible",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "Cloud Storage is designed for at least 99.999999999% (11 9's) annual durability"
+  },
+  {
+   "claim": "La suppression par erreur demande une protection à part",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "Soft delete helps protect your Cloud Storage data in case an object or bucket is accidentally or maliciously deleted"
+  }
+ ],
+ "faq/gcp-gcs/items/Réseau ou Transfer Appliance ?": [
+  {
+   "claim": "Boîtier intéressant au-delà d'une semaine en ligne",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
+   "quote": "It would take more than one week to upload your data over the network"
+  }
+ ],
+ "faq/gcp-gcs/items/Suppression réversible ou versions ?": [
+  {
+   "claim": "Suppression réversible conseillée par Google contre l'accident",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "We recommend that you use soft delete instead of Object Versioning to protect against permanent data loss from accidental or malicious deletions"
+  },
+  {
+   "claim": "Les versions gardent un historique",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "is used to track changes to objects and to enable recovery of specific versions of an object"
+  }
+ ],
+ "faq/gcp-gcs/items/Une URL signée peut-elle durer un mois ?": [
+  {
+   "claim": "7 jours au plus pour une URL signée",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "The longest expiration value is 604800 seconds (7 days)"
+  }
+ ],
+ "faq/gcp-gcs/items/Une archive est-elle lente à lire ?": [
+  {
+   "claim": "L'archive répond en quelques millisecondes, sans restauration de plusieurs heures",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "your data is available within milliseconds, not hours or days"
+  },
+  {
+   "claim": "Les lectures en Nearline, Coldline et Archive se paient",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A retrieval fee applies when you read, copy, move, or rewrite object data or metadata that is stored using Nearline storage, Coldline storage, or Archive storage"
+  },
+  {
+   "claim": "365 jours minimum en Archive",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "costs for data access and operations, as well as a 365-day minimum storage duration"
+  }
+ ],
+ "faq/gcp-gcs/items/Une classe froide est-elle toujours moins chère ?": [
+  {
+   "claim": "Les lectures en Nearline, Coldline et Archive se paient",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A retrieval fee applies when you read, copy, move, or rewrite object data or metadata that is stored using Nearline storage, Coldline storage, or Archive storage"
+  },
+  {
+   "claim": "Un objet effacé avant la durée minimale est facturé comme s'il était resté",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "you are charged as if the object was stored for the minimum duration"
+  }
+ ],
+ "faq/gcp-gcs/items/Une région, deux régions ou multirégion ?": [
+  {
+   "claim": "Une région : le stockage le moins cher",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "Lowest storage price No replication charges"
+  },
+  {
+   "claim": "Deux régions : redondance en gardant la main sur le lieu",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "Cross-region redundancy, with precise control of the locations where copies of data are stored"
+  },
+  {
+   "claim": "Multirégion : contenu lu de partout",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "When used in a multi-region, Standard storage is appropriate for storing data that is accessed around the world"
+  }
+ ],
+ "faq/gcp-gcs/numbers/L'objectif de copie entre deux régions avec la réplication turbo.": [
+  {
+   "claim": "15 minutes visées avec la réplication turbo entre les deux régions",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "turbo replication is designed to replicate 100% of newly written objects to the two regions that constitute a dual-region within the recovery point objective of 15 minutes"
+  }
+ ],
+ "faq/gcp-gcs/numbers/La durabilité annuelle, la même pour toutes les classes.": [
+  {
+   "claim": "11 neuf de durabilité annuelle, la même pour toutes les classes",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "Cloud Storage is designed for at least 99.999999999% (11 9's) annual durability, regardless of storage class and location type"
+  }
+ ],
+ "faq/gcp-gcs/numbers/La durée maximale d'une URL signée, et la conservation par défaut après suppression.": [
+  {
+   "claim": "7 jours au plus pour une URL signée",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "The longest expiration value is 604800 seconds (7 days)"
+  },
+  {
+   "claim": "7 jours de conservation par défaut après suppression, fonction active par défaut",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "Soft delete is enabled by default for all buckets that support it, with a default retention duration of 7 days"
+  }
+ ],
+ "faq/gcp-gcs/numbers/La durée minimale facturée en Nearline, Coldline et Archive.": [
+  {
+   "claim": "30 jours minimum en Nearline",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "a 30-day minimum storage duration, and costs for data access are acceptable trade-offs"
+  },
+  {
+   "claim": "90 jours minimum en Coldline",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "a 90-day minimum storage duration, and higher costs for data access are acceptable trade-offs"
+  },
+  {
+   "claim": "365 jours minimum en Archive",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "costs for data access and operations, as well as a 365-day minimum storage duration"
+  }
+ ],
+ "faq/gcp-gcs/numbers/La taille maximale d'un objet.": [
+  {
+   "claim": "5 Tio par objet",
+   "url": "https://cloud.google.com/storage/quotas",
+   "quote": "must adhere to the 5 TiB size limit that applies to all objects in Cloud Storage"
+  }
+ ],
+ "faq/gcp-gcs/numbers/Le même objectif sans l'option turbo, pour tous les objets récents.": [
+  {
+   "claim": "12 heures visées sans turbo, pour tous les objets récents",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "100% of newly written objects within a target of 12 hours"
+  }
+ ],
+ "faq/gcp-gcs/objects/Accès uniforme au bucket": [
+  {
+   "claim": "IAM seul décide, les ACL sont coupées",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "Access Control Lists (ACLs) are disabled, and only bucket-level Identity and Access Management (IAM) permissions grant access"
+  },
+  {
+   "claim": "Recommandé",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "Generally, using uniform bucket-level access is recommended"
+  },
+  {
+   "claim": "Une contrainte d'organisation peut l'imposer",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "The bucket is not subject to the Require uniform bucket-level access organization policy constraint"
+  },
+  {
+   "claim": "Retour aux ACL possible pendant moins de 90 jours, plus ensuite",
+   "url": "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access",
+   "quote": "Uniform bucket-level access cannot be disabled after it has been active on a bucket for 90 consecutive days"
+  },
+  {
+   "claim": "Dossiers gérés pour une partie du bucket",
+   "url": "https://docs.cloud.google.com/storage/docs/managed-folders",
+   "quote": "so you have more fine-grained access control over specific groups of objects within a bucket"
+  }
+ ],
+ "faq/gcp-gcs/objects/Autoclass": [
+  {
+   "claim": "Déplace selon les lectures réelles",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "automatically transitions objects in your bucket to appropriate storage classes based on each object's access pattern"
+  },
+  {
+   "claim": "Un objet relu revient en Standard",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "When an object's data is read, the object transitions to Standard storage"
+  },
+  {
+   "claim": "Pas de frais de lecture",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "Retrieval fees are not charged except as part of enablement charges"
+  },
+  {
+   "claim": "Pas de frais de suppression anticipée",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "Early deletion fees are not charged except as part of enablement charges"
+  },
+  {
+   "claim": "Des frais de gestion",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "A management fee and enablement charge apply when using Autoclass"
+  },
+  {
+   "claim": "Nearline par défaut",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "By default, the terminal storage class for Autoclass is Nearline storage"
+  },
+  {
+   "claim": "Jusqu'à Archive en option",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "you can configure Autoclass so that the terminal storage class is Archive storage"
+  },
+  {
+   "claim": "Autoclass quand les accès sont imprévisibles",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "The access patterns for your data are unknown or unpredictable"
+  }
+ ],
+ "faq/gcp-gcs/objects/Blocage d'objet": [
+  {
+   "claim": "Empêche la suppression tant que le blocage est posé",
+   "url": "https://docs.cloud.google.com/storage/docs/object-holds",
+   "quote": "While an object has a hold placed on it, the object cannot be deleted or replaced"
+  },
+  {
+   "claim": "Utile pour un litige",
+   "url": "https://docs.cloud.google.com/storage/docs/object-holds",
+   "quote": "Temporary holds can be used for regulatory or legal purposes"
+  },
+  {
+   "claim": "Le délai repart quand on lève un blocage lié à un événement",
+   "url": "https://docs.cloud.google.com/storage/docs/object-holds",
+   "quote": "Releasing an event-based hold resets the object's time in the bucket for the purposes of the retention period"
+  }
+ ],
+ "faq/gcp-gcs/objects/Blocage de l'accès public": [
+  {
+   "claim": "Interdit de rendre un bucket public",
+   "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+   "quote": "no one can make data in applicable buckets public through IAM policies or ACLs"
+  },
+  {
+   "claim": "Exception pour le projet du site public",
+   "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+   "quote": "disable public access prevention on the specific project that contains the bucket"
+  },
+  {
+   "claim": "L'emporte sur allUsers",
+   "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+   "quote": "remain in place but are overridden by public access prevention"
+  },
+  {
+   "claim": "Ne bloque pas une URL signée",
+   "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+   "quote": "Public access prevention doesn't apply to the creation and sharing of Signed URLs"
+  }
+ ],
+ "faq/gcp-gcs/objects/Bucket Lock": [
+  {
+   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "Once you lock a policy, you cannot remove it or reduce the retention period it has"
+  },
+  {
+   "claim": "On peut allonger la durée d'une règle verrouillée",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "You can increase the retention period of a locked policy"
+  },
+  {
+   "claim": "Aucune suppression avant la date",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "cannot be deleted or replaced until they reach the age you define in the policy"
+  },
+  {
+   "claim": "Le verrou est définitif",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "Locking a bucket's retention policy is an irreversible action"
+  },
+  {
+   "claim": "Durée propre à chaque objet : Object Retention Lock",
+   "url": "https://docs.cloud.google.com/storage/docs/object-lock",
+   "quote": "Object Retention Lock lets you define data retention requirements on a per-object basis"
+  }
+ ],
+ "faq/gcp-gcs/objects/Classe Archive": [
+  {
+   "claim": "Le moins cher à garder",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage is the lowest-cost, highly durable storage service for data archiving, online backup, and disaster recovery"
+  },
+  {
+   "claim": "Le plus cher à lire",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage also has higher costs for data access and operations"
+  },
+  {
+   "claim": "Archive convient aux données légales presque jamais lues",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage is the best choice for data that you plan to access less than once a year"
+  },
+  {
+   "claim": "L'archive répond en quelques millisecondes, sans restauration de plusieurs heures",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "your data is available within milliseconds, not hours or days"
+  },
+  {
+   "claim": "365 jours minimum en Archive",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "costs for data access and operations, as well as a 365-day minimum storage duration"
+  },
+  {
+   "claim": "Un objet effacé avant la durée minimale est facturé comme s'il était resté",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "you are charged as if the object was stored for the minimum duration"
+  }
+ ],
+ "faq/gcp-gcs/objects/Classe Standard": [
+  {
+   "claim": "Pour ce qui est lu souvent ou gardé peu de temps",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "as well as data that is stored for only brief periods of time"
+  },
+  {
+   "claim": "Pas de frais de lecture en Standard : la liste des classes concernées ne la cite pas",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A retrieval fee applies when you read, copy, move, or rewrite object data or metadata that is stored using Nearline storage, Coldline storage, or Archive storage"
+  },
+  {
+   "claim": "Pas de durée minimale en Standard : la liste des classes concernées ne la cite pas",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A minimum storage duration applies to data stored using Nearline storage, Coldline storage, or Archive storage"
+  },
+  {
+   "claim": "30 jours minimum en Nearline",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "a 30-day minimum storage duration, and costs for data access are acceptable trade-offs"
+  },
+  {
+   "claim": "Un objet effacé avant la durée minimale est facturé comme s'il était resté",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "you are charged as if the object was stored for the minimum duration"
+  }
+ ],
+ "faq/gcp-gcs/objects/Classes Nearline et Coldline": [
+  {
+   "claim": "Nearline : une fois par mois",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Nearline storage is ideal for data you plan to read or modify on average once per month or less"
+  },
+  {
+   "claim": "Coldline : une fois par trimestre",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Coldline storage is ideal for data you plan to read or modify at most once a quarter"
+  },
+  {
+   "claim": "Les lectures en Nearline, Coldline et Archive se paient",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A retrieval fee applies when you read, copy, move, or rewrite object data or metadata that is stored using Nearline storage, Coldline storage, or Archive storage"
+  },
+  {
+   "claim": "Accessible sans délai comme en Standard",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Low latency with no offline data retrieval"
+  },
+  {
+   "claim": "Autoclass quand les accès sont imprévisibles",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "The access patterns for your data are unknown or unpredictable"
+  }
+ ],
+ "faq/gcp-gcs/objects/Cloud Storage FUSE": [
+  {
+   "claim": "Monte un bucket comme un dossier",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "expose buckets as locally mounted folders on your file system"
+  },
+  {
+   "claim": "Pas un vrai système de fichiers",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "While Cloud Storage FUSE has a file system interface, it is not like an NFS or CIFS file system on the backend"
+  },
+  {
+   "claim": "Sans changer le code",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "you can avoid the cost of rewriting or refactoring your application's code"
+  },
+  {
+   "claim": "FUSE n'est pas conforme à POSIX",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "Cloud Storage FUSE is not POSIX compliant"
+  },
+  {
+   "claim": "Pas de verrouillage de fichiers",
+   "url": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview",
+   "quote": "Cloud Storage FUSE does not support file locking or file patching"
+  }
+ ],
+ "faq/gcp-gcs/objects/Clé gérée par le client (CMEK)": [
+  {
+   "claim": "Données toujours chiffrées par défaut",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "Cloud Storage always encrypts your data on the server side, before it is written to disk"
+  },
+  {
+   "claim": "CMEK donne le contrôle de la clé : la faire tourner ou la révoquer",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "You can grant, revoke, and rotate keys on your own schedule"
+  },
+  {
+   "claim": "Une norme veut que tu contrôles la clé",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "Use CMEK when you need to control the lifecycle of your encryption keys to meet specific compliance standards"
+  },
+  {
+   "claim": "Désactiver la clé rend les données illisibles",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys",
+   "quote": "When you disable or destroy a specific key version, you cannot decrypt any object that is currently encrypted with that key version"
+  },
+  {
+   "claim": "CSEK : la clé est envoyée à chaque demande",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "You provide your own encryption keys with each request to Cloud Storage"
+  },
+  {
+   "claim": "Google ne garde pas la clé",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "The key is not stored by Google"
+  },
+  {
+   "claim": "Clé perdue, données perdues",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption",
+   "quote": "If you lose your keys, you are no longer able to read your data"
+  }
+ ],
+ "faq/gcp-gcs/objects/Cycle de vie": [
+  {
+   "claim": "Change la classe selon des conditions",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "The SetStorageClass action changes the storage class of an object"
+  },
+  {
+   "claim": "Supprime selon des conditions",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "The Delete action deletes an object when the object meets all conditions specified in the lifecycle rule"
+  },
+  {
+   "claim": "Limite le nombre d'anciennes versions",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "Keep only the 3 most recent versions of each object in a bucket with versioning enabled"
+  },
+  {
+   "claim": "Une règle ne remet jamais un objet dans une classe plus chaude : la transition absente du tableau n'a pas lieu",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "you can specify a storage class transition not listed in the previous table, but the transition doesn't occur"
+  },
+  {
+   "claim": "Passer en Coldline selon l'âge est un usage prévu",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "Downgrade the storage class of objects older than 365 days to Coldline storage"
+  },
+  {
+   "claim": "Coldline après 90 jours : l'âge se choisit librement, en jours",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "The age condition is satisfied when a resource reaches the specified age (in days)"
+  }
+ ],
+ "faq/gcp-gcs/objects/Demandeur payeur": [
+  {
+   "claim": "Celui qui lit paie l'accès",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "requiring users who access the data to pay for the associated costs"
+  },
+  {
+   "claim": "La lecture et le transfert",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "Network usage charges for reading the data"
+  },
+  {
+   "claim": "Le propriétaire paie encore le stockage",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "always applied to the project that contains the bucket, even if Requester Pays is enabled"
+  },
+  {
+   "claim": "Il faut un projet à facturer",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "Requesters who include a billing project in their request"
+  },
+  {
+   "claim": "L'accès anonyme ne marche plus",
+   "url": "https://docs.cloud.google.com/storage/docs/requester-pays",
+   "quote": "All other requests to the bucket fail with a 400 UserProjectMissing error"
+  }
+ ],
+ "faq/gcp-gcs/objects/Emplacement du bucket": [
+  {
+   "claim": "Deux régions : une paire précise",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "A dual-region is a specific pair of regions"
+  },
+  {
+   "claim": "Multirégion : une grande zone géographique",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "A multi-region is a large geographic area that contains two or more geographic regions"
+  },
+  {
+   "claim": "Une région : le stockage le moins cher",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "Lowest storage price No replication charges"
+  },
+  {
+   "claim": "Survit à la perte d'une région sans changer d'adresse",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "dual-region and multi-region buckets remain available, with no need to change storage paths"
+  },
+  {
+   "claim": "Multirégion : contenu lu de partout",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "When used in a multi-region, Standard storage is appropriate for storing data that is accessed around the world"
+  },
+  {
+   "claim": "La copie entre régions est asynchrone : un objet tout juste écrit peut manquer",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "redundancy across regions occurs asynchronously, and any data that does not finish replicating across regions prior to a region becoming unavailable is inaccessible"
+  },
+  {
+   "claim": "Répond à une règle sur le lieu des données",
+   "url": "https://docs.cloud.google.com/storage/docs/locations",
+   "quote": "optimize for criteria like network latency, availability, and data residency requirements"
+  }
+ ],
+ "faq/gcp-gcs/objects/Filestore": [
+  {
+   "claim": "Filestore est un serveur de fichiers géré",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "Filestore instances are fully managed file servers on Google Cloud"
+  },
+  {
+   "claim": "Filestore est monté par plusieurs machines à la fois",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "Filestore supports multiple concurrent application instances accessing the same file system simultaneously"
+  },
+  {
+   "claim": "Filestore parle NFS",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "While NFSv3 does not encrypt data in transit, the NFSv4.1 protocol supports in-transit data encryption using Kerberos"
+  },
+  {
+   "claim": "Le niveau régional survit à la perte d'une zone",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "They provide transparent failover during zone failures, continuing to serve data and accept writes"
+  },
+  {
+   "claim": "Le niveau zonal vise la performance",
+   "url": "https://docs.cloud.google.com/filestore/docs/service-tiers",
+   "quote": "Zonal: Optimized for high performance computing (HPC) and localized workloads"
+  },
+  {
+   "claim": "NetApp Volumes gère NFS et SMB",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "supports NFS (v3, v4.1, and v4.2), SMB (2.1, 3.0, and 3.1.1)"
+  }
+ ],
+ "faq/gcp-gcs/objects/Gestion des versions": [
+  {
+   "claim": "Garde l'ancienne version à chaque remplacement ou suppression",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "retains a noncurrent object version each time you replace or delete a live object version"
+  },
+  {
+   "claim": "Les versions gardent un historique",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "is used to track changes to objects and to enable recovery of specific versions of an object"
+  },
+  {
+   "claim": "Ajouter une règle de cycle de vie",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "If you enable versioning, consider using Object Lifecycle Management"
+  },
+  {
+   "claim": "Les versions se paient",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "Each noncurrent version of an object is charged at the same rate it was when it was live"
+  },
+  {
+   "claim": "Ne protège pas de la suppression du bucket",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "Object Versioning does not provide protection against bucket deletions"
+  }
+ ],
+ "faq/gcp-gcs/objects/NetApp Volumes": [
+  {
+   "claim": "NetApp Volumes gère NFS et SMB",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "supports NFS (v3, v4.1, and v4.2), SMB (2.1, 3.0, and 3.1.1)"
+  },
+  {
+   "claim": "Service géré",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "NetApp Volumes is a fully managed, cloud-based data storage service"
+  },
+  {
+   "claim": "Applications d'entreprise",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "common enterprise workloads such as NFS and SMB file shares"
+  },
+  {
+   "claim": "Filestore parle NFS",
+   "url": "https://docs.cloud.google.com/filestore/docs/overview",
+   "quote": "While NFSv3 does not encrypt data in transit, the NFSv4.1 protocol supports in-transit data encryption using Kerberos"
+  },
+  {
+   "claim": "Convient à une entreprise qui vient du site",
+   "url": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview",
+   "quote": "migrate workloads to the cloud while keeping the performance and features of on-premises storage"
+  }
+ ],
+ "faq/gcp-gcs/objects/Réplication turbo": [
+  {
+   "claim": "15 minutes visées avec la réplication turbo entre les deux régions",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "turbo replication is designed to replicate 100% of newly written objects to the two regions that constitute a dual-region within the recovery point objective of 15 minutes"
+  },
+  {
+   "claim": "12 heures visées sans turbo, pour tous les objets récents",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "100% of newly written objects within a target of 12 hours"
+  },
+  {
+   "claim": "N'existe pas pour un bucket multirégional",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "Turbo replication is only available for buckets in dual-regions"
+  },
+  {
+   "claim": "Payante",
+   "url": "https://docs.cloud.google.com/storage/docs/availability-durability",
+   "quote": "As a premium offering, you can optionally enable turbo replication on dual-region buckets"
+  }
+ ],
+ "faq/gcp-gcs/objects/Storage Transfer Service": [
+  {
+   "claim": "Conçu pour plus d'un téraoctet",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/overview",
+   "quote": "Storage Transfer Service is optimized for transfers involving more than 1TiB of data"
+  },
+  {
+   "claim": "Reprend après une erreur",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/overview",
+   "quote": "Automatic retries and load balancing ensure reliable transfers"
+  },
+  {
+   "claim": "Tâche planifiée, qui ne recopie que ce qui a changé",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/schedule-transfer-jobs",
+   "quote": "Storage Transfer Service runs an incremental transfer at the frequency you specify"
+  },
+  {
+   "claim": "Depuis Amazon S3 ou Azure, rien à installer",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/sources-and-sinks",
+   "quote": "Transfers from Amazon S3, Azure Blob Storage, URL lists, and between Cloud Storage buckets are agentless"
+  },
+  {
+   "claim": "Agents depuis un centre de données",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/transfer-options",
+   "quote": "For file system transfers, you install a small piece of software, called an agent, on a machine with access to your file system"
+  },
+  {
+   "claim": "gcloud storage suffit pour une petite copie",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "is the standard tool for small- to medium-sized transfers"
+  }
+ ],
+ "faq/gcp-gcs/objects/Suppression réversible": [
+  {
+   "claim": "Garde objets et bucket supprimés",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "The soft delete feature preserves objects and buckets that get deleted or overwritten"
+  },
+  {
+   "claim": "7 jours de conservation par défaut après suppression, fonction active par défaut",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "Soft delete is enabled by default for all buckets that support it, with a default retention duration of 7 days"
+  },
+  {
+   "claim": "Réduire la durée",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "you can customize the retention duration between 3 days and 90 days"
+  },
+  {
+   "claim": "La couper",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "To disable soft delete, you set the retention duration to 0"
+  },
+  {
+   "claim": "Chaque objet effacé reste facturé",
+   "url": "https://docs.cloud.google.com/storage/docs/soft-delete",
+   "quote": "Soft-deleted objects continue to accrue storage charges until their retention period expires"
+  },
+  {
+   "claim": "Suppression réversible conseillée par Google contre l'accident",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "We recommend that you use soft delete instead of Object Versioning to protect against permanent data loss from accidental or malicious deletions"
+  }
+ ],
+ "faq/gcp-gcs/objects/Transfer Appliance": [
+  {
+   "claim": "Boîtier rempli puis renvoyé à Google",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
+   "quote": "Transfer Appliance is a high-capacity storage device that lets you transfer and securely ship your data to a Google upload facility"
+  },
+  {
+   "claim": "Boîtier intéressant au-delà d'une semaine en ligne",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
+   "quote": "It would take more than one week to upload your data over the network"
+  },
+  {
+   "claim": "100 To à 100 Mbit/s : ordre de grandeur donné par Google",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "you only have a 100 Mbps connection (or worse from a remote location), the same transfer takes over 100 days"
+  },
+  {
+   "claim": "Compléter avec Storage Transfer Service, qui fait des copies incrémentales",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "It supports full copies or incremental copies"
+  }
+ ],
+ "faq/gcp-gcs/objects/URL signée": [
+  {
+   "claim": "Lien temporaire, sans compte Google",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "Anyone in possession of the signed URL can use it while it's active, regardless of whether they have a valid account"
+  },
+  {
+   "claim": "Sert à télécharger ou à envoyer un fichier",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "The most common uses for signed URLs are uploads and downloads"
+  },
+  {
+   "claim": "L'application contrôle l'accès avec sa propre logique et donne un accès limité dans le temps",
+   "url": "https://docs.cloud.google.com/storage/docs/access-control/signed-urls",
+   "quote": "gives the user read, write, or delete access to that resource for a limited time"
+  },
+  {
+   "claim": "Cookies signés de Cloud CDN pour beaucoup de fichiers",
+   "url": "https://docs.cloud.google.com/cdn/docs/using-signed-cookies",
+   "quote": "Signed cookies protect access when separately signing tens or hundreds of URLs for each user isn't feasible in your application"
+  }
+ ],
  "faq/gcp-gke/architectures/Cluster de production": [
   {
    "claim": "Plan de contrôle et nœuds sur plusieurs zones",
@@ -21292,6 +22299,820 @@
    "claim": "Disparaît avec l'instance",
    "url": "https://docs.cloud.google.com/run/docs/container-contract",
    "quote": "Data written to the file system doesn't persist when the instance stops."
+  }
+ ],
+ "faq/gcp-sql/architectures/Base qui survit à une zone": [
+  {
+   "claim": "Secours dans une autre zone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "is also called a regional instance and has a primary and secondary zone within the configured region"
+  },
+  {
+   "claim": "Elle reçoit chaque écriture",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  },
+  {
+   "claim": "Même adresse IP",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "Your application reconnects using the same connection string or IP address, so you do not need to update your application after failover."
+  }
+ ],
+ "faq/gcp-sql/architectures/Migration presque sans arrêt": [
+  {
+   "claim": "Copie tout puis suit les changements",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "is a continuous flow of changes from your source to your destination that follows an initial full dump and load"
+  },
+  {
+   "claim": "On arrête les écritures puis on bascule",
+   "url": "https://docs.cloud.google.com/database-migration/docs/postgres/promote-migration",
+   "quote": "Stop all writes, running scripts, and client connections to the source database."
+  },
+  {
+   "claim": "Presque sans arrêt",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "Database Migration Service supports low downtime, continuous, serverless migrations for both homogeneous and heterogeneous migrations."
+  }
+ ],
+ "faq/gcp-sql/architectures/Reprise dans une autre région": [
+  {
+   "claim": "Les dernières écritures peuvent manquer",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication/cross-region-replicas",
+   "quote": "Because replication is asynchronous, when a region outage occurs and a failover is attempted, some recent transactions that were committed to the primary may be lost"
+  },
+  {
+   "claim": "Tu décides de promouvoir le réplica",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery",
+   "quote": "you trigger a failover of the primary instance by promoting a cross-region read replica"
+  }
+ ],
+ "faq/gcp-sql/intro": [
+  {
+   "claim": "Cloud SQL, base relationnelle gérée",
+   "url": "https://docs.cloud.google.com/sql/docs/introduction",
+   "quote": "Cloud SQL is a fully managed relational database service for MySQL, PostgreSQL, and SQL Server."
+  },
+  {
+   "claim": "AlloyDB pour un PostgreSQL exigeant",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "It pairs a Google-built database engine with a cloud-based, multi-node architecture to deliver enterprise-grade performance, reliability, and availability for your most demanding applications."
+  },
+  {
+   "claim": "Spanner pour l'échelle mondiale",
+   "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+   "quote": "Spanner uses TrueTime to provide external consistency for transactions across a globally distributed database."
+  }
+ ],
+ "faq/gcp-sql/items/AlloyDB accepte-t-il MySQL ?": [
+  {
+   "claim": "Seulement PostgreSQL",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "AlloyDB for PostgreSQL is a fully managed, PostgreSQL-compatible database service."
+  },
+  {
+   "claim": "Pour MySQL, Cloud SQL",
+   "url": "https://docs.cloud.google.com/sql/docs/introduction",
+   "quote": "Cloud SQL is a fully managed relational database service for MySQL, PostgreSQL, and SQL Server."
+  }
+ ],
+ "faq/gcp-sql/items/AlloyDB ou BigQuery pour analyser ?": [
+  {
+   "claim": "AlloyDB pour analyser les données du moment",
+   "url": "https://cloud.google.com/products/alloydb",
+   "quote": "you can get real-time insights by running queries directly on your AlloyDB operational database"
+  },
+  {
+   "claim": "BigQuery pour un entrepôt",
+   "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+   "quote": "BigQuery combines a cloud-based data warehouse and powerful analytic tools."
+  }
+ ],
+ "faq/gcp-sql/items/Cloud SQL, AlloyDB ou Spanner ?": [
+  {
+   "claim": "AlloyDB pour un PostgreSQL très chargé",
+   "url": "https://cloud.google.com/products/alloydb",
+   "quote": "AlloyDB is fully PostgreSQL-compatible but is more than 4x faster for transactional workloads"
+  },
+  {
+   "claim": "Spanner pour des écritures massives",
+   "url": "https://docs.cloud.google.com/spanner/docs/performance",
+   "quote": "both the read and write throughputs of a Spanner instance scale linearly as you add more compute capacity"
+  },
+  {
+   "claim": "Spanner pour plusieurs régions",
+   "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+   "quote": "Spanner uses TrueTime to provide external consistency for transactions across a globally distributed database."
+  },
+  {
+   "claim": "Cloud SQL, service relationnel géré",
+   "url": "https://docs.cloud.google.com/sql/docs/introduction",
+   "quote": "Cloud SQL is a fully managed relational database service for MySQL, PostgreSQL, and SQL Server."
+  }
+ ],
+ "faq/gcp-sql/items/Comment basculer vers la région de secours ?": [
+  {
+   "claim": "Promeus le réplica",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery",
+   "quote": "you trigger a failover of the primary instance by promoting a cross-region read replica"
+  },
+  {
+   "claim": "Dirige l'application vers lui",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication/cross-region-replicas",
+   "quote": "update all database clients to connect to the new instance"
+  },
+  {
+   "claim": "Recrée une haute disponibilité et un réplica",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery",
+   "quote": "A complete DR process ensures that the single instance, the new primary, is enabled for HA and has a cross-region read replica."
+  }
+ ],
+ "faq/gcp-sql/items/Comment quitter Oracle ?": [
+  {
+   "claim": "Oracle vers Cloud SQL pour PostgreSQL",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "in heterogeneous migrations, such as Oracle to Cloud SQL for PostgreSQL, the database technology of the source and destination are different"
+  },
+  {
+   "claim": "Vers Cloud SQL ou AlloyDB",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "The service supports database migrations into Cloud SQL and AlloyDB for PostgreSQL instances."
+  },
+  {
+   "claim": "Conversion du schéma à prévoir",
+   "url": "https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/convert-sql",
+   "quote": "After you create your conversion workspace and perform the initial schema conversion, you can fix conversion issues"
+  }
+ ],
+ "faq/gcp-sql/items/Comment relier Cloud Run à Cloud SQL en privé ?": [
+  {
+   "claim": "Sortie directe vers le VPC et IP privée",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-run",
+   "quote": "Direct VPC egress and connectors use private IP addresses to handle communication to your VPC network."
+  },
+  {
+   "claim": "Rôle Client Cloud SQL",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-run",
+   "quote": "To connect to Cloud SQL, make sure that the service account has the Cloud SQL Client IAM role."
+  }
+ ],
+ "faq/gcp-sql/items/Comment réparer une table effacée à 9 h 05 ?": [
+  {
+   "claim": "Restauration dans une nouvelle instance",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr",
+   "quote": "A point-in-time recovery always creates a new instance; you cannot perform a PITR to an existing instance."
+  },
+  {
+   "claim": "Restaurer à 9 h 04, avant l'erreur de 9 h 05",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restore",
+   "quote": "if an error causes a loss of data, then you can recover a database to its state before the error occurred"
+  }
+ ],
+ "faq/gcp-sql/items/Comment soulager une base lente à cause des rapports ?": [
+  {
+   "claim": "Rapports vers un réplica de lecture",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "You use a read replica to offload work from a Cloud SQL instance."
+  },
+  {
+   "claim": "BigQuery avec Datastream",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "You can replicate data into BigQuery for near real-time analytics or write change event streams into Cloud Storage for event-driven architectures."
+  }
+ ],
+ "faq/gcp-sql/items/Database Migration Service ou Datastream ?": [
+  {
+   "claim": "Le premier déménage une base",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "The service supports database migrations into Cloud SQL and AlloyDB for PostgreSQL instances."
+  },
+  {
+   "claim": "Le second alimente BigQuery ou un bucket",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "You can replicate data into BigQuery for near real-time analytics or write change event streams into Cloud Storage for event-driven architectures."
+  }
+ ],
+ "faq/gcp-sql/items/Haute disponibilité ou réplica dans une autre région ?": [
+  {
+   "claim": "Contre la perte d'une zone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  },
+  {
+   "claim": "La haute disponibilité ne couvre pas la perte d'une région",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery",
+   "quote": "if the Google Cloud region that hosts a Cloud SQL database becomes unavailable, then the Cloud SQL database also becomes unavailable"
+  },
+  {
+   "claim": "Le réplica couvre la perte d'une région",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "For regional failover and disaster recovery, you can promote a read replica to become a primary instance."
+  }
+ ],
+ "faq/gcp-sql/items/IP publique ou privée ?": [
+  {
+   "claim": "Private Service Connect conseillé",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip",
+   "quote": "Private Service Connect is recommended over private services access because it provides better IP address space management, scalability and security controls."
+  },
+  {
+   "claim": "Ne laisser passer que l'Auth Proxy",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/language-connectors",
+   "quote": "With connector enforcement, Cloud SQL rejects direct connections to the database."
+  }
+ ],
+ "faq/gcp-sql/items/La haute disponibilité protège-t-elle d'une erreur ?": [
+  {
+   "claim": "La mauvaise écriture est copiée aussi",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  },
+  {
+   "claim": "La restauration à un instant précis répare une erreur",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restore",
+   "quote": "if an error causes a loss of data, then you can recover a database to its state before the error occurred"
+  }
+ ],
+ "faq/gcp-sql/items/La restauration à un instant précis écrase-t-elle la base ?": [
+  {
+   "claim": "Elle crée une nouvelle instance",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr",
+   "quote": "A point-in-time recovery always creates a new instance; you cannot perform a PITR to an existing instance."
+  }
+ ],
+ "faq/gcp-sql/items/Peut-on commencer petit avec Spanner ?": [
+  {
+   "claim": "100 unités de traitement",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "you must specify PUs in multiples of 100 (for example, 100, 200, 300)"
+  },
+  {
+   "claim": "Un nœud vaut 1 000 unités",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "It is measured in processing units (PUs) or nodes, with 1000 PUs being equal to 1 node."
+  }
+ ],
+ "faq/gcp-sql/items/Pourquoi une seule instance écrit-elle dans Cloud SQL ?": [
+  {
+   "claim": "Les réplicas ne font que lire",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Read replicas are read-only; you cannot write to them."
+  }
+ ],
+ "faq/gcp-sql/items/Que se passe-t-il pendant une bascule ?": [
+  {
+   "claim": "Les connexions tombent un court instant",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "any existing connections to the primary instance and read replicas are closed, and it will take approximately 60 seconds for connections to the primary instance to be reestablished"
+  },
+  {
+   "claim": "Elles reviennent à la même adresse",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "Your application reconnects using the same connection string or IP address, so you do not need to update your application after failover."
+  }
+ ],
+ "faq/gcp-sql/items/Quelle clé éviter dans Spanner ?": [
+  {
+   "claim": "Une date est à éviter",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "A common cause of hotspots is using a key that monotonically increases or decreases, such as a timestamp."
+  },
+  {
+   "claim": "Toutes les écritures iraient au même endroit",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "a monotonic key directs all insert traffic to a single server, creating a bottleneck"
+  }
+ ],
+ "faq/gcp-sql/items/Quelle différence entre secours et réplica ?": [
+  {
+   "claim": "La secours bascule seule",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "If an HA-configured instance becomes unresponsive, then Cloud SQL automatically switches to serving data from the standby instance."
+  },
+  {
+   "claim": "Le réplica sert les lectures",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "You use a read replica to offload work from a Cloud SQL instance."
+  },
+  {
+   "claim": "Le réplica ne bascule pas seul",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Read replicas don't provide automatic failover capabilities."
+  }
+ ],
+ "faq/gcp-sql/items/Spanner dans une région ou plusieurs ?": [
+  {
+   "claim": "Une région suffit pour 99,99 %",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "provides 99.999% availability across two regions, which is greater than the 99.99% availability that Spanner regional configurations provide"
+  },
+  {
+   "claim": "Écritures rapides dans une région",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "choose a regional instance configuration for the lowest-latency reads and writes"
+  },
+  {
+   "claim": "Plusieurs régions si la perte d'une région ne doit pas arrêter le service",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "Maintain write availability across read-write regions with automatic leader failover during regional disruptions."
+  }
+ ],
+ "faq/gcp-sql/items/Un réplica dans une autre région perd-il des données ?": [
+  {
+   "claim": "Les dernières écritures peuvent manquer, copie asynchrone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication/cross-region-replicas",
+   "quote": "Because replication is asynchronous, when a region outage occurs and a failover is attempted, some recent transactions that were committed to the primary may be lost"
+  }
+ ],
+ "faq/gcp-sql/numbers/Jusqu'où Spanner peut lire ou restaurer le passé, selon ton réglage.": [
+  {
+   "claim": "1 h par défaut",
+   "url": "https://docs.cloud.google.com/spanner/docs/pitr",
+   "quote": "By default, your database retains all versions of its data and schema for one hour."
+  },
+  {
+   "claim": "Jusqu'à 7 jours",
+   "url": "https://docs.cloud.google.com/spanner/docs/pitr",
+   "quote": "You can increase this time limit to as long as seven days by setting the version_retention_period database option"
+  }
+ ],
+ "faq/gcp-sql/numbers/La plus petite capacité Spanner. 1 000 unités font un nœud.": [
+  {
+   "claim": "100 unités au minimum",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "you must specify PUs in multiples of 100 (for example, 100, 200, 300)"
+  },
+  {
+   "claim": "1 000 unités font un nœud",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "It is measured in processing units (PUs) or nodes, with 1000 PUs being equal to 1 node."
+  }
+ ],
+ "faq/gcp-sql/numbers/Le stockage maximal d'une instance Cloud SQL à cœurs dédiés.": [
+  {
+   "claim": "64 To au maximum pour une instance à cœurs dédiés",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/instance-settings",
+   "quote": "Instances with at least one unshared vCPU can have up to 64 TB."
+  }
+ ],
+ "faq/gcp-sql/numbers/Spanner sur deux régions ou plus.": [
+  {
+   "claim": "99,999 % sur deux régions",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "provides 99.999% availability across two regions, which is greater than the 99.99% availability that Spanner regional configurations provide"
+  },
+  {
+   "claim": "99,999 % sur plus de deux régions",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "99.999% availability, which is greater than the 99.99% availability that Spanner regional configurations provide."
+  }
+ ],
+ "faq/gcp-sql/objects/Cloud SQL Auth Proxy": [
+  {
+   "claim": "Ni liste d'adresses IP ni certificat",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "provides secure access to your instances without a need for Authorized networks or for configuring SSL"
+  },
+  {
+   "claim": "Connexion chiffrée",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "The Cloud SQL Auth Proxy automatically encrypts traffic to and from the database using TLS 1.3"
+  },
+  {
+   "claim": "Il ne crée pas de chemin réseau",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "does not provide a new connectivity path; it relies on existing IP connectivity"
+  },
+  {
+   "claim": "IP privée : il doit tourner dans le réseau",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy",
+   "quote": "the Cloud SQL Auth Proxy must be on a resource with access to the same VPC network as the instance"
+  },
+  {
+   "claim": "Cloud Run l'intègre déjà",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-overview",
+   "quote": "The following Google Cloud services use an embedded Cloud SQL Auth Proxy when you connect to a Cloud SQL instance over public IP address"
+  }
+ ],
+ "faq/gcp-sql/objects/Cluster AlloyDB": [
+  {
+   "claim": "Calcul et stockage séparés",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "AlloyDB uses a disaggregated architecture, where compute and storage layers are separate and scale independently."
+  },
+  {
+   "claim": "Compatible PostgreSQL et plus rapide en transactions",
+   "url": "https://cloud.google.com/products/alloydb",
+   "quote": "AlloyDB is fully PostgreSQL-compatible but is more than 4x faster for transactional workloads"
+  },
+  {
+   "claim": "N'existe pas pour MySQL ni pour SQL Server",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "AlloyDB for PostgreSQL is a fully managed, PostgreSQL-compatible database service."
+  }
+ ],
+ "faq/gcp-sql/objects/Clé primaire Spanner": [
+  {
+   "claim": "Une clé qui augmente crée un point chaud",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "A common cause of hotspots is using a key that monotonically increases or decreases, such as a timestamp."
+  },
+  {
+   "claim": "Toutes les écritures vont au même serveur",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "a monotonic key directs all insert traffic to a single server, creating a bottleneck"
+  },
+  {
+   "claim": "Prends un UUID",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "You can use a universally unique identifier (UUID) as defined by RFC 9562 as the primary key."
+  },
+  {
+   "claim": "Inverse les bits d'une séquence",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "You can use a sequence in the first (or only) component in a primary key to avoid hotspot issues."
+  },
+  {
+   "claim": "Spanner ne peut pas toujours répartir la charge",
+   "url": "https://docs.cloud.google.com/spanner/docs/introspection/hot-split-statistics",
+   "quote": "Spanner might not be able to balance the load, even after multiple attempts at splitting, due to anti-patterns in the user application"
+  }
+ ],
+ "faq/gcp-sql/objects/Cohérence externe": [
+  {
+   "claim": "La garantie la plus forte",
+   "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+   "quote": "Spanner provides clients with the strictest concurrency-control property for transactions, which is called external consistency"
+  },
+  {
+   "claim": "Horloges TrueTime",
+   "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+   "quote": "Spanner uses TrueTime to provide external consistency for transactions across a globally distributed database."
+  },
+  {
+   "claim": "Même ordre pour toutes les transactions",
+   "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+   "quote": "the serial order must match the order in which the transactions can be observed to commit"
+  },
+  {
+   "claim": "Lecture datée depuis la copie la plus proche",
+   "url": "https://docs.cloud.google.com/spanner/docs/replication",
+   "quote": "If it is the nearest replica to your application, the read-only replica can usually serve stale reads without needing a round trip to the leader region"
+  }
+ ],
+ "faq/gcp-sql/objects/Configuration d'instance": [
+  {
+   "claim": "Trois copies dans trois zones",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "For any base regional configuration, Spanner maintains three read-write replicas, each within a different Google Cloud zone in that region."
+  },
+  {
+   "claim": "La base continue si une région tombe",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "Maintain write availability across read-write regions with automatic leader failover during regional disruptions."
+  },
+  {
+   "claim": "Sans perte de donnée validée",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "Dual-region configurations provide a zero recovery point objective (RPO) because there's no data loss during a regional outage"
+  },
+  {
+   "claim": "Écritures plus lentes",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "your application achieves faster reads in more places at the cost of a small increase in write latency"
+  },
+  {
+   "claim": "Édition Enterprise Plus",
+   "url": "https://docs.cloud.google.com/spanner/docs/instance-configurations",
+   "quote": "all resources span more than two regions (available in the Enterprise Plus edition)"
+  }
+ ],
+ "faq/gcp-sql/objects/Connexion avec IAM": [
+  {
+   "claim": "Connexion avec un jeton IAM",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication",
+   "quote": "IAM database authentication uses IAM to authenticate a user by using an access token."
+  },
+  {
+   "claim": "Le jeton est court",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication",
+   "quote": "IAM database authentication uses OAuth 2.0 access tokens, which are short-lived and valid for only one hour."
+  },
+  {
+   "claim": "Retirer la personne ferme l'accès",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication",
+   "quote": "Remove a user from a group to remove their login access and database privileges from Cloud SQL databases."
+  },
+  {
+   "claim": "Droits donnés avec GRANT",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication",
+   "quote": "Use the PostgreSQL GRANT command to grant database privileges."
+  },
+  {
+   "claim": "Mot de passe dans Secret Manager",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/use-secret-manager",
+   "quote": "we recommend that you store your pieces of sensitive information as secrets that you create in Secret Manager"
+  }
+ ],
+ "faq/gcp-sql/objects/Database Migration Service": [
+  {
+   "claim": "Vers Cloud SQL ou AlloyDB",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "The service supports database migrations into Cloud SQL and AlloyDB for PostgreSQL instances."
+  },
+  {
+   "claim": "Copie puis suit les changements",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "is a continuous flow of changes from your source to your destination that follows an initial full dump and load"
+  },
+  {
+   "claim": "Très peu d'arrêt, même moteur ou changement de moteur",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "Database Migration Service supports low downtime, continuous, serverless migrations for both homogeneous and heterogeneous migrations."
+  },
+  {
+   "claim": "Oracle vers PostgreSQL",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "in heterogeneous migrations, such as Oracle to Cloud SQL for PostgreSQL, the database technology of the source and destination are different"
+  },
+  {
+   "claim": "Convertir le schéma et le code",
+   "url": "https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/convert-sql",
+   "quote": "After you create your conversion workspace and perform the initial schema conversion, you can fix conversion issues"
+  }
+ ],
+ "faq/gcp-sql/objects/Datastream": [
+  {
+   "claim": "Vers BigQuery ou un bucket",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "You can replicate data into BigQuery for near real-time analytics or write change event streams into Cloud Storage for event-driven architectures."
+  },
+  {
+   "claim": "Sans serveur",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "Datastream is a serverless change data capture (CDC) and replication service"
+  },
+  {
+   "claim": "Lit le journal de la source",
+   "url": "https://docs.cloud.google.com/datastream/docs/faq",
+   "quote": "often by reading the log of changes that the source keeps for its own internal transactional integrity"
+  },
+  {
+   "claim": "Charge ajoutée faible",
+   "url": "https://docs.cloud.google.com/datastream/docs/overview",
+   "quote": "with low latency, and with minimal impact to the performance of your source"
+  },
+  {
+   "claim": "Déménager une base : Database Migration Service",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "The service supports database migrations into Cloud SQL and AlloyDB for PostgreSQL instances."
+  }
+ ],
+ "faq/gcp-sql/objects/Fenêtre de maintenance": [
+  {
+   "claim": "Le jour et l'heure de la maintenance",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/maintenance",
+   "quote": "The day of the week and the hour in which Cloud SQL schedules maintenance."
+  },
+  {
+   "claim": "Refuser la maintenance pendant une période",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/maintenance",
+   "quote": "A block of days in which Cloud SQL does not schedule maintenance."
+  },
+  {
+   "claim": "Moins d'une seconde avec Enterprise Plus",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/maintenance",
+   "quote": "Cloud SQL Enterprise Plus edition instances typically lose connectivity for less than 1 second during planned maintenance"
+  },
+  {
+   "claim": "Base de test avant la production",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/maintenance",
+   "quote": "This ensures you can run operational acceptance tests for a maintenance release in staging at least seven days before maintenance rolls out to production."
+  }
+ ],
+ "faq/gcp-sql/objects/Haute disponibilité": [
+  {
+   "claim": "Secours dans une autre zone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "is also called a regional instance and has a primary and secondary zone within the configured region"
+  },
+  {
+   "claim": "Elle prend le relais seule",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "If an HA-configured instance becomes unresponsive, then Cloud SQL automatically switches to serving data from the standby instance."
+  },
+  {
+   "claim": "Chaque écriture va dans les deux zones",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  },
+  {
+   "claim": "L'adresse IP reste la même",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "Your application reconnects using the same connection string or IP address, so you do not need to update your application after failover."
+  },
+  {
+   "claim": "L'instance coûte deux fois plus",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "An HA-configured instance costs twice as much as a standalone instance."
+  },
+  {
+   "claim": "Pas de protection contre la perte de la région",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/intro-to-cloud-sql-disaster-recovery",
+   "quote": "if the Google Cloud region that hosts a Cloud SQL database becomes unavailable, then the Cloud SQL database also becomes unavailable"
+  }
+ ],
+ "faq/gcp-sql/objects/IP privée": [
+  {
+   "claim": "Joignable depuis plusieurs réseaux VPC et depuis un site",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip",
+   "quote": "gives you the flexibility of connecting from multiple VPC networks, including cross-cloud and on-premise VPC networks"
+  },
+  {
+   "claim": "Private Service Connect conseillé",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip",
+   "quote": "Private Service Connect is recommended over private services access because it provides better IP address space management, scalability and security controls."
+  },
+  {
+   "claim": "Accès aux services privés, plus ancien, fondé sur le peering",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/private-ip",
+   "quote": "is an earlier type of private IP connectivity, based on VPC Network Peering"
+  },
+  {
+   "claim": "Un second réseau VPC ne voit pas la base",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access",
+   "quote": "If you have an additional VPC, it won't be able to access your Cloud SQL resources using the connection set up with your original VPC."
+  }
+ ],
+ "faq/gcp-sql/objects/Instance Cloud SQL": [
+  {
+   "claim": "Serveur MySQL, PostgreSQL ou SQL Server géré",
+   "url": "https://docs.cloud.google.com/sql/docs/introduction",
+   "quote": "Cloud SQL is a fully managed relational database service for MySQL, PostgreSQL, and SQL Server."
+  },
+  {
+   "claim": "Les réplicas ne prennent pas les écritures",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Read replicas are read-only; you cannot write to them."
+  },
+  {
+   "claim": "On grossit la machine, avec une limite matérielle",
+   "url": "https://cloud.google.com/discover/horizontal-vs-vertical-database-scaling",
+   "quote": "it’s important to remember you may still hit those physical hardware limits"
+  }
+ ],
+ "faq/gcp-sql/objects/Moteur en colonnes": [
+  {
+   "claim": "Accélère les requêtes d'analyse",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "A columnar engine can accelerate the performance of analytical queries by storing data in memory using a columnar format."
+  },
+  {
+   "claim": "Sur les données en service",
+   "url": "https://cloud.google.com/products/alloydb",
+   "quote": "you can get real-time insights by running queries directly on your AlloyDB operational database"
+  },
+  {
+   "claim": "BigQuery, l'entrepôt",
+   "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+   "quote": "BigQuery combines a cloud-based data warehouse and powerful analytic tools."
+  }
+ ],
+ "faq/gcp-sql/objects/Pool de lecture": [
+  {
+   "claim": "Une seule adresse",
+   "url": "https://docs.cloud.google.com/alloydb/docs/connection-overview",
+   "quote": "Even though an AlloyDB instance contains many nodes, your applications connect to an instance through a single, static IP address."
+  },
+  {
+   "claim": "Même stockage que l'instance principale",
+   "url": "https://docs.cloud.google.com/alloydb/docs/troubleshoot/replication-issues",
+   "quote": "the primary and read pool instances share the same underlying storage"
+  },
+  {
+   "claim": "On ajoute des nœuds",
+   "url": "https://docs.cloud.google.com/alloydb/docs/instance-read-pool-scale",
+   "quote": "You scale horizontally by changing the number of nodes in a read pool instance."
+  },
+  {
+   "claim": "Cluster secondaire asynchrone",
+   "url": "https://docs.cloud.google.com/alloydb/docs/cross-region-replication/about-cross-region-replication",
+   "quote": "A read-only cluster that replicates from the primary cluster asynchronously."
+  }
+ ],
+ "faq/gcp-sql/objects/Regroupement de connexions": [
+  {
+   "claim": "Partage des connexions pendant un pic",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling",
+   "quote": "by absorbing sudden connection spikes and reusing existing database connections"
+  },
+  {
+   "claim": "Un service qui passe à 500 instances peut épuiser les connexions",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-run",
+   "quote": "as this service or job scales, the total number of connections per deployment can grow"
+  },
+  {
+   "claim": "Limiter le nombre d'instances de Cloud Run",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "You can use this setting as a way to control your costs or to limit the number of connections to a backing service, such as to a database."
+  }
+ ],
+ "faq/gcp-sql/objects/Restauration à un instant précis (PITR)": [
+  {
+   "claim": "Elle crée toujours une nouvelle instance",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr",
+   "quote": "A point-in-time recovery always creates a new instance; you cannot perform a PITR to an existing instance."
+  },
+  {
+   "claim": "Remet la base comme avant l'erreur",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restore",
+   "quote": "if an error causes a loss of data, then you can recover a database to its state before the error occurred"
+  },
+  {
+   "claim": "L'erreur est copiée aussitôt sur la secours",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  }
+ ],
+ "faq/gcp-sql/objects/Réplica de lecture": [
+  {
+   "claim": "Copie asynchrone",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Data and other changes on the primary instance are asynchronously replicated and applied to the read replica."
+  },
+  {
+   "claim": "Elle soulage l'instance principale",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "You use a read replica to offload work from a Cloud SQL instance."
+  },
+  {
+   "claim": "Rien ne bascule seul",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Read replicas don't provide automatic failover capabilities."
+  },
+  {
+   "claim": "Dans une autre région, à promouvoir en cas de sinistre",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "For regional failover and disaster recovery, you can promote a read replica to become a primary instance."
+  }
+ ],
+ "faq/gcp-sql/objects/Sauvegarde": [
+  {
+   "claim": "Automatique ou à la demande",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups",
+   "quote": "Cloud SQL lets you back up your instances on-demand, or automatically using a backup schedule."
+  },
+  {
+   "claim": "Sauvegardes incrémentales",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups",
+   "quote": "All Cloud SQL backups, except the first one, are incremental."
+  },
+  {
+   "claim": "À la main avant une opération risquée",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups",
+   "quote": "These are useful if you are about to perform a risky operation on your instance"
+  },
+  {
+   "claim": "Coffre géré par Backup and DR",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backup-options",
+   "quote": "Backups are stored in a backup vault, which is a Google-managed secured and isolated storage resource, managed by Backup and DR"
+  },
+  {
+   "claim": "Personne ne peut les effacer avant la date",
+   "url": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-vault",
+   "quote": "they cannot be manually deleted by you, any other user, or Google until your specified duration has passed"
+  }
+ ],
+ "faq/gcp-sql/objects/Unité de traitement": [
+  {
+   "claim": "1 000 unités font un nœud",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "It is measured in processing units (PUs) or nodes, with 1000 PUs being equal to 1 node."
+  },
+  {
+   "claim": "Commence à 100 unités",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "you must specify PUs in multiples of 100 (for example, 100, 200, 300)"
+  },
+  {
+   "claim": "La capacité augmente après la création",
+   "url": "https://docs.cloud.google.com/spanner/docs/compute-capacity",
+   "quote": "After you create an instance, you can increase its compute capacity later."
+  },
+  {
+   "claim": "Autoscaler géré à partir de l'édition Enterprise",
+   "url": "https://docs.cloud.google.com/spanner/docs/managed-autoscaler",
+   "quote": "This feature is available with the Spanner Enterprise edition and Enterprise Plus edition."
+  },
+  {
+   "claim": "Selon la charge et le stockage",
+   "url": "https://docs.cloud.google.com/spanner/docs/managed-autoscaler",
+   "quote": "The managed autoscaler feature reacts to changes in your instance's workload or storage needs as your load increases or decreases."
+  },
+  {
+   "claim": "Processeur trop haut : augmenter la capacité",
+   "url": "https://docs.cloud.google.com/spanner/docs/cpu-utilization",
+   "quote": "In general, we recommend that you increase the compute capacity of your instance as a starting point."
   }
  ],
  "faq/gcp-vpc/architectures/Données protégées contre la fuite": [
@@ -40987,6 +42808,173 @@
    "quote": "compute flexible CUDs eliminate the need to restrict your commitments to a single project, region, or machine configuration"
   }
  ],
+ "p1-07": [
+  {
+   "claim": "Autopilot est toujours régional",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters",
+   "quote": "GKE Autopilot clusters are always regional."
+  },
+  {
+   "claim": "Google gère les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+   "quote": "Google manages worker nodes, so you don't need to create new nodes to accommodate your workloads or configure automatic upgrades and repairs."
+  },
+  {
+   "claim": "Facturation selon les ressources demandées par les pods",
+   "url": "https://cloud.google.com/kubernetes-engine/pricing",
+   "quote": "These workloads use a Pod-based billing model, in which you're charged based on Pod resource requests."
+  },
+  {
+   "claim": "Autopilot bloque SSH vers les nœuds",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-security",
+   "quote": "Autopilot blocks SSH access to nodes. GKE handles all operational aspects of the nodes"
+  }
+ ],
+ "p1-08": [
+  {
+   "claim": "Un fichier relu remonte en Standard",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "When an object's data is read, the object transitions to Standard storage if it's not already stored in Standard storage."
+  },
+  {
+   "claim": "Pas de frais de lecture avec Autoclass",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "Retrieval fees do not apply when an object exists in a bucket that has Autoclass enabled."
+  },
+  {
+   "claim": "En Archive sans Autoclass, chaque lecture est facturée",
+   "url": "https://cloud.google.com/storage/pricing",
+   "quote": "A retrieval fee applies when you read, copy, move, or rewrite object data or metadata that is stored using Nearline storage, Coldline storage, or Archive storage."
+  },
+  {
+   "claim": "Avec Autoclass, seules les règles SetStorageClass et matchesStorageClass sont interdites : une règle de suppression reste possible",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "You can't set the SetStorageClass action on buckets with Autoclass enabled."
+  }
+ ],
+ "p1-09": [
+  {
+   "claim": "Transfer Appliance convient quand le réseau est trop lent",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-google-cloud-transferring-your-large-datasets",
+   "quote": "Transfer Appliance is an excellent option, especially when a fast network connection is unavailable and it's too costly to acquire more bandwidth."
+  },
+  {
+   "claim": "300 To par appareil au plus, donc plusieurs appareils pour 400 To",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/specifications",
+   "quote": "Maximum of 300 TB of encrypted data."
+  },
+  {
+   "claim": "Délai compatible avec trois mois",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
+   "quote": "with Transfer Appliance, you can receive the appliance and capture 300 terabytes of data in under 25 days."
+  },
+  {
+   "claim": "Storage Transfer Service n'envoie que les fichiers nouveaux ou modifiés",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/managing-on-prem-agents",
+   "quote": "determine which source files are new, updated, or deleted since the last transfer."
+  }
+ ],
+ "p1-10": [
+  {
+   "claim": "Transactions fortes partout",
+   "url": "https://docs.cloud.google.com/spanner/docs/transactions",
+   "quote": "Under serializable isolation, Spanner provides clients with the strictest concurrency-control guarantees for transactions, external consistency."
+  },
+  {
+   "claim": "Une écriture n'est validée qu'avec la majorité des réplicas votants : pas de perte avec une région",
+   "url": "https://docs.cloud.google.com/spanner/docs/replication",
+   "quote": "The write is committed when a majority of voting replicas (or write quorum) agree to commit the write."
+  },
+  {
+   "claim": "La configuration multirégionale survit à la panne d'une région",
+   "url": "https://docs.cloud.google.com/spanner/docs/backup/disaster-recovery-overview",
+   "quote": "multiple regions to ensure data availability even if a zone or region fails."
+  },
+  {
+   "claim": "AlloyDB : une seule instance écrit",
+   "url": "https://docs.cloud.google.com/alloydb/docs/overview",
+   "quote": "Every cluster has exactly one primary instance."
+  },
+  {
+   "claim": "AlloyDB : copie asynchrone entre régions",
+   "url": "https://docs.cloud.google.com/alloydb/docs/cross-region-replication/about-cross-region-replication",
+   "quote": "A read-only cluster that replicates from the primary cluster asynchronously."
+  },
+  {
+   "claim": "Bigtable : cohérence à terme",
+   "url": "https://docs.cloud.google.com/bigtable/docs/replication-overview",
+   "quote": "By default, replication for Bigtable is eventually consistent."
+  },
+  {
+   "claim": "Cloud SQL : un réplica promu peut avoir perdu les dernières transactions",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication/cross-region-replicas",
+   "quote": "some recent transactions that were committed to the primary may be lost (not replicated to the replica)."
+  }
+ ],
+ "p1-11": [
+  {
+   "claim": "Clé compteur puis date : lecture d'une période d'un compteur rapide",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "this strategy lets you quickly read data from a specific date range by calculating the appropriate start and end keys."
+  },
+  {
+   "claim": "Latence bien inférieure à 100 millisecondes",
+   "url": "https://cloud.google.com/bigtable",
+   "quote": "user-facing applications at scale with low single-digit millisecond latency."
+  },
+  {
+   "claim": "Clé qui commence par la date : un seul nœud reçoit tout",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "This pattern causes sequential writes to be pushed onto a single node, creating a hotspot."
+  },
+  {
+   "claim": "Champ de date indexé dans Firestore : 500 écritures par seconde au plus",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/best-practices",
+   "quote": "like a timestamp, then the maximum write rate to the collection is 500 writes per second."
+  },
+  {
+   "claim": "BigQuery répond en secondes, pas sous 100 millisecondes : exemple de requête optimisée",
+   "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-performance-compute",
+   "quote": "This query takes approximately 2 seconds to run, while returning the same results as the previous query."
+  },
+  {
+   "claim": "Date inversée : la mesure la plus récente d'abord",
+   "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+   "quote": "This pattern causes rows to be ordered from most recent to least recent"
+  }
+ ],
+ "p1-12": [
+  {
+   "claim": "Lecture et écriture hors ligne",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "You can write, read, listen to, and query the cached data on mobile devices or in a web browser."
+  },
+  {
+   "claim": "Resynchronisation au retour du réseau",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/manage-data/enable-offline",
+   "quote": "synchronize local data when the device is back online."
+  },
+  {
+   "claim": "Droits par utilisateur sans serveur",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/security/get-started",
+   "quote": "use Firebase Authentication with Firestore Security Rules."
+  },
+  {
+   "claim": "Pas de compte de service dans une application mobile",
+   "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+   "quote": "For client-side applications such as tools, desktop programs, or mobile apps, don't use service accounts."
+  },
+  {
+   "claim": "Memorystore n'est pas joignable depuis un téléphone",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview",
+   "quote": "Redis instances are protected from the internet using private IPs"
+  },
+  {
+   "claim": "Une fonction peut réagir aux écritures de Firestore",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/extend-with-functions-2nd-gen",
+   "quote": "You can trigger your Cloud Run functions from events in a Firestore database."
+  }
+ ],
  "p2-01": [
   {
    "claim": "Un compte de service attaché donne son identité aux applications de la VM",
@@ -41046,6 +43034,28 @@
    "claim": "IAP s'active directement sur le service",
    "url": "https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run",
    "quote": "By enabling IAP on Cloud Run directly, you can secure traffic with a single click from all ingress paths, including default run.app URLs and load balancers."
+  }
+ ],
+ "p2-04": [
+  {
+   "claim": "maxUnavailable à 0 : aucune VM retirée avant sa remplaçante, la capacité de 12 reste entière",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "If you do not want any unavailable machines during an update, set the maxUnavailable value to 0 and the maxSurge value to greater than 0."
+  },
+  {
+   "claim": "Canari : deux modèles et une taille cible pour la nouvelle version",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "You must always specify a target size (targetSize) for the canary version."
+  },
+  {
+   "claim": "Un modèle ne se modifie pas",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-templates",
+   "quote": "You can't update instance templates after they're created."
+  },
+  {
+   "claim": "Suite : une VM par zone, donc 3 pour un groupe régional sur 3 zones",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "For regional MIGs, the default is the number of zones associated with the group, by default 3."
   }
  ],
  "p2-05": [
@@ -41258,6 +43268,33 @@
    "quote": "The Compute Engine service account is shared by all workloads deployed on that node."
   }
  ],
+ "p3-10": [
+  {
+   "claim": "Une règle verrouillée ne peut être ni retirée ni raccourcie",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "When you lock a bucket's retention policy, you prevent the policy from ever being removed or the retention period from ever being reduced"
+  },
+  {
+   "claim": "Archive se lit en quelques millisecondes",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "your data is available within milliseconds, not hours or days."
+  },
+  {
+   "claim": "Archive est la classe la moins chère, pour un accès de moins d'une fois par an",
+   "url": "https://docs.cloud.google.com/storage/docs/storage-classes",
+   "quote": "Archive storage is the best choice for data that you plan to access less than once a year."
+  },
+  {
+   "claim": "Un blocage se lève par qui a storage.objects.update",
+   "url": "https://docs.cloud.google.com/storage/docs/holding-objects",
+   "quote": "you should have storage.buckets.update, storage.buckets.get, storage.objects.update, and storage.objects.get permissions on the relevant bucket."
+  },
+  {
+   "claim": "Durée propre à chaque objet : Object Retention Lock",
+   "url": "https://docs.cloud.google.com/storage/docs/object-lock",
+   "quote": "Object Retention Lock lets you define data retention requirements on a per-object basis."
+  }
+ ],
  "p4-01": [
   {
    "claim": "Policy Troubleshooter examine les politiques allow et deny",
@@ -41405,6 +43442,67 @@
    "claim": "Le répartiteur n'envoie rien de nouveau à une VM pas prête",
    "url": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts",
    "quote": "Unhealthy backends are not eligible to receive new connections; however,"
+  }
+ ],
+ "p6-04": [
+  {
+   "claim": "La récupération à un instant crée toujours une nouvelle instance : la base en service reste ouverte",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr",
+   "quote": "A point-in-time recovery always creates a new instance; you cannot perform a PITR to an existing instance."
+  },
+  {
+   "claim": "L'instance de secours a les mêmes données fausses",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/high-availability",
+   "quote": "all writes made to the primary instance are replicated to disks in both zones before a transaction is reported as committed"
+  },
+  {
+   "claim": "Restaurer sur l'instance efface les commandes",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restoring",
+   "quote": "The restore process overwrites all of the current data on the instance"
+  },
+  {
+   "claim": "Restaurer sur l'instance arrête la boutique",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restore",
+   "quote": "The target instance is unavailable for connections during the restore operation; existing connections are lost."
+  }
+ ],
+ "p6-05": [
+  {
+   "claim": "Une clé qui augmente envoie toutes les écritures au même serveur",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "a monotonic key directs all insert traffic to a single server, creating a bottleneck."
+  },
+  {
+   "claim": "Une clé UUID supprime le point chaud",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "They don't keep locality between related records, which is why using a UUID eliminates hotspots."
+  },
+  {
+   "claim": "Un index sur la date crée un autre point chaud",
+   "url": "https://docs.cloud.google.com/spanner/docs/schema-design",
+   "quote": "the resulting index table uses a column whose value monotonically increases as its first key part."
+  }
+ ],
+ "p6-06": [
+  {
+   "claim": "On ne passe pas de Basic à Standard : il faut exporter puis importer",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers",
+   "quote": "It is not possible to upgrade from Basic Tier to Standard Tier or the other way around."
+  },
+  {
+   "claim": "Le niveau Standard bascule seul sur un réplica",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/high-availability",
+   "quote": "If the primary instance fails, then the instance fails over automatically to a replica."
+  },
+  {
+   "claim": "Le niveau Standard protège aussi de la panne d'une zone",
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview",
+   "quote": "Standard high availability instances provide up to five replicas replicated across zones"
+  },
+  {
+   "claim": "Valkey : au moins un réplica par fragment pour la haute disponibilité",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/ha-and-replicas",
+   "quote": "To enable high availability for your instance, you must provision at least 1 replica for every shard."
   }
  ]
 }
