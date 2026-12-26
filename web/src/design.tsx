@@ -26,7 +26,7 @@ const QUESTION: Question = {
     { id: 'a', text: 'Run the job on Spot Instances.', ok: true, why: 'Le travail supporte une interruption.' },
     { id: 'b', text: 'Run the job on Dedicated Hosts.', ok: false, why: 'Un hôte dédié se paie en continu.' },
   ],
-  clues: ['can restart at any time'], takeaway: 'Travail interruptible : Spot.', twist: 'Et sans interruption possible ? À la demande.', doc: 'https://docs.aws.amazon.com/', topics: [],
+  clues: ['can restart at any time'], takeaway: 'Travail interruptible : Spot.', twist: 'Et sans interruption possible ? À la demande.', doc: 'https://docs.aws.amazon.com/', topics: [], case: null,
 }
 
 function Part({ title, rule, children }: { title: string; rule: string; children: ReactNode }) {

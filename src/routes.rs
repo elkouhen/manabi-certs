@@ -173,6 +173,7 @@ fn present(q: &Question, seed: &str, reveal: bool) -> Value {
         "stem": q.stem,
         "options": options,
         "pick": q.correct_ids().len(),
+        "case": q.case(),
     });
     if reveal {
         out["topic"] = json!(q.topic);

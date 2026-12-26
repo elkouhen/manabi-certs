@@ -37,10 +37,13 @@ export type Step = {
   stage: 'read' | 'memorize' | 'train'; read: boolean; known: number; cards: number; id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
 export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }
 export type Option = { id: string; text: string; ok?: boolean; why?: string }
+/** Étude de cas, en anglais comme les énoncés. */
+export type Case = { id: string; name: string; about: string; today: string[]; needs: string[]; doc: string }
 export type Question = {
   id: string
   domain: number
   stem: string
+  case: Case | null
   options: Option[]
   pick: number
   topic?: string

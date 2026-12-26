@@ -31,9 +31,31 @@ pub struct Question {
     /// Sujets d'une question réservée. Les autres sont classées dans `topics.json`.
     #[serde(default)]
     pub topics: Vec<String>,
+    /// Étude de cas à lire avec l'énoncé.
+    #[serde(default)]
+    pub case: Option<String>,
 }
 
+/// Étude de cas de Google, résumée en anglais comme les énoncés.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Case {
+    pub id: String,
+    pub name: String,
+    pub about: String,
+    pub today: Vec<String>,
+    pub needs: Vec<String>,
+    /// Le texte officiel.
+    pub doc: String,
+}
+
+pub static CASES: LazyLock<Vec<Case>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../questions/pca/cases.json")).expect("études de cas JSON valides"));
+
 impl Question {
+    pub fn case(&self) -> Option<&'static Case> {
+        CASES.iter().find(|c| Some(&c.id) == self.case.as_ref())
+    }
+
     /// Gardée pour l'examen complet : jamais montrée avant.
     pub fn reserved(&self) -> bool {
         self.id.starts_with('e') || self.id.starts_with("pe")
@@ -456,6 +478,19 @@ mod tests {
         ] {
             assert!(defined.contains(&object), "objet non défini : {object}");
             assert!(asked.contains(word), "objet sans question : {word}");
+        }
+    }
+
+    #[test]
+    fn every_case_study_has_questions() {
+        for q in BANK.iter().filter(|q| q.case.is_some()) {
+            let case = q.case().unwrap_or_else(|| panic!("{} : étude de cas inconnue", q.id));
+            assert!(q.stem.contains(case.name.split(' ').next().unwrap()), "{} : l'énoncé ne nomme pas l'entreprise", q.id);
+        }
+        for case in CASES.iter() {
+            assert!(case.doc.starts_with("https://services.google.com/fh/files/misc/"), "{}", case.id);
+            let count = BANK.iter().filter(|q| q.case.as_ref() == Some(&case.id)).count();
+            assert!(count >= 3, "{} : {count} questions", case.id);
         }
     }
 

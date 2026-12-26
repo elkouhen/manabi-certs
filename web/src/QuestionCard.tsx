@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, type Question, type TopicDetail } from './api'
+import { api, type Case, type Question, type TopicDetail } from './api'
 import { sheet } from './certs'
 import { useLoad } from './hooks'
 import { Icon } from './Icon'
@@ -47,6 +47,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
   }, [revealed])
   return (
     <article className="question">
+      {q.case && <CaseStudy key={q.case.id} {...q.case} />}
       <p className="stem" lang="en">{highlight(q.stem, clues)}</p>
       {clues.length > 0 && <p className="hint"><mark>{t('Surligné', 'Highlighted')}</mark>{t(' : ce qui désigne la bonne réponse.', ': what points to the right answer.')}</p>}
       <fieldset disabled={revealed}>
@@ -100,6 +101,26 @@ function highlight(stem: string, clues: string[]) {
     from = at + clue.length
   }
   return [...out, stem.slice(from)]
+}
+
+/** Le cas se lit avant l'énoncé, puis se replie. */
+function CaseStudy({ name, about, today, needs, doc }: Case) {
+  return (
+    <details className="faq case tile">
+      <summary>
+        <span>{t(`Étude de cas : ${name}`, `Case study: ${name}`)}<span className="hint">{t("L'entreprise, ses systèmes, ses besoins", 'The company, its systems, its needs')}</span></span>
+        <Icon name="plus" />
+      </summary>
+      <div lang="en">
+        <p>{about}</p>
+        <h2>Today</h2>
+        <ul>{today.map((x) => <li key={x}>{x}</li>)}</ul>
+        <h2>Needs</h2>
+        <ul>{needs.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+      <a href={doc} target="_blank" rel="noreferrer">{t('Lire le texte officiel (PDF)', 'Read the official text (PDF)')}</a>
+    </details>
+  )
 }
 
 /** FAQ du service, par-dessus la correction : on ne quitte pas la session. */
