@@ -19439,6 +19439,927 @@
    "quote": "Liveness probes are intended to restart individual instances that can't be recovered in any other way."
   }
  ],
+ "faq/gcp-vpc/architectures/Données protégées contre la fuite": [
+  {
+   "claim": "Une copie vers un projet hors du périmètre échoue",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Data cannot be copied to unauthorized resources outside the perimeter using service operations such as gcloud storage cp or bq mk."
+  },
+  {
+   "claim": "même avec un compte volé qui a les bons rôles",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "An enforced perimeter protects against data exfiltration risks, such as stolen credentials, misconfigured permissions, or malicious insiders that have access to the projects."
+  },
+  {
+   "claim": "VIP restreinte",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Routing traffic through the restricted VIP (restricted.googleapis.com) blocks workloads in a perimeter from calling unsupported APIs, regardless of access levels or egress rules."
+  }
+ ],
+ "faq/gcp-vpc/architectures/Offrir un service à un autre réseau": [
+  {
+   "claim": "Le client appelle une adresse de son propre réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "consumers can use their own internal IP addresses to access services without leaving their VPC networks."
+  },
+  {
+   "claim": "Les deux réseaux restent séparés",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Consumer traffic that accesses producer services is unidirectional and can only access the service IP address, rather than having access to an entire peered VPC network."
+  },
+  {
+   "claim": "leurs plages peuvent se chevaucher",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Traffic between consumer and producers uses NAT so that no IP address coordination or other shared resource dependencies exist between the consumer and producer VPC networks."
+  }
+ ],
+ "faq/gcp-vpc/architectures/Un réseau commun à toute l'entreprise": [
+  {
+   "claim": "L'équipe réseau gère sous-réseaux, routes et pare-feu dans le projet hôte",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "You can create networks, subnets, secondary address ranges, firewall rules, and other network resources in the host project."
+  },
+  {
+   "claim": "Chaque équipe garde son projet",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "It's a common practice to have multiple service projects operated and administered by different departments or teams in your organization."
+  },
+  {
+   "claim": "et sa facture",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Use service projects to separate budgeting or internal cost centers."
+  }
+ ],
+ "faq/gcp-vpc/intro": [
+  {
+   "claim": "Il est mondial : un seul réseau couvre toutes les régions",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "VPC networks, including their associated routes and firewall rules, are global resources."
+  },
+  {
+   "claim": "seuls les sous-réseaux sont régionaux",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "Because subnets are regional resources, instances can have their network interfaces associated with any subnet in the same region that contains their zones."
+  }
+ ],
+ "faq/gcp-vpc/items/Cloud NAT ou Private Google Access ?": [
+  {
+   "claim": "Cloud NAT pour internet",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+  },
+  {
+   "claim": "Private Google Access pour les API de Google",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "They can reach the external IP addresses of Google APIs and services."
+  },
+  {
+   "claim": "Une VM privée a souvent besoin des deux",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Traffic sent to Google APIs and services are routed through Private Google Access even if the VM instance initiating the connections uses Public NAT."
+  }
+ ],
+ "faq/gcp-vpc/items/Cloud NGFW, Cloud Armor ou Cloud IDS ?": [
+  {
+   "claim": "NGFW filtre le réseau",
+   "url": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention",
+   "quote": "continuously monitors your Google Cloud workload traffic for any malicious activity and takes preemptive actions to prevent it."
+  },
+  {
+   "claim": "Armor protège un site derrière un répartiteur de charge",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "This protection is for applications or services behind load balancers."
+  },
+  {
+   "claim": "IDS détecte et alerte, sans bloquer",
+   "url": "https://docs.cloud.google.com/intrusion-detection-system/docs/overview",
+   "quote": "Cloud IDS detects and alerts on threats, but it does not take action to prevent attacks or repair damage."
+  }
+ ],
+ "faq/gcp-vpc/items/Comment imposer une règle de pare-feu à tous les projets ?": [
+  {
+   "claim": "une politique hiérarchique associée à l'organisation",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "You can assign hierarchical firewall policies to the organization as a whole or to individual folders."
+  },
+  {
+   "claim": "Elle passe avant les règles de chaque réseau",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "Lower-level rules cannot override a rule from a higher place in the resource hierarchy."
+  }
+ ],
+ "faq/gcp-vpc/items/Comment joindre les API de Google depuis un centre de données, en privé ?": [
+  {
+   "claim": "Par VPN ou Interconnect",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-google-access-hybrid",
+   "quote": "Private Google Access for on-premises hosts provides a way for on-premises systems to connect to Google APIs and services by routing traffic through a Cloud VPN tunnel or a VLAN attachment for Cloud Interconnect."
+  },
+  {
+   "claim": "avec le nom private.googleapis.com, ou restricted.googleapis.com",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-google-access-hybrid",
+   "quote": "You must direct Google APIs and services traffic sent by on-premises systems to the IP addresses associated with either the private.googleapis.com or the restricted.googleapis.com special domain names."
+  },
+  {
+   "claim": "restricted.googleapis.com si un périmètre protège les données",
+   "url": "https://docs.cloud.google.com/vpc/docs/configure-private-google-access-hybrid",
+   "quote": "Choose restricted.googleapis.com when you only need access to Google APIs and services that are supported by VPC Service Controls."
+  }
+ ],
+ "faq/gcp-vpc/items/Comment laisser chaque équipe créer ses VM, mais pas les règles de réseau ?": [
+  {
+   "claim": "Les équipes ont Compute Network User sur leur sous-réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "A Shared VPC Admin defines a Service Project Admin by granting an IAM principal the Network User (compute.networkUser) role to either the whole host project or select subnets of its Shared VPC networks."
+  },
+  {
+   "claim": "l'équipe réseau garde le projet hôte",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "You can create networks, subnets, secondary address ranges, firewall rules, and other network resources in the host project."
+  },
+  {
+   "claim": "laisser chaque équipe créer ses VM",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Service Project Admins can be Compute Instance Admins in their project, creating and deleting instances that use approved subnets in the Shared VPC host project."
+  }
+ ],
+ "faq/gcp-vpc/items/Comment ouvrir un périmètre à un partenaire ?": [
+  {
+   "claim": "une règle d'entrée ou de sortie qui nomme l'identité, le service et le projet",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/ingress-egress-rules",
+   "quote": "Minimize exfiltration risk by constraining the exact service, methods, Google Cloud projects, VPC networks, and identities used to execute the data exchange."
+  },
+  {
+   "claim": "Teste-la d'abord en mode essai",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/dry-run-mode",
+   "quote": "You can use these logs to understand the effect of a new or changed perimeter before you enforce it."
+  }
+ ],
+ "faq/gcp-vpc/items/Comment relier Cloud Run à une base Cloud SQL privée ?": [
+  {
+   "claim": "Avec Direct VPC egress vers le réseau, où la base a une adresse privée. Pas d'IP publique sur la base",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/connect-run",
+   "quote": "If you route all egress traffic through Direct VPC egress or a Serverless VPC Access connector, use a private IP address."
+  }
+ ],
+ "faq/gcp-vpc/items/Faut-il une règle pour la réponse à une requête ?": [
+  {
+   "claim": "si la connexion est permise, sa réponse l'est aussi",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "all response traffic is allowed as long as the firewall's connection tracking state is active."
+  }
+ ],
+ "faq/gcp-vpc/items/Journaux de flux ou Packet Mirroring ?": [
+  {
+   "claim": "Flux : un résumé échantillonné",
+   "url": "https://docs.cloud.google.com/vpc/docs/flow-logs",
+   "quote": "VPC Flow Logs doesn't capture every packet. Instead, it estimates total traffic based on the sampled packets, accounting for missed packets."
+  },
+  {
+   "claim": "Mirroring : tout le contenu",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "Packet Mirroring captures all traffic and packet data, including payloads and headers."
+  },
+  {
+   "claim": "pour un outil de sécurité",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "you can use security software that analyzes mirrored traffic to detect all threats or anomalies."
+  }
+ ],
+ "faq/gcp-vpc/items/Le peering est-il transitif ?": [
+  {
+   "claim": "Si A est relié à B et à C, B ne joint pas C",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide connectivity between net-b and net-c."
+  },
+  {
+   "claim": "Cela vaut aussi pour private services access",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "because VPC Network Peering isn't transitive, a private connection isn't available to peered VPC networks."
+  }
+ ],
+ "faq/gcp-vpc/items/Niveau Premium ou Standard ?": [
+  {
+   "claim": "Premium : utilisateurs du monde entier",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Premium Tier is ideal for customers with users in multiple locations worldwide who need the best network performance and reliability."
+  },
+  {
+   "claim": "ou adresse IP mondiale",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "All global external IP addresses must use Premium Tier."
+  },
+  {
+   "claim": "Standard : une seule région",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "You're deploying VM instances or using Cloud Storage that can all be within a single region."
+  },
+  {
+   "claim": "un budget serré",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Use Premium Tier to optimize for performance, and use Standard Tier to optimize for cost."
+  }
+ ],
+ "faq/gcp-vpc/items/Peering ou Network Connectivity Center ?": [
+  {
+   "claim": "Network Connectivity Center quand ils sont nombreux et doivent tous se joindre, sites distants compris",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "When a hub uses both VPC spokes and hybrid spokes, any to any connectivity is supported across all of these spokes."
+  },
+  {
+   "claim": "Peering pour quelques réseaux",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering provides internal IPv4 and IPv6 connectivity between pairs of VPC networks."
+  }
+ ],
+ "faq/gcp-vpc/items/Peering ou Private Service Connect ?": [
+  {
+   "claim": "Peering : les deux réseaux se voient",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "Google Cloud VPC Network Peering connects two Virtual Private Cloud (VPC) networks so that resources in each network can communicate with each other."
+  },
+  {
+   "claim": "un seul service est exposé",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Consumer traffic that accesses producer services is unidirectional and can only access the service IP address, rather than having access to an entire peered VPC network."
+  },
+  {
+   "claim": "les plages peuvent se chevaucher",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Traffic between consumer and producers uses NAT so that no IP address coordination or other shared resource dependencies exist between the consumer and producer VPC networks."
+  }
+ ],
+ "faq/gcp-vpc/items/Peut-on réduire un sous-réseau ?": [
+  {
+   "claim": "On peut agrandir sa plage principale, jamais la réduire ni la remplacer",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "After you create a subnet, the primary IPv4 range for the subnet can be expanded but not replaced or shrunk."
+  }
+ ],
+ "faq/gcp-vpc/items/Que laisse passer un réseau sans aucune règle ?": [
+  {
+   "claim": "Tout ce qui sort",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "The implied allow egress rules meet this requirement because they allow egress to (and established inbound responses from) any IP address."
+  },
+  {
+   "claim": "rien de ce qui entre",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "VM 2 has no specified ingress firewall rule, so the implied deny ingress rule blocks all incoming traffic."
+  },
+  {
+   "claim": "Même deux VM du même sous-réseau ne se parlent pas sans une règle",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "Connections from other instances in the network are blocked, regardless of egress rules for the other instances."
+  }
+ ],
+ "faq/gcp-vpc/items/Tag réseau ou tag sécurisé ?": [
+  {
+   "claim": "Le tag réseau est un texte",
+   "url": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview",
+   "quote": "Network tags are character strings without access controls that can be added to virtual machine (VM) instances or instance templates."
+  },
+  {
+   "claim": "que tout éditeur de VM peut ajouter",
+   "url": "https://docs.cloud.google.com/architecture/best-practices-vpc-design",
+   "quote": "If you use network tags, remember that an instance administrator can change those tags."
+  },
+  {
+   "claim": "Le tag sécurisé est contrôlé par IAM",
+   "url": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview",
+   "quote": "IAM policies determine which IAM principals can manage and use secure tags"
+  }
+ ],
+ "faq/gcp-vpc/items/Un projet peut-il être dans deux périmètres ?": [
+  {
+   "claim": "Non, un seul",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "You can include a project in only one service perimeter."
+  },
+  {
+   "claim": "écris des règles d'entrée et de sortie",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "To allow communication across the perimeter boundary, set up ingress and egress rules."
+  }
+ ],
+ "faq/gcp-vpc/items/Un réseau VPC est-il régional ?": [
+  {
+   "claim": "Non, il est mondial",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "VPC networks, including their associated routes and firewall rules, are global resources."
+  },
+  {
+   "claim": "Le sous-réseau est régional et couvre toutes les zones de sa région",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "Because subnets are regional resources, instances can have their network interfaces associated with any subnet in the same region that contains their zones."
+  }
+ ],
+ "faq/gcp-vpc/items/VPC partagé ou peering ?": [
+  {
+   "claim": "Partagé : dans une organisation",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Shared VPC connects projects within the same organization."
+  },
+  {
+   "claim": "une équipe centrale gère un seul réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "A Shared VPC network is a VPC network defined in a host project and made available as a centrally shared network for eligible resources in service projects."
+  },
+  {
+   "claim": "Peering : deux réseaux, même entre organisations",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "Peered VPC networks can be in the same project, different projects of the same organization, or different projects of different organizations."
+  },
+  {
+   "claim": "deux réseaux gérés à part",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering doesn't exchange VPC firewall rules or firewall policies."
+  }
+ ],
+ "faq/gcp-vpc/items/À quoi sert un périmètre si IAM est bien réglé ?": [
+  {
+   "claim": "bloquer une copie vers l'extérieur par quelqu'un qui a le droit de lire",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Data cannot be copied to unauthorized resources outside the perimeter using service operations such as gcloud storage cp or bq mk."
+  },
+  {
+   "claim": "ou avec un compte volé",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "An enforced perimeter protects against data exfiltration risks, such as stolen credentials, misconfigured permissions, or malicious insiders that have access to the projects."
+  }
+ ],
+ "faq/gcp-vpc/numbers/Inutilisables dans la plage principale de chaque sous-réseau IPv4.": [
+  {
+   "claim": "4 adresses inutilisables dans la plage principale de chaque sous-réseau IPv4",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "Google Cloud uses the first two and last two IPv4 addresses in each subnet primary IPv4 address range to host the subnet."
+  }
+ ],
+ "faq/gcp-vpc/numbers/La MTU par défaut d'un réseau VPC, réglable jusqu'à 8 896.": [
+  {
+   "claim": "1 460 octets, la MTU par défaut d'un réseau VPC",
+   "url": "https://docs.cloud.google.com/vpc/docs/mtu",
+   "quote": "Virtual Private Cloud (VPC) networks use a default MTU of 1,460 bytes."
+  },
+  {
+   "claim": "réglable jusqu'à 8 896",
+   "url": "https://docs.cloud.google.com/vpc/docs/mtu",
+   "quote": "You can set a VPC network's MTU to any value between 1,300 bytes and 8,896 bytes (inclusive)."
+  }
+ ],
+ "faq/gcp-vpc/numbers/La plus petite plage possible pour un sous-réseau, soit 8 adresses.": [
+  {
+   "claim": "/29, la plus petite plage possible pour un sous-réseau, soit 8 adresses",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "The minimum primary or secondary range size is eight IPv4 addresses. In other words, the longest subnet mask that you can use is /29."
+  }
+ ],
+ "faq/gcp-vpc/numbers/La priorité d'une règle de pare-feu VPC : le plus petit nombre gagne, 1000 par défaut.": [
+  {
+   "claim": "0 à 65535, 1000 par défaut",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "Integer from 0 to 65535, inclusive; default 1000"
+  },
+  {
+   "claim": "le plus petit nombre gagne",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewalls",
+   "quote": "If the priority of the second rule is set to a number less than 1000, it has a higher priority, thus allowing traffic on TCP 80 for the webserver targets."
+  }
+ ],
+ "faq/gcp-vpc/numbers/Le bloc des réseaux en mode auto. Évite-le dans tes propres plages.": [
+  {
+   "claim": "10.128.0.0/9, le bloc des réseaux en mode auto",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "Automatically created subnets in auto mode VPC networks use IPv4 addresses from this block."
+  },
+  {
+   "claim": "Évite 10.128.0.0/9 dans tes propres plages",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "Avoid using IPv4 addresses from the 10.128.0.0/9 block for a subnet's primary or secondary IPv4 ranges."
+  }
+ ],
+ "faq/gcp-vpc/objects/Cloud NAT": [
+  {
+   "claim": "Laisse les VM sans IP externe sortir vers internet",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Public NAT lets Google Cloud resources that don't have external IPv4 addresses communicate with IPv4 destinations on the internet."
+  },
+  {
+   "claim": "sans rien laisser entrer",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "It doesn't allow unsolicited inbound connections."
+  },
+  {
+   "claim": "un service géré, sans VM au milieu",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "It's not based on proxy VMs or appliances."
+  },
+  {
+   "claim": "le débit ne dépend d'aucune machine à dimensionner",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "Cloud NAT does not reduce the network bandwidth per VM."
+  },
+  {
+   "claim": "La passerelle est régionale",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "You configure Cloud NAT by creating a Cloud NAT gateway in the region of the subnets that require NAT."
+  },
+  {
+   "claim": "Une adresse de sortie fixe permet à un partenaire de t'autoriser",
+   "url": "https://docs.cloud.google.com/nat/docs/overview",
+   "quote": "If you use manual NAT IP address assignment to configure a Cloud NAT gateway for Public NAT, you can confidently share a set of common external source IP addresses with a destination party."
+  },
+  {
+   "claim": "pour joindre Cloud Storage ou BigQuery, Private Google Access suffit",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "VM instances that only have internal IP addresses (no external IP addresses) can use Private Google Access."
+  }
+ ],
+ "faq/gcp-vpc/objects/Cloud NGFW Enterprise": [
+  {
+   "claim": "Le pare-feu qui inspecte le contenu et bloque les intrusions",
+   "url": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention",
+   "quote": "continuously monitors your Google Cloud workload traffic for any malicious activity and takes preemptive actions to prevent it."
+  },
+  {
+   "claim": "Le niveau Enterprise",
+   "url": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention",
+   "quote": "Intrusion detection and prevention service is offered as part of Cloud Next Generation Firewall Enterprise capabilities."
+  },
+  {
+   "claim": "ouvre les paquets, compare aux menaces connues",
+   "url": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention",
+   "quote": "The firewall endpoint scans the packets for configured threat signatures."
+  },
+  {
+   "claim": "Cloud IDS, qui détecte et alerte sans bloquer",
+   "url": "https://docs.cloud.google.com/intrusion-detection-system/docs/overview",
+   "quote": "Cloud IDS detects and alerts on threats, but it does not take action to prevent attacks or repair damage."
+  },
+  {
+   "claim": "Cloud Armor, contre les attaques web et DDoS",
+   "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+   "quote": "Use Cloud Armor security policies to help protect your applications and services from DDoS and other web-based attacks."
+  }
+ ],
+ "faq/gcp-vpc/objects/Cloud Router": [
+  {
+   "claim": "Échange les routes en BGP, pour VPN et Interconnect",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud Router works with Cloud Interconnect, Cloud VPN, and Router appliances to create dynamic routes in VPC networks based on BGP-received and custom learned routes."
+  },
+  {
+   "claim": "Quand tu ajoutes un sous-réseau, l'autre côté l'apprend sans rien changer à la main",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes",
+   "quote": "Cloud Router automatically updates subnet route advertisements whenever a subnet lifecycle activity occurs."
+  },
+  {
+   "claim": "Il ne transporte pas le trafic",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud Routers don't provide packet routing or forwarding capability."
+  },
+  {
+   "claim": "Cloud NAT s'y rattache aussi",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview",
+   "quote": "Cloud NAT relies on Cloud Routers for control plane capabilities, but not for BGP session management."
+  },
+  {
+   "claim": "Il est régional",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/how-to/create-router-vpc-network",
+   "quote": "Once created, you can't change the region, the associated VPC network, or the associated NCC Gateway spoke."
+  }
+ ],
+ "faq/gcp-vpc/objects/Connectivity Tests": [
+  {
+   "claim": "Dit si un paquet passerait d'un point à un autre",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview",
+   "quote": "Connectivity Tests simulates the expected forwarding path of a packet through your VPC network, Cloud VPN tunnels, or VLAN attachments."
+  },
+  {
+   "claim": "Il lit ta configuration",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview",
+   "quote": "Connectivity Tests is a diagnostics tool that lets you check connectivity between network endpoints by analyzing your network configuration and, in some cases, performing live data plane analysis."
+  },
+  {
+   "claim": "quelle règle le bloque",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview",
+   "quote": "Configuration analysis traces a packet through a finite sequence of steps until it's delivered or dropped"
+  },
+  {
+   "claim": "Firewall Insights, qui repère les règles trop larges",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/firewall-insights/concepts/overview",
+   "quote": "Firewall Insights identifies rules that it classifies as overly permissive."
+  },
+  {
+   "claim": "les règles inutiles",
+   "url": "https://docs.cloud.google.com/network-intelligence-center/docs/firewall-insights/concepts/overview",
+   "quote": "A shadowed rule shares attributes—such as IP address ranges—with other rules of higher or equal priority."
+  }
+ ],
+ "faq/gcp-vpc/objects/Direct VPC egress": [
+  {
+   "claim": "Donne à Cloud Run un accès direct à ton réseau VPC",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "Direct VPC egress allows your Cloud Run service to send traffic to a VPC network without a Serverless VPC Access connector."
+  },
+  {
+   "claim": "Google le conseille",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "Direct VPC egress brings enhanced infrastructure and simpler VPC egress configuration to Cloud Run, including the following advantages"
+  },
+  {
+   "claim": "des instances payées en permanence",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc",
+   "quote": "With Serverless VPC Access connectors, you pay for two types of charges: Compute (billed as Compute Engine VMs) and network egress (billed as traffic from VMs)."
+  },
+  {
+   "claim": "n'en réduit jamais le nombre seul",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-connectors",
+   "quote": "Serverless VPC Access connectors scale up automatically to meet traffic demand, but don't scale down."
+  },
+  {
+   "claim": "Cloud Run prend alors des adresses dans ton sous-réseau",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "Cloud Run allocates IP addresses from your subnet."
+  },
+  {
+   "claim": "prévois-en assez pour les pics",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
+   "quote": "In total, reserve at least 2X the number of IP addresses, plus a buffer to account for revision updates."
+  }
+ ],
+ "faq/gcp-vpc/objects/Mode personnalisé": [
+  {
+   "claim": "Tu crées toi-même les sous-réseaux et leurs plages",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "You decide which subnets to create in regions that you choose by using IP ranges that you specify."
+  },
+  {
+   "claim": "Le choix pour la production",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "We recommend that you use custom mode VPC networks in production."
+  },
+  {
+   "claim": "Le mode auto crée un sous-réseau dans chaque région, toujours avec les mêmes plages. Deux réseaux auto ne peuvent donc pas être reliés par peering ni par VPN",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "Because the subnets of every auto mode VPC network use the same predefined range of IP addresses, you can't connect auto mode VPC networks to one another by using VPC Network Peering or Cloud VPN."
+  },
+  {
+   "claim": "ils risquent de chevaucher ton réseau d'entreprise",
+   "url": "https://docs.cloud.google.com/architecture/best-practices-vpc-design",
+   "quote": "auto mode IP ranges might overlap when connected with your on-premises corporate networks."
+  },
+  {
+   "claim": "On passe de auto à personnalisé, jamais l'inverse",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "This is a one-way conversion; custom mode VPC networks cannot be changed to auto mode VPC networks."
+  },
+  {
+   "claim": "Le réseau default d'un nouveau projet est en mode auto",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "The default network is an auto mode VPC network with pre-populated IPv4 firewall rules."
+  }
+ ],
+ "faq/gcp-vpc/objects/Network Connectivity Center": [
+  {
+   "claim": "Un hub qui relie beaucoup de réseaux VPC et de sites",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "simplifies network connectivity among spoke resources that are connected to a central management resource called a hub."
+  },
+  {
+   "claim": "En maillage, tous se parlent",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies",
+   "quote": "With mesh topology, all spokes on the hub belong to a single spoke group."
+  },
+  {
+   "claim": "en étoile, les réseaux de bord ne parlent qu'au centre",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/connectivity-topologies",
+   "quote": "NCC prohibits routes in the edge spoke group route table that would provide connectivity among different spokes in the edge group."
+  },
+  {
+   "claim": "un passage entre des sites distants par le réseau de Google",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+   "quote": "Use a Google Cloud VPC network as an enterprise wide area network (WAN) to connect networks that are outside of Google Cloud."
+  }
+ ],
+ "faq/gcp-vpc/objects/Network Service Tiers": [
+  {
+   "claim": "Premium : le réseau de Google. Standard : internet ordinaire",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Premium Tier delivers traffic on Google's premium backbone, while Standard Tier uses regular ISP networks."
+  },
+  {
+   "claim": "moins cher",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "Standard Tier is priced lower than Premium Tier because traffic from systems on the internet is routed over transit (ISP) networks"
+  },
+  {
+   "claim": "le trafic d'un utilisateur entre dans le réseau de Google au plus près de lui",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "With Premium Tier, incoming traffic from systems on the internet enters Google's high-performance network at the PoP closest to the sending system."
+  },
+  {
+   "claim": "En Standard, il traverse les opérateurs d'internet jusqu'à la région",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "With Standard Tier, traffic sent to the load balancer traverses the internet until it reaches a transit peering point at the Google Cloud region that you have chosen for the load balancer."
+  },
+  {
+   "claim": "Une adresse IP mondiale exige Premium",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "All global external IP addresses must use Premium Tier."
+  },
+  {
+   "claim": "une application d'une seule région",
+   "url": "https://docs.cloud.google.com/network-tiers/docs/overview",
+   "quote": "You're deploying VM instances or using Cloud Storage that can all be within a single region."
+  }
+ ],
+ "faq/gcp-vpc/objects/Packet Mirroring": [
+  {
+   "claim": "Copie les paquets entiers d'une VM",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "Packet Mirroring captures all traffic and packet data, including payloads and headers."
+  },
+  {
+   "claim": "Contrairement aux journaux de flux, il donne le contenu et tout le trafic",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "It exports all traffic, not only the traffic between sampling periods."
+  },
+  {
+   "claim": "des machines placées derrière un répartiteur de charge interne",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "A collector destination is an instance group that is behind an internal load balancer."
+  },
+  {
+   "claim": "Il consomme de la bande passante sur la VM observée",
+   "url": "https://docs.cloud.google.com/vpc/docs/packet-mirroring",
+   "quote": "Mirroring traffic consumes bandwidth on the mirrored instance."
+  }
+ ],
+ "faq/gcp-vpc/objects/Plage IP d'alias": [
+  {
+   "claim": "Plusieurs adresses internes sur une même VM, une par conteneur ou service",
+   "url": "https://docs.cloud.google.com/vpc/docs/alias-ip",
+   "quote": "Using IP aliasing, you can configure multiple internal IP addresses, representing containers or applications hosted in a VM, without having to define a separate network interface."
+  },
+  {
+   "claim": "Elles viennent de la plage principale ou d'une plage secondaire du sous-réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/alias-ip",
+   "quote": "You can assign VM alias IP ranges from either the subnet's primary or secondary ranges."
+  },
+  {
+   "claim": "c'est un cluster « VPC-native »",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/alias-ips",
+   "quote": "A cluster where Pod IP addresses are natively routable within the VPC network without using custom static routes is called a VPC-native cluster."
+  },
+  {
+   "claim": "une plage secondaire trop petite bloque la croissance du cluster",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/alias-ips",
+   "quote": "Both node IP addresses and the size of the subnet's secondary IP address range for Pods limit the number of nodes that a cluster can support."
+  }
+ ],
+ "faq/gcp-vpc/objects/Politique de pare-feu hiérarchique": [
+  {
+   "claim": "Des règles posées sur l'organisation ou un dossier",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "You can assign hierarchical firewall policies to the organization as a whole or to individual folders."
+  },
+  {
+   "claim": "qu'un projet ne peut pas annuler. Elles sont lues avant celles du réseau",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "Lower-level rules cannot override a rule from a higher place in the resource hierarchy."
+  },
+  {
+   "claim": "L'action goto_next laisse la décision au niveau suivant",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "hierarchical firewall policy rules can delegate evaluation to lower-level policies or VPC network firewall rules with a goto_next action."
+  },
+  {
+   "claim": "créer la politique ne suffit pas, il faut l'associer à l'organisation ou au dossier",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "The rules defined in a firewall policy are not enforced until the policy is associated with a resource (an organization or a folder)."
+  }
+ ],
+ "faq/gcp-vpc/objects/Private Service Connect": [
+  {
+   "claim": "Une adresse de ton réseau qui mène à un service",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Private Service Connect endpoints are internal IP addresses in a consumer VPC network that can be directly accessed by clients in that network."
+  },
+  {
+   "claim": "Il mène aux API de Google, à un service géré ou au service d'une autre entreprise",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Private Service Connect can be used to access managed services that are owned by Google, third-party software as a service (SaaS) companies, or other teams within the consumer's own company."
+  },
+  {
+   "claim": "Le trafic est traduit : les plages peuvent se chevaucher",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Traffic between consumer and producers uses NAT so that no IP address coordination or other shared resource dependencies exist between the consumer and producer VPC networks."
+  },
+  {
+   "claim": "le client n'atteint que ce service, pas tout le réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Consumer traffic that accesses producer services is unidirectional and can only access the service IP address, rather than having access to an entire peered VPC network."
+  }
+ ],
+ "faq/gcp-vpc/objects/Private services access": [
+  {
+   "claim": "Relie ton réseau à celui de Google pour Cloud SQL, par peering",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "This private connection is established using a VPC Network Peering connection."
+  },
+  {
+   "claim": "Tu réserves une plage d'adresses",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "You allocate an IP address range in your VPC network. This allocated range is reserved exclusively for the service producer."
+  },
+  {
+   "claim": "Google y place les instances gérées",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "The IP address range for this subnet is selected from the allocated range that you provided."
+  },
+  {
+   "claim": "il n'est pas transitif",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "because VPC Network Peering isn't transitive, a private connection isn't available to peered VPC networks."
+  },
+  {
+   "claim": "la plage ne doit rien chevaucher",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-services-access",
+   "quote": "For routing between the two networks to work correctly, the two networks must use distinct IP address ranges."
+  },
+  {
+   "claim": "Private Google Access sert aux API",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-google-access",
+   "quote": "They can reach the external IP addresses of Google APIs and services."
+  },
+  {
+   "claim": "Private Service Connect aux deux",
+   "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+   "quote": "Both published services and Google APIs can be targets of Private Service Connect."
+  }
+ ],
+ "faq/gcp-vpc/objects/Périmètre VPC Service Controls": [
+  {
+   "claim": "Une frontière autour des API de tes projets, contre la fuite de données",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Service perimeters help reduce data exfiltration risks by controlling access based on context, such as identity and network origin."
+  },
+  {
+   "claim": "ne peut pas copier la table vers son projet personnel",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "Data cannot be copied to unauthorized resources outside the perimeter using service operations such as gcloud storage cp or bq mk."
+  },
+  {
+   "claim": "Des règles d'entrée et de sortie ouvrent les échanges voulus",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "To allow communication across the perimeter boundary, set up ingress and egress rules."
+  },
+  {
+   "claim": "Commence en mode essai, qui journalise sans bloquer",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters",
+   "quote": "In dry run mode, requests that violate the perimeter policy are not denied but only logged."
+  },
+  {
+   "claim": "ce n'est pas un pare-feu, il ne filtre pas le trafic entre VM",
+   "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+   "quote": "The perimeter works specifically with Google Cloud managed services."
+  }
+ ],
+ "faq/gcp-vpc/objects/Route": [
+  {
+   "claim": "La plus précise gagne",
+   "url": "https://docs.cloud.google.com/vpc/docs/routes",
+   "quote": "Google Cloud determines which applicable static or dynamic routes have the most specific destination that contains the destination IP address of the packet."
+  },
+  {
+   "claim": "Les routes de sous-réseau se créent seules",
+   "url": "https://docs.cloud.google.com/vpc/docs/routes",
+   "quote": "Created automatically for each subnet IP address range"
+  },
+  {
+   "claim": "Les routes dynamiques viennent de Cloud Router",
+   "url": "https://docs.cloud.google.com/vpc/docs/routes",
+   "quote": "Routes are added and removed automatically based on learned routes from Cloud Routers in your VPC network."
+  },
+  {
+   "claim": "par défaut, une route apprise n'est posée que dans la région du Cloud Router",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/learned-routes",
+   "quote": "Each region's dynamic route control plane only processes learned routes from the Cloud Router BGP tasks in its own region."
+  },
+  {
+   "claim": "par défaut",
+   "url": "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks",
+   "quote": "DYNAMIC_ROUTING_MODE: controls the behavior of Cloud Routers in the network. Can be either global or regional. The default is regional."
+  },
+  {
+   "claim": "Passe le réseau en routage dynamique mondial pour que toutes les régions joignent ton centre de données",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/learned-routes",
+   "quote": "Each region's dynamic route control plane also sends the best path for each prefix to the dynamic route control planes in all other regions used in the VPC network."
+  }
+ ],
+ "faq/gcp-vpc/objects/Réseau VPC": [
+  {
+   "claim": "Un réseau privé mondial : le réseau, ses routes et ses règles de pare-feu sont mondiaux",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "VPC networks, including their associated routes and firewall rules, are global resources."
+  },
+  {
+   "claim": "une VM à Paris et une à Tokyo se parlent en IP privée",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "The system-generated subnet routes define the paths for sending traffic among instances within the network by using internal IP addresses."
+  },
+  {
+   "claim": "Il appartient à un projet",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc",
+   "quote": "Projects can contain multiple VPC networks."
+  },
+  {
+   "claim": "Pour isoler production et développement, prends deux réseaux",
+   "url": "https://docs.cloud.google.com/architecture/security-foundations/networking",
+   "quote": "Use separate Shared VPC networks for each environment, with no network traffic directly allowed between environments."
+  }
+ ],
+ "faq/gcp-vpc/objects/Tag sécurisé": [
+  {
+   "claim": "Un tag réseau est un simple texte",
+   "url": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview",
+   "quote": "Network tags are character strings without access controls that can be added to virtual machine (VM) instances or instance templates."
+  },
+  {
+   "claim": "qui peut modifier une VM peut l'ajouter et ouvrir un accès",
+   "url": "https://docs.cloud.google.com/architecture/best-practices-vpc-design",
+   "quote": "If you use network tags, remember that an instance administrator can change those tags. This can circumvent security policy."
+  },
+  {
+   "claim": "Un tag sécurisé demande un rôle IAM",
+   "url": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview",
+   "quote": "IAM principals with the Tag User role (roles/resourcemanager.tagUser) can bind tag values to VM instances"
+  },
+  {
+   "claim": "Il s'utilise dans les politiques de pare-feu, pas dans les règles VPC classiques",
+   "url": "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview",
+   "quote": "VPC firewall rules don't support secure tags."
+  },
+  {
+   "claim": "Un compte de service peut aussi désigner les VM",
+   "url": "https://docs.cloud.google.com/firewall/docs/firewall-policies",
+   "quote": "However, you can restrict which VMs get a given rule by specifying target networks or target service accounts."
+  }
+ ],
+ "faq/gcp-vpc/objects/VPC Network Peering": [
+  {
+   "claim": "Relie deux réseaux, même entre deux organisations",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "Peered VPC networks can be in the same project, different projects of the same organization, or different projects of different organizations."
+  },
+  {
+   "claim": "en IP privée",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering provides internal IPv4 and IPv6 connectivity between pairs of VPC networks."
+  },
+  {
+   "claim": "Chaque réseau garde son administration et son pare-feu",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering doesn't exchange VPC firewall rules or firewall policies."
+  },
+  {
+   "claim": "Le débit et la latence sont ceux d'un seul réseau",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "has the same latency, throughput, and availability as traffic within the same VPC network."
+  },
+  {
+   "claim": "A relié à B et à C ne relie pas B à C",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "VPC Network Peering does not provide connectivity between net-b and net-c."
+  },
+  {
+   "claim": "les plages de sous-réseaux ne doivent pas se chevaucher",
+   "url": "https://docs.cloud.google.com/vpc/docs/vpc-peering",
+   "quote": "No subnet IP range can exactly match, contain, or fit within another subnet IP range in a peered VPC network."
+  }
+ ],
+ "faq/gcp-vpc/objects/VPC partagé": [
+  {
+   "claim": "Un réseau central, prêté à plusieurs projets de la même organisation",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Shared VPC connects projects within the same organization."
+  },
+  {
+   "claim": "Le projet hôte porte le réseau, les projets de service portent les ressources",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "The host project can then share selected subnets, including secondary ranges, with the service projects."
+  },
+  {
+   "claim": "le rôle Compute Network User, sur tout le projet hôte ou sur certains sous-réseaux",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "A Shared VPC Admin defines a Service Project Admin by granting an IAM principal the Network User (compute.networkUser) role to either the whole host project or select subnets of its Shared VPC networks."
+  },
+  {
+   "claim": "il ne marche pas entre deux organisations",
+   "url": "https://docs.cloud.google.com/vpc/docs/shared-vpc",
+   "quote": "Participating host and service projects cannot belong to different organizations."
+  }
+ ],
  "faq/hybride/architectures/Direct Connect chiffré": [
   {
    "claim": "Direct Connect ne chiffre pas par défaut",

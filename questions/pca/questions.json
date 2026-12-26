@@ -499,14 +499,14 @@
   "id": "p2-02",
   "domain": 2,
   "task": "2.1",
-  "topic": "Sorties d'une VM privée",
-  "stem": "A team runs a batch application on Compute Engine VMs in one region. A security policy forbids external IP addresses on the VMs. The application downloads packages from a public repository on the internet, and writes several terabytes of results to Cloud Storage each day. The company wants no traffic from the internet to be able to start a connection to the VMs, and does not want to operate any proxy server. Which two actions should you take? (Select TWO.)",
+  "topic": "Sorties et accès d'une VM privée",
+  "stem": "A team runs an ordering application on Compute Engine VMs in one region. A security policy forbids external IP addresses on the VMs. The application calls the API of a supplier on the internet, and the supplier only accepts requests from one IP address that the company declares in advance. Administrators must also open SSH sessions to the VMs from home, after a check of their Google identity. The company does not want to operate any proxy, bastion, or VPN. Which two actions should you take? (Select TWO.)",
   "options": [
    {
     "id": "a",
     "ok": true,
-    "text": "Create a Cloud NAT gateway in the region, and configure it to serve the subnet of the VMs so that they can reach the public repository.",
-    "why": "Cloud NAT donne une sortie vers internet sans IP externe et sans machine à gérer."
+    "text": "Create a Cloud NAT gateway in the region for the subnet of the VMs, and assign a reserved static external IP address to the gateway.",
+    "why": "Les VM sortent vers internet sans IP externe, toujours avec l'adresse déclarée au fournisseur."
    },
    {
     "id": "b",
@@ -517,30 +517,30 @@
    {
     "id": "c",
     "ok": false,
-    "text": "Create a VPC Service Controls perimeter around the project, and add an egress rule that allows the VMs to reach the public repository.",
-    "why": "Un périmètre protège les API de Google. Il n'ouvre pas de chemin vers internet."
+    "text": "Enable Private Google Access on the subnet, so that the VMs can reach the API of the supplier from their internal IP addresses.",
+    "why": "Private Google Access mène aux API de Google, pas à celles d'un fournisseur."
    },
    {
     "id": "d",
     "ok": true,
-    "text": "Enable Private Google Access on the subnet of the VMs, so that they can reach the Cloud Storage API from their internal IP addresses.",
-    "why": "Les VM sans IP externe joignent alors Cloud Storage par le réseau de Google."
+    "text": "Grant the IAP-secured Tunnel User role to the administrators, and allow SSH in the firewall from the IP range of Identity-Aware Proxy.",
+    "why": "IAP vérifie l'identité Google, puis transporte SSH vers la VM sans IP externe ni bastion."
    },
    {
     "id": "e",
     "ok": false,
-    "text": "Create a VPC Network Peering connection between the network of the VMs and the network of the Cloud Storage service, and export the custom routes.",
-    "why": "Cloud Storage n'est pas dans un réseau VPC : on ne peut pas s'y relier par peering."
+    "text": "Create a VPC firewall rule that allows SSH from any address, and ask the administrators to connect to the IP address of the Cloud NAT gateway.",
+    "why": "Cloud NAT ne laisse entrer aucune connexion : son adresse ne mène à aucune VM."
    }
   ],
   "clues": [
    "forbids external IP addresses",
-   "public repository on the internet",
-   "does not want to operate any proxy server"
+   "one IP address that the company declares",
+   "after a check of their Google identity"
   ],
-  "takeaway": "VM privée : Cloud NAT pour internet, Private Google Access pour les API de Google.",
-  "twist": "Et si la VM n'écrivait que dans Cloud Storage ? Private Google Access suffirait, sans Cloud NAT.",
-  "doc": "https://docs.cloud.google.com/vpc/docs/private-access-options"
+  "takeaway": "VM sans IP externe : Cloud NAT pour sortir, avec une adresse fixe si besoin, et IAP pour s'y connecter.",
+  "twist": "Et si la VM ne parlait qu'à Cloud Storage ? Private Google Access suffirait, sans Cloud NAT.",
+  "doc": "https://docs.cloud.google.com/nat/docs/overview"
  },
  {
   "id": "p3-07",
