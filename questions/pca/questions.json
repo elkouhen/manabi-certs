@@ -4613,7 +4613,7 @@
    "the latency changes"
   ],
   "takeaway": "Lien privé à haut débit vers un autre cloud, sans matériel : Cross-Cloud Interconnect.",
-  "twist": "Et pour 200 Mbps de trafic peu sensible ? Un HA VPN coûterait bien moins et serait prêt le jour même.",
+  "twist": "Et pour 200 Mbps de trafic peu sensible ? Un HA VPN coûterait bien moins et serait prêt bien plus vite.",
   "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/cci-overview",
   "topics": [
    "gcp-hyb"
@@ -4657,7 +4657,7 @@
    "no script to start"
   ],
   "takeaway": "Perte limitée à 15 minutes entre deux régions : bucket birégional et réplication turbo.",
-  "twist": "Et si quelques heures de perte étaient admises ? La réplication par défaut suffirait, sans le coût du mode turbo.",
+  "twist": "Et si 12 heures de perte étaient admises ? La réplication par défaut suffirait, sans le coût du mode turbo.",
   "doc": "https://docs.cloud.google.com/storage/docs/availability-durability",
   "topics": [
    "gcp-gcs"
@@ -4770,7 +4770,7 @@
     "id": "b",
     "ok": true,
     "text": "A maintenance window that repeats on the nights of the chosen days, and is long enough for an upgrade.",
-    "why": "GKE lance alors ses mises à jour automatiques seulement dans ces créneaux."
+    "why": "GKE lance alors ses mises à jour automatiques dans ces créneaux, sauf urgence comme une faille grave."
    },
    {
     "id": "c",
@@ -4820,7 +4820,7 @@
     "id": "b",
     "ok": false,
     "text": "A Cloud NAT gateway in the region, so that the requests of the API reach the database through a fixed address.",
-    "why": "Cloud NAT sert à sortir vers internet, pas à entrer dans le VPC."
+    "why": "Cloud NAT traduit des adresses pour ce qui est déjà dans le VPC ; il n'y fait pas entrer le service."
    },
    {
     "id": "c",
@@ -4841,7 +4841,7 @@
    "no extra machine to pay for"
   ],
   "takeaway": "Entrée et sortie sont deux réglages : pour joindre un VPC depuis Cloud Run, règle la sortie.",
-  "twist": "Et si la base était une instance Cloud SQL ? La connexion intégrée de Cloud Run fonctionnerait aussi, sans réglage de réseau.",
+  "twist": "Et si la base était une instance Cloud SQL ? Avec une adresse privée seulement, il faudrait la même sortie vers le VPC.",
   "doc": "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc",
   "topics": [
    "gcp-run",
@@ -5140,7 +5140,7 @@
     "id": "b",
     "ok": true,
     "text": "Slot reservations for each team, with a baseline for finance and a maximum size for the autoscaling.",
-    "why": "La finance garde sa capacité, et le maximum fixe le plafond de la dépense de calcul."
+    "why": "La finance garde sa capacité, et le maximum plafonne la dépense de calcul. La base demande l'édition Enterprise ou plus."
    },
    {
     "id": "c",
@@ -5286,7 +5286,7 @@
     "id": "d",
     "ok": true,
     "text": "Use Cloud Service Mesh, which handles mutual TLS, retries and timeouts outside the code of the services.",
-    "why": "Des proxys gèrent ces règles de la même façon pour tous, quel que soit le langage."
+    "why": "Des proxys gèrent ces règles pour tous les langages. Impose le mode strict : par défaut, le trafic en clair est encore accepté."
    }
   ],
   "clues": [
@@ -5319,7 +5319,7 @@
     "id": "b",
     "ok": true,
     "text": "Alerts from Personalized Service Health, for the projects and the services that the bank uses.",
-    "why": "Ces événements concernent tes projets, et l'alerte arrive par Cloud Monitoring comme les autres."
+    "why": "Ces événements concernent tes projets, et l'alerte arrive par Cloud Monitoring comme les autres, une fois l'API Service Health activée."
    },
    {
     "id": "c",
@@ -5375,7 +5375,7 @@
     "id": "d",
     "ok": true,
     "text": "Lower the number of connections of each instance, and set a maximum number of instances for the service.",
-    "why": "300 instances à dix connexions en demandent 3 000 ; ces deux réglages bornent le total."
+    "why": "300 instances à dix connexions en demandent 3 000 ; ces deux réglages ramènent le total sous la limite, avec une marge pour un bref dépassement."
    },
    {
     "id": "e",
