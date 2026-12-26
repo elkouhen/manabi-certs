@@ -455,6 +455,48 @@
   "doc": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
  },
  {
+  "id": "p3-16",
+  "domain": 3,
+  "task": "3.1",
+  "topic": "Un seul annuaire",
+  "stem": "EHR Healthcare gives its engineers access to Google Cloud. All of its users and groups are managed in Microsoft Active Directory, and this must not change. When a person leaves, the account is disabled in Active Directory the same day, and the access to Google Cloud must end too. The auditors refuse a second password and any shared account. Which solution should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a Google account by hand for each engineer, and send the list of the accounts to the auditors at the end of each quarter.",
+    "why": "Un second mot de passe, et des comptes oubliés après un départ."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one service account per team, and give its key to the engineers of the team through a shared Secret Manager secret.",
+    "why": "C'est un compte partagé : on ne saurait plus qui a fait quoi."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Synchronize the users and groups to Cloud Identity, use single sign-on with Active Directory, and give the IAM roles to groups.",
+    "why": "L'annuaire reste la seule source : un compte désactivé ne peut plus se connecter à Google Cloud."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replace Active Directory with Managed Microsoft AD in Google Cloud, and move all of the users of the company during one weekend.",
+    "why": "L'énoncé interdit de changer la gestion des utilisateurs, et cela ne donne pas de rôle IAM."
+   }
+  ],
+  "clues": [
+   "this must not change",
+   "access to Google Cloud must end too",
+   "refuse a second password"
+  ],
+  "takeaway": "Annuaire existant : synchronise les comptes, délègue la connexion, et donne les rôles à des groupes.",
+  "twist": "Et si l'entreprise ne voulait créer aucun compte Google ? Workforce Identity Federation donne l'accès sans synchronisation.",
+  "doc": "https://docs.cloud.google.com/architecture/identity/federating-gcp-with-active-directory-introduction",
+  "case": "ehr"
+ },
+ {
   "id": "p3-12",
   "domain": 3,
   "task": "3.1",
@@ -582,6 +624,48 @@
   "takeaway": "CMEK à grande échelle : Autokey pour créer, une contrainte d'organisation pour imposer.",
   "twist": "Et pour les buckets qui existent déjà ? Les objets déjà stockés ne changent pas, mais tout nouvel objet sans clé est refusé : donne une clé par défaut au bucket, puis réécris les anciens.",
   "doc": "https://docs.cloud.google.com/kms/docs/autokey-overview"
+ },
+ {
+  "id": "p3-17",
+  "domain": 3,
+  "task": "3.2",
+  "topic": "Rester dans les règles de l'Union",
+  "stem": "KnightMotives will process the data of European drivers in Google Cloud. The European data protection rules apply, and the company must be able to show that the data stays in the European Union. Forty teams create projects, and some developers often choose a region in the United States by habit. A control after the fact is not enough for the legal team. Which action should you take first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Set the resource location organization policy on the folder of the European projects, so that only regions of the Union are allowed.",
+    "why": "La création hors de l'Union échoue, pour chaque équipe et chaque futur projet du dossier."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Run a weekly query on Cloud Asset Inventory that lists the resources outside the Union, and ask the teams to delete them.",
+    "why": "Utile en contrôle, mais les données seraient déjà parties jusqu'à une semaine."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Encrypt all of the data with a customer-managed key that is stored in a European region, in a project of the security team.",
+    "why": "La clé reste en Europe, mais les données, elles, peuvent être créées ailleurs."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Add a page about the European rules to the training of the developers, with a short test at the end of each year.",
+    "why": "Bon complément, mais une habitude suffit encore à faire une erreur."
+   }
+  ],
+  "clues": [
+   "stays in the European Union",
+   "by habit",
+   "after the fact is not enough"
+  ],
+  "takeaway": "Lieu imposé : une contrainte de règle d'organisation empêche, un inventaire constate seulement.",
+  "twist": "Et s'il fallait aussi limiter l'accès du personnel d'assistance ? Assured Workloads ajoute ce contrôle à celui du lieu.",
+  "doc": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations",
+  "case": "knightmotives"
  },
  {
   "id": "p1-02",
@@ -1176,6 +1260,48 @@
   "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect"
  },
  {
+  "id": "p1-19",
+  "domain": 1,
+  "task": "1.3",
+  "topic": "Usines mal reliées",
+  "stem": "KnightMotives wants to connect six plants and its headquarters. Each plant already has a VPN tunnel or an Interconnect link to Google Cloud, in the region nearest to it. The plants must exchange production data with each other and with headquarters. The company does not want to buy private lines between the sites, and wants to add a new plant without changing the settings of the others. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Create a VPN tunnel between each pair of sites, and update the routers of all of the plants each time that a new plant opens.",
+    "why": "Vingt et un tunnels pour sept sites, et chaque nouvelle usine oblige à changer toutes les autres."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Create one VPC network for each of the plants, and connect all of these networks to each other with VPC Network Peering.",
+    "why": "Le peering n'est pas transitif : le trafic d'une usine ne traverse pas vers une autre."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Attach the VPN and Interconnect links to a Network Connectivity Center hub, with site-to-site data transfer turned on.",
+    "why": "Le réseau de Google relie les sites, et une nouvelle usine est une branche de plus."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Copy the production data to a Cloud Storage bucket each night, and ask the plants to download the files of the others in the morning.",
+    "why": "Les usines échangeraient avec un jour de retard, sans vrai réseau entre elles."
+   }
+  ],
+  "clues": [
+   "exchange production data with each other",
+   "private lines between the sites",
+   "without changing the settings of the others"
+  ],
+  "takeaway": "Relier des sites entre eux par Google Cloud : un hub Network Connectivity Center, une branche par site.",
+  "twist": "Et si seules les usines devaient joindre des applications dans le VPC ? Les liens existants suffiraient, sans échange entre sites.",
+  "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview",
+  "case": "knightmotives"
+ },
+ {
   "id": "p1-06",
   "domain": 1,
   "task": "1.3",
@@ -1469,6 +1595,48 @@
   "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
  },
  {
+  "id": "p2-13",
+  "domain": 2,
+  "task": "2.3",
+  "topic": "Des clusters qui se ressemblent",
+  "stem": "EHR Healthcare now runs its customer applications on GKE clusters in three regions, and on two clusters that stay in a colocation site for another year. Two recent outages came from settings that an engineer changed by hand on one cluster only. The company wants the same policies and base settings on the five clusters, a review before each change, and an automatic correction when a cluster differs. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Write a runbook that lists the settings of each cluster, and ask two engineers to check the clusters by hand every week.",
+    "why": "La main humaine est la cause des pannes ; elle n'en sera pas le remède."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Merge the five clusters into one large GKE cluster in one region, so that there is only one set of settings to maintain.",
+    "why": "Une région perdue arrêterait tout, et deux clusters doivent rester sur site."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Take a backup of the best cluster with Backup for GKE, and restore it on the four other clusters at the end of each month.",
+    "why": "Une restauration écrase les applications, et l'écart durerait jusqu'à un mois."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Register the five clusters in a fleet, and apply the settings and policies from a reviewed Git repository with Config Sync.",
+    "why": "Le dépôt fait foi pour tous les clusters, et tout écart est corrigé sans intervention."
+   }
+  ],
+  "clues": [
+   "changed by hand on one cluster only",
+   "the five clusters",
+   "automatic correction when a cluster differs"
+  ],
+  "takeaway": "Plusieurs clusters, même hors de Google Cloud : une flotte et Config Sync, avec Git comme référence.",
+  "twist": "Et pour refuser d'emblée une configuration interdite ? Policy Controller bloque la demande à l'entrée du cluster.",
+  "doc": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
+  "case": "ehr"
+ },
+ {
   "id": "p1-04",
   "domain": 1,
   "task": "1.2",
@@ -1742,7 +1910,7 @@
    {
     "id": "c",
     "ok": true,
-    "text": "Turn on startup CPU boost, and set a minimum of one instance with a scheduled job that sets it back to zero at closing time.",
+    "text": "Keep startup CPU boost on, and use two scheduled jobs that set the minimum to one instance at opening and to zero at closing.",
     "why": "Une instance attend pendant l'ouverture, le démarrage est accéléré, et la nuit revient à zéro."
    },
    {
@@ -1924,6 +2092,48 @@
   "takeaway": "Revenir à un ancien état : versions d'objets, toujours avec une règle qui les supprime un jour.",
   "twist": "Et contre un administrateur malveillant ? Une copie dans un autre projet, avec une rétention verrouillée.",
   "doc": "https://docs.cloud.google.com/storage/docs/object-versioning"
+ },
+ {
+  "id": "p1-18",
+  "domain": 1,
+  "task": "1.2",
+  "topic": "Médias qui dorment",
+  "stem": "Altostrat keeps its whole media library in Cloud Storage in the Standard class, and the volume doubles each year. A few files become popular again without warning, for example after a news event, and must then open at once. Nobody can predict which files. The team that manages the storage is small and does not want to maintain rules for each type of content. Which option best meets the needs of the company?",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Turn on Autoclass for the media buckets, with Archive as the terminal storage class for the files that nobody opens.",
+    "why": "Chaque fichier suit son usage réel, redevient Standard s'il est relu, et s'ouvre toujours en millisecondes."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Set a lifecycle rule that moves all of the files to the Archive class 30 days after their creation, whatever their use.",
+    "why": "Un fichier populaire resterait en Archive : chaque lecture serait facturée au prix fort."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the media files to a zonal Filestore instance, and mount the share on all of the nodes of the GKE clusters.",
+    "why": "Plus cher au gigaoctet, et moins disponible qu'un bucket."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Copy the files that are older than one year to the on-premises archive, and restore them when a user asks for them.",
+    "why": "Un fichier redevenu populaire n'ouvrirait plus aussitôt, et l'archive doit justement migrer."
+   }
+  ],
+  "clues": [
+   "become popular again without warning",
+   "Nobody can predict",
+   "does not want to maintain rules"
+  ],
+  "takeaway": "Usage imprévisible et peu d'exploitation : Autoclass. Âge et usage connus : règle de cycle de vie.",
+  "twist": "Et si tous les fichiers étaient oubliés après un an, sans exception ? Une règle de cycle de vie suffirait, sans frais de gestion par objet.",
+  "doc": "https://docs.cloud.google.com/storage/docs/autoclass",
+  "case": "altostrat"
  },
  {
   "id": "p1-10",
@@ -2260,6 +2470,48 @@
   "doc": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro"
  },
  {
+  "id": "p1-20",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Vendre des analyses, pas des conducteurs",
+  "stem": "KnightMotives wants to earn money from its driving data. An insurer and a city want to combine this data with their own to study accidents. The data is in BigQuery, in the European Union. The company was the victim of data breaches in the past, and must never reveal the trips of one driver. The partners must be able to write their own queries, and no copy of the data may leave the company. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Export the trips without the names of the drivers to a Cloud Storage bucket, and give each partner a signed URL to the files.",
+    "why": "Une copie sort, et un trajet du domicile au travail suffit à reconnaître quelqu'un."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give the partners the BigQuery Data Viewer role on the dataset, with a contract that forbids any search about one person.",
+    "why": "Un contrat ne bloque pas une requête : tout le détail serait lisible."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Send a monthly PDF report to the partners, written by an analyst from the aggregated figures of the previous month.",
+    "why": "Sans risque pour les conducteurs, mais les partenaires ne peuvent ni croiser ni interroger."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Share the tables in a BigQuery data clean room, with analysis rules that only return results for groups of enough drivers.",
+    "why": "Les partenaires croisent et interrogent sans copie, et une réponse trop fine n'est pas rendue."
+   }
+  ],
+  "clues": [
+   "combine this data with their own",
+   "never reveal the trips of one driver",
+   "no copy of the data may leave"
+  ],
+  "takeaway": "Croiser des données entre entreprises sans rien montrer du détail : une salle blanche de données.",
+  "twist": "Et si les partenaires étaient des équipes internes de confiance ? Une vue autorisée ou des règles par ligne suffiraient.",
+  "doc": "https://docs.cloud.google.com/bigquery/docs/data-clean-rooms",
+  "case": "knightmotives"
+ },
+ {
   "id": "p1-15",
   "domain": 1,
   "task": "1.3",
@@ -2342,6 +2594,48 @@
   "doc": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
  },
  {
+  "id": "p4-11",
+  "domain": 4,
+  "task": "4.1",
+  "topic": "Fichiers de nuit",
+  "stem": "Cymbal exchanges stock data with its warehouses in files that are sent over SFTP each night. A failed file is found in the morning by an employee, who sends it again by hand. During the day, the website sells products that are out of stock. The warehouse software can call a web address at each stock movement, but it will not be replaced this year. The company wants fresh stock data and fewer manual steps. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Send the same files every hour instead of every night, and hire a second employee to watch the transfers in the evening.",
+    "why": "Encore une heure de retard, et encore plus de travail à la main."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Move the SFTP server to a larger virtual machine in Google Cloud, and keep the rest of the process as it is today.",
+    "why": "Le serveur change de place, le retard et les reprises à la main restent."
+   },
+   {
+    "id": "c",
+    "ok": true,
+    "text": "Receive each movement on a Cloud Run endpoint, publish it to Pub/Sub, and update the stock with retries and a dead-letter topic.",
+    "why": "Le stock suit chaque mouvement, les échecs se rejouent seuls, et les cas perdus sont mis de côté avec une alerte."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Replace the warehouse software with a new product, and stop the sales on the website until the project is finished.",
+    "why": "L'énoncé exclut ce remplacement, et arrêter les ventes coûterait bien plus."
+   }
+  ],
+  "clues": [
+   "sent over SFTP each night",
+   "can call a web address at each stock movement",
+   "will not be replaced this year"
+  ],
+  "takeaway": "Moderniser autour d'un système que l'on garde : des événements à la place des fichiers de nuit.",
+  "twist": "Et si le logiciel ne savait produire que des fichiers ? L'arrivée du fichier dans Cloud Storage pourrait déclencher le traitement.",
+  "doc": "https://docs.cloud.google.com/pubsub/docs/overview",
+  "case": "cymbal"
+ },
+ {
   "id": "p1-17",
   "domain": 1,
   "task": "1.5",
@@ -2422,6 +2716,90 @@
   "takeaway": "Beaucoup de demandes et personne qui attend : traitement par lots, à moitié prix.",
   "twist": "Et si chaque nouveau commentaire devait être classé dès son arrivée ? Un appel en direct, à l'unité, avec un petit modèle.",
   "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference"
+ },
+ {
+  "id": "p1-21",
+  "domain": 1,
+  "task": "1.5",
+  "topic": "Fiches produit par l'IA",
+  "stem": "Cymbal receives photos and short texts from its suppliers for 30,000 new products per month. It wants to create the attributes and the descriptions with generative AI. In a first test, 4% of the results contained a wrong size or a wrong material, and some of them reached the website. The staff can review a part of the results, not all of them. The company wants no wrong product page online. Which design should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Publish the results at once, and correct a product page when a customer reports a mistake or returns the product.",
+    "why": "Le client servirait de contrôleur : c'est ce que l'entreprise refuse."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Validate each result against the catalog rules and the supplier data, keep it as a draft, and send the doubtful ones to staff for approval.",
+    "why": "Les contrôles automatiques trient, les personnes tranchent les doutes, et rien ne sort sans validation."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Tune the model on the current catalog until the test shows no mistake, then remove the review by the staff to save time.",
+    "why": "Un test sans erreur ne garantit rien pour les produits suivants."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the model to rate its own answers from one to ten, and publish all of the product pages that get at least a six.",
+    "why": "Un modèle peut être très sûr d'une réponse fausse."
+   }
+  ],
+  "clues": [
+   "some of them reached the website",
+   "review a part of the results",
+   "no wrong product page online"
+  ],
+  "takeaway": "IA et validation humaine : brouillon, contrôles automatiques, puis une personne sur les cas douteux.",
+  "twist": "Et pour savoir si la qualité s'améliore ? Garde les corrections du personnel : elles servent de jeu d'évaluation.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/models/evaluation",
+  "case": "cymbal"
+ },
+ {
+  "id": "p1-22",
+  "domain": 1,
+  "task": "1.1",
+  "topic": "Trouver un produit en une phrase",
+  "stem": "Customers of Cymbal search the catalog by product name, in relational databases. A search such as “a warm waterproof jacket for a child, for the mountains” returns nothing. The company wants relevant results for this type of request on the website and in the mobile application, and wants the results to improve with the purchases of the customers. It has few machine learning specialists, and the catalog grows quickly. What should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Add an index on the description column, and split the sentence of the customer into words for a query with LIKE.",
+    "why": "Les mots exacts ne suffisent pas : « chaud » ne trouve pas « polaire », et rien ne s'améliore seul."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Train a language model on TPUs with the catalog, and deploy it on GPU virtual machines behind the current application.",
+    "why": "Bien trop lourd pour une équipe sans spécialistes, et à refaire quand le catalogue change."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Move the catalog to Bigtable, and use the name of the product as the row key to make each search faster.",
+    "why": "Plus rapide, mais toujours par nom : la phrase du client ne trouverait rien."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Use the managed commerce search of Google Cloud, with the catalog and the events of the customers as its data.",
+    "why": "Il comprend l'intention, apprend des clics et des achats, et ne demande pas d'entraîner un modèle soi-même."
+   }
+  ],
+  "clues": [
+   "improve with the purchases of the customers",
+   "few machine learning specialists",
+   "returns nothing"
+  ],
+  "takeaway": "Recherche de produits qui apprend des achats, sans spécialiste : le service géré pour le commerce, autrefois Discovery AI.",
+  "twist": "Et pour chercher dans des documents internes ? Agent Search ou le moteur RAG, car il n'y a ni panier ni achat à apprendre.",
+  "doc": "https://docs.cloud.google.com/gemini-enterprise-cx/ai-commerce-search/overview",
+  "case": "cymbal"
  },
  {
   "id": "p6-09",
@@ -2592,6 +2970,48 @@
   "takeaway": "Contre une erreur humaine : retour à un instant précis. Contre l'oubli : une procédure écrite et répétée.",
   "twist": "Et contre la perte de la région ? Un réplica dans une autre région, ou des sauvegardes gardées ailleurs.",
   "doc": "https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/pitr"
+ },
+ {
+  "id": "p6-11",
+  "domain": 6,
+  "task": "6.2",
+  "topic": "Alertes ignorées",
+  "stem": "EHR Healthcare moved its first customer application to Google Cloud. The old monitoring tools still send about 200 emails per day, and the team ignores most of them. Last month, customers reported a failure one hour before the team noticed it. The company must meet its availability target, and wants the same method for all of the next applications. What should you put in place first?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Send the 200 alerts to a chat channel instead of the mailbox, and ask each member of the team to react to every message.",
+    "why": "Le bruit change de place, l'alerte utile reste noyée."
+   },
+   {
+    "id": "b",
+    "ok": true,
+    "text": "Define an SLO of 99.9% for each application, measure it at the load balancer, and page the on-call person when the budget burns fast.",
+    "why": "Une seule alerte, liée à ce que vivent les clients et à la promesse de l'entreprise, facile à répéter."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Install a second monitoring tool on each virtual machine, so that the team can compare its values with those of the first one.",
+    "why": "Un outil de plus ajoute des alertes à ignorer."
+   },
+   {
+    "id": "d",
+    "ok": false,
+    "text": "Ask the customers to report each failure in a web form, and measure the availability from the number of forms received.",
+    "why": "Les clients préviendraient encore avant l'équipe : c'est le problème de départ."
+   }
+  ],
+  "clues": [
+   "ignores most of them",
+   "one hour before the team noticed it",
+   "same method for all"
+  ],
+  "takeaway": "Le besoin « 99,9 % » du cas devient un objectif mesuré, et la seule raison de réveiller quelqu'un.",
+  "twist": "Et les 200 autres messages ? Beaucoup deviennent un tableau de bord ou un ticket ; les autres disparaissent.",
+  "doc": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate",
+  "case": "ehr"
  },
  {
   "id": "p5-02",
@@ -2808,7 +3228,55 @@
   ],
   "takeaway": "Un changement qui casse : nouvelle version à côté, date de fin annoncée, usage mesuré.",
   "twist": "Et si l'on ajoutait seulement un champ facultatif ? Pas de nouvelle version : les anciens clients l'ignorent.",
-  "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+  "doc": "https://docs.cloud.google.com/apis/design/versioning"
+ },
+ {
+  "id": "p5-10",
+  "domain": 5,
+  "task": "5.1",
+  "topic": "Une chaîne pour tous les clusters",
+  "stem": "Altostrat runs containers on GKE and on Kubernetes clusters that stay on premises. Each team builds its images on its own server, and copies them to the clusters with its own scripts. Nobody can say which version runs where. The company wants one pipeline for the two environments, an approval before production, and the proof that an image was built by this pipeline. Which two actions should you take? (Select TWO.)",
+  "options": [
+   {
+    "id": "a",
+    "ok": true,
+    "text": "Build all of the images with Cloud Build, store them in Artifact Registry, and generate the build provenance.",
+    "why": "Une seule fabrique, un seul registre, et une preuve signée de l'origine de chaque image."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Give each team a copy of the best script, and ask it to write the version of each deployment in a shared spreadsheet.",
+    "why": "Le tableau serait faux dès le premier oubli, et rien ne prouverait l'origine."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Rebuild the image on each cluster from the source code, so that each environment has an image made for it.",
+    "why": "Deux constructions peuvent donner deux images : on ne livrerait pas ce que l'on a testé."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Register the on-premises clusters in a fleet, and use Cloud Deploy to promote each release to the targets, with an approval.",
+    "why": "La même version passe d'une cible à l'autre, dans le cloud et sur site, et son histoire reste visible."
+   },
+   {
+    "id": "e",
+    "ok": false,
+    "text": "Allow the developers to deploy to production with kubectl from their laptops, with a log of the commands on a file server.",
+    "why": "Sans revue ni approbation, chacun suivrait encore son propre chemin."
+   }
+  ],
+  "clues": [
+   "stay on premises",
+   "which version runs where",
+   "proof that an image was built by this pipeline"
+  ],
+  "takeaway": "Une image construite une fois, promue partout, avec sa provenance : Cloud Build, Artifact Registry, Cloud Deploy.",
+  "twist": "Et pour refuser une image sans cette preuve ? Binary Authorization la bloque au moment du déploiement.",
+  "doc": "https://docs.cloud.google.com/deploy/docs/overview",
+  "case": "altostrat"
  },
  {
   "id": "p1-16",
@@ -3061,5 +3529,47 @@
   "takeaway": "Répartir la facture : labels imposés à la création et export détaillé dans BigQuery, dès le premier jour.",
   "twist": "Et pour les coûts communs, comme l'Interconnect ? Une règle écrite, par exemple au prorata de l'usage, évite la dispute.",
   "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+ },
+ {
+  "id": "p4-12",
+  "domain": 4,
+  "task": "4.2",
+  "topic": "L'IA à la bonne mesure",
+  "stem": "Altostrat wants to summarize its archive of 500,000 podcasts and add a chatbot for its users. The first estimate, with the largest model for every request, is four times the budget. The archive has no deadline. The chatbot must answer within a few seconds, and most of the questions are simple. The management repeats that reliability and cost control come first. Which plan should you recommend?",
+  "options": [
+   {
+    "id": "a",
+    "ok": false,
+    "text": "Buy enough Provisioned Throughput of the largest model for the archive and the chatbot, for the longest term available.",
+    "why": "Une capacité fixe au plus haut niveau : le budget serait dépassé, même sans trafic."
+   },
+   {
+    "id": "b",
+    "ok": false,
+    "text": "Remove the chatbot from the project, and spend the entire budget on the summaries of the archive with the largest model.",
+    "why": "Le cas demande justement une aide aux utilisateurs à toute heure."
+   },
+   {
+    "id": "c",
+    "ok": false,
+    "text": "Run both workloads on GPU virtual machines with an open model, with one machine for each of the languages of the archive.",
+    "why": "L'équipe aurait des machines à gérer et à payer, même au repos."
+   },
+   {
+    "id": "d",
+    "ok": true,
+    "text": "Process the archive with batch inference, give the chatbot a small model, and send only the hard questions to a larger one.",
+    "why": "Le différé profite du prix réduit, et chaque question paie seulement la taille qu'il lui faut."
+   }
+  ],
+  "clues": [
+   "The archive has no deadline",
+   "most of the questions are simple",
+   "four times the budget"
+  ],
+  "takeaway": "Deux leviers sur le coût de l'IA : le différé par lots, et le plus petit modèle qui réussit.",
+  "twist": "Et pour vérifier que le petit modèle suffit ? Compare les deux sur un même jeu de questions avant de choisir.",
+  "doc": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference",
+  "case": "altostrat"
  }
 ]

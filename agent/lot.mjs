@@ -21,6 +21,7 @@ const state = existsSync(stateFile) ? read(stateFile) : {}
 const en = { ...read(root, 'questions/en.json'), ...read(root, 'questions/pca/en.json') }
 const questions = ['d1', 'd2', 'd3', 'd4', 'd5', 'exam', 'pca/questions'].flatMap((f) => read(root, `questions/${f}.json`))
 const faq = entries({ ...read(root, 'questions/faq.json'), ...read(root, 'questions/pca/faq.json') }, en)
+const cases = read(root, 'questions/pca/cases.json')
 /** Les textes piégés : un fichier par certification. */
 const trials = { sap: read(root, 'agent/essai.json'), pca: read(root, 'agent/essai-pca.json') }
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
@@ -59,7 +60,7 @@ if (command === 'creer') {
     const lot = join(dir, `lot-${i + 1}`), part = queue.slice(i * size, (i + 1) * size)
     mkdirSync(lot, { recursive: true })
     write(onFaq ? part.map((x) => ({ ...x, questions_liees: neighbours(x) }))
-      : part.map(({ id, stem, options }) => ({ id, stem, options: options.map(({ id, text }) => ({ id, text })) })), lot, 'sujet.json')
+      : part.map(({ id, stem, options, case: study }) => ({ id, etude_de_cas: cases.find((c) => c.id === study), stem, options: options.map(({ id, text }) => ({ id, text })) })), lot, 'sujet.json')
     // Pas de traduction dans un essai : son désaccord avec un texte piégé vendrait la mèche.
     write(onFaq || trial ? part : part.map((q) => ({ ...q, anglais: explained(q) })), lot, '.corrige.json')
     console.log(lot)

@@ -51437,24 +51437,34 @@
  ],
  "p1-14": [
   {
-   "claim": "HA VPN sur Interconnect chiffre le trafic",
+   "claim": "HA VPN chiffre le trafic d'une connexion Dedicated Interconnect",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/ha-vpn-interconnect",
    "quote": "HA VPN over Cloud Interconnect lets you encrypt the traffic that traverses your Dedicated Interconnect or Partner Interconnect connections."
   },
   {
-   "claim": "Interconnect seul n'est pas chiffré",
+   "claim": "Interconnect n'est pas chiffré par défaut",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
    "quote": "Cloud Interconnect doesn't encrypt traffic by default."
   },
   {
-   "claim": "Un tunnel porte 1 à 3 Gbit/s : 200 Mbit/s passent, 80 Gbit/s demanderaient beaucoup de tunnels",
-   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/quotas",
-   "quote": "250,000 packets per second is roughly equivalent to 1 Gbps to 3 Gbps, depending on the average packet size within the tunnel."
+   "claim": "HA VPN seul passe par internet, chiffré, dès maintenant",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "quote": "The encrypted traffic traverses the public internet."
   },
   {
-   "claim": "MACsec existe sur les liens de 100 Gbit/s, donc pour 80 Gbit/s",
+   "claim": "Un tunnel suffit pour 200 Mbps ; 80 Gbit/s demanderaient beaucoup de tunnels",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "250,000 packets per second is equivalent to between 1 Gbps and 3 Gbps of bandwidth"
+  },
+  {
+   "claim": "MACsec chiffre le lien, y compris au débit de 80 Gbit/s sur un circuit de 100 Gbit/s",
    "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/macsec-overview",
-   "quote": "MACsec for Cloud Interconnect is supported on all Cloud Interconnect 100‑Gbps and 400‑Gbps connections, regardless of location."
+   "quote": "MACsec for Cloud Interconnect is available for 10‑Gbps, 100‑Gbps, and 400‑Gbps circuits."
+  },
+  {
+   "claim": "Direct Peering mène aux services exposés par des adresses publiques",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/direct-peering/direct-peering",
+   "quote": "including Google Cloud products that can be exposed through one or more public IP addresses"
   }
  ],
  "p1-15": [
@@ -51665,6 +51675,116 @@
    "claim": "La zone de transfert envoie les questions vers les serveurs du site",
    "url": "https://docs.cloud.google.com/dns/docs/zones/zones-overview",
    "quote": "located in your VPC network, or in an on-premises network connected to your VPC network by Cloud VPN or Cloud Interconnect"
+  }
+ ],
+ "p2-08": [
+  {
+   "claim": "Les lots coûtent moitié moins",
+   "url": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference",
+   "quote": "Batch processing is offered at a 50% discounted rate compared to real-time inference, making it ideal for large-scale, non-urgent tasks."
+  },
+  {
+   "claim": "Les lots évitent la limite par minute",
+   "url": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference",
+   "quote": "There are no predefined quota limits on your usage."
+  },
+  {
+   "claim": "Le résultat arrive avant la fin de la semaine prochaine",
+   "url": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference",
+   "quote": "Most jobs complete within 24 hours after it starts running (not counting the queue time)."
+  },
+  {
+   "claim": "La source peut être BigQuery",
+   "url": "https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference",
+   "quote": "Create a batch job with BigQuery"
+  },
+  {
+   "claim": "Le débit réservé vise le direct",
+   "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/overview",
+   "quote": "You are building real-time generative AI production applications, such as chatbots and agents."
+  }
+ ],
+ "p2-09": [
+  {
+   "claim": "La plage principale s'agrandit sans interrompre le trafic",
+   "url": "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks",
+   "quote": "During expansion, traffic within the subnet is not interrupted."
+  },
+  {
+   "claim": "Un sous-réseau ne rétrécit jamais",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "the primary IPv4 range for the subnet can be expanded but not replaced or shrunk"
+  },
+  {
+   "claim": "Un sous-réseau utilisé ne se supprime pas",
+   "url": "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks",
+   "quote": "Before you can delete a subnet, you must delete all resources that use it."
+  },
+  {
+   "claim": "Une plage secondaire sert seulement aux adresses d'alias",
+   "url": "https://docs.cloud.google.com/vpc/docs/subnets",
+   "quote": "which can only be used by alias IP ranges"
+  },
+  {
+   "claim": "On peut ajouter une plage de pods au cluster",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/multi-pod-cidr",
+   "quote": "you can configure a cluster to use additional Pod IPv4 address ranges"
+  }
+ ],
+ "p2-10": [
+  {
+   "claim": "Une image personnalisée est plus efficace que le script de démarrage",
+   "url": "https://docs.cloud.google.com/solutions/image-management-best-practices",
+   "quote": "a more efficient method is to create a new custom image with your configuration incorporated into the public image"
+  },
+  {
+   "claim": "La machine est prête plus vite",
+   "url": "https://docs.cloud.google.com/solutions/image-management-best-practices",
+   "quote": "Shorter time from boot to application readiness."
+  },
+  {
+   "claim": "L'image personnalisée sert à créer les VM",
+   "url": "https://docs.cloud.google.com/compute/docs/images/create-custom",
+   "quote": "use these images to create virtual machine (VM) instances"
+  }
+ ],
+ "p2-11": [
+  {
+   "claim": "Chaque remplacement garde l'ancienne version",
+   "url": "https://docs.cloud.google.com/storage/docs/object-versioning",
+   "quote": "Cloud Storage retains a noncurrent object version each time you replace or delete a live object version"
+  },
+  {
+   "claim": "La règle supprime une version 60 jours après son remplacement",
+   "url": "https://docs.cloud.google.com/storage/docs/lifecycle",
+   "quote": "The condition is satisfied when the specified number of days have passed since the object became noncurrent, either because the live version was deleted or replaced."
+  },
+  {
+   "claim": "Une rétention empêche de remplacer un fichier",
+   "url": "https://docs.cloud.google.com/storage/docs/bucket-lock",
+   "quote": "objects in the bucket can only be deleted or replaced once their age is greater than the retention period"
+  },
+  {
+   "claim": "Autoclass change seulement la classe",
+   "url": "https://docs.cloud.google.com/storage/docs/autoclass",
+   "quote": "The Autoclass feature automatically transitions objects in your bucket to appropriate storage classes based on each object's access pattern."
+  }
+ ],
+ "p2-12": [
+  {
+   "claim": "Un module Terraform réutilisable porte la norme commune",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure",
+   "quote": "These recommendations apply to reusable Terraform modules and to root configurations."
+  },
+  {
+   "claim": "Tout changement passe par une revue dans le dépôt",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/deployment-methodology",
+   "quote": "We recommend that you enforce a pull request (PR) process into your Git system so that any code that is merged to a persistent branch has an approved PR."
+  },
+  {
+   "claim": "Une contrainte d'organisation empêche le réseau par défaut",
+   "url": "https://docs.cloud.google.com/resource-manager/docs/organization-policy/org-policy-constraints",
+   "quote": "This boolean constraint skips the creation of the default network and related resources during Google Cloud Platform Project resource creation where this constraint is enforced."
   }
  ],
  "p3-01": [
@@ -51948,6 +52068,38 @@
    "quote": "anyone with permission to the BigQuery table can access the data, even if they don't have direct access to the Cloud KMS key"
   }
  ],
+ "p3-14": [
+  {
+   "claim": "Autokey crée des clés au niveau HSM, à la demande",
+   "url": "https://docs.cloud.google.com/kms/docs/autokey-overview",
+   "quote": "can now trigger Multi-tenant Cloud HSM key creation on-demand"
+  },
+  {
+   "claim": "Les droits sur la clé sont accordés automatiquement",
+   "url": "https://docs.cloud.google.com/kms/docs/autokey-overview",
+   "quote": "Service accounts that use the keys to encrypt and decrypt resources are created and granted Identity and Access Management (IAM) roles when needed."
+  },
+  {
+   "claim": "La rotation est incluse dans les pratiques suivies par Autokey",
+   "url": "https://docs.cloud.google.com/kms/docs/autokey-overview",
+   "quote": "including the Multi-tenant Cloud HSM protection level, separation of duties, key rotation, location, and key specificity"
+  },
+  {
+   "claim": "La contrainte refuse une table BigQuery créée sans clé",
+   "url": "https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption",
+   "quote": "If set, this organization policy causes all resource creation requests without a specified Cloud KMS key to fail."
+  },
+  {
+   "claim": "La contrainte refuse les nouveaux buckets et les nouveaux objets sans clé",
+   "url": "https://docs.cloud.google.com/storage/docs/org-policy-constraints",
+   "quote": "Require new and rewritten objects to be encrypted using customer-managed encryption keys, and require new buckets to set a Cloud KMS key as the default encryption key."
+  },
+  {
+   "claim": "Une clé mondiale ne convient pas à un bucket régional",
+   "url": "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys",
+   "quote": "You must create the Cloud KMS key ring in the same location as the data you intend to encrypt."
+  }
+ ],
  "p3-15": [
   {
    "claim": "Chaque groupe ne voit que les lignes de son pays",
@@ -52095,6 +52247,121 @@
    "quote": "After you create a DR plan, test it regularly, noting any issues that come up and adjusting your plan accordingly."
   }
  ],
+ "p4-06": [
+  {
+   "claim": "Les recommandations réduisent la taille des machines peu utilisées",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/apply-machine-type-recommendations-for-instances",
+   "quote": "If your instance has had low CPU utilization most of the time, Compute Engine recommends a machine type with fewer virtual CPUs."
+  },
+  {
+   "claim": "Les VM de test s'arrêtent selon un horaire",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop",
+   "quote": "Instance schedules let you start and stop virtual machine (VM) instances automatically."
+  },
+  {
+   "claim": "Une VM Spot peut être arrêtée à tout moment",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Compute Engine can preempt Spot VMs at any time to reclaim resources"
+  },
+  {
+   "claim": "Les engagements flexibles ne couvrent pas les VM Spot",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You can't use your compute flexible commitments for Spot VMs or preemptible VMs."
+  },
+  {
+   "claim": "Les engagements sur les ressources ne les couvrent pas non plus",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "Resource-based CUDs don't apply to preemptible VM instances, N1 shared-core machine types, or extended memory."
+  },
+  {
+   "claim": "Un engagement flexible suit un changement de type de machine",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "compute flexible CUDs eliminate the need to restrict your commitments to a single project, region, or machine configuration"
+  }
+ ],
+ "p4-07": [
+  {
+   "claim": "L'export détaillé descend à la ressource",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery",
+   "quote": "The detailed export schema includes everything in the standard usage cost data plus resource-level cost data, like a virtual machine or SSD that generates service usage."
+  },
+  {
+   "claim": "Activé tard, il ne remonte qu'au mois précédent au mieux",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery",
+   "quote": "the dataset includes Google Cloud billing data incurred from the start of the previous month from when you first enabled the export"
+  },
+  {
+   "claim": "Le label de la ressource figure dans la facture exportée",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/detailed-usage",
+   "quote": "the key portion of the key-value pair that comprises the label on the Google Cloud resource where the usage occurred"
+  },
+  {
+   "claim": "Un projet n'a qu'un seul compte de facturation à la fois",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/project-owners/overview",
+   "quote": "a project is linked only to one billing account at a time"
+  },
+  {
+   "claim": "Un budget avertit d'un seuil",
+   "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets",
+   "quote": "you set budget alert threshold rules that are used to trigger email notifications"
+  }
+ ],
+ "p4-08": [
+  {
+   "claim": "Cloud Build lance les tests automatiquement",
+   "url": "https://docs.cloud.google.com/build/docs/overview",
+   "quote": "You can configure builds to fetch dependencies, run unit tests, static analyses, and integration tests"
+  },
+  {
+   "claim": "À chaque changement de code",
+   "url": "https://docs.cloud.google.com/build/docs/overview",
+   "quote": "create an automated continuous integration/continuous delivery (CI/CD) workflow that starts new builds in response to code changes"
+  },
+  {
+   "claim": "Un canary ne touche qu'une partie des clients",
+   "url": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+   "quote": "splits traffic between an already-deployed version and a new version, rolling it out to a subset of users before rolling out fully"
+  },
+  {
+   "claim": "Cloud Deploy revient à la version précédente",
+   "url": "https://docs.cloud.google.com/deploy/docs/roll-back",
+   "quote": "When you roll back a target, Cloud Deploy creates a new rollout resource based on a previous release."
+  }
+ ],
+ "p4-09": [
+  {
+   "claim": "PITR perd moins que les 15 minutes permises",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/restore",
+   "quote": "PITR typically offers a recovery point objective (RPO) of five minutes or less."
+  },
+  {
+   "claim": "On restaure à un instant précis",
+   "url": "https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/pitr",
+   "quote": "PITR lets you restore the instance to a specific point-in-time."
+  },
+  {
+   "claim": "Le réplica copie aussi l'erreur",
+   "url": "https://docs.cloud.google.com/sql/docs/postgres/replication",
+   "quote": "Data and other changes on the primary instance are asynchronously replicated and applied to the read replica."
+  },
+  {
+   "claim": "La procédure doit être testée régulièrement",
+   "url": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+   "quote": "After you create a DR plan, test it regularly, noting any issues that come up and adjusting your plan accordingly."
+  }
+ ],
+ "p4-10": [
+  {
+   "claim": "La formation de l'équipe fait partie de la migration",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
+   "quote": "which naturally means deeper, more comprehensive, and more consistent training for your teams"
+  },
+  {
+   "claim": "Google propose de développer les compétences des équipes",
+   "url": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
+   "quote": "Google Cloud Consulting can provide training in fields based on your team's needs."
+  }
+ ],
  "p5-01": [
   {
    "claim": "Token Creator permet l'impersonation",
@@ -52144,26 +52411,163 @@
    "quote": "Apigee offers high performance API proxies to create a consistent, reliable interface for your backend services."
   }
  ],
- "p5-04": [
+ "p5-03": [
   {
-   "claim": "Google donne le même ordre de grandeur : 300 To à 100 Mbit/s en 9 mois",
-   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
-   "quote": "With a typical network bandwidth of 100 Mbps, 300 terabytes of data takes about 9 months to upload."
+   "claim": "Infrastructure Manager est géré par Google",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "As a managed Infrastructure as Code (IaC) service, Infra Manager helps you define, deploy, and maintain cloud infrastructure consistently across environments."
   },
   {
-   "claim": "Le délai du boîtier tient dans deux mois",
+   "claim": "Il déploie depuis un dépôt Git",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "You can deploy Terraform configurations (also called blueprints) from Cloud Storage buckets, Git repositories, or local directories."
+  },
+  {
+   "claim": "L'état est gardé par le service",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/state-file",
+   "quote": "Infrastructure Manager creates a Terraform state file for each deployment and revision."
+  },
+  {
+   "claim": "Deployment Manager n'a plus de support depuis 2026",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "Cloud Deployment Manager reached end of support on March 31, 2026."
+  }
+ ],
+ "p5-04": [
+  {
+   "claim": "300 To au plus par boîtier, chiffrés",
+   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/specifications",
+   "quote": "Maximum of 300 TB of encrypted data."
+  },
+  {
+   "claim": "Capture en moins de 25 jours, puis 10 jours ouvrés : dans les deux mois",
    "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
    "quote": "you can receive the appliance and capture 300 terabytes of data in under 25 days"
   },
   {
-   "claim": "On peut commander plusieurs boîtiers pour 400 To",
-   "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
-   "quote": "You can scale your transfers by ordering multiple appliances to increase your transfer speed."
-  },
-  {
-   "claim": "Les données du boîtier sont chiffrées",
+   "claim": "Les données sont chiffrées pendant le déplacement",
    "url": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview",
    "quote": "Your data is encrypted with industry-standard encryption to keep it safe."
+  },
+  {
+   "claim": "Storage Transfer Service copie depuis Amazon S3",
+   "url": "https://docs.cloud.google.com/storage-transfer/docs/overview",
+   "quote": "Transfer data seamlessly between cloud providers and on-premises environments."
+  }
+ ],
+ "p5-05": [
+  {
+   "claim": "Émulateur Pub/Sub en local, via gcloud",
+   "url": "https://docs.cloud.google.com/pubsub/docs/emulator",
+   "quote": "you can use the Pub/Sub emulator, which provides local emulation of the production Pub/Sub service"
+  },
+  {
+   "claim": "Émulateur Firestore en local, avec les bibliothèques clientes",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/emulator",
+   "quote": "The Google Cloud CLI provides a local, in-memory emulator for Firestore that you can use to test your application."
+  },
+  {
+   "claim": "L'émulateur ne vérifie pas les droits IAM",
+   "url": "https://docs.cloud.google.com/pubsub/docs/emulator",
+   "quote": "UpdateTopic and UpdateSnapshot RPCs are not supported. IAM operations are not supported."
+  },
+  {
+   "claim": "L'émulateur n'applique pas toutes les limites",
+   "url": "https://docs.cloud.google.com/firestore/native/docs/emulator",
+   "quote": "The emulator does not enforce all limits enforced in production."
+  }
+ ],
+ "p5-06": [
+  {
+   "claim": "Deux versions coexistent pendant la transition",
+   "url": "https://docs.cloud.google.com/apis/design/versioning",
+   "quote": "Different versions of the same API must be able to work at the same time within a single client application for a reasonable transition period."
+  },
+  {
+   "claim": "La fin de l'ancienne version est annoncée à l'avance",
+   "url": "https://docs.cloud.google.com/apis/design/versioning",
+   "quote": "An older version must go through a reasonable, well-communicated deprecation period before being shut down."
+  },
+  {
+   "claim": "Une évolution compatible ne demande pas de nouvelle version",
+   "url": "https://docs.cloud.google.com/apis/design/versioning",
+   "quote": "major versions are updated in place with minor/patch equivalent changes, and users receive new functionality without migration"
+  },
+  {
+   "claim": "Apigee mesure l'usage par application cliente",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/analytics/analytics-services-overview",
+   "quote": "A few steps are required to let Apigee figure out which developers and which developer apps are calling your API proxies."
+  }
+ ],
+ "p5-07": [
+  {
+   "claim": "Database Migration Service convertit le schéma et le code",
+   "url": "https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/scenario-overview",
+   "quote": "you can convert your Oracle database schema, tables, and code objects to PostgreSQL syntax, and then migrate data from your Oracle databases to Cloud SQL for PostgreSQL"
+  },
+  {
+   "claim": "Les changements sont copiés en continu",
+   "url": "https://docs.cloud.google.com/database-migration/docs/oracle-to-postgresql/scenario-overview",
+   "quote": "Database Migration Service keeps monitoring your source databases for changes, and then continuously replicates them on the destination instance"
+  },
+  {
+   "claim": "L'arrêt se limite au passage final",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "Doing the switch when the source and destination are in sync gives you minimal downtime."
+  },
+  {
+   "claim": "Oracle et PostgreSQL sont des moteurs différents",
+   "url": "https://docs.cloud.google.com/database-migration/docs/overview",
+   "quote": "the database technology of the source and destination are different"
+  }
+ ],
+ "p5-08": [
+  {
+   "claim": "Le 429 se retente avec un délai exponentiel et un hasard",
+   "url": "https://docs.cloud.google.com/storage/docs/retry-strategy",
+   "quote": "This strategy progressively increases the wait time between retries and adds a random element to prevent retries from overwhelming the service."
+  },
+  {
+   "claim": "Cloud Tasks borne le débit, reprises comprises",
+   "url": "https://docs.cloud.google.com/tasks/docs/configuring-queues",
+   "quote": "The rate limit determines the maximum steady-state rate at which tasks can be dispatched by an active queue, regardless of whether the dispatch is a first task attempt or a retry."
+  },
+  {
+   "claim": "La limite s'applique au projet et touche tous ses programmes",
+   "url": "https://docs.cloud.google.com/docs/quotas/overview",
+   "quote": "Within a Google Cloud project, quotas are shared across all applications and IP addresses."
+  },
+  {
+   "claim": "Contourner un quota est interdit",
+   "url": "https://cloud.google.com/terms",
+   "quote": "to circumvent Service-specific usage limits or quotas"
+  }
+ ],
+ "p5-09": [
+  {
+   "claim": "Le minimum d'instances garde une instance prête",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/min-instances",
+   "quote": "With minimum instances set, Cloud Run keeps at least the number of minimum instances running, even if they're not processing requests."
+  },
+  {
+   "claim": "À zéro, rien n'est facturé au repos la nuit",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/min-instances",
+   "quote": "If min instances is set to 0, you are not billed when instances are idle."
+  },
+  {
+   "claim": "Startup CPU boost accélère le démarrage d'une application Java",
+   "url": "https://docs.cloud.google.com/run/docs/tips/java",
+   "quote": "You can enable startup CPU boost to temporarily increase CPU allocation during instance startup in order to reduce startup latency."
+  },
+  {
+   "claim": "Une tâche planifiée peut changer le nombre d'instances selon l'heure",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/services/manual-scaling",
+   "quote": "we use Cloud Scheduler to schedule two jobs, each of which invokes the Cloud Run Admin API to scale the number of instances"
+  },
+  {
+   "claim": "Le maximum est une limite de coût, pas une réserve",
+   "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances",
+   "quote": "The maximum instances setting lets you establish a cost-safety limit to manage cost."
   }
  ],
  "p6-01": [
