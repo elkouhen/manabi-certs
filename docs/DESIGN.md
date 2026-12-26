@@ -36,8 +36,8 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 
 ## Écrans
 
-- **Moins de 60 rem** : une colonne, navigation en bas.
-- **À partir de 60 rem** : navigation dans une barre de verre en haut, la même que sur mobile, accueil et listes sur deux colonnes, énoncé à gauche et réponses à droite. Toutes les pages partagent la même largeur et le même bord gauche ; un texte seul s'arrête à 40 rem. Le choix de la certification est dans la barre, et le ciel de l'accueil devient un bandeau.
+- **Moins de 60 rem** : une colonne, navigation collée au bord bas de l'écran.
+- **À partir de 60 rem** : navigation dans une barre de verre en haut, accueil et listes sur deux colonnes, énoncé à gauche et réponses à droite. Toutes les pages partagent la même largeur et le même bord gauche ; un texte seul s'arrête à 40 rem. Le choix de la certification est dans la barre, et le ciel de l'accueil devient un bandeau.
 - **Clavier** : A à E (ou 1 à 5) choisit, Entrée valide puis passe à la suite. Entrée ne rend jamais un examen.
 
 ## Contrôle
