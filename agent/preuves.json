@@ -19025,6 +19025,678 @@
    "quote": "For example, you can create separate prod and test reservations so test jobs don't compete with production queries"
   }
  ],
+ "faq/gcp-cicd/architectures/API ouverte aux partenaires": [
+  {
+   "claim": "Limite le débit et mesure l'usage.",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+   "quote": "The proxy layer gives you granular control over security, rate limiting, quotas, analytics, and more for all of your services."
+  },
+  {
+   "claim": "Traduit les formats.",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+   "quote": "allow you to add security, traffic management, data mediation, extensions, and other features to the API proxy layer"
+  },
+  {
+   "claim": "Vérifie la clé.",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/monetization/overview",
+   "quote": "VerifyAPIKey policy or the VerifyAccessToken operation of the OAuth2 policy"
+  }
+ ],
+ "faq/gcp-cicd/architectures/Chaîne de livraison sûre": [
+  {
+   "claim": "Une seule image, la même du test à la production.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "To ensure that the container image you tested is the container image you deploy, it's best to build once and promote along your environments."
+  },
+  {
+   "claim": "Une approbation avant la production.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "you might want to require approval for promotion into a production target"
+  },
+  {
+   "claim": "L'image est analysée.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/overview",
+   "quote": "Manage container metadata and scan for container vulnerabilities with Artifact Analysis."
+  }
+ ],
+ "faq/gcp-cicd/architectures/Infrastructure en code": [
+  {
+   "claim": "Personne ne change la production à la main.",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/operation-best-practices",
+   "quote": "we recommend that changes to foundation resources are managed through version-controlled IaC that is deployed by the foundation pipeline"
+  },
+  {
+   "claim": "Le plan se relit.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/operations",
+   "quote": "Always generate a plan first for Terraform executions."
+  },
+  {
+   "claim": "Infrastructure Manager lit Git.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "You can deploy Terraform configurations (also called blueprints) from Cloud Storage buckets, Git repositories, or local directories."
+  }
+ ],
+ "faq/gcp-cicd/intro": [
+  {
+   "claim": "Du code à la production sans gestes à la main.",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "CI/CD pipelines automate the building, testing, and deployment stages, which enables faster and more frequent releases with improved quality control."
+  },
+  {
+   "claim": "L'infrastructure décrite dans des fichiers.",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "You can define and manage cloud infrastructure declaratively by using tools like Terraform."
+  }
+ ],
+ "faq/gcp-cicd/items/Apigee ou API Gateway ?": [
+  {
+   "claim": "API Gateway pour protéger quelques services.",
+   "url": "https://cloud.google.com/blog/products/application-modernization/choosing-between-apigee-api-gateway-and-cloud-endpoints",
+   "quote": "where the developer audiences consuming the APIs don’t require a developer portal"
+  },
+  {
+   "claim": "Apigee pour des partenaires ou une API vendue.",
+   "url": "https://cloud.google.com/blog/products/application-modernization/choosing-between-apigee-api-gateway-and-cloud-endpoints",
+   "quote": "Apigee’s multiple developer portal offerings, API productization and monetization capabilities streamline this process significantly"
+  }
+ ],
+ "faq/gcp-cicd/items/Canari, blue-green ou progressif ?": [
+  {
+   "claim": "Progressif : on met à jour peu à peu.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "You update a subset of running application instances instead of updating all the running application instances at one time."
+  },
+  {
+   "claim": "Blue-green : l'ancien ensemble reste là pour revenir.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "You deploy an additional parallel set of instances to your existing production instances with an upgraded version of your application."
+  },
+  {
+   "claim": "Canari : juger sur une part des utilisateurs.",
+   "url": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+   "quote": "rolling it out to a subset of users before rolling out fully"
+  }
+ ],
+ "faq/gcp-cicd/items/Cloud Build ou Cloud Deploy ?": [
+  {
+   "claim": "Build construit et teste.",
+   "url": "https://docs.cloud.google.com/build/docs/overview",
+   "quote": "execute a build to your specifications, and produce artifacts such as Docker containers or Java archives"
+  },
+  {
+   "claim": "Deploy fait passer la version d'un environnement à l'autre.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "automates delivery of your applications to a series of target environments in a defined promotion sequence"
+  },
+  {
+   "claim": "On les enchaîne.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "You can add a call to Cloud Deploy to create a release and invoke your delivery pipeline."
+  }
+ ],
+ "faq/gcp-cicd/items/Comment créer un projet conforme en quelques minutes ?": [
+  {
+   "claim": "Des projets créés par du code commun.",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/deployment-methodology",
+   "quote": "The infrastructure pipeline deploys projects and infrastructure that are used by workloads, such as VM instances or databases."
+  }
+ ],
+ "faq/gcp-cicd/items/Comment livrer depuis GitHub sans clé ?": [
+  {
+   "claim": "GitHub présente son jeton, Google rend un accès court.",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you can let workflows in that repository use their GitHub OIDC token to obtain short-lived Google Cloud credentials"
+  },
+  {
+   "claim": "Il faut limiter l'accès.",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you must use an attribute condition that restricts access to tokens issued by your GitHub organization"
+  }
+ ],
+ "faq/gcp-cicd/items/Comment moderniser un système ancien sans le toucher ?": [
+  {
+   "claim": "Une façade laisse changer ce qui est derrière.",
+   "url": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+   "quote": "Maintaining a consistent API interface allows API producers to implement backend service changes without disruption to API consumers."
+  }
+ ],
+ "faq/gcp-cicd/items/Comment n'admettre que des images de notre chaîne ?": [
+  {
+   "claim": "Provenance créée par Cloud Build.",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+   "quote": "Cloud Build, which produces attestations and provenance that Binary Authorization can use for enforcement and monitoring."
+  },
+  {
+   "claim": "Une règle Binary Authorization n'admet que ces images.",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/deploy-cloud-build",
+   "quote": "Images that fail verification are disallowed from being deployed"
+  },
+  {
+   "claim": "Sur Cloud Run aussi.",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+   "quote": "Cloud Run: runs containerized applications on a fully managed serverless platform."
+  }
+ ],
+ "faq/gcp-cicd/items/Comment revenir vite en arrière ?": [
+  {
+   "claim": "Renvoyer le trafic vers l'ancienne version.",
+   "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+   "quote": "This feature lets you rollback to a previous revision, gradually deploy a revision, and split traffic between multiple revisions."
+  },
+  {
+   "claim": "La base doit rester compatible avec la version précédente.",
+   "url": "https://cloud.google.com/architecture/deploy-dotnet-applications",
+   "quote": "this requires that each iteration of changes to database schemas has to be backward compatible to at least the previous version"
+  }
+ ],
+ "faq/gcp-cicd/items/Comment tester un changement d'infrastructure ?": [
+  {
+   "claim": "Un plan relu avant d'appliquer.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/operations",
+   "quote": "After an infrastructure owner approves it, execute the plan."
+  },
+  {
+   "claim": "Essayer sur de vraies ressources.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/testing",
+   "quote": "fully testing infrastructure code requires deploying real cloud resources to minimize the risk of production failures"
+  },
+  {
+   "claim": "Le même code avec d'autres variables.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/root-modules",
+   "quote": "In service modules, hard-code common inputs and only require environment-specific inputs as variables."
+  }
+ ],
+ "faq/gcp-cicd/items/Infrastructure Manager livre-t-il les applications ?": [
+  {
+   "claim": "Infrastructure Manager ne livre pas les applications.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "Infra Manager isn't an application deployment tool, and it doesn't manage the deployment of applications onto your resources."
+  },
+  {
+   "claim": "Cloud Deploy livre les applications.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "For application lifecycle management and continuous delivery, consider using Google Cloud products such as App Lifecycle Manager, Cloud Build, and Cloud Deploy"
+  }
+ ],
+ "faq/gcp-cicd/items/L'étiquette latest est-elle sûre ?": [
+  {
+   "claim": "L'étiquette peut changer de contenu.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-container-images",
+   "quote": "tags are mutable references, which means the image referenced by a tag can change"
+  },
+  {
+   "claim": "L'empreinte désigne une seule image.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-container-images",
+   "quote": "A container image digest uniquely and immutably identifies a container image."
+  }
+ ],
+ "faq/gcp-cicd/items/Où ranger une image de conteneur ?": [
+  {
+   "claim": "Artifact Registry remplace Container Registry.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry",
+   "quote": "Artifact Registry is the recommended replacement for Container Registry."
+  }
+ ],
+ "faq/gcp-cicd/items/Peut-on encore utiliser Deployment Manager ?": [
+  {
+   "claim": "Plus de support depuis avril 2026.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "As of April 1, 2026, Deployment Manager is not supported on Google Cloud."
+  },
+  {
+   "claim": "On peut encore gérer l'existant.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "you can continue to use the service to manage, migrate, or delete existing resources"
+  }
+ ],
+ "faq/gcp-cicd/items/Pool par défaut ou pool privé ?": [
+  {
+   "claim": "Par défaut : accès à l'internet public.",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "the build runs in a secure, hosted environment with access to the public internet"
+  },
+  {
+   "claim": "Privé pour joindre ton réseau.",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "including the ability to access resources in a private network"
+  }
+ ],
+ "faq/gcp-cicd/items/Pourquoi ne pas reconstruire l'image pour la production ?": [
+  {
+   "claim": "La nouvelle image pourrait être différente.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "Rebuilding can introduce minor differences across code branches."
+  },
+  {
+   "claim": "Une seule image, la même du test à la production.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "To ensure that the container image you tested is the container image you deploy, it's best to build once and promote along your environments."
+  }
+ ],
+ "faq/gcp-cicd/items/Que contient l'état Terraform ?": [
+  {
+   "claim": "Le lien entre le code et les ressources réelles.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/operations",
+   "quote": "The Terraform state file is critical for maintaining the mapping between Terraform configuration and Google Cloud resources."
+  },
+  {
+   "claim": "Il peut contenir des secrets.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/security",
+   "quote": "It also separates the state and all the potentially sensitive information from version control."
+  }
+ ],
+ "faq/gcp-cicd/items/Que tester avant de livrer ?": [
+  {
+   "claim": "Unités, intégration et charge.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "These tests should include unit, functional, integration, and load or performance testing."
+  },
+  {
+   "claim": "La restauration des données.",
+   "url": "https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures",
+   "quote": "you must periodically run tests that include regional failovers, release rollbacks, and data restoration from backups"
+  }
+ ],
+ "faq/gcp-cicd/items/Quelle différence entre CI et CD ?": [
+  {
+   "claim": "CI : chaque changement est construit et testé.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "The pipeline involves steps to validate those changes such as linting, testing, and building."
+  },
+  {
+   "claim": "CD : la version validée est livrée.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "CD operates on the artifact produced by CI pipelines."
+  },
+  {
+   "claim": "Avec ou sans approbation.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "you might want to require approval for promotion into a production target"
+  }
+ ],
+ "faq/gcp-cicd/items/Qui doit pouvoir écrire en production ?": [
+  {
+   "claim": "La chaîne de livraison écrit en production.",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/operation-best-practices",
+   "quote": "we recommend that changes to foundation resources are managed through version-controlled IaC that is deployed by the foundation pipeline"
+  },
+  {
+   "claim": "Un accès court et tracé pour les personnes.",
+   "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+   "quote": "to control just-in-time temporary privilege elevation for select principals, and to view audit logs afterwards"
+  },
+  {
+   "claim": "Un accès d'urgence, à part.",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/operation-best-practices",
+   "quote": "We recommend that you plan for breakglass accounts (sometimes called firecall or emergency accounts) that have highly privileged access to your environment in case of an emergency"
+  }
+ ],
+ "faq/gcp-cicd/items/Terraform ou Config Connector ?": [
+  {
+   "claim": "Terraform en général.",
+   "url": "https://docs.cloud.google.com/docs/terraform/iac-overview",
+   "quote": "In general, to configure and manage Google Cloud infrastructure using code, use the Terraform provider for Google Cloud."
+  },
+  {
+   "claim": "Config Connector si tout passe par Kubernetes.",
+   "url": "https://docs.cloud.google.com/config-connector/docs/overview",
+   "quote": "lets you manage Google Cloud resources through Kubernetes"
+  }
+ ],
+ "faq/gcp-cicd/numbers/Ce que demande un déploiement blue-green : l'ancien reste prêt pour le retour.": [
+  {
+   "claim": "Blue-green : 2 environnements, un second ensemble à côté de l'ancien.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "You deploy an additional parallel set of instances to your existing production instances with an upgraded version of your application."
+  }
+ ],
+ "faq/gcp-cicd/numbers/La fin du support de Deployment Manager. Passe à Terraform.": [
+  {
+   "claim": "La fin du support de Deployment Manager : mars 2026.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "Cloud Deployment Manager reached end of support on March 31, 2026."
+  },
+  {
+   "claim": "Passe à Terraform.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "Infra Manager leverages Terraform to create infrastructure deployments using infrastructure as code (IaC)."
+  }
+ ],
+ "faq/gcp-cicd/numbers/La même du test à la production. On ne reconstruit pas entre les deux.": [
+  {
+   "claim": "1 image, la même du test à la production, sans reconstruire.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/best-practices-continuous-integration-delivery-kubernetes",
+   "quote": "To ensure that the container image you tested is the container image you deploy, it's best to build once and promote along your environments."
+  }
+ ],
+ "faq/gcp-cicd/numbers/Le chemin habituel d'une version : développement, préproduction, production.": [
+  {
+   "claim": "3 passages : développement, préproduction, production.",
+   "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+   "quote": "automates the process of deploying applications to various environments, such as testing, staging, and production"
+  }
+ ],
+ "faq/gcp-cicd/numbers/Le nombre de clés de compte de service à donner à GitHub. La fédération les remplace.": [
+  {
+   "claim": "0 clé à donner à GitHub, la fédération les remplace.",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "This approach helps you avoid the maintenance overhead and security risks of managing service account keys."
+  },
+  {
+   "claim": "GitHub est accepté.",
+   "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+   "quote": "you can let workflows in that repository use their GitHub OIDC token to obtain short-lived Google Cloud credentials"
+  }
+ ],
+ "faq/gcp-cicd/objects/App Hub": [
+  {
+   "claim": "Regroupe des ressources de plusieurs projets en une application.",
+   "url": "https://docs.cloud.google.com/app-hub/docs/overview",
+   "quote": "Group scattered Google Cloud resources from one or more projects into logical App Hub applications."
+  },
+  {
+   "claim": "De quoi elle est faite, et qui en est responsable.",
+   "url": "https://docs.cloud.google.com/app-hub/docs/overview",
+   "quote": "This feature helps developers and operators visualize application architecture, identify owners, and resolve issues."
+  }
+ ],
+ "faq/gcp-cicd/objects/Artifact Registry": [
+  {
+   "claim": "Artifact Registry remplace Container Registry.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry",
+   "quote": "Artifact Registry is the recommended replacement for Container Registry."
+  },
+  {
+   "claim": "Cherche les failles.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/overview",
+   "quote": "Manage container metadata and scan for container vulnerabilities with Artifact Analysis."
+  },
+  {
+   "claim": "Droits par dépôt.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/overview",
+   "quote": "Group images by team or development stage and control access at the repository level."
+  },
+  {
+   "claim": "Une règle de nettoyage efface les vieilles images.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/repositories/cleanup-policy",
+   "quote": "Artifact Registry cleanup policies let you automate artifact retention and removal across your repositories."
+  },
+  {
+   "claim": "L'étiquette peut changer de contenu.",
+   "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-container-images",
+   "quote": "tags are mutable references, which means the image referenced by a tag can change"
+  }
+ ],
+ "faq/gcp-cicd/objects/Cloud Build": [
+  {
+   "claim": "Chaque étape est un conteneur.",
+   "url": "https://docs.cloud.google.com/build/docs/overview",
+   "quote": "where each build step is run in a Docker container"
+  },
+  {
+   "claim": "Un déclencheur le lance à chaque changement.",
+   "url": "https://docs.cloud.google.com/build/docs/automating-builds/create-manage-triggers",
+   "quote": "A Cloud Build trigger automatically starts a build whenever you make any changes to your source code."
+  },
+  {
+   "claim": "Sans serveur.",
+   "url": "https://cloud.google.com/build",
+   "quote": "Build, test, and deploy on our serverless CI/CD platform."
+  },
+  {
+   "claim": "Un compte de service aux droits réduits.",
+   "url": "https://docs.cloud.google.com/build/docs/cloud-build-service-account",
+   "quote": "we recommend creating your own service account to execute builds on your behalf"
+  }
+ ],
+ "faq/gcp-cicd/objects/Cloud Deploy": [
+  {
+   "claim": "Passe d'un environnement au suivant, dans l'ordre.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "automates delivery of your applications to a series of target environments in a defined promotion sequence"
+  },
+  {
+   "claim": "Livre sur GKE et Cloud Run.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "Cloud Deploy deploys to Cloud Run and Google Kubernetes Engine, including GKE attached clusters"
+  },
+  {
+   "claim": "Une approbation avant la production.",
+   "url": "https://docs.cloud.google.com/deploy/docs/overview",
+   "quote": "you might want to require approval for promotion into a production target"
+  },
+  {
+   "claim": "Fait un canari.",
+   "url": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+   "quote": "With an automated canary deployment (for service networking, gateway api or Cloud Run), you configure Cloud Deploy with a series of percentages"
+  },
+  {
+   "claim": "Revient en arrière.",
+   "url": "https://docs.cloud.google.com/deploy/docs/roll-back",
+   "quote": "By default, the rollback uses the last release with a successful rollout to the indicated target"
+  }
+ ],
+ "faq/gcp-cicd/objects/Config Connector": [
+  {
+   "claim": "Crée des ressources Google Cloud depuis Kubernetes.",
+   "url": "https://docs.cloud.google.com/config-connector/docs/overview",
+   "quote": "allow Kubernetes to create and manage Google Cloud resources when you configure and apply Objects to your cluster"
+  },
+  {
+   "claim": "Corrige les écarts.",
+   "url": "https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation",
+   "quote": "If you want Config Connector to reconcile a resource more frequently to correct drifts sooner, you can set the annotation with a small value."
+  },
+  {
+   "claim": "Terraform pour le reste.",
+   "url": "https://docs.cloud.google.com/docs/terraform/iac-overview",
+   "quote": "In general, to configure and manage Google Cloud infrastructure using code, use the Terraform provider for Google Cloud."
+  }
+ ],
+ "faq/gcp-cicd/objects/Deployment Manager (arrêté)": [
+  {
+   "claim": "Son support s'est arrêté en mars 2026.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "Cloud Deployment Manager reached end of support on March 31, 2026."
+  },
+  {
+   "claim": "Pas pour du neuf.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "We don't support the use of Deployment Manager by new customers or organizations."
+  },
+  {
+   "claim": "Convertir les modèles en Terraform.",
+   "url": "https://docs.cloud.google.com/deployment-manager/docs/deprecations",
+   "quote": "Learn Terraform's HCL language and convert existing DM configurations."
+  },
+  {
+   "claim": "Importer les ressources existantes.",
+   "url": "https://docs.cloud.google.com/docs/terraform/understanding-apis-and-terraform",
+   "quote": "When you import a resource, Terraform generates a state entry for it, allowing you to manage its lifecycle (updates, deletion) using your Terraform configuration."
+  }
+ ],
+ "faq/gcp-cicd/objects/Drapeau de fonctionnalité": [
+  {
+   "claim": "On coupe une fonction sans redéployer.",
+   "url": "https://docs.cloud.google.com/app-lifecycle-manager/flags/flags-overview",
+   "quote": "let you dynamically control feature availability and runtime behavior in your applications without redeploying code or modifying infrastructure"
+  }
+ ],
+ "faq/gcp-cicd/objects/Déploiement canari": [
+  {
+   "claim": "La nouvelle version reçoit d'abord une part du trafic.",
+   "url": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+   "quote": "splits traffic between an already-deployed version and a new version, rolling it out to a subset of users before rolling out fully"
+  },
+  {
+   "claim": "La base doit rester compatible avec la version précédente.",
+   "url": "https://cloud.google.com/architecture/deploy-dotnet-applications",
+   "quote": "this requires that each iteration of changes to database schemas has to be backward compatible to at least the previous version"
+  }
+ ],
+ "faq/gcp-cicd/objects/Dépôt distant": [
+  {
+   "claim": "Copie de paquets de Docker Hub ou PyPI.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview",
+   "quote": "let you cache and serve artifacts from external sources, such as Docker Hub, Maven Central, and PyPI"
+  },
+  {
+   "claim": "Si la source tombe, les constructions continuent.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview",
+   "quote": "Cached artifacts are also still available if the external public repository is offline due to an outage or other issue."
+  },
+  {
+   "claim": "Les paquets sont aussi analysés.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/overview",
+   "quote": "so that you have greater control over them and can scan them for vulnerabilities"
+  },
+  {
+   "claim": "Un dépôt virtuel réunit le tout, avec un ordre de priorité.",
+   "url": "https://docs.cloud.google.com/artifact-registry/docs/overview",
+   "quote": "Virtual repositories to group remote and private repositories behind a single endpoint. Set a priority on each repository to control search order"
+  }
+ ],
+ "faq/gcp-cicd/objects/Infrastructure Manager": [
+  {
+   "claim": "Exécute Terraform pour toi.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "As a managed Infrastructure as Code (IaC) service, Infra Manager helps you define, deploy, and maintain cloud infrastructure consistently across environments."
+  },
+  {
+   "claim": "Garde l'état et l'historique.",
+   "url": "https://cloud.google.com/infrastructure-manager/docs/state-file",
+   "quote": "Infrastructure Manager creates a Terraform state file for each deployment and revision."
+  },
+  {
+   "claim": "Avec un compte de service.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/configure-service-account",
+   "quote": "configure a service account that Infra Manager uses to run Terraform"
+  },
+  {
+   "claim": "Infrastructure Manager ne livre pas les applications.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "Infra Manager isn't an application deployment tool, and it doesn't manage the deployment of applications onto your resources."
+  }
+ ],
+ "faq/gcp-cicd/objects/Migration de base compatible": [
+  {
+   "claim": "La base doit rester compatible avec la version précédente.",
+   "url": "https://cloud.google.com/architecture/deploy-dotnet-applications",
+   "quote": "this requires that each iteration of changes to database schemas has to be backward compatible to at least the previous version"
+  }
+ ],
+ "faq/gcp-cicd/objects/Pool privé Cloud Build": [
+  {
+   "claim": "Des machines reliées à ton réseau.",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "you can create a private VPC peering connection between your VPC network and the service producer network"
+  },
+  {
+   "claim": "Le pool par défaut n'a pas accès au réseau privé.",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview",
+   "quote": "The default pool has limits on how much you can customize the environment, particularly around private network access."
+  },
+  {
+   "claim": "Avec un périmètre VPC Service Controls.",
+   "url": "https://docs.cloud.google.com/build/docs/private-pools/using-vpc-service-controls",
+   "quote": "This page shows how to use VPC Service Controls with Cloud Build private pools to add additional security to your builds."
+  }
+ ],
+ "faq/gcp-cicd/objects/Provenance de construction": [
+  {
+   "claim": "Quelle image, quel code, quelle construction.",
+   "url": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance",
+   "quote": "Provenance metadata includes details such as the digests of the built images, the input source locations, the build arguments, and the build duration."
+  },
+  {
+   "claim": "Une preuve signée.",
+   "url": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance",
+   "quote": "The signatures that are automatically included in Cloud Build provenance help you verify the build service that executed a build."
+  },
+  {
+   "claim": "Binary Authorization peut l'exiger.",
+   "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+   "quote": "Cloud Build, which produces attestations and provenance that Binary Authorization can use for enforcement and monitoring."
+  },
+  {
+   "claim": "Au sens de SLSA.",
+   "url": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance",
+   "quote": "Cloud Build supports the generation of build provenance that meets Supply-chain Levels for Software Artifacts (SLSA) level 3 assurance"
+  }
+ ],
+ "faq/gcp-cicd/objects/Terraform": [
+  {
+   "claim": "Le plan montre ce qui va changer.",
+   "url": "https://docs.cloud.google.com/docs/terraform/terraform-overview",
+   "quote": "Terraform lets you generate an execution plan that shows what Terraform will do when you apply your configuration."
+  },
+  {
+   "claim": "L'état dans Cloud Storage, hors de Git.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/security",
+   "quote": "This approach locks the state to allow for collaboration as a team. It also separates the state and all the potentially sensitive information from version control."
+  },
+  {
+   "claim": "Avec versions.",
+   "url": "https://docs.cloud.google.com/docs/terraform/resource-management/store-state",
+   "quote": "has Object Versioning enabled to keep the history of your deployments"
+  },
+  {
+   "claim": "Un dossier et un état par environnement.",
+   "url": "https://docs.cloud.google.com/docs/terraform/best-practices/root-modules",
+   "quote": "an environments directory that contains the root configurations for each environment"
+  }
+ ],
+ "faq/gcp-cicd/objects/Version d'API": [
+  {
+   "claim": "Un ajout ne demande pas de nouvelle version.",
+   "url": "https://docs.cloud.google.com/apigee/docs/apihub/versions-intro",
+   "quote": "the producer may choose not to create a new version of the API"
+  },
+  {
+   "claim": "Un changement qui casse, si.",
+   "url": "https://cloud.google.com/discover/what-is-rest-api",
+   "quote": "When you need to make breaking changes to an API, introduce a new version."
+  },
+  {
+   "claim": "Les anciens clients gardent l'ancienne version.",
+   "url": "https://cloud.google.com/discover/what-is-rest-api",
+   "quote": "This allows existing clients to continue using the old version while new clients can adopt the new one."
+  }
+ ],
+ "faq/gcp-cicd/objects/Vérification après livraison": [
+  {
+   "claim": "Lance un test juste après la livraison.",
+   "url": "https://docs.cloud.google.com/deploy/docs/verify-deployment",
+   "quote": "you configure Cloud Deploy to run those tests after deployment finishes"
+  },
+  {
+   "claim": "Un échec est marqué.",
+   "url": "https://docs.cloud.google.com/deploy/docs/verify-deployment",
+   "quote": "A non-zero exit code indicates failure."
+  },
+  {
+   "claim": "L'échec peut déclencher le retour.",
+   "url": "https://docs.cloud.google.com/deploy/docs/automation-rules",
+   "quote": "this rule can then automatically roll back the target to the last successful release"
+  }
+ ],
+ "faq/gcp-cicd/objects/Écart de configuration": [
+  {
+   "claim": "Terraform montre l'écart dans son plan.",
+   "url": "https://docs.cloud.google.com/docs/terraform/terraform-overview",
+   "quote": "Terraform lets you generate an execution plan that shows what Terraform will do when you apply your configuration."
+  },
+  {
+   "claim": "Un accès d'urgence, à part.",
+   "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations/operation-best-practices",
+   "quote": "We recommend that you plan for breakglass accounts (sometimes called firecall or emergency accounts) that have highly privileged access to your environment in case of an emergency"
+  },
+  {
+   "claim": "Le code reste la référence.",
+   "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+   "quote": "This means that the configuration describes the end state of your infrastructure."
+  }
+ ],
  "faq/gcp-cost/architectures/Baisser la facture dans le bon ordre": [
   {
    "claim": "Un ou trois ans (1 ou 3 ans)",
