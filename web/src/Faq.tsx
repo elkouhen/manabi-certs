@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Topic, TopicDetail } from './api'
+import { CertSwitch } from './cert'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
@@ -16,6 +17,7 @@ let lastSearch = ''
 function FaqHead({ by }: { by: 'services' | 'architectures' }) {
   return (
     <>
+      <CertSwitch />
       <h1>FAQ</h1>
       <nav className="segments" aria-label={t('Contenu de la FAQ', 'FAQ content')}>
         <a href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{t('Par service', 'By service')}</a>

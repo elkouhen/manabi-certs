@@ -8,6 +8,7 @@ const PATHS = {
   check: 'M5 12.5 10 17.5 19.5 7',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   back: 'M19 12H5M11 6l-6 6 6 6',
+  down: 'M6 9.5l6 6 6-6',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5',
   bookmark: 'M6 4h12v16l-6-4.5L6 20Z',

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, DOMAINS, type Exam, type ExamSummary } from './api'
+import { CertSwitch } from './cert'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
@@ -28,6 +29,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   }
   return (
     <main className="page" aria-busy={!data}>
+      <CertSwitch />
       <h1>{t('Examen blanc', 'Practice exam')}</h1>
       <p className="lead">{t("Mêmes proportions qu'à l'examen SAP-C03. Les corrections arrivent à la fin.", 'Same proportions as the SAP-C03 exam. Explanations come at the end.')}</p>
       {data && (open

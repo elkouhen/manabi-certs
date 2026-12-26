@@ -64,6 +64,13 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Avancement du parcours, révisions des 7 prochains jours, maîtrise par domaine.
 - Premier lancement : test de niveau de 10 questions, deux par domaine.
 
+### 6.2 bis Changer de certification
+- Un sélecteur en haut de l'accueil, de Questions, de la FAQ et de l'examen : AWS SAP-C03 ou Google Cloud PCA.
+- Le choix s'applique à ces quatre pages et reste d'une visite à l'autre, sur le même appareil.
+- Tant que le contenu Google Cloud est en préparation, seul l'administrateur voit le sélecteur. Il y trouve le programme
+  et le format officiels de l'examen.
+- Une adresse vers un contenu AWS ramène à AWS.
+
 ### 6.3 Parcours d'apprentissage
 - 31 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,

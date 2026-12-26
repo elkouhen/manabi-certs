@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, DOMAINS, localDay, savedSession, type Dashboard, type Plan } from './api'
+import { CertSwitch } from './cert'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
@@ -24,6 +25,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
     <main className="home">
       <Sky clear={data.readiness} />
       <header>
+        <CertSwitch />
         <p className="between">
           <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>
           <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>

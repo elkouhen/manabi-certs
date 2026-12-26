@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { FaqList, FaqPager, FaqTurn } from './Faq'
 import { outOf, plural, useLoad } from './hooks'
+import { CertSwitch } from './cert'
 import { Icon } from './Icon'
 import { MarkedSession, MarkTopic } from './Marked'
 import { Retry } from './Retry'
@@ -27,6 +28,7 @@ export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').to
 export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
   return (
     <>
+      <CertSwitch />
       <h1>Questions</h1>
       <nav className="segments" aria-label={t('Classer les questions', 'Sort the questions')}>
         <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
