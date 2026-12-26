@@ -7351,7 +7351,7 @@
     "id": "a",
     "ok": true,
     "text": "Turn on predictive autoscaling, which learns the daily cycle and adds the VMs before the expected growth.",
-    "why": "La croissance revient chaque jour : le groupe la prévoit, et les VM ont le temps de démarrer."
+    "why": "La croissance revient chaque jour : le groupe l'apprend en quelques jours et tient compte du temps de démarrage déclaré."
    },
    {
     "id": "b",
@@ -7633,7 +7633,7 @@
     "id": "c",
     "ok": true,
     "text": "Set the organization policy on external IP access for VMs to deny, with only the two VMs in the allowed list.",
-    "why": "La création d'une VM avec une adresse externe est refusée, sauf pour les deux exceptions nommées."
+    "why": "Une nouvelle VM avec une adresse externe est refusée, sauf les deux exceptions. Les adresses déjà posées restent : retire-les une fois."
    },
    {
     "id": "d",
@@ -7853,7 +7853,7 @@
     "id": "b",
     "ok": true,
     "text": "Turn on deletion protection for the production databases, so that a delete request is refused.",
-    "why": "Il faut d'abord lever la protection : un second geste, volontaire."
+    "why": "Il faut d'abord lever la protection : un second geste, volontaire. Avec Terraform, active celle de l'instance, pas seulement celle de Terraform."
    },
    {
     "id": "c",
@@ -7892,7 +7892,7 @@
   "domain": 5,
   "task": "5.1",
   "topic": "L'IA écrit, l'équipe vérifie",
-  "stem": "A bank gives Gemini Code Assist to its 200 developers. After a month, the code is written faster, but two mistakes in generated code reached production, and a team accepted a call to a function that does not exist. Some managers want to forbid the tool. The bank wants to keep the gain in speed without a loss of quality. Which practice should you recommend?",
+  "stem": "A bank gives an AI coding assistant to its 200 developers. After a month, the code is written faster, but two mistakes in generated code reached production, and a team accepted a call to a function that does not exist. Some managers want to forbid the tool. The bank wants to keep the gain in speed without a loss of quality. Which practice should you recommend?",
   "options": [
    {
     "id": "a",
@@ -7925,8 +7925,8 @@
    "without a loss of quality"
   ],
   "takeaway": "Code généré : une proposition à vérifier, avec les mêmes tests et la même relecture que le reste.",
-  "twist": "Et pour des propositions plus proches des habitudes de la banque ? L'édition Enterprise s'adapte à ses dépôts privés.",
-  "doc": "https://docs.cloud.google.com/gemini/docs/codeassist/overview",
+  "twist": "Et pour des propositions plus proches des habitudes de la banque ? Donne ses règles de code à l'assistant, dans un fichier relu comme le reste.",
+  "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
   "topics": [
    "gcp-cicd",
    "gcp-ai"
@@ -8005,7 +8005,7 @@
     "id": "d",
     "ok": false,
     "text": "Wait for the end of the support, because Google Cloud then upgrades the instance at no risk for the application.",
-    "why": "Une mise à niveau forcée arriverait à une date non choisie, sans test des extensions."
+    "why": "On paierait un support étendu, puis une mise à niveau forcée arriverait sans test des extensions."
    }
   ],
   "clues": [
