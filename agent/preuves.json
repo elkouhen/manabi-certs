@@ -17556,6 +17556,839 @@
    "quote": "When this route is invoked, it calls a Lambda function that stores your connection ID in DynamoDB."
   }
  ],
+ "faq/gcp-gce/architectures/Base de données sur VM, haute disponibilité": [
+  {
+   "claim": "Le disque est écrit dans deux zones à la fois",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk",
+   "quote": "Regional Persistent Disk and Hyperdisk Balanced High Availability synchronously replicate data between two zones in the same region and ensure HA for disk data for up to one zonal failure."
+  },
+  {
+   "claim": "La VM de secours attache la copie",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/about-regional-persistent-disk",
+   "quote": "The failover process involves detaching the zonal replica from the instance in the affected zone and then attaching the zonal replica to a new instance in the secondary zone."
+  }
+ ],
+ "faq/gcp-gce/architectures/Calcul par lots à petit prix": [
+  {
+   "claim": "Groupe de VM Spot pour un calcul par lots",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Use Spot VMs to reduce costs for fault-tolerant workloads, such as batch processing jobs or stateless applications."
+  },
+  {
+   "claim": "Chaque VM enregistre son avancement",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/create-use-spot",
+   "quote": "Before creating a Spot VM, create a file that contains a shutdown script that saves your progress when shutdown is caused by preemption."
+  },
+  {
+   "claim": "Une autre continue le travail",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Preemptible instances can be deleted at any time, but autohealing will bring the instances back when preemptible capacity becomes available again."
+  }
+ ],
+ "faq/gcp-gce/architectures/Site qui résiste à la perte d'une zone": [
+  {
+   "claim": "Le groupe répartit les VM sur trois zones",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+   "quote": "By default, a regional MIG distributes its managed instances evenly across three zones."
+  },
+  {
+   "claim": "Il remplace celles qui ne répondent plus",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "If an application is not responding on a VM, the MIG automatically recreates that VM for you."
+  }
+ ],
+ "faq/gcp-gce/intro": [
+  {
+   "claim": "Des machines virtuelles, avec le système de ton choix",
+   "url": "https://docs.cloud.google.com/compute/docs/instances",
+   "quote": "When you create an instance in a project, you specify the zone, operating system, and machine type of that instance."
+  }
+ ],
+ "faq/gcp-gce/items/Combien de zones pour un groupe régional ?": [
+  {
+   "claim": "Trois zones par défaut",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+   "quote": "By default, a regional MIG distributes its managed instances evenly across three zones."
+  },
+  {
+   "claim": "Prévois de quoi servir le trafic si l'une d'elles disparaît",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+   "quote": "We recommend that you provision enough instances so that, if all of the instances in any one zone become unavailable, your remaining instances would still meet the minimum number of instances that you require."
+  }
+ ],
+ "faq/gcp-gce/items/Comment corriger des centaines de VM anciennes ?": [
+  {
+   "claim": "VM Manager planifie les correctifs",
+   "url": "https://docs.cloud.google.com/compute/vm-manager/docs/patch",
+   "quote": "A patch deployment schedules patch jobs."
+  },
+  {
+   "claim": "Il montre les VM en retard",
+   "url": "https://docs.cloud.google.com/compute/vm-manager/docs/patch",
+   "quote": "Patch compliance reporting, which provides insights on the patch status of your VM instances across Windows and Linux distributions."
+  }
+ ],
+ "faq/gcp-gce/items/Comment ouvrir SSH sans clé ni IP externe ?": [
+  {
+   "claim": "OS Login pour l'identité et les droits, sans clé",
+   "url": "https://docs.cloud.google.com/compute/docs/oslogin",
+   "quote": "Use OS Login to manage SSH access to your instances using IAM without having to create and manage individual SSH keys."
+  },
+  {
+   "claim": "IAP transporte la connexion sans IP externe",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "This page explains how you can use Identity-Aware Proxy (IAP) TCP forwarding to enable administrative access to VM instances that either don't have external IP addresses or don't permit direct access over the internet."
+  }
+ ],
+ "faq/gcp-gce/items/Comment préparer un pic prévu à 9 heures ?": [
+  {
+   "claim": "Ajoute un horaire à l'autoscaler pour qu'il monte avant 9 heures",
+   "url": "https://docs.cloud.google.com/compute/docs/autoscaler/scaling-schedules",
+   "quote": "Schedule-based autoscaling lets you improve the availability of your workloads by scheduling capacity ahead of anticipated load."
+  },
+  {
+   "claim": "Garde la cible de processeur pour le reste",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "In your autoscaling policy, you can set one or more signals to scale the group based on CPU utilization, load balancing capacity, Cloud Monitoring metrics, schedules, or, for zonal MIGs, by using a queue-based workload like Pub/Sub."
+  }
+ ],
+ "faq/gcp-gce/items/Comment survivre à la perte d'une région avec des VM ?": [
+  {
+   "claim": "Un groupe géré dans chaque région derrière un répartiteur mondial",
+   "url": "https://docs.cloud.google.com/architecture/multiregional-vms",
+   "quote": "These MIGs are the backends for the global load balancer."
+  },
+  {
+   "claim": "Des données copiées d'une région à l'autre",
+   "url": "https://docs.cloud.google.com/architecture/multiregional-vms",
+   "quote": "You can set up cross-region replication for the databases and configure the database in each region to fail over to the database in the other region."
+  }
+ ],
+ "faq/gcp-gce/items/Compute Engine, GKE ou Cloud Run ?": [
+  {
+   "claim": "Cloud Run pour un conteneur",
+   "url": "https://docs.cloud.google.com/docs/compute-area/choose-compute-options",
+   "quote": "To deploy containerized web applications or jobs without server administration, choose Cloud Run."
+  },
+  {
+   "claim": "GKE pour Kubernetes",
+   "url": "https://docs.cloud.google.com/docs/compute-area/choose-compute-options",
+   "quote": "GKE is an industry-standard managed Kubernetes platform to deploy, scale, and orchestrate containerized applications."
+  }
+ ],
+ "faq/gcp-gce/items/Engagement par ressources ou flexible ?": [
+  {
+   "claim": "Par ressources : la région ne change pas",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You can use a given commitment to cover resources only in the region that was specified by the commitment."
+  },
+  {
+   "claim": "Flexible si elles peuvent changer",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "Specifically for Compute Engine, compute flexible CUDs eliminate the need to restrict your commitments to a single project, region, or machine configuration."
+  },
+  {
+   "claim": "Par ressources : meilleure remise",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You get a discount of up to 70% for memory-optimized machine series and a discount of up to 55% for all other machine series."
+  }
+ ],
+ "faq/gcp-gce/items/Faut-il activer la remise d'usage soutenu ?": [
+  {
+   "claim": "Elle est automatique",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "Compute Engine automatically calculates and applies SUDs to resource usage within a Cloud Billing account, so there is no action required on your part to enable these discounts."
+  },
+  {
+   "claim": "Sur les séries concernées seulement",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "Sustained use discounts apply only to the machine series listed in the Eligible resources and discount percentages section."
+  },
+  {
+   "claim": "E2 et les séries récentes n'en ont pas : l'usage général se limite à N1, N2 et N2D",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "The vCPUs and memory for general-purpose N1, N2, and N2D custom and predefined machine types"
+  }
+ ],
+ "faq/gcp-gce/items/Groupe géré ou non géré ?": [
+  {
+   "claim": "Géré pour des VM identiques",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Managed instance groups (MIGs) let you operate apps on multiple identical VMs."
+  },
+  {
+   "claim": "Réparation, mise à l'échelle, mises à jour",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "You can make your workloads scalable and highly available by taking advantage of automated MIG services, including: autoscaling, autohealing, regional (multiple zone) deployment, and automatic updating."
+  },
+  {
+   "claim": "Non géré pour des VM à regrouper",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Unmanaged instance groups let you load balance across a fleet of VMs that you manage yourself."
+  }
+ ],
+ "faq/gcp-gce/items/Le Local SSD garde-t-il les données ?": [
+  {
+   "claim": "Elles peuvent être perdues dès que la VM s'arrête",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "Local SSD storage is not automatically replicated and all data on the Local SSD may be lost if the instance stops or is terminated for any reason."
+  },
+  {
+   "claim": "Garde l'original sur un disque durable",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/local-ssd",
+   "quote": "Store important data on Hyperdisk or Persistent Disk volumes."
+  }
+ ],
+ "faq/gcp-gce/items/Persistent Disk ou Hyperdisk ?": [
+  {
+   "claim": "Performances réglables",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+   "quote": "You can also increase or decrease a Hyperdisk volume's performance while it's in use."
+  },
+  {
+   "claim": "Seul accepté par les dernières séries (N4)",
+   "url": "https://docs.cloud.google.com/compute/docs/general-purpose-machines",
+   "quote": "N4 doesn't support Persistent Disk or Local SSD."
+  },
+  {
+   "claim": "Seul accepté par les dernières séries (C4)",
+   "url": "https://docs.cloud.google.com/compute/docs/general-purpose-machines",
+   "quote": "C4 doesn't support Persistent Disk."
+  }
+ ],
+ "faq/gcp-gce/items/Peut-on réduire un disque ?": [
+  {
+   "claim": "Non, seulement l'agrandir",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/resize-persistent-disk",
+   "quote": "You can't directly decrease the size of a Persistent Disk."
+  },
+  {
+   "claim": "Crée un disque plus petit et copie les données",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/resize-persistent-disk",
+   "quote": "To do so, create a blank disk that has a smaller size, then copy the contents from the original disk to the new disk."
+  }
+ ],
+ "faq/gcp-gce/items/Que fait Google pendant une maintenance ?": [
+  {
+   "claim": "Il déplace la VM à chaud vers un autre serveur",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process",
+   "quote": "To keep an instance running during a host event, Compute Engine performs a live migration of the instance to another host server in the same zone."
+  },
+  {
+   "claim": "Les VM Spot sont arrêtées",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options",
+   "quote": "Terminate: Compute Engine stops your instance. This is the default setting for Spot VMs or preemptible VMs, and it's the only supported setting for H4D instances"
+  },
+  {
+   "claim": "Celles avec GPU sont arrêtées",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process",
+   "quote": "VM instances with GPUs attached must be set to stop and optionally restart."
+  }
+ ],
+ "faq/gcp-gce/items/Que paie-t-on quand une VM est arrêtée ?": [
+  {
+   "claim": "Toujours les disques et les adresses IP réservées",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/instance-life-cycle",
+   "quote": "For attached resources like disks or external IP addresses, you incur charges while the resources exist, regardless of the compute instance state."
+  },
+  {
+   "claim": "Plus le processeur ni la mémoire",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/instance-life-cycle",
+   "quote": "For CPU usage, you incur charges when the compute instance is in the following states:"
+  }
+ ],
+ "faq/gcp-gce/items/Réservation ou engagement ?": [
+  {
+   "claim": "Réservation : la VM sera disponible",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "Compute Engine reservations provide capacity assurance for virtual machine (VM) instances in a specific zone to support workload growth, migrations, or disaster recovery."
+  },
+  {
+   "claim": "Engagement : elle coûtera moins cher",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "In return for your commitment to pay for these resources, you receive these resources at discounted prices for the duration of your commitment's term."
+  },
+  {
+   "claim": "On peut combiner les deux",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "You might also use a reservation with Compute Engine commitments or other products that use VMs."
+  }
+ ],
+ "faq/gcp-gce/items/Snapshot, image ou image de machine ?": [
+  {
+   "claim": "Image de machine : copier une VM entière",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-images",
+   "quote": "A machine image is a Compute Engine resource that stores all the configuration, metadata, permissions, and data from multiple disks of a Compute Engine instance."
+  },
+  {
+   "claim": "Snapshot : sauvegarder un disque",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-images",
+   "quote": "A standard disk snapshot can only backup a single disk at a time."
+  },
+  {
+   "claim": "Image : créer beaucoup de VM",
+   "url": "https://docs.cloud.google.com/compute/docs/images",
+   "quote": "This process lets you create new instances that are preconfigured with the apps that you need without having to configure a public OS image from scratch."
+  }
+ ],
+ "faq/gcp-gce/items/Spot, engagement ou à la demande ?": [
+  {
+   "claim": "Engagement pour la base stable",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "These CUDs are ideal for predictable and steady-state resource usage."
+  },
+  {
+   "claim": "Spot pour ce qui peut s'interrompre",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Use Spot VMs to reduce costs for fault-tolerant workloads, such as batch processing jobs or stateless applications."
+  }
+ ],
+ "faq/gcp-gce/items/Une VM est-elle liée à une zone ?": [
+  {
+   "claim": "Une VM est liée à une zone",
+   "url": "https://docs.cloud.google.com/compute/docs/regions-zones",
+   "quote": "Resources that live in a zone, such as Compute Engine instances or zonal disks, are referred to as zonal resources."
+  },
+  {
+   "claim": "Un groupe géré régional survit à la perte d'une zone",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "This replication protects against zonal failures."
+  }
+ ],
+ "faq/gcp-gce/items/Une réservation est-elle gratuite si elle ne sert pas ?": [
+  {
+   "claim": "Elle est facturée comme si les VM tournaient, jusqu'à sa suppression",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "A reservation incurs charges for its reserved resources for as long as the reservation exists, regardless of whether or not its resources are being used."
+  }
+ ],
+ "faq/gcp-gce/numbers/La durée d'un engagement d'usage, jusqu'à 70 % moins cher.": [
+  {
+   "claim": "La durée d'un engagement : 1 ou 3 ans",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "When you purchase a commitment, you choose between a 1-year or 3-year plan."
+  },
+  {
+   "claim": "jusqu'à 70 % moins cher",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "For some machine types, you can receive up to 70% discount off on-demand prices."
+  }
+ ],
+ "faq/gcp-gce/numbers/La durée maximale d'une VM suspendue, avant son arrêt.": [
+  {
+   "claim": "60 jours : la durée maximale d'une VM suspendue, avant son arrêt",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/instance-life-cycle",
+   "quote": "A compute instance can remain in the SUSPENDED state for up to 60 days. After that time, Compute Engine changes the compute instance state to TERMINATED."
+  }
+ ],
+ "faq/gcp-gce/numbers/La remise maximale d'une VM Spot sur le prix à la demande.": [
+  {
+   "claim": "91 % : la remise maximale d'une VM Spot sur le prix à la demande",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Spot prices give you discounts of up to 91% off of the on-demand price for many machine types, GPUs, TPUs, and Local SSD disks."
+  }
+ ],
+ "faq/gcp-gce/numbers/Le nombre de zones où un disque régional écrit chaque donnée.": [
+  {
+   "claim": "2 zones où un disque régional écrit chaque donnée",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk",
+   "quote": "Regional Persistent Disk and Hyperdisk Balanced High Availability synchronously replicate data between two zones in the same region and ensure HA for disk data for up to one zonal failure."
+  }
+ ],
+ "faq/gcp-gce/objects/Autoréparation": [
+  {
+   "claim": "Recrée une VM dont l'application ne répond plus",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "If an application is not responding on a VM, the MIG automatically recreates that VM for you."
+  },
+  {
+   "claim": "Laisse un délai de démarrage suffisant",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs",
+   "quote": "This prevents the MIG from prematurely recreating a VM."
+  },
+  {
+   "claim": "Un contrôle plus tolérant que celui du répartiteur",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs",
+   "quote": "Health checks for autohealing detect unhealthy VMs and proactively recreate those VMs, so this health check should be more conservative than a load balancing health check."
+  }
+ ],
+ "faq/gcp-gce/objects/Autoscaler": [
+  {
+   "claim": "Selon le processeur, le trafic, une métrique ou l'heure",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "In your autoscaling policy, you can set one or more signals to scale the group based on CPU utilization, load balancing capacity, Cloud Monitoring metrics, schedules, or, for zonal MIGs, by using a queue-based workload like Pub/Sub."
+  },
+  {
+   "claim": "Pour un pic connu, ajoute un horaire",
+   "url": "https://docs.cloud.google.com/compute/docs/autoscaler/scaling-schedules",
+   "quote": "Schedule-based autoscaling lets you improve the availability of your workloads by scheduling capacity ahead of anticipated load."
+  },
+  {
+   "claim": "Tu donnes une cible, par exemple 60 % de processeur",
+   "url": "https://docs.cloud.google.com/compute/docs/autoscaler",
+   "quote": "The target utilization level is the level at which you want to maintain your virtual machine (VM) instances."
+  },
+  {
+   "claim": "File de messages : une métrique Cloud Monitoring",
+   "url": "https://docs.cloud.google.com/compute/docs/autoscaler/scaling-cloud-monitoring-metrics",
+   "quote": "For example, you can define how many VMs you need per user count, latency, or the number of messages in a Pub/Sub subscription."
+  }
+ ],
+ "faq/gcp-gce/objects/Confidential VM": [
+  {
+   "claim": "Chiffre la mémoire de la VM",
+   "url": "https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/confidential-vm-overview",
+   "quote": "They use hardware-based memory encryption to help ensure that your data and applications can't be read or modified while in use."
+  },
+  {
+   "claim": "La clé reste dans le processeur, hors de portée de l'hyperviseur",
+   "url": "https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/confidential-vm-overview",
+   "quote": "Encryption keys are generated by—and reside solely in—dedicated hardware, inaccessible to the hypervisor."
+  },
+  {
+   "claim": "Google chiffre déjà au repos et en transit",
+   "url": "https://docs.cloud.google.com/confidential-computing/docs/confidential-computing-overview",
+   "quote": "Combined with encryption for data at rest and in transit, Confidential VM helps keep your data protected throughout its lifecycle."
+  },
+  {
+   "claim": "L'application ne change pas",
+   "url": "https://cloud.google.com/security/products/confidential-computing",
+   "quote": "You do not need to make any code changes to your applications to use Confidential VMs."
+  }
+ ],
+ "faq/gcp-gce/objects/Disque régional": [
+  {
+   "claim": "Un disque écrit dans deux zones à la fois",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk",
+   "quote": "Regional Persistent Disk and Hyperdisk Balanced High Availability synchronously replicate data between two zones in the same region and ensure HA for disk data for up to one zonal failure."
+  },
+  {
+   "claim": "Il ne protège ni d'une suppression ni d'une erreur",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/data-protection",
+   "quote": "However, replication doesn't protect against data corruption, user error, or malicious attacks."
+  },
+  {
+   "claim": "Il ne couvre pas la perte de la région",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/regional-persistent-disk",
+   "quote": "Regional Persistent Disk and Hyperdisk Balanced High Availability synchronously replicate data between two zones in the same region and ensure HA for disk data for up to one zonal failure."
+  }
+ ],
+ "faq/gcp-gce/objects/Famille de machines": [
+  {
+   "claim": "E2 pour le coût",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-resource",
+   "quote": "Day-to-day computing at a lower cost"
+  },
+  {
+   "claim": "N4 pour l'équilibre",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-resource",
+   "quote": "Balanced price/performance across a wide range of machine types"
+  },
+  {
+   "claim": "C4 pour la performance régulière",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-resource",
+   "quote": "Consistently high performance for a variety of workloads"
+  },
+  {
+   "claim": "La famille mémoire pour SAP HANA",
+   "url": "https://docs.cloud.google.com/compute/docs/memory-optimized-machines",
+   "quote": "These machine series are well-suited for large in-memory databases such as SAP HANA, as well as online analytical processing (OLAP) and in-memory data analytics workloads."
+  },
+  {
+   "claim": "L'accélérateur pour l'IA",
+   "url": "https://docs.cloud.google.com/compute/docs/accelerator-optimized-machines",
+   "quote": "These instances are designed specifically for artificial intelligence (AI), machine learning (ML), high performance computing (HPC), and graphics-intensive applications."
+  }
+ ],
+ "faq/gcp-gce/objects/Groupe d'instances géré (MIG)": [
+  {
+   "claim": "Des VM identiques",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Managed instance groups (MIGs) let you operate apps on multiple identical VMs."
+  },
+  {
+   "claim": "Remplacées, multipliées et mises à jour automatiquement",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "You can make your workloads scalable and highly available by taking advantage of automated MIG services, including: autoscaling, autohealing, regional (multiple zone) deployment, and automatic updating."
+  },
+  {
+   "claim": "Régional, il survit à la perte d'une zone",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "This replication protects against zonal failures."
+  },
+  {
+   "claim": "Un groupe non géré ne fait que rassembler des VM derrière un répartiteur",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Unmanaged instance groups let you load balance across a fleet of VMs that you manage yourself."
+  }
+ ],
+ "faq/gcp-gce/objects/Hyperdisk": [
+  {
+   "claim": "Réglable à part de la taille",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+   "quote": "You can also increase or decrease a Hyperdisk volume's performance without changing its size."
+  },
+  {
+   "claim": "Même en service",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+   "quote": "You can also increase or decrease a Hyperdisk volume's performance while it's in use."
+  },
+  {
+   "claim": "Hyperdisk Balanced convient à la plupart des usages",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks",
+   "quote": "For most workloads, we recommend Hyperdisk Balanced."
+  },
+  {
+   "claim": "Extreme vise les grosses bases",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hd-types/hyperdisk-extreme",
+   "quote": "Hyperdisk Extreme is designed for applications that require more than 160,000 IOPS or 2,400 MiB/s of bandwidth from a single volume, such as high-performance databases."
+  },
+  {
+   "claim": "Throughput : gros volumes lus à la suite",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hd-types/hyperdisk-throughput",
+   "quote": "It's also a good fit for workloads that use sequential I/O and large block sizes."
+  },
+  {
+   "claim": "ML : le chargement de modèles",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/hd-types/hyperdisk-ml",
+   "quote": "Google recommends using Hyperdisk ML for machine learning and for workloads that require high read throughput on immutable datasets."
+  },
+  {
+   "claim": "Les séries récentes n'acceptent plus Persistent Disk",
+   "url": "https://docs.cloud.google.com/compute/docs/general-purpose-machines",
+   "quote": "N4 doesn't support Persistent Disk or Local SSD."
+  }
+ ],
+ "faq/gcp-gce/objects/Image de machine": [
+  {
+   "claim": "Réglages, droits et tous les disques",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-images",
+   "quote": "A machine image is a Compute Engine resource that stores all the configuration, metadata, permissions, and data from multiple disks of a Compute Engine instance."
+  },
+  {
+   "claim": "Sauvegarder tous les disques d'un coup",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-images",
+   "quote": "Machine images are suitable for creating backups of all disks that are attached to a VM instance."
+  },
+  {
+   "claim": "Le snapshot ne sauvegarde qu'un disque",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-images",
+   "quote": "A standard disk snapshot can only backup a single disk at a time."
+  },
+  {
+   "claim": "L'image simple ne contient qu'un disque de démarrage",
+   "url": "https://docs.cloud.google.com/compute/docs/images",
+   "quote": "A custom OS image is a boot disk image that you own and control access to."
+  }
+ ],
+ "faq/gcp-gce/objects/Image": [
+  {
+   "claim": "Elle pointe toujours vers la dernière",
+   "url": "https://docs.cloud.google.com/compute/docs/images",
+   "quote": "An image family always points to the latest version of an OS image that is not deprecated."
+  },
+  {
+   "claim": "Retirer cette dernière suffit pour revenir en arrière",
+   "url": "https://docs.cloud.google.com/compute/docs/images",
+   "quote": "Also, because the image family never points to a deprecated image, you can roll the image family back to a previous OS image version by deprecating the most recent image in that family."
+  },
+  {
+   "claim": "Une image se partage entre projets",
+   "url": "https://docs.cloud.google.com/compute/docs/images/managing-access-custom-images",
+   "quote": "When you create custom images, you can share these images with other users from other projects within the organization."
+  }
+ ],
+ "faq/gcp-gce/objects/Migration à chaud": [
+  {
+   "claim": "Google déplace ta VM vers un autre serveur, dans la même zone",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process",
+   "quote": "To keep an instance running during a host event, Compute Engine performs a live migration of the instance to another host server in the same zone."
+  },
+  {
+   "claim": "Le système, les adresses et les disques ne changent pas",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process",
+   "quote": "Live migration lets Google Cloud perform maintenance without interrupting a workload, rebooting an instance, or modifying any of the instance's properties, such as IP addresses, metadata, block storage data, application state, or network settings."
+  },
+  {
+   "claim": "Une VM Spot est arrêtée",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options",
+   "quote": "Terminate: Compute Engine stops your instance. This is the default setting for Spot VMs or preemptible VMs, and it's the only supported setting for H4D instances"
+  },
+  {
+   "claim": "Une VM avec GPU est arrêtée",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/live-migration-process",
+   "quote": "VM instances with GPUs attached must be set to stop and optionally restart."
+  }
+ ],
+ "faq/gcp-gce/objects/Mise à jour progressive": [
+  {
+   "claim": "maxSurge fixe combien de VM en plus",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "Use the maxSurge option to configure how many new instances the MIG can create above its targetSize during an automated update."
+  },
+  {
+   "claim": "maxUnavailable à 0 garde toute la capacité",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "If you do not want any unavailable machines during an update, set the maxUnavailable value to 0 and the maxSurge value to greater than 0."
+  },
+  {
+   "claim": "Un canari avec deux modèles",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "To initiate a canary update, specify up to two instance template versions, typically a new instance template to canary and the current instance template for the remainder of the instances."
+  },
+  {
+   "claim": "Pour revenir en arrière, remets l'ancien modèle",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups",
+   "quote": "you can do so by making a new update request and passing in the instance template that you want to roll back to."
+  }
+ ],
+ "faq/gcp-gce/objects/Modèle d'instance": [
+  {
+   "claim": "On ne modifie pas un modèle",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-templates",
+   "quote": "You can't update instance templates after they're created."
+  },
+  {
+   "claim": "La description d'une VM",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-templates",
+   "quote": "An instance template is a convenient way to save a virtual machine (VM) instance's configuration that includes machine type, boot disk image, labels, startup script, and other VM properties."
+  },
+  {
+   "claim": "Ne pas installer la dernière version au démarrage",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-templates/deterministic-instance-templates",
+   "quote": "Specifying fixed software versions helps you minimize ambiguity and reduce unexpected behavior across your environments."
+  }
+ ],
+ "faq/gcp-gce/objects/Nœud à locataire unique": [
+  {
+   "claim": "Un serveur physique réservé à tes VM",
+   "url": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+   "quote": "Sole-tenancy provides exclusive access to a sole-tenant node, a physical Compute Engine server that is dedicated to hosting only your project's VMs."
+  },
+  {
+   "claim": "Une licence attachée aux cœurs ou aux processeurs",
+   "url": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+   "quote": "Sole-tenant nodes can help you meet dedicated hardware requirements for bring your own license (BYOL) scenarios that require per-core or per-processor licenses."
+  },
+  {
+   "claim": "Tu paies le serveur entier",
+   "url": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+   "quote": "Because you are already billed for the vCPU and memory of your sole-tenant nodes, you don't pay extra for the VMs that you create on those nodes."
+  }
+ ],
+ "faq/gcp-gce/objects/OS Login": [
+  {
+   "claim": "SSH avec un rôle IAM, sans gérer de clés",
+   "url": "https://docs.cloud.google.com/compute/docs/oslogin",
+   "quote": "Use OS Login to manage SSH access to your instances using IAM without having to create and manage individual SSH keys."
+  },
+  {
+   "claim": "L'accès est perdu quand les droits sont retirés",
+   "url": "https://docs.cloud.google.com/compute/docs/oslogin",
+   "quote": "For example, if you remove IAM permissions from a Google identity, then access to compute instances is revoked."
+  },
+  {
+   "claim": "Il remplace les clés des métadonnées",
+   "url": "https://docs.cloud.google.com/compute/docs/oslogin",
+   "quote": "Compute instances that use OS Login can't use metadata-based SSH keys."
+  },
+  {
+   "claim": "Impose-le à toute l'organisation avec une contrainte",
+   "url": "https://docs.cloud.google.com/compute/docs/oslogin/manage-oslogin-in-an-org",
+   "quote": "You can also set the OS Login constraint on the entire organization by using either the Google Cloud console or the Google Cloud CLI."
+  },
+  {
+   "claim": "IAP, jusqu'à une VM sans IP externe",
+   "url": "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding",
+   "quote": "This page explains how you can use Identity-Aware Proxy (IAP) TCP forwarding to enable administrative access to VM instances that either don't have external IP addresses or don't permit direct access over the internet."
+  }
+ ],
+ "faq/gcp-gce/objects/Remise d'usage soutenu": [
+  {
+   "claim": "Automatique, rien à signer",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "Compute Engine automatically calculates and applies SUDs to resource usage within a Cloud Billing account, so there is no action required on your part to enable these discounts."
+  },
+  {
+   "claim": "Certaines séries seulement, comme N1 et N2, pas E2",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "The vCPUs and memory for general-purpose N1, N2, and N2D custom and predefined machine types"
+  },
+  {
+   "claim": "Liste fermée des séries",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "Sustained use discounts apply only to the machine series listed in the Eligible resources and discount percentages section."
+  },
+  {
+   "claim": "Elle ne se cumule pas avec un engagement sur la même ressource",
+   "url": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts",
+   "quote": "SUDs don't apply to the resource usage that is already covered by committed use discounts (CUDs)."
+  }
+ ],
+ "faq/gcp-gce/objects/Remise sur engagement": [
+  {
+   "claim": "Pour une charge stable",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "These CUDs are ideal for predictable and steady-state resource usage."
+  },
+  {
+   "claim": "Par ressources : dans une région",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You can use a given commitment to cover resources only in the region that was specified by the commitment."
+  },
+  {
+   "claim": "Flexible : tu peux changer de série ou de région",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "Specifically for Compute Engine, compute flexible CUDs eliminate the need to restrict your commitments to a single project, region, or machine configuration."
+  },
+  {
+   "claim": "Par ressources : la plus forte remise",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
+   "quote": "You get a discount of up to 70% for memory-optimized machine series and a discount of up to 55% for all other machine series."
+  },
+  {
+   "claim": "Un engagement ne s'annule pas",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts",
+   "quote": "After you purchase a commitment, you can't cancel or delete it."
+  }
+ ],
+ "faq/gcp-gce/objects/Réservation": [
+  {
+   "claim": "Garantit que des VM seront disponibles dans une zone",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "Compute Engine reservations provide capacity assurance for virtual machine (VM) instances in a specific zone to support workload growth, migrations, or disaster recovery."
+  },
+  {
+   "claim": "Elle se paie même si aucune VM ne l'utilise",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "A reservation incurs charges for its reserved resources for as long as the reservation exists, regardless of whether or not its resources are being used."
+  },
+  {
+   "claim": "Les deux premiers se combinent",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+   "quote": "You might also use a reservation with Compute Engine commitments or other products that use VMs."
+  },
+  {
+   "claim": "Le quota fixe un plafond",
+   "url": "https://docs.cloud.google.com/compute/resource-usage",
+   "quote": "Compute Engine allocation quotas define the maximum number of resources—such as VM instances, CPUs, GPUs, and storage disks—that your project can access in a region or globally."
+  }
+ ],
+ "faq/gcp-gce/objects/Shielded VM": [
+  {
+   "claim": "Démarrage sécurisé, vTPM et surveillance de l'intégrité",
+   "url": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm",
+   "quote": "This security architecture uses features such as Secure Boot, a virtual trusted platform module (vTPM), and integrity monitoring to help defend instances from compromise."
+  },
+  {
+   "claim": "Contre un rootkit ou un noyau altéré",
+   "url": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm",
+   "quote": "Prevents unauthorized or tampered bootloaders and kernels from loading, stopping many bootkits and rootkits."
+  },
+  {
+   "claim": "Une contrainte d'organisation peut l'imposer",
+   "url": "https://docs.cloud.google.com/organization-policy/reference/org-policy-constraints",
+   "quote": "requires that all new Compute Engine VM instances use Shielded disk images with Secure Boot, vTPM, and Integrity Monitoring options enabled"
+  }
+ ],
+ "faq/gcp-gce/objects/Snapshot": [
+  {
+   "claim": "Seuls les blocs changés sont copiés",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "Standard snapshots incrementally back up data on a disk."
+  },
+  {
+   "claim": "Stocké à part du disque",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "Archive and standard snapshots are remote backups of disk data stored separately from the source disk."
+  },
+  {
+   "claim": "Peut servir dans une autre région",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "Not restricted to the same zone or region as the source disk."
+  },
+  {
+   "claim": "Le snapshot instantané restaure plus vite",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "Instant snapshots offer the lowest and best recovery times."
+  },
+  {
+   "claim": "Il disparaît avec le disque source",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "An instant snapshot of a disk only exists until the source disk is deleted."
+  },
+  {
+   "claim": "Pas d'un sinistre",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/instant-snapshots",
+   "quote": "Instant snapshots of a disk are deleted when the disk is deleted and don't protect against zonal or regional failures."
+  },
+  {
+   "claim": "Le snapshot d'archive coûte moins",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+   "quote": "Archive snapshots have the longest data recovery times, but offer the most cost efficient storage."
+  },
+  {
+   "claim": "Planifie-le avec une durée de conservation",
+   "url": "https://docs.cloud.google.com/compute/docs/disks/scheduled-snapshots",
+   "quote": "If you use the gcloud CLI or the Google Cloud console, you must always set a retention policy when creating a snapshot schedule."
+  }
+ ],
+ "faq/gcp-gce/objects/Type de machine personnalisé": [
+  {
+   "claim": "Disponible pour les séries N et E de l'usage général",
+   "url": "https://docs.cloud.google.com/compute/docs/machine-resource",
+   "quote": "If none of the predefined machine types match your workload needs, you can create a VM instance with a custom machine type for the N and E machine series in the general-purpose machine family."
+  },
+  {
+   "claim": "Les recommandations de taille se fondent sur l'usage réel",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/apply-machine-type-recommendations-for-instances",
+   "quote": "These recommendations are generated automatically based on system metrics gathered by the Cloud Monitoring service over the previous 8 days."
+  }
+ ],
+ "faq/gcp-gce/objects/VM Manager": [
+  {
+   "claim": "Il planifie les correctifs",
+   "url": "https://docs.cloud.google.com/compute/docs/vm-manager",
+   "quote": "Use this service to apply on-demand and scheduled patches."
+  },
+  {
+   "claim": "Linux et Windows",
+   "url": "https://docs.cloud.google.com/compute/docs/vm-manager",
+   "quote": "VM Manager is a suite of tools that you can use to manage operating systems for large virtual machine (VM) fleets running Windows and Linux on Compute Engine."
+  },
+  {
+   "claim": "Montre les VM en retard",
+   "url": "https://docs.cloud.google.com/compute/docs/vm-manager",
+   "quote": "You can also use Patch for patch compliance reporting in your environment."
+  },
+  {
+   "claim": "Installe des logiciels par règle",
+   "url": "https://docs.cloud.google.com/compute/docs/vm-manager",
+   "quote": "Use this service to install, remove, and auto-update software packages."
+  }
+ ],
+ "faq/gcp-gce/objects/VM Spot": [
+  {
+   "claim": "De la capacité inutilisée que Google peut reprendre",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "This page describes Spot VMs: virtual machine (VM) instances that are excess Compute Engine capacity."
+  },
+  {
+   "claim": "Bon choix pour des lots",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/spot",
+   "quote": "Use Spot VMs to reduce costs for fault-tolerant workloads, such as batch processing jobs or stateless applications."
+  },
+  {
+   "claim": "Enregistre l'avancement avec un script d'arrêt",
+   "url": "https://docs.cloud.google.com/compute/docs/instances/create-use-spot",
+   "quote": "Before creating a Spot VM, create a file that contains a shutdown script that saves your progress when shutdown is caused by preemption."
+  },
+  {
+   "claim": "Dans un groupe géré, une autre VM est recréée dès que la capacité revient",
+   "url": "https://docs.cloud.google.com/compute/docs/instance-groups",
+   "quote": "Preemptible instances can be deleted at any time, but autohealing will bring the instances back when preemptible capacity becomes available again."
+  }
+ ],
  "faq/gcp-gke/architectures/Cluster de production": [
   {
    "claim": "Plan de contrôle et nœuds sur plusieurs zones",
