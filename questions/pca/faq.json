@@ -85,14 +85,14 @@
    {
     "group": "Hiérarchie",
     "name": "Project",
-    "what": "L'unité de base : API activées, facturation, droits et ressources. Le dossier ne fait que regrouper des projets.",
+    "what": "L'unité de base : API activées, facturation, droits et ressources. Le dossier, au-dessus, regroupe des projets et leur transmet ses règles.",
     "more": "Il a un nom modifiable, un identifiant unique au monde et un numéro attribué par Google. Presque toute ressource vit dans un projet. À l'examen, séparer production et développement veut dire des projets différents, pas des réseaux différents dans le même projet. Un projet supprimé reste récupérable 30 jours, mais certaines données, dans Cloud Storage par exemple, peuvent partir plus tôt.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"
    },
    {
     "group": "Hiérarchie",
     "name": "Tag",
-    "what": "Une clé et une valeur que les politiques savent lire, posées avec un droit IAM. L'étiquette (label), elle, ne sert qu'à trier et à la facture.",
+    "what": "Une clé et une valeur que les politiques savent lire et dont les ressources enfants héritent. L'étiquette (label), elle, ne sert qu'à trier et à la facture.",
     "more": "Il se définit au niveau de l'organisation ou d'un projet, se pose avec un rôle IAM et descend aux ressources enfants. Une condition IAM, une politique deny ou une politique d'organisation peut dépendre de lui, par exemple environnement = production. Piège : un label ressemble à un tag mais n'est pas hérité ; il sert à trier et à lire la facture, pas à accorder des droits.",
     "doc": "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview"
    },
@@ -176,7 +176,7 @@
    {
     "group": "Identités",
     "name": "Service account key",
-    "what": "Un fichier permanent qui donne les droits du compte : s'il fuit, tout fuit. Préfère l'emprunt d'identité ou la fédération, sans fichier.",
+    "what": "Un fichier permanent qui donne les droits du compte : s'il fuit, tout fuit. Préfère l'emprunt d'identité ou la fédération, sans clé.",
     "more": "Par défaut, elle n'expire jamais : volée, elle marche jusqu'à sa suppression. Dans Google Cloud, attache le compte à la ressource. Dehors, utilise Workload Identity Federation. Les organisations créées depuis le 3 mai 2024 en bloquent la création par défaut. À l'examen, une réponse qui copie une clé est presque toujours fausse.",
     "doc": "https://docs.cloud.google.com/iam/docs/service-account-creds"
    },
@@ -450,7 +450,7 @@
     "group": "Clés",
     "name": "Cloud External Key Manager",
     "what": "La clé reste chez un partenaire, hors de Google : s'il est en panne, les données sont illisibles. Cloud HSM, lui, est chez Google.",
-    "more": "À choisir quand la règle interdit que Google possède la clé. Le prix à payer : si le gestionnaire externe ne répond plus, tes données ne s'ouvrent plus. Un accès par le réseau VPC est plus sûr que par internet.",
+    "more": "À choisir quand la règle interdit que Google possède la clé. Le prix à payer : si le gestionnaire externe ne répond plus, tes données ne s'ouvrent plus. Un accès par le réseau VPC est plus fiable que par internet.",
     "doc": "https://docs.cloud.google.com/kms/docs/ekm"
    },
    {
@@ -838,8 +838,8 @@
    {
     "group": "Pare-feu",
     "name": "Cloud NGFW Enterprise",
-    "what": "Inspecte le contenu et bloque les intrusions. Les règles de pare-feu ordinaires ne voient que ports et adresses.",
-    "more": "Une règle ordinaire lit les adresses et les ports. Le niveau Enterprise ouvre les paquets, compare aux menaces connues et bloque. Ne confonds pas avec Cloud IDS, qui détecte et alerte sans bloquer, ni avec Cloud Armor, qui protège un site derrière un répartiteur de charge contre les attaques web et DDoS.",
+    "what": "Inspecte le contenu et bloque les intrusions. Les règles de pare-feu ordinaires ne lisent pas le contenu.",
+    "more": "Une règle ordinaire lit les adresses, le protocole et les ports. Le niveau Enterprise ouvre les paquets, compare aux menaces connues et bloque. Ne confonds pas avec Cloud IDS, qui détecte et alerte sans bloquer, ni avec Cloud Armor, qui protège un site derrière un répartiteur de charge contre les attaques web et DDoS.",
     "doc": "https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention"
    },
    {
@@ -873,7 +873,7 @@
    {
     "group": "Accès privé",
     "name": "Private Service Connect",
-    "what": "Une adresse de ton réseau qui mène à un seul service, sans relier les réseaux. Private services access, lui, passe par un peering.",
+    "what": "Une adresse de ton réseau qui mène à un service ou aux API de Google, sans relier les réseaux. Private services access, lui, passe par un peering.",
     "more": "Il mène aux API de Google, à un service géré ou au service d'une autre entreprise. Le trafic est traduit : les plages peuvent se chevaucher, et le client n'atteint que ce service, pas tout le réseau. À l'examen, choisis-le face au peering quand on veut exposer un service et non un réseau entier.",
     "doc": "https://docs.cloud.google.com/vpc/docs/private-service-connect"
    },
@@ -1128,7 +1128,7 @@
    {
     "group": "Pièces",
     "name": "Service de backend",
-    "what": "Qui reçoit le trafic, combien et selon quelles règles. C'est la carte d'URL qui le choisit.",
+    "what": "Qui reçoit le trafic, combien et selon quelles règles. Pour du HTTP, c'est la carte d'URL qui le choisit.",
     "more": "Il porte le contrôle de santé, la capacité de chaque groupe, le délai de réponse, Cloud CDN et la règle Cloud Armor. Le drainage laisse finir les demandes en cours avant de retirer une VM. Des erreurs 502 pendant une réduction viennent souvent d'un drainage absent.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/backend-service"
    },
@@ -1212,14 +1212,14 @@
    {
     "group": "Protection",
     "name": "Règle de sécurité Cloud Armor",
-    "what": "Tes propres règles : adresse, pays, en-tête. Les règles WAF préconfigurées, elles, sont écrites par Google.",
+    "what": "Tes propres règles : adresse, pays, en-tête. Elle peut aussi contenir les règles WAF préconfigurées, fournies par Google.",
     "more": "Elle s'attache au service de backend et agit au bord du réseau de Google. Elle filtre par adresse IP, pays ou contenu de la demande. Vérifie que personne ne contourne le répartiteur : ferme l'accès direct aux VM ou à Cloud Run.",
     "doc": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
    },
    {
     "group": "Protection",
     "name": "Règles WAF préconfigurées",
-    "what": "Des signatures écrites par Google contre l'injection SQL, le XSS et d'autres attaques connues. La protection adaptative vise, elle, l'inhabituel.",
+    "what": "Des signatures prêtes à l'emploi, tirées d'OWASP, contre l'injection SQL, le XSS et d'autres attaques connues. La protection adaptative vise, elle, l'inhabituel.",
     "more": "Elles viennent du jeu de règles OWASP. Démarre en mode aperçu : la règle note ce qu'elle aurait bloqué, sans rien couper. Retire les signatures qui gênent de vrais utilisateurs, puis active. Elles ne remplacent pas la correction de l'application.",
     "doc": "https://docs.cloud.google.com/armor/docs/waf-rules"
    },
@@ -1534,7 +1534,7 @@
    {
     "group": "DNS",
     "name": "Zone d'appairage DNS",
-    "what": "Un réseau VPC utilise les noms d'un autre réseau VPC. La zone de transfert, elle, vise un serveur DNS hors de Google.",
+    "what": "Un réseau VPC utilise les noms d'un autre réseau VPC. La zone de transfert, elle, vise l'adresse d'un serveur DNS, souvent sur ton site.",
     "more": "Utile avec un réseau central : lui seul transmet au site, et les autres réseaux lui posent leurs questions. Elle ne demande pas de peering réseau entre les deux.",
     "doc": "https://docs.cloud.google.com/dns/docs/zones/zones-overview"
    },
@@ -1793,7 +1793,7 @@
     "group": "Disques et sauvegarde",
     "name": "Hyperdisk",
     "what": "Le disque durable actuel : performances réglables à part de la taille. Le Local SSD, plus rapide, perd ses données.",
-    "more": "Tu règles les opérations par seconde et le débit à part de la taille, même en service. Hyperdisk Balanced convient à la plupart des usages. Extreme vise les grosses bases, Throughput les gros volumes lus à la suite, ML le chargement de modèles. Les séries de machines récentes n'acceptent plus Persistent Disk.",
+    "more": "Selon le type, tu règles les opérations par seconde, le débit ou les deux à part de la taille, même en service. Hyperdisk Balanced convient à la plupart des usages. Extreme vise les grosses bases, Throughput les gros volumes lus à la suite, ML le chargement de modèles. Les séries de machines récentes n'acceptent plus Persistent Disk.",
     "doc": "https://docs.cloud.google.com/compute/docs/disks/hyperdisks"
    },
    {
@@ -1820,8 +1820,8 @@
    {
     "group": "Disques et sauvegarde",
     "name": "Image de machine",
-    "what": "La copie d'une VM entière : réglages, droits et tous les disques. Snapshot et image ne prennent, eux, qu'un disque.",
-    "more": "Sers-t'en pour cloner une VM ou la sauvegarder d'un coup. L'image simple ne contient qu'un disque de démarrage et sert à créer beaucoup de VM. Le snapshot ne sauvegarde qu'un disque. À l'examen, « tous les disques et la configuration » mène à l'image de machine.",
+    "what": "La copie d'une VM entière : réglages, droits et ses disques durables. Snapshot et image ne prennent, eux, qu'un disque.",
+    "more": "Sers-t'en pour cloner une VM ou la sauvegarder d'un coup. L'image simple ne contient qu'un disque de démarrage et sert à créer beaucoup de VM. Le snapshot ne sauvegarde qu'un disque. Piège : l'image de machine est refusée si la VM a un volume Hyperdisk, et le Local SSD n'est pas copié. À l'examen, « tous les disques et la configuration » mène à l'image de machine.",
     "doc": "https://docs.cloud.google.com/compute/docs/machine-images"
    },
    {
@@ -1841,8 +1841,8 @@
    {
     "group": "Payer moins",
     "name": "Remise d'usage soutenu",
-    "what": "Automatique : la VM coûte moins si elle tourne longtemps dans le mois. Aucun engagement, mais une remise plus faible que le CUD.",
-    "more": "Rien à signer. Elle vaut pour certaines séries seulement, comme N1 et N2, pas pour E2 ni pour les plus récentes. Elle ne se cumule pas avec un engagement sur la même ressource. À l'examen, ne la choisis pas comme action : elle s'applique seule, et un engagement fait mieux pour une charge stable.",
+    "what": "Automatique : la VM coûte moins si elle tourne longtemps dans le mois. Aucun engagement, mais une remise plus faible qu'un engagement sur des ressources.",
+    "more": "Rien à signer. Elle vaut pour certaines séries seulement, comme N1 et N2, pas pour E2 ni pour les plus récentes. Elle ne se cumule pas avec un engagement sur la même ressource. À l'examen, ne la choisis pas comme action : elle s'applique seule, et un engagement sur des ressources fait mieux pour une charge stable.",
     "doc": "https://docs.cloud.google.com/compute/docs/sustained-use-discounts"
    },
    {
@@ -2049,13 +2049,13 @@
     "group": "Cluster",
     "name": "Autopilot",
     "what": "Google gère les nœuds et tu paies ce que demandent tes pods : le choix par défaut. Standard te laisse régler les nœuds.",
-    "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Par défaut, il refuse les pods privilégiés. Il accepte les GPU et les pods Spot.",
+    "more": "C'est le choix conseillé par Google et la bonne réponse d'examen quand l'énoncé veut Kubernetes avec le moins d'exploitation. Les nœuds, leur sécurité et leurs mises à jour ne te regardent plus. Par défaut, il refuse les pods privilégiés. Il accepte les pods Spot, et les GPU : le nœud entier est alors facturé.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
    },
    {
     "group": "Cluster",
     "name": "Standard",
-    "what": "Tu gères les nœuds et tu paies les VM, même peu remplies. À choisir si tu dois régler le système ou le matériel.",
+    "what": "Tu gères les nœuds et tu paies les VM, même peu remplies. À choisir si tu dois régler le système des nœuds ou lancer des pods privilégiés.",
     "more": "Choisis-le pour un besoin précis : pods privilégiés, agent installé sur le nœud, système particulier. Tu paies les nœuds même à moitié vides, donc la bonne taille des pods et l'autoscaling sont à ta charge. Un cluster Standard peut aussi faire tourner certaines charges en mode Autopilot.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
    },
@@ -2182,7 +2182,7 @@
     "group": "Exploiter plusieurs clusters",
     "name": "Config Sync",
     "what": "Applique à tous les clusters ce qui est écrit dans un dépôt Git. La flotte, elle, est le groupe de clusters visé.",
-    "more": "C'est la méthode GitOps : une modification passe par une revue, puis s'applique partout, et un changement fait à la main est annulé. Choisis-le pour garder vingt clusters identiques. Policy Controller, qui refusait les configurations interdites, est en fin de vie depuis novembre 2026 : évite-le pour du neuf.",
+    "more": "C'est la méthode GitOps : une modification passe par une revue, puis s'applique partout, et un changement fait à la main est annulé. Choisis-le pour garder vingt clusters identiques. Policy Controller, qui refuse les configurations interdites, est déprécié depuis novembre 2026, avec un support jusqu'à fin 2027 : évite-le pour du neuf.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview"
    },
    {
@@ -2390,13 +2390,13 @@
     "group": "Ce qui tourne",
     "name": "Pool de workers",
     "what": "Tourne en continu pour lire une file : Kafka, Pub/Sub en mode pull. Il ne reçoit pas de requête et ne s'arrête pas seul comme un job.",
-    "more": "Il n'a pas d'adresse HTTP ni de répartition de charge. Par défaut, tu fixes toi-même le nombre d'instances ; un outil à part peut le régler selon la longueur de la file. Choisis-le quand le programme va chercher les messages. Si les messages peuvent être poussés en HTTP, un service avec Pub/Sub push descend à zéro et coûte moins.",
+    "more": "Il n'a pas d'adresse HTTP ni de répartition de charge. Par défaut, tu fixes toi-même le nombre d'instances ; un outil à part peut le régler selon la longueur de la file. Choisis-le quand le programme va chercher les messages. Si les messages peuvent être poussés en HTTP, un service avec Pub/Sub push descend à zéro et coûte moins quand les messages sont irréguliers.",
     "doc": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
    },
    {
     "group": "Ce qui tourne",
     "name": "Fonction Cloud Run",
-    "what": "Tu écris une fonction, Google construit le conteneur. Avec un service, tu fournis l'image toi-même. L'ex-Cloud Functions.",
+    "what": "Tu n'écris qu'une fonction, Google construit le conteneur. Avec un service, tu écris tout le serveur HTTP, livré en code ou en image. L'ex-Cloud Functions.",
     "more": "Elle tourne sur Cloud Run, avec les mêmes réglages. Pratique pour un petit code qui réagit à un événement. À l'examen, choisis la fonction pour quelques lignes sans dépendance particulière, et le conteneur quand il faut un langage, une bibliothèque système ou un binaire de ton choix.",
     "doc": "https://docs.cloud.google.com/run/docs/functions/overview"
    },
@@ -2718,7 +2718,7 @@
    {
     "group": "Bucket et classes",
     "name": "Classe Standard",
-    "what": "Lue souvent, ou gardée peu de temps : pas de frais de lecture ni de durée minimale, à la différence des autres classes.",
+    "what": "Lue souvent, ou gardée peu de temps : pas de frais de lecture ni de durée minimale, à la différence de Nearline, Coldline et Archive.",
     "more": "Pas de frais de lecture ni de durée minimale. C'est le bon choix pour un site, une analyse en cours ou un fichier temporaire. Piège : un fichier effacé après deux jours coûte plus cher en Nearline, car les 30 jours sont facturés quand même.",
     "doc": "https://docs.cloud.google.com/storage/docs/storage-classes"
    },
@@ -3031,8 +3031,8 @@
    {
     "group": "Cloud SQL",
     "name": "Instance Cloud SQL",
-    "what": "MySQL, PostgreSQL ou SQL Server géré, une seule machine qui écrit. Au-delà : AlloyDB pour PostgreSQL, Spanner pour le monde entier.",
-    "more": "C'est le choix par défaut pour une application classique : même moteur, donc peu de code à changer. Les écritures passent toutes par une seule machine : on la grossit, on ne la multiplie pas. Au-delà, regarde AlloyDB ou Spanner.",
+    "what": "MySQL, PostgreSQL ou SQL Server géré, une seule machine qui écrit. PostgreSQL plus rapide : AlloyDB. Écritures réparties ou monde entier : Spanner.",
+    "more": "C'est le choix par défaut pour une application classique : même moteur, donc peu de code à changer. Les écritures passent toutes par une seule machine : on la grossit, on ne la multiplie pas. AlloyDB va plus vite mais garde une seule machine qui écrit ; Spanner, lui, répartit les écritures.",
     "doc": "https://docs.cloud.google.com/sql/docs/introduction"
    },
    {
@@ -3164,7 +3164,7 @@
    {
     "group": "Migrer",
     "name": "Database Migration Service",
-    "what": "Déplace une base vers Cloud SQL ou AlloyDB, une fois, avec peu d'arrêt. Datastream, lui, alimente l'analyse en continu.",
+    "what": "Déplace une base vers Cloud SQL ou AlloyDB : il copie les changements jusqu'à la bascule, avec peu d'arrêt. Datastream, lui, alimente l'analyse sans fin.",
     "more": "À choisir pour une bascule avec très peu d'arrêt. Il accepte la même base (PostgreSQL vers PostgreSQL) ou un changement de moteur, comme Oracle vers PostgreSQL ; dans ce cas, prévois du temps pour convertir le schéma et le code.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
@@ -3387,7 +3387,7 @@
    {
     "group": "Bigtable",
     "name": "Stockage SSD ou HDD",
-    "what": "SSD : rapide, le choix par défaut. HDD : moins cher, pour plus de 10 To lus rarement. On ne change pas après coup.",
+    "what": "SSD : rapide, le choix par défaut. HDD : moins cher, pour de gros volumes traités par lots, sans urgence. On ne change pas après coup.",
     "more": "HDD ne se justifie que pour de très gros volumes peu lus, sans besoin de vitesse. Le type se choisit à la création et ne se change plus : il faut créer une autre instance et y restaurer une sauvegarde.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/choosing-ssd-hdd"
    },
@@ -3437,7 +3437,7 @@
     "group": "Firestore",
     "name": "Index Firestore",
     "what": "En édition Standard, Firestore crée seul les index simples. Les index composés se déclarent.",
-    "more": "L'édition Enterprise, elle, ne crée aucun index d'office. En Standard, chaque requête s'appuie sur un index : sa vitesse dépend du nombre de résultats, pas de la taille de la base. Retire l'index automatique d'un champ comme une date de création : il limite la vitesse d'écriture de la collection.",
+    "more": "L'édition Enterprise, elle, ne crée aucun index d'office. En Standard, chaque requête s'appuie sur un index : sa vitesse dépend du nombre de résultats, pas de la taille de la base. Si aucune requête ne s'en sert, retire l'index automatique d'un champ qui augmente toujours, comme une date de création : il limite la collection à 500 écritures par seconde.",
     "doc": "https://docs.cloud.google.com/firestore/native/docs/best-practices"
    },
    {
@@ -3478,14 +3478,14 @@
    {
     "group": "Memorystore",
     "name": "Memorystore for Valkey",
-    "what": "Le cache en mémoire à prendre pour du neuf : découpé en fragments, ouvert. Memorystore for Redis reste pour l'existant.",
+    "what": "Le cache en mémoire ouvert, compatible Redis. À prendre s'il faut le découper en fragments ou le copier vers une autre région.",
     "more": "Valkey est la suite libre de Redis : la plupart des applications Redis s'y connectent sans changement. En mode cluster, les données sont réparties en fragments, que l'on ajoute quand la charge monte. Prévois assez de fragments pour toutes tes clés.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview"
    },
    {
     "group": "Memorystore",
     "name": "Memorystore for Redis",
-    "what": "Le même cache avec Redis. Basic : un seul nœud, sans secours. Standard : une copie prend le relais. Pour du neuf, prends Valkey.",
+    "what": "Le même cache avec Redis. Basic : un seul nœud, sans secours. Standard : une copie prend le relais. Pour grandir par fragments, prends Valkey.",
     "more": "Basic : un seul nœud, sans relais. Après une panne, le cache repart vide, ou du dernier snapshot s'ils sont activés. Standard : un réplica dans une autre zone prend le relais. On ne passe pas de l'un à l'autre : il faut exporter puis importer. À l'examen, un cache dont dépend la production demande Standard.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/redis/redis-tiers"
    },
@@ -3536,7 +3536,7 @@
    {
     "part": "choisir",
     "q": "Valkey, Redis ou Memcached ?",
-    "a": "Valkey pour du neuf. Redis pour l'existant. Pas Memcached : Google l'arrête en janvier 2029."
+    "a": "Valkey pour grandir par fragments ou copier vers une autre région. Redis pour un cache simple. Pas Memcached : Google l'arrête en janvier 2029."
    },
    {
     "part": "choisir",
@@ -3761,7 +3761,7 @@
    {
     "group": "Lac de données",
     "name": "Table BigLake",
-    "what": "Une table BigQuery posée sur des fichiers d'un bucket, avec des droits fins. BigQuery Omni, lui, lit chez AWS ou Azure.",
+    "what": "Une table BigQuery posée sur des fichiers d'un bucket, avec des droits fins. Pour des fichiers chez AWS ou Azure, BigQuery Omni s'en sert aussi.",
     "more": "L'utilisateur a droit à la table, pas au bucket : les droits par ligne et par colonne marchent aussi. À choisir quand plusieurs outils, comme Spark et BigQuery, lisent les mêmes fichiers. Une table BigQuery ordinaire reste en général plus rapide.",
     "doc": "https://docs.cloud.google.com/bigquery/docs/biglake-intro"
    },
@@ -3989,8 +3989,8 @@
    {
     "group": "Pub/Sub",
     "name": "Abonnement d'export",
-    "what": "Écrit les messages dans BigQuery ou Cloud Storage, sans code. Pour les transformer en route, prends Dataflow.",
-    "more": "C'est la réponse la plus simple quand rien n'est à transformer. Un message au mauvais format peut partir vers un sujet de rebut. Dès qu'il faut dédoublonner, enrichir ou regrouper, passe à Dataflow.",
+    "what": "Écrit les messages dans BigQuery ou Cloud Storage, sans code. Pour regrouper ou enrichir en route, prends Dataflow.",
+    "more": "C'est la réponse la plus simple quand il n'y a rien à transformer, ou une simple retouche que Pub/Sub fait lui-même (Single Message Transform). Un message au mauvais format peut partir vers un sujet de rebut. Dès qu'il faut dédoublonner, enrichir ou regrouper, passe à Dataflow.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/bigquery"
    },
    {
@@ -4066,7 +4066,7 @@
    {
     "group": "Traiter",
     "name": "Cloud Data Fusion",
-    "what": "Des flux de données dessinés à la souris, avec des connecteurs. Dataflow et Spark demandent, eux, d'écrire du code.",
+    "what": "Des flux de données dessinés à la souris, avec des connecteurs. Dataflow et Spark servent surtout à exécuter du code.",
     "more": "À choisir pour une équipe qui n'écrit pas de code et relie beaucoup de sources sur site et dans le cloud. Si l'équipe préfère le SQL dans BigQuery, Dataform coûte moins à faire vivre.",
     "doc": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview"
    },
@@ -4365,7 +4365,7 @@
    {
     "group": "Apprentissage automatique",
     "name": "API prête à l'emploi",
-    "what": "Vision, parole, traduction, langage : un appel, aucun entraînement. Si tes catégories sont propres à toi, prends AutoML.",
+    "what": "Vision, parole, traduction, langage : un appel, aucun entraînement. Pour classer selon tes propres catégories : AutoML pour des images, Gemini pour du texte.",
     "more": "La réponse la plus simple pour lire une image, transcrire un appel ou traduire un texte. N'entraîne un modèle que si le besoin est particulier, comme reconnaître tes propres pièces défectueuses.",
     "doc": "https://docs.cloud.google.com/vision/docs"
    },
@@ -4407,7 +4407,7 @@
    {
     "group": "Matériel et sécurité",
     "name": "GPU ou TPU",
-    "what": "GPU : le plus souple, pour tout logiciel. TPU, de Google : pour de grands modèles en JAX, TensorFlow ou PyTorch.",
+    "what": "GPU : plus souple qu'un TPU, pour du code existant ou des opérations particulières. TPU, de Google : pour de grands modèles en JAX, TensorFlow ou PyTorch.",
     "more": "TPU : gros modèles faits de calculs de matrices, avec JAX, PyTorch ou TensorFlow. GPU : plus universel, code existant ou opérations particulières. Pour un petit modèle, un processeur ordinaire suffit. Spot réduit le coût d'un entraînement qui sauve son avancement.",
     "doc": "https://docs.cloud.google.com/tpu/docs/intro-to-tpu"
    },
@@ -4607,7 +4607,7 @@
    {
     "group": "Observer",
     "name": "Règle d'alerte",
-    "what": "Une condition, une durée et qui prévenir, sur tes propres mesures. Pour un incident de Google, regarde l'état personnalisé des services.",
+    "what": "Une condition sur tes mesures ou tes journaux, et qui prévenir. Elle peut aussi signaler un incident de Google, vu par l'état personnalisé des services.",
     "more": "Chaque alerte doit demander une action et dire laquelle, avec un lien vers la procédure. Sinon, c'est un tableau de bord. Une condition d'absence de données repère un service qui n'envoie plus rien. Trop d'alertes finissent ignorées.",
     "doc": "https://docs.cloud.google.com/monitoring/alerts"
    },
@@ -4635,7 +4635,7 @@
    {
     "group": "Observer",
     "name": "Error Reporting",
-    "what": "Regroupe les erreurs identiques et prévient à la première. Une règle d'alerte, elle, attend qu'un seuil soit passé.",
+    "what": "Regroupe les erreurs identiques et prévient à la première. Une règle d'alerte, elle, surveille une condition que tu as écrite.",
     "more": "Mille lignes de journal deviennent une seule erreur, avec le nombre de personnes touchées et la date d'apparition. Compare cette date avec ton dernier déploiement : c'est souvent la réponse.",
     "doc": "https://docs.cloud.google.com/error-reporting/docs"
    },
@@ -4656,14 +4656,14 @@
    {
     "group": "Observer",
     "name": "État personnalisé des services",
-    "what": "Dit si un incident de Google touche tes projets. Les règles d'alerte, elles, surveillent ton application.",
+    "what": "Dit si un incident de Google touche tes projets. Tes propres mesures, elles, surveillent ton application.",
     "more": "À regarder tôt dans un incident : cela évite de chercher dans ton code une panne qui n'est pas la tienne. Tu peux en faire une alerte. Il ne remplace pas tes propres mesures : beaucoup de pannes viennent de nos changements.",
     "doc": "https://docs.cloud.google.com/service-health/docs/overview"
    },
    {
     "group": "Journaux",
     "name": "Bucket de journaux",
-    "what": "L'endroit où Cloud Logging garde les journaux, dans une région. Le récepteur est ce qui les y envoie, ou ailleurs.",
+    "what": "L'endroit où Cloud Logging garde les journaux, dans la région que tu choisis, ou en « global » par défaut. Le récepteur est ce qui les y envoie, ou ailleurs.",
     "more": "Le bucket _Required garde les actions d'administration, sans réglage possible. _Default garde le reste. Pour une norme, crée ton bucket dans la bonne région, fixe la durée et verrouille-le. La région ne se change plus ensuite.",
     "doc": "https://docs.cloud.google.com/logging/docs/buckets"
    },
@@ -4734,7 +4734,7 @@
     "group": "Reprise après sinistre",
     "name": "Secours froid, tiède ou chaud",
     "what": "Froid : rien ne tourne, reprise lente, peu cher. Tiède : une petite copie tourne. Chaud : tout tourne déjà, reprise immédiate, cher.",
-    "more": "Froid : on recrée depuis le code et les sauvegardes, en heures. Tiède : une version réduite, en minutes. Chaud : deux régions actives, presque sans arrêt. L'infrastructure écrite en code rend le secours froid crédible.",
+    "more": "Froid : on recrée depuis le code et les sauvegardes, en heures. Tiède : une version réduite, qu'il reste à agrandir. Chaud : deux régions actives, presque sans arrêt. L'infrastructure écrite en code rend le secours froid crédible.",
     "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
    }
   ],
@@ -4918,7 +4918,7 @@
    {
     "group": "Construire",
     "name": "Artifact Registry",
-    "what": "Range tes images et paquets, et cherche leurs failles. Le dépôt distant y garde, lui, une copie de ceux du public.",
+    "what": "Range tes images et paquets, et cherche leurs failles si tu actives l'analyse. Le dépôt distant y garde, lui, une copie de ceux du public.",
     "more": "Il remplace Container Registry. Garde les droits par dépôt : développement, production. Une règle de nettoyage efface les vieilles images. Désigne une image par son empreinte, pas par « latest » : une étiquette peut changer de contenu.",
     "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
    },
@@ -4926,7 +4926,7 @@
     "group": "Construire",
     "name": "Dépôt distant",
     "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI. Un dépôt ordinaire contient, lui, tes propres paquets.",
-    "more": "Si la source publique tombe, tes constructions continuent. Les paquets sont aussi analysés. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
+    "more": "Si la source publique tombe, tes constructions continuent. Tu peux aussi faire analyser les paquets. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
     "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview"
    },
    {
@@ -4962,13 +4962,13 @@
     "name": "Drapeau de fonctionnalité",
     "what": "Livre le code éteint, puis l'allume pour quelques-uns. Le canari, lui, porte sur toute la version, pas une fonction.",
     "more": "Il sépare la livraison de l'ouverture au public. On coupe une fonction fautive sans redéployer. Retire les vieux drapeaux, sinon le code devient illisible.",
-    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
+    "doc": "https://docs.cloud.google.com/app-lifecycle-manager/docs/overview"
    },
    {
     "group": "Livrer",
     "name": "Migration de base compatible",
     "what": "Change la base en deux temps, pour que l'ancienne version marche encore.",
-    "more": "Ajoute d'abord la colonne, livre le code qui l'utilise, puis retire l'ancienne plus tard. Sans cela, revenir en arrière est impossible. C'est le détail oublié de beaucoup de plans de déploiement à l'examen.",
+    "more": "Ajoute d'abord la colonne, livre le code qui l'utilise, puis retire l'ancienne plus tard. Sans cela, revenir en arrière devient risqué : il faut aussi défaire la base. C'est le détail oublié de beaucoup de plans de déploiement à l'examen.",
     "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
    },
    {
@@ -4988,8 +4988,8 @@
    {
     "group": "Infrastructure en code",
     "name": "Config Connector",
-    "what": "Crée des ressources Google Cloud depuis Kubernetes, et corrige les écarts en continu. Pour une équipe sans Kubernetes, prends Terraform.",
-    "more": "Une base Cloud SQL se déclare comme un pod, et Kubernetes corrige tout écart. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
+    "what": "Crée des ressources Google Cloud depuis Kubernetes, et corrige régulièrement les écarts. Pour une équipe sans Kubernetes, prends Terraform.",
+    "more": "Une base Cloud SQL se déclare comme un pod, et Config Connector corrige régulièrement les écarts. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
     "doc": "https://docs.cloud.google.com/config-connector/docs/overview"
    },
    {
@@ -5271,7 +5271,7 @@
    {
     "group": "Bases de données",
     "name": "Database Migration Service",
-    "what": "Déménage une base vers une base gérée : MySQL, PostgreSQL, SQL Server ou Oracle. Datastream, lui, ne fait que suivre les changements.",
+    "what": "Déménage une base MySQL, PostgreSQL, SQL Server ou Oracle vers Cloud SQL ou AlloyDB, puis s'arrête. Datastream, lui, alimente BigQuery en continu.",
     "more": "En continu : copie complète, puis changements, puis bascule courte. En une fois : plus simple, mais avec un arrêt plus long. Entre moteurs différents, comme d'Oracle à PostgreSQL, il aide à convertir le schéma et le code : garde du temps pour tester.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
@@ -5461,7 +5461,7 @@
      "BigQuery",
      "Looker"
     ],
-    "what": "L'export détaillé descend à chaque ressource. Active-le dès le premier jour : il ne remonte pas loin dans le passé.",
+    "what": "L'export détaillé descend jusqu'à la ressource pour les principaux services. Active-le dès le premier jour : il ne remonte pas loin dans le passé.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
    },
    {
@@ -5540,14 +5540,14 @@
    {
     "group": "Limiter",
     "name": "Budget et alertes",
-    "what": "Prévient quand la dépense, ou sa prévision, passe un seuil. Il ne coupe rien ; un quota, lui, bloque.",
+    "what": "Prévient quand la dépense, ou sa prévision, passe un seuil. Un budget d'alerte ne coupe rien ; un quota, lui, bloque.",
     "more": "Un budget d'alerte n'arrête rien : c'est le piège classique. Un plafond de dépense existe pour certains services et les met en pause ; les disques et les VM, eux, continuent de coûter. Sinon, l'alerte part dans Pub/Sub et ton code agit. Compte un délai de mesure.",
     "doc": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
    },
    {
     "group": "Limiter",
     "name": "Quota",
-    "what": "Bloque au-delà d'un nombre de ressources ou d'appels. Un budget, lui, ne fait que prévenir.",
+    "what": "Bloque au-delà d'un nombre de ressources ou d'appels. Un budget d'alerte, lui, ne fait que prévenir.",
     "more": "Il protège d'une erreur ou d'un vol de clé. Baisse-le dans les projets d'essai. Demande une hausse avant un lancement ou un plan de reprise : la région de secours doit avoir assez de quota. Un quota n'est pas une réservation de machines.",
     "doc": "https://docs.cloud.google.com/docs/quotas/overview"
    },
@@ -5597,7 +5597,7 @@
     "group": "Décider",
     "name": "Indicateur de réussite (KPI)",
     "what": "Le chiffre métier qui dit si le projet a réussi, comme les ventes. Un SLI, lui, mesure la technique.",
-    "more": "« Le site répond en moins d'une seconde pour 95 % des clients » se mesure ; « le site est moderne » non. À l'examen, relie chaque choix technique à un besoin de l'énoncé : coût, délai, conformité ou croissance.",
+    "more": "« 10 % de commandes en plus en six mois » se mesure ; « le site est moderne » non. À l'examen, relie chaque choix technique à un besoin de l'énoncé : coût, délai, conformité ou croissance.",
     "doc": "https://docs.cloud.google.com/architecture/framework"
    },
    {
