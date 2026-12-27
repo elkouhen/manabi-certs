@@ -137,8 +137,7 @@
 
 ## Lot tcp
 
-
-0 textes relus, 0 lots sur 1.
+1 textes relus, 1 lots sur 1.
 
 ### Problèmes avec preuve retrouvée (0)
 
