@@ -10029,7 +10029,7 @@
         "group": "CodeDeploy",
         "name": "AppSpec",
         "what": "Le fichier qui guide un déploiement CodeDeploy. Le buildspec, lui, sert avant, pour construire.",
-        "more": "Sur EC2, il dit où copier les fichiers et quels scripts lancer : ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart, ValidateService. Un script qui échoue fait échouer le déploiement sur cette instance ; le tout échoue s'il reste trop peu d'instances saines. Pour Lambda et ECS, il cite les versions et des fonctions de test, comme BeforeAllowTraffic. Mets-le à la racine du paquet.",
+        "more": "Sur EC2, il dit où copier les fichiers et quels scripts lancer : ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart, ValidateService. Un script qui échoue fait échouer le déploiement sur cette instance ; le tout échoue s'il reste trop peu d'instances saines. Pour Lambda et ECS, il cite les versions et des fonctions de test, comme BeforeAllowTraffic. Pour EC2, mets l'AppSpec à la racine du paquet.",
         "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file.html"
       },
       {
@@ -10084,7 +10084,7 @@
       {
         "group": "CodeDeploy",
         "name": "Automatic rollback",
-        "what": "Revient en arrière si le déploiement échoue ou si une alarme sonne. Le circuit breaker d'ECS, lui, ne regarde que le démarrage des tâches.",
+        "what": "Revient en arrière si le déploiement échoue ou si une alarme sonne. Le circuit breaker d'ECS surveille le démarrage et les health checks, pas les alarmes.",
         "more": "CodeDeploy redéploie la dernière version réussie, comme un nouveau déploiement. Deux déclencheurs : l'échec du déploiement ou une alarme CloudWatch. Choisis une alarme proche du client, comme le taux d'erreurs 5xx, pas le CPU. Le code revient, pas la base : garde des changements de schéma compatibles.",
         "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
       },
@@ -10120,7 +10120,7 @@
         "group": "Images, signature et configuration",
         "name": "AppConfig feature flag",
         "what": "Allume une fonction peu à peu, sans redéployer. Un canary, lui, déploie une nouvelle version du code.",
-        "more": "Le code est déjà en production, mais éteint : on l'allume pour l'équipe, puis pour un groupe de clients, puis pour tous. En cas de souci, on l'éteint en quelques secondes, sans pipeline. Un validateur refuse une valeur absurde. L'agent AppConfig garde la valeur en cache près de l'application.",
+        "more": "Le code est déjà en production, mais éteint : on l'allume pour l'équipe, puis pour un groupe de clients, puis pour tous. En cas de souci, on l'éteint vite, sans pipeline : l'agent vérifie la valeur toutes les 45 secondes par défaut. Un validateur refuse une valeur absurde. L'agent AppConfig garde la valeur en cache près de l'application.",
         "doc": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
       },
       {
@@ -12114,7 +12114,7 @@
         "group": "Bases de données",
         "name": "Replication instance DMS",
         "what": "La machine de réplication, dont tu choisis la taille. DMS Serverless ajuste cette capacité pour toi.",
-        "more": "Elle doit joindre la source et la cible par le réseau, donc souvent par VPN ou Direct Connect. Trop petite, elle prend du retard : regarde sa mémoire et la latence CDC. Mets-la en Multi-AZ pour une copie longue. Supprime-la à la fin, car elle est payée à l'heure.",
+        "more": "Elle doit joindre la source et la cible par le réseau, donc souvent par VPN ou Direct Connect. Trop petite, elle prend du retard : regarde sa mémoire et la latence CDC. Mets-la en Multi-AZ pour une réplication continue (CDC) ; une bascule fait quand même échouer un full load en cours. Supprime-la à la fin, car elle est payée à l'heure.",
         "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_ReplicationInstance.html"
       },
       {
@@ -12141,8 +12141,8 @@
       {
         "group": "Bases de données",
         "name": "Full load",
-        "what": "La copie initiale de toutes les données, une fois. Seule, elle oblige à arrêter la base ; CDC évite cet arrêt.",
-        "more": "Seul, il convient si l'application peut rester arrêtée pendant toute la copie. Coupe les index et les clés étrangères de la cible avant, remets-les après : c'est bien plus rapide. Sur une source chargée, lis plutôt un réplica. Pour des dizaines de To avec une ligne lente, combine un envoi physique puis CDC.",
+        "what": "La copie initiale de toutes les données, une fois. Sans CDC, l'application doit cesser d'écrire pendant la copie, mais la base source reste allumée.",
+        "more": "Seul, il convient si l'application peut rester arrêtée pendant toute la copie. Coupe les index et les clés étrangères de la cible avant, remets-les après : c'est bien plus rapide. Sur une source chargée, lis plutôt un réplica. Pour des dizaines de To avec une ligne lente, combine un transfert physique (Data Transfer Terminal) puis CDC.",
         "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.html"
       },
       {
@@ -12155,7 +12155,7 @@
       {
         "group": "Bases de données",
         "name": "Data validation",
-        "what": "Compare les lignes de la source et de la cible après copie. Elle ne corrige rien : elle signale.",
+        "what": "Compare les lignes de la source et de la cible après copie. Elle signale les écarts ; l'option data resync de DMS peut les corriger.",
         "more": "Elle compare ligne à ligne après la copie, puis pendant les changements, et note les écarts dans une table. Il faut une clé primaire ou un index unique. Elle lit les deux bases : prévois la charge. Elle prouve que les données sont justes avant la bascule, pas que l'application marche.",
         "doc": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
       },
@@ -12315,7 +12315,7 @@
       {
         "part": "choisir",
         "q": "Quand garder une application sur site ?",
-        "a": "Si elle n'est pas prête à migrer, dépend d'un matériel, ou demande une latence locale. C'est la stratégie retain."
+        "a": "Si elle n'est pas prête à migrer, dépend d'un matériel, ou doit rester sur site par conformité. C'est la stratégie retain. Pour une latence locale, pense à AWS Outposts."
       },
       {
         "part": "assembler",
@@ -12838,7 +12838,7 @@
         "group": "Exécution",
         "name": "AgentCore Runtime",
         "what": "L'hébergement des agents, une microVM isolée par session, ou des Instances EC2. Strands, lui, sert à écrire l'agent.",
-        "more": "Tu apportes ton code, avec Strands, LangGraph ou un autre outil, et n'importe quel modèle. Il s'ajuste seul et ne facture le CPU que quand il travaille, pas pendant l'attente du modèle. Une fonction Lambda classique s'arrête après 15 minutes et ne garde pas la session. À l'examen, « héberger un agent, isolé, longue durée » le désigne.",
+        "more": "Tu apportes ton code, avec Strands, LangGraph ou un autre outil, et n'importe quel modèle. Sur microVM, Runtime s'ajuste seul et ne facture le CPU que quand l'agent travaille, pas pendant l'attente du modèle. Sur Instances, tu paies l'instance EC2 tant qu'elle tourne. Une fonction Lambda classique s'arrête après 30 minutes au plus et ne garde pas la session. À l'examen, « héberger un agent, isolé, longue durée » le désigne.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html"
       },
       {
@@ -12872,14 +12872,14 @@
       {
         "group": "Outils",
         "name": "AgentCore Gateway",
-        "what": "Une seule adresse MCP devant tous tes outils : API, fonctions Lambda, serveurs MCP. Le target est l'un de ces outils.",
+        "what": "Une seule adresse MCP devant tous tes outils : API, fonctions Lambda, serveurs MCP. Un target est l'une de ces sources et peut offrir plusieurs outils.",
         "more": "Tu as déjà des API et des fonctions : la gateway les présente comme des outils, sans réécrire un connecteur pour chaque agent. Elle vérifie qui appelle, puis ajoute l'accès vers l'outil. Un seul endroit pour les droits, les journaux et les règles. API Gateway expose à des applications, elle à des agents.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"
       },
       {
         "group": "Outils",
         "name": "Gateway target",
-        "what": "Un seul outil derrière la gateway : une API, une fonction Lambda ou un serveur MCP.",
+        "what": "Une source d'outils derrière la gateway : une API, une fonction Lambda ou un serveur MCP. Un target peut offrir plusieurs outils.",
         "more": "Pour une API, on donne sa description OpenAPI ou Smithy ; pour Lambda, le schéma de chaque outil. La gateway fait la traduction. Une bonne description en langage simple compte autant que le code : c'est elle que le modèle lit pour choisir. N'expose que les actions utiles, pas toute l'API.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-supported-targets.html"
       },
@@ -12929,7 +12929,7 @@
         "group": "Mémoire",
         "name": "Memory strategy",
         "what": "Ce que la mémoire extrait : faits, préférences, résumés ou épisodes.",
-        "more": "Sans stratégie, rien ne passe de la session à la mémoire longue. Choisis seulement celles qui servent : préférences pour un vendeur, résumé pour un support. Chacune range dans un namespace, par exemple par client. On peut changer le prompt d'extraction, ou écrire sa propre logique. Chaque extraction utilise un modèle, donc coûte.",
+        "more": "Sans stratégie, rien ne passe de la session à la mémoire longue. Choisis seulement celles qui servent : préférences pour un vendeur, résumé pour un support. Chacune range dans un namespace, par exemple par client. On peut changer le prompt d'extraction, ou écrire sa propre logique. Tu paies les souvenirs stockés et lus ; une stratégie personnalisée peut ajouter le coût du modèle.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html"
       },
       {
@@ -12970,7 +12970,7 @@
       {
         "group": "Droits",
         "name": "AgentCore Policy",
-        "what": "Des règles fixes vérifiées avant chaque appel d'outil : ce que l'agent fait. Un guardrail, lui, filtre ce qu'il dit.",
+        "what": "Des règles fixes vérifiées avant chaque appel d'outil : ce que l'agent fait. Un guardrail, lui, filtre les textes reçus et produits.",
         "more": "Exemple : pas de remboursement de plus de 500 euros, quoi que dise le client. Un prompt se contourne ; une règle vérifiée hors du modèle, non. Elle agit dans la gateway, avant l'outil, et chaque refus est noté. Un guardrail filtre des textes, elle contrôle des actions : il faut souvent les deux.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"
       },
@@ -12992,7 +12992,7 @@
         "group": "Suivi et conception",
         "name": "AgentCore Evaluations",
         "what": "Note la qualité des réponses, en continu. Observability, lui, ne fait que montrer les étapes.",
-        "more": "Un modèle juge note de vraies conversations : la réponse est-elle utile, le bon outil a-t-il été choisi ? On note une part du trafic en continu, ou un jeu de test avant une mise en ligne. Une baisse déclenche une alarme CloudWatch. L'observability montre ce qui s'est passé ; l'évaluation dit si c'était bien.",
+        "more": "Un modèle juge note de vraies conversations : la réponse est-elle utile, le bon outil a-t-il été choisi ? On note une part du trafic en continu, ou un jeu de test avant une mise en ligne. Une baisse peut déclencher une alarme CloudWatch, si tu la crées. L'observability montre ce qui s'est passé ; l'évaluation dit si c'était bien.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html"
       },
       {

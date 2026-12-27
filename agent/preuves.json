@@ -720,6 +720,62 @@
    "quote": "Runtime for secure serverless deployment, Memory for customizable context retention, Gateway for seamless tool integration"
   }
  ],
+ "faq/agents/items/Que faire avec des centaines d'outils ?": [
+  {
+   "claim": "Active la recherche sémantique à la création de la gateway",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-create.html",
+   "quote": "You can only enable semantic search when creating a gateway."
+  },
+  {
+   "claim": "Semantic search is particularly useful when you have many tools and need to find the most appropriate ones for your use case.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-using-mcp-semantic-search.html",
+   "quote": "Semantic search is particularly useful when you have many tools and need to find the most appropriate ones for your use case."
+  },
+  {
+   "claim": "To learn how to enable semantic search during gateway creation, see Create an Amazon Bedrock AgentCore gateway.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-using-mcp-semantic-search.html",
+   "quote": "To learn how to enable semantic search during gateway creation, see Create an Amazon Bedrock AgentCore gateway."
+  },
+  {
+   "claim": "If you enabled semantic search for your gateway when you created it, you can call the x_amz_bedrock_agentcore_search tool to search for tools in your gateway with a natural language query.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-using-mcp-semantic-search.html",
+   "quote": "If you enabled semantic search for your gateway when you created it, you can call the x_amz_bedrock_agentcore_search tool to search for tools in your gateway with a natural language query."
+  },
+  {
+   "claim": "Semantic Tool Selection - Enables agents to search across available tools to find the most appropriate ones for specific contexts, allowing agents to use thousands of tools while minimizing prompt size and reducing latency.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
+   "quote": "Semantic Tool Selection - Enables agents to search across available tools to find the most appropriate ones for specific contexts, allowing agents to use thousands of tools while minimizing prompt size and reducing latency."
+  }
+ ],
+ "faq/agents/items/Runtime ou Lambda pour un agent ?": [
+  {
+   "claim": "Lambda : outils courts et sans état",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
+   "quote": "For Lambda functions, you should assume that the environment exists only for a single invocation."
+  },
+  {
+   "claim": "Sessions run for up to 8 hours on microVMs, or up to 14 days on Instances.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "Sessions run for up to 8 hours on microVMs, or up to 14 days on Instances."
+  },
+  {
+   "claim": "In AgentCore Runtime, each user session runs in a dedicated microVM with isolated CPU, memory, and filesystem resources.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "In AgentCore Runtime, each user session runs in a dedicated microVM with isolated CPU, memory, and filesystem resources."
+  },
+  {
+   "claim": "Sessions last up to 8 hours for each lifecycle on microVMs, or up to 14 days on Instances.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Sessions last up to 8 hours for each lifecycle on microVMs, or up to 14 days on Instances."
+  }
+ ],
  "faq/agents/items/Un seul agent ou plusieurs ?": [
   {
    "claim": "Before picking any multi-agent pattern, decide whether a capability should be a sub-agent or a tool that a single agent invokes.",
@@ -830,110 +886,218 @@
  ],
  "faq/agents/objects/Agent2Agent (A2A)": [
   {
-   "claim": "Le protocole qui fait dialoguer des agents entre eux",
+   "claim": "MCP, lui, relie un agent à ses outils",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/mcp-strategies/what-is-mcp.html",
+   "quote": "MCP establishes a universal standard for connecting agents to external capabilities."
+  },
+  {
+   "claim": "A2A allows agents to discover each other, advertise their capabilities, negotiate tasks, and share context using a lightweight JSON-based protocol",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/getting-started-with-a2-a.html",
    "quote": "A2A allows agents to discover each other, advertise their capabilities, negotiate tasks, and share context using a lightweight JSON-based protocol"
   },
   {
-   "claim": "Chaque agent publie une carte qui dit ce qu'il sait faire",
+   "claim": "Agent Cards are JSON metadata documents that describe an A2A server’s identity, capabilities, skills, service endpoint, and authentication requirements.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html",
    "quote": "Agent Cards are JSON metadata documents that describe an A2A server’s identity, capabilities, skills, service endpoint, and authentication requirements."
   },
   {
-   "claim": "Une autre équipe ou une autre entreprise",
+   "claim": "A2A-enabled multi-agent systems can easily discover and connect to agents created by other teams or other organizations",
+   "n": 3,
    "url": "https://aws.amazon.com/blogs/opensource/introducing-strands-agents-1-0-production-ready-multi-agent-orchestration-made-simple/",
    "quote": "A2A-enabled multi-agent systems can easily discover and connect to agents created by other teams or other organizations"
   }
  ],
  "faq/agents/objects/AgentCore Browser": [
   {
-   "claim": "Un navigateur isolé que l'agent peut piloter.",
+   "claim": "provides a secure, isolated browser environment for your agents to interact with web applications",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
    "quote": "provides a secure, isolated browser environment for your agents to interact with web applications"
   },
   {
-   "claim": "Il sert quand un site n'a pas d'API.",
+   "claim": "particularly from websites and web applications that don’t offer APIs or where API integration would be complex",
+   "n": 2,
    "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-agentcore-browser-tool/",
    "quote": "particularly from websites and web applications that don’t offer APIs or where API integration would be complex"
   },
   {
-   "claim": "L'agent clique, remplit un formulaire.",
+   "claim": "navigating to websites, clicking elements, filling out forms, taking screenshots, and more",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
    "quote": "navigating to websites, clicking elements, filling out forms, taking screenshots, and more"
   },
   {
-   "claim": "Le navigateur tourne dans une machine isolée.",
-   "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
-   "quote": "It includes enterprise-grade security features including VM-level isolation and federated identity integration."
-  },
-  {
-   "claim": "Loin de ton réseau : un environnement séparé de ton système.",
+   "claim": "It runs in a containerized environment, keeping web activity separate from your system.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
    "quote": "It runs in a containerized environment, keeping web activity separate from your system."
   },
   {
-   "claim": "Une personne peut regarder ou reprendre la main.",
+   "claim": "the Live View endpoint allows an end user to watch the browser session in real time and interact with it directly through the live stream",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
    "quote": "the Live View endpoint allows an end user to watch the browser session in real time and interact with it directly through the live stream"
   },
   {
-   "claim": "Une page peut contenir un piège pour l'agent.",
+   "claim": "embed hidden instructions or malicious prompts within seemingly innocent external content such as documents, emails, or websites that your AI system processes",
+   "n": 7,
    "url": "https://aws.amazon.com/blogs/machine-learning/securing-amazon-bedrock-agents-a-guide-to-safeguarding-against-indirect-prompt-injections/",
    "quote": "embed hidden instructions or malicious prompts within seemingly innocent external content such as documents, emails, or websites that your AI system processes"
   },
   {
-   "claim": "Limite ses droits.",
+   "claim": "only have access to the specific resources and actions necessary for their intended functions",
+   "n": 8,
    "url": "https://aws.amazon.com/blogs/machine-learning/securing-amazon-bedrock-agents-a-guide-to-safeguarding-against-indirect-prompt-injections/",
    "quote": "only have access to the specific resources and actions necessary for their intended functions"
+  },
+  {
+   "claim": "The AgentCore Code Interpreter runs in a containerized environment within Amazon Bedrock AgentCore, ensuring that code execution remains isolated and secure.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html",
+   "quote": "The AgentCore Code Interpreter runs in a containerized environment within Amazon Bedrock AgentCore, ensuring that code execution remains isolated and secure."
+  }
+ ],
+ "faq/agents/objects/AgentCore Code Interpreter": [
+  {
+   "claim": "sans accès à tes systèmes, sauf si tu l'ouvres avec un rôle IAM",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-resource-management.html",
+   "quote": "the execution role that defines what AWS resources the code interpreter can access"
+  },
+  {
+   "claim": "sauf si tu l'ouvres avec un VPC. On peut fermer le réseau",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-resource-management.html",
+   "quote": "allowing access to private resources within your AWS environment such as databases, internal APIs, and other services while maintaining network isolation from the public internet"
+  },
+  {
+   "claim": "avec des bibliothèques de données",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html",
+   "quote": "support popular programming languages with common libraries pre-installed"
+  },
+  {
+   "claim": "This is critical in Agentic AI applications where the agents may execute arbitrary code that can lead to data compromise or security risks.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html",
+   "quote": "This is critical in Agentic AI applications where the agents may execute arbitrary code that can lead to data compromise or security risks."
+  },
+  {
+   "claim": "The AgentCore Code Interpreter is a capability that allows AI agents to write, execute, and debug code securely in sandbox environments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html",
+   "quote": "The AgentCore Code Interpreter is a capability that allows AI agents to write, execute, and debug code securely in sandbox environments."
+  },
+  {
+   "claim": "The Automation endpoint enables your agent to perform browser actions such as navigating to websites, clicking elements, filling out forms, taking screenshots, and more.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+   "quote": "The Automation endpoint enables your agent to perform browser actions such as navigating to websites, clicking elements, filling out forms, taking screenshots, and more."
+  },
+  {
+   "claim": "It provides a bridge between natural language understanding and computational execution, enabling agents to manipulate data and perform calculations programmatically.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html",
+   "quote": "It provides a bridge between natural language understanding and computational execution, enabling agents to manipulate data and perform calculations programmatically."
   }
  ],
  "faq/agents/objects/AgentCore Evaluations": [
   {
-   "claim": "Un modèle juge note",
+   "claim": "You can set alarms to notify you when evaluation metrics cross specified thresholds",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/session-traces-evaluations.html",
+   "quote": "You can set alarms to notify you when evaluation metrics cross specified thresholds"
+  },
+  {
+   "claim": "scored using LLM-as-a-Judge techniques for both built-in and custom evaluators",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html",
    "quote": "scored using LLM-as-a-Judge techniques for both built-in and custom evaluators"
   },
   {
-   "claim": "La réponse est-elle utile",
+   "claim": "The Helpfulness evaluator assesses how effectively an AI assistant’s response helps users progress toward their goals.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/prompt-templates-builtin.html",
    "quote": "The Helpfulness evaluator assesses how effectively an AI assistant’s response helps users progress toward their goals."
   },
   {
-   "claim": "Le bon outil a-t-il été choisi",
+   "claim": "The Tool selection accuracy evaluator assesses whether an AI assistant chooses the appropriate tool for a given situation.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/prompt-templates-builtin.html",
    "quote": "The Tool selection accuracy evaluator assesses whether an AI assistant chooses the appropriate tool for a given situation."
   },
   {
-   "claim": "On note une part du trafic en continu",
+   "claim": "Online evaluation monitors live agent interactions by continuously sampling a configurable percentage of traces",
+   "n": 5,
    "url": "https://aws.amazon.com/blogs/machine-learning/monitoring-production-agent-lifecycle-with-aws-devops-agent-and-agentcore-evaluations/",
    "quote": "Online evaluation monitors live agent interactions by continuously sampling a configurable percentage of traces"
   },
   {
-   "claim": "Un jeu de test avant une mise en ligne",
+   "claim": "This is useful for regression testing, benchmark datasets, CI/CD pipelines, baseline measurement",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/dataset-evaluations.html",
    "quote": "This is useful for regression testing, benchmark datasets, CI/CD pipelines, baseline measurement"
   },
   {
-   "claim": "Une baisse déclenche une alarme CloudWatch",
-   "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/session-traces-evaluations.html",
-   "quote": "You can set alarms to notify you when evaluation metrics cross specified thresholds"
+   "claim": "AgentCore Runtime provides specialized built-in tracing that captures agent reasoning steps, tool invocations, and model interactions, providing clear visibility into agent decision-making processes, a critical capability for debugging and auditing AI agent behaviors.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "AgentCore Runtime provides specialized built-in tracing that captures agent reasoning steps, tool invocations, and model interactions, providing clear visibility into agent decision-making processes, a critical capability for debugging and auditing AI agent behaviors."
   }
  ],
  "faq/agents/objects/AgentCore Gateway": [
   {
-   "claim": "Il expose API et fonctions Lambda comme outils MCP",
+   "claim": "Create a tool schema that defines the tools that your Lambda function can call.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html",
+   "quote": "Create a tool schema that defines the tools that your Lambda function can call."
+  },
+  {
+   "claim": "Define the tools that your target provides, including their names, descriptions, and parameter schemas",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/help-panel/bedrock-agentcore/latest/console/hp-gateway-target-set-up.html",
+   "quote": "Define the tools that your target provides, including their names, descriptions, and parameter schemas"
+  },
+  {
+   "claim": "it converts APIs, Lambda functions, and existing services into Model Context Protocol (MCP)-compatible tools",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
    "quote": "it converts APIs, Lambda functions, and existing services into Model Context Protocol (MCP)-compatible tools"
   },
   {
-   "claim": "Elle vérifie qui appelle, puis ajoute l'accès vers l'outil",
+   "claim": "Manage both inbound authentication (verifying agent identity) and outbound authentication (connecting to tools) in a single service.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
    "quote": "Manage both inbound authentication (verifying agent identity) and outbound authentication (connecting to tools) in a single service."
   },
   {
-   "claim": "Un seul endroit",
+   "claim": "Enable your agents to discover and reach tools, other agents, and models through a single, secure endpoint.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
    "quote": "Enable your agents to discover and reach tools, other agents, and models through a single, secure endpoint."
+  },
+  {
+   "claim": "The gateway acts as an MCP server whose capabilities combine those of all its MCP targets into a single unified virtual MCP server.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-supported-targets.html",
+   "quote": "The gateway acts as an MCP server whose capabilities combine those of all its MCP targets into a single unified virtual MCP server."
+  },
+  {
+   "claim": "Deploy a gateway that wraps your Lambda functions or OpenAPI specs making your backend instantly accessible to agents without rewriting code.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+   "quote": "Deploy a gateway that wraps your Lambda functions or OpenAPI specs making your backend instantly accessible to agents without rewriting code."
+  },
+  {
+   "claim": "Log Amazon Bedrock AgentCore Gateway API calls with CloudTrail",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html",
+   "quote": "Log Amazon Bedrock AgentCore Gateway API calls with CloudTrail"
+  },
+  {
+   "claim": "At the simplest level, you write input-based rules that permit or forbid a tool call based on the current request itself — who the principal is, which tool they are calling, the resource involved, and the input parameters of that call.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
+   "quote": "At the simplest level, you write input-based rules that permit or forbid a tool call based on the current request itself — who the principal is, which tool they are calling, the resource involved, and the input parameters of that call."
   }
  ],
  "faq/agents/objects/AgentCore Identity": [
@@ -977,76 +1141,190 @@
  ],
  "faq/agents/objects/AgentCore Observability": [
   {
-   "claim": "La trace de chaque étape",
+   "claim": "Il faut activer la recherche de transactions dans CloudWatch",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-configure.html",
+   "quote": "you first need to complete a one-time setup to turn on Amazon CloudWatch Transaction Search"
+  },
+  {
+   "claim": "La trace montre chaque pensée, outil",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "AgentCore Runtime provides specialized built-in tracing that captures agent reasoning steps, tool invocations, and model interactions"
+  },
+  {
+   "claim": "Evaluations, lui, dit si c'était bien",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+   "quote": "Evaluations provides measurable quality signals, helps teams optimize performance using structured insights"
+  },
+  {
+   "claim": "AgentCore Observability provides detailed visualizations of each step in the agent workflow.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html",
    "quote": "AgentCore Observability provides detailed visualizations of each step in the agent workflow."
   },
   {
-   "claim": "Durée et nombre de jetons dans CloudWatch",
+   "claim": "You can track key metrics such as session count, latency, duration, token usage, and error rates.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html",
    "quote": "You can track key metrics such as session count, latency, duration, token usage, and error rates."
   },
   {
-   "claim": "Format OpenTelemetry",
+   "claim": "AgentCore emits telemetry data in a standardized OpenTelemetry (OTEL)-compatible format",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html",
    "quote": "AgentCore emits telemetry data in a standardized OpenTelemetry (OTEL)-compatible format"
   },
   {
-   "claim": "Activer la recherche de transactions",
-   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/acv-see-your-first-agent-cost.html",
-   "quote": "It is per account and per Region, and you must turn it on before AgentCore can deliver spans for cost."
-  },
-  {
-   "claim": "Alarme sur le coût",
+   "claim": "Then create a CloudWatch alarm on the estimated dollar cost using the standard CloudWatch alarm workflow",
+   "n": 5,
    "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
    "quote": "Then create a CloudWatch alarm on the estimated dollar cost using the standard CloudWatch alarm workflow"
+  },
+  {
+   "claim": "AgentCore emits telemetry data in a standardized OpenTelemetry (OTEL)-compatible format, so you can integrate it with your existing monitoring and observability stack.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html",
+   "quote": "AgentCore emits telemetry data in a standardized OpenTelemetry (OTEL)-compatible format, so you can integrate it with your existing monitoring and observability stack."
   }
  ],
  "faq/agents/objects/AgentCore Policy": [
   {
-   "claim": "Vérifiées avant chaque appel d'outil",
+   "claim": "This filter helps you detect and filter harmful text or image content in input prompts or model responses.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+   "quote": "This filter helps you detect and filter harmful text or image content in input prompts or model responses."
+  },
+  {
+   "claim": "If a guardrail is used, it will evaluate the input prompts and the FM completions against the defined filters.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+   "quote": "If a guardrail is used, it will evaluate the input prompts and the FM completions against the defined filters."
+  },
+  {
+   "claim": "evaluates each request against defined policies in the policy engine before allowing tool access",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
    "quote": "evaluates each request against defined policies in the policy engine before allowing tool access"
   },
   {
-   "claim": "Exemple : un plafond de remboursement (500 euros dans la fiche)",
-   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html",
-   "quote": "The refund amount of USD $500 is under the USD $1000 limit, so the policy engine permits the request"
-  },
-  {
-   "claim": "La règle est vérifiée dans la gateway, hors du modèle",
+   "claim": "Every agent action through Amazon Bedrock AgentCore Gateway is intercepted and evaluated at the boundary outside of agent’s code",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
    "quote": "Every agent action through Amazon Bedrock AgentCore Gateway is intercepted and evaluated at the boundary outside of agent’s code"
   },
   {
-   "claim": "Chaque refus est noté",
+   "claim": "with every enforcement decision logged through CloudWatch metrics and logs",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
    "quote": "with every enforcement decision logged through CloudWatch metrics and logs"
   },
   {
-   "claim": "Elle contrôle des actions",
+   "claim": "AgentCore policy is an authorization capability that controls which actions an AI agent is authorized to take.",
+   "n": 6,
    "url": "https://aws.amazon.com/blogs/machine-learning/enforce-content-safety-with-guardrails-with-policy-in-amazon-bedrock-agentcore/",
    "quote": "AgentCore policy is an authorization capability that controls which actions an AI agent is authorized to take."
+  },
+  {
+   "claim": "Integrates with AgentCore Gateway, to intercept every tool call before execution.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+   "quote": "Integrates with AgentCore Gateway, to intercept every tool call before execution."
+  },
+  {
+   "claim": "Every agent action through Amazon Bedrock AgentCore Gateway is intercepted and evaluated at the boundary outside of agent’s code - ensuring consistent, deterministic enforcement that remains reliable regardless of how the agent is implemented.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
+   "quote": "Every agent action through Amazon Bedrock AgentCore Gateway is intercepted and evaluated at the boundary outside of agent’s code - ensuring consistent, deterministic enforcement that remains reliable regardless of how the agent is implemented."
+  }
+ ],
+ "faq/agents/objects/AgentCore Runtime": [
+  {
+   "claim": "ne facture le CPU que quand l'agent travaille, pas pendant l'attente du modèle",
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "CPU scales to zero during I/O wait (waiting for LLM responses, tool / API calls, or database queries)"
+  },
+  {
+   "claim": "up to a maximum value of 1,800 seconds (30 minutes)",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html",
+   "quote": "up to a maximum value of 1,800 seconds (30 minutes)"
+  },
+  {
+   "claim": "doubling the previous 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations",
+   "n": 2,
+   "url": "https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/",
+   "quote": "doubling the previous 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations"
+  },
+  {
+   "claim": "Instances bill on the underlying EC2 instance for the time it runs, plus an AgentCore management fee.",
+   "n": 3,
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "Instances bill on the underlying EC2 instance for the time it runs, plus an AgentCore management fee."
+  },
+  {
+   "claim": "You pay for CPU only while your agent is active and for memory only while your agent holds it.",
+   "n": 4,
+   "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
+   "quote": "You pay for CPU only while your agent is active and for memory only while your agent holds it."
+  },
+  {
+   "claim": "In AgentCore Runtime, each user session runs in a dedicated microVM with isolated CPU, memory, and filesystem resources.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "In AgentCore Runtime, each user session runs in a dedicated microVM with isolated CPU, memory, and filesystem resources."
+  },
+  {
+   "claim": "Works seamlessly with popular frameworks like LangGraph, Strands, and CrewAI.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "Works seamlessly with popular frameworks like LangGraph, Strands, and CrewAI."
+  },
+  {
+   "claim": "Choose Instances to run agents on AWS managed Amazon EC2 infrastructure in your own account.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "Choose Instances to run agents on AWS managed Amazon EC2 infrastructure in your own account."
+  },
+  {
+   "claim": "AgentCore Runtime works with any Large Language Model, such as models offered by Amazon Bedrock, Anthropic Claude, Google Gemini, and OpenAI.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "AgentCore Runtime works with any Large Language Model, such as models offered by Amazon Bedrock, Anthropic Claude, Google Gemini, and OpenAI."
+  },
+  {
+   "claim": "AgentCore Runtime supports both real-time interactions and long-running workloads, enabling complex agent reasoning and asynchronous workloads that might involve multi-agent collaboration or extended problem-solving sessions.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
+   "quote": "AgentCore Runtime supports both real-time interactions and long-running workloads, enabling complex agent reasoning and asynchronous workloads that might involve multi-agent collaboration or extended problem-solving sessions."
   }
  ],
  "faq/agents/objects/Gateway target": [
   {
-   "claim": "L'API, la fonction Lambda ou le serveur MCP exposé comme outil",
-   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-core-concepts.html",
-   "quote": "MCP targets define APIs, Lambda functions, MCP servers, or tool definitions that the gateway aggregates into a unified MCP server."
-  },
-  {
-   "claim": "Description OpenAPI ou Smithy",
-   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-core-concepts.html",
-   "quote": "MCP target types include Lambda functions, API Gateway REST APIs, OpenAPI specifications, Smithy models, MCP servers"
-  },
-  {
-   "claim": "Pour Lambda, le schéma de chaque outil",
+   "claim": "Create a tool schema that defines the tools that your Lambda function can call.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html",
    "quote": "Create a tool schema that defines the tools that your Lambda function can call."
   },
   {
-   "claim": "La gateway fait la traduction",
+   "claim": "Define the tools that your target provides, including their names, descriptions, and parameter schemas",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/help-panel/bedrock-agentcore/latest/console/hp-gateway-target-set-up.html",
+   "quote": "Define the tools that your target provides, including their names, descriptions, and parameter schemas"
+  },
+  {
+   "claim": "MCP targets define APIs, Lambda functions, MCP servers, or tool definitions that the gateway aggregates into a unified MCP server.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-core-concepts.html",
+   "quote": "MCP targets define APIs, Lambda functions, MCP servers, or tool definitions that the gateway aggregates into a unified MCP server."
+  },
+  {
+   "claim": "MCP target types include Lambda functions, API Gateway REST APIs, OpenAPI specifications, Smithy models, MCP servers",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-core-concepts.html",
+   "quote": "MCP target types include Lambda functions, API Gateway REST APIs, OpenAPI specifications, Smithy models, MCP servers"
+  },
+  {
+   "claim": "The gateway automatically handles the translation between MCP and REST formats.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-core-concepts.html",
    "quote": "The gateway automatically handles the translation between MCP and REST formats."
   }
@@ -1080,56 +1358,162 @@
  ],
  "faq/agents/objects/Inbound authorization": [
   {
-   "claim": "Avec IAM ou un jeton OAuth",
+   "claim": "An AgentCore Runtime can support either IAM SigV4 or JWT Bearer Token based inbound auth, but not both simultaneously.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
    "quote": "An AgentCore Runtime can support either IAM SigV4 or JWT Bearer Token based inbound auth, but not both simultaneously."
   },
   {
-   "claim": "Les clients permis",
+   "claim": "A list of permitted client identifiers that will be validated against the client_id claim in the JWT token",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
    "quote": "A list of permitted client identifiers that will be validated against the client_id claim in the JWT token"
+  },
+  {
+   "claim": "The client application presents this URL to the user, who grants consent for the agent to access their Google Drive.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "The client application presents this URL to the user, who grants consent for the agent to access their Google Drive."
+  },
+  {
+   "claim": "Check the issuer url - \"issuer\": \"https://cognito-idp.us-east-1.amazonaws.com/us-east-1_12345566\" .",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "Check the issuer url - \"issuer\": \"https://cognito-idp.us-east-1.amazonaws.com/us-east-1_12345566\" ."
+  },
+  {
+   "claim": "client_id in the token should match one of the allowed clients specified in the authorizer",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "client_id in the token should match one of the allowed clients specified in the authorizer"
+  },
+  {
+   "claim": "Set up your agent code to fetch OAuth tokens on behalf of the user to call tools",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "Set up your agent code to fetch OAuth tokens on behalf of the user to call tools"
   }
  ],
  "faq/agents/objects/Long-term memory": [
   {
-   "claim": "Faits et préférences gardés d'une session à l'autre",
+   "claim": "Long-term memory records store structured information extracted from raw agent interactions, which is retained across multiple sessions.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
    "quote": "Long-term memory records store structured information extracted from raw agent interactions, which is retained across multiple sessions."
   },
   {
-   "claim": "En arrière-plan",
+   "claim": "Long-term memory generation is an asynchronous process that runs in the background",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
    "quote": "Long-term memory generation is an asynchronous process that runs in the background"
   },
   {
-   "claim": "Un petit délai",
+   "claim": "which leads to refresh delays when ingesting new information into long-term memory",
+   "n": 3,
    "url": "https://aws.amazon.com/blogs/machine-learning/amazon-bedrock-agentcore-memory-building-context-aware-agents/",
    "quote": "which leads to refresh delays when ingesting new information into long-term memory"
   },
   {
-   "claim": "On y cherche par le sens",
+   "claim": "it performs a semantic search to find memory records that are most relevant to the query",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
    "quote": "it performs a semantic search to find memory records that are most relevant to the query"
   },
   {
-   "claim": "Pouvoir les effacer à la demande",
+   "claim": "The DeleteMemoryRecord API removes individual memory records from your AgentCore Memory",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/long-term-delete-memory-records.html",
    "quote": "The DeleteMemoryRecord API removes individual memory records from your AgentCore Memory"
+  },
+  {
+   "claim": "Long-term memory preserves only the key insights such as summaries of the conversations, facts and knowledge, or user preferences.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
+   "quote": "Long-term memory preserves only the key insights such as summaries of the conversations, facts and knowledge, or user preferences."
+  }
+ ],
+ "faq/agents/objects/Memory strategy": [
+  {
+   "claim": "Tu paies les souvenirs lus",
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "For long-term memory retrieval, billing is calculated per retrieve memory request"
+  },
+  {
+   "claim": "On peut changer le prompt d'extraction",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html",
+   "quote": "Allows modification of prompts while still using AgentCore managed extraction pipeline"
+  },
+  {
+   "claim": "For long-term memory storage, billing is calculated per stored memory record and billed hourly",
+   "n": 1,
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "For long-term memory storage, billing is calculated per stored memory record and billed hourly"
+  },
+  {
+   "claim": "For built-in with override and self-managed strategies, you may incur additional charges for the model usage in your account",
+   "n": 2,
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "For built-in with override and self-managed strategies, you may incur additional charges for the model usage in your account"
+  },
+  {
+   "claim": "you can choose between built-in memory strategies, which include automatic processing",
+   "n": 3,
+   "url": "https://aws.amazon.com/bedrock/agentcore/pricing/",
+   "quote": "you can choose between built-in memory strategies, which include automatic processing"
+  },
+  {
+   "claim": "For insights to be extracted and placed into long term memory records, the resource requires a memory strategy",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-get-started.html",
+   "quote": "For insights to be extracted and placed into long term memory records, the resource requires a memory strategy"
+  },
+  {
+   "claim": "the long-term memory is saved under the namespace that you specify",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-organization.html",
+   "quote": "the long-term memory is saved under the namespace that you specify"
+  },
+  {
+   "claim": "Episodic memory captures meaningful slices of user and system interactions",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/episodic-memory-strategy.html",
+   "quote": "Episodic memory captures meaningful slices of user and system interactions"
+  },
+  {
+   "claim": "Long-term memory automatically extracts and stores key insights from conversations across multiple sessions, including user preferences, important facts, and session summaries — for persistent knowledge retention across multiple sessions.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html",
+   "quote": "Long-term memory automatically extracts and stores key insights from conversations across multiple sessions, including user preferences, important facts, and session summaries — for persistent knowledge retention across multiple sessions."
+  },
+  {
+   "claim": "Custom extraction and consolidation algorithms using any model, prompts, etc.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html",
+   "quote": "Custom extraction and consolidation algorithms using any model, prompts, etc."
+  },
+  {
+   "claim": "Customize a built-in strategy or create your own strategy",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html",
+   "quote": "Customize a built-in strategy or create your own strategy"
   }
  ],
  "faq/agents/objects/Outbound authorization": [
   {
-   "claim": "Deux cas : pour l'utilisateur, ou machine à machine",
+   "claim": "AgentCore Identity enables developers to obtain OAuth tokens for either user-delegated access or machine-to-machine authentication",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-authentication.html",
    "quote": "AgentCore Identity enables developers to obtain OAuth tokens for either user-delegated access or machine-to-machine authentication"
   },
   {
-   "claim": "Il donne son accord une fois",
+   "claim": "improving user experience by minimizing repeated consent requests",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-authentication.html",
    "quote": "improving user experience by minimizing repeated consent requests"
   },
   {
-   "claim": "Une clé d'API est possible si l'outil ne connaît pas OAuth",
+   "claim": "For services that use API keys for authentication rather than OAuth, AgentCore Identity will securely store and retrieve keys for your agents.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-providers.html",
    "quote": "For services that use API keys for authentication rather than OAuth, AgentCore Identity will securely store and retrieve keys for your agents."
   }
@@ -1193,6 +1577,52 @@
    "quote": "A Lambda alias is a pointer to a function version that you can update."
   }
  ],
+ "faq/agents/objects/Runtime session": [
+  {
+   "claim": "Par défaut, elle se ferme après 15 minutes sans activité",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "This can occur due to inactivity (default 15 minutes), reaching max compute lifetime (default 8 hours)"
+  },
+  {
+   "claim": "un stockage de session peut garder les fichiers",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "To persist filesystem data across session stop/resume cycles, configure session storage"
+  },
+  {
+   "claim": "Pour garder un souvenir, écris-le dans AgentCore Memory",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "For structured data that needs to be retained beyond the session lifetime (such as user conversation history, learned preferences, or important insights), use AgentCore Memory."
+  },
+  {
+   "claim": "Un même client peut avoir plusieurs sessions",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Your client backend must also manage the session lifecycle for each user, such as the maximum number of sessions for each user."
+  },
+  {
+   "claim": "Sessions last up to 8 hours for each lifecycle on microVMs, or up to 14 days on Instances.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Sessions last up to 8 hours for each lifecycle on microVMs, or up to 14 days on Instances."
+  },
+  {
+   "claim": "This ensures that the execution environment of one session cannot access data belonging to another session.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "This ensures that the execution environment of one session cannot access data belonging to another session."
+  },
+  {
+   "claim": "Use different session IDs for different users or conversations",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "Use different session IDs for different users or conversations"
+  },
+  {
+   "claim": "After session completion, the entire microVM is terminated and memory is sanitized to remove all session data, eliminating cross-session contamination risks.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
+   "quote": "After session completion, the entire microVM is terminated and memory is sanitized to remove all session data, eliminating cross-session contamination risks."
+  }
+ ],
  "faq/agents/objects/Semantic tool search": [
   {
    "claim": "Elle s'active à la création de la gateway",
@@ -1212,46 +1642,70 @@
  ],
  "faq/agents/objects/Serveur MCP": [
   {
-   "claim": "Un standard : un outil sert à tous les agents compatibles, comme une prise commune",
+   "claim": "n'utilise que des sources sûres",
+   "url": "https://aws.amazon.com/blogs/machine-learning/building-and-connecting-a-production-ready-ecommerce-mcp-server-using-amazon-bedrock-agentcore-and-mistral-ai-studio/",
+   "quote": "We highly recommend connecting only to your own MCP servers or to trusted, well-documented servers"
+  },
+  {
+   "claim": "Un serveur inconnu peut mentir dans ses descriptions",
+   "url": "https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-connecting-mcp-servers.html",
+   "quote": "Custom MCP servers can introduce additional risk of prompt injection attacks."
+  },
+  {
+   "claim": "MCP establishes a universal standard for connecting agents to external capabilities.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/mcp-strategies/what-is-mcp.html",
    "quote": "MCP establishes a universal standard for connecting agents to external capabilities."
   },
   {
-   "claim": "Héberger le tien dans AgentCore Runtime",
+   "claim": "Amazon Bedrock AgentCore Runtime lets you deploy and run Model Context Protocol (MCP) servers in the AgentCore Runtime.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html",
    "quote": "Amazon Bedrock AgentCore Runtime lets you deploy and run Model Context Protocol (MCP) servers in the AgentCore Runtime."
   },
   {
-   "claim": "Laisser Gateway en fabriquer un",
+   "claim": "The gateway acts as an MCP server whose capabilities combine those of all its MCP targets into a single unified virtual MCP server.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-supported-targets.html",
    "quote": "The gateway acts as an MCP server whose capabilities combine those of all its MCP targets into a single unified virtual MCP server."
   },
   {
-   "claim": "MCP relie un agent à des outils, A2A relie des agents",
+   "claim": "A2A was created to connect agents to agents",
+   "n": 4,
    "url": "https://aws.amazon.com/blogs/opensource/open-protocols-for-agent-interoperability-part-4-inter-agent-communication-on-a2a/",
    "quote": "A2A was created to connect agents to agents"
   }
  ],
  "faq/agents/objects/Short-term memory": [
   {
-   "claim": "Les messages bruts de la session en cours, dans l'ordre",
+   "claim": "Short-term memory stores raw interactions that help the agent maintain context within a single session.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
    "quote": "Short-term memory stores raw interactions that help the agent maintain context within a single session."
   },
   {
-   "claim": "Elle est écrite aussitôt",
+   "claim": "It takes in events and stores them synchronously in the AgentCore Memory resource.",
+   "n": 2,
    "url": "https://aws.amazon.com/blogs/machine-learning/amazon-bedrock-agentcore-memory-building-context-aware-agents/",
    "quote": "It takes in events and stores them synchronously in the AgentCore Memory resource."
   },
   {
-   "claim": "Elle survit à un redémarrage",
-   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
-   "quote": "maintaining context even if the service restarts or the customer returns later"
-  },
-  {
-   "claim": "Une durée de garde en jours",
+   "claim": "Enter how long to keep raw events, from 3 to 365 days.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-create-a-memory-store.html",
    "quote": "Enter how long to keep raw events, from 3 to 365 days."
+  },
+  {
+   "claim": "This lets the agent reload the entire conversation as it happened, maintaining context even if the service restarts or the customer returns later to continue the same interaction seamlessly.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-types.html",
+   "quote": "This lets the agent reload the entire conversation as it happened, maintaining context even if the service restarts or the customer returns later to continue the same interaction seamlessly."
+  },
+  {
+   "claim": "Example: When a user asks, \"What’s the weather like in Seattle?\" and follows up with \"What about tomorrow?\", the agent relies on recent conversation history to understand that \"tomorrow\" refers to the weather in Seattle.",
+   "n": 11,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html",
+   "quote": "Example: When a user asks, \"What’s the weather like in Seattle?\" and follows up with \"What about tomorrow?\", the agent relies on recent conversation history to understand that \"tomorrow\" refers to the weather in Seattle."
   }
  ],
  "faq/agents/objects/Strands Agents": [
@@ -1372,19 +1826,39 @@
  ],
  "faq/agents/objects/Workload identity": [
   {
-   "claim": "L'identité propre à l'agent",
+   "claim": "Runtime et Gateway la créent d'office",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/understanding-agent-identities.html",
+   "quote": "AgentCore Gateway also creates workload identities automatically for agents deployed through the gateway service"
+  },
+  {
+   "claim": "Each agent receives a unique identity with associated metadata",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
    "quote": "Each agent receives a unique identity with associated metadata"
   },
   {
-   "claim": "Runtime la crée d'office",
+   "claim": "When you deploy an agent using AgentCore Runtime, a workload identity is automatically created and associated with your agent",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/understanding-agent-identities.html",
    "quote": "When you deploy an agent using AgentCore Runtime, a workload identity is automatically created and associated with your agent"
   },
   {
-   "claim": "Gateway la crée d'office",
+   "claim": "AgentCore creates this workload identity automatically when you create a gateway that doesn’t use IAM Agent and workload identity.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-setup-workload-identity.html",
    "quote": "AgentCore creates this workload identity automatically when you create a gateway that doesn’t use IAM Agent and workload identity."
+  },
+  {
+   "claim": "AgentCore Identity Service stores the Google access token in the AgentCore Token Vault using the agent workload identity and user ID (from the inbound JWT token, such as Amazon Cognito token) as the binding key, eliminating repeated consent requests until the Google token expires.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "AgentCore Identity Service stores the Google access token in the AgentCore Token Vault using the agent workload identity and user ID (from the inbound JWT token, such as Amazon Cognito token) as the binding key, eliminating repeated consent requests until the Google token expires."
+  },
+  {
+   "claim": "When you create a runtime with Amazon Bedrock AgentCore, a Workload Identity is created automatically for your runtime with AgentCore Identity service.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+   "quote": "When you create a runtime with Amazon Bedrock AgentCore, a Workload Identity is created automatically for your runtime with AgentCore Identity service."
   }
  ],
  "faq/analytique/architectures/Bases vers l'entrepôt": [
@@ -5779,27 +6253,32 @@
  ],
  "faq/cicd/items/Bleu/vert, canary ou rolling ?": [
   {
-   "claim": "Bleu/vert : deux environnements",
+   "claim": "shifting traffic between two identical environments that are running different versions of the application",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/bluegreen-deployments.html",
    "quote": "shifting traffic between two identical environments that are running different versions of the application"
   },
   {
-   "claim": "retour immédiat",
+   "claim": "You can roll back to the blue environment at any time during the deployment process.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/introduction.html",
    "quote": "You can roll back to the blue environment at any time during the deployment process."
   },
   {
-   "claim": "Canary : un petit pourcentage d'abord",
+   "claim": "The first increment is a small percentage of the traffic, which is referred to as the canary group.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/canary-deployments.html",
    "quote": "The first increment is a small percentage of the traffic, which is referred to as the canary group."
   },
   {
-   "claim": "Rolling : par lots",
+   "claim": "splits the environment's Amazon EC2 instances into batches and deploys the new version of the application to one batch at a time",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
    "quote": "splits the environment's Amazon EC2 instances into batches and deploys the new version of the application to one batch at a time"
   },
   {
-   "claim": "sans doubler la capacité",
+   "claim": "Rolling deployment has no duplicate fleet and no state cliff",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advrel01-bp06.html",
    "quote": "Rolling deployment has no duplicate fleet and no state cliff"
   }
@@ -5917,17 +6396,20 @@
  ],
  "faq/cicd/items/Comment garantir l'origine du code ?": [
   {
-   "claim": "Signe-le avec AWS Signer",
+   "claim": "Using AWS Signer, you can create digitally signed code packages for your functions.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
    "quote": "Using AWS Signer, you can create digitally signed code packages for your functions."
   },
   {
-   "claim": "Lambda peut refuser tout paquet non signé",
+   "claim": "blocks the deployment of the code package",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
    "quote": "blocks the deployment of the code package"
   },
   {
-   "claim": "ou modifié",
+   "claim": "Validates that the code package has not been modified since it was signed.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
    "quote": "Validates that the code package has not been modified since it was signed."
   }
@@ -6194,51 +6676,101 @@
  ],
  "faq/cicd/objects/Action": [
   {
-   "claim": "Un travail d'un stage : source, build, test, validation ou déploiement",
+   "claim": "Une action Lambda couvre les cas particuliers",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-invoke-lambda-function.html",
+   "quote": "Because Lambda allows you to write functions to perform almost any task, you can customize the way your pipeline works."
+  },
+  {
+   "claim": "The kind of action can be taken in the stage: Source, Build, Deploy, Test, Invoke, or Approval.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/action-types.html",
    "quote": "The kind of action can be taken in the stage: Source, Build, Deploy, Test, Invoke, or Approval."
   },
   {
-   "claim": "Elles tournent ensemble selon leur runOrder",
+   "claim": "To specify parallel actions, use the same integer for each action you want to run in parallel.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/action-requirements.html",
    "quote": "To specify parallel actions, use the same integer for each action you want to run in parallel."
   },
   {
-   "claim": "Une action peut viser une autre Région, avec un bucket d'artifacts là-bas",
+   "claim": "you must have an artifact bucket in the pipeline Region and then you must have one artifact bucket per Region where you plan to execute an action",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-create-cross-region.html",
    "quote": "you must have an artifact bucket in the pipeline Region and then you must have one artifact bucket per Region where you plan to execute an action"
   },
   {
-   "claim": "Ou un autre compte par un rôle",
+   "claim": "Cross-account actions involve using the role from the other account (AccountB)",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html",
    "quote": "Cross-account actions involve using the role from the other account (AccountB)"
   },
   {
-   "claim": "Une action Lambda ou Commands couvre les cas particuliers",
+   "claim": "The Commands action allows you to run shell commands in a virtual compute instance.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-Commands.html",
    "quote": "The Commands action allows you to run shell commands in a virtual compute instance."
   }
  ],
  "faq/cicd/objects/AppConfig feature flag": [
   {
-   "claim": "Une fonction activée peu à peu, sans redéployer",
+   "claim": "Allume une fonction peu à peu, sans redéployer.",
    "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html",
    "quote": "AWS AppConfig helps you safely change application behavior in production without redeploying code."
   },
   {
-   "claim": "Pour un groupe puis tous ; en cas de souci, retour rapide",
+   "claim": "puis pour un groupe de clients, puis pour tous",
    "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html",
-   "quote": "Gradually release new capabilities to targeted users, monitor impact, and instantly roll back changes if issues occur."
+   "quote": "You can gradually roll out new features to specific users, monitor their impact, and expand availability with confidence."
   },
   {
-   "claim": "Un validateur refuse une valeur absurde",
-   "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html",
-   "quote": "Ensure that configuration data is syntactically and semantically correct before deployment."
+   "claim": "Un validateur refuse une valeur absurde.",
+   "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-configuration-and-profile-validators.html",
+   "quote": "A validator ensures that your configuration data is syntactically and semantically correct."
   },
   {
-   "claim": "L'agent garde la valeur en cache",
-   "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html",
-   "quote": "Your application retrieves configuration data by calling a local endpoint exposed by AWS AppConfig Agent, which caches the deployed configuration."
+   "claim": "L'agent AppConfig garde la valeur en cache près de l'application.",
+   "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-agent.html",
+   "quote": "The agent asynchronously polls the AWS AppConfig service for the latest configuration data on a predefined cadence."
+  },
+  {
+   "claim": "This environment variable controls how often the agent polls AWS AppConfig for updated configuration data.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-integration-ec2.html",
+   "quote": "This environment variable controls how often the agent polls AWS AppConfig for updated configuration data."
+  },
+  {
+   "claim": "Default: 45 seconds Range: 1 to 86,400 seconds",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/cloud-extensions-ext-appconfig-configuration.html",
+   "quote": "Default: 45 seconds Range: 1 to 86,400 seconds"
+  }
+ ],
+ "faq/cicd/objects/AppSpec": [
+  {
+   "claim": "Un script qui échoue fait échouer le déploiement sur cette instance",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html",
+   "quote": "If scripts exceed this limit, the deployment stops and the deployment to the instance fails."
+  },
+  {
+   "claim": "le tout échoue s'il reste trop peu d'instances saines",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/instances-health.html",
+   "quote": "It fails deployments if the number of healthy instances falls below the minimum number of healthy instances that have been specified for the deployment group during a deployment."
+  },
+  {
+   "claim": "des fonctions de test, comme BeforeAllowTraffic",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html",
+   "quote": "Use to run tasks before traffic is shifted to the deployed Lambda function version."
+  },
+  {
+   "claim": "Le buildspec, lui, sert avant, pour construire.",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
+   "quote": "A buildspec is a collection of build commands and related settings, in YAML format, that CodeBuild uses to run a build."
+  },
+  {
+   "claim": "If your application uses the EC2/On-Premises compute platform, the AppSpec file must be a YAML-formatted file named appspec.yml and it must be placed in the root of the directory structure of an application's source code.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file.html",
+   "quote": "If your application uses the EC2/On-Premises compute platform, the AppSpec file must be a YAML-formatted file named appspec.yml and it must be placed in the root of the directory structure of an application's source code."
   }
  ],
  "faq/cicd/objects/Artifact store": [
@@ -6287,44 +6819,59 @@
  ],
  "faq/cicd/objects/Automatic rollback": [
   {
-   "claim": "Redéploie la dernière version réussie, comme un nouveau déploiement",
+   "claim": "Revient en arrière si le déploiement échoue ou si une alarme sonne.",
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
+   "quote": "You can configure a deployment group or deployment to automatically roll back when a deployment fails or when a monitoring threshold you specify is met."
+  },
+  {
+   "claim": "CodeDeploy redéploie la dernière version réussie, comme un nouveau déploiement.",
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
    "quote": "CodeDeploy rolls back deployments by redeploying a previously deployed revision of an application as a new deployment."
   },
   {
-   "claim": "Deux déclencheurs : l'échec du déploiement ou une alarme CloudWatch",
-   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
-   "quote": "You can configure a deployment group or deployment to automatically roll back when a deployment fails or when a monitoring threshold you specify is met. In this case, the last known good version of an application revision is deployed."
+   "claim": "Le circuit breaker d'ECS surveille le démarrage",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
+   "quote": "The scheduler monitors the tasks to see if they transition into the RUNNING state."
   },
   {
-   "claim": "Le code revient, pas la base",
-   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
-   "quote": "CodeDeploy will not try to revert or otherwise reconcile any actions taken by any scripts in previous deployments"
+   "claim": "pas les alarmes : c'est une autre méthode d'ECS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-alarm-failure.html",
+   "quote": "You can configure Amazon ECS to set the deployment to failed when it detects that a specified CloudWatch alarm has gone into the ALARM state."
   },
   {
-   "claim": "Changements de schéma compatibles",
-   "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/best-practices-for-managing-data-synchronization-and-schema-changes.html",
-   "quote": "Database updates must be backward compatible, so the old version of the application can still interact with the data."
+   "claim": "The circuit breaker checks the health checks for the tasks in the current deployment being evaluated.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
+   "quote": "The circuit breaker checks the health checks for the tasks in the current deployment being evaluated."
   }
  ],
  "faq/cicd/objects/Blue/green deployment": [
   {
-   "claim": "Prépare un second environnement puis bascule le trafic",
+   "claim": "La bascule se fait au load balancer, plus nette que par DNS",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/swap-the-auto-scaling-group-behind-elastic-load-balancer.html",
+   "quote": "Because the complexities of DNS are removed, the traffic shift itself is more expedient."
+  },
+  {
+   "claim": "The fundamental idea behind blue/green deployment is to shift traffic between two identical environments that are running different versions of your application.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/introduction.html",
    "quote": "The fundamental idea behind blue/green deployment is to shift traffic between two identical environments that are running different versions of your application."
   },
   {
-   "claim": "Retour vers l'ancien environnement, encore allumé",
+   "claim": "That's because traffic can be routed back to the original instances as long as they have not been terminated.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
    "quote": "That's because traffic can be routed back to the original instances as long as they have not been terminated."
   },
   {
-   "claim": "Le nouveau schéma doit marcher avec les deux versions",
+   "claim": "Database updates must be backward compatible, so the old version of the application can still interact with the data.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/best-practices-for-managing-data-synchronization-and-schema-changes.html",
    "quote": "Database updates must be backward compatible, so the old version of the application can still interact with the data."
   },
   {
-   "claim": "Par DNS, des clients gardent l'ancienne adresse",
+   "claim": "potentially clients that aggressively cache DNS records, certain sessions may still be tied to the previous environment",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/update-dns-routing-with-amazon-route-53.html",
    "quote": "potentially clients that aggressively cache DNS records, certain sessions may still be tied to the previous environment"
   }
@@ -6356,105 +6903,210 @@
    "quote": "Docker layer cache mode caches existing Docker layers."
   }
  ],
- "faq/cicd/objects/Buildspec": [
+ "faq/cicd/objects/Build project": [
   {
-   "claim": "buildspec.yml, à la racine du dépôt",
-   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
-   "quote": "by default, the buildspec file must be named buildspec.yml and placed in the root of your source directory"
+   "claim": "chaque build part d'un conteneur neuf",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html",
+   "quote": "The machines are destroyed when the build finishes."
   },
   {
-   "claim": "quatre phases : post_build est la dernière",
+   "claim": "payé à la minute",
+   "url": "https://aws.amazon.com/codebuild/pricing/",
+   "quote": "Build duration is calculated in minutes, from the time you submit your build until your build is terminated, rounded up to the nearest minute."
+  },
+  {
+   "claim": "une flotte réservée garde des machines allumées et payées en continu",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html",
+   "quote": "your machines are always running and will continue to incur costs as long as they're provisioned"
+  },
+  {
+   "claim": "Pour joindre une base privée, place-le dans un VPC",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html",
+   "quote": "Run integration tests from your build against data in an Amazon RDS database that's isolated on a private subnet."
+  },
+  {
+   "claim": "avec une NAT gateway s'il lui faut internet",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html",
+   "quote": "You need a NAT gateway or NAT instance to use CodeBuild with your VPC so that CodeBuild can reach public endpoints"
+  },
+  {
+   "claim": "Il peut aussi servir de runner GitHub Actions",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/action-runner.html",
+   "quote": "This tutorial shows you how to configure your CodeBuild projects to run GitHub Actions jobs."
+  },
+  {
+   "claim": "jamais d'une variable en clair",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
+   "quote": "we recommend that you use parameter-store or secrets-manager mapping instead"
+  },
+  {
+   "claim": "On demand – CodeBuild scales on demand to meet your build needs.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html",
+   "quote": "On demand – CodeBuild scales on demand to meet your build needs."
+  },
+  {
+   "claim": "Secrets Manager secrets specified in the build project",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
+   "quote": "Secrets Manager secrets specified in the build project"
+  }
+ ],
+ "faq/cicd/objects/Buildspec": [
+  {
+   "claim": "quatre phases : install, pre_build, build, post_build",
    "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
    "quote": "It can be updated between the start of the install phase and the end of the post_build phase."
   },
   {
-   "claim": "post_build tourne même si build a échoué ; vérifie le résultat avant de pousser une image",
+   "claim": "Une section reports publie les tests",
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/test-reporting.html",
+   "quote": "To create a test report, you add a report group name to the buildspec file of a build project"
+  },
+  {
+   "claim": "by default, the buildspec file must be named buildspec.yml and placed in the root of your source directory",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
+   "quote": "by default, the buildspec file must be named buildspec.yml and placed in the root of your source directory"
+  },
+  {
+   "claim": "The post-build phase pushes only when CodeBuild reports success",
+   "n": 3,
    "url": "https://aws.amazon.com/blogs/devops/enforcing-zero-trust-dependency-policies-in-aws-codebuild-with-jfrog-curation/",
    "quote": "The post-build phase pushes only when CodeBuild reports success"
   },
   {
-   "claim": "Vérifier le résultat",
+   "claim": "Whether the current build is succeeding. Set to 0 if the build is failing, or 1 if the build is succeeding.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-env-vars.html",
    "quote": "Whether the current build is succeeding. Set to 0 if the build is failing, or 1 if the build is succeeding."
   },
   {
-   "claim": "Une section reports publie les tests",
+   "claim": "Specifies the report group that the reports are sent to.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
    "quote": "Specifies the report group that the reports are sent to."
   }
  ],
  "faq/cicd/objects/Canary deployment": [
   {
-   "claim": "Une petite part du trafic d'abord, puis tout le reste",
+   "claim": "10 % des clients, on observe, puis 100 %",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html",
+   "quote": "then shift all remaining traffic at once after the canary phase completes successfully"
+  },
+  {
+   "claim": "Canary deployments first route a small percentage of traffic to the new revision for initial testing, then shift all remaining traffic at once after the canary phase completes successfully.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html",
    "quote": "Canary deployments first route a small percentage of traffic to the new revision for initial testing, then shift all remaining traffic at once after the canary phase completes successfully."
   },
   {
-   "claim": "Deux étapes",
+   "claim": "This strategy involves a phased approach in which traffic is shifted to a new version of the application in two increments.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/canary-deployments.html",
    "quote": "This strategy involves a phased approach in which traffic is shifted to a new version of the application in two increments."
   },
   {
-   "claim": "10 % des clients, puis 100 %",
+   "claim": "Shifts 10 percent of traffic in the first increment.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
    "quote": "Shifts 10 percent of traffic in the first increment."
   },
   {
-   "claim": "Il faut assez de trafic pour voir un problème",
+   "claim": "Ensure the canary percentage generates sufficient traffic for meaningful validation of the new version.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html",
    "quote": "Ensure the canary percentage generates sufficient traffic for meaningful validation of the new version."
+  },
+  {
+   "claim": "The first increment is a small percentage of the traffic, which is referred to as the canary group.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/canary-deployments.html",
+   "quote": "The first increment is a small percentage of the traffic, which is referred to as the canary group."
   }
  ],
  "faq/cicd/objects/CodeArtifact repository": [
   {
-   "claim": "npm, Maven, pip ou NuGet",
+   "claim": "You can use CodeArtifact with popular build tools and package managers such as the NuGet CLI, Maven, Gradle, npm, yarn, pip, and twine.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
    "quote": "You can use CodeArtifact with popular build tools and package managers such as the NuGet CLI, Maven, Gradle, npm, yarn, pip, and twine."
   },
   {
-   "claim": "Le build marche même si le site public tombe",
+   "claim": "stored in a CodeArtifact repository will continue to be available for download from CodeArtifact",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/external-connection-requesting-packages.html",
    "quote": "stored in a CodeArtifact repository will continue to be available for download from CodeArtifact"
   },
   {
-   "claim": "Contrôle par origine contre la confusion de dépendances",
+   "claim": "To protect yourself against a dependency substitution attack, you can configure package origin controls on a package in a repository",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/package-origin-controls.html",
    "quote": "To protect yourself against a dependency substitution attack, you can configure package origin controls on a package in a repository"
   },
   {
-   "claim": "Un domaine réunit plusieurs dépôts",
+   "claim": "Repositories are aggregated into a higher-level entity known as a domain.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/codeartifact-concepts.html",
    "quote": "Repositories are aggregated into a higher-level entity known as a domain."
   },
   {
-   "claim": "Et comptes",
+   "claim": "With this approach, you determine which accounts can access repositories in the domain",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/codeartifact-concepts.html",
    "quote": "With this approach, you determine which accounts can access repositories in the domain"
+  },
+  {
+   "claim": "You can also import open-source packages into a repository by configuring it with an external connection to a public repository such as npmjs, NuGet Gallery, Maven Central, or PyPI.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
+   "quote": "You can also import open-source packages into a repository by configuring it with an external connection to a public repository such as npmjs, NuGet Gallery, Maven Central, or PyPI."
+  },
+  {
+   "claim": "CodeArtifact will then fetch and store packages on demand from the public repository when they're requested by a package manager.",
+   "n": 13,
+   "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
+   "quote": "CodeArtifact will then fetch and store packages on demand from the public repository when they're requested by a package manager."
   }
  ],
  "faq/cicd/objects/CodeCommit repository": [
   {
-   "claim": "Un dépôt Git privé",
+   "claim": "On y accède en HTTPS avec des droits IAM",
+   "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/setting-up-gc.html",
+   "quote": "configure Git credentials for CodeCommit in the IAM console, and then use those credentials for HTTPS connections"
+  },
+  {
+   "claim": "Pour GitHub ou GitLab, garde ton dépôt et crée une connection",
+   "url": "https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html",
+   "quote": "connect AWS resources such as AWS CodePipeline to external code repositories"
+  },
+  {
+   "claim": "CodeCommit is a secure, highly scalable, managed source control service that hosts private Git repositories.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html",
    "quote": "CodeCommit is a secure, highly scalable, managed source control service that hosts private Git repositories."
   },
   {
-   "claim": "HTTPS ou SSH",
+   "claim": "You can use the SSH protocol instead of HTTPS to connect to your CodeCommit repository.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/setting-up.html",
    "quote": "You can use the SSH protocol instead of HTTPS to connect to your CodeCommit repository."
   },
   {
-   "claim": "Une politique IAM peut interdire un push direct sur la branche main",
+   "claim": "You can create a policy in IAM that prevents users from updating a branch, including pushing commits to a branch and merging pull requests to a branch.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/how-to-conditional-branch.html",
    "quote": "You can create a policy in IAM that prevents users from updating a branch, including pushing commits to a branch and merging pull requests to a branch."
   },
   {
-   "claim": "Des règles exigent un nombre d'accords",
+   "claim": "an approval rule template defines an approval rule structure, including the number of required approvals",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/approval-rule-templates.html",
    "quote": "an approval rule template defines an approval rule structure, including the number of required approvals"
   },
   {
-   "claim": "Un autre compte y entre par un rôle",
+   "claim": "Configure cross-account access to an AWS CodeCommit repository using roles",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/cross-account.html",
    "quote": "Configure cross-account access to an AWS CodeCommit repository using roles"
   }
@@ -6505,83 +7157,115 @@
  ],
  "faq/cicd/objects/Deployment circuit breaker": [
   {
-   "claim": "Sans lui, ECS relance sans fin des tâches qui plantent",
+   "claim": "if the service was unable to reach a healthy state, the scheduler would retry deployments in perpetuity using the service throttling logic",
+   "n": 1,
    "url": "https://aws.amazon.com/blogs/containers/announcing-amazon-ecs-deployment-circuit-breaker/",
    "quote": "if the service was unable to reach a healthy state, the scheduler would retry deployments in perpetuity using the service throttling logic"
   },
   {
-   "claim": "Avec l'option rollback, il remet la dernière version qui marchait",
+   "claim": "The deployment circuit breaker has an option that will automatically roll back a failed deployment to the deployment that is in the COMPLETED state.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
    "quote": "The deployment circuit breaker has an option that will automatically roll back a failed deployment to the deployment that is in the COMPLETED state."
   },
   {
-   "claim": "Il réagit au démarrage et aux health checks",
+   "claim": "The circuit breaker checks the health checks for the tasks in the current deployment being evaluated.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
    "quote": "The circuit breaker checks the health checks for the tasks in the current deployment being evaluated."
   },
   {
-   "claim": "Ajoute des alarmes CloudWatch au déploiement",
+   "claim": "You can configure Amazon ECS to set the deployment to failed when it detects that a specified CloudWatch alarm has gone into the ALARM state.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-alarm-failure.html",
    "quote": "You can configure Amazon ECS to set the deployment to failed when it detects that a specified CloudWatch alarm has gone into the ALARM state."
   },
   {
-   "claim": "Il est gratuit",
+   "claim": "There is no additional charge for Amazon ECS orchestration.",
+   "n": 5,
    "url": "https://aws.amazon.com/ecs/pricing/",
    "quote": "There is no additional charge for Amazon ECS orchestration."
   }
  ],
  "faq/cicd/objects/Deployment configuration": [
   {
-   "claim": "Combien d'instances saines doivent rester",
-   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
-   "quote": "the number or percentage of instances that must remain available at any time during a deployment"
-  },
-  {
    "claim": "Canary10Percent5Minutes envoie 10 % pendant 5 minutes, puis le reste",
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
    "quote": "Shifts 10 percent of traffic in the first increment. The remaining 90 percent is deployed five minutes later."
   },
   {
-   "claim": "AllAtOnce est rapide et risqué",
+   "claim": "the number or percentage of instances that must remain available at any time during a deployment",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "the number or percentage of instances that must remain available at any time during a deployment"
+  },
+  {
+   "claim": "Shifts 10 percent of traffic in the first increment. The remaining 90 percent is deployed five minutes later.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "Shifts 10 percent of traffic in the first increment. The remaining 90 percent is deployed five minutes later."
+  },
+  {
+   "claim": "Attempts to deploy an application revision to as many instances as possible at once.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
    "quote": "Attempts to deploy an application revision to as many instances as possible at once."
   },
   {
-   "claim": "OneAtATime est lent et sûr",
+   "claim": "CodeDeploy allows only one instance at a time to be taken offline with the CodeDeployDefault.OneAtATime configuration",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
    "quote": "CodeDeploy allows only one instance at a time to be taken offline with the CodeDeployDefault.OneAtATime configuration"
   },
   {
-   "claim": "Minimum d'instances saines par AZ, dans la tienne",
+   "claim": "If you want to use this feature, you must create your own deployment configuration.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
    "quote": "If you want to use this feature, you must create your own deployment configuration."
+  },
+  {
+   "claim": "You can also create your own custom canary or linear deployment configuration.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "You can also create your own custom canary or linear deployment configuration."
   }
  ],
  "faq/cicd/objects/Deployment group": [
   {
-   "claim": "Instances par étiquette ou par Auto Scaling group",
+   "claim": "A deployment group contains individually tagged instances, Amazon EC2 instances in Amazon EC2 Auto Scaling groups, or both.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups.html",
    "quote": "A deployment group contains individually tagged instances, Amazon EC2 instances in Amazon EC2 Auto Scaling groups, or both."
   },
   {
-   "claim": "Les alarmes et la règle de retour arrière",
+   "claim": "Some settings, such as rollbacks, triggers, and alarms can be configured for deployment groups for any compute platform.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups.html",
    "quote": "Some settings, such as rollbacks, triggers, and alarms can be configured for deployment groups for any compute platform."
   },
   {
-   "claim": "Une nouvelle instance reçoit d'office la version",
+   "claim": "When new Amazon EC2 instances are launched as part of an Amazon EC2 Auto Scaling group, CodeDeploy can deploy your revisions to the new instances automatically.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws-auto-scaling.html",
    "quote": "When new Amazon EC2 instances are launched as part of an Amazon EC2 Auto Scaling group, CodeDeploy can deploy your revisions to the new instances automatically."
   },
   {
-   "claim": "La dernière version réussie",
+   "claim": "CodeDeploy deployed a previously successful revision (called a last successful revision)",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-auto-scaling.html",
    "quote": "CodeDeploy deployed a previously successful revision (called a last successful revision)"
   },
   {
-   "claim": "Le rôle de service lit et modifie ces cibles",
+   "claim": "Read, create, update, and delete Amazon EC2 Auto Scaling groups, lifecycle hooks, and scaling policies.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-service-role.html",
    "quote": "Read, create, update, and delete Amazon EC2 Auto Scaling groups, lifecycle hooks, and scaling policies."
+  },
+  {
+   "claim": "In an Amazon ECS deployment, a deployment group specifies the Amazon ECS service, load balancer, optional test listener, and two target groups.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups.html",
+   "quote": "In an Amazon ECS deployment, a deployment group specifies the Amazon ECS service, load balancer, optional test listener, and two target groups."
   }
  ],
  "faq/cicd/objects/Deployment strategy AppConfig": [
@@ -6657,51 +7341,100 @@
  ],
  "faq/cicd/objects/In-place deployment": [
   {
-   "claim": "Met à jour les mêmes serveurs, par lots",
+   "claim": "During an in-place deployment, CodeDeploy performs a rolling update across Amazon EC2 instances.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
    "quote": "During an in-place deployment, CodeDeploy performs a rolling update across Amazon EC2 instances."
   },
   {
-   "claim": "Il faut redéployer l'ancienne version",
+   "claim": "With an in-place deployment, versions must be rolled back by redeploying the previous version of the application.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
    "quote": "With an in-place deployment, versions must be rolled back by redeploying the previous version of the application."
   },
   {
-   "claim": "Il n'existe que pour EC2 et les serveurs sur site",
+   "claim": "Only deployments that use the EC2/On-Premises compute platform can use in-place deployments.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
    "quote": "Only deployments that use the EC2/On-Premises compute platform can use in-place deployments."
   },
   {
-   "claim": "Aucun serveur de plus, mais la capacité baisse",
+   "claim": "An in-place deployment allows you to deploy your application without creating new infrastructure; however, the availability of your application can be affected during these deployments.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/in-place-deployments.html",
    "quote": "An in-place deployment allows you to deploy your application without creating new infrastructure; however, the availability of your application can be affected during these deployments."
+  }
+ ],
+ "faq/cicd/objects/Linear deployment": [
+  {
+   "claim": "Des parts égales de trafic à intervalles réguliers",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-linear.html",
+   "quote": "Linear deployments gradually shift traffic from the old service revision to the new one in equal increments over time"
+  },
+  {
+   "claim": "Les deux versions vivent ensemble",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-linear.html",
+   "quote": "Linear deployments temporarily run both the blue and green service revisions simultaneously"
+  },
+  {
+   "claim": "il montre aussi les défauts qui n'apparaissent qu'avec du volume",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-linear.html",
+   "quote": "validate new service revisions with increasing amounts of production traffic"
+  },
+  {
+   "claim": "Shifts 10 percent of traffic every minute until all traffic is shifted.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+   "quote": "Shifts 10 percent of traffic every minute until all traffic is shifted."
   }
  ],
  "faq/cicd/objects/Manual approval action": [
   {
    "claim": "Sans réponse en 7 jours, l'action échoue par défaut",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/limits.html",
+   "quote": "The default timeout for the manual approval action can be overridden for a specific action in the pipeline"
+  },
+  {
+   "claim": "If no response is submitted within seven days, the action is marked as \"Failed.\"",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
    "quote": "If no response is submitted within seven days, the action is marked as \"Failed.\""
   },
   {
-   "claim": "SNS prévient la personne, avec un lien",
+   "claim": "The URL is included in the notification that is published to the Amazon SNS topic.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
    "quote": "The URL is included in the notification that is published to the Amazon SNS topic."
   },
   {
-   "claim": "Et un commentaire",
+   "claim": "you can also add comments that are displayed to those who receive the notifications",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
    "quote": "you can also add comments that are displayed to those who receive the notifications"
   },
   {
-   "claim": "CloudTrail garde la trace",
+   "claim": "CloudTrail captures all API calls for CodePipeline as events.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/monitoring-cloudtrail-logs.html",
    "quote": "CloudTrail captures all API calls for CodePipeline as events."
   },
   {
-   "claim": "Elle ne peut pas être dans un stage source",
+   "claim": "Approval actions can't be added to Source stages. Source stages can contain only source actions.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals-action-add.html",
    "quote": "Approval actions can't be added to Source stages. Source stages can contain only source actions."
+  },
+  {
+   "claim": "In AWS CodePipeline, you can add an approval action to a stage in a pipeline at the point where you want the pipeline execution to stop so that someone with the required AWS Identity and Access Management permissions can approve or reject the action.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
+   "quote": "In AWS CodePipeline, you can add an approval action to a stage in a pipeline at the point where you want the pipeline execution to stop so that someone with the required AWS Identity and Access Management permissions can approve or reject the action."
+  },
+  {
+   "claim": "For example, the condition for entry (entry condition) encounters an alarm (rule), then the check is successful and the result (action) is that the stage entry is blocked.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
+   "quote": "For example, the condition for entry (entry condition) encounters an alarm (rule), then the check is successful and the result (action) is that the stage entry is blocked."
   }
  ],
  "faq/cicd/objects/Pipeline CodePipeline": [
@@ -6736,41 +7469,156 @@
    "quote": "This requires the use of a customer managed key."
   }
  ],
+ "faq/cicd/objects/Rolling deployment": [
+  {
+   "claim": "C'est le mode par défaut d'ECS",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_DeploymentController.html",
+   "quote": "Rolling updates are the default deployment strategy for services"
+  },
+  {
+   "claim": "À 200 %, ECS peut doubler les tâches un moment",
+   "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
+   "quote": "if the maximum percent is 200 and the desired task count is four, then the scheduler can start four new tasks before stopping four existing tasks"
+  },
+  {
+   "claim": "l'instance refresh d'Auto Scaling fait la même chose",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html",
+   "quote": "Terminates instances and launches new ones in batches according to your preferences."
+  },
+  {
+   "claim": "A rolling deployment is generally faster than a blue/green deployment; however, unlike a blue/green deployment, in a rolling deployment there is no environment isolation between the old and new application versions.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/rolling-deployments.html",
+   "quote": "A rolling deployment is generally faster than a blue/green deployment; however, unlike a blue/green deployment, in a rolling deployment there is no environment isolation between the old and new application versions."
+  },
+  {
+   "claim": "With an in-place deployment, versions must be rolled back by redeploying the previous version of the application.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
+   "quote": "With an in-place deployment, versions must be rolled back by redeploying the previous version of the application."
+  }
+ ],
+ "faq/cicd/objects/Signing profile": [
+  {
+   "claim": "Kubernetes avec un contrôle d'admission refuse ce qui n'est pas signé",
+   "url": "https://docs.aws.amazon.com/eks/latest/userguide/image-verification.html",
+   "quote": "Use Gatekeeper as the admission controller and Ratify configured with an AWS Signer plugin as a web hook for validating signatures."
+  },
+  {
+   "claim": "une politique Enforce refuse",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "blocks the deployment of the code package"
+  },
+  {
+   "claim": "AWS garde la clé",
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html",
+   "quote": "AWS Signer manages the code-signing certificate's public and private keys"
+  },
+  {
+   "claim": "on révoque une signature ou tout le profil",
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/revocation.html",
+   "quote": "You can revoke a signing profile by using the RevokeSigningProfile API"
+  },
+  {
+   "claim": "AWS Signer defines a trusted publisher in a signing profile.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html",
+   "quote": "AWS Signer defines a trusted publisher in a signing profile."
+  },
+  {
+   "claim": "Organizations validate code against a digital signature to confirm that the code is unaltered and from a trusted publisher.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html",
+   "quote": "Organizations validate code against a digital signature to confirm that the code is unaltered and from a trusted publisher."
+  },
+  {
+   "claim": "Amazon Elastic Kubernetes Service (Amazon EKS)",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html",
+   "quote": "Amazon Elastic Kubernetes Service (Amazon EKS)"
+  },
+  {
+   "claim": "With AWS Signer, you can digitally sign packages intended for Lambda deployment in your organization, ensuring that only trusted code runs in your Lambda functions.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html",
+   "quote": "With AWS Signer, you can digitally sign packages intended for Lambda deployment in your organization, ensuring that only trusted code runs in your Lambda functions."
+  }
+ ],
  "faq/cicd/objects/Stage condition": [
   {
-   "claim": "À l'entrée",
+   "claim": "n'entrer en production que pendant les heures permises",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/rule-reference-DeploymentWindow.html",
+   "quote": "The expression that defines the days and times when the deployment will be allowed."
+  },
+  {
+   "claim": "Entry - The conditions for making checks that, if met, allow entry to a stage.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
    "quote": "Entry - The conditions for making checks that, if met, allow entry to a stage."
   },
   {
-   "claim": "En cas de succès : revenir en arrière",
+   "claim": "On Success - The conditions for making checks for the stage when it succeeds. Rules are engaged with the following result options: Rollback or Fail",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
    "quote": "On Success - The conditions for making checks for the stage when it succeeds. Rules are engaged with the following result options: Rollback or Fail"
   },
   {
-   "claim": "En cas d'échec",
+   "claim": "On Failure - The conditions for making checks for the stage when it fails.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
    "quote": "On Failure - The conditions for making checks for the stage when it fails."
   },
   {
-   "claim": "Retour arrière si une alarme sonne dans un délai choisi, comme dix minutes",
+   "claim": "and then roll back the changes if a CloudWatch alarm goes into ALARM state within 60 minutes",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
    "quote": "and then roll back the changes if a CloudWatch alarm goes into ALARM state within 60 minutes"
   },
   {
-   "claim": "N'entrer en production que pendant les heures permises",
-   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/rule-reference-DeploymentWindow.html",
-   "quote": "When you create a condition, you can add the DeploymentWindow rule."
-  },
-  {
-   "claim": "Elle existe dans les pipelines V2",
-   "url": "https://docs.aws.amazon.com/codepipeline/latest/APIReference/API_PipelineDeclaration.html",
-   "quote": "V2 type pipelines have the same structure as a V1 type, along with additional parameters for release safety and trigger configuration."
-  },
-  {
-   "claim": "Une personne autorisée peut passer outre",
+   "claim": "With the exception of Skip results, you can override a stage condition when starting a pipeline execution.",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
    "quote": "With the exception of Skip results, you can override a stage condition when starting a pipeline execution."
+  },
+  {
+   "claim": "In the console, when the stage and rule are running, you can choose to override the stage condition.",
+   "n": 14,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
+   "quote": "In the console, when the stage and rule are running, you can choose to override the stage condition."
+  }
+ ],
+ "faq/cicd/objects/Stage": [
+  {
+   "claim": "Seul le mode PARALLEL laisse passer plusieurs exécutions ensemble",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts-how-it-works.html",
+   "quote": "In PARALLEL mode, executions run simultaneously and independently of one another."
+  },
+  {
+   "claim": "Elle contient une ou plusieurs actions",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+   "quote": "Each stage is made up of a series of serial or parallel actions."
+  },
+  {
+   "claim": "On peut fermer la porte entre deux stages",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+   "quote": "You can disable a stage's inbound transition to prevent executions from entering that stage"
+  },
+  {
+   "claim": "on relance le stage ou seulement ses actions en échec, sans tout refaire",
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-retry.html",
+   "quote": "You can retry a stage that has failed without having to run a pipeline again from the beginning."
+  },
+  {
+   "claim": "Two pipeline executions can't occupy the same stage at the same time.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+   "quote": "Two pipeline executions can't occupy the same stage at the same time."
+  },
+  {
+   "claim": "In Retry mode, choose either Retry failed stage or Retry failed actions.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html",
+   "quote": "In Retry mode, choose either Retry failed stage or Retry failed actions."
   }
  ],
  "faq/cloudformation/architectures/Catalogue en libre-service": [
@@ -47650,6 +48498,38 @@
    "quote": "revert to the old way of doing things quickly and safely if things go wrong"
   }
  ],
+ "faq/migration/architectures/Serveurs déplacés tels quels": [
+  {
+   "claim": "The subnet that MGN uses as a staging area for data replicated from your source servers, and in which your replication servers are launched.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "The subnet that MGN uses as a staging area for data replicated from your source servers, and in which your replication servers are launched."
+  },
+  {
+   "claim": "AWS Transform MGN (MGN) automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime, typically cutover windows of minutes.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "AWS Transform MGN (MGN) automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime, typically cutover windows of minutes."
+  },
+  {
+   "claim": "An instance that you launch in AWS to verify that a source server functions properly before cutover.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "An instance that you launch in AWS to verify that a source server functions properly before cutover."
+  },
+  {
+   "claim": "MGN performs continuous block-level replication of your source servers and converts them for launch on AWS, allowing you to migrate large numbers of servers without compatibility issues or performance disruption.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "MGN performs continuous block-level replication of your source servers and converts them for launch on AWS, allowing you to migrate large numbers of servers without compatibility issues or performance disruption."
+  },
+  {
+   "claim": "After migration, you can use AWS services to replatform or refactor your applications, making rehosting a fast first step toward modernization.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "After migration, you can use AWS services to replatform or refactor your applications, making rehosting a fast first step toward modernization."
+  }
+ ],
  "faq/migration/intro": [
   {
    "claim": "Une stratégie par application",
@@ -47738,6 +48618,34 @@
    "claim": "Une liaison plus rapide",
    "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html",
    "quote": "To overcome network bandwidth limitations, consider using DataSync with an AWS Direct Connect hosted connection."
+  }
+ ],
+ "faq/migration/items/Comment migrer une base avec peu d'arrêt ?": [
+  {
+   "claim": "DMS copie les données, puis suit les changements (CDC) jusqu'à la bascule",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+   "quote": "The task migrates existing data and then updates the target database based on changes to the source database."
+  },
+  {
+   "claim": "peu d'arrêt",
+   "url": "https://aws.amazon.com/dms/faqs/",
+   "quote": "The source database remains fully operational during the migration, minimizing downtime to applications that rely on the database."
+  },
+  {
+   "claim": "Si le moteur change, convertis d'abord le schéma avec DMS Schema Conversion",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
+   "quote": "If you want to convert an existing schema to a different database engine, you can use DMS Schema Conversion."
+  },
+  {
+   "claim": "ou AWS SCT",
+   "url": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html",
+   "quote": "to convert your existing database schema from one database engine to another"
+  },
+  {
+   "claim": "To read ongoing changes from the source database, AWS DMS uses engine-specific API actions to read changes from the source engine's transaction logs.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+   "quote": "To read ongoing changes from the source database, AWS DMS uses engine-specific API actions to read changes from the source engine's transaction logs."
   }
  ],
  "faq/migration/items/Comment préparer le réseau d'une migration ?": [
@@ -47867,6 +48775,56 @@
    "claim": "Commencer par du simple",
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-portfolio-playbook/wave-planning.html",
    "quote": "Migrate the applications with the lowest complexity first."
+  }
+ ],
+ "faq/migration/items/Qu'est-ce que le strangler fig ?": [
+  {
+   "claim": "Une façade devant l'ancienne application ; garde l'ancienne version",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-decomposing-monoliths/strangler-fig.html",
+   "quote": "Keep the monolith application for rollback."
+  },
+  {
+   "claim": "un plan de retour",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-decomposing-monoliths/strangler-fig.html",
+   "quote": "Requires a rollback plan for each refactored service to revert to the old way of doing things quickly and safely if things go wrong."
+  },
+  {
+   "claim": "In the strangler fig pattern, you replace specific functionality with a new service or application, one component at a time.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
+   "quote": "In the strangler fig pattern, you replace specific functionality with a new service or application, one component at a time."
+  },
+  {
+   "claim": "The strangler fig pattern helps migrate a monolithic application to a microservices architecture incrementally, with reduced transformation risk and business disruption.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
+   "quote": "The strangler fig pattern helps migrate a monolithic application to a microservices architecture incrementally, with reduced transformation risk and business disruption."
+  }
+ ],
+ "faq/migration/items/Quand garder une application sur site ?": [
+  {
+   "claim": "while using local compute and storage resources for lower latency and local data processing needs",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+   "quote": "while using local compute and storage resources for lower latency and local data processing needs"
+  },
+  {
+   "claim": "You might want to retain applications in order to remain in compliance with data residency requirements.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+   "quote": "You might want to retain applications in order to remain in compliance with data residency requirements."
+  },
+  {
+   "claim": "applications that you want to keep in your source environment or applications that you are not ready to migrate",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+   "quote": "applications that you want to keep in your source environment or applications that you are not ready to migrate"
+  },
+  {
+   "claim": "You might choose to retain an application that is dependent on specialized hardware that does not have a cloud equivalent",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+   "quote": "You might choose to retain an application that is dependent on specialized hardware that does not have a cloud equivalent"
   }
  ],
  "faq/migration/items/Que faire d'un parc VMware ?": [
@@ -48106,34 +49064,100 @@
    "quote": "The relocate strategy doesn't require that you purchase new hardware, rewrite applications, or modify your existing operation."
   }
  ],
+ "faq/migration/objects/AWS Transform": [
+  {
+   "claim": "migrations Windows, VMware et mainframe",
+   "url": "https://aws.amazon.com/transform/faq/",
+   "quote": "AWS Transform is an agentic AI service designed to support large-scale modernization of full-stack Windows workloads"
+  },
+  {
+   "claim": "propose un plan",
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html",
+   "quote": "Based on your objective, AWS Transform proposes a modernization plan"
+  },
+  {
+   "claim": ".NET Framework vers .NET moderne",
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/dotnet.html",
+   "quote": "You can modernize legacy .NET Framework applications to cross-platform .NET"
+  },
+  {
+   "claim": "sur Linux",
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html",
+   "quote": "Modernize .NET applications to Linux-ready cross-platform .NET"
+  },
+  {
+   "claim": "COBOL vers Java",
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html",
+   "quote": "Automatically refactors COBOL-based mainframe workloads into modern, cloud-optimized Java applications."
+  },
+  {
+   "claim": "Une personne valide les décisions importantes, comme le plan ; le code doit être relu",
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/dotnet.html",
+   "quote": "Review and customize the proposed modernization plan"
+  },
+  {
+   "claim": "Il réduit le coût des licences",
+   "url": "https://aws.amazon.com/transform/windows/",
+   "quote": "Reduce operating costs by up to 70% by moving away from costly licenses"
+  },
+  {
+   "claim": "AWS Transform helps you offload labor-intensive, complex transformation tasks across the discovery, planning, and execution phases to AI agents with expertise in languages, frameworks, and infrastructure.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html",
+   "quote": "AWS Transform helps you offload labor-intensive, complex transformation tasks across the discovery, planning, and execution phases to AI agents with expertise in languages, frameworks, and infrastructure."
+  },
+  {
+   "claim": "Translate your source network configuration into production-ready AWS VPC architecture and deploy it.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html",
+   "quote": "Translate your source network configuration into production-ready AWS VPC architecture and deploy it."
+  },
+  {
+   "claim": "AWS Transform is a service that helps you accelerate and simplify the transformation of infrastructure, applications, and code with an agentic AI experience.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html",
+   "quote": "AWS Transform is a service that helps you accelerate and simplify the transformation of infrastructure, applications, and code with an agentic AI experience."
+  }
+ ],
  "faq/migration/objects/Anti-corruption layer": [
   {
-   "claim": "La couche qui traduit entre l'ancien modèle et le nouveau",
+   "claim": "La façade ne fait qu'aiguiller",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
+   "quote": "A proxy layer intercepts requests that go to the monolithic application and routes them to either the legacy system or the new system."
+  },
+  {
+   "claim": "acts as a mediation layer that translates domain model semantics from one system to another system",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "acts as a mediation layer that translates domain model semantics from one system to another system"
   },
   {
-   "claim": "une fonction ou un petit service traduit entre eux",
+   "claim": "as a class that's specific to the service that's being migrated, or as an independent service",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "as a class that's specific to the service that's being migrated, or as an independent service"
   },
   {
-   "claim": "l'ancien ne change pas",
+   "claim": "the calls should be routed to the migrated service without requiring any changes to the calling services",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "the calls should be routed to the migrated service without requiring any changes to the calling services"
   },
   {
-   "claim": "Elle ajoute un peu de latence",
+   "claim": "The additional layer can introduce latency due to the conversion of requests from one interface to another.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "The additional layer can introduce latency due to the conversion of requests from one interface to another."
   },
   {
-   "claim": "et du code à garder",
+   "claim": "The ACL pattern requires additional effort to operate and maintain.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "The ACL pattern requires additional effort to operate and maintain."
   },
   {
-   "claim": "On la retire quand l'ancien système est éteint",
+   "claim": "decommission it after all dependent callers have been migrated",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "decommission it after all dependent callers have been migrated"
   }
@@ -48183,206 +49207,381 @@
  ],
  "faq/migration/objects/Change data capture (CDC)": [
   {
-   "claim": "DMS lit le journal de la base source",
+   "claim": "AWS DMS uses engine-specific API actions to read changes from the source engine's transaction logs",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
    "quote": "AWS DMS uses engine-specific API actions to read changes from the source engine's transaction logs"
   },
   {
-   "claim": "Le binlog de MySQL",
+   "claim": "MySQL requires row-level binary logging (bin logging)",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
    "quote": "MySQL requires row-level binary logging (bin logging)"
   },
   {
-   "claim": "Le mode ARCHIVELOG d'Oracle",
+   "claim": "To run a CDC task, run the database in ARCHIVELOG mode.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Source.Oracle.html",
    "quote": "To run a CDC task, run the database in ARCHIVELOG mode."
   },
   {
-   "claim": "Le garder assez longtemps",
+   "claim": "the source database is configured to retain change logs for a sufficient time",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
    "quote": "the source database is configured to retain change logs for a sufficient time"
   },
   {
-   "claim": "Temps d'arrêt minimal",
+   "claim": "with the advantage of near-zero downtime, because they keep the target database in sync with the source database",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-database-rehost-tools/dms.html",
    "quote": "with the advantage of near-zero downtime, because they keep the target database in sync with the source database"
+  },
+  {
+   "claim": "Full load plus CDC – The task migrates existing data and then updates the target database based on changes to the source database.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+   "quote": "Full load plus CDC – The task migrates existing data and then updates the target database based on changes to the source database."
   }
  ],
  "faq/migration/objects/DMS Serverless replication": [
   {
-   "claim": "Tu fixes un minimum et un maximum, et DMS suit la charge",
+   "claim": "DMS suit la charge",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html",
+   "quote": "AWS DMS scales capacity up and down with the change volume."
+  },
+  {
+   "claim": "beaucoup au début",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html",
+   "quote": "Serverless replications can't autoscale down while a full load is in progress."
+  },
+  {
+   "claim": "AWS DMS scales capacity between the minimum and maximum that you set.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html",
    "quote": "AWS DMS scales capacity between the minimum and maximum that you set."
   },
   {
-   "claim": "Plus besoin de deviner la taille de l'instance",
+   "claim": "eliminates replication instance management tasks like capacity estimation, provisioning, cost optimization",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.html",
    "quote": "eliminates replication instance management tasks like capacity estimation, provisioning, cost optimization"
   },
   {
-   "claim": "Plusieurs AZ si tu le demandes",
+   "claim": "Specifies whether the AWS DMS Serverless replication is a Multi-AZ deployment.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/dms/latest/APIReference/API_ComputeConfig.html",
    "quote": "Specifies whether the AWS DMS Serverless replication is a Multi-AZ deployment."
   },
   {
-   "claim": "Toutes les sources ne sont pas acceptées",
+   "claim": "does not support all the source and target endpoint types that AWS DMS standard supports",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Limitations.html",
    "quote": "does not support all the source and target endpoint types that AWS DMS standard supports"
   }
  ],
  "faq/migration/objects/Data Transfer Terminal": [
   {
-   "claim": "Tu réserves un créneau, tu viens avec tes disques et tu envoies",
+   "claim": "Simply schedule a reservation at your nearest Data Transfer Terminal from the AWS console, arrive at the facility at your scheduled time, and upload your data to your AWS cloud services with your own devices",
+   "n": 1,
    "url": "https://aws.amazon.com/data-transfer-terminal/faqs/",
    "quote": "Simply schedule a reservation at your nearest Data Transfer Terminal from the AWS console, arrive at the facility at your scheduled time, and upload your data to your AWS cloud services with your own devices"
   },
   {
-   "claim": "vers S3",
+   "claim": "enables you to upload data to any AWS endpoint, including Amazon Simple Storage Service (Amazon S3)",
+   "n": 2,
    "url": "https://aws.amazon.com/data-transfer-terminal/",
    "quote": "enables you to upload data to any AWS endpoint, including Amazon Simple Storage Service (Amazon S3)"
   },
   {
-   "claim": "par fibre à très haut débit",
+   "claim": "Each Data Transfer Terminal facility includes two 100 Gigabit (Gbps) fiber optic (LR4) connections for fast data uploads and redundancy.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/features.html",
    "quote": "Each Data Transfer Terminal facility includes two 100 Gigabit (Gbps) fiber optic (LR4) connections for fast data uploads and redundancy."
   },
   {
-   "claim": "Les disques ne quittent pas tes mains",
+   "claim": "Retain control of your devices throughout the process and rest assured that your data is safe.",
+   "n": 4,
    "url": "https://aws.amazon.com/data-transfer-terminal/",
    "quote": "Retain control of your devices throughout the process and rest assured that your data is safe."
   },
   {
-   "claim": "Il remplace l'envoi d'un appareil par transporteur",
+   "claim": "It replaces the AWS Snow Family for new customers.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/amazon-emr-migration-guide/data-migration.html",
    "quote": "It replaces the AWS Snow Family for new customers."
   },
   {
-   "claim": "Les lieux sont peu nombreux",
+   "claim": "AWS Data Transfer Terminals are in the following metro areas",
+   "n": 6,
    "url": "https://aws.amazon.com/data-transfer-terminal/faqs/",
    "quote": "AWS Data Transfer Terminals are in the following metro areas"
+  },
+  {
+   "claim": "AWS Data Transfer Terminal is available only to AWS Enterprise Support customers at this time.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html",
+   "quote": "AWS Data Transfer Terminal is available only to AWS Enterprise Support customers at this time."
   }
  ],
  "faq/migration/objects/Data validation": [
   {
-   "claim": "Compare les lignes de la source et de la cible",
-   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
-   "quote": "AWS DMS compares each row in the source with its corresponding row at the target"
-  },
-  {
-   "claim": "Puis pendant les changements",
-   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
-   "quote": "During on-going replication, data validation can identify on-going changes and validate the changes row by row."
-  },
-  {
-   "claim": "Il faut une clé primaire ou un index unique",
+   "claim": "Il faut une clé primaire ou un index unique.",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
    "quote": "Data validation requires that the table has a primary key or unique index."
   },
   {
-   "claim": "Note les écarts dans une table",
+   "claim": "après la copie, puis pendant les changements",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
-   "quote": "efficiently read failures for any given table in your target database"
+   "quote": "Validation compares the incremental changes for a CDC-enabled task as they occur."
   },
   {
-   "claim": "Elle lit les deux bases : prévois la charge",
+   "claim": "Elle lit les deux bases : prévois la charge.",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
-   "quote": "these queries will consume additional resources at the source and target as well as additional network resources"
+   "quote": "Note that these queries will consume additional resources at the source and target as well as additional network resources."
+  },
+  {
+   "claim": "Data resync automatically fixes data inconsistencies identified through data validation between your source and target databases.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.DataResync.html",
+   "quote": "Data resync automatically fixes data inconsistencies identified through data validation between your source and target databases."
+  },
+  {
+   "claim": "AWS DMS compares each row in the source with its corresponding row at the target",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html",
+   "quote": "AWS DMS compares each row in the source with its corresponding row at the target"
+  }
+ ],
+ "faq/migration/objects/Discovery agent": [
+  {
+   "claim": "Fermé aux nouveaux clients : voir AWS Transform",
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "Alternatively, use AWS Transform which provides similar capabilities."
+  },
+  {
+   "claim": "Le collecteur sans agent lit VMware vCenter",
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html",
+   "quote": "it identifies virtual machines (VMs) and hosts associated with vCenter"
+  },
+  {
+   "claim": "avec un module, les connexions entre serveurs",
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/agentless-collector.html",
+   "quote": "It also provides a module for collecting data about network traffic among your on-premises servers."
+  },
+  {
+   "claim": "moins de détail",
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html",
+   "quote": "cannot figure out what processes are running on each VM"
+  },
+  {
+   "claim": "Agents capture system configuration, system performance, running processes, and details of the network connections between systems.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "Agents capture system configuration, system performance, running processes, and details of the network connections between systems."
+  },
+  {
+   "claim": "AWS Application Discovery Agent (Discovery Agent) is software that you install on on-premises servers and VMs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "AWS Application Discovery Agent (Discovery Agent) is software that you install on on-premises servers and VMs."
+  },
+  {
+   "claim": "AWS Application Discovery Service is no longer open to new customers.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "AWS Application Discovery Service is no longer open to new customers."
+  },
+  {
+   "claim": "Agents support most Linux and Windows operating systems, and you can deploy them on physical on-premises servers, Amazon EC2 instances, and virtual machines.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "Agents support most Linux and Windows operating systems, and you can deploy them on physical on-premises servers, Amazon EC2 instances, and virtual machines."
   }
  ],
  "faq/migration/objects/Elastic VMware Service (EVS)": [
   {
-   "claim": "VMware Cloud Foundation dans ton VPC",
+   "claim": "on déplace les machines sans les convertir",
+   "url": "https://aws.amazon.com/evs/faqs/",
+   "quote": "without re-platforming or re-architecting your workloads"
+  },
+  {
+   "claim": "L'équipe garde vCenter, NSX",
+   "url": "https://docs.aws.amazon.com/evs/latest/userguide/concepts.html",
+   "quote": "An Amazon EVS environment is a logical container for VMware Cloud Foundation (VCF) resources, such as ESX hosts, VMware vSAN, VMware NSX, and VMware vCenter Server."
+  },
+  {
+   "claim": "MGN en fait des instances EC2",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "converts them for launch on AWS"
+  },
+  {
+   "claim": "Amazon EVS runs VCF on bare-metal Amazon EC2 instances inside your own Amazon Virtual Private Cloud (VPC).",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/evs/latest/userguide/what-is-evs.html",
    "quote": "Amazon EVS runs VCF on bare-metal Amazon EC2 instances inside your own Amazon Virtual Private Cloud (VPC)."
   },
   {
-   "claim": "Les machines gardent leur adresse IP",
+   "claim": "You have the freedom to extend your on-premises networks and migrate workloads without changing IP addresses",
+   "n": 2,
    "url": "https://aws.amazon.com/evs/faqs/",
    "quote": "You have the freedom to extend your on-premises networks and migrate workloads without changing IP addresses"
   },
   {
-   "claim": "Grâce à HCX",
+   "claim": "you can use VMware Hybrid Cloud Extension (HCX) to migrate workloads to your environment",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/evs/latest/userguide/migrate-evs-hcx.html",
    "quote": "you can use VMware Hybrid Cloud Extension (HCX) to migrate workloads to your environment"
   },
   {
-   "claim": "Relocate, la plus rapide",
+   "claim": "Relocate is the quickest way to migrate and operate your workload in the cloud",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
    "quote": "Relocate is the quickest way to migrate and operate your workload in the cloud"
   },
   {
-   "claim": "Les licences VMware sont à apporter",
+   "claim": "You are required to bring your own VMware Cloud Foundation (VCF) license to AWS.",
+   "n": 5,
    "url": "https://aws.amazon.com/evs/faqs/",
    "quote": "You are required to bring your own VMware Cloud Foundation (VCF) license to AWS."
   },
   {
-   "claim": "Tu gères l'environnement",
+   "claim": "Amazon EVS is a self-managed service, where you are in full control of your software, including the VCF stack it runs on.",
+   "n": 6,
    "url": "https://aws.amazon.com/evs/faqs/",
    "quote": "Amazon EVS is a self-managed service, where you are in full control of your software, including the VCF stack it runs on."
   }
  ],
+ "faq/migration/objects/Endpoint DMS": [
+  {
+   "claim": "à garder dans Secrets Manager",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Endpoints.Creating.html",
+   "quote": "Use secrets defined in AWS Secrets Manager to secretly provide your credentials"
+  },
+  {
+   "claim": "la plupart des échecs viennent d'un security group",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Troubleshooting.html",
+   "quote": "The most common networking issue involves the VPC security group used by the AWS DMS replication instance."
+  },
+  {
+   "claim": "ou d'un droit manquant",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Troubleshooting.html",
+   "quote": "the user account used by AWS DMS to connect to the source endpoint doesn't have the necessary permissions"
+  },
+  {
+   "claim": "La cible peut être Kinesis",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.html",
+   "quote": "Using Amazon Kinesis Data Streams as a target for AWS Database Migration Service"
+  },
+  {
+   "claim": "La cible peut être S3",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.html",
+   "quote": "Using Amazon S3 as a target for AWS Database Migration Service"
+  },
+  {
+   "claim": "La cible peut être DynamoDB",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.html",
+   "quote": "Using an Amazon DynamoDB database as a target for AWS Database Migration Service"
+  },
+  {
+   "claim": "La cible peut être OpenSearch",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.html",
+   "quote": "Using an Amazon OpenSearch Service cluster as a target for AWS Database Migration Service"
+  },
+  {
+   "claim": "seul S3 peut être une source",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Source.html",
+   "quote": "Or it can be a data source on an AWS service such as Amazon RDS or Amazon S3."
+  },
+  {
+   "claim": "Un des deux côtés doit être dans AWS",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html",
+   "quote": "The only requirement to use AWS DMS is that one of your endpoints must be on an AWS service."
+  },
+  {
+   "claim": "Stores the connection details for a source or target database, such as its type, server name, and port.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
+   "quote": "Stores the connection details for a source or target database, such as its type, server name, and port."
+  }
+ ],
  "faq/migration/objects/Façade strangler fig": [
   {
-   "claim": "L'entrée qui envoie chaque fonction vers l'ancien ou le nouveau",
+   "claim": "A proxy layer intercepts requests that go to the monolithic application and routes them to either the legacy system or the new system.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
    "quote": "A proxy layer intercepts requests that go to the monolithic application and routes them to either the legacy system or the new system."
   },
   {
-   "claim": "API Gateway reçoit tout",
+   "claim": "API Gateway acts as the proxy layer for routing calls to the monolith",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
    "quote": "API Gateway acts as the proxy layer for routing calls to the monolith"
   },
   {
-   "claim": "un ALB envoie /paiement vers le nouveau service",
+   "claim": "You can route a client request based on the URL path of the HTTP header.",
+   "n": 3,
    "url": "https://aws.amazon.com/elasticloadbalancing/application-load-balancer/",
    "quote": "You can route a client request based on the URL path of the HTTP header."
   },
   {
-   "claim": "On avance fonction par fonction",
+   "claim": "you replace specific functionality with a new service or application, one component at a time",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
    "quote": "you replace specific functionality with a new service or application, one component at a time"
   },
   {
-   "claim": "avec un retour facile",
+   "claim": "revert to the old way of doing things quickly and safely if things go wrong",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-decomposing-monoliths/strangler-fig.html",
    "quote": "revert to the old way of doing things quickly and safely if things go wrong"
   },
   {
-   "claim": "À la fin, l'ancien système ne reçoit plus rien",
+   "claim": "The new system eventually replaces all the features of the old system, and you can decommission it.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
    "quote": "The new system eventually replaces all the features of the old system, and you can decommission it."
   },
   {
-   "claim": "moderniser peu à peu, sans arrêt ni réécriture complète",
+   "claim": "helps migrate a monolithic application to a microservices architecture incrementally, with reduced transformation risk and business disruption",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
    "quote": "helps migrate a monolithic application to a microservices architecture incrementally, with reduced transformation risk and business disruption"
+  },
+  {
+   "claim": "The ACL translates the call to the new semantics and interface, and calls the microservice through the API Gateway endpoint.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
+   "quote": "The ACL translates the call to the new semantics and interface, and calls the microservice through the API Gateway endpoint."
   }
  ],
  "faq/migration/objects/Full load": [
   {
-   "claim": "La copie initiale de toutes les données",
-   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.Creating.html",
-   "quote": "This process is the Migrate existing data option in the AWS Management Console and is called Full Load in the API."
-  },
-  {
-   "claim": "Coupe les index et les clés étrangères de la cible avant",
+   "claim": "Coupe les index et les clés étrangères de la cible avant, remets-les après",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
    "quote": "we recommend that you drop primary key indexes, secondary indexes, referential integrity constraints, and data manipulation language (DML) triggers"
   },
   {
-   "claim": "Remets-les après",
+   "claim": "un transfert physique (Data Transfer Terminal)",
+   "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+   "quote": "New customers should explore AWS DataSync for online transfers, AWS Data Transfer Terminal for secure physical transfers, or AWS Partner solutions."
+  },
+  {
+   "claim": "The source database remains fully operational during the migration, minimizing downtime to applications that rely on the database.",
+   "n": 1,
+   "url": "https://aws.amazon.com/dms/faqs/",
+   "quote": "The source database remains fully operational during the migration, minimizing downtime to applications that rely on the database."
+  },
+  {
+   "claim": "This process captures changes to the source database that occur while the data is being migrated from the source to the target.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.Creating.html",
+   "quote": "This process captures changes to the source database that occur while the data is being migrated from the source to the target."
+  },
+  {
+   "claim": "You don't need indexes during a full load task, and indexes incur maintenance overhead if they are present.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
-   "quote": "Or you can delay their creation until after the full load tasks are complete."
-  },
-  {
-   "claim": "Sur une source chargée, lis plutôt un réplica",
-   "url": "https://aws.amazon.com/blogs/apn/callrail-paves-the-way-for-further-cloud-modernization-by-migrating-to-amazon-rds-for-postgresql/",
-   "quote": "it’s recommended to use a read replica for the full load phase"
-  },
-  {
-   "claim": "Envoi physique possible",
-   "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/LargeDataMigration.html",
-   "quote": "AWS Data Transfer Terminal for secure physical transfers"
+   "quote": "You don't need indexes during a full load task, and indexes incur maintenance overhead if they are present."
   }
  ],
  "faq/migration/objects/Launch template MGN": [
@@ -48522,64 +49721,77 @@
  ],
  "faq/migration/objects/Replication instance DMS": [
   {
-   "claim": "La machine qui déplace les données",
-   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_ReplicationInstance.html",
-   "quote": "AWS DMS uses a replication instance to connect to your source data store, read the source data, and format the data for consumption by the target data store."
+   "claim": "La machine de réplication, dont tu choisis la taille. DMS Serverless ajuste cette capacité pour toi.",
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.html",
+   "quote": "The Serverless feature eliminates replication instance management tasks like capacity estimation, provisioning, cost optimization, and managing replication engine versions and patching."
   },
   {
-   "claim": "Souvent par VPN ou Direct Connect",
+   "claim": "Elle doit joindre la source et la cible par le réseau, donc souvent par VPN ou Direct Connect.",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_ReplicationInstance.VPC.html",
-   "quote": "It is connected by using Direct Connect or a VPN to a VPC that contains the replication instance and a target database"
+   "quote": "It is connected by using Direct Connect or a VPN to a VPC that contains the replication instance and a target database on an Amazon RDS DB instance."
   },
   {
-   "claim": "Regarde sa mémoire",
+   "claim": "regarde sa mémoire",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html",
    "quote": "the combination of the FreeableMemory and SwapUsage metrics can indicate if the replication instance is overloaded"
   },
   {
-   "claim": "Regarde la latence CDC",
+   "claim": "regarde la latence CDC",
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html",
-   "quote": "The CDCLatencySource and CDCLatencyTarget can be used to identify the cause of latency in a task"
+   "quote": "The CDCLatencySource and CDCLatencyTarget can be used to identify the cause of latency in a task by comparing these related statistics."
   },
   {
-   "claim": "Multi-AZ pour une copie longue",
+   "claim": "payée à l'heure",
+   "url": "https://aws.amazon.com/dms/pricing/",
+   "quote": "DMS hourly pricing by Single-AZ and Multi-AZ instance types"
+  },
+  {
+   "claim": "When using a single AZ or Multi-AZ replication instance during a FULL LOAD and a failover or host replacement occurs, the full load task is expected to fail.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
+   "quote": "When using a single AZ or Multi-AZ replication instance during a FULL LOAD and a failover or host replacement occurs, the full load task is expected to fail."
+  },
+  {
+   "claim": "If you plan to use ongoing replication, set the Multi-AZ option when you create your replication instance.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
    "quote": "If you plan to use ongoing replication, set the Multi-AZ option when you create your replication instance."
-  },
-  {
-   "claim": "Payée à l'heure",
-   "url": "https://aws.amazon.com/dms/pricing/",
-   "quote": "On-demand instances let you pay for database migration capacity by the hour with no long-term commitments."
   }
  ],
  "faq/migration/objects/Replication server MGN": [
   {
-   "claim": "MGN le crée et le supprime tout seul",
+   "claim": "Replication servers are automatically launched and terminated as needed.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
    "quote": "Replication servers are automatically launched and terminated as needed."
   },
   {
-   "claim": "Dans un sous-réseau que tu choisis",
+   "claim": "Choose the Staging area subnet that you want to allocate as the staging area subnet for all of your replication servers.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
    "quote": "Choose the Staging area subnet that you want to allocate as the staging area subnet for all of your replication servers."
   },
   {
-   "claim": "Les serveurs sources lui parlent par TCP 1500",
+   "claim": "continuously communicates with the replication servers in the staging area subnet over TCP port 1500",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/Network-Requirements.html",
    "quote": "continuously communicates with the replication servers in the staging area subnet over TCP port 1500"
   },
   {
-   "claim": "Il parle à l'API MGN en 443",
+   "claim": "The replication servers in the staging area subnet must continuously communicate with MGN over TCP port 443.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/Network-Requirements.html",
    "quote": "The replication servers in the staging area subnet must continuously communicate with MGN over TCP port 443."
   },
   {
-   "claim": "On peut limiter le débit",
+   "claim": "if you want to control the transfer rate of data sent from your source servers to the Replication Servers over TCP Port 1500",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
    "quote": "if you want to control the transfer rate of data sent from your source servers to the Replication Servers over TCP Port 1500"
   },
   {
-   "claim": "Il peut passer par un réseau privé",
+   "claim": "through a private network with a VPN, AWS Direct Connect, VPC peering, or another type of existing private connection",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
    "quote": "through a private network with a VPN, AWS Direct Connect, VPC peering, or another type of existing private connection"
   }
@@ -48655,108 +49867,294 @@
  ],
  "faq/migration/objects/Schema Conversion": [
   {
-   "claim": "Elle ne sert qu'entre moteurs différents",
+   "claim": "To convert a schema to a different engine, use DMS Schema Conversion.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
    "quote": "To convert a schema to a different engine, use DMS Schema Conversion."
   },
   {
-   "claim": "Entre moteurs identiques, d'autres outils",
+   "claim": "If your source and target use the same database engine, you can use native tools",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html",
    "quote": "If your source and target use the same database engine, you can use native tools"
   },
   {
-   "claim": "Un rapport dit quelle part se convertit seule et ce qui reste à la main",
+   "claim": "creates a conversion assessment report that shows what it can convert automatically and what needs manual work",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
    "quote": "creates a conversion assessment report that shows what it can convert automatically and what needs manual work"
   },
   {
-   "claim": "L'IA générative aide sur les cas difficiles",
+   "claim": "When the rules can't fully convert an object, DMS Schema Conversion can use generative AI to convert more of it",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
    "quote": "When the rules can't fully convert an object, DMS Schema Conversion can use generative AI to convert more of it"
   },
   {
-   "claim": "Convertir le schéma, puis copier les données",
+   "claim": "After you convert your source schemas and apply the converted code to your target database, you can use AWS DMS to migrate your data.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
    "quote": "After you convert your source schemas and apply the converted code to your target database, you can use AWS DMS to migrate your data."
+  },
+  {
+   "claim": "DMS Schema Conversion converts tables, views, stored procedures, functions, and other objects.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
+   "quote": "DMS Schema Conversion converts tables, views, stored procedures, functions, and other objects."
   }
  ],
  "faq/migration/objects/Source server MGN": [
   {
-   "claim": "Un agent copie les disques en continu",
+   "claim": "Pour la base, DMS permet souvent une coupure plus courte",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-database-rehost-tools/dms.html",
+   "quote": "You can use these tools to copy a partial or complete database with the advantage of near-zero downtime"
+  },
+  {
+   "claim": "Le replication server reçoit la copie dans AWS",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "A lightweight Amazon EC2 instance that replicates data between your source servers and AWS."
+  },
+  {
+   "claim": "the replication agent continuously monitors disk input/output (IO) activity on the protected disks",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/Replication-Related-FAQ.html",
    "quote": "the replication agent continuously monitors disk input/output (IO) activity on the protected disks"
   },
   {
-   "claim": "Le retard n'est plus que de quelques secondes",
+   "claim": "provides a recovery point objective (RPO) of near seconds and a recovery time objective (RTO) of minutes",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-database-rehost-tools/mgn.html",
    "quote": "provides a recovery point objective (RPO) of near seconds and a recovery time objective (RTO) of minutes"
   },
   {
-   "claim": "Quand l'état est « prêt »",
-   "url": "https://docs.aws.amazon.com/mgn/latest/ug/source-server-migration-metrics.html",
-   "quote": "The initial sync is complete and ongoing replication is in progress."
-  },
-  {
-   "claim": "Serveurs physiques, virtuels ou d'un autre cloud",
+   "claim": "automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html",
    "quote": "automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime"
   },
   {
-   "claim": "L'outil par défaut du rehost",
+   "claim": "AWS Transform MGN is the recommended service for migrations to AWS.",
+   "n": 5,
    "url": "https://aws.amazon.com/application-migration-service/faqs/",
    "quote": "AWS Transform MGN is the recommended service for migrations to AWS."
   },
   {
-   "claim": "Pour la base, DMS permet souvent une coupure plus courte",
+   "claim": "If MGN doesn't support the downtime requirements for a specific system, we recommend that you use one of the methods described in the Migration with native database tools section instead.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-database-rehost-tools/mgn.html",
    "quote": "If MGN doesn't support the downtime requirements for a specific system, we recommend that you use one of the methods described in the Migration with native database tools section instead."
+  },
+  {
+   "claim": "With rehost, you can migrate a large number of machines from multiple source platforms (physical, virtual, or another cloud) to the AWS Cloud without worrying about compatibility, performance disruption, long cutover windows, or long-distance data replications.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
+   "quote": "With rehost, you can migrate a large number of machines from multiple source platforms (physical, virtual, or another cloud) to the AWS Cloud without worrying about compatibility, performance disruption, long cutover windows, or long-distance data replications."
+  },
+  {
+   "claim": "The server remains in the Not ready lifecycle state until the initial sync completes.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "The server remains in the Not ready lifecycle state until the initial sync completes."
+  }
+ ],
+ "faq/migration/objects/Test puis cutover": [
+  {
+   "claim": "fais-le au moins deux semaines avant",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/best_practices_mgn.html",
+   "quote": "Perform a test at least two weeks before you plan to migrate your source servers."
+  },
+  {
+   "claim": "Le test lance une copie sans arrêter la source",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/launching-test-servers.html",
+   "quote": "After the test, data replication continues as before."
+  },
+  {
+   "claim": "on attend que le retard soit nul",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/migration-workflow-gs.html",
+   "quote": "Confirm that there is no lag."
+  },
+  {
+   "claim": "« Finalize » arrête la copie et ses coûts",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "Finalizing the cutover stops data replication, discards all replicated data, terminates the AWS resources used for data replication"
+  },
+  {
+   "claim": "les instances lancées restent facturées",
+   "url": "https://aws.amazon.com/application-migration-service/faqs/",
+   "quote": "You will also incur charges for resources that are provisioned when you launch test or cutover instances"
+  },
+  {
+   "claim": "Confirm that the cutover instance was launched successfully and then finalize the cutover.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/migration-workflow-gs.html",
+   "quote": "Confirm that the cutover instance was launched successfully and then finalize the cutover."
+  },
+  {
+   "claim": "Stop all operational services on the source server.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/migration-workflow-gs.html",
+   "quote": "Stop all operational services on the source server."
+  },
+  {
+   "claim": "An instance that you launch in AWS to verify that a source server functions properly before cutover.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "An instance that you launch in AWS to verify that a source server functions properly before cutover."
+  }
+ ],
+ "faq/migration/objects/Transfer Family server": [
+  {
+   "claim": "AS2 vers S3",
+   "url": "https://aws.amazon.com/aws-transfer-family/faqs/",
+   "quote": "Amazon EFS as a storage backend are not supported for AS2."
+  },
+  {
+   "claim": "même nom de domaine",
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/requirements-dns.html",
+   "quote": "You can use a custom domain that you have registered for your server hostname when you work with AWS Transfer Family."
+  },
+  {
+   "claim": "même clé d'hôte, que l'on importe",
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/configuring-servers-change-host-key.html",
+   "quote": "You can import server host keys to preserve host identity and avoid updating client trust stores."
+  },
+  {
+   "claim": "Les fichiers peuvent lancer une fonction Lambda",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html",
+   "quote": "Amazon S3 can send an event to a Lambda"
+  },
+  {
+   "claim": "Pour une copie en masse, prends DataSync",
+   "url": "https://aws.amazon.com/datasync/faqs/",
+   "quote": "If you want to transfer data from existing storage systems"
+  },
+  {
+   "claim": "AWS Transfer Family offers fully managed support for the transfer of files over SFTP, AS2, FTPS, FTP, and web browser-based transfers directly into and out of AWS storage services.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+   "quote": "AWS Transfer Family offers fully managed support for the transfer of files over SFTP, AS2, FTPS, FTP, and web browser-based transfers directly into and out of AWS storage services."
+  },
+  {
+   "claim": "Data lakes in AWS for uploads from third parties such as vendors and partners.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+   "quote": "Data lakes in AWS for uploads from third parties such as vendors and partners."
+  },
+  {
+   "claim": "You can seamlessly migrate, automate, and monitor your file transfer workflows by maintaining existing client-side configurations for authentication, access, and firewalls—so nothing changes for your customers, partners, and internal teams, or their applications.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+   "quote": "You can seamlessly migrate, automate, and monitor your file transfer workflows by maintaining existing client-side configurations for authentication, access, and firewalls—so nothing changes for your customers, partners, and internal teams, or their applications."
+  }
+ ],
+ "faq/migration/objects/Tâche DataSync": [
+  {
+   "claim": "avec planning",
+   "url": "https://docs.aws.amazon.com/datasync/latest/userguide/task-scheduling.html",
+   "quote": "You can set up an AWS DataSync task schedule to periodically transfer data between storage locations."
+  },
+  {
+   "claim": "et vérification",
+   "url": "https://docs.aws.amazon.com/datasync/latest/userguide/configure-data-verification-options.html",
+   "quote": "AWS DataSync uses checksum verification to verify the integrity of the data that you copy between locations"
+  },
+  {
+   "claim": "une première copie complète, puis des passages qui ne prennent que les changements, et bascule après le dernier",
+   "url": "https://aws.amazon.com/datasync/faqs/",
+   "quote": "Configure DataSync to make an initial copy of your entire dataset, and schedule subsequent incremental transfers of changing data until the final cut-over from on-premises to AWS."
+  },
+  {
+   "claim": "débit maximal, modifiable pendant la copie",
+   "url": "https://docs.aws.amazon.com/datasync/latest/userguide/configure-bandwidth.html",
+   "quote": "You can modify the bandwidth limit for a running or queued task execution."
+  },
+  {
+   "claim": "Les droits et les dates des fichiers sont gardés",
+   "url": "https://aws.amazon.com/datasync/faqs/",
+   "quote": "File and folder timestamps and POSIX permissions, including user ID, group ID, and permissions, are stored in S3 user metadata."
+  },
+  {
+   "claim": "Pour un accès permanent depuis le site, c'est Storage Gateway",
+   "url": "https://aws.amazon.com/datasync/faqs/",
+   "quote": "subsequently use the File Gateway configuration of AWS Storage Gateway to retain access to the migrated data"
+  },
+  {
+   "claim": "Transfer Family donne un accès SFTP à des partenaires",
+   "url": "https://aws.amazon.com/datasync/faqs/",
+   "quote": "If you currently use SFTP to exchange data with third parties, AWS Transfer Family provides a fully managed SFTP, FTPS, FTP, and AS2 transfer"
+  },
+  {
+   "claim": "AWS Transfer Family offers fully managed support for the transfer of files over SFTP, AS2, FTPS, FTP, and web browser-based transfers directly into and out of AWS storage services.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+   "quote": "AWS Transfer Family offers fully managed support for the transfer of files over SFTP, AS2, FTPS, FTP, and web browser-based transfers directly into and out of AWS storage services."
   }
  ],
  "faq/migration/objects/VM Import/Export": [
   {
-   "claim": "Transforme une image en AMI",
+   "claim": "repartir vers le site",
+   "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/vmexport.html",
+   "quote": "Exporting as a VM is useful when you want to deploy a copy of an Amazon EC2 instance in your virtualization environment."
+  },
+  {
+   "claim": "The ability to import a VM from your virtualization environment to Amazon EC2 as an Amazon Machine Image (AMI).",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/what-is-vmimport.html",
    "quote": "The ability to import a VM from your virtualization environment to Amazon EC2 as an Amazon Machine Image (AMI)."
   },
   {
-   "claim": "On dépose l'image dans S3, puis une commande en fait une AMI",
+   "claim": "you'll need to upload the VM image to Amazon S3, and then start the image import task",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/image-import.html",
    "quote": "you'll need to upload the VM image to Amazon S3, and then start the image import task"
   },
   {
-   "claim": "OVA",
+   "claim": "Open Virtual Appliance (OVA) image format, which supports importing images with multiple hard disks.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/prerequisites.html",
    "quote": "Open Virtual Appliance (OVA) image format, which supports importing images with multiple hard disks."
   },
   {
-   "claim": "VMDK",
+   "claim": "Stream-optimized ESX Virtual Machine Disk (VMDK) image format",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/prerequisites.html",
    "quote": "Stream-optimized ESX Virtual Machine Disk (VMDK) image format"
   },
   {
-   "claim": "VHD",
+   "claim": "Fixed and Dynamic Virtual Hard Disk (VHD/VHDX) image formats",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/prerequisites.html",
    "quote": "Fixed and Dynamic Virtual Hard Disk (VHD/VHDX) image formats"
   },
   {
-   "claim": "Gratuit",
+   "claim": "There is no additional fee to use VM Import/Export.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/what-is-vmimport.html",
    "quote": "There is no additional fee to use VM Import/Export."
   },
   {
-   "claim": "La machine doit rester arrêtée",
+   "claim": "Shut down your VM before exporting it from your virtualization environment.",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/prepare-vm-image.html",
    "quote": "Shut down your VM before exporting it from your virtualization environment."
   },
   {
-   "claim": "Repartir vers le site",
-   "url": "https://aws.amazon.com/ec2/vm-import/",
-   "quote": "You can also export imported instances back to your on-premises virtualization infrastructure"
-  },
-  {
-   "claim": "Pour migrer un parc, MGN",
+   "claim": "AWS Transform MGN is the recommended service for migrations to AWS.",
+   "n": 9,
    "url": "https://aws.amazon.com/application-migration-service/faqs/",
    "quote": "AWS Transform MGN is the recommended service for migrations to AWS."
+  },
+  {
+   "claim": "VM Import/Export enables you to import virtual machine (VM) images from your existing virtualization environment to Amazon EC2, and then export them back.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/what-is-vmimport.html",
+   "quote": "VM Import/Export enables you to import virtual machine (VM) images from your existing virtualization environment to Amazon EC2, and then export them back."
+  },
+  {
+   "claim": "AWS Transform MGN (MGN) automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime, typically cutover windows of minutes.",
+   "n": 16,
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html",
+   "quote": "AWS Transform MGN (MGN) automates the migration of physical, virtual, and cloud servers to AWS with minimal downtime, typically cutover windows of minutes."
   }
  ],
  "faq/organizations/architectures/Journaux centralisés": [
