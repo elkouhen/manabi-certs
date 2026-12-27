@@ -150,15 +150,15 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 ## 7. Contenu
 
-| Contenu | Quantité |
-|---|---|
-| Questions d'entraînement | 300 (87, 72, 44, 42 et 55 pour les domaines 1 à 5) |
-| Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) |
-| Sujets | 31 |
-| Réponses de FAQ | 700 |
-| Objets à connaître | 938 |
-| Chiffres à connaître | 266 |
-| Architectures de référence | 94 |
+| Contenu | AWS SAP-C03 | Google Cloud PCA |
+|---|---|---|
+| Questions d'entraînement | 300 (87, 72, 44, 42 et 55 par domaine) | 120 (30, 22, 20, 18, 16 et 14 par domaine) |
+| Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
+| Sujets | 31 | 18 |
+| Réponses de FAQ | 700 | 362 |
+| Ressources à connaître | 938 | 390 |
+| Chiffres à connaître | 266 | 99 |
+| Architectures de référence | 94 | 56 |
 
 Règles, vérifiées par les tests pour ce qui est mesurable :
 - Questions originales, jamais issues de l'examen réel. Quatre options pour un choix unique,
@@ -169,6 +169,44 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 - Au moins 20 réponses, 20 objets, 5 chiffres et 3 architectures par sujet.
 - Réponses courtes, en langage simple, avec les noms AWS en anglais.
 - Tout texte français a sa traduction anglaise, avec les mêmes chiffres.
+
+### 7.1 Comment les FAQ sont créées
+
+1. **Partir du programme.** Les services du guide officiel sont regroupés en sujets, des bases vers l'avancé. Pour AWS, un
+   test échoue si un service du programme n'apparaît nulle part dans le contenu.
+2. **Servir le choix.** L'examen demande de trancher entre deux solutions proches : « Choisir » est l'étape la plus fournie, et
+   la description d'une ressource dit ce qui la distingue de sa voisine.
+3. **Écrire court.** 170 signes au plus pour une ressource, 220 pour une réponse. Le détail, le piège ou l'indice d'examen va
+   dans « En savoir plus ».
+4. **Partir de la documentation du fournisseur.** Une fiche Google Cloud ne se déduit jamais d'AWS.
+5. **Améliorer avec l'usage.** Les drapeaux de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
+
+### 7.2 Comment le contenu est vérifié
+
+Deux agents relisent, sans rien modifier : `relecteur` pour les questions, `relecteur-faq` pour les FAQ. Démarche complète dans
+`agent/README.md`.
+
+- Chaque verdict, même « juste », cite mot pour mot la documentation officielle. Un script vérifie que la citation est bien dans
+  la page. Sans preuve, la fiche est « à vérifier ».
+- La correction se fait à part, dans les deux langues, puis la même erreur est cherchée ailleurs.
+- Relecture complète des FAQ AWS, en décembre 2026 : 2 003 fiches, 246 problèmes prouvés.
+
+**Sources.** Seule la page officielle prouve. Deux serveurs MCP publics aident à la trouver : AWS Knowledge et Google Developer
+Knowledge. Les agents les interrogent par `agent/lot.mjs cherche` ; seuls les mots cherchés sont envoyés. L'application n'en
+appelle aucun. Sans clé, celui de Google a une limite d'usage : une fois atteinte, il refuse les recherches pendant 24 heures.
+
+**Limiter le coût.** L'essentiel du coût est le travail des agents, fiche par fiche, pas les recherches. Règles retenues, à mettre
+en place dans les agents et leur script :
+
+1. Ouvrir d'abord la page officielle de la fiche. Ressources et architectures en ont toutes une ; réponses et chiffres, non.
+2. Chercher seulement si l'adresse manque ou si la page ne suffit pas.
+3. Regrouper les fiches qui s'appuient sur la même page, pour ne la lire qu'une fois.
+4. Garder l'adresse trouvée avec la fiche.
+5. Ne pas relire ce qui est déjà prouvé et n'a pas changé, sauf relecture de plus de 90 jours.
+
+**Limites connues.** 566 descriptions AWS, réécrites après cette relecture, restent à revérifier. Le contenu est écrit et relu avec
+Claude, qui peut avoir les mêmes angles morts des deux côtés ; aucune personne certifiée ne l'a validé. Les chiffres datent de
+décembre 2026.
 
 ## 8. Exigences non fonctionnelles
 
@@ -202,6 +240,8 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 1. Relecture des questions par une personne certifiée, puis correction de celles qui sont signalées.
 2. Signaler une erreur depuis la FAQ.
 3. Revue régulière des chiffres et des limites AWS.
+4. Agents de relecture : appliquer les règles de coût de la section 7.2.
+5. Revérifier les 566 descriptions AWS réécrites, en commençant par VPC, IAM, S3, RDS, EC2 et Organizations.
 
 ## 11. Hors périmètre
 
