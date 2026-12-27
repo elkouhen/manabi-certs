@@ -27,7 +27,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
       <h1>{t('Profil', 'Profile')}</h1>
       <p className="lead">{email}</p>
       {admin && <LinkRow alone to="admin" title="Administration" note={t('Utilisateurs et signalements', 'Users and reports')} />}
-      <LinkRow alone to="apropos" title={t("À propos d'Éclaircie", 'About Éclaircie')} note={t('La méthode, le contenu et les données', 'The method, the content and the data')} />
+      <LinkRow alone to="apropos" title={t("À propos de Manabi", 'About Manabi')} note={t('La méthode, le contenu et les données', 'The method, the content and the data')} />
       {data && (
         <form key={data.exam_date ?? ''} onSubmit={(e) => { e.preventDefault(); save(String(new FormData(e.currentTarget).get('date'))) }}>
           <label className="field">{t('Date de ton examen', 'Date of your exam')}{` ${sheet().name}`}

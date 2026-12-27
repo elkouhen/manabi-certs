@@ -8,7 +8,7 @@ import { useDrag } from './gestures'
 import { Icon } from './Icon'
 import { returning } from './nav'
 import { Retry } from './Retry'
-import { plain, TopicHorizon } from './Topics'
+import { plain, TopicHead } from './Topics'
 import { useWanted, WantMore } from './Wanted'
 import { t } from './lang'
 import { LinkRow } from './ui'
@@ -147,7 +147,7 @@ export function FaqTopic({ id }: { id: string }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <TopicHorizon topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} turn={<FaqTurn topic={data} />} />
+      <TopicHead topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} turn={<FaqTurn topic={data} />} />
       <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
       <FaqPager topic={data} />
     </main>
@@ -192,7 +192,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   const pull = (x: number) => page.current!.style.setProperty('--drag', `${x}px`)
   useDrag(page, {
     axis: 'x',
-    start: (target) => !target.closest('.stick, .horizon, .compact, .tabs') && target.closest('dialog, main') === page.current,
+    start: (target) => !target.closest('.stick, .head, .compact, .tabs') && target.closest('dialog, main') === page.current,
     move: (x) => { page.current!.dataset.drag = ''; pull(ORDER[ORDER.indexOf(part) - Math.sign(x)] ? x : x / 5) },
     end: (x, enough) => {
       delete page.current!.dataset.drag

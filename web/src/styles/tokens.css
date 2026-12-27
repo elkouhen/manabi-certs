@@ -5,26 +5,24 @@
   &[data-theme='dark'] { color-scheme: dark; }
 
   /* Surfaces, de la plus basse à la plus haute */
-  --bg: light-dark(#eaf0f7, #0c1428);
-  --surface: light-dark(#ffffff, #18233f);
-  --sunken: light-dark(#d6e0ed, #2a385c);
-  --glass: light-dark(rgb(255 255 255 / 0.86), rgb(16 25 52 / 0.76));
-  --bar: light-dark(#ffffff, #263458);
-  --bar-glass: light-dark(rgb(255 255 255 / 0.78), rgb(38 52 88 / 0.76));
-  --line: light-dark(rgb(12 31 61 / 0.12), rgb(255 255 255 / 0.13));
+  --bg: light-dark(#f4f6f9, #101722);
+  --surface: light-dark(#ffffff, #1a2433);
+  --sunken: light-dark(#e1e7ef, #2b374a);
+  --bar: light-dark(#ffffff, #1e293a);
+  --bar-glass: light-dark(rgb(255 255 255 / 0.82), rgb(30 41 58 / 0.8));
+  --line: light-dark(rgb(21 32 47 / 0.13), rgb(255 255 255 / 0.13));
 
   /* Texte */
-  --ink: light-dark(#0c1f3d, #f1f5fd);
-  --soft: light-dark(#4b5c77, #b1c0dc);
+  --ink: light-dark(#15202f, #eef2f8);
+  --soft: light-dark(#4f5d73, #adb9cc);
 
-  /* Bleu : ce qui s'actionne. Rien d'autre. */
-  --action: light-dark(#1450c4, #8fc0ff);
-  --on-action: light-dark(#ffffff, #0a1a3a);
-  --focus: light-dark(#1450c4, #ffd75e);
+  /* L'accent de la certification : ce qui s'actionne, ce qui est acquis. */
+  --action: light-dark(#1a5fd0, #7fb2ff);
+  --on-action: light-dark(#ffffff, #0d1a30);
+  --focus: light-dark(#15202f, #ffffff);
 
-  /* Soleil : ce qui est acquis, ou à garder. Rien d'autre. */
-  --sun: light-dark(#f5ae0a, #ffc93c);
-  --track: light-dark(#d3dce8, #34426a);
+  /* Jauges, et jaune du surligneur : ce qui est à retenir. */
+  --track: light-dark(#d3dae4, #3a475b);
   --note: light-dark(#ffedb8, #453a1c);
   --on-note: light-dark(#332500, #fff4d2);
   --mark: light-dark(#ffe08a, #6b5613);
@@ -33,32 +31,21 @@
   --good: light-dark(#0a6a41, #8ce5b6);
   --good-bg: light-dark(#cdf1dc, #1b5240);
   --on-good: light-dark(#06351c, #eafff3);
-  --bad: light-dark(#a8330f, #ffb09c);
-  --bad-bg: light-dark(#ffdacd, #713226);
-  --on-bad: light-dark(#431307, #fff1ec);
-  --on-danger: light-dark(#ffffff, #431307);
+  --bad: light-dark(#b3152e, #ffa3ae);
+  --bad-bg: light-dark(#fbdadf, #6b2430);
+  --on-bad: light-dark(#480713, #fff0f2);
+  --on-danger: light-dark(#ffffff, #480713);
 
-  /* Ciel : repli sans WebGL, texte posé dessus, icônes météo */
-  --sky-high: light-dark(#40577a, #121a2c);
-  --sky-mid: light-dark(#7f92aa, #242e46);
-  --sky-low: light-dark(#b8c3d2, #333d58);
-  --on-sky: #ffffff;
-  --on-sky-sun: #ffcf4d;
-  --on-sky-track: rgb(255 255 255 / 0.32);
-  --veil: light-dark(rgb(12 44 108 / 0.74), rgb(8 20 54 / 0.7));
-  --sky-shadow: 0 1px 14px rgb(8 24 60 / 0.45);
-  --cloud: light-dark(#8fb0d9, #d5e3f8);
-  --cloud-dark: light-dark(#66809f, #93a8cb);
-  --rain: light-dark(#2b78e4, #6fb0ff);
+  /* Ombres et reliefs */
   --shade: rgb(10 14 28 / 0.6);
-  --lift: 0 0.5rem 2rem rgb(8 24 60 / 0.16);
+  --lift: 0 0.5rem 2rem rgb(21 32 47 / 0.12);
   --rim: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
 
   /* Certification : son nom en haut des pages */
-  --cert-bg: light-dark(#d3e3fd, #1d3f78);
-  --on-cert: light-dark(#0b2a5c, #dce8ff);
+  --cert-bg: light-dark(#dbe7fb, #1f3760);
+  --on-cert: light-dark(#123f8f, #cfe0ff);
 
-  /* Texte : neuf tailles, un rapport d'environ 1,2 */
+  /* Texte : dix tailles, un rapport d'environ 1,2 */
   --t-2xs: 0.75rem;
   --t-xs: 0.8125rem;
   --t-s: 0.9375rem;
@@ -67,7 +54,8 @@
   --t-xl: 1.375rem;
   --t-2xl: 2.25rem;
   --t-3xl: 4rem;
-  --t-sky: 7.5rem;
+  --t-4xl: 5.25rem;
+  --t-5xl: 8rem;
 
   /* Espacements */
   --s1: 0.25rem;
@@ -98,19 +86,12 @@
   --nav: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
-/* Google Cloud, en plein jour, garde les valeurs ci-dessus. AWS prend une lumière d'aube : fond et horizon plus chauds.
-   Les couleurs qui ont un sens (bleu, soleil, vert, rouge) ne changent pas. */
+/* Google Cloud garde le bleu ci-dessus. AWS prend l'orange. Rien d'autre ne change d'une certification à l'autre. */
 :root[data-cert='sap'] {
-  --bg: light-dark(#f3efea, #14161e);
-  --surface: light-dark(#ffffff, #21242f);
-  --sunken: light-dark(#e6dfd6, #353945);
-  --glass: light-dark(rgb(255 255 255 / 0.86), rgb(24 25 34 / 0.76));
-  --bar: light-dark(#ffffff, #31353f);
-  --bar-glass: light-dark(rgb(255 255 255 / 0.78), rgb(49 53 63 / 0.76));
-  --track: light-dark(#ded7cd, #434754);
-  --sky-low: light-dark(#d3c1b2, #4a3f4c);
-  --cert-bg: light-dark(#ffe0c2, #57371a);
-  --on-cert: light-dark(#4a2600, #ffe6cf);
+  --action: light-dark(#b34700, #ffa05c);
+  --on-action: light-dark(#ffffff, #2b1200);
+  --cert-bg: light-dark(#f7e2d3, #4a2c18);
+  --on-cert: light-dark(#7a3000, #ffdcc2);
 }
 
 @media (min-width: 60rem) {

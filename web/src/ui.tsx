@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Icon } from './Icon'
-import { Sky } from './Sky'
+import { Maru } from './Ring'
 
 /** Part acquise, de 0 à 100. Le chiffre est toujours écrit à côté : la jauge est muette. */
 export function Meter({ value }: { value: number }) {
@@ -22,18 +22,18 @@ export function LinkRow({ to, title, note, children, alone }: { to: string; titl
   )
 }
 
-/** Tête d'une page qui parle d'une chose mesurée : `clear` (0 à 100) règle le ciel, `from` son point de départ. */
-export function Horizon({ clear, from, title, back, turn, children }: { clear: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
+/** Tête d'une page qui parle d'une chose mesurée : `value` (0 à 100) ferme le cercle, `from` son point de départ. */
+export function Head({ value, from, title, back, turn, children }: { value: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
   return (<>
-    <header className="horizon">
-      <Sky clear={clear} from={from} />
+    <header className="head">
       {back && <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>}
       {turn}
       <div><h1 ref={heading}>{title}</h1>{children}</div>
+      <Maru value={value} from={from} />
     </header>
     {back && <Compact title={title} back={back} turn={turn} under={heading} />}
-  </>  )
+  </>)
 }
 
 /** Le titre une fois passé en haut de l'écran : le retour reste à portée du pouce. Mobile seulement. */

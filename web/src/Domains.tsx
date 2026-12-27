@@ -2,10 +2,9 @@ import { type Dashboard } from './api'
 import { domain } from './certs'
 import { useLoad } from './hooks'
 import { Retry } from './Retry'
-import { weather, WeatherIcon } from './Sky'
+import { level, Ring } from './Ring'
 import { TrainingHead } from './Topics'
 import { percent, t } from './lang'
-import { Meter } from './ui'
 
 export function Domains({ go }: { go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
@@ -18,11 +17,10 @@ export function Domains({ go }: { go: (to: string) => void }) {
         {data?.domains.map((d) => (
           <button key={d.domain} className="tile domain" onClick={() => go(`session/${d.domain}/domaines`)}>
             <span className="domain-head">
-              <WeatherIcon mastery={d.mastery} />
-              <span><strong>{domain(d.domain).name}</strong>{weather(d.mastery)}</span>
+              <Ring value={d.mastery} />
+              <span><strong>{domain(d.domain).name}</strong>{level(d.mastery)}</span>
               <b>{percent(d.mastery)}</b>
             </span>
-            <Meter value={d.mastery} />
             <span className="between soft"><span>{t(`${d.seen} sur ${d.total} vues`, `${d.seen} of ${d.total} seen`)}</span><span>{percent(d.weight)} {t("de l'examen", 'of the exam')}</span></span>
           </button>
         ))}

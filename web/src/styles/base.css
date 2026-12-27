@@ -33,7 +33,6 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 .page, .home, .auth { display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--measure)) minmax(var(--gutter), 1fr); align-content: start; gap: var(--s3) 0; }
 .page > *, .home > *, .auth > * { grid-column: 2; min-width: 0; }
 .page { padding-block: calc(var(--s5) + env(safe-area-inset-top)) calc(var(--nav) + var(--s6)); }
-.page:has(> .horizon) { padding-top: 0; }
 .page > h1 { margin-block: var(--s1); }
 .page > section:not(.tile) { display: grid; gap: var(--s3); margin-top: var(--s5); }
 .page > :is(.segments, .stick, .primary) { margin-block: var(--s1); }
@@ -46,7 +45,7 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 @media (min-width: 60rem) {
   html { scroll-padding-top: var(--top); }
   .page:has(+ .tabs), .home { --measure: 68rem; }
-  .page:has(+ .tabs):not(:has(> .horizon)) { padding-top: calc(var(--top) + var(--s6)); }
+  .page:has(+ .tabs) { padding-top: calc(var(--top) + var(--s6)); }
   .page:has(+ .tabs) > :is(.lead, .intro, .hint, .search, .segments, .filters, form) { max-width: 40rem; }
   .pair { grid-template-columns: 1fr 1fr; gap: var(--s5); align-items: start; }
 }

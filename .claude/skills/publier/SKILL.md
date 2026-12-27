@@ -1,10 +1,10 @@
 ---
 name: publier
-description: Publie Éclaircie, du contrôle local à la vérification du site en production.
+description: Publie Manabi, du contrôle local à la vérification du site en production.
 disable-model-invocation: true
 ---
 
-# Publier Éclaircie
+# Publier Manabi
 
 Lancer `/publier` vaut accord pour committer, pousser sur `main` et déployer en production. Rien d'autre : ni changement
 dans Supabase, ni `push --force`, ni réécriture de l'historique.

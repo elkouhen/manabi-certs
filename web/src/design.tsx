@@ -10,8 +10,8 @@ import tokens from './styles/tokens.css?raw'
 import type { Question } from './api'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
-import { WeatherIcon } from './Sky'
-import { Horizon, LinkRow, Meter, Scale } from './ui'
+import { Ring } from './Ring'
+import { Head, LinkRow, Meter, Scale } from './ui'
 
 const names = [...new Set(tokens.match(/--[\w-]+(?=:)/g))]
 const colors = names.filter((n) => new RegExp(`${n}: (light-dark|#|rgb)`).test(tokens))
@@ -34,24 +34,24 @@ function Part({ title, rule, children }: { title: string; rule: string; children
 }
 
 function Design() {
-  const [clear, setClear] = useState(60)
+  const [part, setPart] = useState(60)
   const [theme, setTheme] = useState('light dark')
   const [selected, onSelect] = useState<string[]>([])
   document.documentElement.style.colorScheme = theme
   return (
     <main className="page">
-      <Horizon clear={clear} title="Horizon"><p>{clear} % acquis</p><Meter value={clear} /></Horizon>
-      <label className="field">Ciel dégagé<input type="range" value={clear} onChange={(e) => setClear(+e.target.value)} /></label>
+      <Head value={part} title="Cercle"><p>{part} % acquis</p></Head>
+      <label className="field">Part acquise<input type="range" value={part} onChange={(e) => setPart(+e.target.value)} /></label>
       <div className="segments">
         {[['light dark', 'Système'], ['light', 'Clair'], ['dark', 'Sombre']].map(([value, name]) => <button key={value} aria-pressed={theme === value} onClick={() => setTheme(value!)}>{name}</button>)}
       </div>
-      <Part title="Couleurs" rule="Bleu : une action. Soleil : un acquis. Vert et rouge : juste et faux.">
+      <Part title="Couleurs" rule="L'accent de la certification : une action, un acquis. Vert et rouge : juste et faux.">
         <ul className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(8.5rem, 1fr))', gap: 'var(--s3)' }}>
           {colors.map((n) => <li key={n}><div style={{ height: 'var(--control)', borderRadius: 'var(--r-s)', background: `var(${n})`, border: '1px solid var(--line)' }} /><small>{n}</small></li>)}
         </ul>
       </Part>
-      <Part title="Texte" rule="Une famille, Onest. Neuf tailles.">
-        <div className="tile">{sizes.map((n) => <div key={n} className="between"><span style={{ fontSize: `var(${n})`, lineHeight: 1.1 }}>Éclaircie</span><small>{n}</small></div>)}</div>
+      <Part title="Texte" rule="Une famille, Onest. Dix tailles.">
+        <div className="tile">{sizes.map((n) => <div key={n} className="between"><span style={{ fontSize: `var(${n})`, lineHeight: 1.1 }}>Manabi</span><small>{n}</small></div>)}</div>
       </Part>
       <Part title="Espacements et rayons" rule="Le contenu a des coins, les commandes sont des pilules.">
         <div className="tile">
@@ -59,7 +59,7 @@ function Design() {
           {radii.map((n) => <div key={n} className="between"><i style={{ width: '6rem', height: 'var(--control)', borderRadius: `var(${n})`, background: 'var(--sunken)' }} /><small>{n}</small></div>)}
         </div>
       </Part>
-      <Part title="Jauges" rule="Huit parts, comme les octas de la météo. Le chiffre est toujours écrit à côté.">
+      <Part title="Jauges" rule="Pour un compte dans une liste. Le chiffre est toujours écrit à côté.">
         <div className="tile">{[0, 30, 75, 100].map((v) => <div key={v}><Meter value={v} /><small>{v} %</small></div>)}<div><Scale score={640} passed={false} /><small>640, sous le seuil</small></div><div><Scale score={820} passed /><small>820, réussi</small></div></div>
       </Part>
       <Part title="Commandes" rule="Un seul bouton principal par écran.">
@@ -74,8 +74,8 @@ function Design() {
         <div className="tile list"><LinkRow to="" title="Lambda" note="12 réussies sur 15"><Meter value={80} /></LinkRow><LinkRow to="" title="S3" note="Le stockage objet." /></div>
         <LinkRow alone to="" title="Session mélangée" note="10 questions de tous les sujets" />
       </Part>
-      <Part title="Météo" rule="Cinq temps, selon la part maîtrisée.">
-        <div className="tile"><div className="between">{[0, 25, 50, 70, 95].map((v) => <span key={v}><WeatherIcon mastery={v} /><br /><small>{v} %</small></span>)}</div></div>
+      <Part title="Petit cercle" rule="Un service, un domaine, une étape.">
+        <div className="tile"><div className="between">{[0, 25, 50, 70, 95].map((v) => <span key={v}><Ring value={v} /><br /><small>{v} %</small></span>)}</div></div>
       </Part>
       <Part title="Question" rule="Rond : une réponse. Carré : plusieurs. Jamais la couleur seule.">
         <QuestionCard question={QUESTION} selected={selected} onSelect={onSelect} revealed={false} />

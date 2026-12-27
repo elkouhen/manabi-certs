@@ -9,7 +9,7 @@ import { Retry } from './Retry'
 import { Corrections, isRight } from './Session'
 import { Sheet } from './Sheet'
 import { locale, t } from './lang'
-import { Horizon, LinkRow, Meter, Scale } from './ui'
+import { Head, LinkRow, Meter, Scale } from './ui'
 
 const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -270,9 +270,9 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
   const weak = [...(exam.by_domain ?? [])].sort((a, b) => b.total - b.correct - (a.total - a.correct))[0]
   return (
     <main className="page">
-      <Horizon from={0} clear={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
+      <Head from={0} value={((exam.score ?? 100) - 100) / 9} back={{ to: 'examen', label: t('Examens', 'Exams') }} title={exam.passed ? t('Au-dessus du seuil', 'Above the pass mark') : t('Pas encore au seuil', 'Not at the pass mark yet')}>
         <p><b className="figure">{exam.score}</b> {official() ? t('sur 1000, pour 750 requis', 'out of 1000, with 750 required') : t('sur 1000, pour 750 visés', 'out of 1000, with 750 as the target')}</p>
-      </Horizon>
+      </Head>
       <p className="hint">{official() ? t("C'est une estimation : AWS ne publie pas son barème exact.", 'This is an estimate: AWS does not publish its exact scoring.') : t("C'est une estimation : Google ne publie ni son barème ni son seuil.", 'This is an estimate: Google publishes neither its scoring nor its pass mark.')}</p>
       {weak && weak.correct < weak.total && (
         <section>

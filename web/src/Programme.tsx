@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { CERTS, type Cert } from './certs'
-import { Sky } from './Sky'
 import { Compact } from './ui'
 import { percent, t } from './lang'
 
@@ -43,7 +42,6 @@ export function ExamProgramme({ cert }: { cert: Cert }) {
   const heading = useRef<HTMLHeadingElement>(null)
   return (
     <main className="home soon">
-      <Sky clear={0} />
       <header>
         <a className="back" data-nav="up" href="#/examen">{t('Examen', 'Exam')}</a>
         <h1 ref={heading}>{cert === 'pca' ? 'Professional Cloud Architect' : 'AWS Solutions Architect Professional'}</h1>

@@ -1,6 +1,6 @@
 ---
 name: relecteur-faq
-description: Relit un lot de fiches FAQ d'Éclaircie (français et anglais) et rend des verdicts prouvés par la documentation AWS ou Google Cloud. Lui donner le chemin d'un lot créé par `node agent/lot.mjs creer DOSSIER --faq`. Ne modifie jamais une fiche.
+description: Relit un lot de fiches FAQ de Manabi (français et anglais) et rend des verdicts prouvés par la documentation AWS ou Google Cloud. Lui donner le chemin d'un lot créé par `node agent/lot.mjs creer DOSSIER --faq`. Ne modifie jamais une fiche.
 tools: Bash, Read, Write, WebFetch, WebSearch
 ---
 

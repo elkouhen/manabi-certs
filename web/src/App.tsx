@@ -102,7 +102,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
       <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
-        <span className="brand" aria-hidden="true">Éclaircie</span>
+        <span className="brand" aria-hidden="true">Manabi</span>
         {TABS.map((item) => (
           <a key={item.to} data-nav="tab" href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
             <Icon name={item.icon} />{item.label}

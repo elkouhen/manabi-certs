@@ -7,7 +7,7 @@ import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
 import { nextMove, STAGES } from './Next'
 import { Retry } from './Retry'
-import { forecastTitle, Sky, weather, WeatherIcon } from './Sky'
+import { level, Maru, readyTitle, Ring } from './Ring'
 import { locale, percent, t } from './lang'
 import { Meter } from './ui'
 
@@ -16,7 +16,7 @@ const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
 export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
   if (error) return <Retry message={error} retry={reload} />
-  if (!data) return <main className="home" aria-busy="true"><div className="sky" /></main>
+  if (!data) return <main className="home" aria-busy="true" />
 
   const left = data.exam_date ? daysUntil(data.exam_date) : null
   const most = Math.max(...data.forecast, 1)
@@ -24,22 +24,21 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const begun = data.domains.some((d) => d.seen > 0)
   return (
     <main className="home">
-      <Sky clear={data.readiness} />
       <header>
-        <CertSwitch />
+        <p className="between"><span className="brand">Manabi</span><CertSwitch /></p>
         <p className="between">
           <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>
           <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>
         </p>
-        <h1><span className="degree">{data.readiness}<small>%</small></span>{forecastTitle(data.readiness)}</h1>
-        <p>{data.readiness ? t(`Tu maîtrises ${data.readiness} % du programme`, `You have mastered ${data.readiness}% of the syllabus`) : t('Chaque bonne réponse dégage le ciel', 'Every right answer clears the sky')}</p>
+        <h1><Maru value={data.readiness}><span className="degree">{data.readiness}<small>%</small></span></Maru>{readyTitle(data.readiness)}</h1>
+        <p>{data.readiness ? t(`Tu maîtrises ${data.readiness} % du programme`, `You have mastered ${data.readiness}% of the syllabus`) : t('Chaque bonne réponse referme le cercle', 'Every right answer closes the circle')}</p>
       </header>
 
       <div className="cols">
         <div className="home-col">
           {!begun && <Welcome date={data.exam_date} saved={reload} go={go} />}
           {saved && (
-            <button className="tile glass session" onClick={() => go('session/reprise')}>
+            <button className="tile session" onClick={() => go('session/reprise')}>
               <span>
                 <span className="tile-title">{t('Reprendre', 'Resume')}</span>
                 Question {saved.answers.length + 1} {t('sur', 'of')} {saved.questions.length}
@@ -48,7 +47,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
             </button>
           )}
           <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
-          <button className="tile glass session quiet" onClick={() => go('parcours')}>
+          <button className="tile session quiet" onClick={() => go('parcours')}>
             <span>
               <span className="tile-title">{t('Ton parcours', 'Your path')}</span>
               {outOf(data.plan.done, data.plan.total, 'étape validée', 'étapes validées', 'steps passed')}
@@ -60,7 +59,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
 
         <div className="home-col">
           <MarkedTile list={data.marked} />
-          <section className="tile glass">
+          <section className="tile">
             <h2>{t('Révisions à venir', 'Upcoming reviews')}</h2>
             {!data.forecast.some(Boolean) ? <p>{t('Rien à revoir cette semaine. Les questions que tu feras reviendront ici au bon moment.', 'Nothing to review this week. The questions you answer will come back here at the right time.')}</p> : <ol className="week">
               {data.forecast.map((n, i) => {
@@ -77,16 +76,16 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
             </ol>}
           </section>
 
-          <section className="tile glass">
-            <h2>{t('Prévisions par domaine', 'Forecast by domain')}</h2>
+          <section className="tile">
+            <h2>{t('Maîtrise par domaine', 'Mastery by domain')}</h2>
             <ul>
               {data.domains.map((d) => (
                 <li key={d.domain}>
                   <button className="outlook" onClick={() => go(`session/${d.domain}`)}
-                    aria-label={t(`S'entraîner : ${domain(d.domain).name}, ${weather(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${domain(d.domain).name}, ${weather(d.mastery)}, ${d.mastery}% mastered`)}>
-                    <WeatherIcon mastery={d.mastery} />
+                    aria-label={t(`S'entraîner : ${domain(d.domain).name}, ${level(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${domain(d.domain).name}, ${level(d.mastery)}, ${d.mastery}% mastered`)}>
+                    <Ring value={d.mastery} />
                     <span>{domain(d.domain).short}</span>
-                    <Meter value={d.mastery} />
+                    <span className="soft">{level(d.mastery)}</span>
                     <b>{percent(d.mastery)}</b>
                   </button>
                 </li>
@@ -122,7 +121,7 @@ function Today({ plan, quiet, go }: { plan: Plan; quiet: boolean; go: (to: strin
 function Welcome({ date, saved, go }: { date: string | null; saved: () => void; go: (to: string) => void }) {
   const [error, setError] = useState<string | null>(null)
   return (
-    <section className="tile glass">
+    <section className="tile">
       <h2>{t('Bienvenue', 'Welcome')}</h2>
       <FirstChoice />
       <p>{t(`Commence par ${2 * sheet().domains.length} questions, deux par domaine, pour situer ton niveau.`, `Start with ${2 * sheet().domains.length} questions, two per domain, to see where you stand.`)}</p>

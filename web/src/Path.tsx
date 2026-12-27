@@ -4,10 +4,10 @@ import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { STAGES } from './Next'
 import { Retry } from './Retry'
-import { WeatherIcon } from './Sky'
-import { TopicHorizon } from './Topics'
+import { Ring } from './Ring'
+import { TopicHead } from './Topics'
 import { t } from './lang'
-import { Horizon, LinkRow, Meter } from './ui'
+import { Head, LinkRow } from './ui'
 
 const STATES: Record<Step['state'], string> = { new: t('À faire', 'To do'), started: t('En cours', 'In progress'), done: t('Validée', 'Passed'), review: t('À revoir', 'To review') }
 
@@ -31,10 +31,9 @@ export function Path() {
   const pace = pathPace(steps.length - done, data.exam_date)
   return (
     <main className="page wide">
-      <Horizon clear={(100 * done) / steps.length} title={t('Ton parcours', 'Your path')} back={{ to: '', label: t('Accueil', 'Home') }}>
+      <Head value={(100 * done) / steps.length} title={t('Ton parcours', 'Your path')} back={{ to: '', label: t('Accueil', 'Home') }}>
         <p>{outOf(done, steps.length, 'étape validée', 'étapes validées', 'steps passed')}{pace && <><br />{pace}</>}</p>
-        <Meter value={(100 * done) / steps.length} />
-      </Horizon>
+      </Head>
       <section className="tile next-step">
         <div>
           <h2 className="soft">{!next ? t('Parcours terminé', 'Path complete') : next.state === 'review' ? t('Étape à revoir', 'Step to review') : t('Prochaine étape', 'Next step')}</h2>
@@ -49,7 +48,7 @@ export function Path() {
             {c.steps.map((s) => (
               <li key={s.id}>
                 <a href={`#/parcours/${s.id}`} aria-current={s === next ? 'step' : undefined}>
-                  <span className={`node ${s.state}`}><WeatherIcon mastery={sky(s)} /></span>
+                  <span className={`node ${s.state}`}><Ring value={part(s)} /></span>
                   <span><strong>{s.name}</strong><Status step={s} /></span>
                 </a>
               </li>
@@ -66,8 +65,8 @@ export function Path() {
   )
 }
 
-/** Couvert au départ, soleil une fois l'étape validée. La pluie ne signale qu'une étape à revoir. */
-const sky = (s: Step) => (s.state === 'done' ? 100 : s.state === 'review' ? 10 : s.right * 2 >= s.goal ? 60 : 30)
+/** Vide au départ, fermé une fois l'étape validée, et seulement là. */
+const part = (s: Step) => (s.state === 'done' ? 100 : Math.min(90, (100 * s.right) / s.goal))
 
 /** Les trois temps d'une étape. Le premier à faire est mis en avant, les autres restent ouverts. */
 function Stages({ step: s }: { step: Step }) {
@@ -103,7 +102,7 @@ export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
   if (!data) return <main className="page" aria-busy="true" />
   return (
     <main className="page">
-      <TopicHorizon topic={data} back={{ to: 'parcours', label: t('Ton parcours', 'Your path') }} />
+      <TopicHead topic={data} back={{ to: 'parcours', label: t('Ton parcours', 'Your path') }} />
       <FaqList topic={id} faq={data.faq} then={
         <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>{t("J'ai lu, mémoriser", 'Done reading, memorize')}<Icon name="arrow" /></button>
       } />

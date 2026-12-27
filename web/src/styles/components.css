@@ -1,22 +1,27 @@
 .icon { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Horizon : en tête d'une page, le ciel dit où tu en es sur son sujet. Jamais décoratif. */
-.horizon { grid-column: 1 / -1 !important; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: subgrid; grid-template-rows: minmax(var(--tap), 1fr) auto; min-height: 15rem; margin-bottom: var(--s2); padding-block: calc(var(--s3) + env(safe-area-inset-top)) var(--s5); color: var(--on-sky); text-shadow: var(--sky-shadow); }
-.horizon > * { grid-column: 2; min-width: 0; }
-.horizon > .sky { grid-column: 1 / -1; }
-.horizon > div:last-child { grid-row: 2; display: grid; gap: var(--s2); }
-.horizon .back { color: inherit; justify-self: start; align-self: start; }
-.horizon > .back, .horizon > .turn { grid-row: 1; }
+/* Cercle : la part acquise, tracée au pinceau. Il se ferme quand elle grandit. Jamais décoratif. */
+.maru { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
+.maru > * { grid-area: 1 / 1; }
+.maru svg { width: 100%; height: 100%; overflow: visible; }
+.maru circle, .ring circle { fill: none; stroke: var(--action); stroke-linecap: round; }
+.maru circle { transition: stroke-dasharray 0.9s 0.15s ease-out; }
+.maru .rest { stroke: var(--track); stroke-width: 2; }
+.ring { width: 1.75rem; height: 1.75rem; flex: none; }
+.ring circle { stroke-width: 4.5; }
+.ring .rest { stroke: var(--track); stroke-width: 3; }
+
+/* En tête d'une page qui parle d'une chose mesurée : le titre, et son cercle à droite. */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s4); margin-bottom: var(--s2); }
+.head > .back { grid-column: 1; }
+.head > .turn { grid-column: 2; grid-row: 1; }
+.head > div:not(.turn) { grid-column: 1; display: grid; gap: var(--s2); }
+.head > .maru { grid-column: 2; width: 5.5rem; margin-right: calc(-1 * var(--s2)); }
+.head > .turn ~ .maru, .head > .back ~ .maru { grid-row: 2; }
+.head .rest { stroke-width: 5; }
 .turn { justify-self: end; align-self: start; display: flex; gap: var(--s2); margin-right: calc(-1 * var(--s3)); }
 .turn a { width: var(--tap); height: var(--tap); display: grid; place-content: center; color: inherit; border-radius: 50%; }
-.horizon .figure { font-size: var(--t-3xl); line-height: 1; font-weight: 400; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.horizon .meter { --track: var(--on-sky-track); --sun: var(--on-sky-sun); margin-top: var(--s2); max-width: 22rem; }
-
-.sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--sky-high), var(--sky-mid) 50%, var(--sky-low)); }
-.sky canvas { display: block; width: 100%; height: 100%; animation: appear 0.5s ease-out backwards; }
-/* Le bas du ciel est clair par beau temps : un voile garde le texte blanc lisible. */
-.horizon .sky::after { content: ''; position: absolute; inset: 15% 0 0; background: linear-gradient(transparent, var(--veil)); }
-@keyframes appear { from { opacity: 0; } }
+.figure { display: block; font-size: var(--t-3xl); line-height: 1.1; font-weight: 600; letter-spacing: -0.04em; }
 
 /* Surface, et surface en liste */
 .tile { background: var(--surface); border-radius: var(--r-m); padding: var(--s4); display: grid; gap: var(--s3); min-width: 0; width: 100%; }
@@ -40,12 +45,9 @@
   .primary:not(:disabled):hover, .secondary:not(:disabled):hover, .mini:not(:disabled):hover { filter: brightness(1.08); }
 }
 
-/* Ciel dégagé : huit parts, comme les octas de la météo. Remplies, elles sont acquises. */
-.meter { display: block; height: 0.5rem; overflow: hidden; background: var(--track); mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent 0 12.5%) 0 0 / calc(100% + 3px) 100%; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent 0 12.5%) 0 0 / calc(100% + 3px) 100%; }
-.meter i { display: block; height: 100%; background: var(--sun); transition: width 0.7s ease-out; }
-.horizon .meter i { animation: fill 0.9s 0.15s ease-out backwards; }
-@keyframes veil { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fill { from { width: 0; } }
+/* Jauge : un compte dans une liste. */
+.meter { display: block; height: 0.375rem; overflow: hidden; border-radius: var(--r-full); background: var(--track); }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width 0.7s ease-out; }
 
 /* Boutons */
 .primary, .secondary { min-height: var(--control); padding: var(--s3) var(--s5); border-radius: var(--r-full); font-weight: 600; width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--s4); text-decoration: none; transition: transform var(--press), filter var(--press); }
@@ -79,8 +81,6 @@
 /* Choix de la certification */
 .cert { justify-self: start; min-height: var(--tap); padding-inline: var(--s4) var(--s3); display: inline-flex; align-items: center; gap: var(--s2); border-radius: var(--r-full); background: var(--cert-bg); color: var(--on-cert); font-weight: 600; }
 .cert .icon { width: 1rem; height: 1rem; }
-.home .cert { margin-bottom: var(--s2); text-shadow: none; }
-.sheet { text-shadow: none; }
 .certs button { border-radius: var(--r-s); width: 100%; padding-block: var(--s4); display: flex; align-items: center; gap: var(--s4); text-align: left; }
 .certs button > span { flex: 1; min-width: 0; display: grid; gap: var(--s1); }
 .certs .icon { flex: none; color: var(--action); }
@@ -132,7 +132,8 @@
 .tabs::before { content: ''; position: absolute; z-index: -1; top: var(--s1); left: var(--s2); height: var(--control); width: calc((100% - 2 * var(--s2)) / 5); border-radius: var(--r-full); background: var(--action); transform: translateX(calc(100% * var(--at, 0))); transition: transform var(--glide); }
 .tabs a { flex: 1; min-width: 0; height: var(--control); display: grid; place-content: center; justify-items: center; gap: 0.125rem; border-radius: var(--r-full); color: var(--soft); font-size: var(--t-2xs); font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: color var(--press); }
 .tabs [aria-current] { color: var(--on-action); }
-.brand, .tabs .cert { display: none; }
+.brand { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.03em; }
+.tabs :is(.brand, .cert) { display: none; }
 /* Le contenu s'efface avant la barre : aucun mot ne dépasse autour d'elle. */
 .page:has(+ .tabs)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
 @media (max-width: 23rem) { .tabs a { letter-spacing: -0.02em; } }
@@ -140,14 +141,9 @@
 @media (min-width: 60rem) {
   .grab, .compact { display: none; }
   .sheet { margin: auto; padding: var(--s5); border-radius: var(--r-l); }
-  .horizon { min-height: 20rem; padding-block: var(--s5) var(--s6); }
-  .page:has(+ .tabs) > .horizon { padding-top: calc(var(--top) + var(--s3)); }
-  /* Ce qui défile s'efface sous la barre. Tant que le ciel est derrière elle, rien ne le cache. */
+  .head > .maru { width: 9rem; }
+  /* Ce qui défile s'efface sous la barre. */
   .page:has(+ .tabs)::after, main.home::after { content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: calc(var(--top) + var(--s2)); background: linear-gradient(var(--bg) 80%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; mask-image: none; -webkit-mask-image: none; pointer-events: none; }
-  .page:has(> .horizon)::after, main.home::after { opacity: 0; }
-  @supports (animation-timeline: scroll()) {
-    .page:has(> .horizon)::after, main.home::after { animation: veil linear both; animation-timeline: scroll(); animation-range: 13rem 17rem; }
-  }
   /* La même barre de verre que sur mobile, en haut : le nom, les onglets au centre, la certification. */
   .tabs { inset: var(--s3) max(var(--gutter), (100% - 68rem) / 2) auto; padding: var(--s2); border-radius: var(--r-full); background: var(--bar-glass); -webkit-backdrop-filter: blur(1.5rem) saturate(1.6); backdrop-filter: blur(1.5rem) saturate(1.6); box-shadow: var(--lift), var(--rim); display: grid; grid-template-columns: 1fr repeat(5, var(--tab)) 1fr; align-items: center; }
   .tabs::before { top: var(--s2); left: calc(50% - 2.5 * var(--tab)); height: var(--tap); width: var(--tab); background: var(--sunken); }
@@ -156,8 +152,8 @@
   .tabs [aria-current] .icon { color: var(--action); }
   .tabs .cert { display: flex; justify-self: end; white-space: nowrap; }
   /* La certification se choisit dans la barre, visible partout : plus besoin de son nom en haut des pages. */
-  main .cert { display: none; }
-  .brand { display: block; margin-left: var(--s4); font-size: var(--t-l); font-weight: 600; letter-spacing: -0.03em; }
+  main :is(.cert, .brand) { display: none; }
+  .tabs .brand { display: block; margin-left: var(--s4); }
   .topic .meter { max-width: 26rem; }
   .tile { padding: var(--s5); }
   .tile.list { padding-block: 0; }

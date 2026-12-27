@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { authError, supabase } from './api'
 import { LangPicker } from './LangPicker'
-import { Sky } from './Sky'
+import { Maru } from './Ring'
 import { t } from './lang'
 
 const FAILED = t('Connexion impossible. Vérifie ton réseau, puis réessaie.', 'Could not sign in. Check your network, then try again.')
@@ -39,9 +39,10 @@ export function Auth() {
 
   return (
     <main className="auth">
-      <Sky clear={62} />
       <header>
-        <h1>Éclaircie</h1>
+        <Maru value={88} from={0} />
+        <h1>Manabi</h1>
+        <p><strong>{t('Comprendre le cloud, réussir sa certification.', 'Understand the cloud, pass your certification.')}</strong></p>
         <p>{t("Prépare la certification d'architecte professionnel AWS ou Google Cloud, dix questions par jour.", 'Prepare for the AWS or Google Cloud professional architect certification, ten questions a day.')}</p>
       </header>
       <section className="tile">

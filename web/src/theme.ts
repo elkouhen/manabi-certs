@@ -11,7 +11,6 @@ const watch = (fn: () => void) => { watchers.add(fn); return () => void watchers
 const parse = (value: string | null | undefined): Theme => (value === 'light' || value === 'dark' ? value : 'auto')
 let theme = parse(document.documentElement.dataset.theme)
 
-export const isDark = () => (theme === 'auto' ? system.matches : theme === 'dark')
 
 function apply() {
   const root = document.documentElement
@@ -43,5 +42,4 @@ export function setTheme(next: Theme) {
   } catch { /* Sans stockage, le choix vaut pour cette visite. */ }
   apply()
 }
-export const onTheme = watch
 export const useTheme = () => useSyncExternalStore(watch, () => theme)

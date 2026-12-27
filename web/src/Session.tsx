@@ -9,7 +9,7 @@ import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
 import { nextInList } from './Topics'
 import { lang, t } from './lang'
-import { Horizon } from './ui'
+import { Head } from './ui'
 
 export const isRight = (q: Question, selected: string[]) => {
   const right = q.options.filter((o) => o.ok).map((o) => o.id)
@@ -163,7 +163,7 @@ function Done({ questions, answers, scope, again, go }: {
   const results = questions.map((q, i) => ({ q, selected: answers[i] ?? [], ok: isRight(q, answers[i] ?? []) }))
   const missed = results.filter((r) => !r.ok)
   const score = results.length - missed.length
-  const title = score === questions.length ? t('Grand soleil', 'Full sun') : score >= 0.8 * questions.length ? t('Belles éclaircies', 'Sunny spells') : score >= 0.5 * questions.length ? t('Ça se dégage', 'Clearing up') : t('Le vent va tourner', 'The wind will turn')
+  const title = score === questions.length ? t('Sans faute', 'Flawless') : score >= 0.8 * questions.length ? t('Très solide', 'Very solid') : score >= 0.5 * questions.length ? t('Ça prend forme', 'Taking shape') : t('À reprendre calmement', 'Worth another go')
   const domains = sheet().domains.map((_, i) => i + 1).map((d) => {
     const own = results.filter((r) => r.q.domain === d)
     return { d, right: own.filter((r) => r.ok).length, total: own.length }
@@ -174,9 +174,9 @@ function Done({ questions, answers, scope, again, go }: {
   const guided = !scope.kind && (scope.back === '' || scope.back === 'parcours')
   return (
     <main className="page">
-      <Horizon from={0} clear={(100 * score) / questions.length} title={level ? t('Ton point de départ', 'Your starting point') : title}>
+      <Head from={0} value={(100 * score) / questions.length} title={level ? t('Ton point de départ', 'Your starting point') : title}>
         <p><b className="figure">{score}</b> {t('sur', 'of')} {questions.length}</p>
-      </Horizon>
+      </Head>
       <p className="lead">{level
         ? t("Deux questions par domaine donnent une première idée, pas une note. La suite s'adapte à tes réponses.", 'Two questions per domain give a first idea, not a grade. What comes next adapts to your answers.')
         : missed.length === 0 ? t('Aucune erreur, bravo.', 'No mistakes, well done.')

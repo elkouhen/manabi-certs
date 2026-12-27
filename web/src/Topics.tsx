@@ -6,7 +6,7 @@ import { Icon } from './Icon'
 import { MarkedSession, MarkTopic } from './Marked'
 import { Retry } from './Retry'
 import { t } from './lang'
-import { Horizon, LinkRow, Meter } from './ui'
+import { Head, LinkRow, Meter } from './ui'
 
 const STATES = { missed: t('À revoir', 'To review'), new: t('Nouvelle', 'New'), right: t('Réussie', 'Right') }
 const FILTERS = { all: t('Toutes', 'All'), missed: t('À revoir', 'To review'), new: t('Nouvelles', 'New'), right: t('Réussies', 'Right') }
@@ -96,16 +96,15 @@ function TopicRow({ topic }: { topic: Topic }) {
   )
 }
 
-/** Le ciel d'un service : la part de ses questions réussies la dernière fois. */
-export function TopicHorizon({ topic, back, turn, children }: { topic: TopicDetail; back: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
+/** Le cercle d'un service : la part de ses questions réussies la dernière fois. */
+export function TopicHead({ topic, back, turn, children }: { topic: TopicDetail; back: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
   const right = topic.questions.filter((q) => q.state === 'right').length
-  const clear = (100 * right) / topic.questions.length
+  const part = (100 * right) / topic.questions.length
   return (
     <>
-      <Horizon clear={clear} title={topic.name} back={back} turn={turn}>
+      <Head value={part} title={topic.name} back={back} turn={turn}>
         <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
-        <Meter value={clear} />
-      </Horizon>
+      </Head>
       <div className="tools"><MarkTopic topic={topic} />{children}</div>
     </>
   )
@@ -125,9 +124,9 @@ export function TopicPage({ id, go }: { id: string; go: (to: string) => void }) 
   }
   return (
     <main className="page">
-      <TopicHorizon topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }}>
+      <TopicHead topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }}>
         <a className="flag" href={`#/faq/${id}`}><Icon name="book" />{t('Lire la FAQ', 'Read the FAQ')}</a>
-      </TopicHorizon>
+      </TopicHead>
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>{t(`Session de ${size} questions`, `${size}-question session`)}<Icon name="arrow" /></button>
       <div className="filters" role="group" aria-label={t('Filtrer les questions', 'Filter the questions')}>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (

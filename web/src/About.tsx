@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { STATES, WeatherIcon } from './Sky'
+import { LEVELS, Ring } from './Ring'
 import { Compact } from './ui'
 import { percent, t } from './lang'
 
@@ -26,10 +26,10 @@ export function About({ signedIn }: { signedIn: boolean }) {
   const back = signedIn ? { to: 'profil', label: t('Profil', 'Profile') } : { to: '', label: t('Se connecter', 'Sign in') }
   return (
     <main className="page">
-      <Compact title={t("À propos d'Éclaircie", 'About Éclaircie')} back={back} under={heading} />
+      <Compact title={t("À propos de Manabi", 'About Manabi')} back={back} under={heading} />
       <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>
-      <h1 ref={heading}>{t("À propos d'Éclaircie", 'About Éclaircie')}</h1>
-      <p className="intro">{t("Éclaircie prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Éclaircie prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
+      <h1 ref={heading}>{t("À propos de Manabi", 'About Manabi')}</h1>
+      <p className="intro">{t("Manabi veut dire « apprentissage » en japonais. L'application prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Manabi means “learning” in Japanese. The app prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
       <section>
         <h2>{t('Comment ça marche', 'How it works')}</h2>
         <ol className="tile list method">
@@ -37,11 +37,11 @@ export function About({ signedIn }: { signedIn: boolean }) {
         </ol>
       </section>
       <section>
-        <h2>{t('Lire le ciel', 'Reading the sky')}</h2>
-        <p className="soft">{t("Le ciel se dégage quand tu progresses. Il montre ce que tu maîtrises dans l'application, pas tes chances de réussir l'examen.", 'The sky clears as you progress. It shows what you have mastered in the app, not your chances of passing the exam.')}</p>
+        <h2>{t('Lire le cercle', 'Reading the circle')}</h2>
+        <p className="soft">{t("Le cercle se ferme quand tu progresses. Il montre ce que tu maîtrises dans l'application, pas tes chances de réussir l'examen.", 'The circle closes as you progress. It shows what you have mastered in the app, not your chances of passing the exam.')}</p>
         <ul className="tile list">
-          {STATES.map(({ from, name }, i) => (
-            <li key={from} className="row-line"><strong className="reading"><WeatherIcon mastery={from} />{name}</strong><span>{t(`${from} à ${percent(i ? STATES[i - 1]!.from - 1 : 100)}`, `${from} to ${percent(i ? STATES[i - 1]!.from - 1 : 100)}`)}</span></li>
+          {LEVELS.map(({ from, name }, i) => (
+            <li key={from} className="row-line"><strong className="reading"><Ring value={i ? from : 100} />{name}</strong><span>{t(`${from} à ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`, `${from} to ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`)}</span></li>
           ))}
         </ul>
       </section>
@@ -72,7 +72,7 @@ export function About({ signedIn }: { signedIn: boolean }) {
         <h2>{t('Pour aller plus loin', 'Go further')}</h2>
         <ul>{LINKS.map(([name, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{name}</a></li>)}</ul>
       </section>
-      <p className="hint">{t("Éclaircie est un projet indépendant, sans lien avec Amazon Web Services ni Google. AWS est une marque d'Amazon, Google Cloud une marque de Google.", 'Éclaircie is an independent project, not affiliated with Amazon Web Services or Google. AWS is a trademark of Amazon, and Google Cloud is a trademark of Google.')}</p>
+      <p className="hint">{t("Manabi est un projet indépendant, sans lien avec Amazon Web Services ni Google. AWS est une marque d'Amazon, Google Cloud une marque de Google.", 'Manabi is an independent project, not affiliated with Amazon Web Services or Google. AWS is a trademark of Amazon, and Google Cloud is a trademark of Google.')}</p>
     </main>
   )
 }

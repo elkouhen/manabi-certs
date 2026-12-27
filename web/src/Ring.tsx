@@ -1,0 +1,66 @@
+import { useEffect, useId, useState, type ReactNode } from 'react'
+import { t } from './lang'
+
+const clamp = (value: number) => Math.min(100, Math.max(0, value))
+// Le pinceau : un trait plein, puis des poils qui s'en écartent. [décalage, rayon, épaisseur, longueur, angle, opacité]
+const HAIRS = [[0, 100, 17, 1, 0, 1], [1.5, 108, 5, 0.93, 3, 0.9], [-1.5, 91, 4, 0.98, -2, 0.85], [1, 112, 1.6, 0.8, 9, 0.7], [0, 87, 1.4, 0.99, 2, 0.6]] as const
+
+/** Le cercle se ferme à mesure que l'élève apprend. `from` : la part d'où il part. Le chiffre est toujours écrit à côté. */
+export function Maru({ value, from = value, children }: { value: number; from?: number; children?: ReactNode }) {
+  const brush = `brush${useId().replace(/\W/g, '')}`
+  const [shown, setShown] = useState(clamp(from))
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setShown(clamp(value)))
+    return () => cancelAnimationFrame(frame)
+  }, [value])
+  // Un tout petit trait se pose du bout du pinceau : à pleine largeur, il ferait une tache.
+  const press = Math.min(1, 0.3 + shown / 12)
+  return (
+    <span className="maru">
+      <svg viewBox="0 0 260 260" aria-hidden="true">
+        <filter id={brush} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="7" />
+        </filter>
+        <circle className="rest" cx="130" cy="130" r="100" />
+        <g filter={`url(#${brush})`} opacity={shown ? 1 : 0}>
+          {HAIRS.map(([off, r, width, length, turn, opacity]) => (
+            <circle key={r} cx={130 + off} cy={130 - off} r={r} pathLength="100" strokeWidth={width * press} opacity={opacity}
+              strokeDasharray={`${shown * length} 200`} transform={`rotate(${turn - 94} 130 130)`} />
+          ))}
+        </g>
+      </svg>
+      {children}
+    </span>
+  )
+}
+
+/** Le même cercle, petit : un service ou un domaine dans une liste. */
+export function Ring({ value }: { value: number }) {
+  const part = clamp(value)
+  return (
+    <svg className="ring" viewBox="0 0 28 28" aria-hidden="true">
+      <circle className="rest" cx="14" cy="14" r="11" />
+      {part > 0 && <circle cx="14" cy="14" r="11" pathLength="100" strokeDasharray={`${part} 200`} transform="rotate(-90 14 14)" />}
+    </svg>
+  )
+}
+
+export const LEVELS = [
+  { from: 80, name: t('Acquis', 'Mastered') },
+  { from: 55, name: t('Solide', 'Solid') },
+  { from: 30, name: t('En progrès', 'Getting there') },
+  { from: 10, name: t('Commencé', 'Started') },
+  { from: 0, name: t('Tout début', 'Just starting') },
+]
+/** Un mot pour la part maîtrisée d'un domaine. */
+export const level = (mastery: number) => LEVELS.find((l) => mastery >= l.from)!.name
+
+export function readyTitle(readiness: number) {
+  if (readiness >= 100) return t('Le cercle est fermé', 'The circle is closed')
+  if (readiness >= 90) return t('Le cercle est presque fermé', 'The circle is almost closed')
+  if (readiness >= 70) return t("C'est solide", 'Looking solid')
+  if (readiness >= 40) return t('Ça prend forme', 'Taking shape')
+  if (readiness >= 10) return t("C'est bien parti", 'Off to a good start')
+  return t('On commence', "Let's begin")
+}

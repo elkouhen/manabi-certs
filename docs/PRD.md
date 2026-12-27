@@ -1,4 +1,4 @@
-# PRD : Éclaircie
+# PRD : Manabi
 
 État au 25 décembre 2026. En ligne : <https://eclaircie-kappa.vercel.app>
 
@@ -6,11 +6,11 @@ Les points marqués **(à valider)** sont des propositions : ils n'ont pas encor
 
 ## 1. Résumé
 
-Éclaircie est une application web, pensée d'abord pour le téléphone, qui prépare à la
+Manabi est une application web, pensée d'abord pour le téléphone, qui prépare à la
 certification **AWS Certified Solutions Architect Professional (SAP-C03)** ou **Google Cloud Professional Cloud Architect
 (PCA)**. Elle dit quoi
 étudier, fait pratiquer avec des questions au format de l'examen, et ramène les erreurs
-au bon moment. La préparation s'affiche comme une météo : le ciel se dégage quand on progresse.
+au bon moment. La préparation s'affiche comme un cercle au pinceau, qui se ferme quand on progresse.
 
 ## 2. Problème
 
@@ -49,7 +49,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 3. **Expliquer chaque option**, bonne ou mauvaise.
 4. **Ne rien bloquer** : le parcours conseille, l'utilisateur choisit.
 5. **Des faits sourcés** dans la documentation AWS.
-6. **Le ciel est le seul effet spectaculaire**, le reste est calme et lisible.
+6. **Le cercle est le seul effet spectaculaire**, le reste est calme et lisible.
 
 ## 6. Fonctions en place
 
@@ -80,7 +80,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
 - **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
-- Le parcours est dessiné sous un ciel qui se dégage à chaque étape validée.
+- Un cercle se ferme à chaque étape validée, et chaque étape a le sien.
 - Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
   redescendre, elle passe « à revoir ».
 - Rythme par semaine, calculé avec la date d'examen. Sans date, il n'est pas affiché.
@@ -146,7 +146,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   en anglais, comme à l'examen. La progression est la même dans les deux langues.
 
 ### 6.11 À propos
-- Page lisible sans compte, liée depuis la connexion et le profil : méthode, sens du ciel, origine et limites du
+- Page lisible sans compte, liée depuis la connexion et le profil : méthode, sens du cercle, origine et limites du
   contenu, données gardées, contact, absence de lien avec AWS.
 
 ## 7. Contenu

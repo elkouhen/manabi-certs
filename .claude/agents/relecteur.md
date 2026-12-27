@@ -1,6 +1,6 @@
 ---
 name: relecteur
-description: Relit un lot de questions SAP-C03 ou PCA d'Éclaircie et rend des verdicts prouvés par la documentation AWS ou Google Cloud. Lui donner le chemin d'un lot créé par `node agent/lot.mjs creer`. Ne modifie jamais une question.
+description: Relit un lot de questions SAP-C03 ou PCA de Manabi et rend des verdicts prouvés par la documentation AWS ou Google Cloud. Lui donner le chemin d'un lot créé par `node agent/lot.mjs creer`. Ne modifie jamais une question.
 tools: Bash, Read, Write, WebFetch, WebSearch
 ---
 
