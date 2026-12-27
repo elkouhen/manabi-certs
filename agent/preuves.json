@@ -31,6 +31,43 @@
    "quote": "Lambda launched in 2014 with a 60-second function timeout, which we extended to 5 minutes in 2015 and to 15 minutes in 2018."
   }
  ],
+ "d1-47": [
+  {
+   "claim": "Les images expirent dans les 24 heures après avoir rempli les critères",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "you should expect that images become expired within 24 hours after they meet the expiration criteria"
+  },
+  {
+   "claim": "Règle par nombre : garde les plus récentes",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "With countType = imageCountMoreThan, images are sorted from youngest to oldest based on pushed_at_time and then all images greater than the specified count are expired or archived."
+  },
+  {
+   "claim": "Règle par âge, en jours depuis l'envoi",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "With countType = sinceImagePushed, all images whose pushed_at_time is older than the specified number of days based on countNumber are expired or archived."
+  },
+  {
+   "claim": "Une politique combine plusieurs règles",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+   "quote": "A lifecycle policy contains one or more rules, and each rule defines an action for Amazon ECR."
+  },
+  {
+   "claim": "CloudFormation pose la politique sur le dépôt",
+   "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ecr-repository.html",
+   "quote": "The following example creates a repository with a lifecycle policy."
+  },
+  {
+   "claim": "L'immuabilité empêche d'écraser une étiquette",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+   "quote": "You can prevent image tags from being overwritten by turning on tag immutability in a repository."
+  },
+  {
+   "claim": "Le stockage d'ECR est un bucket S3 géré par AWS",
+   "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/encryption-at-rest.html",
+   "quote": "Amazon ECR stores images in Amazon S3 buckets that Amazon ECR manages."
+  }
+ ],
  "d2-15": [
   {
    "claim": "L'échange hybride ECDH + ML-KEM existe pour KMS",
@@ -683,6 +720,32 @@
    "quote": "Runtime for secure serverless deployment, Memory for customizable context retention, Gateway for seamless tool integration"
   }
  ],
+ "faq/agents/items/Un seul agent ou plusieurs ?": [
+  {
+   "claim": "Before picking any multi-agent pattern, decide whether a capability should be a sub-agent or a tool that a single agent invokes.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf05-bp02.html",
+   "quote": "Before picking any multi-agent pattern, decide whether a capability should be a sub-agent or a tool that a single agent invokes."
+  },
+  {
+   "claim": "A tool call completes in milliseconds, while a sub-agent delegation is a full LLM reasoning loop that costs time and tokens.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf05-bp02.html",
+   "quote": "A tool call completes in milliseconds, while a sub-agent delegation is a full LLM reasoning loop that costs time and tokens."
+  },
+  {
+   "claim": "Use a sub-agent when the capability requires its own reasoning (LLM inference for ambiguous inputs or judgment calls), its own context or memory scope, multi-step tool orchestration where sequencing requires reasoning, a different model or prompt, or independent failure isolation.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf05-bp02.html",
+   "quote": "Use a sub-agent when the capability requires its own reasoning (LLM inference for ambiguous inputs or judgment calls), its own context or memory scope, multi-step tool orchestration where sequencing requires reasoning, a different model or prompt, or independent failure isolation."
+  },
+  {
+   "claim": "For borderline cases, start with a tool and promote to a sub-agent only when frequent re-invocation patterns indicate the capability needs its own reasoning loop.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentperf05-bp02.html",
+   "quote": "For borderline cases, start with a tool and promote to a sub-agent only when frequent re-invocation patterns indicate the capability needs its own reasoning loop."
+  }
+ ],
  "faq/agents/items/À quoi sert AgentCore Gateway ?": [
   {
    "claim": "API, fonctions Lambda et serveurs MCP derrière une seule adresse",
@@ -738,6 +801,14 @@
    "claim": "14 jours au plus sur Instances",
    "url": "https://aws.amazon.com/bedrock/agentcore/faqs/",
    "quote": "Sessions run continuously for up to 14 days"
+  }
+ ],
+ "faq/agents/numbers/Les ressources par défaut d'une session sur microVM ; 8 vCPU et 32 Go au plus.": [
+  {
+   "claim": "2 vCPU/8 GB (default), up to 8 vCPU/32 GB with resource configurations",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",
+   "quote": "2 vCPU/8 GB (default), up to 8 vCPU/32 GB with resource configurations"
   }
  ],
  "faq/agents/objects/Agent": [
@@ -1230,6 +1301,73 @@
    "claim": "Plus d'appels au modèle, donc plus de coût",
    "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advcost05-bp05.html",
    "quote": "pays for its own invocation (reading the request, deciding where to route, and synthesizing results) on top of the sub-agent costs"
+  }
+ ],
+ "faq/agents/objects/Token vault": [
+  {
+   "claim": "quel agent peut s'en servir",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "credentials can only be accessed by authorized agents for specific purposes and only when they present verifiable proof of workload identity"
+  },
+  {
+   "claim": "The token vault provides security for storing OAuth 2.0 tokens, OAuth client credentials, and API keys with comprehensive encryption at rest and in transit.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "The token vault provides security for storing OAuth 2.0 tokens, OAuth client credentials, and API keys with comprehensive encryption at rest and in transit."
+  },
+  {
+   "claim": "All credentials are encrypted using either customer-managed or service-managed AWS KMS keys and access-controlled to prevent unauthorized retrieval.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "All credentials are encrypted using either customer-managed or service-managed AWS KMS keys and access-controlled to prevent unauthorized retrieval."
+  },
+  {
+   "claim": "Building on OAuth 2.0’s scope-based security model, the token vault implements additional security measures where every access request is validated independently, even from callers within the same trust domain.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "Building on OAuth 2.0’s scope-based security model, the token vault implements additional security measures where every access request is validated independently, even from callers within the same trust domain."
+  },
+  {
+   "claim": "This extra security mechanism is necessary to protect end-user data from malicious or misbehaving agent code.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "This extra security mechanism is necessary to protect end-user data from malicious or misbehaving agent code."
+  },
+  {
+   "claim": "The SDK integration also provides automatic error handling for common scenarios such as token expiration and user consent requirements.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "The SDK integration also provides automatic error handling for common scenarios such as token expiration and user consent requirements."
+  },
+  {
+   "claim": "Operational Efficiency : Automated credential refresh reduces operational overhead while improving security posture.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+   "quote": "Operational Efficiency : Automated credential refresh reduces operational overhead while improving security posture."
+  },
+  {
+   "claim": "Authorize and obtain access token – The user navigates to the authorization URL and grants consent for your agent to access his/her resource.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/oauth2-authorization-url-session-binding.html",
+   "quote": "Authorize and obtain access token – The user navigates to the authorization URL and grants consent for your agent to access his/her resource."
+  },
+  {
+   "claim": "For user-specific credentials such as OAuth 2.0 tokens, agents are restricted to accessing them solely on behalf of the associated user",
+   "url": "https://aws.amazon.com/blogs/security/securing-ai-agents-with-amazon-bedrock-agentcore-identity/",
+   "quote": "For user-specific credentials such as OAuth 2.0 tokens, agents are restricted to accessing them solely on behalf of the associated user",
+   "n": 9
+  },
+  {
+   "claim": "AgentCore automatically stores and uses refresh tokens when available from OAuth2 providers, reducing the frequency of user reauthorization prompts.",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-authentication.html",
+   "quote": "AgentCore automatically stores and uses refresh tokens when available from OAuth2 providers, reducing the frequency of user reauthorization prompts.",
+   "n": 10
+  },
+  {
+   "claim": "Don't store sensitive information such as API keys, secrets, or credentials in system prompts.",
+   "url": "https://aws.amazon.com/blogs/security/designing-for-the-inevitable-system-prompt-leakage-and-mitigations-in-generative-ai-applications/",
+   "quote": "Don't store sensitive information such as API keys, secrets, or credentials in system prompts.",
+   "n": 11
   }
  ],
  "faq/agents/objects/Workload identity": [
@@ -6019,6 +6157,32 @@
    "claim": "12 heures : durée maximale d'un déploiement CodeDeploy sur place, sur EC2",
    "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/limits.html",
    "quote": "For pre-defined deployment configurations, the limit is 12 hours."
+  }
+ ],
+ "faq/cicd/numbers/Le délai par défaut d'une approbation CodePipeline, réglable jusqu'à 60 jours. Ensuite, elle échoue.": [
+  {
+   "claim": "Manual approval action account level default timeout: 7 days",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/limits.html",
+   "quote": "Manual approval action account level default timeout: 7 days"
+  },
+  {
+   "claim": "The default timeout for the manual approval action can be overridden for a specific action in the pipeline, and it is configurable up to 86400 minutes (60 days) with a minimum value of 5 minutes.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/limits.html",
+   "quote": "The default timeout for the manual approval action can be overridden for a specific action in the pipeline, and it is configurable up to 86400 minutes (60 days) with a minimum value of 5 minutes."
+  },
+  {
+   "claim": "If the action is rejected—or if no one approves or rejects the action within seven days of the pipeline reaching the action and stopping—the result is the same as an action failing, and the pipeline execution does not continue.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
+   "quote": "If the action is rejected—or if no one approves or rejects the action within seven days of the pipeline reaching the action and stopping—the result is the same as an action failing, and the pipeline execution does not continue."
+  },
+  {
+   "claim": "If no response is submitted within seven days, the action is marked as \"Failed.\"",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
+   "quote": "If no response is submitted within seven days, the action is marked as \"Failed.\""
   }
  ],
  "faq/cicd/numbers/Linear10PercentEvery1Minute : la bascule prend environ 10 minutes.": [
@@ -16938,6 +17102,74 @@
    "quote": "With IAM Access Analyzer, all findings are sent to Security Hub CSPM"
   }
  ],
+ "faq/detection/objects/Home Region Security Hub": [
+  {
+   "claim": "The aggregation Region is now called the home Region.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "The aggregation Region is now called the home Region."
+  },
+  {
+   "claim": "If you have set an home Region, security scores account for control statuses in all  linked Regions.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "If you have set an home Region, security scores account for control statuses in all  linked Regions."
+  },
+  {
+   "claim": "Updates that occur in a linked Region are replicated to the home Region.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "Updates that occur in a linked Region are replicated to the home Region."
+  },
+  {
+   "claim": "Updates that occur in the home Region are replicated back to the linked Region.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "Updates that occur in the home Region are replicated back to the linked Region."
+  },
+  {
+   "claim": "In the home Region, the Summary page provides a view of your active findings across linked Regions.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "In the home Region, the Summary page provides a view of your active findings across linked Regions."
+  },
+  {
+   "claim": "You must enable cross-Region aggregation from the AWS Region that you want to designate as the home Region.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation-enable.html",
+   "quote": "You must enable cross-Region aggregation from the AWS Region that you want to designate as the home Region."
+  },
+  {
+   "claim": "In an aggregation Region, the event feed includes events for findings from the aggregation Region and the linked Regions.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html",
+   "quote": "In an aggregation Region, the event feed includes events for findings from the aggregation Region and the linked Regions.",
+   "n": 7
+  },
+  {
+   "claim": "Cross-Region findings are included in the event feed in near real time.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cwe-integration-types.html",
+   "quote": "Cross-Region findings are included in the event feed in near real time."
+  },
+  {
+   "claim": "When you enable cross-Region aggregation, you choose to specify one or more linked Regions if you wish.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation-enable.html",
+   "quote": "When you enable cross-Region aggregation, you choose to specify one or more linked Regions if you wish.",
+   "n": 9
+  },
+  {
+   "claim": "Security Hub CSPM only aggregates data from Regions where an account has Security Hub CSPM enabled.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html",
+   "quote": "Security Hub CSPM only aggregates data from Regions where an account has Security Hub CSPM enabled.",
+   "n": 10
+  },
+  {
+   "claim": "AWS Config must be enabled for your account in each AWS Region where Security Hub CSPM is enabled.",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-setup-prereqs.html",
+   "quote": "AWS Config must be enabled for your account in each AWS Region where Security Hub CSPM is enabled.",
+   "n": 11
+  }
+ ],
  "faq/detection/objects/Job Macie": [
   {
    "claim": "recherche dans des buckets choisis, seulement S3",
@@ -19019,6 +19251,26 @@
    "claim": "Filtrer les éléments expirés dans les lectures",
    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ttl-expired-items.html",
    "quote": "If they are not filtered, they’ll continue to show in read and write operations until they are deleted by the background process."
+  }
+ ],
+ "faq/dynamodb/numbers/Le maximum d'un cluster ElastiCache en cluster mode activé, sans réplica ; 83 shards avec 5 réplicas chacun.": [
+  {
+   "claim": "The node or shard limit can be increased to a maximum of 500 per cluster if the engine is Valkey or Redis OSS version 5.0.6 or higher.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheNodes.NodeGroups.html",
+   "quote": "The node or shard limit can be increased to a maximum of 500 per cluster if the engine is Valkey or Redis OSS version 5.0.6 or higher."
+  },
+  {
+   "claim": "For example, you can choose to configure a 500 node cluster that ranges between 83 shards (one primary and 5 replicas per shard) and 500 shards (single primary and no replicas).",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheNodes.NodeGroups.html",
+   "quote": "For example, you can choose to configure a 500 node cluster that ranges between 83 shards (one primary and 5 replicas per shard) and 500 shards (single primary and no replicas)."
+  },
+  {
+   "claim": "This support enables partitioning your data in a Valkey or Redis OSS (cluster mode enabled) cluster.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheNodes.NodeGroups.html",
+   "quote": "This support enables partitioning your data in a Valkey or Redis OSS (cluster mode enabled) cluster."
   }
  ],
  "faq/dynamodb/numbers/Le maximum d'une transaction.": [
@@ -22671,6 +22923,24 @@
    "quote": "The default is 30 seconds if the target type is instance or ip and 35 seconds if the target type is lambda."
   }
  ],
+ "faq/elb/numbers/La charge utile maximale d'une REST ou HTTP API, hors streaming de réponse.": [
+  {
+   "claim": "10 Mo : la charge utile maximale d'une REST ou HTTP API",
+   "url": "https://docs.aws.amazon.com/general/latest/gr/apigateway.html",
+   "quote": "Each supported Region: 10 Megabytes No Maximum payload size for non WebSocket API."
+  },
+  {
+   "claim": "hors streaming de réponse",
+   "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html",
+   "quote": "Response streaming is only supported for REST APIs."
+  },
+  {
+   "claim": "Exceed API Gateway's 10 MB response payload limit.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html",
+   "quote": "Exceed API Gateway's 10 MB response payload limit."
+  }
+ ],
  "faq/elb/numbers/La durée du cache d'API Gateway par défaut, 1 heure au plus.": [
   {
    "claim": "300 secondes : durée du cache par défaut",
@@ -23285,6 +23555,60 @@
    "claim": "redéploie l'API",
    "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-create-attach.html",
    "quote": "you'll need to redeploy it for the resource policy to take effect"
+  }
+ ],
+ "faq/elb/objects/Security policy": [
+  {
+   "claim": "Une politique TLS13-1-2 refuse TLS 1.0 et 1.1",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "ELBSecurityPolicy-TLS13-1-2-2021-06 Yes Yes No No ELBSecurityPolicy-TLS13-1-2-PQ-2025-09 Yes Yes No No"
+  },
+  {
+   "claim": "une politique TLS13-1-0, même récente, les accepte encore",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "ELBSecurityPolicy-TLS13-1-0-PQ-2025-09 Yes Yes Yes Yes"
+  },
+  {
+   "claim": "Application Load Balancers do not support custom security policies.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "Application Load Balancers do not support custom security policies."
+  },
+  {
+   "claim": "To view the TLS protocol version for requests to your Application Load Balancer, enable access logging for your load balancer and examine the corresponding access log entries.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "To view the TLS protocol version for requests to your Application Load Balancer, enable access logging for your load balancer and examine the corresponding access log entries."
+  },
+  {
+   "claim": "AWS recommends implementing the new post-quantum TLS (PQ-TLS) based security policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 or ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "AWS recommends implementing the new post-quantum TLS (PQ-TLS) based security policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 or ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09."
+  },
+  {
+   "claim": "FIPS post-quantum TLS policy - Backend connections use ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "FIPS post-quantum TLS policy - Backend connections use ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09"
+  },
+  {
+   "claim": "When you create a secure listener, you must specify a security policy and a certificate.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html",
+   "quote": "When you create a secure listener, you must specify a security policy and a certificate."
+  },
+  {
+   "claim": "You must also specify a security policy, which is used to negotiate secure connections between clients and the load balancer.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html",
+   "quote": "You must also specify a security policy, which is used to negotiate secure connections between clients and the load balancer."
+  },
+  {
+   "claim": "ELBSecurityPolicy-TLS13-1-0-PQ-2025-09 Yes Yes Yes Yes",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+   "quote": "ELBSecurityPolicy-TLS13-1-0-PQ-2025-09 Yes Yes Yes Yes",
+   "n": 7
   }
  ],
  "faq/elb/objects/Slow start": [
@@ -30232,6 +30556,49 @@
    "quote": "Connections that are in the same metro must be placed in different edge availability domains (metro availability zones) to achieve 99.99% availability."
   }
  ],
+ "faq/gcp-hyb/items/Combien de temps pour un Dedicated Interconnect ?": [
+  {
+   "claim": "un HA VPN passe par Internet",
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "throughput is higher than if your VPN traffic is sent over the public internet."
+  },
+  {
+   "claim": "Then, you order a Dedicated Interconnect connection so that Google can allocate the necessary resources and send you a Letter of Authorization and Connecting Facility Assignment (LOA-CFA).",
+   "n": 1,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview.html",
+   "quote": "Then, you order a Dedicated Interconnect connection so that Google can allocate the necessary resources and send you a Letter of Authorization and Connecting Facility Assignment (LOA-CFA)."
+  },
+  {
+   "claim": "Your network must physically meet Google's network in a colocation facility.",
+   "n": 2,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/dedicated-overview.html",
+   "quote": "Your network must physically meet Google's network in a colocation facility."
+  },
+  {
+   "claim": "After your resources have been allocated, you receive another email with your LOA-CFAs.",
+   "n": 3,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/how-to/dedicated/provisioning-overview",
+   "quote": "After your resources have been allocated, you receive another email with your LOA-CFAs."
+  },
+  {
+   "claim": "Send the LOA-CFAs to your vendor.",
+   "n": 4,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/how-to/dedicated/provisioning-overview",
+   "quote": "Send the LOA-CFAs to your vendor."
+  },
+  {
+   "claim": "Cloud VPN securely extends your peer network to your Virtual Private Cloud (VPC) network through an IPsec VPN connection.",
+   "n": 5,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Cloud VPN securely extends your peer network to your Virtual Private Cloud (VPC) network through an IPsec VPN connection."
+  },
+  {
+   "claim": "Classic VPN and HA VPN gateways use external (internet routable) IPv4 addresses.",
+   "n": 6,
+   "url": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview",
+   "quote": "Classic VPN and HA VPN gateways use external (internet routable) IPv4 addresses."
+  }
+ ],
  "faq/gcp-hyb/items/Comment annoncer les sous-réseaux d'autres régions ?": [
   {
    "claim": "Le mode mondial annonce les sous-réseaux d'autres régions",
@@ -34266,6 +34633,68 @@
    "quote": "Key Visualizer helps you analyze your Spanner data access patterns."
   }
  ],
+ "faq/gcp-nosql/objects/Memorystore for Valkey": [
+  {
+   "claim": "While a Cluster Mode Enabled instance can have one or more shards, a Cluster Mode Disabled instance runs on a single shard.",
+   "n": 1,
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+   "quote": "While a Cluster Mode Enabled instance can have one or more shards, a Cluster Mode Disabled instance runs on a single shard."
+  },
+  {
+   "claim": "Your instance is composed of multiple equally sized shards.",
+   "n": 2,
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+   "quote": "Your instance is composed of multiple equally sized shards."
+  },
+  {
+   "claim": "It lets you partition your data across multiple shards and is useful for applications with high volume or velocity of data.",
+   "n": 3,
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/cluster-mode-enabled-and-disabled",
+   "quote": "It lets you partition your data across multiple shards and is useful for applications with high volume or velocity of data."
+  },
+  {
+   "claim": "Horizontal scaling 1 to 250 shards",
+   "n": 4,
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/cluster-mode-enabled-and-disabled",
+   "quote": "Horizontal scaling 1 to 250 shards"
+  },
+  {
+   "claim": "Disaster recovery: Memorystore for Redis doesn't support cross-region replication.",
+   "n": 5,
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/general-best-practices",
+   "quote": "Disaster recovery: Memorystore for Redis doesn't support cross-region replication."
+  },
+  {
+   "claim": "If your disaster recovery strategy requires cross-region replication for true regional resilience, then we recommend using a Memorystore for Valkey instance.",
+   "n": 6,
+   "url": "https://docs.cloud.google.com/memorystore/docs/redis/general-best-practices",
+   "quote": "If your disaster recovery strategy requires cross-region replication for true regional resilience, then we recommend using a Memorystore for Valkey instance."
+  },
+  {
+   "claim": "To migrate to a Cluster Mode Enabled instance, you must use a cluster aware client",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/cluster-mode-enabled-and-disabled",
+   "quote": "To migrate to a Cluster Mode Enabled instance, you must use a cluster aware client",
+   "n": 7
+  },
+  {
+   "claim": "Valkey is a high-performance, open-source project fork of the Redis codebase.",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/deprecation/migrate-to-valkey",
+   "quote": "Valkey is a high-performance, open-source project fork of the Redis codebase.",
+   "n": 8
+  },
+  {
+   "claim": "This ensures that all existing Redis client libraries and commands work seamlessly.",
+   "url": "https://docs.cloud.google.com/memorystore/docs/memcached/deprecation/migrate-to-valkey",
+   "quote": "This ensures that all existing Redis client libraries and commands work seamlessly.",
+   "n": 9
+  },
+  {
+   "claim": "you must provision enough shards to serve the keyspace of your entire application.",
+   "url": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview",
+   "quote": "you must provision enough shards to serve the keyspace of your entire application.",
+   "n": 10
+  }
+ ],
  "faq/gcp-nosql/objects/Profil d'application": [
   {
    "claim": "Bascule automatique avec le routage vers plusieurs clusters",
@@ -36305,6 +36734,43 @@
    "claim": "Externe si Google ne doit pas détenir la clé",
    "url": "https://docs.cloud.google.com/kms/docs/ekm",
    "quote": "In all cases, the key resides on the external system, and is never sent to Google."
+  }
+ ],
+ "faq/gcp-sec/items/Comment changer un mot de passe de base sans arrêt ?": [
+  {
+   "claim": "Crée un nouvel accès à la base",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Obtain or create a new secret in the external system (for example, database, API provider)."
+  },
+  {
+   "claim": "sans couper l'ancien",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Ensure that this doesn't invalidate existing secrets so that existing workloads are not affected."
+  },
+  {
+   "claim": "une nouvelle version du secret",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Create a new secret version in Secret Manager."
+  },
+  {
+   "claim": "déploie une nouvelle version du secret",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Roll out the new secret version to workloads"
+  },
+  {
+   "claim": "Désactive l'ancienne version, vérifie les applications",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Disable the old secret version in Secret Manager and verify that applications don't break"
+  },
+  {
+   "claim": "retire l'ancien accès de la base",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Remove or unregister the old secret version from the external system."
+  },
+  {
+   "claim": "puis détruis l'ancienne version",
+   "url": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations",
+   "quote": "Destroy the old secret version in Secret Manager"
   }
  ],
  "faq/gcp-sec/items/Comment imposer CMEK partout ?": [
@@ -39698,6 +40164,20 @@
    "quote": "The possible values are 1 Gbps, 10 Gbps, 100 Gbps, and 400 Gbps."
   }
  ],
+ "faq/hybride/numbers/Les routes annoncées par le site sur une private ou transit VIF, réglable jusqu'à 1 000.": [
+  {
+   "claim": "Default of 100 each for IPv4 and IPv6.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html",
+   "quote": "Default of 100 each for IPv4 and IPv6."
+  },
+  {
+   "claim": "Can be increased using prefix controls up to 1,000 each for IPv4 and IPv6.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html",
+   "quote": "Can be increased using prefix controls up to 1,000 each for IPv4 and IPv6."
+  }
+ ],
  "faq/hybride/objects/Accelerated VPN": [
   {
    "claim": "Exige un Transit Gateway, pas de virtual private gateway",
@@ -42907,6 +43387,26 @@
    "claim": "AWS Private CA payant",
    "url": "https://aws.amazon.com/private-ca/pricing/",
    "quote": "you pay a monthly fee for the operation of each private certificate authority (CA), the private certificates you issue each month"
+  }
+ ],
+ "faq/kms/items/CloudHSM key store ou external key store ?": [
+  {
+   "claim": "There are two types: AWS CloudHSM key stores, backed by a dedicated, customer-owned AWS CloudHSM cluster, and external key stores, backed by an HSM or key management system outside the AWS Cloud.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html",
+   "quote": "There are two types: AWS CloudHSM key stores, backed by a dedicated, customer-owned AWS CloudHSM cluster, and external key stores, backed by an HSM or key management system outside the AWS Cloud."
+  },
+  {
+   "claim": "You can configure AWS KMS to use an external key store (XKS), where key material is generated, stored and used in a key management system outside AWS.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html",
+   "quote": "You can configure AWS KMS to use an external key store (XKS), where key material is generated, stored and used in a key management system outside AWS."
+  },
+  {
+   "claim": "Your cryptographic key material never leaves your external key manager.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/keystore-external.html",
+   "quote": "Your cryptographic key material never leaves your external key manager."
   }
  ],
  "faq/kms/items/Clé symétrique, asymétrique ou HMAC ?": [
@@ -46549,6 +47049,25 @@
    "quote": "there is a quota of 120,000 for the number of inflight messages for a standard queue and 120,000 for a FIFO queue"
   }
  ],
+ "faq/messagerie/numbers/Les nouvelles tentatives par défaut d'une règle EventBridge. Nouveau Custom Event Bus : 5 min, 5 essais.": [
+  {
+   "claim": "Nouveau Custom Event Bus : 5 min, 5 essais ; règle classique : 24 h, 185 essais",
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-migrate.html",
+   "quote": "A subscriber retries a failed delivery for 300 seconds and 5 attempts by default. A Custom Event Bus - Classic target retries for 24 hours and 185 attempts."
+  },
+  {
+   "claim": "By default, EventBridge retries sending the event for 24 hours and up to 185 times with an exponential back off and jitter, or randomized delay.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html",
+   "quote": "By default, EventBridge retries sending the event for 24 hours and up to 185 times with an exponential back off and jitter, or randomized delay."
+  },
+  {
+   "claim": "RetryPolicy.MaxRetryAttempts 0 to 185, default 5",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html",
+   "quote": "RetryPolicy.MaxRetryAttempts 0 to 185, default 5"
+  }
+ ],
  "faq/messagerie/objects/API destination": [
   {
    "claim": "secret dans Secrets Manager",
@@ -47479,6 +47998,35 @@
    "quote": "Contact AWS Support if you need to request a limit increase."
   }
  ],
+ "faq/migration/numbers/Le service MGN sans frais pour chaque serveur, hors EC2 et EBS utilisés pour la copie.": [
+  {
+   "claim": "hors EC2 et EBS utilisés pour la copie",
+   "url": "https://aws.amazon.com/application-migration-service/faqs/",
+   "quote": "you will incur charges for any AWS infrastructure that is provisioned by AWS Transform MGN to facilitate data replication."
+  },
+  {
+   "claim": "EC2 utilisé pour la copie",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
+   "quote": "Replication servers are lightweight Amazon EC2 instances that are used to replicate data between your source servers and AWS."
+  },
+  {
+   "claim": "EBS utilisé pour la copie",
+   "url": "https://docs.aws.amazon.com/mgn/latest/ug/replication-server-settings.html",
+   "quote": "Amazon EBS volumes are used by the replication servers."
+  },
+  {
+   "claim": "For each source server that you want to migrate, you can use AWS Transform MGN for a free period of 2,160 hours, which is 90 days when used continuously.",
+   "n": 1,
+   "url": "https://aws.amazon.com/application-migration-service/faqs/",
+   "quote": "For each source server that you want to migrate, you can use AWS Transform MGN for a free period of 2,160 hours, which is 90 days when used continuously."
+  },
+  {
+   "claim": "Cost during first 90 days (2,160 hours) of server replication",
+   "n": 3,
+   "url": "https://aws.amazon.com/application-migration-service/pricing/",
+   "quote": "Cost during first 90 days (2,160 hours) of server replication"
+  }
+ ],
  "faq/migration/numbers/Le transfert de 1 To à 100 Mbit/s.": [
   {
    "claim": "Le temps de transfert est le volume divisé par le débit",
@@ -47574,6 +48122,49 @@
    "claim": "On la retire quand l'ancien système est éteint",
    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/acl.html",
    "quote": "decommission it after all dependent callers have been migrated"
+  }
+ ],
+ "faq/migration/objects/Application dependency map": [
+  {
+   "claim": "Déplacer le serveur web en laissant sa base dans l'ancien datacenter peut rendre l'application très lente",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-microsoft-workloads-aws/windows-environment-discovery.html",
+   "quote": "they communicate with each other frequently and need the sub-millisecond response time they have when both are in the same data center"
+  },
+  {
+   "claim": "In a wave plan, you group similar applications together, accounting for infrastructure and application dependencies (such as a shared database), the priority of the applications, similarity of application architecture, and business functionality.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-portfolio-playbook/wave-planning.html",
+   "quote": "In a wave plan, you group similar applications together, accounting for infrastructure and application dependencies (such as a shared database), the priority of the applications, similarity of application architecture, and business functionality."
+  },
+  {
+   "claim": "Understanding these server dependencies helps you plan how to group together the needed resources to support an application for migration to AWS.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/network-diagram.html",
+   "quote": "Understanding these server dependencies helps you plan how to group together the needed resources to support an application for migration to AWS."
+  },
+  {
+   "claim": "Server connections are visually mapped for you in the network diagram, which you can modify to organize your server inventory into groups for application migration.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/network-diagram.html",
+   "quote": "Server connections are visually mapped for you in the network diagram, which you can modify to organize your server inventory into groups for application migration."
+  },
+  {
+   "claim": "Four weeks should be enough. However, for batch applications that run only once a quarter, you'll need to plan accordingly",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-retiring-applications/faq.html",
+   "quote": "Four weeks should be enough. However, for batch applications that run only once a quarter, you'll need to plan accordingly",
+   "n": 4
+  },
+  {
+   "claim": "Port number to which the data/request is to be sent",
+   "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+   "quote": "Port number to which the data/request is to be sent",
+   "n": 5
+  },
+  {
+   "claim": "Failing to identify dependencies that are latency sensitive can introduce performance issues that result in unacceptable response times or transaction times.",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-microsoft-workloads-aws/windows-environment-discovery.html",
+   "quote": "Failing to identify dependencies that are latency sensitive can introduce performance issues that result in unacceptable response times or transaction times.",
+   "n": 6
   }
  ],
  "faq/migration/objects/Change data capture (CDC)": [
@@ -56582,6 +57173,37 @@
    "quote": "With Amazon SageMaker Model Registry, you can share model package groups across accounts."
   }
  ],
+ "faq/sagemaker/objects/Model": [
+  {
+   "claim": "La créer ne sert encore aucune prédiction",
+   "url": "https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateModel.html",
+   "quote": "To host your model, you create an endpoint configuration with the CreateEndpointConfig API, and then create an endpoint with the CreateEndpoint API."
+  },
+  {
+   "claim": "For the primary container, you specify the Docker image that contains inference code, artifacts (from prior training), and a custom environment map that the inference code uses when you deploy the model for predictions.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateModel.html",
+   "quote": "For the primary container, you specify the Docker image that contains inference code, artifacts (from prior training), and a custom environment map that the inference code uses when you deploy the model for predictions."
+  },
+  {
+   "claim": "The Amazon Resource Name (ARN) of the IAM role that SageMaker can assume to access model artifacts and docker image for deployment on ML compute instances or for batch transform jobs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateModel.html",
+   "quote": "The Amazon Resource Name (ARN) of the IAM role that SageMaker can assume to access model artifacts and docker image for deployment on ML compute instances or for batch transform jobs."
+  },
+  {
+   "claim": "Create a model object from the model version by calling the create_model API operation.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry-deploy.html",
+   "quote": "Create a model object from the model version by calling the create_model API operation."
+  },
+  {
+   "claim": "Create an endpoint configuration by calling create_endpoint_config.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry-deploy.html",
+   "quote": "Create an endpoint configuration by calling create_endpoint_config."
+  }
+ ],
  "faq/sagemaker/objects/Multi-model endpoint": [
   {
    "claim": "mille modèles sur les mêmes instances",
@@ -57249,6 +57871,75 @@
    "claim": "Il ne sait pas réessayer",
    "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html",
    "quote": "Task, Parallel, and Map states can have a field named Retry, whose value must be an array of objects known as retriers."
+  }
+ ],
+ "faq/step-functions/objects/Distributed Map": [
+  {
+   "claim": "un inventaire S3",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itemreader.html",
+   "quote": "A Distributed Map state can accept an Amazon S3 inventory manifest file that's stored in an Amazon S3 bucket as a dataset."
+  },
+  {
+   "claim": "une liste d'objets S3",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itemreader.html",
+   "quote": "A Distributed Map state can iterate over the objects that are stored in an Amazon S3 bucket."
+  },
+  {
+   "claim": "jusqu'à 10 000 exécutions enfants en parallèle",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html",
+   "quote": "Maximum number of parallel child executions within a single Map Run 10,000"
+  },
+  {
+   "claim": "Tu fixes une part d'échecs acceptée",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "Defines the percentage of failed items to tolerate in a Map Run."
+  },
+  {
+   "claim": "chaque lot a sa propre exécution",
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itembatcher.html",
+   "quote": "The ItemBatcher field is a JSON object, which specifies to process a group of items in a single child workflow execution."
+  },
+  {
+   "claim": "Each child workflow execution has its own, separate execution history from that of the parent workflow.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "Each child workflow execution has its own, separate execution history from that of the parent workflow."
+  },
+  {
+   "claim": "The workflow's execution event history would exceed 25,000 entries.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "The workflow's execution event history would exceed 25,000 entries."
+  },
+  {
+   "claim": "If you don't specify a concurrency value or set it to zero, Step Functions doesn't limit concurrency and runs 10,000 parallel child workflow executions.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "If you don't specify a concurrency value or set it to zero, Step Functions doesn't limit concurrency and runs 10,000 parallel child workflow executions."
+  },
+  {
+   "claim": "The following Distributed Map state definition example specifies the dataset as a CSV file stored in an Amazon S3 bucket.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "The following Distributed Map state definition example specifies the dataset as a CSV file stored in an Amazon S3 bucket."
+  },
+  {
+   "claim": "Use the Map state in Inline mode if your workflow's execution history won't exceed 25,000 entries, or if you don't require more than 40 concurrent iterations.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html",
+   "quote": "Use the Map state in Inline mode if your workflow's execution history won't exceed 25,000 entries, or if you don't require more than 40 concurrent iterations."
+  },
+  {
+   "claim": "To help optimize the performance and cost of your processing job, select a batch size that balances the number of items against the items processing time.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itembatcher.html",
+   "quote": "To help optimize the performance and cost of your processing job, select a batch size that balances the number of items against the items processing time."
+  },
+  {
+   "claim": "Setting failure thresholds for Distributed Map states in Step Functions",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html",
+   "quote": "Setting failure thresholds for Distributed Map states in Step Functions"
   }
  ],
  "faq/step-functions/objects/Execution history": [
@@ -59299,6 +59990,20 @@
    "claim": "Standard : 4 Ko, avancé : 8 Ko",
    "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html",
    "quote": "Changing the parameter to the standard tier would truncate the parameter value from 8 KB to 4 KB, resulting in data loss."
+  }
+ ],
+ "faq/systems-manager/numbers/Le débit de lecture par défaut de Parameter Store ; 10 000 pour GetParameter en débit élevé, payant.": [
+  {
+   "claim": "40 TPS shared across all three API actions combined GetParameter: 10,000 TPS",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-throughput.html",
+   "quote": "40 TPS shared across all three API actions combined GetParameter: 10,000 TPS"
+  },
+  {
+   "claim": "For the higher throughput option, additional charges apply.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-throughput.html",
+   "quote": "For the higher throughput option, additional charges apply."
   }
  ],
  "faq/systems-manager/objects/Compliance": [
@@ -68616,6 +69321,38 @@
    "claim": "L'aperçu laisse une trace dans les journaux",
    "url": "https://docs.cloud.google.com/armor/docs/security-policy-overview",
    "quote": "Both the matched and preview rule are available in the logs."
+  }
+ ],
+ "pe3-23": [
+  {
+   "claim": "Une vue de journaux décide des entrées visibles grâce à un filtre",
+   "url": "https://docs.cloud.google.com/logging/docs/logs-views",
+   "quote": "Each log view contains a filter that determines which log entries that are visible in the view."
+  },
+  {
+   "claim": "Le filtre d'une vue peut exclure un journal d'après son nom (NOT log_id)",
+   "url": "https://docs.cloud.google.com/logging/docs/logs-views",
+   "quote": "You can apply the negation operator to a data source, a log ID, or to a resource type."
+  },
+  {
+   "claim": "Sensitive Data Protection inspecte Cloud Storage, Datastore ou BigQuery",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/inspecting-storage",
+   "quote": "Sensitive Data Protection can detect and classify sensitive data stored in a Cloud Storage location, Datastore kind, or BigQuery table."
+  },
+  {
+   "claim": "L'analyse peut être régulière",
+   "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/dlp-gcs",
+   "quote": "A job trigger automates the creation of Sensitive Data Protection jobs on a periodic basis."
+  },
+  {
+   "claim": "Un récepteur distingue bucket de journaux et bucket Cloud Storage",
+   "url": "https://docs.cloud.google.com/logging/docs/export/configure_export_v2",
+   "quote": "Cloud Logging sinks route log entries from your Google Cloud project to destinations such as log buckets, Cloud Storage buckets, BigQuery datasets, or Pub/Sub topics"
+  },
+  {
+   "claim": "La vue limite ce que chacun peut lire",
+   "url": "https://docs.cloud.google.com/logging/docs/logs-views",
+   "quote": "Log views let you grant a user access to only a subset of the logs stored in a log bucket."
   }
  ],
  "pe3-24": [

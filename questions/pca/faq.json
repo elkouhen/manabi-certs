@@ -664,7 +664,7 @@
    {
     "part": "assembler",
     "q": "Comment changer un mot de passe de base sans arrêt ?",
-    "a": "Garde deux utilisateurs : change le mot de passe de celui qui dort, publie la nouvelle version, puis bascule."
+    "a": "Crée un nouvel accès à la base sans couper l'ancien, et déploie une nouvelle version du secret. Désactive l'ancienne version, vérifie les applications, retire l'ancien accès de la base, puis détruis l'ancienne version."
    },
    {
     "part": "assembler",
@@ -1702,7 +1702,7 @@
    {
     "part": "retenir",
     "q": "Combien de temps pour un Dedicated Interconnect ?",
-    "a": "Bien plus qu'un VPN : il faut une commande et un câblage. En attendant, monte un HA VPN."
+    "a": "Cela dépend du câblage : Google réserve les ports et envoie une LOA-CFA, puis ton prestataire branche la fibre dans un site de colocation. Pour un besoin urgent, un HA VPN passe par Internet, sans câble à poser."
    }
   ]
  },
@@ -3590,7 +3590,7 @@
     "group": "Memorystore",
     "name": "Memorystore for Valkey",
     "what": "Le cache en mémoire ouvert, compatible Redis. À prendre s'il faut le découper en fragments ou le copier vers une autre région.",
-    "more": "Valkey est la suite libre de Redis : la plupart des applications Redis s'y connectent sans changement. En mode cluster, les données sont réparties en fragments, que l'on ajoute quand la charge monte. Prévois assez de fragments pour toutes tes clés.",
+    "more": "Valkey est un projet libre issu du code de Redis, et les bibliothèques clientes Redis fonctionnent avec Valkey. En mode cluster, il faut un client compatible cluster : les données sont réparties en fragments, que l'on ajoute quand la charge monte. Prévois assez de fragments pour toutes tes clés.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/valkey/product-overview"
    },
    {

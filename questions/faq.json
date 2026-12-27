@@ -2626,7 +2626,7 @@
         "group": "Sécurité",
         "name": "Security policy",
         "what": "Les versions TLS et algorithmes acceptés par le listener.",
-        "more": "C'est une liste prête à l'emploi : tu choisis un nom, tu ne composes pas la tienne. Une politique récente refuse TLS 1.0 et 1.1. Il existe aussi des politiques FIPS et post-quantiques. Avant de durcir, regarde dans les access logs quels clients utilisent encore une vieille version.",
+        "more": "C'est une liste prête à l'emploi : tu choisis un nom, tu ne composes pas la tienne. Une politique TLS13-1-2 refuse TLS 1.0 et 1.1 ; une politique TLS13-1-0, même récente, les accepte encore. Il existe aussi des politiques FIPS et post-quantiques. Avant de durcir, regarde dans les access logs quels clients utilisent encore une vieille version.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
       },
       {
@@ -8856,7 +8856,7 @@
       {
         "group": "Security Hub",
         "name": "Home Region Security Hub",
-        "what": "La Région qui réunit les findings de toutes les autres.",
+        "what": "La Région qui réunit les findings des Régions que tu lui as liées.",
         "more": "Son ancien nom est aggregation Region. Sans elle, il faut ouvrir la console Région par Région. Avec elle, les findings et les notes sont réunis au même endroit, et les changements d'état circulent dans les deux sens. Une seule règle EventBridge dans cette Région suffit alors pour alerter. Security Hub CSPM et Config doivent quand même être actifs dans chaque Région.",
         "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html"
       },
@@ -12043,7 +12043,7 @@
         "group": "Évaluer et planifier",
         "name": "Application dependency map",
         "what": "Les liens entre serveurs, pour les déplacer ensemble.",
-        "more": "Déplacer le serveur web en laissant sa base à 30 ms de distance peut rendre l'application très lente. La carte montre qui parle à qui, et sur quel port. Elle vient des connexions mesurées pendant quelques semaines, pour voir aussi les tâches de fin de mois. Elle sert ensuite à former les vagues.",
+        "more": "Déplacer le serveur web en laissant sa base dans l'ancien datacenter peut rendre l'application très lente. La carte montre qui parle à qui, et sur quel port. Elle vient des connexions mesurées pendant quelques semaines, pour voir aussi les tâches de fin de mois. Elle sert ensuite à former les vagues.",
         "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/introduction.html"
       },
       {
@@ -12964,7 +12964,7 @@
         "group": "Droits",
         "name": "Token vault",
         "what": "Le coffre des jetons OAuth et des clés d'API de l'agent. La workload identity dit, elle, quel agent peut s'en servir.",
-        "more": "Le jeton d'un utilisateur n'est remis qu'à l'agent et à l'utilisateur concernés. Il est chiffré avec KMS, y compris avec ta clé. L'utilisateur ne redonne pas son accord à chaque fois, car le jeton est renouvelé. Ton code reçoit le jeton : ne le mets jamais dans le prompt, pour qu'un prompt malveillant ne puisse pas le faire dire.",
+        "more": "Le jeton d'un utilisateur n'est remis qu'à l'agent autorisé, et seulement quand l'agent agit pour cet utilisateur. Il est chiffré avec KMS, y compris avec ta clé. L'utilisateur ne redonne pas son accord à chaque fois, car le jeton est renouvelé si le fournisseur donne un refresh token. Ton code reçoit le jeton : ne le mets jamais dans le prompt, pour qu'un prompt malveillant ne puisse pas le faire dire.",
         "doc": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
       },
       {
@@ -13101,7 +13101,7 @@
       {
         "part": "choisir",
         "q": "Un seul agent ou plusieurs ?",
-        "a": "Commence par un seul. Plusieurs agents aident si les domaines ou les droits sont distincts, au prix de latence et de coûts en plus."
+        "a": "Dans le doute, donne un outil de plus à un seul agent. Un sous-agent se justifie s'il lui faut son propre raisonnement, contexte ou modèle : il coûte plus de temps et de tokens."
       },
       {
         "part": "choisir",
