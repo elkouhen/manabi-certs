@@ -1945,7 +1945,6 @@
     "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne."
   },
   "s3": {
-    "intro": "Un stockage d'objets presque sans limite. Tout l'enjeu : choisir la bonne classe, contrôler l'accès et protéger les données.",
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
     "aws_faqs": [
       {
@@ -1953,98 +1952,12 @@
         "url": "https://aws.amazon.com/s3/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Site statique mondial",
-        "flow": [
-          "Route 53",
-          "CloudFront",
-          "OAC",
-          "S3 privé"
-        ],
-        "what": "Le bucket reste privé : seul CloudFront peut le lire. Tu gagnes le cache, le HTTPS et ton nom de domaine.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
-      },
-      {
-        "name": "Envoi direct depuis le navigateur",
-        "flow": [
-          "Navigateur",
-          "API Gateway",
-          "Lambda",
-          "URL présignée",
-          "S3"
-        ],
-        "what": "Lambda ne donne qu'une URL temporaire. Le fichier part droit vers S3, sans traverser ni limiter ton serveur.",
-        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html"
-      },
-      {
-        "name": "Traiter un fichier dès son arrivée",
-        "flow": [
-          "S3",
-          "Notification",
-          "Lambda",
-          "Autre bucket S3"
-        ],
-        "what": "Le classique des miniatures. Écris dans un autre bucket, sinon la fonction se déclenche elle-même en boucle.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-tutorial.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "50 To",
-        "what": "La taille maximale d'un objet. L'ancienne limite de 5 To circule encore."
-      },
-      {
-        "value": "100 Mo",
-        "what": "La taille à partir de laquelle l'envoi en plusieurs parties est conseillé."
-      },
-      {
-        "value": "10 000 parties",
-        "what": "Le maximum par envoi, de 5 Mio à 5 Gio chacune."
-      },
-      {
-        "value": "3 500 / 11 000",
-        "what": "Les écritures et les lectures par seconde, au moins, pour chaque préfixe."
-      },
-      {
-        "value": "11 neuf",
-        "what": "La durabilité visée : 99,999999999 % sur un an."
-      },
-      {
-        "value": "99,99 %",
-        "what": "La disponibilité de S3 Standard. Standard-IA : 99,9 %. One Zone-IA : 99,5 %."
-      },
-      {
-        "value": "30 / 90 / 180 jours",
-        "what": "La durée minimale facturée : IA, puis Glacier Instant et Flexible, puis Deep Archive."
-      },
-      {
-        "value": "128 Ko",
-        "what": "La taille minimale facturée en Standard-IA, et suivie par Intelligent-Tiering."
-      },
-      {
-        "value": "12 / 48 heures",
-        "what": "La lecture d'un objet Deep Archive : mode standard, puis mode économique."
-      },
-      {
-        "value": "15 minutes",
-        "what": "Le délai de Replication Time Control, pour 99,9 % des objets."
-      },
-      {
-        "value": "7 jours",
-        "what": "La durée maximale d'une URL présignée ; 12 heures depuis la console."
-      },
-      {
-        "value": "99 %",
-        "what": "La baisse maximale des appels à KMS avec une S3 Bucket Key."
-      }
-    ],
     "objects": [
       {
         "group": "Accès",
         "name": "Bucket",
         "what": "Le conteneur d'objets, créé dans une seule Région.",
-        "more": "Le nom d'un bucket classique est unique parmi tous les comptes d'une partition AWS, comme celle des Régions commerciales. Les données restent dans la Région choisie, sauf si tu les répliques. S3 chiffre chaque nouvel objet par défaut avec SSE-S3. Il n'y a pas de vrais dossiers : le préfixe fait partie du nom de l'objet, et chaque préfixe accepte au moins 3 500 écritures ou 11 000 lectures par seconde.",
+        "more": "Par défaut, le nom d'un bucket est unique parmi tous les comptes d'une partition AWS, comme celle des Régions commerciales. Tu peux aussi le créer dans l'espace de noms réservé à ton compte, où personne ne prendra tes noms. S3 chiffre chaque nouvel objet par défaut avec SSE-S3. Le préfixe est le début du nom de l'objet : chacun accepte au moins 3 500 écritures ou 11 000 lectures par seconde.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingBucket.html"
       },
       {
@@ -2072,7 +1985,7 @@
         "group": "Accès",
         "name": "Access point",
         "what": "Une entrée du bucket avec sa propre politique, une par application. Le Multi-Region Access Point, lui, réunit plusieurs buckets.",
-        "more": "Chaque application a son nom, sa politique courte et, si besoin, un accès limité à un VPC. On évite ainsi une bucket policy géante. La politique du bucket doit autoriser les mêmes accès : le plus simple est de déléguer le contrôle aux access points. À choisir quand beaucoup d'équipes partagent un même jeu de données. Il ne copie rien : les objets restent au même endroit.",
+        "more": "Chaque application a son nom, sa politique courte et, si besoin, un accès limité à un VPC. On évite ainsi une bucket policy géante. La politique du bucket doit autoriser les mêmes accès : le plus simple est de déléguer le contrôle aux access points. À choisir quand beaucoup d'équipes partagent un même jeu de données. Il ne copie rien : c'est une autre porte vers le même bucket.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html"
       },
       {
@@ -2085,7 +1998,7 @@
       {
         "group": "Accès",
         "name": "S3 Access Grants",
-        "what": "Donne accès à des préfixes selon l'utilisateur ou le groupe de l'annuaire. Un access point, lui, se règle par rôle IAM et par application.",
+        "what": "Donne à un utilisateur ou un groupe de l'annuaire, ou à un rôle IAM, l'accès à des préfixes. Un access point, lui, est une entrée du bucket avec sa propre politique.",
         "more": "Un grant dit : « le groupe Finance lit le préfixe finance/ ». Le groupe vient de l'annuaire relié à Identity Center. L'application demande un accès et reçoit des credentials temporaires limités à ce préfixe. Il remplace des centaines de lignes de politique IAM, et CloudTrail montre l'utilisateur réel. Pour des tables et des colonnes, c'est Lake Formation.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants.html"
       },
@@ -2107,7 +2020,7 @@
         "group": "Classes de stockage",
         "name": "S3 Standard",
         "what": "La classe par défaut, pour des données lues souvent : aucun frais de lecture, aucune durée minimale.",
-        "more": "Les objets sont copiés dans au moins 3 AZ. Pas de durée minimale, pas de frais de lecture : c'est donc aussi la bonne classe pour des fichiers qui vivent quelques jours. Le prix au Go est plus haut que celui des classes froides. Si les accès sont inconnus, Intelligent-Tiering est souvent un meilleur défaut.",
+        "more": "Les objets sont copiés dans au moins 3 AZ. Pas de durée minimale, pas de frais de lecture : c'est donc aussi la bonne classe pour des fichiers qui vivent quelques jours. Le prix au Go est plus haut que celui des classes froides. Si les accès sont inconnus, tu peux choisir Intelligent-Tiering comme classe par défaut du bucket.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
       },
       {
@@ -2121,7 +2034,7 @@
         "group": "Classes de stockage",
         "name": "S3 Standard-IA",
         "what": "Pour des données peu lues mais attendues tout de suite, sur plusieurs AZ. Moins cher que Standard à garder, mais la lecture se paie. 30 jours minimum.",
-        "more": "Le stockage est moins cher, mais chaque lecture est facturée au Go. Elle convient à des sauvegardes ou des copies de secours, lues rarement. Un objet supprimé avant 30 jours est facturé 30 jours, et un petit fichier compte pour 128 Ko. Piège : des millions de petits fichiers y coûtent plus cher qu'en Standard.",
+        "more": "Le stockage est moins cher, mais chaque lecture est facturée au Go. Elle convient à des sauvegardes ou des copies de secours, lues rarement. Un objet supprimé avant 30 jours est facturé 30 jours, et un petit fichier compte pour 128 Ko. Piège : des millions de fichiers de quelques Ko y coûtent plus cher qu'en Standard.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
       },
       {
@@ -2155,8 +2068,8 @@
       {
         "group": "Classes de stockage",
         "name": "S3 Glacier Deep Archive",
-        "what": "La classe la moins chère et la plus lente : 9 à 48 heures pour restaurer. Pour ce qu'on garde des années par obligation.",
-        "more": "Faite pour des données gardées 7 à 10 ans par obligation, presque jamais lues. Durée minimale : 180 jours. Elle n'a pas de restauration rapide : l'option standard prend jusqu'à 12 heures. Piège : si l'énoncé demande les données en quelques minutes ou en 5 heures, elle est exclue.",
+        "what": "La classe la moins chère et la plus lente : 12 à 48 heures pour restaurer. Pour ce qu'on garde des années sans presque jamais le lire.",
+        "more": "Il faut demander une restauration avant de lire. Deux vitesses : standard, en 12 heures en général, et bulk, en 48 heures, moins chère. Durée minimale facturée : 180 jours. Elle n'a pas de restauration rapide : c'est la différence avec Glacier Flexible Retrieval. Piège : si l'énoncé demande les données en quelques minutes ou en 5 heures, elle est exclue.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
       },
       {
@@ -2198,7 +2111,7 @@
         "group": "Protection",
         "name": "Replication rule",
         "what": "Copie les nouveaux objets vers un autre bucket, sans délai garanti. Pour les objets déjà là, il faut Batch Operations.",
-        "more": "Elle demande le versioning des deux côtés et un rôle IAM. Elle peut viser un préfixe, changer la classe de stockage et le propriétaire des copies. Piège : elle ne copie que les nouveaux objets. Pour les anciens, lance S3 Batch Replication. Pour des objets chiffrés avec KMS, il faut l'activer à part et donner la clé de destination, sauf avec des clés multi-Régions si tu actives leur résolution.",
+        "more": "Elle demande le versioning des deux côtés et un rôle IAM. Elle peut changer la classe de stockage et le propriétaire des copies. Piège : elle ne copie que les nouveaux objets. Pour les anciens, lance S3 Batch Replication. Pour des objets chiffrés avec KMS, il faut l'activer à part et donner la clé de destination, sauf avec des clés multi-Régions si tu actives leur résolution.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
       },
       {
@@ -2219,7 +2132,7 @@
         "group": "Exploitation",
         "name": "Lifecycle rule",
         "what": "Déplace ou supprime les objets selon leur âge. Intelligent-Tiering, lui, se fonde sur les accès réels.",
-        "more": "Elle vise tout le bucket, un préfixe, une étiquette ou une taille. Elle agit aussi sur les anciennes versions et sur les envois multipart inachevés, un coût souvent oublié. Une transition ne va que vers une classe plus froide, jamais dans l'autre sens. Chaque transition est facturée par objet : attention aux petits fichiers.",
+        "more": "Elle vise tout le bucket, un préfixe, une étiquette ou une taille. Elle agit aussi sur les anciennes versions et sur les envois multipart inachevés, un coût souvent oublié. Une transition ne va que vers une classe plus froide, jamais dans l'autre sens. Chaque transition est facturée par objet : par défaut, une règle ne déplace donc pas les objets de moins de 128 Ko.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
       },
       {
@@ -2240,7 +2153,7 @@
         "group": "Exploitation",
         "name": "Multipart upload",
         "what": "Envoie un gros objet en morceaux parallèles : utile partout. Transfer Acceleration, lui, raccourcit le trajet pour un client lointain.",
-        "more": "AWS le conseille dès 100 Mo, et il est obligatoire au-delà de 5 Go. Si un morceau échoue, on ne renvoie que lui. La CLI le fait toute seule. Piège : les morceaux d'un envoi abandonné restent facturés sans être visibles. Ajoute une règle de cycle de vie qui les supprime.",
+        "more": "AWS le conseille dès 100 Mo, et il est obligatoire au-delà de 5 Go. Si un morceau échoue, on ne renvoie que lui. La CLI le fait toute seule. Piège : les morceaux d'un envoi abandonné restent facturés, sans apparaître dans la liste des objets. Ajoute une règle de cycle de vie qui supprime ces morceaux.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
       },
       {
@@ -2254,13 +2167,20 @@
         "group": "Exploitation",
         "name": "S3 Inventory",
         "what": "La liste des objets, un par un, avec leur chiffrement et leur réplication. Storage Lens, lui, donne des totaux.",
-        "more": "Chaque jour ou chaque semaine, S3 écrit la liste dans un bucket, en CSV, ORC ou Parquet. Tu l'interroges avec Athena : « quels objets ne sont pas chiffrés avec SSE-KMS ? ». Bien moins cher que de lister des milliards d'objets par API. Il sert aussi d'entrée à Batch Operations.",
+        "more": "Chaque jour ou chaque semaine, S3 écrit la liste dans un bucket, en CSV, ORC ou Parquet. Tu l'interroges avec Athena : « quels objets ne sont pas chiffrés avec SSE-KMS ? ». La liste sert aussi d'entrée à Batch Operations, pour agir ensuite sur ces objets. Si tu as besoin de données plus fraîches qu'une liste du jour, regarde S3 Metadata.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
       },
       {
         "group": "Exploitation",
+        "name": "S3 Metadata",
+        "what": "Des tables à interroger en SQL sur les objets du bucket, tenues à jour par S3. Inventory, lui, écrit une liste par jour ou par semaine.",
+        "more": "S3 range les métadonnées des objets dans des tables Apache Iceberg, que tu peux seulement lire. La table journal note chaque ajout, modification ou suppression, avec le compte qui a fait la demande, mais seulement à partir de l'activation. Exemple : « quels objets ont été supprimés, et par quel compte ? ». Une table d'inventaire, optionnelle, liste tous les objets, même ceux déjà présents, avec leur classe de stockage et leurs étiquettes. Tu interroges ces tables avec les outils qui lisent Iceberg.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/metadata-tables-overview.html"
+      },
+      {
+        "group": "Exploitation",
         "name": "Storage Lens",
-        "what": "Le tableau de bord d'usage et de coût de tous les buckets : des totaux et des tendances. Pour la liste des objets, prends S3 Inventory.",
+        "what": "Le tableau de bord d'usage de tous les buckets : des totaux, des tendances et des pistes d'économie. Pour la liste des objets, prends S3 Inventory.",
         "more": "Il couvre toute l'organisation, toutes Régions et tous comptes. Il montre les buckets qui grossissent, les anciennes versions, les envois inachevés. La version gratuite garde 14 jours ; la version avancée, payante, garde 15 mois et ajoute l'activité et des conseils. Pour la liste précise des objets, c'est S3 Inventory.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html"
       },
@@ -2289,22 +2209,36 @@
         "group": "Exploitation",
         "name": "Strong consistency",
         "what": "Un objet écrit, remplacé ou supprimé se voit tout de suite dans les lectures et les listes.",
-        "more": "Plus besoin d'attendre, ni de tenir une liste à part dans DynamoDB pour savoir si le fichier est là. Cela vaut dans toutes les Régions, sans réglage ni coût. Deux écritures au même moment sur la même clé : la dernière l'emporte, car S3 ne verrouille pas l'objet. La copie vers un autre bucket par réplication reste, elle, asynchrone.",
+        "more": "Après une écriture réussie, toute lecture ou liste montre le nouvel état : plus besoin d'attendre. Cela vaut dans toutes les Régions, sans réglage. Deux écritures au même moment sur la même clé : la dernière l'emporte, car S3 ne verrouille pas l'objet. Pour l'éviter, utilise une écriture conditionnelle. La copie vers un autre bucket par réplication reste, elle, asynchrone.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+      },
+      {
+        "group": "Exploitation",
+        "name": "Conditional write",
+        "what": "Écrit seulement si l'objet n'existe pas, ou s'il n'a pas changé. Le versioning, lui, laisse écrire et garde l'ancienne version.",
+        "more": "Deux programmes écrivent sur la même clé : sans condition, le dernier efface le travail du premier. Avec If-None-Match, S3 refuse si l'objet existe déjà. Avec If-Match, il refuse si l'objet a changé depuis ta lecture, grâce à son ETag. Une bucket policy peut rendre ces conditions obligatoires, mais elle bloque alors les copies (CopyObject) vers ce bucket. Les écritures conditionnelles évitent un verrou à part, par exemple dans DynamoDB.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html"
       },
       {
         "group": "Exploitation",
         "name": "Byte-range fetch",
         "what": "Lit une seule partie d'un objet, ou plusieurs parties en parallèle pour aller plus vite.",
-        "more": "Le client demande une plage d'octets avec l'en-tête Range. Deux usages : lire juste le début d'un gros fichier, ou le télécharger en morceaux par plusieurs connexions. Si un morceau échoue, on ne reprend que lui. C'est le pendant, en lecture, de multipart upload, qui sert à l'envoi. Transfer Acceleration aide contre la distance, pas contre la taille.",
+        "more": "Le client demande une plage d'octets avec l'en-tête Range. Deux usages : lire juste le début d'un gros fichier, ou le télécharger en morceaux par plusieurs connexions, pour aller plus vite. Si un morceau échoue, on ne reprend que lui. C'est le pendant, en lecture, de multipart upload, qui sert à l'envoi. Transfer Acceleration aide contre la distance, pas contre la taille.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html"
       },
       {
         "group": "Exploitation",
         "name": "Mountpoint for Amazon S3",
         "what": "Montre un bucket comme un dossier sur ta machine, surtout pour lire de gros volumes.",
-        "more": "C'est un client open source à installer sur la machine. Les programmes ouvrent des fichiers, et Mountpoint appelle S3. Il crée de nouveaux fichiers, mais ne modifie pas un fichier existant et ne gère ni verrous ni liens symboliques. Bon pour entraîner un modèle ou lire un data lake. Pour un vrai système de fichiers partagé, avec des modifications, prends EFS ou FSx.",
+        "more": "C'est un client open source à installer sur la machine. Les programmes ouvrent des fichiers, et Mountpoint appelle S3. Il crée de nouveaux fichiers, mais ne modifie pas un fichier existant et ne gère ni verrous ni liens symboliques. Bon pour lire et écrire de gros jeux de données. Pour un vrai système de fichiers partagé, avec modifications et verrous, prends S3 Files ou EFS.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mountpoint.html"
+      },
+      {
+        "group": "Exploitation",
+        "name": "S3 Files",
+        "what": "Un système de fichiers partagé, posé sur un bucket : on modifie des fichiers, S3 garde les données. Mountpoint, lui, ne modifie pas un fichier existant.",
+        "more": "On le monte en NFS depuis EC2, Lambda, EKS ou ECS. Les fichiers utilisés sont gardés sur un stockage rapide, les autres restent dans S3. Les changements passent dans les deux sens, mais pas tout de suite : une modification de fichier n'est envoyée au bucket qu'après 60 secondes sans écriture. En cas de conflit, la version du bucket l'emporte, et celle du système de fichiers va dans un dossier à part. Il faut le versioning. Un objet archivé, en Glacier Flexible ou Deep Archive, doit d'abord être restauré.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-files.html"
       }
     ],
     "items": [
@@ -2418,7 +2352,94 @@
         "q": "À quoi sert un table bucket ?",
         "a": "À stocker des tables Apache Iceberg que S3 entretient seul, par exemple en compactant les petits fichiers."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "50 To",
+        "what": "La taille maximale d'un objet. L'ancienne limite de 5 To circule encore."
+      },
+      {
+        "value": "100 Mo",
+        "what": "La taille à partir de laquelle l'envoi en plusieurs parties est conseillé."
+      },
+      {
+        "value": "10 000 parties",
+        "what": "Le maximum par envoi, de 5 Mio à 5 Gio chacune."
+      },
+      {
+        "value": "3 500 / 11 000",
+        "what": "Les écritures et les lectures par seconde, au moins, pour chaque préfixe."
+      },
+      {
+        "value": "11 neuf",
+        "what": "La durabilité visée : 99,999999999 % sur un an."
+      },
+      {
+        "value": "99,99 %",
+        "what": "La disponibilité de S3 Standard. Standard-IA : 99,9 %. One Zone-IA : 99,5 %."
+      },
+      {
+        "value": "30 / 90 / 180 jours",
+        "what": "La durée minimale facturée : IA, puis Glacier Instant et Flexible, puis Deep Archive."
+      },
+      {
+        "value": "128 Ko",
+        "what": "La taille minimale facturée en Standard-IA, et suivie par Intelligent-Tiering."
+      },
+      {
+        "value": "12 / 48 heures",
+        "what": "La lecture d'un objet Deep Archive : mode standard, puis mode économique."
+      },
+      {
+        "value": "15 minutes",
+        "what": "Le délai de Replication Time Control, pour 99,9 % des objets."
+      },
+      {
+        "value": "7 jours",
+        "what": "La durée maximale d'une URL présignée ; 12 heures depuis la console."
+      },
+      {
+        "value": "99 %",
+        "what": "La baisse maximale des appels à KMS avec une S3 Bucket Key."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Site statique mondial",
+        "flow": [
+          "Route 53",
+          "CloudFront",
+          "OAC",
+          "S3 privé"
+        ],
+        "what": "Le bucket reste privé : seul CloudFront peut le lire. Tu gagnes le cache, le HTTPS et ton nom de domaine.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+      },
+      {
+        "name": "Envoi direct depuis le navigateur",
+        "flow": [
+          "Navigateur",
+          "API Gateway",
+          "Lambda",
+          "URL présignée",
+          "S3"
+        ],
+        "what": "Lambda ne donne qu'une URL temporaire. Le fichier part droit vers S3, sans traverser ni limiter ton serveur.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html"
+      },
+      {
+        "name": "Traiter un fichier dès son arrivée",
+        "flow": [
+          "S3",
+          "Notification",
+          "Lambda",
+          "Autre bucket S3"
+        ],
+        "what": "Le classique des miniatures. Écris dans un autre bucket, sinon la fonction se déclenche elle-même en boucle.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-tutorial.html"
+      }
+    ],
+    "intro": "Un stockage d'objets presque sans limite. Tout l'enjeu : choisir la bonne classe, contrôler l'accès et protéger les données."
   },
   "elb": {
     "intro": "Une seule porte d'entrée devant plusieurs serveurs. Un load balancer répartit le trafic, API Gateway gère en plus les clés, les limites et l'authentification.",
@@ -5132,7 +5153,6 @@
     ]
   },
   "rds": {
-    "intro": "Des bases SQL gérées par AWS. Multi-AZ protège d'une panne, les réplicas servent les lectures, Aurora pousse les deux plus loin.",
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
     "aws_faqs": [
       {
@@ -5144,89 +5164,6 @@
         "url": "https://aws.amazon.com/rds/aurora/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Lambda vers une base relationnelle",
-        "flow": [
-          "Lambda",
-          "RDS Proxy",
-          "Aurora"
-        ],
-        "what": "Des milliers de fonctions épuiseraient les connexions. Le proxy les partage et accélère la reprise après une bascule.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html"
-      },
-      {
-        "name": "Analyse sans charger la base",
-        "flow": [
-          "Aurora",
-          "Intégration zero-ETL",
-          "Redshift",
-          "Quick Sight"
-        ],
-        "what": "Les données arrivent dans Redshift presque en temps réel, sans pipeline à écrire. La production garde sa puissance.",
-        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
-      },
-      {
-        "name": "Base prête dans une autre Région",
-        "flow": [
-          "Aurora Région A",
-          "Aurora Global Database",
-          "Aurora Région B"
-        ],
-        "what": "La copie passe par le stockage, avec en général moins d'une seconde de retard. La Région B sert aussi les lectures locales.",
-        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "35 jours",
-        "what": "La durée maximale des sauvegardes automatiques. Zéro les désactive."
-      },
-      {
-        "value": "5 minutes",
-        "what": "L'intervalle d'envoi des journaux vers S3, donc la perte possible à la restauration."
-      },
-      {
-        "value": "60 à 120 s",
-        "what": "La bascule habituelle d'une instance RDS Multi-AZ."
-      },
-      {
-        "value": "Moins de 60 s",
-        "what": "La reprise habituelle d'Aurora s'il existe un réplica, souvent sous 30 secondes."
-      },
-      {
-        "value": "15",
-        "what": "Le maximum de réplicas Aurora par cluster."
-      },
-      {
-        "value": "6 copies, 3 AZ",
-        "what": "La réplication du stockage Aurora."
-      },
-      {
-        "value": "256 Tio",
-        "what": "La taille maximale d'un cluster Aurora ; 128 Tio sur les versions plus anciennes."
-      },
-      {
-        "value": "10 Régions",
-        "what": "Le maximum de Régions secondaires d'une Aurora Global Database."
-      },
-      {
-        "value": "Secondes / minutes",
-        "what": "Le RPO et le RTO habituels d'une Aurora Global Database."
-      },
-      {
-        "value": "0 à 384 ACU",
-        "what": "La plage de capacité d'Aurora serverless. Une ACU donne environ 2 Gio de mémoire."
-      },
-      {
-        "value": "72 heures",
-        "what": "La fenêtre maximale de retour en arrière avec Aurora Backtrack, pour MySQL."
-      },
-      {
-        "value": "15 minutes",
-        "what": "La durée du jeton de connexion IAM."
-      }
-    ],
     "objects": [
       {
         "group": "Instance et configuration",
@@ -5234,6 +5171,13 @@
         "what": "Le serveur de base de données géré.",
         "more": "AWS gère le système, les sauvegardes et les correctifs, tu gères le schéma et les requêtes. Pas d'accès au serveur : s'il en faut un, prends RDS Custom ou EC2. Changer la taille coupe la base un court moment. Une instance arrêtée redémarre seule après 7 jours, et son stockage reste facturé.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.DBInstance.html"
+      },
+      {
+        "group": "Instance et configuration",
+        "name": "RDS Capacity Reservation",
+        "what": "Garde de la place dans une AZ pour tes instances RDS, sans remise. Une Reserved Instance, elle, donne la remise.",
+        "more": "Créer, restaurer, agrandir ou démarrer une base peut échouer si AWS manque de place dans l'AZ. La réservation l'évite, mais seulement si tu la désignes dans ces opérations. Elle se paie au tarif On-Demand, même vide. Une réservation immédiate s'annule quand tu veux ; une réservation à date future impose une durée minimale. Usages : une migration, un lancement, un pic saisonnier. Sur EC2, l'équivalent est l'On-Demand Capacity Reservation.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/capacity-reservations.html"
       },
       {
         "group": "Instance et configuration",
@@ -5253,14 +5197,14 @@
         "group": "Instance et configuration",
         "name": "Option group",
         "what": "Des fonctions en plus pour certains moteurs, comme Oracle ou SQL Server. Le parameter group ne fait que régler l'existant.",
-        "more": "Exemples : le chiffrement TDE d'Oracle ou de SQL Server, la restauration native SQL Server depuis S3, le timezone d'Oracle. PostgreSQL n'en utilise pas : il a des extensions. Un snapshot avec une option persistante ou permanente, comme TDE, ne se partage pas avec un autre compte, sauf Timezone et OLS sur Oracle.",
+        "more": "Exemples : le chiffrement TDE d'Oracle ou de SQL Server, la sauvegarde et la restauration natives de SQL Server avec S3, le fuseau horaire d'Oracle. PostgreSQL, lui, ajoute des fonctions avec des extensions. Piège : certaines options sont permanentes, comme TDE sur Oracle. On ne peut plus les retirer, et une base restaurée doit garder un option group qui les contient.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithOptionGroups.html"
       },
       {
         "group": "Instance et configuration",
         "name": "Multi-AZ DB instance",
         "what": "Une copie synchrone dans une autre AZ, pour la bascule seulement : on ne la lit pas. Pour lire les copies, prends Multi-AZ DB cluster.",
-        "more": "Elle sert à la disponibilité, pas à la performance : la copie ne répond à aucune requête. En cas de panne, le nom DNS change de cible en 60 à 120 secondes et l'application se reconnecte, sans perte de données. Les sauvegardes sont prises sur la copie. Elle ne protège pas d'une Région perdue ni d'une table effacée.",
+        "more": "Elle sert à la disponibilité, pas à la performance : la copie ne répond à aucune requête. En cas de panne, le nom DNS change de cible en 60 à 120 secondes et l'application se reconnecte, sans perte de données. Les sauvegardes sont prises sur la copie, sans bloquer la base, sauf avec SQL Server, qui s'interrompt brièvement. Elle ne protège pas d'une Région perdue ni d'une table effacée.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
       },
       {
@@ -5274,7 +5218,7 @@
         "group": "Instance et configuration",
         "name": "Storage auto scaling",
         "what": "Agrandit le disque avant qu'il soit plein, jusqu'à un maximum.",
-        "more": "Il se déclenche quand il reste moins de 10 % d'espace pendant 5 minutes, sans coupure. Fixe un maximum raisonnable, pour éviter une facture surprise après une erreur. Le disque ne rétrécit jamais ensuite. Après un agrandissement, il faut attendre la fin de l'optimisation du disque, avec 4 modifications au plus par 24 heures : pour un gros chargement prévu, agrandis à la main avant.",
+        "more": "Il se déclenche quand il reste au plus 10 % d'espace pendant 5 minutes. Fixe un maximum raisonnable, pour éviter une facture surprise après une erreur. Un disque agrandi ne se réduit pas sur place ; un déploiement bleu/vert permet de passer à un disque plus petit. Après un agrandissement, il faut attendre la fin de l'optimisation du disque, avec 4 modifications au plus par 24 heures : pour un gros chargement prévu, agrandis à la main avant.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
       },
       {
@@ -5288,7 +5232,7 @@
         "group": "Instance et configuration",
         "name": "Read replica",
         "what": "Une copie asynchrone pour les lectures, même dans une autre Région. Elle ne bascule pas seule, à la différence de Multi-AZ : tu la promeus.",
-        "more": "Elle a sa propre adresse : l'application doit y envoyer ses lectures. Comme la copie est asynchrone, une lecture peut être un peu en retard. Elle peut être dans une autre Région, pour des lectures proches ou une reprise : on la promeut à la main. Ne la confonds pas avec une Multi-AZ DB instance, dont le secours prend le relais seul mais ne se lit pas.",
+        "more": "Elle ne sert que des lectures : à ton application d'y envoyer ses requêtes. Comme la copie est asynchrone, une lecture peut être un peu en retard. Elle peut être dans une autre Région, pour lire près des utilisateurs ou préparer une reprise : promue, elle devient une base autonome. Ne la confonds pas avec une Multi-AZ DB instance, dont le secours prend le relais seul mais ne se lit pas.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
       },
       {
@@ -5330,13 +5274,13 @@
         "group": "Aurora",
         "name": "Aurora serverless",
         "what": "Une capacité qui suit la charge, en ACU, mais un seul writer. Aurora DSQL, lui, écrit dans plusieurs Régions.",
-        "more": "Son ancien nom est Aurora Serverless v2. Il ajuste la capacité par petits pas, sans couper les connexions. Tu fixes un minimum et un maximum ; à 0, la base se met en pause quand personne ne l'utilise, avec un délai au réveil. Bon pour une charge variable ou des bases d'essai. Pour une charge stable, une instance provisionnée avec réservation coûte moins cher.",
+        "more": "Il ajuste la capacité par petits pas, sans couper les connexions. Tu fixes un minimum et un maximum. Avec un minimum à 0, la base se met en pause après au moins 5 minutes sans aucune connexion. La première connexion attend alors environ 15 secondes, ou 30 secondes et plus après 24 heures de pause. Avec RDS Proxy, qui garde des connexions ouvertes, la base ne se met pas en pause. Bon pour une charge variable, imprévisible, ou des bases d'essai. À l'examen : « pics soudains, on ne sait pas quelle taille choisir ».",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
       },
       {
         "group": "Aurora",
         "name": "Aurora Global Database",
-        "what": "Une seule Région écrit, les autres lisent avec environ 1 seconde de retard. Pour écrire partout, prends Aurora DSQL.",
+        "what": "Une seule Région écrit, les autres lisent avec en général moins d'une seconde de retard. Pour écrire dans deux ou trois Régions, prends Aurora DSQL.",
         "more": "Deux gestes à distinguer. Switchover : changement prévu, sans perte de données. Failover : urgence après une panne, avec une perte possible de l'ordre d'une seconde. La copie se fait par le stockage, sans charger la base. Une Région secondaire peut n'avoir aucune instance, pour payer moins. Avec write forwarding, elle transmet les écritures.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
       },
@@ -5344,14 +5288,14 @@
         "group": "Aurora",
         "name": "Aurora DSQL",
         "what": "Compatible PostgreSQL, sans serveur, écrit dans plusieurs Régions à la fois. Global Database n'écrit que dans une.",
-        "more": "Dans un cluster multi-Région, deux ou trois Régions acceptent lectures et écritures en même temps, avec une cohérence forte. Avec deux, une Région de plus, la witness, aide à garder les données sans servir de point d'accès. Aucun serveur ni bascule à gérer. Disponibilité annoncée : 99,99 % dans une Région, 99,999 % sur plusieurs. Compare : Aurora Global Database n'écrit que dans une Région, avec une copie légèrement en retard ailleurs.",
+        "more": "Dans un cluster multi-Région, deux ou trois Régions acceptent lectures et écritures en même temps, avec une cohérence forte. Avec deux, une Région de plus, la witness, garde le journal des écritures sans servir de point d'accès. Aucun serveur à gérer. Disponibilité annoncée : 99,99 % dans une Région, 99,999 % sur plusieurs. Compare : Aurora Global Database n'écrit que dans une Région.",
         "doc": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/what-is-aurora-dsql.html"
       },
       {
         "group": "Aurora",
         "name": "Aurora clone",
         "what": "Une copie séparée et rapide, pour tester : elle ne stocke que les pages modifiées. Backtrack, lui, change la base elle-même.",
-        "more": "Il est prêt en quelques minutes, même pour des dizaines de To, car il partage les pages avec l'original. Tu peux y écrire sans toucher à la production. Idéal pour des tests avec des données réelles. Il reste dans la même Région, mais peut aller dans un autre compte. Pour une autre Région, il faut un snapshot.",
+        "more": "Il est prêt en quelques minutes, même pour plusieurs To, car il partage les pages avec l'original. Tu peux y écrire sans toucher à la production. Idéal pour des tests avec des données réelles. Il reste dans la même Région, mais peut aller dans un autre compte. Pour une copie de test dans une autre Région, copie plutôt un snapshot, puis restaure-le.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html"
       },
       {
@@ -5405,9 +5349,16 @@
       },
       {
         "group": "Connexion et exploitation",
+        "name": "RDS Extended Support",
+        "what": "Garde en service une version majeure trop ancienne, contre un supplément. Pour ne plus payer, il faut passer à une version récente.",
+        "more": "Quand le support standard d'une version de MySQL ou PostgreSQL finit, RDS inscrit la base tout seul, et la facture monte. Cela dure 3 ans au plus. Ensuite, RDS tente lui-même la montée de version. Si tu désactives l'inscription, RDS met la base à niveau sans attendre ces 3 ans. La bonne réponse : prévoir la montée de version, par exemple avec un déploiement bleu/vert. En Multi-AZ, le secours paie aussi ce supplément.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support.html"
+      },
+      {
+        "group": "Connexion et exploitation",
         "name": "DB snapshot",
         "what": "Une sauvegarde manuelle, gardée jusqu'à sa suppression et partageable. Elle ne rend qu'un instant ; l'automatique va à la seconde près.",
-        "more": "Il survit à la suppression de la base, contrairement aux sauvegardes automatiques par défaut. Restaurer crée toujours une nouvelle instance, avec une nouvelle adresse. Pour chiffrer une base existante : restaure-le avec une clé KMS, ou passe par un déploiement bleu/vert pour limiter l'arrêt. S'il est chiffré, il faut une clé KMS gérée par toi pour le partager avec un autre compte.",
+        "more": "Tu choisis quand le prendre, et il reste jusqu'à ce que tu l'effaces. En supprimant une base, prends un dernier snapshot pour pouvoir y revenir. Restaurer crée toujours une nouvelle instance. Pour chiffrer une base existante : restaure le snapshot en choisissant le chiffrement, ou passe par un déploiement bleu/vert. Piège : un snapshot chiffré avec la clé KMS par défaut ne se partage pas ; il faut une clé à toi.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
       },
       {
@@ -5442,14 +5393,14 @@
         "group": "Connexion et exploitation",
         "name": "RDS Data API",
         "what": "Envoie du SQL à Aurora par HTTPS, sans connexion ouverte ni mot de passe dans le code.",
-        "more": "Le mot de passe reste dans Secrets Manager, et IAM dit qui peut appeler. Pratique pour Lambda ou AppSync : la fonction n'a pas besoin d'accès au VPC. RDS Proxy répond à un autre besoin : garder ton pilote de base habituel et partager peu de connexions entre beaucoup de clients. L'application doit être écrite pour la Data API : ce n'est pas un simple changement d'adresse.",
+        "more": "Le mot de passe reste dans Secrets Manager. Aucune connexion à garder ouverte : pratique pour Lambda ou AppSync. RDS Proxy répond à un autre besoin : l'application garde ses connexions habituelles, et le proxy en partage peu entre beaucoup de clients. Avec la Data API, il faut écrire l'application pour ces appels : ce n'est pas un simple changement d'adresse.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/data-api.html"
       },
       {
         "group": "Connexion et exploitation",
         "name": "Database Activity Streams",
-        "what": "Envoie en continu l'activité de la base Aurora dans Kinesis, pour l'audit.",
-        "more": "Le flux est toujours chiffré avec KMS. Firehose ou Lambda le lit ensuite, et un outil de sécurité peut alerter. La fonction est gratuite, mais Kinesis se paie. À choisir pour surveiller ce qui se passe dans la base, y compris de l'intérieur. Database Insights sert à la vitesse des requêtes, CloudTrail aux appels à l'API d'AWS.",
+        "what": "Envoie en continu l'activité d'une base Aurora, RDS for Oracle ou RDS for SQL Server dans Kinesis, pour l'audit.",
+        "more": "L'activité part presque en temps réel dans un flux Kinesis, toujours chiffré avec KMS. Firehose ou Lambda le lit ensuite, et un outil de conformité peut alerter. La fonction est gratuite, mais Kinesis se paie. À choisir pour surveiller aussi les administrateurs de la base. Database Insights sert à la vitesse des requêtes, CloudTrail aux appels à l'API d'AWS.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/DBActivityStreams.html"
       },
       {
@@ -5571,7 +5522,91 @@
         "q": "Comment envoyer les données vers Redshift sans ETL ?",
         "a": "Avec une intégration zero-ETL : les changements arrivent dans Redshift presque en temps réel."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "35 jours",
+        "what": "La durée maximale des sauvegardes automatiques. Zéro les désactive."
+      },
+      {
+        "value": "5 minutes",
+        "what": "L'intervalle d'envoi des journaux vers S3, donc la perte possible à la restauration."
+      },
+      {
+        "value": "60 à 120 s",
+        "what": "La bascule habituelle d'une instance RDS Multi-AZ."
+      },
+      {
+        "value": "Moins de 60 s",
+        "what": "La reprise habituelle d'Aurora s'il existe un réplica, souvent sous 30 secondes."
+      },
+      {
+        "value": "15",
+        "what": "Le maximum de réplicas Aurora par cluster."
+      },
+      {
+        "value": "6 copies, 3 AZ",
+        "what": "La réplication du stockage Aurora."
+      },
+      {
+        "value": "256 Tio",
+        "what": "La taille maximale d'un cluster Aurora ; 128 Tio sur les versions plus anciennes."
+      },
+      {
+        "value": "10 Régions",
+        "what": "Le maximum de Régions secondaires d'une Aurora Global Database."
+      },
+      {
+        "value": "Secondes / minutes",
+        "what": "Le RPO et le RTO habituels d'une Aurora Global Database."
+      },
+      {
+        "value": "0 à 384 ACU",
+        "what": "La plage de capacité d'Aurora serverless. Une ACU donne environ 2 Gio de mémoire."
+      },
+      {
+        "value": "72 heures",
+        "what": "La fenêtre maximale de retour en arrière avec Aurora Backtrack, pour MySQL."
+      },
+      {
+        "value": "15 minutes",
+        "what": "La durée du jeton de connexion IAM."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Lambda vers une base relationnelle",
+        "flow": [
+          "Lambda",
+          "RDS Proxy",
+          "Aurora"
+        ],
+        "what": "Des milliers de fonctions épuiseraient les connexions. Le proxy les partage et accélère la reprise après une bascule.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html"
+      },
+      {
+        "name": "Analyse sans charger la base",
+        "flow": [
+          "Aurora",
+          "Intégration zero-ETL",
+          "Redshift",
+          "Quick Sight"
+        ],
+        "what": "Les données arrivent dans Redshift presque en temps réel, sans pipeline à écrire. La production garde sa puissance.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
+      },
+      {
+        "name": "Base prête dans une autre Région",
+        "flow": [
+          "Aurora Région A",
+          "Aurora Global Database",
+          "Aurora Région B"
+        ],
+        "what": "La copie passe par le stockage, avec en général moins d'une seconde de retard. La Région B sert aussi les lectures locales.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+      }
+    ],
+    "intro": "Des bases SQL gérées par AWS. Multi-AZ protège d'une panne, les réplicas servent les lectures, Aurora pousse les deux plus loin."
   },
   "dynamodb": {
     "intro": "Des bases rapides pour des accès connus d'avance. DynamoDB s'organise autour de sa clé, et un cache réduit encore l'attente.",
