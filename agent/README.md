@@ -69,9 +69,19 @@ node agent/lot.mjs creer /tmp/lots --faq --service lambda --nombre 80 --par 40 -
 numéros des passages) et parfois `calcul` (un chiffre que la page écrit autrement : « six = 6 »). Garder les noms existants : la
 progression des élèves y est attachée.
 
-Mesuré sur Lambda, 75 textes : la relecture avec passages joints coûte environ 3 fois moins cher par texte qu'une relecture qui
-cherche ses preuves (3 400 contre 9 400 tokens d'entrée équivalents). Sur 15 textes relus des deux façons, l'ancienne a trouvé une nuance
+Mesuré sur Lambda, 75 textes : la relecture avec passages joints coûte environ 2 fois moins cher, seconde passe comprise (4 600
+contre 9 400 tokens d'entrée équivalents par texte). Sur 15 textes relus des deux façons, l'ancienne a trouvé une nuance
 de plus. Garder un échantillon relu à l'ancienne, et relire les corrections : 2 sur 9 étaient encore incomplètes.
+
+## Travailler à moindre coût
+
+1. **Une conversation neuve par service ou par lot de 40 questions.** Chaque échange relit tout l'historique : sur Lambda, dans une
+   longue conversation, cela a coûté plus cher que toute la relecture.
+2. **Cinq ou six échanges :** préparer le dossier ou le lot, écrire ou lancer les agents, contrôler, corriger en une fois, publier.
+   Grouper les commandes ; ne pas lire une page entière.
+3. **Recréer seulement les services faibles.** Ailleurs, relire avec preuves les textes notés sous 8. Priorité aux questions AWS.
+4. **Mesurer à la fin :** `node agent/cout.mjs 40`, avec le nombre de textes traités. Repère : 20 600 par texte pour Lambda, écriture,
+   création des outils et historique compris. Au-dessus, s'arrêter et comprendre pourquoi avant de continuer.
 
 ## Passer à Google Cloud
 
