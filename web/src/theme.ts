@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 export type Theme = 'auto' | 'light' | 'dark'
 
@@ -16,8 +16,8 @@ function apply() {
   const root = document.documentElement
   if (theme === 'auto') delete root.dataset.theme
   else root.dataset.theme = theme
-  // La barre du navigateur prend la couleur du fond, même contraire à celle de l'appareil.
-  const color = getComputedStyle(document.body).backgroundColor
+  // La barre du navigateur prend la couleur du haut de la page, même contraire à celle de l'appareil.
+  const color = getComputedStyle(document.querySelector('.wash') ?? document.body).backgroundColor
   for (const m of bars) m.content = color
   watchers.forEach((fn) => fn())
 }
@@ -43,3 +43,6 @@ export function setTheme(next: Theme) {
   apply()
 }
 export const useTheme = () => useSyncExternalStore(watch, () => theme)
+
+/** Une page qui commence par une bande de couleur la prolonge dans la barre du navigateur. */
+export const useWash = (ready = true) => useEffect(() => { apply(); return apply }, [ready])

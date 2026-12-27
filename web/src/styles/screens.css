@@ -1,14 +1,14 @@
 /* Accueil et connexion : le grand cercle d'abord */
 .home, .auth { min-height: 100svh; padding-block: calc(var(--s4) + env(safe-area-inset-top)) calc(var(--nav) + var(--s5)); }
-.home header { padding-bottom: var(--s2); }
+.home:not(.soon) > header { margin: calc(-1 * (var(--s4) + env(safe-area-inset-top))) 0 var(--s2); padding-block: calc(var(--s4) + env(safe-area-inset-top)) var(--s5); }
 .home header .between { align-items: center; }
 .home header .between + .between { font-size: var(--t-s); font-weight: 500; color: var(--soft); }
 .home header .between + .between > * { min-height: var(--tap); display: inline-flex; align-items: center; }
 .home:not(.soon) header > :is(h1, h1 + p) { text-align: center; }
-.home h1 { font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.02em; }
+.home h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }
 .home h1 + p { color: var(--soft); }
 .home .maru { width: min(100%, 17rem); margin: calc(-1 * var(--s3)) auto 0; }
-.degree { font-size: var(--t-4xl); line-height: 1; font-weight: 600; letter-spacing: -0.05em; }
+.degree { font-size: var(--t-4xl); line-height: 1; font-weight: 700; letter-spacing: -0.05em; }
 .degree small { font-size: 0.36em; font-weight: 500; letter-spacing: 0; margin-left: 0.1em; }
 .cols, .home-col { display: grid; gap: var(--s3); align-content: start; }
 .home::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
@@ -281,10 +281,10 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
   /* Le cercle reste à gauche pendant que le programme du jour défile à droite. */
   .home { padding-top: calc(var(--top) + var(--s5)); }
   .home:not(.soon) { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 28rem) minmax(0, 36rem) minmax(var(--gutter), 1fr); column-gap: var(--s6); }
-  .home:not(.soon) > header { position: sticky; top: calc(var(--top) + var(--s4)); align-self: start; }
+  .home:not(.soon) > header { position: sticky; top: calc(var(--top) + var(--s4)); align-self: start; margin: 0; padding: var(--s4) var(--s5) var(--s6); border-radius: var(--r-l); box-shadow: none; clip-path: none; }
   .home:not(.soon) > .cols { grid-column: 3; }
   .home h1 { font-size: var(--t-2xl); }
-  .home .maru { width: 26rem; margin-block: 0; }
+  .home .maru { width: 24rem; margin-block: 0; }
   .home .degree { font-size: var(--t-5xl); }
   /* Listes sur deux colonnes. */
   .page:has(+ .tabs) :is(.objects, .numbers, .list:has(> .faq), .list:has(.excerpt)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); align-items: start; }

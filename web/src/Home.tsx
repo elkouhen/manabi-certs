@@ -6,6 +6,7 @@ import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
 import { nextMove, STAGES } from './Next'
+import { useWash } from './theme'
 import { Retry } from './Retry'
 import { level, Maru, readyTitle, Ring } from './Ring'
 import { locale, percent, t } from './lang'
@@ -15,6 +16,7 @@ const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
 
 export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const { data, error, reload } = useLoad<Dashboard>('dashboard')
+  useWash(!!data)
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="home" aria-busy="true" />
 
@@ -24,7 +26,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const begun = data.domains.some((d) => d.seen > 0)
   return (
     <main className="home">
-      <header>
+      <header className="wash">
         <p className="between"><span className="brand">Manabi</span><CertSwitch /></p>
         <p className="between">
           <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Icon } from './Icon'
 import { Maru } from './Ring'
+import { useWash } from './theme'
 
 /** Part acquise, de 0 à 100. Le chiffre est toujours écrit à côté : la jauge est muette. */
 export function Meter({ value }: { value: number }) {
@@ -25,8 +26,9 @@ export function LinkRow({ to, title, note, children, alone }: { to: string; titl
 /** Tête d'une page qui parle d'une chose mesurée : `value` (0 à 100) ferme le cercle, `from` son point de départ. */
 export function Head({ value, from, title, back, turn, children }: { value: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  useWash()
   return (<>
-    <header className="head">
+    <header className="head wash">
       {back && <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>}
       {turn}
       <div><h1 ref={heading}>{title}</h1>{children}</div>

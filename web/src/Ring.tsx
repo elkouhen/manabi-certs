@@ -13,7 +13,7 @@ export function Maru({ value, from = value, children }: { value: number; from?: 
     const frame = requestAnimationFrame(() => setShown(clamp(value)))
     return () => cancelAnimationFrame(frame)
   }, [value])
-  // Un tout petit trait se pose du bout du pinceau : à pleine largeur, il ferait une tache.
+  // Un tout petit trait se pose du bout du pinceau, sans poils : à pleine largeur, il ferait une tache.
   const press = Math.min(1, 0.3 + shown / 12)
   return (
     <span className="maru">
@@ -22,9 +22,9 @@ export function Maru({ value, from = value, children }: { value: number; from?: 
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
           <feDisplacementMap in="SourceGraphic" scale="7" />
         </filter>
-        <circle className="rest" cx="130" cy="130" r="100" />
+        <circle className="rest" cx="130" cy="130" r="100" filter={`url(#${brush})`} />
         <g filter={`url(#${brush})`} opacity={shown ? 1 : 0}>
-          {HAIRS.map(([off, r, width, length, turn, opacity]) => (
+          {HAIRS.slice(0, shown < 6 ? 1 : HAIRS.length).map(([off, r, width, length, turn, opacity]) => (
             <circle key={r} cx={130 + off} cy={130 - off} r={r} pathLength="100" strokeWidth={width * press} opacity={opacity}
               strokeDasharray={`${shown * length} 200`} transform={`rotate(${turn - 94} 130 130)`} />
           ))}
@@ -39,8 +39,9 @@ export function Maru({ value, from = value, children }: { value: number; from?: 
 export function Ring({ value }: { value: number }) {
   const part = clamp(value)
   return (
-    <svg className="ring" viewBox="0 0 28 28" aria-hidden="true">
+    <svg className={part === 100 ? 'ring full' : 'ring'} viewBox="0 0 28 28" aria-hidden="true">
       <circle className="rest" cx="14" cy="14" r="11" />
+      {part === 100 && <path d="M8.5 14.5l3.8 3.8 7.2-8" />}
       {part > 0 && <circle cx="14" cy="14" r="11" pathLength="100" strokeDasharray={`${part} 200`} transform="rotate(-90 14 14)" />}
     </svg>
   )

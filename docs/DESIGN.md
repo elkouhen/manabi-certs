@@ -36,6 +36,7 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 | `gestures.ts` | Suivre un doigt sur un axe |
 | `Sheet.tsx` | La feuille : retour, appui à côté, tirer vers le bas |
 | `hooks.ts` | Dernière version connue des pages de lecture, affichée tout de suite puis mise à jour |
+| `.wash` | Bande de couleur en haut d'une page, pêche pour AWS, bleue pour Google Cloud ; en thème sombre, bleu nuit pour les deux, jamais marron ; `useWash` la prolonge dans la barre du navigateur |
 | `Ring.tsx` | `Maru` (grand cercle), `Ring` (petit cercle), les mots qui vont avec la part acquise |
 | `ui.tsx` | `Head`, `Meter`, `Scale`, `LinkRow` |
 

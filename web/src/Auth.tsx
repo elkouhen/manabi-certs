@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { authError, supabase } from './api'
 import { LangPicker } from './LangPicker'
 import { Maru } from './Ring'
+import { useWash } from './theme'
 import { t } from './lang'
 
 const FAILED = t('Connexion impossible. Vérifie ton réseau, puis réessaie.', 'Could not sign in. Check your network, then try again.')
@@ -14,6 +15,7 @@ function explain(reason: string | null): string | null {
 }
 
 export function Auth() {
+  useWash()
   const [error, setError] = useState(() => explain(authError))
   const [busy, setBusy] = useState(false)
 
@@ -38,7 +40,7 @@ export function Auth() {
   }
 
   return (
-    <main className="auth">
+    <main className="auth wash">
       <header>
         <Maru value={88} from={0} />
         <h1>Manabi</h1>

@@ -6,19 +6,27 @@
 .maru svg { width: 100%; height: 100%; overflow: visible; }
 .maru circle, .ring circle { fill: none; stroke: var(--action); stroke-linecap: round; }
 .maru circle { transition: stroke-dasharray 0.9s 0.15s ease-out; }
-.maru .rest { stroke: var(--track); stroke-width: 2; }
+.maru .rest { stroke: var(--rest); stroke-width: 15; opacity: 0.16; }
 .ring { width: 1.75rem; height: 1.75rem; flex: none; }
 .ring circle { stroke-width: 4.5; }
+.ring path { fill: none; stroke: var(--on-action); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ring.full circle:last-child { stroke-width: 3; }
+.ring.full .rest { fill: var(--action); }
 .ring .rest { stroke: var(--track); stroke-width: 3; }
 
+/* Bande de couleur : elle touche les deux bords et le haut de l'écran, sans élargir la page. */
+.wash { --soft: var(--on-wash); background: var(--wash); }
+:is(.head, header).wash { box-shadow: 0 0 0 100vmax var(--wash); clip-path: inset(0 -100vmax); }
+.wash .cert { background: var(--surface); color: var(--ink); }
+.head + .compact { background: var(--wash); }
+
 /* En tête d'une page qui parle d'une chose mesurée : le titre, et son cercle à droite. */
-.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s4); margin-bottom: var(--s2); }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s4); margin: calc(-1 * (var(--s5) + env(safe-area-inset-top))) 0 var(--s3); padding-block: calc(var(--s5) + env(safe-area-inset-top)) var(--s5); }
 .head > .back { grid-column: 1; }
 .head > .turn { grid-column: 2; grid-row: 1; }
 .head > div:not(.turn) { grid-column: 1; display: grid; gap: var(--s2); }
 .head > .maru { grid-column: 2; width: 5.5rem; margin-right: calc(-1 * var(--s2)); }
 .head > .turn ~ .maru, .head > .back ~ .maru { grid-row: 2; }
-.head .rest { stroke-width: 5; }
 .turn { justify-self: end; align-self: start; display: flex; gap: var(--s2); margin-right: calc(-1 * var(--s3)); }
 .turn a { width: var(--tap); height: var(--tap); display: grid; place-content: center; color: inherit; border-radius: 50%; }
 .figure { display: block; font-size: var(--t-3xl); line-height: 1.1; font-weight: 600; letter-spacing: -0.04em; }
@@ -48,6 +56,8 @@
 /* Jauge : un compte dans une liste. */
 .meter { display: block; height: 0.375rem; overflow: hidden; border-radius: var(--r-full); background: var(--track); }
 .meter i { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width 0.7s ease-out; }
+
+@keyframes veil { from { opacity: 0; } to { opacity: 1; } }
 
 /* Boutons */
 .primary, .secondary { min-height: var(--control); padding: var(--s3) var(--s5); border-radius: var(--r-full); font-weight: 600; width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--s4); text-decoration: none; transition: transform var(--press), filter var(--press); }
@@ -141,9 +151,15 @@
 @media (min-width: 60rem) {
   .grab, .compact { display: none; }
   .sheet { margin: auto; padding: var(--s5); border-radius: var(--r-l); }
+  .head { margin-top: calc(-1 * (var(--top) + var(--s6))); padding-top: calc(var(--top) + var(--s6)); }
   .head > .maru { width: 9rem; }
   /* Ce qui défile s'efface sous la barre. */
   .page:has(+ .tabs)::after, main.home::after { content: ''; position: fixed; z-index: 2; inset: 0 0 auto; height: calc(var(--top) + var(--s2)); background: linear-gradient(var(--bg) 80%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; mask-image: none; -webkit-mask-image: none; pointer-events: none; }
+  /* Sur une bande de couleur, rien à effacer tant qu'elle est derrière la barre. */
+  .page:has(> .head)::after { opacity: 0; }
+  @supports (animation-timeline: scroll()) {
+    .page:has(> .head)::after { animation: veil linear both; animation-timeline: scroll(); animation-range: 8rem 12rem; }
+  }
   /* La même barre de verre que sur mobile, en haut : le nom, les onglets au centre, la certification. */
   .tabs { inset: var(--s3) max(var(--gutter), (100% - 68rem) / 2) auto; padding: var(--s2); border-radius: var(--r-full); background: var(--bar-glass); -webkit-backdrop-filter: blur(1.5rem) saturate(1.6); backdrop-filter: blur(1.5rem) saturate(1.6); box-shadow: var(--lift), var(--rim); display: grid; grid-template-columns: 1fr repeat(5, var(--tab)) 1fr; align-items: center; }
   .tabs::before { top: var(--s2); left: calc(50% - 2.5 * var(--tab)); height: var(--tap); width: var(--tab); background: var(--sunken); }
