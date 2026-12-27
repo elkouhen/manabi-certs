@@ -155,8 +155,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 | Questions d'entraînement | 300 (87, 72, 44, 42 et 55 par domaine) | 120 (30, 22, 20, 18, 16 et 14 par domaine) |
 | Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
 | Sujets | 31 | 18 |
-| Réponses de FAQ | 700 | 362 |
-| Ressources à connaître | 938 | 390 |
+| Réponses de FAQ | 702 | 363 |
+| Ressources à connaître | 977 | 414 |
 | Chiffres à connaître | 266 | 99 |
 | Architectures de référence | 94 | 56 |
 
@@ -179,7 +179,10 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 3. **Écrire court.** 170 signes au plus pour une ressource, 220 pour une réponse. Le détail, le piège ou l'indice d'examen va
    dans « En savoir plus ».
 4. **Partir de la documentation du fournisseur.** Une fiche Google Cloud ne se déduit jamais d'AWS.
-5. **Améliorer avec l'usage.** Les drapeaux de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
+5. **Chercher les oublis.** Le sommaire des guides officiels est comparé au contenu de chaque sujet, puis trié : seuls les
+   concepts utiles à l'examen sont ajoutés, et un service fermé aux nouveaux clients est écarté. Fait pour AWS en décembre
+   2026. Pour Google Cloud, la recherche est partie d'une liste de concepts, pas encore des sommaires officiels.
+6. **Améliorer avec l'usage.** Les drapeaux de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
 
 ### 7.2 Comment le contenu est vérifié
 

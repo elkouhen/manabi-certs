@@ -148,6 +148,13 @@
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
       },
       {
+        "group": "Identités",
+        "name": "Centralized root access",
+        "what": "Retire les identifiants root des comptes membres, et les gère depuis un seul endroit.",
+        "more": "Depuis le compte de gestion ou un administrateur délégué, tu supprimes le mot de passe, les clés et le MFA du root des comptes membres. Les nouveaux comptes naissent sans identifiants root. Quelques tâches root restent possibles depuis ce point central. Une SCP interdit des actions au root ; ici, il ne peut même plus se connecter.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html"
+      },
+      {
         "group": "Politiques",
         "name": "Trust policy",
         "what": "Dit qui peut prendre le rôle. Ce que le rôle peut faire ensuite vient de sa politique d'identité.",
@@ -300,6 +307,20 @@
         "what": "L'autorité de certification reconnue pour des serveurs hors AWS.",
         "more": "Tu y déclares ton autorité de certification : AWS Private CA ou la tienne. Un serveur hors d'AWS présente un certificat X.509 émis par elle, et reçoit des credentials temporaires. Un profil dit quels rôles il peut prendre. À choisir pour des serveurs sur site qui ont déjà des certificats et utilisent encore des clés d'accès.",
         "doc": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+      },
+      {
+        "group": "Accès des clients et des applications",
+        "name": "Cognito managed login",
+        "what": "Des pages de connexion toutes prêtes pour ton application : inscription, connexion, mot de passe.",
+        "more": "Tu leur donnes un domaine, celui de Cognito ou le tien, et tes couleurs. Elles gèrent aussi la connexion par Google, Apple, Facebook ou une entreprise en SAML ou OIDC. L'application reçoit des jetons OAuth 2.0. Tu n'as pas d'écran à coder. Pour dessiner tout le parcours toi-même, appelle l'API de Cognito depuis tes pages.",
+        "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html"
+      },
+      {
+        "group": "Accès des clients et des applications",
+        "name": "Cognito Lambda trigger",
+        "what": "Une fonction Lambda appelée par Cognito à une étape : inscription, connexion ou création du jeton.",
+        "more": "Trois usages : refuser une inscription, ajouter une information au jeton, ou reprendre un utilisateur de l'ancien annuaire à sa première connexion. La fonction doit répondre en 5 secondes. À l'examen, « déplacer les comptes peu à peu, sans que les utilisateurs changent de mot de passe » désigne le déclencheur de migration.",
+        "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html"
       },
       {
         "group": "Analyse",
@@ -694,6 +715,20 @@
         "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html"
       },
       {
+        "group": "Control Tower",
+        "name": "Customizations for AWS Control Tower (CfCT)",
+        "what": "Pose tes modèles CloudFormation, tes SCP et tes RCP dans chaque compte créé par Control Tower.",
+        "more": "Un compte sort d'Account Factory : le déploiement de tes rôles et réseaux part tout seul. Tu vises des comptes ou des OU. À choisir si l'équipe écrit du CloudFormation ; avec Terraform, prends AFT. Un StackSet seul déploie aussi partout, mais ne suit pas les étapes de Control Tower. Pour un cadre très réglementé, regarde Landing Zone Accelerator.",
+        "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/cfct-overview.html"
+      },
+      {
+        "group": "Control Tower",
+        "name": "Landing Zone Accelerator (LZA)",
+        "what": "Un projet open source d'AWS qui règle plus de 35 services, pour un secteur très réglementé.",
+        "more": "Il met en place la sécurité, le réseau et les comptes sans que tu écrives de code. AWS conseille de garder Control Tower comme base et d'ajouter LZA par-dessus. À l'examen, pense à lui pour la santé, la finance ou le secteur public, avec beaucoup d'exigences de conformité. Pour quelques rôles et règles de plus par compte, CfCT suffit.",
+        "doc": "https://docs.aws.amazon.com/solutions/latest/landing-zone-accelerator-on-aws/solution-overview.html"
+      },
+      {
         "group": "Partage et self-service",
         "name": "AWS RAM resource share",
         "what": "Le partage d'une ressource entre comptes, comme un sous-réseau.",
@@ -727,6 +762,13 @@
         "what": "Demande les mêmes quotas pour chaque nouveau compte.",
         "more": "Les quotas sont propres à chaque compte et, le plus souvent, à chaque Région (ceux d'IAM valent pour tout le compte) : un compte neuf repart des valeurs par défaut. Ce modèle envoie automatiquement jusqu'à 10 demandes d'augmentation à la création d'un compte de l'organisation. Il ne s'applique pas aux comptes déjà créés. Pour être prévenu avant la limite, ajoute une alarme CloudWatch.",
         "doc": "https://docs.aws.amazon.com/servicequotas/latest/userguide/organization-templates.html"
+      },
+      {
+        "group": "Partage et self-service",
+        "name": "Private Marketplace",
+        "what": "Limite les achats sur AWS Marketplace à une liste de produits approuvés.",
+        "more": "Tu peux donner une liste différente à l'organisation, à une OU ou à un compte. Un utilisateur peut demander un produit absent ; l'administrateur accepte ou refuse. À ne pas confondre avec Service Catalog, qui propose tes propres modèles prêts à déployer. À l'examen : « seuls les logiciels tiers validés par la sécurité peuvent être achetés ».",
+        "doc": "https://docs.aws.amazon.com/marketplace/latest/buyerguide/private-marketplace-current.html"
       }
     ],
     "items": [
@@ -1543,6 +1585,34 @@
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
       },
       {
+        "group": "Auto Scaling",
+        "name": "Termination policy",
+        "what": "L'ordre dans lequel Auto Scaling choisit les instances à arrêter quand le groupe rétrécit.",
+        "more": "Auto Scaling cherche d'abord l'équilibre entre les AZ, puis applique la règle. Par défaut, il vise les instances dont la configuration est la plus ancienne. Tu peux viser la plus vieille, la plus récente, ou écrire ton choix dans une fonction Lambda. La termination policy dit qui part en premier ; scale-in protection empêche une instance de partir.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html"
+      },
+      {
+        "group": "Auto Scaling",
+        "name": "Scale-in protection",
+        "what": "Empêche Auto Scaling d'arrêter une instance précise quand le groupe rétrécit.",
+        "more": "Une instance traite une longue tâche : elle se protège au début, puis retire la protection à la fin. La protection ne couvre que la réduction du groupe. Elle n'empêche ni le remplacement d'une instance en panne, ni une interruption Spot, ni un arrêt à la main. Pour avoir seulement le temps de copier des logs, un lifecycle hook suffit.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html"
+      },
+      {
+        "group": "Auto Scaling",
+        "name": "Maximum instance lifetime",
+        "what": "Remplace chaque instance après une durée fixée, d'un jour au minimum.",
+        "more": "Répond à une règle de sécurité du type « aucun serveur de plus de 30 jours ». Les nouvelles instances prennent le launch template actuel, donc la nouvelle AMI si tu l'as changée. Le remplacement se fait tout seul, au fil du temps. Pour déployer une nouvelle AMI maintenant, lance plutôt un instance refresh.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html"
+      },
+      {
+        "group": "Auto Scaling",
+        "name": "Capacity Rebalancing",
+        "what": "Remplace une instance Spot dès qu'elle risque d'être reprise, au lieu d'attendre sa perte.",
+        "more": "EC2 signale le risque. Auto Scaling lance une autre instance, attend qu'elle soit en bonne santé, puis arrête l'ancienne. Sans cette option, il ne réagit qu'après l'interruption. Donne plusieurs types d'instances et plusieurs AZ au groupe, pour qu'il trouve de la place. L'application doit tout de même supporter un arrêt : le remplacement à temps n'est pas garanti.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html"
+      },
+      {
         "group": "Réseau et placement",
         "name": "Elastic network interface (ENI)",
         "what": "La carte réseau ordinaire, avec IP, MAC et security groups. Elle peut passer d'une instance à une autre de la même AZ.",
@@ -1653,6 +1723,13 @@
         "what": "La capacité EC2 ou Fargate qu'AWS Batch ajuste pour traiter une file de jobs.",
         "more": "Les jobs attendent dans une file, et Batch lance juste la capacité utile, avec Spot si tu veux payer moins. Il n'a pas la limite de durée de Lambda, et gère les dépendances entre jobs. À choisir pour du calcul par lots de plusieurs heures. Batch est gratuit : on paie les instances ou Fargate. Mets 0 comme minimum de vCPU pour ne rien payer au repos.",
         "doc": "https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html"
+      },
+      {
+        "group": "Capacité et matériel",
+        "name": "AWS Parallel Computing Service (PCS)",
+        "what": "Un cluster de calcul scientifique géré par AWS et piloté avec Slurm.",
+        "more": "Pour une équipe qui a déjà des scripts Slurm et veut les garder : simulation, génomique, météo. ParallelCluster fait un travail proche, mais c'est un outil open source que tu exploites toi-même ; AWS conseille désormais PCS. AWS Batch convient à des tâches en conteneurs, sans Slurm. Ajoute EFA et un cluster placement group si les machines se parlent beaucoup.",
+        "doc": "https://docs.aws.amazon.com/pcs/latest/userguide/what-is-service.html"
       }
     ],
     "items": [
@@ -2123,6 +2200,27 @@
         "what": "Un bucket qui stocke et interroge des vecteurs à faible coût.",
         "more": "Il contient des index de vecteurs, sans serveur à payer au repos. Bedrock Knowledge Bases peut s'en servir. Il convient à de gros volumes interrogés de temps en temps, quand une réponse sous la seconde suffit. Pour des recherches très fréquentes, en quelques millisecondes, OpenSearch reste meilleur.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
+      },
+      {
+        "group": "Exploitation",
+        "name": "Strong consistency",
+        "what": "Un objet écrit, remplacé ou supprimé se voit tout de suite dans les lectures et les listes.",
+        "more": "Plus besoin d'attendre, ni de tenir une liste à part dans DynamoDB pour savoir si le fichier est là. Cela vaut dans toutes les Régions, sans réglage ni coût. Deux écritures au même moment sur la même clé : la dernière l'emporte, car S3 ne verrouille pas l'objet. La copie vers un autre bucket par réplication reste, elle, asynchrone.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+      },
+      {
+        "group": "Exploitation",
+        "name": "Byte-range fetch",
+        "what": "Lit une seule partie d'un objet, ou plusieurs parties en parallèle pour aller plus vite.",
+        "more": "Le client demande une plage d'octets avec l'en-tête Range. Deux usages : lire juste le début d'un gros fichier, ou le télécharger en morceaux par plusieurs connexions. Si un morceau échoue, on ne reprend que lui. C'est le pendant, en lecture, de multipart upload, qui sert à l'envoi. Transfer Acceleration aide contre la distance, pas contre la taille.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html"
+      },
+      {
+        "group": "Exploitation",
+        "name": "Mountpoint for Amazon S3",
+        "what": "Montre un bucket comme un dossier sur ta machine, surtout pour lire de gros volumes.",
+        "more": "C'est un client open source à installer sur la machine. Les programmes ouvrent des fichiers, et Mountpoint appelle S3. Il crée de nouveaux fichiers, mais ne modifie pas un fichier existant et ne gère ni verrous ni liens symboliques. Bon pour entraîner un modèle ou lire un data lake. Pour un vrai système de fichiers partagé, avec des modifications, prends EFS ou FSx.",
+        "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mountpoint.html"
       }
     ],
     "items": [
@@ -3283,6 +3381,27 @@
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html"
       },
       {
+        "group": "Distribution et cache",
+        "name": "Price class",
+        "what": "Le choix des zones du monde servies : moins de zones, moins cher, mais plus loin de certains visiteurs.",
+        "more": "Par défaut, CloudFront utilise tous ses emplacements, pour la meilleure vitesse partout. Une classe réduite écarte les zones les plus chères. Leurs visiteurs voient toujours le site, servi d'un emplacement plus lointain. À ne pas confondre avec geo restriction, qui bloque des pays. À l'examen : « clients en Europe et en Amérique du Nord, baisser le coût ».",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesGeneral.html"
+      },
+      {
+        "group": "Distribution et cache",
+        "name": "Real-time access logs",
+        "what": "Les requêtes des visiteurs arrivent en quelques secondes dans Kinesis Data Streams.",
+        "more": "Tu choisis les champs, la part des requêtes à garder et les chemins concernés. Firehose ou ton propre programme les lit ensuite, pour une alerte ou un tableau de bord. Les logs standard suffisent pour un audit ou une analyse du lendemain, sans flux Kinesis à payer. À l'examen, « réagir dans les secondes à une hausse d'erreurs » désigne les logs en temps réel.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html"
+      },
+      {
+        "group": "Distribution et cache",
+        "name": "Amplify Hosting",
+        "what": "Publie un site web depuis Git ou S3, avec HTTPS et CDN, sans distribution CloudFront à régler.",
+        "more": "Chaque envoi de code peut construire le site et en montrer un aperçu avant la mise en production. Amplify sert des pages statiques, et aussi des pages rendues par un serveur, comme avec Next.js. Choisis-le pour une équipe web qui veut aller vite. Garde S3 et CloudFront si tu veux régler toi-même le cache, les origines et les règles.",
+        "doc": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
+      },
+      {
         "group": "Accès au contenu",
         "name": "Origin Access Control (OAC)",
         "what": "Réserve un bucket S3 à CloudFront, en signant les requêtes. VPC origin fait la même chose pour un load balancer ou une instance privés.",
@@ -3545,6 +3664,11 @@
         "part": "choisir",
         "q": "SNI ou IP dédiée pour le HTTPS ?",
         "a": "SNI, conseillé et sans supplément, pour tous les clients depuis 2010 environ. IP dédiée, seulement pour de très vieux clients, avec un coût mensuel en plus."
+      },
+      {
+        "part": "choisir",
+        "q": "Où publier un site web ?",
+        "a": "Amplify Hosting : le plus rapide, depuis Git. S3 et CloudFront : pages statiques, réglages à la main. Lambda Web Functions : serveur Node.js ou Python. Conteneurs et ALB : application déjà en conteneur."
       }
     ]
   },
@@ -4297,6 +4421,13 @@
         "doc": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-rules.html"
       },
       {
+        "group": "VPN",
+        "name": "VPN CloudHub",
+        "what": "Relie plusieurs sites entre eux par VPN, à travers une même virtual private gateway.",
+        "more": "Chaque site ouvre son VPN avec BGP et son propre ASN, puis annonce ses adresses. AWS transmet entre les sites, même sans VPC. Les plages d'adresses ne doivent pas se chevaucher. C'est peu coûteux, y compris comme secours. Un Transit Gateway convient mieux s'il y a aussi beaucoup de VPC ; SiteLink relie des sites en Direct Connect.",
+        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPN_CloudHub.html"
+      },
+      {
         "group": "AWS chez toi ou près de toi",
         "name": "Outposts rack",
         "what": "Une baie AWS chez toi, reliée à une Région, pour un centre de données. Outposts server suffit à un petit site.",
@@ -4664,6 +4795,13 @@
         "what": "Copie le système de fichiers vers une autre Région ou une autre AZ.",
         "more": "La copie est automatique, avec un RPO de quelques minutes en général. La destination est en lecture seule : pour basculer, tu supprimes la réplication et elle devient modifiable. On peut ensuite répliquer dans l'autre sens pour revenir. Elle copie aussi les erreurs : garde AWS Backup pour revenir à une date.",
         "doc": "https://docs.aws.amazon.com/efs/latest/ug/efs-replication.html"
+      },
+      {
+        "group": "EFS",
+        "name": "EFS throughput mode",
+        "what": "Elastic suit la demande, Provisioned fixe un débit, Bursting dépend de la taille stockée.",
+        "more": "Elastic est le choix par défaut et convient à un trafic irrégulier : tu paies ce que tu lis et écris. Provisioned convient à un débit connu et régulier. Bursting gagne des crédits selon la taille : un petit système de fichiers très sollicité les épuise, puis ralentit. À l'examen, « peu de données, EFS lent, plus de crédits » se règle avec Elastic ou Provisioned.",
+        "doc": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
       },
       {
         "group": "FSx",
@@ -5112,6 +5250,13 @@
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html"
       },
       {
+        "group": "Aurora",
+        "name": "Aurora I/O-Optimized",
+        "what": "Un tarif sans frais de lecture ni d'écriture, contre des instances et un stockage plus chers.",
+        "more": "Avec Aurora Standard, chaque lecture ou écriture sur le stockage se paie. Quand ces frais atteignent 25 % de la facture Aurora, I/O-Optimized peut coûter moins cher. La facture devient aussi plus prévisible. C'est un réglage du cluster, pas un autre moteur. Pour une base peu sollicitée, garde Standard.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html"
+      },
+      {
         "group": "Connexion et exploitation",
         "name": "RDS Proxy",
         "what": "Il partage les connexions et accélère la bascule. Très utile avec Lambda.",
@@ -5166,6 +5311,27 @@
         "what": "Copie en continu les données vers Redshift, sans pipeline à écrire.",
         "more": "Les commandes apparaissent dans Redshift en quelques secondes ou minutes, et les rapports ne chargent plus la base de production. Il n'y a ni job Glue ni tâche DMS à garder. On peut choisir les tables. Les données arrivent telles quelles : les transformations se font ensuite dans Redshift. DynamoDB et Aurora en ont une aussi.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.html"
+      },
+      {
+        "group": "Connexion et exploitation",
+        "name": "RDS Data API",
+        "what": "Envoie du SQL à Aurora par HTTPS, sans connexion ouverte ni mot de passe dans le code.",
+        "more": "Le mot de passe reste dans Secrets Manager, et IAM dit qui peut appeler. Pratique pour Lambda ou AppSync : la fonction n'a pas besoin d'accès au VPC. RDS Proxy répond à un autre besoin : garder ton pilote de base habituel et partager peu de connexions entre beaucoup de clients. L'application doit être écrite pour la Data API : ce n'est pas un simple changement d'adresse.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/data-api.html"
+      },
+      {
+        "group": "Connexion et exploitation",
+        "name": "Database Activity Streams",
+        "what": "Envoie en continu l'activité de la base Aurora dans Kinesis, pour l'audit.",
+        "more": "Le flux est toujours chiffré avec KMS. Firehose ou Lambda le lit ensuite, et un outil de sécurité peut alerter. La fonction est gratuite, mais Kinesis se paie. À choisir pour surveiller ce qui se passe dans la base, y compris de l'intérieur. Database Insights sert à la vitesse des requêtes, CloudTrail aux appels à l'API d'AWS.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/DBActivityStreams.html"
+      },
+      {
+        "group": "Connexion et exploitation",
+        "name": "Snapshot export to S3",
+        "what": "Copie les données d'un snapshot dans S3 au format Parquet, pour les analyser ailleurs.",
+        "more": "L'export tourne en arrière-plan et ne ralentit pas la base. Athena ou Redshift Spectrum lit ensuite les fichiers. Tu peux n'exporter que certaines tables. Piège : on ne restaure pas une base depuis cet export, donc garde le snapshot. Pour des données fraîches en continu dans Redshift, regarde plutôt une zero-ETL integration.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html"
       }
     ],
     "items": [
@@ -5433,6 +5599,13 @@
         "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
       },
       {
+        "group": "Clés et index",
+        "name": "Single-table design",
+        "what": "Range plusieurs types de données dans une même table, pour les lire en une seule requête.",
+        "more": "Un client et ses commandes partagent la même partition key, avec des sort keys différentes. Une Query ramène tout, sans jointure. Il faut connaître les lectures à l'avance, et c'est plus dur à apprendre. La sauvegarde prend toute la table. Des tables séparées restent plus simples quand les données se lisent chacune de leur côté.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/data-modeling-foundations.html"
+      },
+      {
         "group": "Capacité et lecture",
         "name": "On-demand mode",
         "what": "Paiement à la requête, sans rien prévoir : trafic nouveau ou irrégulier. Pour une charge stable, provisioned coûte souvent moins.",
@@ -5536,6 +5709,20 @@
         "what": "Donne accès à la table à un autre compte, sans changer de rôle.",
         "more": "Avant, l'autre compte devait assumer un rôle chez toi. Maintenant, la table cite directement le rôle étranger, et il garde ses propres droits. Pratique pour une fonction Lambda d'un autre compte. Elle s'applique aussi aux streams. Block Public Access refuse une politique qui ouvrirait à tous. L'appelant doit aussi avoir le droit de son côté.",
         "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/access-control-resource-based.html"
+      },
+      {
+        "group": "Protection et partage",
+        "name": "Encryption at rest",
+        "what": "Toujours actif : tu choisis seulement qui gère la clé KMS.",
+        "more": "Par défaut, la clé appartient à DynamoDB, sans frais. Avec la clé gérée par AWS, tu la vois dans ton compte. Avec une customer managed key, tu contrôles la politique et tu peux couper la clé, contre des frais KMS. Les index, les flux et les sauvegardes sont couverts. À l'examen, « l'équipe sécurité doit pouvoir désactiver la clé » désigne la customer managed key.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/EncryptionAtRest.html"
+      },
+      {
+        "group": "Protection et partage",
+        "name": "Import from S3",
+        "what": "Crée une nouvelle table à partir de fichiers dans S3, sans consommer de capacité d'écriture.",
+        "more": "Formats acceptés : CSV, DynamoDB JSON et Ion. Le prix dépend de la taille des données non compressées. L'import crée toujours une table : il n'ajoute rien à une table existante. Le bucket peut appartenir à un autre compte. C'est le pendant d'Export to S3. Pour une base qui reçoit encore des écritures pendant la migration, prends DMS.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataImport.HowItWorks.html"
       },
       {
         "group": "Caches et autres bases",
@@ -5902,6 +6089,13 @@
         "doc": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-connect.html"
       },
       {
+        "group": "Flux",
+        "name": "Kinesis Producer Library (KPL)",
+        "what": "Regroupe les petits messages avant l'envoi à Kinesis, pour mieux remplir chaque shard.",
+        "more": "Elle réessaie seule après une erreur et publie des métriques dans CloudWatch. Regrouper ajoute un délai réglable : pour un envoi immédiat, utilise le SDK. À la lecture, la KCL sait séparer les messages regroupés. Retiens le couple : KPL pour écrire, KCL pour lire. À l'examen, « des milliers de petits messages, débit insuffisant » fait penser à elle.",
+        "doc": "https://docs.aws.amazon.com/streams/latest/dev/developing-producers-with-kpl.html"
+      },
+      {
         "group": "Catalogue et data lake",
         "name": "Glue Data Catalog",
         "what": "Le catalogue des tables, commun à Athena, EMR et Redshift : où sont les données. Lake Formation dit, lui, qui peut les lire.",
@@ -6033,6 +6227,20 @@
         "what": "Ajoute une capacité Redshift temporaire pendant les pics de requêtes.",
         "more": "Le lundi matin, cent personnes ouvrent leur rapport et les requêtes attendent. Redshift ajoute alors des clusters temporaires. Chaque jour de fonctionnement donne environ une heure gratuite ; au-delà, c'est payant. On l'active par file WLM. Il aide quand il y a trop de requêtes, pas quand une seule requête est lente.",
         "doc": "https://docs.aws.amazon.com/redshift/latest/dg/concurrency-scaling.html"
+      },
+      {
+        "group": "Requêtes et entrepôt",
+        "name": "CTAS Athena",
+        "what": "Crée une table à partir du résultat d'une requête Athena, écrit dans S3.",
+        "more": "Sert surtout à convertir des CSV en Parquet et à les ranger par partitions : les requêtes suivantes lisent moins de données, donc coûtent moins. Aucun serveur à gérer. Une requête écrit 100 partitions au plus ; INSERT INTO ajoute les suivantes. Pour une chaîne complète, avec calendrier et suivi, prends un Glue job.",
+        "doc": "https://docs.aws.amazon.com/athena/latest/ug/ctas.html"
+      },
+      {
+        "group": "Requêtes et entrepôt",
+        "name": "Redshift materialized view",
+        "what": "Garde le résultat d'une requête lourde, pour ne pas la recalculer à chaque tableau de bord.",
+        "more": "Redshift peut s'en servir tout seul, même si la requête ne la cite pas. Le contenu date du dernier rafraîchissement, à la main ou automatique. Une vue simple, elle, refait tout le calcul à chaque lecture. À l'examen, « les mêmes jointures lentes reviennent chaque matin » la désigne, avant d'agrandir le cluster.",
+        "doc": "https://docs.aws.amazon.com/redshift/latest/dg/materialized-view-overview.html"
       },
       {
         "group": "Traitement, recherche et rapports",
@@ -6364,6 +6572,13 @@
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html"
       },
       {
+        "group": "Code et configuration",
+        "name": "Web Function",
+        "what": "Un site ou une API complète : ton serveur web Node.js ou Python tourne tel quel derrière une adresse HTTPS.",
+        "more": "Tu livres un .zip avec ton serveur, écrit avec Express par exemple. Un environnement sert plusieurs requêtes à la fois, et tout descend à zéro sans trafic. Une révision est figée : tu reviens à la précédente, ou tu partages le trafic entre deux. L'adresse est publique : pour ton nom de domaine, un cache ou WAF, mets CloudFront devant. Pour une file SQS ou un fichier déposé, garde une fonction classique.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html"
+      },
+      {
         "group": "Droits et réseau",
         "name": "Execution role",
         "what": "Ce que la fonction peut faire dans AWS. Pour dire qui peut l'appeler, il faut la resource-based policy.",
@@ -6448,6 +6663,20 @@
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
       },
       {
+        "group": "Déclenchement",
+        "name": "ALB target",
+        "what": "Un ALB appelle la fonction directement, à côté de tes serveurs EC2 ou de tes conteneurs.",
+        "more": "Utile pour remplacer une partie d'une application sans changer d'adresse : une règle envoie /factures vers Lambda, le reste vers EC2. La fonction et le target group doivent être dans le même compte et la même Région. La requête et la réponse font 1 Mo au plus chacune, sans WebSocket. Pour des clés d'API ou un quota par client, prends API Gateway.",
+        "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html"
+      },
+      {
+        "group": "Déclenchement",
+        "name": "Recursive loop detection",
+        "what": "Lambda arrête une fonction qui se rappelle elle-même sans fin, après environ 16 tours.",
+        "more": "Exemple : la fonction lit une file SQS et écrit dans la même file. Sans arrêt, la facture monte et la concurrence du compte s'épuise. La détection est active par défaut et te prévient. C'est un filet, qui ne voit pas toutes les boucles : sépare toujours la source et la destination, par exemple avec deux files. Pour tout couper à la main, mets la reserved concurrency à zéro.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
+      },
+      {
         "group": "Performance",
         "name": "Reserved concurrency",
         "what": "Une part du quota gardée pour une fonction, qui sert aussi de plafond. Gratuite, mais n'évite pas le démarrage à froid.",
@@ -6481,6 +6710,13 @@
         "what": "L'environnement isolé, réutilisé entre deux appels quand il est encore chaud.",
         "more": "Il passe par trois phases : initialisation, appels, arrêt. Un environnement traite un seul appel à la fois : 100 appels simultanés demandent 100 environnements. Entre deux appels, il est gelé : une tâche lancée en arrière-plan s'arrête aussi. Garde les connexions dans des variables globales pour les réutiliser.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+      },
+      {
+        "group": "Performance",
+        "name": "arm64 architecture",
+        "what": "La fonction tourne sur Graviton au lieu de x86 : souvent moins cher pour le même travail.",
+        "more": "Le choix se fait par fonction. Du code Python ou Node.js sans partie compilée passe en général tel quel. Une bibliothèque compilée, un layer ou une image de conteneur doit exister en arm64. Publie une version, puis partage le trafic avec un alias pour comparer la durée et les erreurs. À l'examen, c'est une façon simple de baisser le coût sans réécrire l'application.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html"
       }
     ],
     "items": [
@@ -6588,6 +6824,11 @@
         "part": "choisir",
         "q": "Lambda ou Fargate ?",
         "a": "Lambda : événements et travaux courts. Fargate : processus continus, longs, ou avec des besoins de CPU et mémoire plus grands."
+      },
+      {
+        "part": "choisir",
+        "q": "Web Function ou Function URL ?",
+        "a": "Web Function : un serveur web entier, plusieurs requêtes par environnement. Function URL : une adresse pour une fonction classique, une requête à la fois. Webhook simple : la seconde suffit."
       },
       {
         "part": "retenir",
@@ -6758,6 +6999,13 @@
         "more": "Tu installes l'agent ECS et le SSM Agent sur ton serveur, et il apparaît dans le cluster. Il lui suffit d'un accès sortant vers AWS. À choisir pour garder un traitement près d'une machine locale, avec les mêmes outils qu'en ligne. Limites : pas de load balancer AWS, et tu gères toi-même le système.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
         "customer_side": true
+      },
+      {
+        "group": "ECS",
+        "name": "Task placement strategy",
+        "what": "Dit sur quelles instances EC2 poser les tâches : serrées, réparties ou au hasard.",
+        "more": "binpack remplit une instance avant d'en prendre une autre : moins de machines, donc moins cher. spread répartit, par exemple entre les AZ : plus solide, et c'est le choix par défaut d'un service. random pose au hasard. On peut répartir entre les AZ, puis serrer dans chacune. Cela concerne les tâches sur EC2 ; avec Fargate, AWS choisit l'emplacement.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
       },
       {
         "group": "EKS",
@@ -7305,6 +7553,13 @@
         "what": "Une API externe appelée comme cible EventBridge.",
         "more": "La connexion garde le secret (clé, mot de passe ou OAuth) dans Secrets Manager, et tu fixes un débit maximal pour ménager l'API. EventBridge réessaie en cas d'erreur. L'API doit répondre en 5 secondes au plus, sinon l'appel compte comme un échec. À choisir plutôt qu'une fonction Lambda qui ne fait qu'un appel HTTP.",
         "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html"
+      },
+      {
+        "group": "EventBridge",
+        "name": "EventBridge global endpoint",
+        "what": "Une adresse unique qui bascule tes événements vers une autre Région en cas de panne.",
+        "more": "Un health check Route 53 déclenche la bascule. Les événements arrivent alors sur le bus de la seconde Région, de même nom et dans le même compte. Active la réplication : elle copie les événements dans les deux Régions et permet le retour automatique. Cela concerne tes propres événements, pas ceux des services AWS. Compte 6 à 7 minutes pour la bascule.",
+        "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-global-endpoints.html"
       },
       {
         "group": "Amazon MQ",
@@ -9080,6 +9335,13 @@
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/pseudo-parameter-reference.html"
       },
       {
+        "group": "Modèle",
+        "name": "DependsOn",
+        "what": "Force l'ordre : cette ressource se crée après une autre.",
+        "more": "Le plus souvent inutile : un !Ref ou un !GetAtt donne déjà l'ordre. Il sert quand le lien ne se voit pas dans le modèle : une instance avec IP publique a besoin que l'internet gateway soit d'abord attachée au VPC. DependsOn attend que la ressource existe, pas que le logiciel soit prêt : pour cela, prends CreationPolicy.",
+        "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-dependson.html"
+      },
+      {
         "group": "Déploiement",
         "name": "Stack",
         "what": "Les ressources créées et gérées ensemble.",
@@ -9141,6 +9403,13 @@
         "what": "Crée un modèle à partir de ressources existantes.",
         "more": "Une équipe a tout créé dans la console : il scanne le compte, propose les ressources liées, écrit le modèle et les importe dans une stack sans les recréer. Le modèle peut aussi servir à CDK. Relis-le : des valeurs sont figées, et quelques types ne sont pas pris en charge.",
         "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/generate-IaC.html"
+      },
+      {
+        "group": "Déploiement",
+        "name": "Git sync",
+        "what": "CloudFormation met la stack à jour dès que le modèle change dans ton dépôt Git.",
+        "more": "Il surveille deux fichiers : le modèle, et le fichier de déploiement avec les paramètres. Sur une pull request, il peut écrire en commentaire ce qui va changer. Tu n'as pas de pipeline à construire. S'il faut des tests, une approbation ou plusieurs comptes à la suite, garde CodePipeline.",
+        "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/git-sync.html"
       },
       {
         "group": "Protection",
@@ -11108,6 +11377,13 @@
         "doc": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/control-planes-and-data-planes.html"
       },
       {
+        "group": "Objectifs et stratégies",
+        "name": "Architecture en cellules",
+        "what": "Plusieurs copies complètes et isolées de l'application : une panne ne touche qu'une part des clients.",
+        "more": "Chaque cellule a ses serveurs et sa base, et ne partage rien avec les autres. Avec 10 cellules, une mise à jour ratée touche environ 10 % des demandes. Un routeur très simple envoie chaque client vers sa cellule. On déploie une cellule après l'autre. Le multi-AZ protège de la panne d'un lieu ; les cellules limitent aussi l'effet d'un bug ou d'un client trop gourmand.",
+        "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
+      },
+      {
         "group": "AWS Backup",
         "name": "Backup plan",
         "what": "L'ensemble des règles de sauvegarde. Chaque backup rule fixe une fréquence ; la resource assignment dit pour quoi.",
@@ -12749,6 +13025,13 @@
         "what": "Le catalogue de modèles prêts à déployer ou à adapter.",
         "more": "En quelques clics, un modèle ouvert est déployé dans ton compte (et dans ton VPC si tu l'indiques), ou adapté à tes données. Tu gardes la main sur l'instance, et tu la paies à l'heure. Bedrock, lui, se paie aux jetons, sans instance. À l'examen, « contrôle de l'infrastructure » mène à JumpStart, « le moins d'effort » à Bedrock.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/studio-jumpstart.html"
+      },
+      {
+        "group": "Entraînement",
+        "name": "AWS Trainium et Inferentia",
+        "what": "Des puces conçues par AWS : Trainium surtout pour entraîner, Inferentia pour répondre.",
+        "more": "On les choisit par le type d'instance : Trn pour Trainium, Inf pour Inferentia. Le but est de payer moins qu'avec des GPU. Le modèle doit être compilé avec le SDK AWS Neuron : vérifie d'abord qu'il est compatible. Si le code dépend des outils NVIDIA, reste sur GPU. À l'examen : « réduire le coût d'inférence, l'équipe accepte d'adapter le modèle ».",
+        "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-optimize.html"
       },
       {
         "group": "Données et gouvernance",

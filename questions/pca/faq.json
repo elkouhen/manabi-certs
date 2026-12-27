@@ -153,6 +153,13 @@
     "doc": "https://docs.cloud.google.com/iam/docs/conditions-overview"
    },
    {
+    "group": "Politiques",
+    "name": "Partage restreint au domaine",
+    "what": "Une règle d'organisation : seuls les comptes de tes domaines peuvent recevoir un rôle.",
+    "more": "Empêche de donner un accès à une adresse Gmail personnelle ou à une entreprise inconnue. Elle est active d'office dans les organisations créées depuis le 3 mai 2024. Un site public demande une exception, car allUsers est bloqué aussi. Une politique deny retire une permission à quelqu'un ; ici, on empêche de donner le rôle.",
+    "doc": "https://docs.cloud.google.com/organization-policy/restrict-domains"
+   },
+   {
     "group": "Identités",
     "name": "Google group",
     "what": "Un ensemble d'utilisateurs. On donne les rôles au groupe, pas aux personnes.",
@@ -202,6 +209,13 @@
     "doc": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
    },
    {
+    "group": "Identités",
+    "name": "Validation en deux étapes",
+    "what": "Une seconde preuve à la connexion, en plus du mot de passe. Google la rend peu à peu obligatoire.",
+    "more": "Elle concerne les personnes, pas les comptes de service ni les traitements automatiques. Un mot de passe volé ne suffit alors plus pour entrer. Commence par les administrateurs, et préfère une clé de sécurité physique pour eux. Elle protège l'entrée ; les rôles IAM disent ensuite ce que la personne peut faire.",
+    "doc": "https://docs.cloud.google.com/docs/authentication/mfa-requirement"
+   },
+   {
     "group": "Accès",
     "name": "Identity-Aware Proxy (IAP)",
     "what": "Un contrôle d'identité devant une application web ou une VM, sans VPN.",
@@ -214,6 +228,13 @@
     "what": "Des droits élevés pour une durée limitée, avec motif et accord si tu le veux.",
     "more": "Tu définis un droit activable : qui peut le demander, quels rôles, combien de temps, qui approuve. À la fin, les rôles sont retirés seuls et tout est journalisé. C'est la réponse quand l'énoncé parle d'astreinte, d'accès temporaire ou de justification. Les anciens rôles Owner, Editor et Viewer n'y sont pas acceptés.",
     "doc": "https://docs.cloud.google.com/iam/docs/pam-overview"
+   },
+   {
+    "group": "Accès",
+    "name": "Access Context Manager",
+    "what": "Décrit les conditions d'accès : adresse IP, appareil ou identité.",
+    "more": "Tu définis des niveaux d'accès, par exemple « réseau du bureau et ordinateur géré ». Il ne bloque rien lui-même : IAP et VPC Service Controls appliquent ces niveaux. Un bon mot de passe ne suffit alors plus depuis un appareil inconnu. À l'examen, « accès selon le lieu et l'appareil, sans VPN » désigne IAP avec un niveau d'accès.",
+    "doc": "https://docs.cloud.google.com/access-context-manager/docs/overview"
    },
    {
     "group": "Contrôle",
@@ -235,6 +256,13 @@
     "what": "Explique pourquoi une identité a, ou n'a pas, une permission précise. IAM recommender, lui, cherche les droits de trop.",
     "more": "Tu donnes l'identité, la ressource et la permission ; il lit les politiques allow et deny et montre celle qui décide. Ne confonds pas : Policy Analyzer répond à « qui a accès à ce bucket ? », Policy Simulator à « que se passe-t-il si je change ? ». Piège : il ne voit pas les refus de VPC Service Controls.",
     "doc": "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access"
+   },
+   {
+    "group": "Contrôle",
+    "name": "Cloud Asset Inventory",
+    "what": "La liste de toutes tes ressources et de leurs droits, avec 35 jours d'historique.",
+    "more": "Cherche dans toute l'organisation : quelles VM, quels buckets, qui a quel rôle. Exporte vers BigQuery ou Cloud Storage pour garder plus longtemps. Cloud Audit Logs dit qui a fait une action ; l'inventaire dit dans quel état est la ressource. Security Command Center cherche, lui, les failles et les menaces.",
+    "doc": "https://docs.cloud.google.com/asset-inventory/docs/asset-inventory-overview"
    }
   ],
   "items": [
@@ -578,6 +606,13 @@
     "what": "Google demande ton accord avant d'accéder à tes données, sauf exceptions. Access Transparency, lui, ne fait que le journaliser.",
     "more": "La demande arrive avec sa raison, tu acceptes ou refuses. Le piège : sans personne pour répondre, un ticket urgent attend. Prévois qui approuve, même la nuit. Une panne urgente ou une obligation légale peut passer outre.",
     "doc": "https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview"
+   },
+   {
+    "group": "Conformité",
+    "name": "HIPAA et PCI DSS",
+    "what": "Santé aux États-Unis, cartes bancaires : Google couvre son infrastructure, toi ton application.",
+    "more": "HIPAA : signe l'accord BAA avec Google et n'utilise que des produits couverts. PCI DSS : isole le paiement de l'application principale et remplace le numéro de carte par un jeton, pour réduire ce qui est contrôlé. Google a ses certificats, mais ils ne rendent pas ton application conforme. À l'examen, un hôpital ou un marchand doit t'y faire penser.",
+    "doc": "https://docs.cloud.google.com/docs/security/compliance/hipaa"
    }
   ],
   "items": [
@@ -813,6 +848,13 @@
     "what": "Premium : le réseau de Google. Standard : internet ordinaire, moins cher.",
     "more": "En Premium, le trafic d'un utilisateur entre dans le réseau de Google au plus près de lui. En Standard, il traverse les opérateurs d'internet jusqu'à la région. Une adresse IP mondiale exige Premium. À l'examen, Standard est juste pour une application d'une seule région où le coût passe avant la latence.",
     "doc": "https://docs.cloud.google.com/network-tiers/docs/overview"
+   },
+   {
+    "group": "Réseau",
+    "name": "Sous-réseau IPv6",
+    "what": "Un sous-réseau en IPv4 et IPv6, ou en IPv6 seul, pour ne plus manquer d'adresses.",
+    "more": "Il faut un réseau en mode personnalisé. Les adresses internes restent privées ; les adresses externes sont joignables depuis Internet si le pare-feu le permet. L'Application Load Balancer externe mondial accepte des clients IPv6 comme IPv4. Une machine en IPv6 seul peut joindre un site en IPv4 grâce à Cloud NAT.",
+    "doc": "https://docs.cloud.google.com/vpc/docs/ipv6-support"
    },
    {
     "group": "Pare-feu",
@@ -1551,6 +1593,14 @@
     "what": "Remplace la réponse de certains noms, pour tes réseaux seulement. La règle de routage choisit, elle, entre plusieurs cibles.",
     "more": "Sert à bloquer un domaine dangereux, ou à envoyer les noms des API Google vers l'adresse protégée par VPC Service Controls, sans créer une zone pour chaque nom.",
     "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
+   },
+   {
+    "group": "Google Cloud dans tes locaux",
+    "name": "Google Distributed Cloud",
+    "what": "Du matériel et des services Google Cloud installés dans tes locaux, reliés à Google ou totalement isolés.",
+    "more": "Version connectée : tes clusters GKE tournent sur place et se gèrent depuis Google Cloud, pour une usine qui veut des réponses rapides. Version isolée (air-gapped) : aucune liaison avec Google Cloud, pour un secteur très réglementé. Une version logicielle tourne sur tes propres serveurs. S'il faut seulement relier ton site, un VPN ou Interconnect suffit.",
+    "doc": "https://docs.cloud.google.com/distributed-cloud/docs",
+    "customer_side": true
    }
   ],
   "items": [
@@ -1823,6 +1873,13 @@
     "what": "La copie d'une VM entière : réglages, droits et ses disques durables. Snapshot et image ne prennent, eux, qu'un disque.",
     "more": "Sers-t'en pour cloner une VM ou la sauvegarder d'un coup. L'image simple ne contient qu'un disque de démarrage et sert à créer beaucoup de VM. Le snapshot ne sauvegarde qu'un disque. Piège : l'image de machine est refusée si la VM a un volume Hyperdisk, et le Local SSD n'est pas copié. À l'examen, « tous les disques et la configuration » mène à l'image de machine.",
     "doc": "https://docs.cloud.google.com/compute/docs/machine-images"
+   },
+   {
+    "group": "Disques et sauvegarde",
+    "name": "Réplication asynchrone de disque",
+    "what": "Copie un disque en continu vers une autre région, avec environ une minute de retard.",
+    "more": "Après un sinistre : arrête la copie, attache le disque secondaire à une VM de l'autre région, redémarre. Google ne déclenche pas la bascule à ta place. Le disque régional se copie sans retard, mais entre deux zones de la même région. Un snapshot coûte moins, avec plus de données perdues en cas de panne.",
+    "doc": "https://docs.cloud.google.com/compute/docs/disks/async-pd/about"
    },
    {
     "group": "Payer moins",
@@ -2102,6 +2159,13 @@
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
    },
    {
+    "group": "Cluster",
+    "name": "StatefulSet",
+    "what": "Des Pods avec un nom fixe et chacun son disque, pour une base ou une file.",
+    "more": "Un Pod redémarré retrouve son nom et ses données. Un Deployment crée des Pods interchangeables : c'est le bon choix pour une application web qui ne garde rien. Avant d'y mettre une base, demande-toi si Cloud SQL ou un autre service géré ne suffit pas. Backup for GKE sauvegarde la configuration et les volumes.",
+    "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/statefulset"
+   },
+   {
     "group": "Mise à l'échelle",
     "name": "Autoscaling horizontal (HPA)",
     "what": "Change le nombre de pods selon la charge. VPA change leur taille, l'autoscaler de cluster le nombre de nœuds.",
@@ -2149,6 +2213,13 @@
     "what": "Un pare-feu entre pods : qui parle à qui. L'espace de noms, seul, ne bloque aucun trafic.",
     "more": "Par défaut, tous les pods d'un cluster se parlent. Commence par tout refuser dans un espace de noms, puis ouvre le nécessaire. Dataplane V2, actif d'office avec Autopilot, applique ces règles sans rien installer et peut les journaliser. Une règle de pare-feu VPC ne suffit pas pour cela.",
     "doc": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+   },
+   {
+    "group": "Réseau",
+    "name": "Cloud Service Mesh",
+    "what": "Chiffre, route et mesure les appels entre microservices, sans changer leur code.",
+    "more": "Un proxy à côté de chaque service fait le travail : chiffrement mTLS, partage du trafic entre deux versions, mesures. Il couvre GKE et des VM. Une règle réseau Kubernetes dit seulement quel Pod parle à quel Pod. Pour deux ou trois services, il ajoute plus de complexité que d'aide. Il remplace Anthos Service Mesh et Traffic Director.",
+    "doc": "https://docs.cloud.google.com/service-mesh/docs/overview"
    },
    {
     "group": "Sécurité",
@@ -2539,6 +2610,13 @@
     "what": "Un bucket vu comme un dossier par le conteneur.",
     "more": "Pratique pour lire un modèle ou des fichiers sans changer le code. Il ne remplace pas un vrai système de fichiers : pas de verrou, et deux écritures du même fichier s'écrasent. Pour un vrai partage, monte Filestore en NFS, mais Cloud Run n'y gère pas les verrous non plus. Le disque du conteneur, lui, est en mémoire et disparaît avec l'instance.",
     "doc": "https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts"
+   },
+   {
+    "group": "Relier",
+    "name": "Firebase Hosting",
+    "what": "Héberge un site ou une application web sur un CDN mondial, avec HTTPS et ton domaine.",
+    "more": "Une commande publie les fichiers. Les pages calculées peuvent venir de Cloud Run, derrière la même adresse. Choisis-le pour un petit site ou une application web d'une seule page. Pour Cloud Armor ou plusieurs services derrière un domaine, prends un Application Load Balancer externe mondial : c'est ce que Google recommande devant Cloud Run.",
+    "doc": "https://docs.cloud.google.com/run/docs/mapping-custom-domains"
    }
   ],
   "items": [
@@ -2596,6 +2674,11 @@
     "part": "choisir",
     "q": "Direct VPC egress ou connecteur ?",
     "a": "Direct VPC egress d'abord : rien à faire tourner ni à payer en plus. Le connecteur là où l'accès direct ne convient pas."
+   },
+   {
+    "part": "choisir",
+    "q": "Où publier un site web ?",
+    "a": "Firebase Hosting : petit site, peu de réglages. Bucket et load balancer : pages statiques à ton domaine. Cloud Run : pages calculées par un serveur. Cloud CDN en plus si les visiteurs sont loin."
    },
    {
     "part": "assembler",
@@ -2765,6 +2848,13 @@
     "doc": "https://docs.cloud.google.com/storage/docs/hns-overview"
    },
    {
+    "group": "Bucket et classes",
+    "name": "Cohérence forte",
+    "what": "Un objet écrit se lit et se liste aussitôt, même dans un bucket sur plusieurs régions.",
+    "more": "Après une écriture réussie, personne ne lit l'ancienne version. Deux exceptions. Un objet public gardé en cache peut rester ancien jusqu'à son expiration. Un changement de droits prend environ une minute, parfois plus. À ne pas confondre avec la copie des données entre les régions, qui se fait ensuite en arrière-plan.",
+    "doc": "https://docs.cloud.google.com/storage/docs/consistency"
+   },
+   {
     "group": "Protéger les données",
     "name": "Suppression réversible",
     "what": "Garde quelques jours tout objet supprimé, même si le bucket est effacé. La gestion des versions garde, elle, chaque ancienne version.",
@@ -2828,6 +2918,13 @@
     "doc": "https://docs.cloud.google.com/storage/docs/requester-pays"
    },
    {
+    "group": "Accès",
+    "name": "Site web statique",
+    "what": "Un bucket peut servir un site sans serveur : pages, images et scripts.",
+    "more": "Pour ton nom de domaine en HTTPS, mets un Application Load Balancer externe devant, avec Cloud CDN si le public est large. Un bucket seul ne sert ton domaine qu'en HTTP. Il n'exécute aucun code côté serveur : pour une page calculée, prends Cloud Run. Firebase Hosting demande moins de réglages pour un petit site.",
+    "doc": "https://docs.cloud.google.com/storage/docs/hosting-static-website"
+   },
+   {
     "group": "Fichiers partagés",
     "name": "Filestore",
     "what": "Un vrai partage NFS géré, monté par plusieurs machines. Pour du SMB et Windows, prends NetApp Volumes.",
@@ -2861,6 +2958,13 @@
     "what": "Un boîtier que tu remplis et renvoies, quand le réseau mettrait des semaines. Sinon, prends Storage Transfer Service.",
     "more": "Choisis-le si le réseau mettrait plus d'une semaine. Fais le calcul : 100 To à 100 Mbit/s prennent plus de 90 jours, à 10 Gbit/s environ un jour. Il ne suit pas les changements faits pendant le voyage : complète ensuite avec Storage Transfer Service.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+   },
+   {
+    "group": "Transférer",
+    "name": "Envoi avec reprise",
+    "what": "Un gros envoi coupé reprend où il s'était arrêté, pendant une semaine au plus.",
+    "more": "À choisir pour un gros fichier ou une connexion instable, comme celle d'un téléphone. Un envoi simple recommence, lui, depuis le début. L'objet n'apparaît dans le bucket qu'une fois complet. Tu n'as souvent rien à coder : plusieurs bibliothèques de Google le font seules. Pour copier depuis un autre cloud, prends Storage Transfer Service.",
+    "doc": "https://docs.cloud.google.com/storage/docs/resumable-uploads"
    }
   ],
   "items": [
@@ -3160,6 +3264,13 @@
     "what": "Toutes les régions voient les transactions dans le même ordre.",
     "more": "C'est la garantie la plus forte, obtenue grâce aux horloges TrueTime. Elle compte pour un solde ou un stock partagé dans le monde. Si une lecture peut être un peu ancienne, demande une lecture datée : elle répond depuis la copie la plus proche, plus vite.",
     "doc": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency"
+   },
+   {
+    "group": "Spanner",
+    "name": "Tables entrelacées",
+    "what": "Range les lignes enfants à côté de leur parent, pour les lire ensemble très vite.",
+    "more": "Les commandes d'un client sont stockées avec lui. La clé de l'enfant commence par celle du parent. Une clé étrangère garantit aussi le lien, mais sans rapprocher les données. À choisir quand on lit presque toujours les deux ensemble. Pense-y dès la conception du schéma, en même temps que la clé primaire.",
+    "doc": "https://docs.cloud.google.com/spanner/docs/schema-and-data-model"
    },
    {
     "group": "Migrer",
@@ -3689,6 +3800,13 @@
     "doc": "https://docs.cloud.google.com/bigquery/docs/write-api"
    },
    {
+    "group": "Stocker",
+    "name": "BigQuery Data Transfer Service",
+    "what": "Charge des données dans BigQuery selon un calendrier, sans code.",
+    "more": "Ses sources : Amazon S3, Azure Blob Storage, Redshift, Salesforce et d'autres. Il rattrape les jours manqués et lance aussi les requêtes planifiées. Il ne sort rien de BigQuery. Storage Transfer Service déplace des fichiers vers Cloud Storage. Datastream suit en continu les changements d'une base.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/dts-introduction"
+   },
+   {
     "group": "Interroger et payer",
     "name": "Slot",
     "what": "L'unité de calcul de BigQuery. Une requête en utilise plusieurs.",
@@ -3799,6 +3917,20 @@
     "what": "L'inventaire des données de l'entreprise. Ancien nom : Dataplex.",
     "more": "Il aide à trouver une table, à savoir d'où elle vient et si sa qualité est bonne. À choisir quand les données sont dispersées dans beaucoup de projets et que personne ne sait laquelle fait foi.",
     "doc": "https://docs.cloud.google.com/knowledge-catalog/docs/introduction"
+   },
+   {
+    "group": "Lac de données",
+    "name": "Table externe",
+    "what": "Interroge des fichiers de Cloud Storage, de Drive ou de Bigtable sans les charger dans BigQuery.",
+    "more": "Pratique pour des données qui changent souvent ou une lecture unique. Plus lente qu'une table BigQuery : charge les données si la vitesse compte. L'utilisateur doit avoir des droits sur la table et sur les fichiers ; avec BigLake, les droits sur la table suffisent. Pour lire Cloud SQL ou Spanner en direct, utilise une requête fédérée.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/external-tables"
+   },
+   {
+    "group": "Lac de données",
+    "name": "Table Iceberg gérée",
+    "what": "Une table BigQuery dont les fichiers restent dans ton bucket, au format ouvert Apache Iceberg.",
+    "more": "BigQuery la gère comme une table normale, et Spark ou un autre moteur lit la même copie. À choisir pour ne pas dépendre d'un seul outil. Ne modifie jamais les fichiers hors de BigQuery : tu risques de perdre des données. Une table externe lit seulement des fichiers ; ici, BigQuery les écrit aussi.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery"
    },
    {
     "group": "Interroger et payer",
@@ -4361,6 +4493,20 @@
     "what": "L'assistant fini, pour les employés, relié aux outils de l'entreprise. Gemini est le modèle que ton code appelle.",
     "more": "Il cherche dans les documents, les messages et les logiciels reliés par des connecteurs, sans écrire de code. À choisir pour l'usage interne. Pour une fonction dans ton propre produit, appelle Gemini par son API.",
     "doc": "https://docs.cloud.google.com/gemini/enterprise/docs"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "Agent Runtime",
+    "what": "Héberge tes agents sans serveur à gérer, et suit la demande.",
+    "more": "Sessions garde la conversation en cours ; Memory Bank garde ce qu'il faut retenir d'un utilisateur d'une fois à l'autre. L'ancien nom est Agent Engine. Il accepte ADK, LangGraph et d'autres outils de création d'agents. Cloud Run convient mieux si tu veux ton propre conteneur et tous les réglages.",
+    "doc": "https://docs.cloud.google.com/gemini/platform/build/runtime"
+   },
+   {
+    "group": "Agents et recherche",
+    "name": "MCP et A2A",
+    "what": "MCP relie un agent à ses outils et à ses données. A2A relie un agent à d'autres agents.",
+    "more": "Google propose des serveurs MCP prêts pour ses services : IAM dit qui peut les utiliser, et Model Armor peut filtrer les échanges. Tu peux publier les tiens avec Cloud Run ou Apigee. A2A laisse deux agents d'éditeurs différents se confier des tâches, sans montrer leur fonctionnement interne. Ce sont deux normes ouvertes.",
+    "doc": "https://docs.cloud.google.com/mcp/overview"
    },
    {
     "group": "Apprentissage automatique",
@@ -4937,6 +5083,20 @@
     "doc": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance"
    },
    {
+    "group": "Construire",
+    "name": "Cloud Shell",
+    "what": "Un terminal Linux dans le navigateur, avec gcloud déjà prêt et 5 Go pour tes fichiers.",
+    "more": "Utile pour une commande ponctuelle ou un tutoriel, sans rien installer. La session s'arrête après 40 minutes sans activité. Ton dossier personnel reste, mais il est effacé après 120 jours sans visite. Pour le travail quotidien d'une équipe dans ton réseau, prends Cloud Workstations. Pour une construction automatique, prends Cloud Build.",
+    "doc": "https://docs.cloud.google.com/shell/docs/how-cloud-shell-works"
+   },
+   {
+    "group": "Construire",
+    "name": "Émulateur local",
+    "what": "Imite un service comme Pub/Sub sur ton ordinateur, pour tester sans toucher au vrai.",
+    "more": "La commande gcloud le lance, et une variable d'environnement y dirige l'application. Aucun message ne part vers la production. Il sert aux tests rapides du développeur. Il n'imite pas tout : celui de Pub/Sub ne gère pas les droits IAM. Garde donc un dernier test dans un vrai projet, séparé de la production.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/emulator"
+   },
+   {
     "group": "Livrer",
     "name": "Cloud Deploy",
     "what": "Fait passer une version déjà construite d'un environnement au suivant, avec accord et retour. Cloud Build, lui, la construit.",
@@ -5269,6 +5429,13 @@
     "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
    },
    {
+    "group": "Serveurs",
+    "name": "Bare Metal Solution",
+    "what": "Des serveurs physiques reliés à Google Cloud, pour un logiciel difficile à mettre sur des VM.",
+    "more": "Le cas classique est une grosse base Oracle, avec sa licence. Google fournit les machines ; toi, tu gères le système et la base. Il n'existe pas dans toutes les régions. Oracle Database@Google Cloud est une autre voie : les services de base d'Oracle tournent sur Exadata dans un centre de Google. Si la base peut changer, vise Cloud SQL ou AlloyDB.",
+    "doc": "https://docs.cloud.google.com/bare-metal/docs/bms-planning"
+   },
+   {
     "group": "Bases de données",
     "name": "Database Migration Service",
     "what": "Déménage une base MySQL, PostgreSQL, SQL Server ou Oracle vers Cloud SQL ou AlloyDB, puis s'arrête. Datastream, lui, alimente BigQuery en continu.",
@@ -5309,6 +5476,13 @@
     "what": "Une commande pour un petit envoi vers un bucket. Pour de gros volumes, avec planning et reprise, prends Storage Transfer Service.",
     "more": "Elle envoie plusieurs morceaux en parallèle. Bon choix sous un téraoctet, ou dans un script. Pour une copie qui dure des jours, un service géré reprend mieux après une coupure.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/transfer-options"
+   },
+   {
+    "group": "Fichiers et données",
+    "name": "Mainframe Connector",
+    "what": "Copie les données d'un mainframe IBM vers Cloud Storage et BigQuery.",
+    "more": "Souvent une bonne première étape : les gros rapports se calculent dans BigQuery, et le mainframe a moins de travail. Les tâches partent toujours des scripts JCL habituels. Pour le code lui-même, Mainframe Assessment Tool l'analyse et aide à préparer la migration. Avance par étapes, sans tout réécrire d'un coup.",
+    "doc": "https://docs.cloud.google.com/mainframe-connector/docs/overview"
    },
    {
     "group": "Protéger",
