@@ -71,6 +71,18 @@ complet, jamais après un `cd`.
 Lance `node agent/lot.mjs controle LOT`. La commande cherche tes citations dans les pages et signale les chiffres sans preuve.
 Corrige avec le texte réel, ou passe en `unproven`, puis relance.
 
+## Passages joints : juger sans chercher
+
+Si les fiches de `sujet.json` ont un champ `passages`, l'auteur a déjà joint ses preuves, exactes et contrôlées par script. Ton
+travail est de juger si elles prouvent le texte, pas de les rechercher :
+
+- lis tout le lot en une fois, puis écris tous les verdicts en une fois ;
+- pour `ok`, écris seulement `{"id", "status": "ok", "passages": [1, 3]}` : les numéros `n` qui prouvent le texte. N'y recopie rien ;
+- méfie-toi du passage qui parle d'autre chose, de l'affirmation sans passage, et de la traduction qui dit plus ou moins ;
+- n'ouvre une page, avec la commande `page`, que pour une affirmation importante, douteuse ou sans passage ;
+- une affirmation contredite reste un `problem` complet, avec `finding`, `fix`, `termes` et `preuves`. Une affirmation importante que
+  rien ne prouve, même après une recherche, est `unproven`, avec `finding`.
+
 ## 3. Conclure
 
 Réponds en français : le nombre de fiches, puis une ligne par fiche qui n'est pas `ok`, avec son identifiant et le constat.

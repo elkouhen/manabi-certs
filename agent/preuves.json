@@ -36849,1283 +36849,2224 @@
  ],
  "faq/lambda/architectures/Absorber un pic": [
   {
-   "claim": "La file protège la base grâce à la concurrence maximale",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
-   "quote": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke."
-  },
-  {
-   "claim": "Une DLQ",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
-   "quote": "if your function fails to process a message multiple times, Amazon SQS can send it to a dead-letter queue"
-  },
-  {
-   "claim": "Un traitement idempotent",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
-   "quote": "To avoid potential issues related to duplicate events, we strongly recommend that you make your function code idempotent."
-  }
- ],
- "faq/lambda/architectures/Traiter un flux dans l'ordre": [
-  {
-   "claim": "Traitement dans l'ordre par shard",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html",
-   "quote": "Lambda processes records in each shard in order."
-  },
-  {
-   "claim": "Un lot en échec bloque son shard",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html",
-   "quote": "It stops processing additional records in a shard if your function returns an error."
-  },
-  {
-   "claim": "Division du lot",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "which splits a failed batch into two smaller batches, isolating bad records and avoiding timeouts"
-  },
-  {
-   "claim": "Destination d'échec",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "To retain records of failed event source mapping invocations, add a destination to your"
-  }
- ],
- "faq/lambda/architectures/Tâche planifiée": [
-  {
-   "claim": "EventBridge Scheduler lance Lambda",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html",
-   "quote": "With EventBridge Scheduler, you can create schedules using cron and rate expressions for recurring patterns, or configure one-time invocations."
-  },
-  {
-   "claim": "Remplace un serveur cron",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html",
-   "quote": "If you are replacing cron jobs that run on a server"
-  },
-  {
-   "claim": "Durée maximale d'une fonction",
-   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
-   "quote": "Lambda functions have a maximum execution time of 15 minutes per invocation."
-  },
-  {
-   "claim": "Au-delà, une tâche Fargate",
-   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
-   "quote": "The containers in Fargate can run indefinitely because there is no hard limit on execution time."
-  }
- ],
- "faq/lambda/intro": [
-  {
-   "claim": "Du code à la demande, sans serveur à gérer",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
-   "quote": "With Lambda, you can run code without provisioning or managing servers."
-  },
-  {
-   "claim": "On paie à l'usage",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
-   "quote": "You pay only for the resources used."
-  },
-  {
-   "claim": "Limite de durée",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "Code can run for up to 30 minutes in a single invocation"
-  },
-  {
-   "claim": "Limite de concurrence",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "By default, Lambda provides your account with a total concurrency limit of 1,000 concurrent executions across all Event Functions in an AWS Region."
-  }
- ],
- "faq/lambda/items/Comment Lambda lit-il une file SQS ?": [
-  {
-   "claim": "Un event source mapping récupère des lots de messages",
+   "claim": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
    "quote": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue."
   },
   {
-   "claim": "Réponses partielles : seuls les messages en échec sont rejoués",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
-   "quote": "you can configure your event source mapping to make only the failed messages visible again"
+   "claim": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+   "quote": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke."
+  },
+  {
+   "claim": "if your function fails to process a message multiple times, Amazon SQS can send it to a dead-letter queue",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "if your function fails to process a message multiple times, Amazon SQS can send it to a dead-letter queue"
+  },
+  {
+   "claim": "To avoid potential issues related to duplicate events, we strongly recommend that you make your function code idempotent.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
+   "quote": "To avoid potential issues related to duplicate events, we strongly recommend that you make your function code idempotent."
+  }
+ ],
+ "faq/lambda/architectures/Site web sans serveur": [
+  {
+   "claim": "La Web Function descend à zéro quand personne ne visite le site.",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-how-it-works.html",
+   "quote": "Lambda scales to zero environments when there is no traffic."
+  },
+  {
+   "claim": "Use Amazon CloudFront in front of the endpoint when you need a custom domain, edge caching, HTTP/2 or HTTP/3 between the viewer and the edge, response compression, or AWS WAF controls.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-networking.html",
+   "quote": "Use Amazon CloudFront in front of the endpoint when you need a custom domain, edge caching, HTTP/2 or HTTP/3 between the viewer and the edge, response compression, or AWS WAF controls."
+  }
+ ],
+ "faq/lambda/architectures/Traiter un flux dans l'ordre": [
+  {
+   "claim": "Traiter un flux dans l'ordre",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html",
+   "quote": "Lambda processes records in each shard in order."
+  },
+  {
+   "claim": "Traiter un flux dans l'ordre",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "a bad record can block processing on the affected shard for up to one week"
+  },
+  {
+   "claim": "Traiter un flux dans l'ordre",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "For function errors, you can also configure BisectBatchOnFunctionError, which splits a failed batch into two smaller batches"
+  },
+  {
+   "claim": "Traiter un flux dans l'ordre",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "To retain records of failed event source mapping invocations, add a destination to your"
+  },
+  {
+   "claim": "Traiter un flux dans l'ordre",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "During invocation: If the function is invoked but returns an error, Lambda retries until the records expire, exceed the maximum age (MaximumRecordAgeInSeconds), or reach the configured retry quota (MaximumRetryAttempts)."
+  }
+ ],
+ "faq/lambda/architectures/Tâche planifiée": [
+  {
+   "claim": "With EventBridge Scheduler, you can create schedules using cron and rate expressions for recurring patterns, or configure one-time invocations.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html",
+   "quote": "With EventBridge Scheduler, you can create schedules using cron and rate expressions for recurring patterns, or configure one-time invocations."
+  },
+  {
+   "claim": "If you are replacing cron jobs that run on a server",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html",
+   "quote": "If you are replacing cron jobs that run on a server"
+  },
+  {
+   "claim": "Amazon EventBridge Scheduler is a serverless scheduler that you can use to create, run, and manage tasks from one central, managed service.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-eventbridge-scheduler.html",
+   "quote": "Amazon EventBridge Scheduler is a serverless scheduler that you can use to create, run, and manage tasks from one central, managed service."
+  },
+  {
+   "claim": "Fargate is ideal for long-running applications, microservices, or batch processing.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
+   "quote": "Fargate is ideal for long-running applications, microservices, or batch processing."
+  },
+  {
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  }
+ ],
+ "faq/lambda/intro": [
+  {
+   "claim": "With Lambda, you can run code without provisioning or managing servers.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+   "quote": "With Lambda, you can run code without provisioning or managing servers."
+  },
+  {
+   "claim": "You pay only for the resources used.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+   "quote": "You pay only for the resources used."
+  },
+  {
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  },
+  {
+   "claim": "Quotas for concurrent executions and storage apply per AWS Region.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Quotas for concurrent executions and storage apply per AWS Region."
+  }
+ ],
+ "faq/lambda/items/Comment Lambda lit-il une file SQS ?": [
+  {
+   "claim": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+   "quote": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue."
+  },
+  {
+   "claim": "When your function successfully processes a batch, Lambda deletes its messages from the queue.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+   "quote": "When your function successfully processes a batch, Lambda deletes its messages from the queue."
   }
  ],
  "faq/lambda/items/Comment donner plus de CPU ?": [
   {
-   "claim": "Le CPU suit la mémoire en proportion",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "claim": "Lambda allocates CPU power in proportion to the amount of memory configured.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
    "quote": "Lambda allocates CPU power in proportion to the amount of memory configured."
   },
   {
-   "claim": "Jusqu'à 10 240 Mo",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "128 MB to 10,240 MB, in 1-MB increments."
-  },
-  {
-   "claim": "1 769 Mo équivalent à un vCPU",
+   "claim": "At 1,769 MB, a function has the equivalent of one vCPU",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
    "quote": "At 1,769 MB, a function has the equivalent of one vCPU"
+  },
+  {
+   "claim": "128 MB to 10,240 MB, in 1-MB increments.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "128 MB to 10,240 MB, in 1-MB increments."
   }
  ],
  "faq/lambda/items/Comment filtrer les événements avant l'appel ?": [
   {
-   "claim": "Un event filter sur l'event source mapping",
+   "claim": "You can add filters to event source mappings for the following AWS services:",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
-   "quote": "You can use event filtering to control which records from a stream or queue Lambda sends to your function."
+   "quote": "You can add filters to event source mappings for the following AWS services:"
   },
   {
-   "claim": "Les messages écartés ne déclenchent pas la fonction",
+   "claim": "If none of your filters are satisfied, Lambda discards the record.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
    "quote": "If none of your filters are satisfied, Lambda discards the record."
   }
  ],
  "faq/lambda/items/Comment partager un gros fichier entre appels ?": [
   {
-   "claim": "Monter EFS par un access point donne un espace partagé",
+   "claim": "With Amazon EFS, your function code can access and modify shared resources safely and at high concurrency.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
    "quote": "With Amazon EFS, your function code can access and modify shared resources safely and at high concurrency."
   },
   {
-   "claim": "EFS se monte par un access point",
+   "claim": "An access point connects each instance of the function to the right mount target for the Availability Zone it connects to.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
    "quote": "An access point connects each instance of the function to the right mount target for the Availability Zone it connects to."
   },
   {
-   "claim": "/tmp n'est pas partagé entre environnements",
+   "claim": "This storage is temporary and unique to each execution environment.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
    "quote": "This storage is temporary and unique to each execution environment."
   }
  ],
  "faq/lambda/items/Comment protéger une base du trop-plein d'appels ?": [
   {
-   "claim": "La concurrence réservée limite la concurrence",
+   "claim": "reserved concurrency can be used for limiting concurrency to prevent overwhelming downstream resources, like database connections",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
    "quote": "reserved concurrency can be used for limiting concurrency to prevent overwhelming downstream resources, like database connections"
   },
   {
-   "claim": "RDS Proxy partage les connexions",
+   "claim": "We recommend using Amazon RDS Proxy for Lambda Event Functions that make frequent short database connections, or open and close large numbers of database connections.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html",
-   "quote": "A database proxy manages a pool of shared database connections which enables your function to reach high concurrency levels without exhausting database connections."
+   "quote": "We recommend using Amazon RDS Proxy for Lambda Event Functions that make frequent short database connections, or open and close large numbers of database connections."
   }
  ],
  "faq/lambda/items/Comment réduire le cold start ?": [
   {
-   "claim": "SnapStart réduit le cold start",
+   "claim": "Cold start duration varies from under 100 milliseconds to over 1 second, depending on runtime, package size, and initialization logic.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
+   "quote": "Cold start duration varies from under 100 milliseconds to over 1 second, depending on runtime, package size, and initialization logic."
+  },
+  {
+   "claim": "Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "With SnapStart, Lambda initializes your Event Function when you publish a function version."
+   "quote": "Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios."
   },
   {
-   "claim": "La concurrence provisionnée réduit le cold start",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "Provisioned concurrency is useful for reducing cold start latencies for functions"
-  },
-  {
-   "claim": "Initialiser hors du handler",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
-   "quote": "Initialize SDK clients and database connections outside of the function handler, and cache static assets locally in the /tmp directory."
-  },
-  {
-   "claim": "Le chargement du code compte dans le cold start",
+   "claim": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "which includes loading the function's code, starting the runtime, and initializing the function code"
+   "quote": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart."
+  },
+  {
+   "claim": "Configuring provisioned concurrency incurs additional charges to your AWS account.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "Configuring provisioned concurrency incurs additional charges to your AWS account."
+  },
+  {
+   "claim": "Java 11 and later Python 3.12 and later",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Java 11 and later Python 3.12 and later"
+  },
+  {
+   "claim": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart."
   }
  ],
  "faq/lambda/items/Comment éviter de retraiter tout un lot SQS ?": [
   {
-   "claim": "La réponse partielle ne rend visibles que les messages en échec",
+   "claim": "you can configure your event source mapping to make only the failed messages visible again",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
    "quote": "you can configure your event source mapping to make only the failed messages visible again"
   },
   {
-   "claim": "La fonction renvoie les messages en échec",
+   "claim": "To turn on partial batch responses, specify ReportBatchItemFailures for the FunctionResponseTypes action when configuring your event source mapping.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
-   "quote": "Update your function code to catch all exceptions and return failed messages in a batchItemFailures JSON response."
-  },
-  {
-   "claim": "Lambda supprime de la file les messages traités",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
-   "quote": "When your function successfully processes a batch, Lambda deletes its messages from the queue."
+   "quote": "To turn on partial batch responses, specify ReportBatchItemFailures for the FunctionResponseTypes action when configuring your event source mapping."
   }
  ],
  "faq/lambda/items/Concurrence réservée ou provisionnée ?": [
   {
-   "claim": "Réservée : garantit et plafonne une part du quota",
+   "claim": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "Reserved concurrency acts as both a lower and upper bound"
+   "quote": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit."
   },
   {
-   "claim": "Réservée : gratuitement",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "There is no charge for configuring reserved concurrency for an Event Function."
-  },
-  {
-   "claim": "Provisionnée : environnements prêts",
+   "claim": "Configuring reserved concurrency for a function incurs no additional charges.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "These execution environments are ready to respond immediately to incoming function requests."
+   "quote": "Configuring reserved concurrency for a function incurs no additional charges."
   },
   {
-   "claim": "Provisionnée : contre les démarrages à froid",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "To mitigate cold starts, you can use provisioned concurrency."
+   "claim": "using provisioned concurrency does not exhibit cold start behavior since the execution environment is prepared ahead of invocation",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "using provisioned concurrency does not exhibit cold start behavior since the execution environment is prepared ahead of invocation"
   },
   {
-   "claim": "Provisionnée : contre paiement",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "Using provisioned concurrency incurs additional charges to your account."
+   "claim": "Configuring provisioned concurrency incurs additional charges to your AWS account.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "Configuring provisioned concurrency incurs additional charges to your AWS account."
   }
  ],
  "faq/lambda/items/Destination ou dead-letter queue ?": [
   {
-   "claim": "La destination couvre succès et échec",
+   "claim": "On success – Send a record when the function successfully processes an asynchronous invocation.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "You can configure separate destinations for events that are processed successfully, and events that fail all processing attempts."
+   "quote": "On success – Send a record when the function successfully processes an asynchronous invocation."
   },
   {
-   "claim": "La DLQ ne garde que l'événement en échec",
+   "claim": "On-failure destinations also support additional targets and include details about the function's response in the invocation record.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "On-failure destinations also support additional targets and include details about the function's response in the invocation record."
+  },
+  {
+   "claim": "For dead-letter queues, Lambda only sends the content of the event, without details about the response.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
    "quote": "For dead-letter queues, Lambda only sends the content of the event, without details about the response."
   },
   {
-   "claim": "Plus de détails dans la destination",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "The invocation record contains details about the request and response in JSON format."
-  },
-  {
-   "claim": "La DLQ sert aux appels asynchrones écartés",
+   "claim": "you can configure a standard Amazon SQS queue or standard Amazon SNS topic as a dead-letter queue for discarded events",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
    "quote": "you can configure a standard Amazon SQS queue or standard Amazon SNS topic as a dead-letter queue for discarded events"
   }
  ],
- "faq/lambda/items/Fichier zip ou image de conteneur ?": [
+ "faq/lambda/items/Durable function ou Step Functions ?": [
   {
-   "claim": "Zip : 250 Mo décompressés au plus",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)"
+   "claim": "Step Functions excels at workflow orchestration across AWS services where you need visual design, native integrations to 220+ services, and zero-maintenance infrastructure.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "Step Functions excels at workflow orchestration across AWS services where you need visual design, native integrations to 220+ services, and zero-maintenance infrastructure."
   },
   {
-   "claim": "Image : jusqu'à 10 Go",
+   "claim": "Step Functions: Standalone service, graph-based DSL or visual designer, fully managed with zero maintenance",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "Step Functions: Standalone service, graph-based DSL or visual designer, fully managed with zero maintenance"
+  },
+  {
+   "claim": "Under the hood, durable functions are regular Lambda functions using a checkpoint/replay mechanism to track progress and support long-running operations through user-defined suspension points, commonly referred to as durable execution.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "Under the hood, durable functions are regular Lambda functions using a checkpoint/replay mechanism to track progress and support long-running operations through user-defined suspension points, commonly referred to as durable execution."
+  },
+  {
+   "claim": "For long-running workflows that wait hours or days, you pay only for actual processing time, not idle waiting.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "For long-running workflows that wait hours or days, you pay only for actual processing time, not idle waiting."
+  }
+ ],
+ "faq/lambda/items/Fichier zip ou image de conteneur ?": [
+  {
+   "claim": "250 MB The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "10 GB (maximum uncompressed image size, including all layers)"
+   "quote": "250 MB The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)"
+  },
+  {
+   "claim": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers."
   }
  ],
  "faq/lambda/items/Function URL ou API Gateway ?": [
   {
-   "claim": "Function URL sans surcoût",
+   "claim": "There are no additional charges for the URL endpoint itself.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
    "quote": "There are no additional charges for the URL endpoint itself."
   },
   {
-   "claim": "Une adresse HTTP simple",
+   "claim": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans, API documentation through Swagger/OpenAPI, WebSocket APIs, private APIs within a VPC, and WAF integration for additional security.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
-   "quote": "Lambda function URLs provide a simple, direct HTTP endpoint for a Lambda Event Function."
+   "quote": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans, API documentation through Swagger/OpenAPI, WebSocket APIs, private APIs within a VPC, and WAF integration for additional security."
   },
   {
-   "claim": "API Gateway : quotas et clés",
+   "claim": "API Gateway is a better choice for production applications at scale or for cases where you need more advanced features like OpenAPI Description support, a choice of authentication options, custom domain names, or rich request/response handling including throttling, caching, and request/response transformation.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
-   "quote": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans"
-  },
-  {
-   "claim": "API Gateway : validation",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
-   "quote": "You can define request validators, transform requests and responses using mapping templates"
-  },
-  {
-   "claim": "API Gateway : domaines",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
-   "quote": "API Gateway also supports binary payloads and custom domain names"
-  },
-  {
-   "claim": "API Gateway : autorisations avancées",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
-   "quote": "API Gateway provides access to a more comprehensive range of authentication options."
+   "quote": "API Gateway is a better choice for production applications at scale or for cases where you need more advanced features like OpenAPI Description support, a choice of authentication options, custom domain names, or rich request/response handling including throttling, caching, and request/response transformation."
   }
  ],
  "faq/lambda/items/Lambda ou Fargate ?": [
   {
-   "claim": "Lambda : événements et travaux courts",
+   "claim": "Lambda functions are optimized for short-lived, event-driven tasks.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
    "quote": "Lambda functions are optimized for short-lived, event-driven tasks."
   },
   {
-   "claim": "Fargate : processus continus et longs",
+   "claim": "Fargate is ideal for long-running applications, microservices, or batch processing.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
-   "quote": "It supports long-running processes, persistent services, and applications with specific runtime requirements."
+   "quote": "Fargate is ideal for long-running applications, microservices, or batch processing."
   },
   {
-   "claim": "Fargate : CPU et mémoire réglables finement",
+   "claim": "CPU allocation Up to 32 vCPU",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
-   "quote": "It gives you fine-grained control over resource allocation (CPU, memory) without managing underlying servers."
+   "quote": "CPU allocation Up to 32 vCPU"
+  },
+  {
+   "claim": "Proportional to memory, up to 6 vCPU",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
+   "quote": "Proportional to memory, up to 6 vCPU"
   }
  ],
  "faq/lambda/items/Où garder un état entre deux appels ?": [
   {
-   "claim": "L'état se range dans DynamoDB ou S3",
+   "claim": "range l'état dans DynamoDB ou S3",
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
    "quote": "It should commit any permanent data changes to a durable store such as Amazon S3, DynamoDB, or Amazon SQS before exiting."
   },
   {
-   "claim": "/tmp peut survivre d'un appel à l'autre",
+   "claim": "The directory content remains when the execution environment is frozen, providing a transient cache that can be used for multiple invocations.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
    "quote": "The directory content remains when the execution environment is frozen, providing a transient cache that can be used for multiple invocations."
   },
   {
-   "claim": "Rien ne garantit la survie de la mémoire et de /tmp",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
-   "quote": "For Lambda functions, you should assume that the environment exists only for a single invocation."
-  },
-  {
-   "claim": "La mémoire peut survivre d'un appel à l'autre",
+   "claim": "However, Lambda terminates execution environments every few hours to allow for runtime updates and maintenance—even for functions that are invoked continuously.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "Objects declared outside of the function's handler method remain initialized, providing additional optimization when the function is invoked again."
+   "quote": "However, Lambda terminates execution environments every few hours to allow for runtime updates and maintenance—even for functions that are invoked continuously."
   }
  ],
  "faq/lambda/items/Pourquoi rendre une fonction idempotente ?": [
   {
-   "claim": "Le même événement peut arriver deux fois",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
-   "quote": "Lambda event source mappings process each event at least once, and duplicate processing of records can occur."
+   "claim": "Because the same event might be received more than once, functions should be designed to be idempotent.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
+   "quote": "Because the same event might be received more than once, functions should be designed to be idempotent."
   },
   {
-   "claim": "Un identifiant dans DynamoDB avec une écriture conditionnelle",
+   "claim": "You can implement idempotency in Lambda functions by using a DynamoDB table to track recently processed identifiers to determine if the transaction has already been handled previously.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
+   "quote": "You can implement idempotency in Lambda functions by using a DynamoDB table to track recently processed identifiers to determine if the transaction has already been handled previously."
+  },
+  {
+   "claim": "we use a conditional PutItem to always lock a new idempotency record",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/powertools/python/latest/utilities/idempotency/",
    "quote": "we use a conditional PutItem to always lock a new idempotency record"
   }
  ],
  "faq/lambda/items/Que se passe-t-il en cas d'échec ?": [
   {
-   "claim": "Synchrone : l'appelant reçoit l'erreur",
+   "claim": "If the Event Function returns an object or error, the response body is the object or error in JSON format.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-sync.html",
    "quote": "If the Event Function returns an object or error, the response body is the object or error in JSON format."
   },
   {
-   "claim": "Asynchrone : deux nouvelles tentatives",
+   "claim": "If the function returns an error, by default Lambda attempts to run it two more times",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
    "quote": "If the function returns an error, by default Lambda attempts to run it two more times"
   },
   {
-   "claim": "Destination d'échec ou DLQ si configurée",
+   "claim": "To capture discarded events, configure a dead-letter queue for the function. To capture records of failed invocations (such as timeouts or runtime errors), create an on-failure destination.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
    "quote": "To capture discarded events, configure a dead-letter queue for the function. To capture records of failed invocations (such as timeouts or runtime errors), create an on-failure destination."
   }
  ],
  "faq/lambda/items/Que se passe-t-il quand le quota de concurrence est atteint ?": [
   {
-   "claim": "Les appels synchrones reçoivent une erreur 429",
+   "claim": "On exceeding the maximum concurrent executions limit, AWS Lambda functions being invoked synchronously will return a throttling error (429 error code).",
+   "n": 1,
    "url": "https://aws.amazon.com/lambda/faqs/",
    "quote": "On exceeding the maximum concurrent executions limit, AWS Lambda functions being invoked synchronously will return a throttling error (429 error code)."
   },
   {
-   "claim": "Les appels asynchrones sont réessayés plus tard",
+   "claim": "Lambda returns the event to the queue and attempts to run the function again for up to 6 hours by default.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
    "quote": "Lambda returns the event to the queue and attempts to run the function again for up to 6 hours by default."
   },
   {
-   "claim": "Quota partagé par toutes les fonctions de la Région",
+   "claim": "All of your account's Event Functions in the same Region that don't have reserved concurrency share the pool of unreserved concurrency.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "By default, Lambda provides your account with a total concurrency limit of 1,000 concurrent executions across all Event Functions in an AWS Region."
+   "quote": "All of your account's Event Functions in the same Region that don't have reserved concurrency share the pool of unreserved concurrency."
   }
  ],
  "faq/lambda/items/Quelle est la durée maximale d'une fonction ?": [
   {
-   "claim": "30 minutes pour une fonction classique",
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
    "quote": "Code can run for up to 30 minutes in a single invocation"
   },
   {
-   "claim": "Longtemps limitée à 15 minutes",
+   "claim": "doubling the 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations",
+   "n": 2,
    "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/",
    "quote": "doubling the 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations"
   },
   {
-   "claim": "Les durable functions vont jusqu'à un an",
+   "claim": "multi-step applications and AI workflows that can execute for up to one year",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
    "quote": "multi-step applications and AI workflows that can execute for up to one year"
+  },
+  {
+   "claim": "Lambda functions have a maximum execution time of 15 minutes per invocation.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
+   "quote": "Lambda functions have a maximum execution time of 15 minutes per invocation."
   }
  ],
  "faq/lambda/items/Rôle d'exécution ou politique de ressource ?": [
   {
-   "claim": "Le rôle dit ce que la fonction peut faire",
+   "claim": "Rôle d'exécution ou politique de ressource ?",
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html",
    "quote": "is an AWS Identity and Access Management (IAM) role that grants the function permission to access AWS services and resources"
   },
   {
-   "claim": "La politique de ressource dit qui peut appeler la fonction",
+   "claim": "Rôle d'exécution ou politique de ressource ?",
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html",
    "quote": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions"
+  },
+  {
+   "claim": "Rôle d'exécution ou politique de ressource ?",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html",
+   "quote": "When a user tries to access a Lambda resource, Lambda considers both the user's identity-based policies and the resource's resource-based policy."
+  }
+ ],
+ "faq/lambda/items/SnapStart ou provisioned concurrency ?": [
+  {
+   "claim": "Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios."
+  },
+  {
+   "claim": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart."
+  },
+  {
+   "claim": "SnapStart does not support provisioned concurrency, Amazon Elastic File System (Amazon EFS)",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "SnapStart does not support provisioned concurrency, Amazon Elastic File System (Amazon EFS)"
+  },
+  {
+   "claim": "Java 11 and later Python 3.12 and later",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Java 11 and later Python 3.12 and later"
+  },
+  {
+   "claim": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart."
+  }
+ ],
+ "faq/lambda/items/Une fonction dans un VPC a-t-elle accès à internet ?": [
+  {
+   "claim": "Connecting a function to a public subnet doesn't give it internet access or a public IP address.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+   "quote": "Connecting a function to a public subnet doesn't give it internet access or a public IP address."
+  },
+  {
+   "claim": "Internet-bound traffic for IPv4 (0.0.0.0/0) is routed to a NAT gateway (nat-xxxxxxxxxx) that is associated with a public subnet.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+   "quote": "Internet-bound traffic for IPv4 (0.0.0.0/0) is routed to a NAT gateway (nat-xxxxxxxxxx) that is associated with a public subnet."
+  },
+  {
+   "claim": "If your subnet has an IPv6 CIDR block, the route table must also route internet-bound IPv6 traffic (::/0) to an egress-only internet gateway (eigw-xxxxxxxxxx).",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+   "quote": "If your subnet has an IPv6 CIDR block, the route table must also route internet-bound IPv6 traffic (::/0) to an egress-only internet gateway (eigw-xxxxxxxxxx)."
   }
  ],
  "faq/lambda/items/Version ou alias ?": [
   {
-   "claim": "Une version est figée",
+   "claim": "After you publish a function version, its code, runtime, architecture, memory, layers, and most other configuration settings are immutable.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-versions.html",
-   "quote": "When you publish a version, Lambda creates an immutable snapshot of your function's code and configuration."
+   "quote": "After you publish a function version, its code, runtime, architecture, memory, layers, and most other configuration settings are immutable."
   },
   {
-   "claim": "L'alias pointe vers une version et peut partager le trafic entre deux",
+   "claim": "A Lambda alias is a pointer to a function version that you can update.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html",
+   "quote": "A Lambda alias is a pointer to a function version that you can update."
+  },
+  {
+   "claim": "When you deploy a new version, you can update the alias to use the new version, or split traffic between two versions.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html",
    "quote": "When you deploy a new version, you can update the alias to use the new version, or split traffic between two versions."
-  },
-  {
-   "claim": "Deux versions au plus",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
-   "quote": "You can point an alias to a maximum of two Lambda function versions."
   }
  ],
- "faq/lambda/items/À quoi sert SnapStart ?": [
+ "faq/lambda/items/Web Function ou Function URL ?": [
   {
-   "claim": "Réduit le démarrage à froid en repartant d'un instantané initialisé",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "Lambda resumes new execution environments from the cached snapshot instead of initializing them from scratch, improving startup latency."
-  },
-  {
-   "claim": "Ni concurrence provisionnée, ni EFS",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "SnapStart does not support provisioned concurrency, Amazon Elastic File System (Amazon EFS)"
-  }
- ],
- "faq/lambda/items/À quoi sert une layer ?": [
-  {
-   "claim": "Partager des dépendances entre plusieurs fonctions",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
-   "quote": "After you create a layer, you can add its layer versions to any number of Event Functions in your account."
-  },
-  {
-   "claim": "5 layers (cinq) au plus par fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
-   "quote": "You can add up to five layers to an Event Function."
-  },
-  {
-   "claim": "5 layers (cinq) au plus par fonction, 250 Mo au total décompressé",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
-   "quote": "The total unzipped size of the Event Function's deployment package and all layers can't exceed the unzipped deployment package size quota of 250 MB."
-  }
- ],
- "faq/lambda/numbers/La charge utile maximale : appel synchrone, puis asynchrone.": [
-  {
-   "claim": "6 Mo en synchrone",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "6 MB each for request and response (synchronous)"
-  },
-  {
-   "claim": "1 Mo en asynchrone",
-   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html",
-   "quote": "For asynchronous invocations, the maximum payload size is 1 MB."
-  }
- ],
- "faq/lambda/numbers/La montée en charge maximale de chaque fonction.": [
-  {
-   "claim": "+1 000 / 10 s pour chaque fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "For each function, 1,000 execution environments every 10 seconds"
-  }
- ],
- "faq/lambda/numbers/La mémoire maximale d'une fonction.": [
-  {
-   "claim": "10 240 Mo de mémoire au plus",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "128 MB to 10,240 MB, in 1-MB increments."
-  }
- ],
- "faq/lambda/numbers/La mémoire qui donne l'équivalent d'un vCPU.": [
-  {
-   "claim": "1 769 Mo équivalent à un vCPU",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "At 1,769 MB, a function has the equivalent of one vCPU"
-  }
- ],
- "faq/lambda/numbers/La taille du dossier temporaire /tmp.": [
-  {
-   "claim": "/tmp : de 512 Mo à 10 Go",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "Between 512 MB and 10,240 MB, in 1-MB increments"
-  }
- ],
- "faq/lambda/numbers/La taille maximale du code : zip décompressé avec layers, puis image de conteneur.": [
-  {
-   "claim": "250 Mo décompressés, layers compris",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)"
-  },
-  {
-   "claim": "10 Go pour une image de conteneur",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "10 GB (maximum uncompressed image size, including all layers)"
-  }
- ],
- "faq/lambda/numbers/La taille totale des variables d'environnement.": [
-  {
-   "claim": "4 Ko au total pour les variables d'environnement",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "4 KB, for all environment variables associated with the function, in aggregate"
-  }
- ],
- "faq/lambda/numbers/Le délai de visibilité SQS conseillé, par rapport au timeout de la fonction.": [
-  {
-   "claim": "Délai de visibilité SQS : 6 fois le timeout de la fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
-   "quote": "set the source queue's visibility timeout to at least six times the configuration timeout on your function"
-  }
- ],
- "faq/lambda/numbers/Le maximum de layers par fonction.": [
-  {
-   "claim": "5 layers au plus par fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
-   "quote": "You can add up to five layers to an Event Function."
-  }
- ],
- "faq/lambda/numbers/Les exécutions simultanées par défaut, par compte et par Région.": [
-  {
-   "claim": "1 000 exécutions simultanées par défaut, par compte et par Région",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "By default, Lambda provides your account with a total concurrency limit of 1,000 concurrent executions across all Event Functions in an AWS Region."
-  }
- ],
- "faq/lambda/numbers/Les tentatives après l'erreur d'un appel asynchrone.": [
-  {
-   "claim": "2 nouveaux essais après l'erreur d'un appel asynchrone",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html",
-   "quote": "By default, Lambda retries a failed asynchronous invocation up to two times."
-  }
- ],
- "faq/lambda/objects/Code signing configuration": [
-  {
-   "claim": "Refuse le code non signé par un éditeur approuvé",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
-   "quote": "Lambda verifies that all new code deployments are signed by a trusted source"
-  },
-  {
-   "claim": "AWS Signer signe le paquet",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
-   "quote": "Using AWS Signer, you can create digitally signed code packages for your functions."
-  },
-  {
-   "claim": "Vérification de l'intégrité au déploiement",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
-   "quote": "Validates that the code package has not been modified since it was signed."
-  },
-  {
-   "claim": "Enforce refuse, Warn laisse passer et le note",
-   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_CodeSigningPolicies.html",
-   "quote": "If you set the policy to Enforce, Lambda blocks the deployment request if signature validation checks fail."
-  },
-  {
-   "claim": "Warn laisse passer et le note",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
-   "quote": "Lambda allows the deployment of the code package, but issues a warning."
-  },
-  {
-   "claim": "Vaut pour les paquets .zip, pas les images",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
-   "quote": "Code signing applies to Lambda Event Functions deployed as .zip file archives."
-  }
- ],
- "faq/lambda/objects/Container image": [
-  {
-   "claim": "Jusqu'à 10 Go",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
-   "quote": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers."
-  },
-  {
-   "claim": "Stocké dans ECR",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "These images are stored in Amazon ECR."
-  },
-  {
-   "claim": "Dans la même Région",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
-   "quote": "The Amazon ECR repository must be in the same AWS Region as the Lambda function."
-  },
-  {
-   "claim": "L'image doit parler l'API de Lambda",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
-   "quote": "The container image must implement the Using the Lambda runtime API."
-  },
-  {
-   "claim": "Pars d'une image de base AWS",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
-   "quote": "You can use one of the AWS base images for Lambda to build the container image for your function code."
-  },
-  {
-   "claim": "La limite de durée ne change pas",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html",
-   "quote": "For Timeout, set a value between 1 and 1,800 seconds (30 minutes)."
-  },
-  {
-   "claim": "Pas un moyen de lancer un serveur web : ce rôle revient aux Web Functions, déployées en .zip",
+   "claim": "Adaptive scaling – Each execution environment serves multiple concurrent requests, like a standard web server.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
-   "quote": "You deploy your code as a .zip file."
-  }
- ],
- "faq/lambda/objects/Dead-letter queue": [
-  {
-   "claim": "File SQS ou topic SNS pour les événements asynchrones en échec",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "you can configure a standard Amazon SQS queue or standard Amazon SNS topic as a dead-letter queue for discarded events"
+   "quote": "Adaptive scaling – Each execution environment serves multiple concurrent requests, like a standard web server."
   },
   {
-   "claim": "Un appel asynchrone est essayé 3 fois en tout",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
-   "quote": "by default Lambda attempts to run it two more times"
+   "claim": "Use standard Node.js HTTP servers or Python web applications with familiar frameworks and application structures.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "Use standard Node.js HTTP servers or Python web applications with familiar frameworks and application structures."
   },
   {
-   "claim": "Puis l'événement est perdu",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
-   "quote": "When an event expires or fails all processing attempts, Lambda discards it."
-  },
-  {
-   "claim": "Elle ne reçoit que l'événement, pas le détail de l'erreur",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "For dead-letter queues, Lambda only sends the content of the event, without details about the response."
-  },
-  {
-   "claim": "Avec une file SQS, la DLQ se règle sur cette file",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
-   "quote": "We recommend setting the maxReceiveCount on your source queue's redrive policy to at least 5."
-  }
- ],
- "faq/lambda/objects/Destination": [
-  {
-   "claim": "Elle gère succès et échec",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "You can configure separate destinations for events that are processed successfully, and events that fail all processing attempts."
-  },
-  {
-   "claim": "Elle transmet l'événement, l'erreur et la réponse",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "The invocation record contains details about the request and response in JSON format."
-  },
-  {
-   "claim": "Plus riche qu'une dead-letter queue",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "For dead-letter queues, Lambda only sends the content of the event, without details about the response."
-  },
-  {
-   "claim": "S3 pour les échecs",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "An Amazon S3 bucket (on failure only)"
-  },
-  {
-   "claim": "Cible EventBridge",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-   "quote": "Amazon EventBridge – An EventBridge event bus"
-  },
-  {
-   "claim": "Seulement pour les appels asynchrones, pas quand l'appelant attend la réponse",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html",
-   "quote": "For asynchronous invocations, Lambda handles retries automatically and can send invocation records to a destination."
-  },
-  {
-   "claim": "Et pour les flux",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "To retain records of failed event source mapping invocations, add a destination to your"
-  },
-  {
-   "claim": "API Gateway attend la réponse",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
-   "quote": "Amazon API Gateway invokes your function synchronously with an event that contains a JSON representation of the HTTP request."
-  }
- ],
- "faq/lambda/objects/Durable function": [
-  {
-   "claim": "Sauvegarde ses étapes et reprend sans refaire ce qui est fini",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
-   "quote": "During replay, your code runs from the beginning but skips over completed checkpoints, using stored results instead of re-executing completed operations."
-  },
-  {
-   "claim": "Tu ne paies pas pendant l'attente",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
-   "quote": "During wait operations, your function suspends without incurring compute charges."
-  },
-  {
-   "claim": "Le code hors des étapes doit donner toujours le même résultat",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-basic-concepts.html",
-   "quote": "Your code must be deterministic during replay, meaning it produces the same results given the same inputs."
-  },
-  {
-   "claim": "Step Functions pour relier de nombreux services et voir le schéma",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
-   "quote": "Step Functions excels at workflow orchestration across AWS services where you need visual design"
-  }
- ],
- "faq/lambda/objects/Environment variable": [
-  {
-   "claim": "Un paramètre lu par le code, chiffré au repos avec KMS",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars-encryption.html",
-   "quote": "Lambda always provides server-side encryption at rest with an AWS KMS key."
-  },
-  {
-   "claim": "Elle change un réglage sans toucher au code",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
-   "quote": "You can use environment variables to adjust your function's behavior without updating code."
-  },
-  {
-   "claim": "Dans la limite de 4 Ko au total",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
-   "quote": "The total size of all environment variables doesn't exceed 4 KB."
-  },
-  {
-   "claim": "Toute personne qui peut lire la configuration de la fonction la voit",
-   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_EnvironmentResponse.html",
-   "quote": "The results of an operation to update or read environment variables. If the operation succeeds, the response contains the environment variables."
-  },
-  {
-   "claim": "N'y mets donc pas de mot de passe : lis-le dans Secrets Manager",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
-   "quote": "we recommend that you use AWS Secrets Manager instead of environment variables to store database credentials"
-  },
-  {
-   "claim": "Elle est figée avec chaque version publiée",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
-   "quote": "When you publish a version, the environment variables are locked for that version along with other version-specific configuration settings."
-  }
- ],
- "faq/lambda/objects/Ephemeral storage (/tmp)": [
-  {
-   "claim": "De 512 Mo à 10 Go",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
-   "quote": "You can configure ephemeral storage between 512 MB and 10,240 MB, in 1-MB increments."
-  },
-  {
-   "claim": "/tmp peut survivre d'un appel à l'autre",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "The directory content remains when the execution environment is frozen, providing a transient cache that can be used for multiple invocations."
-  },
-  {
-   "claim": "Rien ne garantit la survie de la mémoire et de /tmp",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
-   "quote": "For Lambda functions, you should assume that the environment exists only for a single invocation."
-  },
-  {
-   "claim": "/tmp n'est pas partagé entre environnements",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
-   "quote": "This storage is temporary and unique to each execution environment."
-  },
-  {
-   "claim": "Traiter une image",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
-   "quote": "Image processing is a common use case for Lambda-based applications."
-  },
-  {
-   "claim": "Pas de données sensibles",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
-   "quote": "use the execution environment to store user data, events, or other information with security implications"
-  },
-  {
-   "claim": "Monter EFS par un access point donne un espace partagé",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
-   "quote": "With Amazon EFS, your function code can access and modify shared resources safely and at high concurrency."
-  },
-  {
-   "claim": "EFS se monte par un access point",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
-   "quote": "An access point connects each instance of the function to the right mount target for the Availability Zone it connects to."
-  }
- ],
- "faq/lambda/objects/Event source mapping": [
-  {
-   "claim": "Le lecteur géré qui tire des lots",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
-   "quote": "An event source mapping is a Lambda resource that reads items from stream and queue-based services and invokes a function with batches of records."
-  },
-  {
-   "claim": "Il règle la taille du lot et l'attente maximale",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
-   "quote": "To fine-tune batching behavior, you can configure a batching window (MaximumBatchingWindowInSeconds) and a batch size (BatchSize)."
-  },
-  {
-   "claim": "Il règle le nombre d'exécutions en parallèle",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
-   "quote": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke."
-  },
-  {
-   "claim": "Visibility timeout d'au moins 6 fois la durée maximale de la fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
-   "quote": "set the source queue's visibility timeout to at least six times the configuration timeout on your function"
-  },
-  {
-   "claim": "Pour Kinesis, un message en erreur bloque son shard",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "a bad record can block processing on the affected shard for up to one week"
-  },
-  {
-   "claim": "Division du lot et nombre d'essais",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "For function errors, you can also configure BisectBatchOnFunctionError, which splits a failed batch into two smaller batches"
-  },
-  {
-   "claim": "Destination d'échec",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
-   "quote": "To retain records of failed event source mapping invocations, add a destination to your"
-  }
- ],
- "faq/lambda/objects/Execution environment": [
-  {
-   "claim": "Isolé, réutilisé quand il est encore chaud",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "During this time, if another request arrives for the same function, Lambda can reuse the environment."
-  },
-  {
-   "claim": "Phase d'initialisation",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "In the Init phase, Lambda performs three tasks:"
-  },
-  {
-   "claim": "Phase d'appels",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "The invoke phase ends after the runtime and all extensions signal that they are done"
-  },
-  {
-   "claim": "Phase d'arrêt",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "When Lambda is about to shut down the runtime, it sends a Shutdown event to each registered external extension."
-  },
-  {
-   "claim": "Un environnement traite un seul appel à la fois",
+   "claim": "By default, each execution environment processes one request at a time",
+   "n": 3,
    "url": "https://aws.amazon.com/lambda/faqs/",
    "quote": "By default, each execution environment processes one request at a time"
   },
   {
-   "claim": "100 appels simultanés demandent 100 environnements",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "For each concurrent request, Lambda provisions a separate instance of your execution environment."
+   "claim": "A function URL is a dedicated HTTP(S) endpoint for your Lambda Event Function.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+   "quote": "A function URL is a dedicated HTTP(S) endpoint for your Lambda Event Function."
+  }
+ ],
+ "faq/lambda/numbers/La charge utile maximale : appel synchrone, puis asynchrone.": [
+  {
+   "claim": "6 MB each for request and response (synchronous)",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "6 MB each for request and response (synchronous)"
   },
   {
-   "claim": "Gelé entre deux appels",
+   "claim": "For asynchronous invocations, the maximum payload size is 1 MB.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html",
+   "quote": "For asynchronous invocations, the maximum payload size is 1 MB."
+  }
+ ],
+ "faq/lambda/numbers/La durée maximale d'un appel, pour une fonction classique. L'ancienne limite de 15 minutes circule encore.": [
+  {
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  },
+  {
+   "claim": "doubling the 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations",
+   "n": 2,
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/",
+   "quote": "doubling the 15-minute limit for synchronous, asynchronous, and event source mapping (ESM) invocations"
+  }
+ ],
+ "faq/lambda/numbers/La montée en charge maximale de chaque fonction.": [
+  {
+   "claim": "For each function, 1,000 execution environments every 10 seconds",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "For each function, 1,000 execution environments every 10 seconds"
+  },
+  {
+   "claim": "In other words, every 10 seconds, Lambda can allocate at most 1,000 additional execution environment instances, or accommodate 10,000 additional requests per second, to each of your functions.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+   "quote": "In other words, every 10 seconds, Lambda can allocate at most 1,000 additional execution environment instances, or accommodate 10,000 additional requests per second, to each of your functions."
+  }
+ ],
+ "faq/lambda/numbers/La mémoire maximale d'une fonction.": [
+  {
+   "claim": "128 MB to 10,240 MB, in 1-MB increments.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "128 MB to 10,240 MB, in 1-MB increments."
+  },
+  {
+   "claim": "For Memory, set a value from 128 MB to 10,240 MB.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+   "quote": "For Memory, set a value from 128 MB to 10,240 MB."
+  }
+ ],
+ "faq/lambda/numbers/La mémoire qui donne l'équivalent d'un vCPU.": [
+  {
+   "claim": "At 1,769 MB, a function has the equivalent of one vCPU",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "At 1,769 MB, a function has the equivalent of one vCPU"
+  },
+  {
+   "claim": "At 1,769 MB, a function has the equivalent of one vCPU (one vCPU-second of credits per second).",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+   "quote": "At 1,769 MB, a function has the equivalent of one vCPU (one vCPU-second of credits per second)."
+  }
+ ],
+ "faq/lambda/numbers/La réponse maximale avec le response streaming, au lieu de 6 Mo.": [
+  {
+   "claim": "response streaming functions can return payloads up to 200 MB, compared to the 6 MB maximum for buffered responses",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "response streaming functions can return payloads up to 200 MB, compared to the 6 MB maximum for buffered responses"
+  },
+  {
+   "claim": "200 MB for each streamed response (synchronous)",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "200 MB for each streamed response (synchronous)"
+  }
+ ],
+ "faq/lambda/numbers/La taille du dossier temporaire /tmp.": [
+  {
+   "claim": "Between 512 MB and 10,240 MB, in 1-MB increments",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Between 512 MB and 10,240 MB, in 1-MB increments"
+  },
+  {
+   "claim": "You can configure ephemeral storage between 512 MB and 10,240 MB, in 1-MB increments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
+   "quote": "You can configure ephemeral storage between 512 MB and 10,240 MB, in 1-MB increments."
+  }
+ ],
+ "faq/lambda/numbers/La taille maximale du code : zip décompressé avec layers, puis image de conteneur.": [
+  {
+   "claim": "250 MB The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "250 MB The maximum size of the contents of a deployment package, including layers and custom runtimes. (unzipped)"
+  },
+  {
+   "claim": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers."
+  }
+ ],
+ "faq/lambda/numbers/La taille totale des variables d'environnement.": [
+  {
+   "claim": "4 KB, for all environment variables associated with the function, in aggregate",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "4 KB, for all environment variables associated with the function, in aggregate"
+  },
+  {
+   "claim": "The total size of all environment variables doesn't exceed 4 KB.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "The total size of all environment variables doesn't exceed 4 KB."
+  }
+ ],
+ "faq/lambda/numbers/Le délai de visibilité SQS conseillé, par rapport au timeout de la fonction.": [
+  {
+   "claim": "set the source queue's visibility timeout to at least six times the configuration timeout on your function",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "set the source queue's visibility timeout to at least six times the configuration timeout on your function"
+  },
+  {
+   "claim": "We recommend setting your queue's visibility timeout to six times your Event Function timeout, plus the value of MaximumBatchingWindowInSeconds.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "We recommend setting your queue's visibility timeout to six times your Event Function timeout, plus the value of MaximumBatchingWindowInSeconds."
+  }
+ ],
+ "faq/lambda/numbers/Le maximum de layers par fonction.": [
+  {
+   "claim": "You can add up to five layers to an Event Function.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
+   "quote": "You can add up to five layers to an Event Function."
+  },
+  {
+   "claim": "You can include up to five layers per Event Function.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+   "quote": "You can include up to five layers per Event Function."
+  }
+ ],
+ "faq/lambda/numbers/Les exécutions simultanées par défaut, par compte et par Région.": [
+  {
+   "claim": "At the account level, your Event Functions can have up to 1,000 units of concurrency by default.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+   "quote": "At the account level, your Event Functions can have up to 1,000 units of concurrency by default."
+  },
+  {
+   "claim": "All of your account's Event Functions in the same Region that don't have reserved concurrency share the pool of unreserved concurrency.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+   "quote": "All of your account's Event Functions in the same Region that don't have reserved concurrency share the pool of unreserved concurrency."
+  }
+ ],
+ "faq/lambda/numbers/Les tentatives après l'erreur d'un appel asynchrone.": [
+  {
+   "claim": "by default Lambda attempts to run it two more times",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
+   "quote": "by default Lambda attempts to run it two more times"
+  },
+  {
+   "claim": "Asynchronous invocation – Lambda retries function errors twice.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html",
+   "quote": "Asynchronous invocation – Lambda retries function errors twice."
+  }
+ ],
+ "faq/lambda/objects/ALB target": [
+  {
+   "claim": "The Lambda function and target group must be in the same account and in the same Region.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html",
+   "quote": "The Lambda function and target group must be in the same account and in the same Region."
+  },
+  {
+   "claim": "The maximum size of the response JSON that the Lambda function can send is 1 MB.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html",
+   "quote": "The maximum size of the response JSON that the Lambda function can send is 1 MB."
+  },
+  {
+   "claim": "The maximum size of the request body that you can send to a Lambda function is 1 MB.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html",
+   "quote": "The maximum size of the request body that you can send to a Lambda function is 1 MB."
+  },
+  {
+   "claim": "Upgrade requests are rejected with an HTTP 400 code.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html",
+   "quote": "Upgrade requests are rejected with an HTTP 400 code."
+  },
+  {
+   "claim": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
+   "quote": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans"
+  }
+ ],
+ "faq/lambda/objects/Code signing configuration": [
+  {
+   "claim": "When you add a code signing configuration to a function, Lambda verifies that all new code deployments are signed by a trusted source.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "When you add a code signing configuration to a function, Lambda verifies that all new code deployments are signed by a trusted source."
+  },
+  {
+   "claim": "Validates that the code package has not been modified since it was signed.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "Validates that the code package has not been modified since it was signed."
+  },
+  {
+   "claim": "If you set the policy to Enforce, Lambda blocks the deployment request if signature validation checks fail.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/api/API_CodeSigningPolicies.html",
+   "quote": "If you set the policy to Enforce, Lambda blocks the deployment request if signature validation checks fail."
+  },
+  {
+   "claim": "Warn: This is the default setting.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "Warn: This is the default setting."
+  },
+  {
+   "claim": "Lambda allows the deployment of the code package, but issues a warning.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "Lambda allows the deployment of the code package, but issues a warning."
+  },
+  {
+   "claim": "When you enable code signing for a function, any layers that you add to the function must also be signed by an allowed signing profile.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "When you enable code signing for a function, any layers that you add to the function must also be signed by an allowed signing profile."
+  },
+  {
+   "claim": "Using AWS Signer, you can create digitally signed code packages for your functions.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html",
+   "quote": "Using AWS Signer, you can create digitally signed code packages for your functions."
+  }
+ ],
+ "faq/lambda/objects/Container image": [
+  {
+   "claim": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "Lambda supports a maximum uncompressed image size of 10 GB, including all layers."
+  },
+  {
+   "claim": "The container image must implement the Using the Lambda runtime API.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "The container image must implement the Using the Lambda runtime API."
+  },
+  {
+   "claim": "You can add a runtime interface client to your preferred base image to make it compatible with Lambda.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "You can add a runtime interface client to your preferred base image to make it compatible with Lambda."
+  },
+  {
+   "claim": "The Amazon ECR repository must be in the same AWS Region as the Lambda function.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+   "quote": "The Amazon ECR repository must be in the same AWS Region as the Lambda function."
+  },
+  {
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  },
+  {
+   "claim": "you can use layers only with Lambda Event Functions deployed as a .zip file archive",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+   "quote": "you can use layers only with Lambda Event Functions deployed as a .zip file archive"
+  }
+ ],
+ "faq/lambda/objects/Dead-letter queue": [
+  {
+   "claim": "by default Lambda attempts to run it two more times",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
+   "quote": "by default Lambda attempts to run it two more times"
+  },
+  {
+   "claim": "To capture discarded events, configure a dead-letter queue for the function. To capture records of failed invocations (such as timeouts or runtime errors), create an on-failure destination.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html",
+   "quote": "To capture discarded events, configure a dead-letter queue for the function. To capture records of failed invocations (such as timeouts or runtime errors), create an on-failure destination."
+  },
+  {
+   "claim": "For dead-letter queues, Lambda only sends the content of the event, without details about the response.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "For dead-letter queues, Lambda only sends the content of the event, without details about the response."
+  },
+  {
+   "claim": "You can choose an Amazon SQS standard queue or Amazon SNS standard topic for your dead-letter queue.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "You can choose an Amazon SQS standard queue or Amazon SNS standard topic for your dead-letter queue."
+  },
+  {
+   "claim": "if your function fails to process a message multiple times, Amazon SQS can send it to a dead-letter queue",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "if your function fails to process a message multiple times, Amazon SQS can send it to a dead-letter queue"
+  }
+ ],
+ "faq/lambda/objects/Destination": [
+  {
+   "claim": "For asynchronous invocations, Lambda handles retries automatically and can send invocation records to a destination.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html",
+   "quote": "For asynchronous invocations, Lambda handles retries automatically and can send invocation records to a destination."
+  },
+  {
+   "claim": "On success – Send a record when the function successfully processes an asynchronous invocation.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "On success – Send a record when the function successfully processes an asynchronous invocation."
+  },
+  {
+   "claim": "An Amazon S3 bucket (on failure only)",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "An Amazon S3 bucket (on failure only)"
+  },
+  {
+   "claim": "Amazon EventBridge – An EventBridge event bus",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "Amazon EventBridge – An EventBridge event bus"
+  },
+  {
+   "claim": "Lambda passes the invocation record as the payload to the function.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "Lambda passes the invocation record as the payload to the function."
+  },
+  {
+   "claim": "For Amazon S3 destinations, Lambda also sends the entire invocation record along with the metadata.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "For Amazon S3 destinations, Lambda also sends the entire invocation record along with the metadata."
+  },
+  {
+   "claim": "The actual records aren't included, so you must process this record and retrieve them from the stream before they expire and are lost.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "The actual records aren't included, so you must process this record and retrieve them from the stream before they expire and are lost."
+  },
+  {
+   "claim": "On-failure destinations also support additional targets and include details about the function's response in the invocation record.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+   "quote": "On-failure destinations also support additional targets and include details about the function's response in the invocation record."
+  },
+  {
+   "claim": "Amazon API Gateway invokes your function synchronously with an event that contains a JSON representation of the HTTP request.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
+   "quote": "Amazon API Gateway invokes your function synchronously with an event that contains a JSON representation of the HTTP request."
+  },
+  {
+   "claim": "You can configure any Amazon SNS topic, Amazon SQS queue, Amazon S3 bucket, or Kafka as a destination.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "You can configure any Amazon SNS topic, Amazon SQS queue, Amazon S3 bucket, or Kafka as a destination."
+  }
+ ],
+ "faq/lambda/objects/Durable function": [
+  {
+   "claim": "With AWS Lambda durable functions, you can build resilient multi-step applications and AI workflows that can execute for up to one year while maintaining reliable progress despite interruptions.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "With AWS Lambda durable functions, you can build resilient multi-step applications and AI workflows that can execute for up to one year while maintaining reliable progress despite interruptions."
+  },
+  {
+   "claim": "During replay, your code runs from the beginning but skips over completed checkpoints, using stored results instead of re-executing completed operations.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "During replay, your code runs from the beginning but skips over completed checkpoints, using stored results instead of re-executing completed operations."
+  },
+  {
+   "claim": "Pay only for what you use: During wait operations, your function suspends without incurring compute charges.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "Pay only for what you use: During wait operations, your function suspends without incurring compute charges."
+  },
+  {
+   "claim": "Your code must be deterministic during replay, meaning it produces the same results given the same inputs.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-basic-concepts.html",
+   "quote": "Your code must be deterministic during replay, meaning it produces the same results given the same inputs."
+  },
+  {
+   "claim": "Step Functions excels at workflow orchestration across AWS services where you need visual design, native integrations to 220+ services, and zero-maintenance infrastructure.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "Step Functions excels at workflow orchestration across AWS services where you need visual design, native integrations to 220+ services, and zero-maintenance infrastructure."
+  }
+ ],
+ "faq/lambda/objects/Environment variable": [
+  {
+   "claim": "You can use environment variables to adjust your function's behavior without updating code.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "You can use environment variables to adjust your function's behavior without updating code."
+  },
+  {
+   "claim": "4 KB, for all environment variables associated with the function, in aggregate",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "4 KB, for all environment variables associated with the function, in aggregate"
+  },
+  {
+   "claim": "When you publish a version, the environment variables are locked for that version along with other version-specific configuration settings.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "When you publish a version, the environment variables are locked for that version along with other version-specific configuration settings."
+  },
+  {
+   "claim": "To increase security, we recommend that you use AWS Secrets Manager instead of environment variables to store database credentials and other sensitive information like API keys or authorization tokens.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "To increase security, we recommend that you use AWS Secrets Manager instead of environment variables to store database credentials and other sensitive information like API keys or authorization tokens."
+  },
+  {
+   "claim": "Lambda stores environment variables securely by encrypting them at rest.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+   "quote": "Lambda stores environment variables securely by encrypting them at rest."
+  }
+ ],
+ "faq/lambda/objects/Ephemeral storage (/tmp)": [
+  {
+   "claim": "This storage is temporary and unique to each execution environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
+   "quote": "This storage is temporary and unique to each execution environment."
+  },
+  {
+   "claim": "You can configure ephemeral storage between 512 MB and 10,240 MB, in 1-MB increments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
+   "quote": "You can configure ephemeral storage between 512 MB and 10,240 MB, in 1-MB increments."
+  },
+  {
+   "claim": "The directory content remains when the execution environment is frozen, providing a transient cache that can be used for multiple invocations.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
+   "quote": "The directory content remains when the execution environment is frozen, providing a transient cache that can be used for multiple invocations."
+  },
+  {
+   "claim": "To avoid potential data leaks across invocations, don’t use the execution environment to store user data, events, or other information with security implications.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+   "quote": "To avoid potential data leaks across invocations, don’t use the execution environment to store user data, events, or other information with security implications."
+  },
+  {
+   "claim": "With Amazon EFS, your function code can access and modify shared resources safely and at high concurrency.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
+   "quote": "With Amazon EFS, your function code can access and modify shared resources safely and at high concurrency."
+  },
+  {
+   "claim": "Image processing is a common use case for Lambda-based applications.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
+   "quote": "Image processing is a common use case for Lambda-based applications."
+  },
+  {
+   "claim": "An access point connects each instance of the function to the right mount target for the Availability Zone it connects to.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html",
+   "quote": "An access point connects each instance of the function to the right mount target for the Availability Zone it connects to."
+  }
+ ],
+ "faq/lambda/objects/Event filter": [
+  {
+   "claim": "You can add filters to event source mappings for the following AWS services:",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "You can add filters to event source mappings for the following AWS services:"
+  },
+  {
+   "claim": "Amazon Simple Queue Service (Amazon SQS)",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "Amazon Simple Queue Service (Amazon SQS)"
+  },
+  {
+   "claim": "Amazon Managed Streaming for Apache Kafka (Amazon MSK)",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "Amazon Managed Streaming for Apache Kafka (Amazon MSK)"
+  },
+  {
+   "claim": "If none of your filters are satisfied, Lambda discards the record.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "If none of your filters are satisfied, Lambda discards the record."
+  },
+  {
+   "claim": "For Amazon MSK, self-managed Apache Kafka, and Amazon MQ messages, Lambda drops messages that don't match all fields included in the filter.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "For Amazon MSK, self-managed Apache Kafka, and Amazon MQ messages, Lambda drops messages that don't match all fields included in the filter."
+  },
+  {
+   "claim": "You don't have to manually delete these messages in Amazon SQS.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+   "quote": "You don't have to manually delete these messages in Amazon SQS."
+  },
+  {
+   "claim": "If there is a mismatch, Lambda drops the message.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs-filtering.html",
+   "quote": "If there is a mismatch, Lambda drops the message."
+  }
+ ],
+ "faq/lambda/objects/Event source mapping": [
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+   "quote": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue."
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
+   "quote": "The batching window reaches its maximum value."
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
+   "quote": "Lambda event source mappings process each event at least once, and duplicate processing of records can occur."
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "set the source queue's visibility timeout to at least six times the configuration timeout on your function"
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "a bad record can block processing on the affected shard for up to one week"
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "For function errors, you can also configure BisectBatchOnFunctionError, which splits a failed batch into two smaller batches"
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "During invocation: If the function is invoked but returns an error, Lambda retries until the records expire, exceed the maximum age (MaximumRecordAgeInSeconds), or reach the configured retry quota (MaximumRetryAttempts)."
+  },
+  {
+   "claim": "Event source mapping",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html",
+   "quote": "To retain records of failed event source mapping invocations, add a destination to your"
+  },
+  {
+   "claim": "six = 6",
+   "calcul": "six = 6"
+  }
+ ],
+ "faq/lambda/objects/Execution environment": [
+  {
+   "claim": "By default, each execution environment processes one request at a time",
+   "n": 1,
+   "url": "https://aws.amazon.com/lambda/faqs/",
+   "quote": "By default, each execution environment processes one request at a time"
+  },
+  {
+   "claim": "After the invocation completes, the execution environment is frozen.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
    "quote": "After the invocation completes, the execution environment is frozen."
   },
   {
-   "claim": "Une tâche en arrière-plan s'arrête aussi",
+   "claim": "Background processes or callbacks that were initiated by your Lambda function and did not complete when the function ended resume if Lambda reuses the execution environment.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
    "quote": "Background processes or callbacks that were initiated by your Lambda function and did not complete when the function ended resume if Lambda reuses the execution environment."
   },
   {
-   "claim": "Garder les connexions dans des variables globales",
+   "claim": "Objects declared outside of the function's handler method remain initialized, providing additional optimization when the function is invoked again.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "Static initialization is also often the best place to open database connections to allow a function to reuse connections over multiple invocations to the same execution environment."
+   "quote": "Objects declared outside of the function's handler method remain initialized, providing additional optimization when the function is invoked again."
+  },
+  {
+   "claim": "To avoid potential data leaks across invocations, don’t use the execution environment to store user data, events, or other information with security implications.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+   "quote": "To avoid potential data leaks across invocations, don’t use the execution environment to store user data, events, or other information with security implications."
+  },
+  {
+   "claim": "However, Lambda terminates execution environments every few hours to allow for runtime updates and maintenance—even for functions that are invoked continuously.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
+   "quote": "However, Lambda terminates execution environments every few hours to allow for runtime updates and maintenance—even for functions that are invoked continuously."
   }
  ],
  "faq/lambda/objects/Execution role": [
   {
-   "claim": "Le rôle dit ce que la fonction peut faire",
+   "claim": "is an AWS Identity and Access Management (IAM) role that grants the function permission to access AWS services and resources",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html",
    "quote": "is an AWS Identity and Access Management (IAM) role that grants the function permission to access AWS services and resources"
   },
   {
-   "claim": "La politique de ressource dit qui peut appeler la fonction",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html",
-   "quote": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions"
-  },
-  {
-   "claim": "Le minimum de droits CloudWatch Logs",
+   "claim": "Every Lambda function must have an execution role.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html",
-   "quote": "At a minimum, your execution role must have access to Amazon CloudWatch because Lambda functions log to CloudWatch Logs by default."
+   "quote": "Every Lambda function must have an execution role."
   },
   {
-   "claim": "Sans ces droits, pas de log",
+   "claim": "Grant least privilege access to your Lambda execution role",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html",
+   "quote": "Grant least privilege access to your Lambda execution role"
+  },
+  {
+   "claim": "sends them to CloudWatch Logs, provided your Event Function's execution role has the necessary permissions",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html",
    "quote": "sends them to CloudWatch Logs, provided your Event Function's execution role has the necessary permissions"
   },
   {
-   "claim": "Pour SQS, ce rôle lit la source",
+   "claim": "includes the permissions that Lambda needs to read from your Amazon SQS queue",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
    "quote": "includes the permissions that Lambda needs to read from your Amazon SQS queue"
   },
   {
-   "claim": "Pour Kinesis, ce rôle lit la source",
+   "claim": "you need to give your Lambda Event Function permission to read from a Kinesis data stream",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-kinesis-create.html",
    "quote": "you need to give your Lambda Event Function permission to read from a Kinesis data stream"
+  },
+  {
+   "claim": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+   "quote": "With Amazon SQS event source mappings, Lambda polls the queue and invokes your function synchronously with an event. Each event can contain a batch of multiple messages from the queue."
+  },
+  {
+   "claim": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html",
+   "quote": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions"
   }
  ],
  "faq/lambda/objects/Extension": [
   {
-   "claim": "Un processus ajouté à l'environnement, souvent pour la supervision",
+   "claim": "For example, use Lambda extensions to integrate Event Functions with your preferred monitoring, observability, security, and governance tools.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
-   "quote": "use Lambda extensions to integrate Event Functions with your preferred monitoring, observability, security, and governance tools"
+   "quote": "For example, use Lambda extensions to integrate Event Functions with your preferred monitoring, observability, security, and governance tools."
   },
   {
-   "claim": "L'extension Parameters and Secrets garde les secrets en cache, ce qui évite un appel à Secrets Manager à chaque exécution",
+   "claim": "Time-to-live for cached secrets.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-secrets-manager.html",
-   "quote": "Both approaches maintain local caches of secrets, eliminating the need for your function to call Secrets Manager for every invocation."
+   "quote": "Time-to-live for cached secrets."
   },
   {
-   "claim": "D'autres envoient les logs à un outil tiers",
+   "claim": "You then have the flexibility to process, filter, and dispatch the data to your preferred destination, such as an Amazon Simple Storage Service (Amazon S3) bucket or a third-party observability tools provider.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/telemetry-api.html",
    "quote": "You then have the flexibility to process, filter, and dispatch the data to your preferred destination, such as an Amazon Simple Storage Service (Amazon S3) bucket or a third-party observability tools provider."
   },
   {
-   "claim": "Elle s'ajoute sous forme de layer",
+   "claim": "You can add an extension to your Lambda Event Function as a Lambda layer.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/extensions-configuration.html",
    "quote": "You can add an extension to your Lambda Event Function as a Lambda layer."
   },
   {
-   "claim": "Elle utilise la mémoire de la fonction",
+   "claim": "because they share Event Function resources such as CPU, memory, and storage",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
    "quote": "because they share Event Function resources such as CPU, memory, and storage"
   },
   {
-   "claim": "Elle peut allonger le démarrage",
+   "claim": "an extension that consumes significant initialization time can increase the latency of the Event Function invocation",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
    "quote": "an extension that consumes significant initialization time can increase the latency of the Event Function invocation"
   },
   {
-   "claim": "Elle peut allonger la facture",
+   "claim": "You are charged for the execution time that the extension consumes",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
    "quote": "You are charged for the execution time that the extension consumes"
   }
  ],
+ "faq/lambda/objects/Function URL": [
+  {
+   "claim": "Pour des clés d'API ou des quotas par client, prends API Gateway",
+   "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html",
+   "quote": "A quota limit sets the target maximum number of requests with a given API key that can be submitted within a specified time interval."
+  },
+  {
+   "claim": "CloudFront devant apporte WAF",
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistS3AndCustomOrigins.html",
+   "quote": "Use AWS WAF with CloudFront to help protect your application from malicious bots"
+  },
+  {
+   "claim": "NONE, donc ouvert à tous",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html",
+   "quote": "Choose this option to allow public, unauthenticated access to your function URL."
+  },
+  {
+   "claim": "Possible values are either AWS_IAM or NONE.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+   "quote": "Possible values are either AWS_IAM or NONE."
+  },
+  {
+   "claim": "Once you create a function URL, its URL endpoint never changes.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+   "quote": "Once you create a function URL, its URL endpoint never changes."
+  },
+  {
+   "claim": "There are no additional charges for the URL endpoint itself.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
+   "quote": "There are no additional charges for the URL endpoint itself."
+  },
+  {
+   "claim": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans, API documentation through Swagger/OpenAPI, WebSocket APIs, private APIs within a VPC, and WAF integration for additional security.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
+   "quote": "API Gateway includes numerous additional features such as API versioning, stage management, API keys for usage plans, API documentation through Swagger/OpenAPI, WebSocket APIs, private APIs within a VPC, and WAF integration for additional security."
+  },
+  {
+   "claim": "CloudFront provides origin access control (OAC) for restricting access to a Lambda function URL origin.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html",
+   "quote": "CloudFront provides origin access control (OAC) for restricting access to a Lambda function URL origin."
+  },
+  {
+   "claim": "The payload is signed by using SigV4 from the IAM identity that's authorized for the Lambda function URL, which is designated as the AWS_IAM type.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html",
+   "quote": "The payload is signed by using SigV4 from the IAM identity that's authorized for the Lambda function URL, which is designated as the AWS_IAM type."
+  },
+  {
+   "claim": "You can throttle the rate of requests that your Lambda Event Function processes through a function URL by configuring reserved concurrency.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+   "quote": "You can throttle the rate of requests that your Lambda Event Function processes through a function URL by configuring reserved concurrency."
+  },
+  {
+   "claim": "Lambda functions can natively stream response payloads back to clients through Lambda function URLs or by using the InvokeWithResponseStream API",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
+   "quote": "Lambda functions can natively stream response payloads back to clients through Lambda function URLs or by using the InvokeWithResponseStream API"
+  }
+ ],
  "faq/lambda/objects/Function": [
   {
-   "claim": "30 minutes au plus par appel",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html",
-   "quote": "you can adjust this in increments of 1 second up to a maximum value of 1,800 seconds (30 minutes)"
-  },
-  {
-   "claim": "Le CPU suit la mémoire",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
-   "quote": "Lambda allocates CPU power in proportion to the amount of memory configured."
-  },
-  {
-   "claim": "Augmenter la mémoire peut réduire la durée",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
-   "quote": "If a function is CPU, network or memory-bound, then increasing the memory setting can dramatically improve its performance."
-  },
-  {
-   "claim": "Elle ne garde rien entre deux appels",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
-   "quote": "Lambda is designed for short-lived compute tasks that do not retain or rely upon state between invocations."
-  },
-  {
-   "claim": "L'état se range dans DynamoDB ou S3",
+   "claim": "range l'état dans DynamoDB ou S3",
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
    "quote": "It should commit any permanent data changes to a durable store such as Amazon S3, DynamoDB, or Amazon SQS before exiting."
   },
   {
-   "claim": "Elle s'arrête à la limite de temps",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html",
-   "quote": "Timeout is the maximum amount of time in seconds that a Lambda function can run."
+   "claim": "Une fonction classique ne garde pas d'état fiable entre deux appels",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Lambda is designed for short-lived compute tasks that do not retain or rely upon state between invocations."
   },
   {
-   "claim": "Fargate pour un calcul plus long",
+   "claim": "Code can run for up to 30 minutes in a single invocation",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Code can run for up to 30 minutes in a single invocation"
+  },
+  {
+   "claim": "Lambda allocates CPU power in proportion to the amount of memory configured.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+   "quote": "Lambda allocates CPU power in proportion to the amount of memory configured."
+  },
+  {
+   "claim": "You pay only for the resources used.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+   "quote": "You pay only for the resources used."
+  },
+  {
+   "claim": "multi-step applications and AI workflows that can execute for up to one year",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+   "quote": "multi-step applications and AI workflows that can execute for up to one year"
+  },
+  {
+   "claim": "Fargate is ideal for long-running applications, microservices, or batch processing.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html",
-   "quote": "The containers in Fargate can run indefinitely because there is no hard limit on execution time."
+   "quote": "Fargate is ideal for long-running applications, microservices, or batch processing."
   }
  ],
  "faq/lambda/objects/Handler": [
   {
-   "claim": "Le point d'entrée du code",
+   "claim": "You tell Lambda the entry point to your function by defining a handler in the function configuration.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-progmodel.html",
    "quote": "You tell Lambda the entry point to your function by defining a handler in the function configuration."
   },
   {
-   "claim": "Il reçoit l'événement et un contexte",
+   "claim": "The runtime passes in objects to the handler that contain the invocation event and the context, such as the function name and request ID.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-progmodel.html",
    "quote": "The runtime passes in objects to the handler that contain the invocation event and the context, such as the function name and request ID."
   },
   {
-   "claim": "Le contexte donne le temps restant",
+   "claim": "Returns the number of milliseconds left before the execution times out.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/python-context.html",
    "quote": "Returns the number of milliseconds left before the execution times out."
   },
   {
-   "claim": "Le code hors du handler tourne une seule fois, au démarrage",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
-   "quote": "The initialization code is not run again if an invocation uses a warm execution environment."
+   "claim": "The function's class stays in memory, so clients and variables that are declared outside of the handler method in initialization code can be reused.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-progmodel.html",
+   "quote": "The function's class stays in memory, so clients and variables that are declared outside of the handler method in initialization code can be reused."
   },
   {
-   "claim": "Ouvre là les connexions",
+   "claim": "Static initialization is also often the best place to open database connections",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
    "quote": "Static initialization is also often the best place to open database connections"
   },
   {
-   "claim": "Le même événement peut arriver deux fois",
+   "claim": "Writing idempotent code for your functions ensures that duplicate events are handled the same way.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
-   "quote": "Lambda event source mappings process each event at least once, and duplicate processing of records can occur."
+   "quote": "Writing idempotent code for your functions ensures that duplicate events are handled the same way."
   }
  ],
  "faq/lambda/objects/Hyperplane ENI": [
   {
-   "claim": "Interface partagée par sous-réseau et security group",
+   "claim": "Other functions in your account that use the same subnet and security group combination can also use this ENI.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
    "quote": "Other functions in your account that use the same subnet and security group combination can also use this ENI."
   },
   {
-   "claim": "Une même interface sert à toutes les exécutions",
-   "url": "https://aws.amazon.com/blogs/compute/announcing-improved-vpc-networking-for-aws-lambda-functions/",
-   "quote": "Because the network interfaces are shared across execution environments, typically only a handful of network interfaces are required per function."
-  },
-  {
-   "claim": "Le cold start en VPC n'est plus un vrai problème",
+   "claim": "This dramatically reduces the latency that was previously associated with creating and attaching a network interface at cold start.",
+   "n": 2,
    "url": "https://aws.amazon.com/blogs/compute/announcing-improved-vpc-networking-for-aws-lambda-functions/",
    "quote": "This dramatically reduces the latency that was previously associated with creating and attaching a network interface at cold start."
   },
   {
-   "claim": "Sa création prend un moment au premier réglage",
+   "claim": "When you update a function to remove its VPC configuration, Lambda requires up to 20 minutes to delete the attached Hyperplane ENI.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
-   "quote": "Your function transitions to the Active state only when the Hyperplane ENI is ready, which can take several minutes."
+   "quote": "When you update a function to remove its VPC configuration, Lambda requires up to 20 minutes to delete the attached Hyperplane ENI."
   },
   {
-   "claim": "On ne peut pas supprimer un sous-réseau tant que Lambda l'utilise",
+   "claim": "You cannot delete a subnet if it contains any network interfaces.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-deleting.html",
    "quote": "You cannot delete a subnet if it contains any network interfaces."
   },
   {
-   "claim": "Attendre après avoir retiré la fonction",
+   "claim": "If you delete the execution role before Lambda deletes the Hyperplane ENI, Lambda won't be able to delete the Hyperplane ENI.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
-   "quote": "When you update a function to remove its VPC configuration, Lambda requires up to 20 minutes to delete the attached Hyperplane ENI."
+   "quote": "If you delete the execution role before Lambda deletes the Hyperplane ENI, Lambda won't be able to delete the Hyperplane ENI."
+  }
+ ],
+ "faq/lambda/objects/Lambda Managed Instances": [
+  {
+   "claim": "High volume-predictable workloads - Ideal for steady-state workloads without unexpected traffic spikes.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "High volume-predictable workloads - Ideal for steady-state workloads without unexpected traffic spikes."
+  },
+  {
+   "claim": "You don't need to manage instance lifecycles, operating system and language runtime patching, routing, load balancing, or scaling policies.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "You don't need to manage instance lifecycles, operating system and language runtime patching, routing, load balancing, or scaling policies."
+  },
+  {
+   "claim": "With Lambda Managed Instances, you benefit from EC2 pricing advantages, including EC2 Savings Plans and Reserved Instances.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "With Lambda Managed Instances, you benefit from EC2 pricing advantages, including EC2 Savings Plans and Reserved Instances."
+  },
+  {
+   "claim": "Lambda Managed Instances uses EC2-based pricing with a 15% management fee on top of the EC2 instance cost.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "Lambda Managed Instances uses EC2-based pricing with a 15% management fee on top of the EC2 instance cost."
+  },
+  {
+   "claim": "Lambda Managed Instances support multi-concurrent invocations, where one execution environment can handle multiple invocations at the same time.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "Lambda Managed Instances support multi-concurrent invocations, where one execution environment can handle multiple invocations at the same time."
+  },
+  {
+   "claim": "If your traffic more than doubles within 5 minutes, you might see throttles while Lambda scales up instances and execution environments to meet demand.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances-scaling.html",
+   "quote": "If your traffic more than doubles within 5 minutes, you might see throttles while Lambda scales up instances and execution environments to meet demand."
+  },
+  {
+   "claim": "Lambda Managed Instances run in your account, providing the latest EC2 hardware and pricing options.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html",
+   "quote": "Lambda Managed Instances run in your account, providing the latest EC2 hardware and pricing options."
+  }
+ ],
+ "faq/lambda/objects/Lambda MicroVM": [
+  {
+   "claim": "Lambda MicroVMs is a good fit for use cases that execute user or AI-generated code and require execution environments that offer strong isolation, rapid launch and resume latency, and developer control over environment lifecycle and state retention.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html",
+   "quote": "Lambda MicroVMs is a good fit for use cases that execute user or AI-generated code and require execution environments that offer strong isolation, rapid launch and resume latency, and developer control over environment lifecycle and state retention."
+  },
+  {
+   "claim": "Maximum execution duration per MicroVM 8 hours (28,800 seconds)",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
+   "quote": "Maximum execution duration per MicroVM 8 hours (28,800 seconds)"
+  },
+  {
+   "claim": "Rapid startup – MicroVMs resume from pre-initialized snapshots, skipping application initialization.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html",
+   "quote": "Rapid startup – MicroVMs resume from pre-initialized snapshots, skipping application initialization."
+  },
+  {
+   "claim": "When idle, the MicroVM suspends, preserving memory and disk state while reducing costs.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html",
+   "quote": "When idle, the MicroVM suspends, preserving memory and disk state while reducing costs."
+  },
+  {
+   "claim": "When your application needs an isolated environment – for a user session, a job, or a sandbox – you call run-microvm.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html",
+   "quote": "When your application needs an isolated environment – for a user session, a job, or a sandbox – you call run-microvm."
+  },
+  {
+   "claim": "When the session ends, you terminate the MicroVM to release all resources.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html",
+   "quote": "When the session ends, you terminate the MicroVM to release all resources."
   }
  ],
  "faq/lambda/objects/Lambda@Edge function": [
   {
-   "claim": "Exécutée près des utilisateurs",
+   "claim": "dure 30 secondes au plus",
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html",
+   "quote": "Up to 30 seconds (origin request and origin response)"
+  },
+  {
+   "claim": "so that the functions run in AWS locations that are closer to the viewer",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html",
    "quote": "so that the functions run in AWS locations that are closer to the viewer"
   },
   {
-   "claim": "Création en us-east-1",
+   "claim": "The Lambda function must be in the US East (N. Virginia) Region.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html",
    "quote": "The Lambda function must be in the US East (N. Virginia) Region."
   },
   {
-   "claim": "Pas de variables d'environnement",
+   "claim": "Lambda functions that use the arm64 architecture",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html",
-   "quote": "Lambda environment variables (except for reserved environment variables, which are automatically supported)"
+   "quote": "Lambda functions that use the arm64 architecture"
   },
   {
-   "claim": "Pas de VPC",
+   "claim": "Lambda functions with Managing AWS Lambda dependencies with layers",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html",
+   "quote": "Lambda functions with Managing AWS Lambda dependencies with layers"
+  },
+  {
+   "claim": "Configuration of your Lambda function to access resources inside your VPC",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html",
    "quote": "Configuration of your Lambda function to access resources inside your VPC"
   },
   {
-   "claim": "Durée courte",
+   "claim": "Lambda environment variables (except for reserved environment variables, which are automatically supported)",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html",
+   "quote": "Lambda environment variables (except for reserved environment variables, which are automatically supported)"
+  },
+  {
+   "claim": "Up to 30 seconds (viewer request and viewer response)",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html",
    "quote": "Up to 30 seconds (viewer request and viewer response)"
   },
   {
-   "claim": "Logs dans la Région d'exécution, pas en us-east-1",
+   "claim": "You must review CloudWatch log files in the correct Region to see your Lambda@Edge function log files.",
+   "n": 8,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-logs.html",
-   "quote": "Lambda@Edge automatically sends function logs to CloudWatch Logs, creating log streams in the AWS Regions where the functions are invoked."
+   "quote": "You must review CloudWatch log files in the correct Region to see your Lambda@Edge function log files."
   },
   {
-   "claim": "CloudFront Function pour une redirection, plus rapide",
+   "claim": "URL redirects or rewrites – Redirect viewers to other pages based on information in the request, or rewrite all requests from one path to another.",
+   "n": 9,
    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html",
-   "quote": "CloudFront Functions is ideal for lightweight, short-running functions for the following use cases:"
+   "quote": "URL redirects or rewrites – Redirect viewers to other pages based on information in the request, or rewrite all requests from one path to another."
   },
   {
-   "claim": "Moins chère",
+   "claim": "at approximately 1/6th the price of Lambda@Edge",
+   "n": 10,
    "url": "https://aws.amazon.com/blogs/aws/introducing-cloudfront-functions-run-your-code-at-the-edge-with-low-latency-at-any-scale/",
    "quote": "at approximately 1/6th the price of Lambda@Edge"
   }
  ],
  "faq/lambda/objects/Layer": [
   {
-   "claim": "Partager des dépendances entre plusieurs fonctions",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
-   "quote": "After you create a layer, you can add its layer versions to any number of Event Functions in your account."
-  },
-  {
-   "claim": "5 layers (cinq) au plus par fonction",
+   "claim": "You can add up to five layers to an Event Function.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
    "quote": "You can add up to five layers to an Event Function."
   },
   {
-   "claim": "5 layers (cinq) au plus par fonction, 250 Mo au total décompressé",
+   "claim": "The total unzipped size of the Event Function's deployment package and all layers can't exceed the unzipped deployment package size quota of 250 MB.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
    "quote": "The total unzipped size of the Event Function's deployment package and all layers can't exceed the unzipped deployment package size quota of 250 MB."
   },
   {
-   "claim": "Publiée avec un numéro de version",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
-   "quote": "Each time you publish an update to the layer, Lambda increments the version number and creates a new layer version."
-  },
-  {
-   "claim": "Partagée même entre comptes",
+   "claim": "To use a layer in another account, the owner of that account must grant your account permission in a resource-based policy.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/adding-layers.html",
    "quote": "To use a layer in another account, the owner of that account must grant your account permission in a resource-based policy."
   },
   {
-   "claim": "Une image de conteneur n'utilise pas de layers",
+   "claim": "you can use layers only with Lambda Event Functions deployed as a .zip file archive",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
    "quote": "you can use layers only with Lambda Event Functions deployed as a .zip file archive"
   },
   {
-   "claim": "Les layers ne réduisent pas le cold start (cas Go et Rust)",
+   "claim": "Layers can have one or more layer versions.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/creating-deleting-layers.html",
+   "quote": "Layers can have one or more layer versions."
+  },
+  {
+   "claim": "Putting your dependencies in a layer forces your Event Function to manually load additional assemblies during the initialization phase, which can increase cold start times.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
    "quote": "Putting your dependencies in a layer forces your Event Function to manually load additional assemblies during the initialization phase, which can increase cold start times."
   }
  ],
- "faq/lambda/objects/Partial batch response": [
+ "faq/lambda/objects/Maximum concurrency (SQS)": [
   {
-   "claim": "Renvoie seulement les messages en échec",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
-   "quote": "you can configure your event source mapping to make only the failed messages visible again"
+   "claim": "Maximum concurrency is an event source-level setting.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+   "quote": "Maximum concurrency is an event source-level setting."
   },
   {
-   "claim": "Sans elle, un message en erreur sur 10 fait revenir les 10",
+   "claim": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+   "quote": "The maximum concurrency setting limits the number of concurrent instances of the function that an Amazon SQS event source can invoke."
+  },
+  {
+   "claim": "For Maximum concurrency, enter a number between 2 and 1,000.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+   "quote": "For Maximum concurrency, enter a number between 2 and 1,000."
+  },
+  {
+   "claim": "Note: You cannot use Provisioned Mode and Maximum concurrency together.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "Note: You cannot use Provisioned Mode and Maximum concurrency together."
+  },
+  {
+   "claim": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+   "quote": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit."
+  }
+ ],
+ "faq/lambda/objects/Partial batch response": [
+  {
+   "claim": "all messages in that batch become visible in the queue again by default, including messages that Lambda processed successfully",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
    "quote": "all messages in that batch become visible in the queue again by default, including messages that Lambda processed successfully"
   },
   {
-   "claim": "ReportBatchItemFailures doit être actif",
+   "claim": "you can configure your event source mapping to make only the failed messages visible again",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+   "quote": "you can configure your event source mapping to make only the failed messages visible again"
+  },
+  {
+   "claim": "To turn on partial batch responses, specify ReportBatchItemFailures for the FunctionResponseTypes action when configuring your event source mapping.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
    "quote": "To turn on partial batch responses, specify ReportBatchItemFailures for the FunctionResponseTypes action when configuring your event source mapping."
   },
   {
-   "claim": "FIFO : s'arrêter au premier échec et renvoyer les suivants",
+   "claim": "your function should stop processing messages after the first failure and return all failed and unprocessed messages in batchItemFailures",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
    "quote": "your function should stop processing messages after the first failure and return all failed and unprocessed messages in batchItemFailures"
   }
  ],
  "faq/lambda/objects/Provisioned concurrency": [
   {
-   "claim": "Environnements déjà prêts, sans démarrage à froid",
+   "claim": "Provisioned concurrency is useful for reducing cold start latencies for functions and designed to make functions available with double-digit millisecond response times.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "Provisioned concurrency is useful for reducing cold start latencies for functions and designed to make functions available with double-digit millisecond response times."
+  },
+  {
+   "claim": "using provisioned concurrency does not exhibit cold start behavior since the execution environment is prepared ahead of invocation",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
    "quote": "using provisioned concurrency does not exhibit cold start behavior since the execution environment is prepared ahead of invocation"
   },
   {
-   "claim": "Payés même sans appel",
+   "claim": "Configuring provisioned concurrency incurs additional charges to your AWS account.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
-   "quote": "Lambda bills you for initialization even if the environment instance never processes a request."
+   "quote": "Configuring provisioned concurrency incurs additional charges to your AWS account."
   },
   {
-   "claim": "Application Auto Scaling, par exemple seulement le jour",
+   "claim": "However, provisioned concurrency must be applied to a specific version or alias of an Event Function, not the $LATEST version.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
-   "quote": "You can use Application Auto Scaling to manage provisioned concurrency on a schedule or based on utilization."
+   "quote": "However, provisioned concurrency must be applied to a specific version or alias of an Event Function, not the $LATEST version."
   },
   {
-   "claim": "S'attache à une version ou un alias",
+   "claim": "If your Event Function receives predictable traffic patterns, use scheduled scaling.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
-   "quote": "provisioned concurrency must be applied to a specific version or alias"
+   "quote": "If your Event Function receives predictable traffic patterns, use scheduled scaling."
   },
   {
-   "claim": "SnapStart souvent moins cher",
+   "claim": "In this case, the number of requests exceeds the allocated provisioned concurrency during the burst.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "In this case, the number of requests exceeds the allocated provisioned concurrency during the burst."
+  },
+  {
+   "claim": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart.",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "For Java managed runtimes, there's no additional cost for SnapStart."
+   "quote": "Use provisioned concurrency if your application has strict cold start latency requirements that can't be adequately addressed by SnapStart."
+  }
+ ],
+ "faq/lambda/objects/Recursive loop detection": [
+  {
+   "claim": "When your Event Function is invoked more than approximately 16 times by the same triggering event, Lambda stops the next function invocation for that event to break the recursive loop.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+   "quote": "When your Event Function is invoked more than approximately 16 times by the same triggering event, Lambda stops the next function invocation for that event to break the recursive loop."
+  },
+  {
+   "claim": "When you configure a Lambda Event Function to output to the same service or resource that invokes the function, it's possible to create an infinite recursive loop.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+   "quote": "When you configure a Lambda Event Function to output to the same service or resource that invokes the function, it's possible to create an infinite recursive loop."
+  },
+  {
+   "claim": "Recursive loop detection is turned on by default for all AWS customers.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+   "quote": "Recursive loop detection is turned on by default for all AWS customers."
+  },
+  {
+   "claim": "When Lambda stops a recursive loop, you receive notifications through the Health Dashboard and through email.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+   "quote": "When Lambda stops a recursive loop, you receive notifications through the Health Dashboard and through email."
+  },
+  {
+   "claim": "To avoid this, use two buckets, or configure the trigger to only apply to a prefix used for incoming objects.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html",
+   "quote": "To avoid this, use two buckets, or configure the trigger to only apply to a prefix used for incoming objects."
+  },
+  {
+   "claim": "Reduce your function's available concurrency to zero, which throttles all future invocations.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+   "quote": "Reduce your function's available concurrency to zero, which throttles all future invocations."
   }
  ],
  "faq/lambda/objects/Reserved concurrency": [
   {
-   "claim": "Part réservée qui sert aussi de plafond",
+   "claim": "Ce qui est réservé manque aux autres fonctions, même si la fonction ne s'en sert pas.",
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "This sets both the maximum and minimum number of concurrent instances allocated to your"
+   "quote": "other Event Functions in your account must share the remaining 900 units of concurrency, even if function-a doesn't use all 100 reserved concurrency units"
   },
   {
-   "claim": "Elle est gratuite",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
-   "quote": "There is no charge for configuring reserved concurrency for an"
+   "claim": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+   "quote": "Reserved concurrency acts as both a lower and upper bound - it reserves the specified capacity exclusively for your function while also preventing it from scaling beyond that limit."
   },
   {
-   "claim": "Protéger une base de données",
+   "claim": "Configuring reserved concurrency for a function incurs no additional charges.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+   "quote": "Configuring reserved concurrency for a function incurs no additional charges."
+  },
+  {
+   "claim": "reserved concurrency can be used for limiting concurrency to prevent overwhelming downstream resources, like database connections",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
    "quote": "reserved concurrency can be used for limiting concurrency to prevent overwhelming downstream resources, like database connections"
   },
   {
-   "claim": "À 0, la fonction est arrêtée",
+   "claim": "To intentionally throttle an Event Function, set its reserved concurrency to 0.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "set its reserved concurrency to 0. This stops your"
+   "quote": "To intentionally throttle an Event Function, set its reserved concurrency to 0."
   },
   {
-   "claim": "Ce qui est réservé manque aux autres",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
-   "quote": "Reserving concurrency for an Event Function impacts the concurrency pool that's available to other Event Functions."
-  },
-  {
-   "claim": "Le cold start est le rôle de provisioned concurrency",
+   "claim": "Provisioned concurrency is useful for reducing cold start latencies for functions",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
    "quote": "Provisioned concurrency is useful for reducing cold start latencies for functions"
   }
  ],
+ "faq/lambda/objects/Resource-based policy": [
+  {
+   "claim": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html",
+   "quote": "you can grant other AWS accounts, users, organizations, and AWS services access to your Lambda Event Functions"
+  },
+  {
+   "claim": "To invoke your function, Amazon S3 needs permission from the function's resource-based policy.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html",
+   "quote": "To invoke your function, Amazon S3 needs permission from the function's resource-based policy."
+  },
+  {
+   "claim": "For Lambda, Amazon SNS, and Amazon SQS resources, EventBridge can use either an IAM execution role or a resource-based policy.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html",
+   "quote": "For Lambda, Amazon SNS, and Amazon SQS resources, EventBridge can use either an IAM execution role or a resource-based policy."
+  },
+  {
+   "claim": "Resource-based policies are required only when no execution role is configured on the target.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-use-resource-based.html",
+   "quote": "Resource-based policies are required only when no execution role is configured on the target."
+  },
+  {
+   "claim": "Individual permissions support only a limited set of condition keys (aws:SourceArn, aws:SourceAccount, and aws:PrincipalOrgID).",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html",
+   "quote": "Individual permissions support only a limited set of condition keys (aws:SourceArn, aws:SourceAccount, and aws:PrincipalOrgID)."
+  },
+  {
+   "claim": "includes the permissions that Lambda needs to read from your Amazon SQS queue",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html",
+   "quote": "includes the permissions that Lambda needs to read from your Amazon SQS queue"
+  }
+ ],
  "faq/lambda/objects/Response streaming": [
   {
-   "claim": "Sans streaming, 6 Mo au plus ; avec le streaming, jusqu'à 200 Mo.",
+   "claim": "response streaming functions can return payloads up to 200 MB, compared to the 6 MB maximum for buffered responses",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "response streaming functions can return payloads up to 200 MB, compared to the 6 MB maximum for buffered responses"
   },
   {
-   "claim": "Le premier octet arrive plus tôt.",
+   "claim": "streaming can benefit latency sensitive applications by improving time to first byte (TTFB) performance",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "streaming can benefit latency sensitive applications by improving time to first byte (TTFB) performance"
   },
   {
-   "claim": "La fonction garde moins de choses en mémoire.",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
-   "quote": "Streaming a response also means that your function doesn't need to fit the entire response in memory."
-  },
-  {
-   "claim": "Le client passe par une function URL ou par l'API InvokeWithResponseStream.",
+   "claim": "Lambda functions can natively stream response payloads back to clients through Lambda function URLs or by using the InvokeWithResponseStream API",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "Lambda functions can natively stream response payloads back to clients through Lambda function URLs or by using the InvokeWithResponseStream API"
   },
   {
-   "claim": "Le client passe par API Gateway.",
+   "claim": "Your Lambda function can also stream response payloads through the Amazon API Gateway proxy integration",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "Your Lambda function can also stream response payloads through the Amazon API Gateway proxy integration"
   },
   {
-   "claim": "Node.js le gère d'origine.",
+   "claim": "Lambda supports response streaming on Node.js managed runtimes.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "Lambda supports response streaming on Node.js managed runtimes."
   },
   {
-   "claim": "Les autres langages demandent un runtime personnalisé ou le Lambda Web Adapter.",
+   "claim": "For other languages, including Python, you can use a custom runtime with a custom Runtime API integration to stream responses or use the Lambda Web Adapter.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "For other languages, including Python, you can use a custom runtime with a custom Runtime API integration to stream responses or use the Lambda Web Adapter."
   },
   {
-   "claim": "Si le client coupe, la fonction continue et reste facturée.",
+   "claim": "streamed responses are not interrupted or stopped when the invoking client connection is broken. Customers are billed for the full function duration",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html",
    "quote": "streamed responses are not interrupted or stopped when the invoking client connection is broken. Customers are billed for the full function duration"
   }
  ],
  "faq/lambda/objects/SnapStart": [
   {
-   "claim": "Initialise à la publication",
+   "claim": "With SnapStart, Lambda initializes your Event Function when you publish a function version.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
    "quote": "With SnapStart, Lambda initializes your Event Function when you publish a function version."
   },
   {
-   "claim": "Prend une image de sa mémoire",
+   "claim": "Lambda takes a Firecracker MicroVM snapshot of the memory and disk state of the initialized execution environment",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
    "quote": "Lambda takes a Firecracker MicroVM snapshot of the memory and disk state of the initialized execution environment"
   },
   {
-   "claim": "Java, Python et .NET seulement",
+   "claim": "Java 11 and later Python 3.12 and later",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
-   "quote": "Other managed runtimes (such as nodejs24.x and ruby4.0) and OS-only runtimes are not supported."
+   "quote": "Java 11 and later Python 3.12 and later"
   },
   {
-   "claim": "Ce qui doit être unique serait recopié",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart-uniqueness.html",
+   "claim": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "If you're using the Lambda Annotations framework for .NET, upgrade to Amazon.Lambda.Annotations version 1.6.0 or later to ensure compatibility with SnapStart."
+  },
+  {
+   "claim": "For Java managed runtimes, there's no additional cost for SnapStart.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "For Java managed runtimes, there's no additional cost for SnapStart."
+  },
+  {
+   "claim": "Restoration: Each time a function instance is restored from a snapshot, you pay a restoration charge.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Restoration: Each time a function instance is restored from a snapshot, you pay a restoration charge."
+  },
+  {
+   "claim": "Caching: For every function version that you publish with SnapStart enabled, you pay for the cost of caching and maintaining the snapshot.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Caching: For every function version that you publish with SnapStart enabled, you pay for the cost of caching and maintaining the snapshot."
+  },
+  {
+   "claim": "If your initialization code generates unique content that is included in the snapshot, then the content might not be unique when it is reused across execution environments.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
    "quote": "If your initialization code generates unique content that is included in the snapshot, then the content might not be unique when it is reused across execution environments."
   },
   {
-   "claim": "Attention aux connexions",
+   "claim": "Validate the state of your network connections and re-establish them as necessary.",
+   "n": 9,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
    "quote": "Validate the state of your network connections and re-establish them as necessary."
   },
   {
-   "claim": "Pas avec provisioned concurrency",
+   "claim": "Refresh ephemeral data in the function handler before using it, even when not using SnapStart.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
+   "quote": "Refresh ephemeral data in the function handler before using it, even when not using SnapStart."
+  },
+  {
+   "claim": "SnapStart does not support provisioned concurrency, Amazon Elastic File System (Amazon EFS)",
+   "n": 11,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html",
    "quote": "SnapStart does not support provisioned concurrency, Amazon Elastic File System (Amazon EFS)"
   }
  ],
- "faq/lambda/objects/VPC configuration": [
+ "faq/lambda/objects/Tenant isolation": [
   {
-   "claim": "Elle donne accès aux ressources privées, comme une base RDS ou un cache",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
-   "quote": "You can give your Lambda function access to resources hosted in an Amazon VPC by attaching your function to the VPC through the private subnets that contain the resources."
+   "claim": "Execution environments are never reused across different tenants",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "Execution environments are never reused across different tenants"
   },
   {
-   "claim": "La fonction n'a alors plus accès à internet",
+   "claim": "This capability simplifies building multi-tenant applications that process tenant-specific code or data, such as SaaS platforms for workflow automation or code execution, by removing the need to manage tenant-specific function resources and request routing logic.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "This capability simplifies building multi-tenant applications that process tenant-specific code or data, such as SaaS platforms for workflow automation or code execution, by removing the need to manage tenant-specific function resources and request routing logic."
+  },
+  {
+   "claim": "Execute end-user supplied code: Maintaining separate execution environments for individual tenants can limit the impact of executing user-supplied code that might be incorrect or malicious.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "Execute end-user supplied code: Maintaining separate execution environments for individual tenants can limit the impact of executing user-supplied code that might be incorrect or malicious."
+  },
+  {
+   "claim": "Process tenant-specific data: Maintaining separate execution environments for individual tenants can prevent exposure of sensitive tenant-specific data to other tenants.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "Process tenant-specific data: Maintaining separate execution environments for individual tenants can prevent exposure of sensitive tenant-specific data to other tenants."
+  },
+  {
+   "claim": "More cold starts due to tenant-specific environments",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "More cold starts due to tenant-specific environments"
+  },
+  {
+   "claim": "Tenant isolation mode is not supported with Event Functions that use function URLs, provisioned concurrency, or SnapStart, or with Event Functions that run on Lambda Managed Instances.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html",
+   "quote": "Tenant isolation mode is not supported with Event Functions that use function URLs, provisioned concurrency, or SnapStart, or with Event Functions that run on Lambda Managed Instances."
+  }
+ ],
+ "faq/lambda/objects/VPC configuration": [
+  {
+   "claim": "When you attach your function to a VPC, it can only access resources available within that VPC.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
    "quote": "When you attach your function to a VPC, it can only access resources available within that VPC."
   },
   {
-   "claim": "Même dans un sous-réseau public",
+   "claim": "Connecting a function to a public subnet doesn't give it internet access or a public IP address.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
    "quote": "Connecting a function to a public subnet doesn't give it internet access or a public IP address."
   },
   {
-   "claim": "Il lui faut une NAT gateway",
-   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
-   "quote": "The private subnets can access the internet through the NAT gateway."
+   "claim": "To access private resources, connect your function to private subnets.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+   "quote": "To access private resources, connect your function to private subnets."
   },
   {
-   "claim": "Pas de VPC si elle n'appelle que S3 ou DynamoDB",
+   "claim": "Internet-bound traffic for IPv4 (0.0.0.0/0) is routed to a NAT gateway (nat-xxxxxxxxxx) that is associated with a public subnet.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+   "quote": "Internet-bound traffic for IPv4 (0.0.0.0/0) is routed to a NAT gateway (nat-xxxxxxxxxx) that is associated with a public subnet."
+  },
+  {
+   "claim": "You should only enable your functions for VPC access when you need to interact with a private resource located in a private subnet.",
+   "n": 5,
    "url": "https://aws.amazon.com/blogs/architecture/best-practices-for-developing-on-aws-lambda/",
    "quote": "You should only enable your functions for VPC access when you need to interact with a private resource located in a private subnet."
+  }
+ ],
+ "faq/lambda/objects/Version et alias": [
+  {
+   "claim": "After you publish a function version, its code, runtime, architecture, memory, layers, and most other configuration settings are immutable.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-versions.html",
+   "quote": "After you publish a function version, its code, runtime, architecture, memory, layers, and most other configuration settings are immutable."
+  },
+  {
+   "claim": "A Lambda alias is a pointer to a function version that you can update.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html",
+   "quote": "A Lambda alias is a pointer to a function version that you can update."
+  },
+  {
+   "claim": "When you deploy a new version, you can update the alias to use the new version, or split traffic between two versions.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html",
+   "quote": "When you deploy a new version, you can update the alias to use the new version, or split traffic between two versions."
+  },
+  {
+   "claim": "This is known as a canary deployment.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+   "quote": "This is known as a canary deployment."
+  },
+  {
+   "claim": "Triggers CodeDeploy to start the deployment of the new version.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+   "quote": "Triggers CodeDeploy to start the deployment of the new version."
+  },
+  {
+   "claim": "However, provisioned concurrency must be applied to a specific version or alias of an Event Function, not the $LATEST version.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+   "quote": "However, provisioned concurrency must be applied to a specific version or alias of an Event Function, not the $LATEST version."
+  }
+ ],
+ "faq/lambda/objects/Web Function": [
+  {
+   "claim": "tout descend à zéro sans trafic",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-how-it-works.html",
+   "quote": "Lambda scales to zero environments when there is no traffic."
+  },
+  {
+   "claim": "Use standard Node.js HTTP servers or Python web applications with familiar frameworks and application structures.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "Use standard Node.js HTTP servers or Python web applications with familiar frameworks and application structures."
+  },
+  {
+   "claim": "You deploy your code as a .zip file.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "You deploy your code as a .zip file."
+  },
+  {
+   "claim": "Adaptive scaling – Each execution environment serves multiple concurrent requests, like a standard web server.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "Adaptive scaling – Each execution environment serves multiple concurrent requests, like a standard web server."
+  },
+  {
+   "claim": "Because revisions are immutable, you can always roll back to a previous version of your application by routing traffic to an earlier revision.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-how-it-works.html",
+   "quote": "Because revisions are immutable, you can always roll back to a previous version of your application by routing traffic to an earlier revision."
+  },
+  {
+   "claim": "An endpoint routes HTTP requests to one or two revisions.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "An endpoint routes HTTP requests to one or two revisions."
+  },
+  {
+   "claim": "Use Amazon CloudFront in front of the endpoint when you need a custom domain, edge caching, HTTP/2 or HTTP/3 between the viewer and the edge, response compression, or AWS WAF controls.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-networking.html",
+   "quote": "Use Amazon CloudFront in front of the endpoint when you need a custom domain, edge caching, HTTP/2 or HTTP/3 between the viewer and the edge, response compression, or AWS WAF controls."
+  },
+  {
+   "claim": "For event-driven processing, such as handling queue messages or file uploads, use Lambda Event Functions instead.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html",
+   "quote": "For event-driven processing, such as handling queue messages or file uploads, use Lambda Event Functions instead."
+  },
+  {
+   "claim": "Lambda does not support WebSocket upgrades.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-networking.html",
+   "quote": "Lambda does not support WebSocket upgrades."
+  }
+ ],
+ "faq/lambda/objects/arm64 architecture": [
+  {
+   "claim": "Lambda functions that use arm64 architecture (AWS Graviton processors) can achieve significantly better price and performance than the equivalent function running on x86_64 architecture.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+   "quote": "Lambda functions that use arm64 architecture (AWS Graviton processors) can achieve significantly better price and performance than the equivalent function running on x86_64 architecture."
+  },
+  {
+   "claim": "If your function uses layers, you must check each layer to ensure that it is compatible with the new architecture.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+   "quote": "If your function uses layers, you must check each layer to ensure that it is compatible with the new architecture."
+  },
+  {
+   "claim": "If your function uses a container image deployment package type, you must create a new container image that is compatible with the architecture of the function.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+   "quote": "If your function uses a container image deployment package type, you must create a new container image that is compatible with the architecture of the function."
+  },
+  {
+   "claim": "For example, use alias routing configuration to split traffic between the x86 and arm64 versions of the function, and compare the performance and latency.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+   "quote": "For example, use alias routing configuration to split traffic between the x86 and arm64 versions of the function, and compare the performance and latency."
+  },
+  {
+   "claim": "If you added your function code using the embedded code editor, your code probably runs on either architecture without modification.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+   "quote": "If you added your function code using the embedded code editor, your code probably runs on either architecture without modification."
   }
  ],
  "faq/messagerie/architectures/Bus d'événements entre comptes": [

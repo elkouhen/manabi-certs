@@ -6416,7 +6416,6 @@
     ]
   },
   "lambda": {
-    "intro": "Du code qui s'exécute à la demande, sans serveur à gérer. On paie à l'usage, avec des limites de durée et de concurrence à connaître.",
     "doc": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
     "aws_faqs": [
       {
@@ -6453,8 +6452,18 @@
           "Lambda",
           "DynamoDB"
         ],
-        "what": "Un lot en échec bloque son shard. Isole-le avec la division du lot et une destination d'échec.",
+        "what": "Un lot en échec bloque son shard. Limite les essais, divise le lot et ajoute une destination d'échec.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html"
+      },
+      {
+        "name": "Site web sans serveur",
+        "flow": [
+          "CloudFront",
+          "Web Function",
+          "DynamoDB"
+        ],
+        "what": "CloudFront apporte ton nom de domaine, le cache et WAF. La Web Function descend à zéro quand personne ne visite le site.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-networking.html"
       }
     ],
     "numbers": [
@@ -6481,6 +6490,10 @@
       {
         "value": "6 Mo / 1 Mo",
         "what": "La charge utile maximale : appel synchrone, puis asynchrone."
+      },
+      {
+        "value": "200 Mo",
+        "what": "La réponse maximale avec le response streaming, au lieu de 6 Mo."
       },
       {
         "value": "250 Mo / 10 Go",
@@ -6512,223 +6525,256 @@
         "group": "Code et configuration",
         "name": "Function",
         "what": "Le code exécuté à la demande, 30 minutes au plus par appel.",
-        "more": "Tu règles la mémoire, et le CPU suit : augmenter la mémoire peut réduire la durée et donc la facture. Elle ne garde rien entre deux appels : range l'état dans DynamoDB ou S3. Elle s'arrête net à la limite de temps. Pour un calcul plus long, prends Step Functions, Fargate ou AWS Batch.",
+        "more": "Tu règles la mémoire, et le CPU suit en proportion. Une fonction classique ne garde pas d'état fiable entre deux appels : range-le dans DynamoDB ou S3. Au-delà de 30 minutes, prends une durable function, Step Functions ou Fargate. On paie seulement les ressources utilisées.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-basics.html"
       },
       {
         "group": "Code et configuration",
         "name": "Handler",
         "what": "Le point d'entrée du code que Lambda appelle à chaque événement.",
-        "more": "Il reçoit l'événement et un contexte, qui donne par exemple le temps restant. Ce qui est écrit en dehors de lui tourne une seule fois, au démarrage : ouvre là les connexions et lis la configuration. Le même événement peut arriver deux fois : le code doit donner le même résultat (idempotence).",
+        "more": "Il reçoit l'événement et un contexte, qui donne par exemple le temps restant. Ce qui est déclaré en dehors de lui reste en mémoire et sert aux appels suivants : ouvre là les connexions. Le même événement peut arriver deux fois : le code doit alors donner le même résultat (idempotence).",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-progmodel.html"
       },
       {
         "group": "Code et configuration",
         "name": "Version et alias",
-        "what": "Une version est figée. L'alias pointe vers une version et peut partager le trafic.",
-        "more": "Les appelants utilisent toujours l'alias « prod ». Tu publies la version 8, tu lui donnes 10 % du trafic, puis 100 %. En cas d'erreur, l'alias revient vite à la version 7. CodeDeploy automatise ces étapes avec une alarme. Provisioned concurrency et SnapStart s'appliquent à une version ou un alias, pas à $LATEST.",
+        "what": "Une version est figée. L'alias pointe vers une version et peut partager le trafic entre deux.",
+        "more": "Les appelants utilisent toujours l'alias, par exemple « prod ». Après la publication d'une version, règle l'alias pour lui envoyer une petite part du trafic, puis tout : c'est un déploiement canary, que CodeDeploy peut automatiser. Pour revenir en arrière, fais pointer l'alias vers l'ancienne version. La provisioned concurrency s'attache à une version ou à un alias, jamais à $LATEST.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html"
       },
       {
         "group": "Code et configuration",
         "name": "Layer",
-        "what": "Des dépendances partagées entre plusieurs fonctions, ajoutées au code. L'image de conteneur, elle, emballe tout, jusqu'à 10 Go.",
-        "more": "Une bibliothèque commune est publiée une fois, avec un numéro de version, et partagée même entre comptes. Limites : 5 layers par fonction, et 250 Mo au total une fois décompressé. Elle ne réduit pas le cold start par elle-même. Pour de très grosses dépendances, passe à une image de conteneur, qui n'utilise pas de layers.",
+        "what": "Des dépendances partagées entre plusieurs fonctions .zip. Une image de conteneur, elle, contient déjà tout.",
+        "more": "Une bibliothèque commune est publiée une fois, avec un numéro de version, et peut servir à d'autres comptes. Deux limites : 5 layers par fonction, et 250 Mo décompressés pour le code et les layers ensemble. Elle ne marche pas avec une image de conteneur. Ce n'est pas une solution au démarrage à froid.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"
       },
       {
         "group": "Code et configuration",
         "name": "Container image",
-        "what": "La fonction entière en image, jusqu'à 10 Go, stockée dans ECR. Une layer, elle, n'ajoute que des dépendances.",
-        "more": "Même outil de build et de test que tes autres conteneurs, et de la place pour un modèle d'IA ou des bibliothèques lourdes. L'image doit parler l'API de Lambda : pars d'une image de base AWS. Elle doit être dans ECR, dans la même Région. La limite de durée ne change pas : ce n'est pas un moyen de lancer un serveur web classique.",
+        "what": "La fonction entière en image, jusqu'à 10 Go, stockée dans ECR. Une layer, elle, complète seulement une fonction .zip.",
+        "more": "Elle laisse de la place à un modèle d'IA ou à des bibliothèques lourdes. L'image doit parler l'API de Lambda : pars d'une image de base AWS, ou ajoute le runtime interface client à la tienne. Le dépôt ECR doit être dans la même Région que la fonction. La durée maximale d'un appel ne change pas.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html"
       },
       {
         "group": "Code et configuration",
         "name": "Extension",
-        "what": "Un processus ajouté à l'environnement, souvent pour la supervision ou les secrets.",
-        "more": "Exemple : l'extension Parameters and Secrets garde les secrets en cache, ce qui évite un appel à Secrets Manager à chaque exécution. D'autres envoient les logs à un outil tiers. Elle s'ajoute sous forme de layer. Elle utilise la mémoire de la fonction et peut allonger le démarrage et la facture.",
+        "what": "Un outil ajouté à l'environnement de la fonction, souvent pour la supervision ou les secrets.",
+        "more": "Exemple : l'extension AWS Parameters and Secrets garde les secrets en cache, ce qui évite un appel à chaque exécution. D'autres envoient les logs à un outil tiers. Elle s'ajoute en général par une layer. Elle partage le CPU et la mémoire de la fonction, peut allonger le démarrage, et son temps d'exécution est facturé.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html"
       },
       {
         "group": "Code et configuration",
         "name": "Environment variable",
-        "what": "Un paramètre lu par le code, chiffré au repos avec KMS.",
-        "more": "Elle change un réglage sans toucher au code, dans la limite de 4 Ko au total. Piège : toute personne qui peut lire la configuration de la fonction la voit. N'y mets donc pas de mot de passe : garde seulement le nom du secret, et lis-le dans Secrets Manager. Elle est figée avec chaque version publiée.",
+        "what": "Un réglage lu par le code, chiffré au repos. Un mot de passe, lui, va dans Secrets Manager.",
+        "more": "Elle change un comportement sans toucher au code. Le total est limité à 4 Ko par fonction. Quand tu publies une version, ses variables sont figées avec elle. AWS conseille Secrets Manager pour les identifiants de base et les clés d'API : la variable ne garde alors que le nom du secret.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"
       },
       {
         "group": "Code et configuration",
         "name": "Ephemeral storage (/tmp)",
-        "what": "Le disque temporaire de l'environnement, de 512 Mo à 10 Go.",
-        "more": "Il sert à décompresser une archive ou à traiter une image. Il peut survivre entre deux appels du même environnement : ne compte pas dessus, et n'y laisse pas de données sensibles. Il n'est pas partagé entre exécutions simultanées. Pour un espace partagé et durable, monte EFS avec un access point.",
+        "what": "Le disque temporaire d'un environnement, de 512 Mo à 10 Go. EFS, lui, est partagé et durable.",
+        "more": "Il sert à décompresser une archive ou à traiter une image. Son contenu peut rester entre deux appels du même environnement : c'est un cache, pas un stockage sûr. Il n'est jamais partagé entre environnements. N'y laisse pas de données d'un utilisateur. Pour partager des fichiers, monte EFS par un access point.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html"
       },
       {
         "group": "Code et configuration",
         "name": "Code signing configuration",
         "what": "La règle qui refuse le code non signé par un éditeur approuvé.",
-        "more": "Le pipeline signe le paquet avec AWS Signer. Au déploiement, Lambda vérifie la signature et l'intégrité. En mode Enforce il refuse, en mode Warn il laisse passer et le note : choisis Enforce pour une vraie barrière. Elle vaut pour les paquets .zip, pas pour les images de conteneurs.",
+        "more": "Le pipeline signe le paquet avec AWS Signer. Au déploiement, Lambda vérifie que la signature vient d'un profil autorisé et que le code n'a pas changé depuis. Le mode Warn, par défaut, laisse passer avec un avertissement : choisis Enforce pour bloquer. Les layers doivent être signées aussi.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html"
-      },
-      {
-        "group": "Code et configuration",
-        "name": "Web Function",
-        "what": "Un site ou une API complète : ton serveur web Node.js ou Python tourne tel quel derrière une adresse HTTPS.",
-        "more": "Tu livres un .zip avec ton serveur, écrit avec Express par exemple. Un environnement sert plusieurs requêtes à la fois, et tout descend à zéro sans trafic. Une révision est figée : tu reviens à la précédente, ou tu partages le trafic entre deux. L'adresse est publique : pour ton nom de domaine, un cache ou WAF, mets CloudFront devant. Pour une file SQS ou un fichier déposé, garde une fonction classique.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html"
       },
       {
         "group": "Droits et réseau",
         "name": "Execution role",
-        "what": "Ce que la fonction peut faire dans AWS. Pour dire qui peut l'appeler, il faut la resource-based policy.",
-        "more": "Il répond à « que peut faire la fonction ? » : lire une table, écrire des logs. La politique de ressource répond à « qui peut l'appeler ? ». Donne un rôle par fonction, avec le minimum. Si aucun log n'apparaît, il manque souvent les droits CloudWatch Logs. Pour SQS ou Kinesis, c'est ce rôle qui doit lire la source.",
+        "what": "Ce que la fonction peut faire dans AWS. La resource-based policy, elle, autorise un service ou un autre compte à l'appeler.",
+        "more": "Chaque fonction a un rôle IAM : lire une table, écrire des logs. Donne-lui le minimum. Si aucun log n'apparaît, il manque souvent les droits CloudWatch Logs. Pour SQS ou Kinesis, c'est ce rôle qui doit pouvoir lire la source, car Lambda vient chercher les messages.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html"
       },
       {
         "group": "Droits et réseau",
         "name": "Resource-based policy",
         "what": "Quel service ou quel compte peut appeler la fonction. L'execution role, lui, dit ce que la fonction peut faire.",
-        "more": "S3 et SNS ont besoin de cette autorisation pour appeler la fonction. EventBridge et API Gateway aussi, sauf si tu leur donnes un rôle IAM. La console l'ajoute seule, mais pas la CLI ni CloudFormation : c'est la cause classique d'un déclencheur muet. Ajoute aws:SourceArn pour n'accepter que ton bucket ou ta règle. SQS et Kinesis n'en ont pas besoin : c'est Lambda qui vient lire.",
+        "more": "S3 a besoin de cette autorisation pour appeler la fonction : son absence explique souvent un déclencheur muet. EventBridge peut s'en passer si la règle a son propre rôle IAM. Ajoute la condition aws:SourceArn pour n'accepter que ton bucket ou ta règle. Pour SQS et Kinesis, c'est le rôle d'exécution qui compte.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
       },
       {
         "group": "Droits et réseau",
         "name": "VPC configuration",
         "what": "Les sous-réseaux et security groups qui donnent accès aux ressources privées.",
-        "more": "Elle sert à joindre une base RDS ou un cache privé. Piège : la fonction n'a alors plus accès à internet, même dans un sous-réseau public. Il lui faut une NAT gateway, ou des VPC endpoints pour les services AWS. Ne la mets pas dans un VPC si elle n'appelle que S3 ou DynamoDB.",
+        "more": "Elle sert à joindre une base RDS ou un cache privé. Piège : la fonction n'accède alors qu'à ce que le VPC peut joindre, et un sous-réseau public ne lui donne pas internet. Mets-la dans un sous-réseau privé, avec une route vers une NAT gateway. Sans ressource privée à joindre, laisse-la hors du VPC.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html"
       },
       {
         "group": "Droits et réseau",
         "name": "Hyperplane ENI",
         "what": "L'interface réseau partagée que Lambda crée pour joindre ton VPC.",
-        "more": "Une même interface sert à toutes les exécutions qui ont le même sous-réseau et le même security group. Le cold start en VPC n'est donc plus un vrai problème. Sa création prend un moment au premier réglage. On ne peut pas supprimer un sous-réseau tant que Lambda l'utilise : attends quelques minutes après avoir retiré la fonction.",
+        "more": "Les fonctions qui ont le même sous-réseau et le même security group la partagent. Le démarrage en VPC n'est donc plus un vrai problème. Quand tu retires la fonction du VPC, sa suppression peut prendre 20 minutes : d'ici là, le sous-réseau ne peut pas être supprimé. Garde le rôle d'exécution jusque-là, Lambda en a besoin pour l'effacer.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html"
       },
       {
         "group": "Droits et réseau",
+        "name": "Tenant isolation",
+        "what": "Un environnement d'exécution séparé pour chaque client d'une application SaaS, avec une seule fonction.",
+        "more": "Sans elle, deux clients peuvent passer par le même environnement, l'un après l'autre. Avec elle, un environnement n'est jamais réutilisé pour un autre client. Utile pour des données sensibles ou du code fourni par le client. En échange, les démarrages à froid sont plus nombreux. Elle ne marche ni avec une function URL, ni avec la provisioned concurrency, ni avec SnapStart.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/tenant-isolation.html"
+      },
+      {
+        "group": "Appel par HTTP",
         "name": "Function URL",
-        "what": "Une adresse HTTPS directe, sans frais en plus. Pour des quotas par client, un cache ou WAF, prends API Gateway.",
-        "more": "Deux réglages : IAM, ou aucun contrôle, donc public. Elle convient à un webhook ou à un service interne simple. Pour ajouter WAF, place CloudFront devant, avec OAC. Elle accepte des réponses en streaming. Pour des clés d'API, des quotas par client ou plusieurs routes, prends API Gateway.",
+        "what": "Une adresse HTTPS directe, sans frais en plus. Pour des clés d'API ou des quotas par client, prends API Gateway.",
+        "more": "Deux réglages : AWS_IAM, ou NONE, donc ouvert à tous. Elle convient à un webhook ou à un service interne simple. Son adresse ne change jamais. CloudFront devant apporte WAF, et un origin access control, avec le réglage AWS_IAM, empêche de la joindre en direct. Pour freiner les appels, règle la reserved concurrency. Elle peut envoyer une réponse en streaming.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
       },
       {
-        "group": "Déclenchement",
-        "name": "Event source mapping",
-        "what": "Le lecteur géré qui tire des lots depuis SQS, Kinesis, DynamoDB ou Kafka.",
-        "more": "Il règle la taille du lot, l'attente maximale et le nombre d'exécutions en parallèle. Pour SQS, le visibility timeout doit être d'au moins 6 fois la durée maximale de la fonction. Pour Kinesis, un message en erreur bloque son shard : active la division du lot, un nombre d'essais et une destination d'échec.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Event filter",
-        "what": "Le filtre qui évite d'appeler la fonction pour les messages inutiles.",
-        "more": "Exemple : ne réagir qu'aux commandes payées. Le tri se fait avant l'appel, donc un message écarté ne coûte aucun appel Lambda. Il marche avec SQS, Kinesis, DynamoDB, Kafka et Amazon MQ. Piège avec SQS : un message écarté est supprimé de la file. Un autre consommateur ne le verra donc plus.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Destination",
-        "what": "Reçoit le succès ou l'échec d'un appel asynchrone, avec la réponse. La dead-letter queue ne reçoit que l'événement en échec.",
-        "more": "Elle est plus riche qu'une dead-letter queue : elle gère succès et échec, et transmet l'événement, l'erreur et la réponse. Cibles : SQS, SNS, EventBridge, une autre fonction, et S3 pour les échecs. Elle ne sert que pour les appels asynchrones et les flux, pas quand API Gateway attend la réponse.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Dead-letter queue",
-        "what": "Reçoit seulement l'événement asynchrone en échec, dans SQS ou SNS. Une destination en dit plus : la réponse et l'erreur.",
-        "more": "Un appel asynchrone est essayé 3 fois en tout, puis l'événement est perdu si rien n'est prévu. Elle ne reçoit que l'événement, pas le détail de l'erreur : une destination fait mieux. Piège : si la fonction lit une file SQS, la dead-letter queue se règle sur cette file, pas sur la fonction.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Partial batch response",
-        "what": "Renvoie seulement les messages en échec d'un lot, pas tout le lot.",
-        "more": "Sans elle, un seul message en erreur sur 10 fait revenir les 10, et 9 sont traités deux fois. La fonction renvoie la liste batchItemFailures, et le réglage ReportBatchItemFailures doit être actif. Pour une file FIFO, arrête-toi au premier échec et renvoie aussi les suivants, pour garder l'ordre.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Response streaming",
-        "what": "La réponse envoyée au fil de l'eau, utile pour un modèle de langage.",
-        "more": "Sans streaming, Lambda renvoie la réponse d'un bloc, 6 Mo au plus. Avec le streaming, les morceaux partent dès qu'ils sont prêts, jusqu'à 200 Mo : le premier octet arrive plus tôt et la fonction garde moins de choses en mémoire. Le client passe par une function URL, par API Gateway ou par l'API InvokeWithResponseStream. Node.js le gère d'origine, les autres langages demandent un runtime personnalisé ou le Lambda Web Adapter. Piège : si le client coupe, la fonction continue et reste facturée.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html"
-      },
-      {
-        "group": "Déclenchement",
-        "name": "Durable function",
-        "what": "Une fonction qui sauvegarde ses étapes et peut attendre longtemps.",
-        "more": "Tu écris les étapes en code ordinaire, et le service note le résultat de chacune. Après une panne ou une attente, elle reprend sans refaire ce qui est fini, et tu ne paies pas pendant l'attente. Le code hors des étapes doit donner toujours le même résultat. Pour relier de nombreux services et voir le schéma, Step Functions reste plus clair.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
-      },
-      {
-        "group": "Déclenchement",
+        "group": "Appel par HTTP",
         "name": "ALB target",
         "what": "Un ALB appelle la fonction directement, à côté de tes serveurs EC2 ou de tes conteneurs.",
-        "more": "Utile pour remplacer une partie d'une application sans changer d'adresse : une règle envoie /factures vers Lambda, le reste vers EC2. La fonction et le target group doivent être dans le même compte et la même Région. La requête et la réponse font 1 Mo au plus chacune, sans WebSocket. Pour des clés d'API ou un quota par client, prends API Gateway.",
+        "more": "Utile pour remplacer une partie d'une application sans changer d'adresse : une règle envoie un chemin vers Lambda, le reste vers EC2. La fonction et le target group sont dans le même compte et la même Région. La requête et la réponse font 1 Mo au plus chacune. WebSocket n'est pas possible. Pour des clés d'API ou un quota par client, prends API Gateway.",
         "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html"
       },
       {
-        "group": "Déclenchement",
+        "group": "Appel par HTTP",
+        "name": "Response streaming",
+        "what": "La réponse envoyée au fil de l'eau, utile pour un modèle de langage.",
+        "more": "Sans streaming, Lambda renvoie la réponse d'un bloc, 6 Mo au plus. Avec lui, le premier octet arrive plus tôt et la réponse peut atteindre 200 Mo. Le client passe par une function URL, par API Gateway ou par l'API InvokeWithResponseStream. Node.js le gère d'origine, les autres langages demandent un runtime personnalisé ou le Lambda Web Adapter. Piège : si le client coupe, la fonction continue et reste facturée.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html"
+      },
+      {
+        "group": "Appel par HTTP",
+        "name": "Web Function",
+        "what": "Un site ou une API complète : ton serveur web Node.js ou Python tourne tel quel derrière une adresse HTTPS.",
+        "more": "Tu livres un .zip. Un environnement sert plusieurs requêtes à la fois, et tout descend à zéro sans trafic. Une révision est figée : tu peux revenir à la précédente, ou partager le trafic entre deux. Pour un nom de domaine à toi, un cache ou WAF, mets CloudFront devant. Pour une file SQS ou un fichier déposé, garde une fonction classique. Pas de WebSocket.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html"
+      },
+      {
+        "group": "Événements et erreurs",
+        "name": "Event source mapping",
+        "what": "Le lecteur géré qui tire des lots depuis SQS, Kinesis, DynamoDB ou Kafka, puis appelle la fonction.",
+        "more": "Il règle la taille du lot et l'attente maximale. Un message peut être traité deux fois : rends la fonction idempotente. Pour SQS, AWS conseille un visibility timeout d'au moins 6 fois la durée maximale de la fonction. Pour Kinesis, un message en erreur peut bloquer son shard : limite le nombre d'essais et l'âge des messages, active la division du lot et une destination d'échec.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+      },
+      {
+        "group": "Événements et erreurs",
+        "name": "Event filter",
+        "what": "Le filtre qui évite d'appeler la fonction pour les messages inutiles.",
+        "more": "Exemple : ne réagir qu'aux commandes payées. Le tri se fait sur l'event source mapping, avant l'appel. Il marche avec SQS, Kinesis, DynamoDB, Kafka et Amazon MQ. Piège avec SQS : un message écarté est retiré de la file, sans action de ta part. Un autre consommateur ne le verra donc plus.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
+      },
+      {
+        "group": "Événements et erreurs",
+        "name": "Destination",
+        "what": "Reçoit le succès ou l'échec d'un appel asynchrone, avec la réponse. La dead-letter queue ne reçoit que l'événement en échec.",
+        "more": "Cibles : SQS, SNS, EventBridge, une autre fonction, et S3 pour les échecs seulement. Le message contient l'événement et des détails sur la réponse de la fonction, ce qui aide au dépannage. Pour un flux Kinesis, elle signale aussi les lots en échec, mais seul S3 reçoit leur contenu. Elle ne sert à rien quand API Gateway attend la réponse : l'appel est synchrone.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
+      },
+      {
+        "group": "Événements et erreurs",
+        "name": "Dead-letter queue",
+        "what": "Reçoit seulement l'événement asynchrone en échec, dans SQS ou SNS. Une destination en dit plus sur l'erreur.",
+        "more": "Un appel asynchrone en erreur est relancé deux fois, puis l'événement est écarté si rien n'est prévu. La file reçoit l'événement, sans détail sur la réponse. Seules une file SQS standard ou une rubrique SNS standard conviennent. Piège : si la fonction lit une file SQS, la dead-letter queue se règle sur cette file, pas sur la fonction.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
+      },
+      {
+        "group": "Événements et erreurs",
+        "name": "Partial batch response",
+        "what": "Renvoie dans la file seulement les messages en échec d'un lot, pas tout le lot.",
+        "more": "Sans elle, un seul message en erreur fait revenir tout le lot, même les messages déjà réussis. Active ReportBatchItemFailures, et la fonction renvoie la liste batchItemFailures. Pour une file FIFO, arrête-toi au premier échec et renvoie aussi les messages non traités, pour garder l'ordre.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+      },
+      {
+        "group": "Événements et erreurs",
         "name": "Recursive loop detection",
         "what": "Lambda arrête une fonction qui se rappelle elle-même sans fin, après environ 16 tours.",
-        "more": "Exemple : la fonction lit une file SQS et écrit dans la même file. Sans arrêt, la facture monte et la concurrence du compte s'épuise. La détection est active par défaut et te prévient. C'est un filet, qui ne voit pas toutes les boucles : sépare toujours la source et la destination, par exemple avec deux files. Pour tout couper à la main, mets la reserved concurrency à zéro.",
+        "more": "Exemple : la fonction lit une file SQS et écrit dans la même file. La détection est active par défaut, et tu reçois un e-mail et une alerte Health Dashboard. C'est un filet : sépare toujours la source et la destination, par exemple avec deux buckets S3. Pour tout couper à la main, mets la reserved concurrency à zéro.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
       },
       {
-        "group": "Performance",
-        "name": "Reserved concurrency",
-        "what": "Une part du quota gardée pour une fonction, qui sert aussi de plafond. Gratuite, mais n'évite pas le démarrage à froid.",
-        "more": "Elle est gratuite. Deux usages : garantir de la place à une fonction critique, ou freiner une fonction pour protéger une base de données. À 0, la fonction est arrêtée : utile en urgence. Ce qui est réservé manque aux autres fonctions du compte. Elle ne supprime pas le cold start : c'est le rôle de provisioned concurrency.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
-      },
-      {
-        "group": "Performance",
-        "name": "Provisioned concurrency",
-        "what": "Des environnements déjà prêts : pas de démarrage à froid, mais payés en permanence. Reserved concurrency, elle, ne fait que limiter.",
-        "more": "Les environnements sont lancés d'avance et payés même sans appel. On peut la faire varier avec Application Auto Scaling, par exemple seulement le jour. Elle s'attache à une version ou un alias. À choisir pour une API où chaque milliseconde compte. Pour Java, Python ou .NET, essaie d'abord SnapStart, souvent moins cher.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
-      },
-      {
-        "group": "Performance",
-        "name": "SnapStart",
-        "what": "Réduit le démarrage à froid en reprenant un instantané, sans environnement gardé prêt. Provisioned concurrency, elle, le supprime, mais coûte plus.",
-        "more": "Lambda initialise la fonction à la publication, prend une image de sa mémoire, et repart de là. Il existe pour Java, Python et .NET. Attention à ce qui doit être unique ou frais : un nombre aléatoire, une connexion, un jeton créé pendant l'initialisation serait recopié. Il ne se combine pas avec provisioned concurrency.",
-        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"
-      },
-      {
-        "group": "Performance",
-        "name": "Lambda@Edge function",
-        "what": "Une fonction exécutée près des utilisateurs, sur les événements CloudFront.",
-        "more": "Limites plus serrées qu'une fonction normale : création en us-east-1, pas de variables d'environnement, pas de VPC, durée courte. Ses logs apparaissent dans la Région proche du visiteur, pas en us-east-1 : c'est le piège du dépannage. Pour une simple redirection, une CloudFront Function est plus rapide et moins chère.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html"
-      },
-      {
-        "group": "Performance",
+        "group": "Concurrence et performance",
         "name": "Execution environment",
-        "what": "L'environnement isolé, réutilisé entre deux appels quand il est encore chaud.",
-        "more": "Il passe par trois phases : initialisation, appels, arrêt. Un environnement traite un seul appel à la fois : 100 appels simultanés demandent 100 environnements. Entre deux appels, il est gelé : une tâche lancée en arrière-plan s'arrête aussi. Garde les connexions dans des variables globales pour les réutiliser.",
+        "what": "L'environnement isolé où tourne la fonction, réutilisé pour l'appel suivant s'il est encore chaud.",
+        "more": "Par défaut, il traite un seul appel à la fois : 100 appels simultanés demandent 100 environnements. Entre deux appels, il est gelé : une tâche laissée en arrière-plan ne reprend que s'il est réutilisé. Garde les connexions hors du handler pour les réutiliser, mais n'y laisse pas les données d'un utilisateur. Lambda le remplace au bout de quelques heures.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
       },
       {
-        "group": "Performance",
+        "group": "Concurrence et performance",
+        "name": "Reserved concurrency",
+        "what": "Une part du quota gardée pour une fonction, qui sert aussi de plafond. Gratuite, mais n'évite pas le démarrage à froid.",
+        "more": "Deux usages : garantir de la place à une fonction critique, ou la freiner pour protéger une base de données. À 0, la fonction est arrêtée : utile en urgence. Ce qui est réservé manque aux autres fonctions, même si la fonction ne s'en sert pas. Pour éviter le démarrage à froid, il faut la provisioned concurrency.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+      },
+      {
+        "group": "Concurrence et performance",
+        "name": "Provisioned concurrency",
+        "what": "Des environnements déjà prêts : pas de démarrage à froid, mais payés en plus. Reserved concurrency, elle, garantit et plafonne.",
+        "more": "À choisir quand la réponse doit partir en quelques dizaines de millisecondes. Elle s'attache à une version ou à un alias, pas à $LATEST. Application Auto Scaling peut la faire varier, par exemple selon un horaire si le trafic est prévisible. Au-delà du nombre prévu, les appels en plus peuvent subir un démarrage à froid. Essaie d'abord SnapStart si ton langage le permet.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
+      },
+      {
+        "group": "Concurrence et performance",
+        "name": "SnapStart",
+        "what": "Réduit le démarrage à froid en repartant d'un instantané. Provisioned concurrency, elle, le supprime, mais garde des environnements payés.",
+        "more": "Lambda initialise la fonction quand tu publies une version, puis garde une image de sa mémoire et de son disque. Il existe pour Java, Python et .NET. Gratuit pour Java ; pour les autres, on paie le cache et chaque reprise. Attention à ce qui doit être unique ou frais : identifiant, connexion, jeton. Il ne marche ni avec la provisioned concurrency, ni avec EFS.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"
+      },
+      {
+        "group": "Concurrence et performance",
         "name": "arm64 architecture",
-        "what": "La fonction tourne sur Graviton au lieu de x86 : souvent moins cher pour le même travail.",
-        "more": "Le choix se fait par fonction. Du code Python ou Node.js sans partie compilée passe en général tel quel. Une bibliothèque compilée, un layer ou une image de conteneur doit exister en arm64. Publie une version, puis partage le trafic avec un alias pour comparer la durée et les erreurs. À l'examen, c'est une façon simple de baisser le coût sans réécrire l'application.",
+        "what": "La fonction tourne sur Graviton au lieu de x86 : souvent un meilleur prix pour le même travail.",
+        "more": "C'est une façon simple de baisser le coût sans réécrire l'application. Les layers et l'image de conteneur doivent exister pour arm64 : c'est le point à vérifier avant de changer. Publie une version, puis partage le trafic avec un alias pour comparer la durée des deux architectures.",
         "doc": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html"
+      },
+      {
+        "group": "Concurrence et performance",
+        "name": "Maximum concurrency (SQS)",
+        "what": "Le plafond d'appels simultanés pour une seule file SQS. Reserved concurrency, elle, plafonne toute la fonction.",
+        "more": "Il se règle sur l'event source mapping, entre 2 et 1 000. Utile quand plusieurs files appellent la même fonction : chacune a son plafond, et aucune ne prend toute la place. Il protège aussi une base lente. Il ne se combine pas avec le mode provisionné de la file.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+      },
+      {
+        "group": "Autres formes de Lambda",
+        "name": "Durable function",
+        "what": "Une fonction en plusieurs étapes, qui reprend où elle s'était arrêtée et peut durer jusqu'à un an.",
+        "more": "Tu écris les étapes en code ordinaire, et le service note le résultat de chacune. Après une panne ou une attente, elle reprend sans refaire ce qui est fini. Pendant l'attente, le calcul n'est pas facturé. À la reprise, le code est rejoué : il doit donner toujours le même résultat. Pour relier de nombreux services AWS et voir le schéma, Step Functions reste plus adapté.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      },
+      {
+        "group": "Autres formes de Lambda",
+        "name": "Lambda Managed Instances",
+        "what": "Tes fonctions sur des instances EC2 de ton compte, gérées par AWS : pour un trafic élevé et régulier.",
+        "more": "AWS s'occupe des mises à jour, du routage et de la montée en charge. Tu profites des tarifs EC2, Savings Plans et instances réservées compris, plus 15 % de frais de gestion. Un environnement traite plusieurs appels à la fois. Piège : si le trafic fait plus que doubler en 5 minutes, des appels peuvent être refusés. Pour un trafic imprévisible, garde Lambda classique.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
+      },
+      {
+        "group": "Autres formes de Lambda",
+        "name": "Lambda MicroVM",
+        "what": "Une petite machine virtuelle isolée, lancée pour une session ou pour du code non sûr, 8 heures au plus.",
+        "more": "À retenir pour exécuter le code d'un utilisateur ou d'une IA, un cas où l'isolation compte plus que tout. Elle démarre vite depuis un instantané, se met en pause sans activité et garde sa mémoire et son disque. Ton application la lance et l'arrête elle-même. Pour réagir à un événement comme un message SQS, garde une fonction classique.",
+        "doc": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html"
+      },
+      {
+        "group": "Autres formes de Lambda",
+        "name": "Lambda@Edge function",
+        "what": "Une fonction exécutée près des visiteurs, sur les requêtes CloudFront. Plus complète qu'une CloudFront Function, mais plus chère.",
+        "more": "La fonction se crée en us-east-1. Elle n'a ni variables d'environnement, ni accès au VPC, ni layers, ni arm64, et dure 30 secondes au plus. Ses logs sont dans la Région proche du visiteur : c'est le piège du dépannage. Pour une simple redirection, une CloudFront Function suffit, pour environ un sixième du prix.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html"
       }
     ],
     "items": [
       {
         "part": "retenir",
         "q": "Quelle est la durée maximale d'une fonction ?",
-        "a": "30 minutes pour une fonction classique. Longtemps limitée à 15 : des supports d'étude citent encore l'ancienne valeur. Les durable functions vont jusqu'à un an."
+        "a": "30 minutes pour une fonction classique. Longtemps limitée à 15 : des supports d'étude, et même un guide AWS, citent encore l'ancienne valeur. Les durable functions vont jusqu'à un an."
       },
       {
         "part": "choisir",
         "q": "Concurrence réservée ou provisionnée ?",
         "a": "Réservée : garantit et plafonne une part du quota, gratuitement. Provisionnée : garde des environnements prêts pour éviter les démarrages à froid, contre paiement."
+      },
+      {
+        "part": "choisir",
+        "q": "SnapStart ou provisioned concurrency ?",
+        "a": "SnapStart d'abord, en Java, Python ou .NET : démarrage sous la seconde dans les meilleurs cas. Provisioned concurrency si la latence exigée est plus stricte. Les deux ne se combinent pas."
       },
       {
         "part": "assembler",
@@ -6743,72 +6789,77 @@
       {
         "part": "retenir",
         "q": "Une fonction dans un VPC a-t-elle accès à internet ?",
-        "a": "Pas directement. Il lui faut une NAT gateway pour internet en IPv4 (egress-only internet gateway en IPv6), ou des VPC endpoints pour joindre les services AWS en privé."
+        "a": "Pas directement, même dans un sous-réseau public. Il lui faut un sous-réseau privé et une NAT gateway pour IPv4, ou une egress-only internet gateway pour IPv6."
       },
       {
         "part": "retenir",
         "q": "Que se passe-t-il quand le quota de concurrence est atteint ?",
-        "a": "Les appels synchrones reçoivent une erreur 429. Les appels asynchrones sont réessayés plus tard. Le quota est partagé par toutes les fonctions de la Région."
+        "a": "Les appels synchrones reçoivent une erreur 429. Les appels asynchrones sont réessayés, jusqu'à 6 heures par défaut. Le quota est partagé par les fonctions du compte dans la Région."
       },
       {
         "part": "choisir",
         "q": "Fichier zip ou image de conteneur ?",
-        "a": "Zip pour les cas simples, 250 Mo décompressés au plus. Image pour de grosses dépendances, jusqu'à 10 Go."
-      },
-      {
-        "part": "comprendre",
-        "q": "À quoi sert SnapStart ?",
-        "a": "À réduire le démarrage à froid en repartant d'un instantané déjà initialisé. Il ne se combine ni avec la concurrence provisionnée, ni avec EFS."
+        "a": "Zip pour les cas simples, 250 Mo décompressés au plus, layers comprises. Image pour de grosses dépendances, jusqu'à 10 Go."
       },
       {
         "part": "assembler",
         "q": "Comment Lambda lit-il une file SQS ?",
-        "a": "Par un event source mapping, qui récupère des lots de messages. Active les réponses partielles pour ne rejouer que les messages en échec."
-      },
-      {
-        "part": "assembler",
-        "q": "Où garder un état entre deux appels ?",
-        "a": "Dans DynamoDB, S3 ou ElastiCache. La mémoire et /tmp peuvent survivre d'un appel à l'autre, mais rien ne le garantit."
-      },
-      {
-        "part": "choisir",
-        "q": "Version ou alias ?",
-        "a": "Version : un code figé. Alias : un nom stable qui pointe vers une version et peut partager le trafic entre deux."
-      },
-      {
-        "part": "comprendre",
-        "q": "À quoi sert une layer ?",
-        "a": "À partager des bibliothèques entre fonctions. Cinq au plus par fonction, incluses dans la taille maximale décompressée de 250 Mo."
-      },
-      {
-        "part": "choisir",
-        "q": "Destination ou dead-letter queue ?",
-        "a": "Les deux servent aux appels asynchrones. La destination couvre succès et échec avec plus de détails ; la DLQ ne garde que l'événement en échec."
+        "a": "Par un event source mapping, qui récupère des lots de messages et appelle la fonction. Si tout réussit, Lambda supprime les messages de la file."
       },
       {
         "part": "assembler",
         "q": "Comment éviter de retraiter tout un lot SQS ?",
-        "a": "Active la réponse partielle : la fonction renvoie seulement les messages en échec, les autres sont supprimés de la file."
+        "a": "Active la réponse partielle : la fonction renvoie la liste des messages en échec, et eux seuls redeviennent visibles dans la file."
+      },
+      {
+        "part": "assembler",
+        "q": "Où garder un état entre deux appels ?",
+        "a": "Dans DynamoDB ou S3 par exemple. La mémoire et /tmp peuvent survivre d'un appel à l'autre, mais Lambda remplace les environnements toutes les quelques heures."
+      },
+      {
+        "part": "choisir",
+        "q": "Version ou alias ?",
+        "a": "Version : un code et des réglages figés. Alias : un nom stable qui pointe vers une version et peut partager le trafic entre deux."
+      },
+      {
+        "part": "choisir",
+        "q": "Destination ou dead-letter queue ?",
+        "a": "Destination : succès et échecs, avec des détails sur la réponse, vers plus de cibles. DLQ : seulement l'événement en échec, vers SQS ou SNS."
       },
       {
         "part": "choisir",
         "q": "Rôle d'exécution ou politique de ressource ?",
-        "a": "Le rôle dit ce que la fonction peut faire. La politique de ressource dit qui peut l'appeler."
+        "a": "Le rôle dit ce que la fonction peut faire. La politique de ressource autorise un service AWS ou un autre compte à l'appeler. Pour un utilisateur ou un rôle du même compte, une politique IAM suffit."
       },
       {
         "part": "choisir",
         "q": "Function URL ou API Gateway ?",
-        "a": "Function URL : une adresse HTTPS simple et sans surcoût. API Gateway : quotas, clés, validation, domaines et autorisations avancées."
+        "a": "Function URL : une adresse HTTPS simple et sans surcoût. API Gateway : clés, quotas par client, cache, WAF, WebSocket et nom de domaine."
+      },
+      {
+        "part": "choisir",
+        "q": "Web Function ou Function URL ?",
+        "a": "Web Function : un serveur web entier, plusieurs requêtes par environnement. Function URL : une adresse pour une fonction classique, une requête à la fois. Webhook simple : la seconde suffit."
+      },
+      {
+        "part": "choisir",
+        "q": "Durable function ou Step Functions ?",
+        "a": "Durable function : la logique reste dans ton code Lambda. Step Functions : beaucoup de services AWS à relier, avec un schéma visuel. Les deux savent attendre longtemps."
+      },
+      {
+        "part": "choisir",
+        "q": "Lambda ou Fargate ?",
+        "a": "Lambda : événements et travaux courts. Fargate : services qui tournent en continu, travaux longs ou besoin de plus de CPU."
       },
       {
         "part": "assembler",
         "q": "Comment protéger une base du trop-plein d'appels ?",
-        "a": "Limite la concurrence avec la concurrence réservée, et partage les connexions SQL avec RDS Proxy."
+        "a": "Plafonne la fonction avec la concurrence réservée, et partage les connexions SQL avec RDS Proxy."
       },
       {
         "part": "assembler",
         "q": "Comment réduire le cold start ?",
-        "a": "Allège le paquet, initialise hors du handler, puis utilise SnapStart ou la concurrence provisionnée."
+        "a": "Allège le paquet et l'initialisation, puis utilise SnapStart en Java, Python ou .NET. La provisioned concurrency vient en dernier, car elle coûte plus."
       },
       {
         "part": "assembler",
@@ -6821,21 +6872,12 @@
         "a": "Monte EFS par un access point, ou lis-le depuis S3. Le dossier /tmp n'est pas partagé entre environnements."
       },
       {
-        "part": "choisir",
-        "q": "Lambda ou Fargate ?",
-        "a": "Lambda : événements et travaux courts. Fargate : processus continus, longs, ou avec des besoins de CPU et mémoire plus grands."
-      },
-      {
-        "part": "choisir",
-        "q": "Web Function ou Function URL ?",
-        "a": "Web Function : un serveur web entier, plusieurs requêtes par environnement. Function URL : une adresse pour une fonction classique, une requête à la fois. Webhook simple : la seconde suffit."
-      },
-      {
         "part": "retenir",
         "q": "Pourquoi rendre une fonction idempotente ?",
-        "a": "Parce qu'un événement peut arriver deux fois. Garde un identifiant déjà traité dans DynamoDB, avec une écriture conditionnelle."
+        "a": "Parce qu'un événement peut arriver deux fois. Garde les identifiants déjà traités dans DynamoDB, avec une écriture conditionnelle."
       }
-    ]
+    ],
+    "intro": "Du code qui s'exécute à la demande, sans serveur à gérer. On paie à l'usage, avec des limites de durée et de concurrence à connaître."
   },
   "conteneurs": {
     "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images.",

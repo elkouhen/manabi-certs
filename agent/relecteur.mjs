@@ -1,8 +1,8 @@
 // Outils de la relecture : ordre de passage, lecture d'une page officielle, contrôle des preuves.
 import { createHash } from 'node:crypto'
 
-// La traduction jointe à une question n'entre pas dans son empreinte.
-export const hash = ({ anglais, ...q }) => createHash('sha256').update(JSON.stringify(q)).digest('hex').slice(0, 16)
+// La traduction et les passages joints à un texte n'entrent pas dans son empreinte.
+export const hash = ({ anglais, passages, ...q }) => createHash('sha256').update(JSON.stringify(q)).digest('hex').slice(0, 16)
 
 /** Les modifiées et les jamais lues d'abord, puis les plus anciennes au-delà du délai. */
 export function choose(questions, state, today, days = 90) {
@@ -43,10 +43,10 @@ export function uncovered(x, proofs) {
 export function certainty(x, state, proofs) {
   const seen = state[x.id]
   if (!seen) return [null, 2, 'jamais']
-  const same = seen.hash === hash(x), quotes = proofs[x.id]?.length ?? 0
+  const same = seen.hash === hash(x), quotes = (proofs[x.id] ?? []).filter((p) => p.quote).length
   const [score, status] = seen.result === 'ok' ? (same ? [quotes > 1 ? 9 : quotes ? 8 : 6, 'ok'] : [5, 'modifie'])
     : seen.result === 'confirme' ? (same ? [1, 'doute'] : [6, 'corrige'])
-    : seen.result === 'ecrit' ? (same ? [5, 'ecrit'] : [4, 'modifie'])
+    : seen.result === 'ecrit' ? (same ? [quotes ? 7 : 5, 'ecrit'] : [4, 'modifie'])
     : [3, 'doute']
   return [seen.date, score, status]
 }
@@ -87,6 +87,38 @@ export function proven({ url, quote }, pages) {
   const page = pages.get(url?.split('#')[0])
   const said = norm(quote ?? '')
   return !!page && said.split(' ').length >= 6 && norm(page).includes(said)
+}
+
+/** Les phrases d'une page qui peuvent servir de preuve : six mots au moins, sans doublon. Un chiffre seul dans une case de tableau garde la ligne d'avant. */
+export function sentences(page) {
+  const lines = page.split('\n').map((l) => l.trim()).filter(Boolean), words = (s) => norm(s).split(' ').length
+  const rows = lines.map((l, i) => (words(l) < 6 && /\d/.test(l) && i ? `${lines[i - 1]} ${l}` : ''))
+  return [...new Set(lines.flatMap((l, i) => [...l.split(/(?<=[.!?]) (?=[A-Z])/), rows[i]]))].filter((s) => words(s) >= 6 && s.length <= 700)
+}
+
+const NATURES = { objects: 'name', items: 'q', numbers: 'what', architectures: 'name' }
+/**
+ * Un service écrit à partir de ses passages. Chaque élément du brouillon porte `en` (ses traductions, par champ), `p` (les
+ * numéros des passages qui le prouvent) et, au besoin, `calcul` (d'où vient un chiffre que la page écrit autrement).
+ * Rend la FAQ sans ces champs, les traductions, les preuves par identifiant et la liste de ce qui manque.
+ */
+export function assemble(service, draft, passages) {
+  const words = {}, proofs = {}, faults = []
+  const take = (id, { en = {}, p = [], calcul, ...e }) => {
+    for (const [k, v] of Object.entries(en)) [].concat(e[k]).forEach((fr, i) => { if ([].concat(v)[i] !== fr) words[fr] = [].concat(v)[i] })
+    const found = p.map((n) => passages[n]).filter(Boolean)
+    if (!found.length || found.length < p.length) faults.push(`${id} : passage manquant`)
+    const known = new Set(figures([...found.map((f) => f.text), calcul ?? ''].join('\n')))
+    const { doc, group, part, ...texte } = e
+    const bare = figures(Object.values(texte).flat().filter((t) => typeof t === 'string').join('\n')).filter((n) => !known.has(n))
+    if (bare.length) faults.push(`${id} : chiffres absents des passages : ${bare.join(', ')}`)
+    proofs[id] = [...found.map((f) => ({ claim: e.name ?? e.q ?? e.what ?? 'intro', url: f.url, quote: f.text })), ...(calcul ? [{ claim: calcul, calcul }] : [])]
+    return e
+  }
+  const { intro, ...rest } = draft
+  const faq = { ...rest, intro: take(`faq/${service}/intro`, intro).intro }
+  for (const [nature, key] of Object.entries(NATURES)) faq[nature] = draft[nature].map((e) => take(`faq/${service}/${nature}/${e[key]}`, e))
+  return { faq, words, proofs, faults }
 }
 
 /** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- ». */

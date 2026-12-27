@@ -156,9 +156,9 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 | Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
 | Sujets | 31 | 18 |
 | Réponses de FAQ | 702 | 363 |
-| Ressources à connaître | 977 | 414 |
-| Chiffres à connaître | 266 | 99 |
-| Architectures de référence | 94 | 56 |
+| Ressources à connaître | 981 | 414 |
+| Chiffres à connaître | 267 | 99 |
+| Architectures de référence | 95 | 56 |
 
 Règles, vérifiées par les tests pour ce qui est mesurable :
 - Questions originales, jamais issues de l'examen réel. Quatre options pour un choix unique,
@@ -183,6 +183,14 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
    concepts utiles à l'examen sont ajoutés, et un service fermé aux nouveaux clients est écarté. Fait pour AWS en décembre
    2026. Pour Google Cloud, la recherche est partie d'une liste de concepts, pas encore des sommaires officiels.
 6. **Améliorer avec l'usage.** Les drapeaux de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
+
+**La preuve d'abord.** Méthode pour un nouveau service ou une refonte, essayée sur Lambda en décembre 2026 :
+
+1. lister les concepts depuis le sommaire officiel ;
+2. télécharger une seule fois les pages utiles, en dehors du dépôt, et numéroter leurs phrases (`lot.mjs dossier`) ;
+3. écrire tout le service d'un coup, dans les deux langues, chaque texte avec les numéros des phrases qui le prouvent ;
+4. contrôler par script : passage manquant ou chiffre absent des passages, l'intégration est refusée (`lot.mjs integrer`) ;
+5. faire relire, avec les passages joints (`lot.mjs creer --preuves`) : le relecteur juge, il ne cherche plus.
 
 ### 7.2 Comment le contenu est vérifié
 
@@ -221,8 +229,9 @@ Chaque question et chaque élément de FAQ montre la date de son dernier contrô
 | 10 | Relu par une personne certifiée. Aucun texte aujourd'hui |
 | 9 | Texte exact validé, au moins deux citations retrouvées dans la documentation |
 | 8 | Texte exact validé, une citation |
+| 7 | Écrit depuis des citations officielles contrôlées par script, pas encore relu |
 | 6 | Validé avant l'obligation de garder une citation, ou corrigé après un problème prouvé |
-| 5 | Validé puis modifié, ou écrit d'après la page officielle sans relecture |
+| 5 | Validé puis modifié, ou écrit d'après la page officielle sans citation gardée |
 | 4 | Écrit puis modifié, sans relecture |
 | 3 | Relu, mais sans preuve suffisante |
 | 2 | Aucune trace de vérification |

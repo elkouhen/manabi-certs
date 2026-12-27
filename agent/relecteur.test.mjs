@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, certainty, certOf, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, assemble, certainty, certOf, choose, entries, figures, hash, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -74,8 +74,9 @@ test('Google Cloud : sites officiels et certification d’un texte', () => {
 })
 test('certitude : une preuve sur le texte exact vaut plus qu’une preuve sur l’ancien', () => {
   const q = { ...Q, id: 'a' }, note = (result, proofs = [], h = hash(q)) => certainty(q, { a: { hash: h, date: '2026-12-25', result } }, { a: proofs })
-  assert.deepEqual(note('ok', [1, 2]), ['2026-12-25', 9, 'ok'])
-  assert.deepEqual([note('ok', [1]), note('ok'), note('ok', [1, 2], 'x'), note('confirme', [], 'x'), note('ecrit'), note('a_verifier'), note('confirme')].map(([, n]) => n), [8, 6, 5, 6, 5, 3, 1])
+  assert.deepEqual(note('ok', [{ quote: 'x' }, { quote: 'y' }]), ['2026-12-25', 9, 'ok'])
+  assert.deepEqual([note('ok', [{ quote: 'x' }, { calcul: '1 + 1' }]), note('ok'), note('ok', [1, 2], 'x'), note('confirme', [], 'x'), note('ecrit'), note('a_verifier'), note('confirme')].map(([, n]) => n), [8, 6, 5, 6, 5, 3, 1])
+  assert.equal(note('ecrit', [{ quote: 'x' }])[1], 7)
   assert.deepEqual(certainty(q, {}, {}), [null, 2, 'jamais'])
   assert.deepEqual(choose([q], { a: { hash: hash(q), date: '2026-12-25', result: 'ecrit' } }, '2026-12-26'), [q])
 })
@@ -85,4 +86,18 @@ test('certitude : le fichier suit le contenu (sinon : node agent/lot.mjs certitu
     ...entries({ ...read('questions/faq'), ...read('questions/pca/faq') }, { ...read('questions/en'), ...read('questions/pca/en') })]
   const state = read('agent/etat'), proofs = read('agent/preuves')
   assert.deepEqual(read('questions/verifications'), Object.fromEntries(texts.map((x) => [x.id, certainty(x, state, proofs)])))
+})
+test('écrire depuis les preuves : un chiffre absent des passages est refusé', () => {
+  const passages = { 1.1: { url: DOC, text: 'You can include up to five layers per function.' }, 1.2: { url: DOC, text: 'Memory goes from 128 MB to 10,240 MB.' } }
+  const draft = (a, p, calcul) => ({ intro: { intro: 'I', en: { intro: 'E' }, p: ['1.1'] }, objects: [], numbers: [], architectures: [], items: [{ part: 'retenir', q: 'Q ?', a, en: { q: 'Q?', a: 'A' }, p, calcul }] })
+  const good = assemble('x', draft('10 240 Mo', ['1.2']), passages)
+  assert.deepEqual([good.faults, good.words, good.faq.items], [[], { I: 'E', 'Q ?': 'Q?', '10 240 Mo': 'A' }, [{ part: 'retenir', q: 'Q ?', a: '10 240 Mo' }]])
+  assert.equal(good.proofs['faq/x/items/Q ?'][0].quote, passages['1.2'].text)
+  assert.match(assemble('x', draft('5 layers', ['1.1']), passages).faults[0], /chiffres absents des passages : 5/)
+  assert.deepEqual(assemble('x', draft('5 layers', ['1.1'], 'five = 5'), passages).faults, [])
+  assert.match(assemble('x', draft('A', ['9.9']), passages).faults[0], /passage manquant/)
+})
+test('passages : phrases entières, et cases de tableau avec leur ligne d’avant', () => {
+  assert.deepEqual(sentences('You can run code without managing servers. It scales by itself when traffic grows.\nMemory allocated to one function\n10,240 MB'),
+    ['You can run code without managing servers.', 'It scales by itself when traffic grows.', 'Memory allocated to one function 10,240 MB'])
 })

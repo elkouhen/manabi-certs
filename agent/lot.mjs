@@ -5,10 +5,13 @@
 //   node agent/lot.mjs cherche [--google] "mots" ["autres mots"]  cherche des pages avec AWS Knowledge ou Google Developer Knowledge
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
+//   node agent/lot.mjs dossier DOSSIER PLAN.json     lit une fois les pages d'un service : { "adresse": ["mot", ...] }
+//   node agent/lot.mjs passages DOSSIER mot...       cherche d'autres phrases dans ces pages, sans les relire
+//   node agent/lot.mjs integrer DOSSIER SERVICE      contrôle DOSSIER/brouillon.json, puis remplace la FAQ du service
 //   node agent/lot.mjs certitude        recalcule la date et la note de chaque texte, après un changement de contenu
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, certainty, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, assemble, certainty, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -64,6 +67,11 @@ if (command === 'creer') {
     : choose(all.filter((x) => !option('service') || x.service === option('service')), state, today).slice(0, Number(option('nombre', 40)))
   if (!queue.length) stop('Rien à relire.')
   const size = Number(option('par', 10))
+  // --preuves : chaque texte arrive avec ses passages déjà trouvés. Le relecteur juge, il ne cherche plus.
+  if (args.includes('--preuves') && !trial) {
+    const kept = read(proofFile)
+    for (const x of queue) x.passages = (kept[x.id] ?? []).map((p, i) => ({ n: i + 1, ...(p.quote ? { url: p.url, quote: p.quote } : { calcul: p.calcul }) }))
+  }
   for (let i = 0; i * size < queue.length; i++) {
     const lot = join(dir, `lot-${i + 1}`), part = queue.slice(i * size, (i + 1) * size)
     mkdirSync(lot, { recursive: true })
@@ -112,6 +120,11 @@ if (command === 'creer') {
 } else if (command === 'controle') {
   const list = read(dir, '.corrige.json'), verdicts = read(dir, 'verdicts.json')
   const answers = list[0].stem ? read(dir, '.figees.json') : null
+  // Réponse courte : des numéros de passages. Le script recopie les citations, et y cherche lui-même les chiffres.
+  for (const v of verdicts) {
+    const given = list.find((x) => x.id === v.id)?.passages ?? []
+    v.preuves = [...(v.preuves ?? []), ...(v.passages ?? []).map((n) => given.find((p) => p.n === n)).filter(Boolean).map((p) => ({ claim: p.quote ?? p.calcul, ...p }))]
+  }
   const missing = list.filter((x) => !verdicts.some((v) => v.id === x.id && ['ok', 'problem', 'unproven'].includes(v.status)))
   if (missing.length) stop(`Verdicts manquants : ${missing.map((x) => x.id).join(' ; ')}`)
   const pages = new Map()
@@ -178,6 +191,53 @@ if (command === 'creer') {
   rate(tidy(state), tidy(proofs))
   writeFileSync(join(dir, 'rapport.md'), report)
   console.log(join(dir, 'rapport.md'))
+} else if (command === 'dossier') {
+  const plan = read(args[0]), pages = Object.keys(plan), bad = pages.filter((u) => !allowed(u))
+  if (bad.length) stop(`Pages non officielles : ${bad}`)
+  const texts = await Promise.all(pages.map(async (u) => {
+    const res = await fetchPage(u).catch(() => null)
+    return res?.ok ? sentences(plain(await res.text())) : stop(`Page illisible : ${u}`)
+  }))
+  const passages = Object.fromEntries(pages.flatMap((url, i) => texts[i].map((text, j) => [`${i + 1}.${j + 1}`, { url, text }])))
+  mkdirSync(dir, { recursive: true })
+  write(passages, dir, 'passages.json')
+  pages.forEach((url, i) => {
+    console.log(`\n# ${i + 1} ${url}`)
+    // Les phrases qui réunissent le plus de mots du plan, puis les plus courtes : lire coûte plus cher que chercher à nouveau.
+    const score = (t) => plan[url].filter((w) => t.toLowerCase().includes(w.toLowerCase())).length
+    texts[i].map((t, j) => ({ t, n: `${i + 1}.${j + 1}`, s: score(t) })).filter((x) => x.s).sort((a, b) => b.s - a.s || a.t.length - b.t.length)
+      .slice(0, Number(option('lignes', 7))).forEach(({ t, n }) => console.log(`${n} ${t.slice(0, 320)}`))
+  })
+} else if (command === 'passages') {
+  for (const [n, { text }] of Object.entries(read(dir, 'passages.json'))) if (args.every((w) => text.toLowerCase().includes(w.toLowerCase()))) console.log(`${n} ${text}`)
+} else if (command === 'integrer') {
+  const service = args[0], pca = certOf(`faq/${service}/`) === 'pca'
+  const faqFile = `questions/${pca ? 'pca/' : ''}faq.json`, enFile = `questions/${pca ? 'pca/' : ''}en.json`
+  const { faq: made, words, proofs: found, faults } = assemble(service, read(dir, 'brouillon.json'), read(dir, 'passages.json'))
+  if (faults.length) stop(faults.join('\n'))
+  const all = read(root, faqFile), before = all[service]
+  all[service] = made
+  // Une traduction part avec le texte qu'elle servait, sauf si un autre texte s'en sert encore.
+  const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [])
+  const used = new Set(strings([all, questions, read(root, 'questions/topics.json'), read(root, 'questions/pca/topics.json')]))
+  const gone = new Set(strings(before).filter((s) => !used.has(s)))
+  const other = read(root, `questions/${pca ? '' : 'pca/'}en.json`)
+  const kept = { ...Object.fromEntries(Object.entries(read(root, enFile)).filter(([fr]) => !gone.has(fr))), ...Object.fromEntries(Object.entries(words).filter(([fr]) => !(fr in other))) }
+  const save = (value, file, space) => writeFileSync(join(root, file), `${JSON.stringify(value, null, space)}\n`)
+  save(all, faqFile, pca ? 1 : 2)
+  save(kept, enFile, 1)
+  const proofs = read(proofFile), prefix = `faq/${service}/`
+  const list = entries({ [service]: made }, { ...other, ...kept }), now = new Map(list.map((e) => [e.id, hash(e)]))
+  // Un texte inchangé garde sa relecture : corriger une fiche ne fait pas repartir tout le service de zéro.
+  for (const id of Object.keys(state)) if (id.startsWith(prefix) && state[id].hash !== now.get(id)) { delete state[id]; delete proofs[id] }
+  for (const e of list.filter((e) => !state[e.id])) {
+    state[e.id] = { hash: hash(e), date: today, result: 'ecrit' }
+    proofs[e.id] = found[e.id]
+  }
+  const sorted = (o) => Object.fromEntries(Object.entries(o).sort())
+  write(sorted(state), stateFile)
+  write(sorted(proofs), proofFile)
+  console.log(`${service} : ${Object.keys(found).length} textes, ${Object.values(found).flat().filter((p) => p.quote).length} citations. Lance maintenant certitude et cargo test.`)
 } else if (command === 'certitude') {
   const rows = rate(state, read(proofFile))
   for (const cert of ['sap', 'pca']) for (const [name, onFaq] of [['fiches', true], ['questions', false]]) {

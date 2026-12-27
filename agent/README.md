@@ -56,6 +56,23 @@ node --test agent/                                      # tests
 Limites : le script vérifie qu'une citation existe, pas qu'elle prouve l'affirmation. Les textes sont écrits avec Claude : les
 relecteurs peuvent partager ses angles morts et ne remplacent pas une personne certifiée.
 
+## Écrire un service depuis ses preuves
+
+```sh
+node agent/lot.mjs dossier /tmp/lambda plan.json        # plan : { "adresse": ["mot", ...] } ; --lignes 7 par page
+node agent/lot.mjs passages /tmp/lambda visibility six  # une autre phrase, sans relire la page
+node agent/lot.mjs integrer /tmp/lambda lambda          # contrôle brouillon.json, puis remplace la FAQ du service
+node agent/lot.mjs creer /tmp/lots --faq --service lambda --nombre 80 --par 40 --preuves
+```
+
+`brouillon.json` a la forme d'un service de `faq.json`. Chaque élément porte en plus `en` (ses traductions par champ), `p` (les
+numéros des passages) et parfois `calcul` (un chiffre que la page écrit autrement : « six = 6 »). Garder les noms existants : la
+progression des élèves y est attachée.
+
+Mesuré sur Lambda, 75 textes : la relecture avec passages joints coûte environ 3 fois moins cher par texte qu'une relecture qui
+cherche ses preuves (3 400 contre 9 400 tokens d'entrée équivalents). Sur 15 textes relus des deux façons, l'ancienne a trouvé une nuance
+de plus. Garder un échantillon relu à l'ancienne, et relire les corrections : 2 sur 9 étaient encore incomplètes.
+
 ## Passer à Google Cloud
 
 Sans changement : la démarche, les lots, les réponses figées, les preuves, le contrôle des citations et des chiffres, les
