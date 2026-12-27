@@ -42,7 +42,7 @@ mesurée (accueil, service, parcours, bilan, examen), il montre la part acquise.
 - **Moins de 60 rem** : une colonne, navigation collée au bord bas de l'écran.
 - **À partir de 60 rem** : navigation dans une barre de verre en haut, accueil et listes sur deux colonnes, énoncé à gauche et réponses à droite. Toutes les pages partagent la même largeur et le même bord gauche ; un texte seul s'arrête à 40 rem. Le choix de la certification est dans la barre, et le ciel de l'accueil devient un bandeau.
 - **Revenir** rend la page là où on l'avait laissée, réponses dépliées comprises. Le bouton « retour » de la page et celui du téléphone font la même chose. Une série finie ne reste pas dans l'historique.
-- **Onglets** : chacun retrouve sa dernière page, sauf Accueil. Toucher l'onglet ouvert remonte en haut, puis mène à la liste.
+- **Onglets**, dans l'ordre de l'apprentissage : Accueil, FAQ, Questions, Examen, Profil. Chacun retrouve sa dernière page, sauf Accueil. Toucher l'onglet ouvert remonte en haut, puis mène à la liste.
 - **Gestes** : toujours doublés d'un bouton, jamais au bord de l'écran, qui appartient au téléphone. Glisser change d'étape dans une FAQ et répond à une carte retournée. Aucun geste sur une question ou un examen : une réponse se perdrait.
 - **Clavier** : A à E (ou 1 à 5) choisit, Entrée valide puis passe à la suite. Entrée ne rend jamais un examen.
 

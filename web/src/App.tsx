@@ -22,10 +22,11 @@ import { TopicPage, Topics } from './Topics'
 import { WantedProvider } from './Wanted'
 import { t } from './lang'
 
+// L'ordre de l'apprentissage : apprendre, s'entraîner, se tester.
 const TABS = [
   { to: '', label: t('Accueil', 'Home'), icon: 'home' },
-  { to: 'sujets', label: 'Questions', icon: 'grid' },
   { to: 'faq', label: 'FAQ', icon: 'book' },
+  { to: 'sujets', label: 'Questions', icon: 'grid' },
   { to: 'examen', label: t('Examen', 'Exam'), icon: 'clock' },
   { to: 'profil', label: t('Profil', 'Profile'), icon: 'user' },
 ] as const
