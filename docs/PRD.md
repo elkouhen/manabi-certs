@@ -113,6 +113,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Suspendre (la progression est gardée), rétablir, supprimer après confirmation.
 - Un drapeau sur chaque élément de la FAQ demande plus de détails. La liste des demandes guide les mises à jour.
 - Signalements en attente, avec l'énoncé, à marquer comme traités.
+- Notes de certitude de chaque FAQ de la certification choisie, les moins sûres d'abord, avec la liste des textes sous 8.
 - L'administrateur ne peut être ni suspendu ni supprimé. Un compte suspendu perd l'accès aussitôt.
 
 ### 6.8 Examen blanc

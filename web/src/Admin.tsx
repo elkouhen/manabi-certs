@@ -3,6 +3,7 @@ import { api } from './api'
 import { daysUntil, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
+import { Scores } from './Scores'
 import { Sheet } from './Sheet'
 import { WantedList } from './Wanted'
 import { Compact } from './ui'
@@ -29,6 +30,7 @@ export function Admin() {
       <a className="back" data-nav="up" href="#/profil">{t('Profil', 'Profile')}</a>
       <h1 ref={heading}>{t('Administration', 'Administration')}</h1>
       <WantedList />
+      <Scores />
       <Reports />
       <Users />
     </main>
