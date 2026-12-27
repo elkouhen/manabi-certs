@@ -295,6 +295,20 @@
         "what": "Répond à « cette identité peut-elle faire cette action ? », sans l'exécuter. Il ne cherche pas les accès de trop : c'est Access Analyzer.",
         "more": "Tu choisis une identité, des actions et une ressource, et il répond autorisé ou refusé, en montrant la règle responsable. Aucun appel réel n'est fait. Utile pour comprendre un refus ou essayer une politique avant de l'attacher. Limite : le résultat peut différer de la réalité, car toutes les conditions du vrai appel n'y sont pas.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html"
+      },
+      {
+        "group": "Postes de travail",
+        "name": "Amazon WorkSpaces",
+        "what": "Un bureau Windows ou Linux dans le cloud, pour chaque employé.",
+        "more": "WorkSpaces Personal garde le bureau de chacun d'un jour à l'autre. WorkSpaces Pools, un bureau neuf à chaque session, est fermé aux nouveaux clients et s'arrête fin 2027 : prends WorkSpaces Applications. Les données restent dans AWS, pas sur l'ordinateur : c'est utile pour des prestataires ou du télétravail.",
+        "doc": "https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html"
+      },
+      {
+        "group": "Postes de travail",
+        "name": "WorkSpaces Applications",
+        "what": "Diffuse une application de bureau dans le navigateur, sans l'installer. Ancien nom : AppStream 2.0.",
+        "more": "WorkSpaces garde un bureau entier pour chacun ; ici, tu diffuses l'application seule, ou un bureau neuf à chaque session. Choisis-le pour ouvrir un logiciel lourd à des étudiants ou à des clients, sans le réécrire ni équiper leurs machines.",
+        "doc": "https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html"
       }
     ],
     "items": [
@@ -5051,6 +5065,13 @@
         "more": "Le logiciel (Veeam, NetBackup, Commvault…) croit écrire sur une bibliothèque iSCSI : ni lui ni ses tâches ne changent. Une bande éjectée part vers S3 Glacier Flexible Retrieval ou Deep Archive. Pour la relire, il faut d'abord la faire revenir, ce qui prend des heures. À l'examen, « remplacer les bandes physiques » le désigne.",
         "doc": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html",
         "customer_side": true
+      },
+      {
+        "group": "Transferts et passerelles",
+        "name": "Snowball Edge",
+        "what": "Un boîtier envoyé par la poste pour copier de gros volumes sans réseau. Fermé aux nouveaux clients.",
+        "more": "AWS ne propose plus aucun appareil de la famille Snow aux nouveaux clients. Pour un transfert en ligne, prends DataSync. Pour apporter tes disques, prends AWS Data Transfer Terminal. D'anciennes questions citent encore Snowball comme bonne réponse.",
+        "doc": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
       }
     ],
     "items": [
@@ -5163,6 +5184,11 @@
         "part": "retenir",
         "q": "Quels protocoles gère Transfer Family ?",
         "a": "SFTP, FTPS et FTP, vers S3 ou EFS ; AS2, vers S3 seulement. Les connecteurs envoient aussi vers les serveurs de partenaires."
+      },
+      {
+        "part": "retenir",
+        "q": "Peut-on encore commander un Snowball ?",
+        "a": "Non, pas en tant que nouveau client. Prends DataSync par le réseau, ou Data Transfer Terminal pour apporter tes propres disques."
       }
     ]
   },
@@ -7310,6 +7336,13 @@
         "what": "Copie tes images vers d'autres Régions ou d'autres comptes. Pull through cache, lui, fait venir celles d'un autre registre.",
         "more": "Elle est utile pour une reprise dans une autre Région : l'image est déjà là quand il faut démarrer. Par défaut, elle ne copie que les images envoyées après sa création ; pour les anciennes, lance un replication backfill. Un compte de destination doit l'autoriser par une politique de registre. Les politiques du dépôt et de cycle de vie, elles, ne sont pas copiées par défaut.",
         "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"
+      },
+      {
+        "group": "App Runner",
+        "name": "AWS App Runner",
+        "what": "Publie une application web depuis du code ou une image de conteneur. Fermé aux nouveaux clients.",
+        "more": "Il s'occupait de tout : construction, load balancer, mise à l'échelle. Pour un nouveau projet, AWS oriente vers ECS Express Mode, qui demande une image de conteneur. Si tu veux partir du code et garder la main sur les instances, regarde Elastic Beanstalk.",
+        "doc": "https://docs.aws.amazon.com/apprunner/latest/dg/what-is-apprunner.html"
       }
     ],
     "items": [
@@ -7805,6 +7838,20 @@
         "what": "Deux brokers ActiveMQ dans deux AZ, avec bascule automatique.",
         "more": "Les deux brokers partagent un stockage EFS : le second reprend les messages là où ils étaient. Le client doit connaître les deux adresses, avec le transport failover, pour se reconnecter seul. Pour RabbitMQ, la haute disponibilité prend une autre forme : un cluster de 3 nœuds. Un broker unique ne convient qu'aux essais.",
         "doc": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html"
+      },
+      {
+        "group": "Amazon SES",
+        "name": "Amazon SES",
+        "what": "Envoie et reçoit des e-mails avec ton propre domaine, en volume.",
+        "more": "Prends-le pour des confirmations de commande ou une lettre d'information. SNS peut aussi envoyer un e-mail, mais pour alerter une équipe, pas pour écrire à des clients. Un compte neuf est dans une sandbox : 200 messages par jour, et seulement vers des adresses ou des domaines vérifiés, tant que tu n'as pas demandé la sortie.",
+        "doc": "https://docs.aws.amazon.com/ses/latest/dg/Welcome.html"
+      },
+      {
+        "group": "AWS IoT",
+        "name": "AWS IoT Core",
+        "what": "Relie des objets connectés à AWS, avec un broker MQTT géré.",
+        "more": "Des capteurs publient des messages, et des règles les envoient vers S3, DynamoDB ou Lambda, sans serveur à gérer. Pour des applications d'entreprise qui parlent déjà MQTT ou AMQP entre elles, regarde plutôt Amazon MQ.",
+        "doc": "https://docs.aws.amazon.com/iot/latest/developerguide/what-is-aws-iot.html"
       }
     ],
     "items": [
@@ -10129,6 +10176,13 @@
         "what": "La vitesse de diffusion d'une configuration, avec temps d'observation.",
         "more": "Une mauvaise configuration casse autant qu'un mauvais code : diffuse-la donc peu à peu. Exemple : 20 % des clients à la fois pendant une heure, puis 30 minutes d'observation (bake time). Si l'alarme CloudWatch sonne, l'ancienne valeur revient. Pour couper une fonction en urgence, choisis une stratégie immédiate.",
         "doc": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html"
+      },
+      {
+        "group": "Tests",
+        "name": "AWS Device Farm",
+        "what": "Teste une application mobile ou web sur de vrais téléphones et tablettes, hébergés par AWS.",
+        "more": "Tu lances des tests automatiques sur plusieurs appareils, ou tu en prends un en main à distance pour reproduire un bug. Il s'ajoute à CodePipeline comme étape de test. Pour tester une API ou un site sans téléphone, CodeBuild suffit.",
+        "doc": "https://docs.aws.amazon.com/devicefarm/latest/developerguide/welcome.html"
       }
     ],
     "items": [
@@ -13389,6 +13443,69 @@
         "what": "L'enchaînement automatisé, de la donnée au modèle.",
         "more": "Préparer, entraîner, évaluer, puis enregistrer le modèle seulement si la note dépasse le seuil : chaque exécution est tracée et peut être rejouée. Si tu actives le cache, une étape sans changement est reprise. Il est gratuit : on paie les jobs. CodePipeline livre du code ; pour mêler d'autres services AWS, prends Step Functions.",
         "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-overview.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Rekognition",
+        "what": "Reconnaît ce qu'il y a dans une image ou une vidéo : objets, scènes, visages, texte.",
+        "more": "Tu envoies l'image, il répond avec des étiquettes, sans modèle à entraîner. Usages classiques : modérer des photos, comparer deux visages, chercher dans une médiathèque. Pour lire un formulaire ou une facture, prends Textract.",
+        "doc": "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Textract",
+        "what": "Lit un document scanné : texte, écriture manuscrite, formulaires et tableaux.",
+        "more": "Il rend des champs et des cellules, pas seulement une suite de mots : c'est ce qui le distingue d'une simple lecture de texte. Usages : factures, pièces d'identité, dossiers de prêt. Un document de plusieurs pages se traite en mode asynchrone.",
+        "doc": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Transcribe",
+        "what": "Transforme la parole en texte, en direct ou depuis un fichier. Polly fait l'inverse.",
+        "more": "Usages : sous-titres, comptes rendus, appels d'un centre de contact. Un fichier se range d'abord dans S3 ; en direct, le texte arrive pendant que l'on parle. Pour connaître ensuite l'humeur des clients, envoie le texte à Comprehend.",
+        "doc": "https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Polly",
+        "what": "Transforme un texte en voix naturelle. Transcribe fait l'inverse.",
+        "more": "Usages : lire un article à voix haute, faire parler une application. Tu paies le texte lu, et tu peux garder le son produit pour le rejouer sans payer à nouveau.",
+        "doc": "https://docs.aws.amazon.com/polly/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Translate",
+        "what": "Traduit des textes et des documents entre plusieurs langues.",
+        "more": "Il traduit à la volée dans une application, ou des lots de documents rangés dans S3. Combine-le avec Polly pour lire la traduction à voix haute, ou avec Transcribe pour partir d'une voix.",
+        "doc": "https://docs.aws.amazon.com/translate/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Comprehend",
+        "what": "Analyse un texte : langue, noms cités, expressions clés et sentiment.",
+        "more": "Usage classique : savoir si des avis clients sont positifs ou négatifs. Trois fonctions sont fermées aux nouveaux clients : sujets, événements et sécurité des prompts. Pour les remplacer, AWS oriente vers Bedrock.",
+        "doc": "https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Lex",
+        "what": "Construit un chatbot qui comprend la voix et le texte.",
+        "more": "Tu décris les demandes possibles et les informations à recueillir. Le bot peut appeler une fonction Lambda pour agir, par exemple réserver une chambre. Pour des réponses tirées de tes documents, regarde plutôt une knowledge base Bedrock.",
+        "doc": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Personalize",
+        "what": "Recommande des articles à chaque utilisateur, d'après ses actions passées.",
+        "more": "C'est la réponse à « recommandations comme sur un site marchand, sans équipe de machine learning ». Il apprend de tes données d'usage : clics, achats, vues. Il peut aussi former des groupes d'utilisateurs aux goûts proches.",
+        "doc": "https://docs.aws.amazon.com/personalize/latest/dg/what-is-personalize.html"
+      },
+      {
+        "group": "IA prête à l'emploi",
+        "name": "Kendra",
+        "what": "Cherche dans les documents d'une entreprise avec des questions en langage courant. Fermé aux nouveaux clients.",
+        "more": "AWS n'accepte plus de nouveaux clients depuis le 30 juillet 2026 et oriente vers les knowledge bases de Bedrock. Tu peux encore le croiser dans d'anciens supports de cours : choisis alors Bedrock pour un nouveau projet.",
+        "doc": "https://docs.aws.amazon.com/kendra/latest/dg/what-is-kendra.html"
       }
     ],
     "items": [
@@ -13496,6 +13613,16 @@
         "part": "choisir",
         "q": "SageMaker Pipelines ou Step Functions ?",
         "a": "Pipelines : étapes de machine learning avec suivi des modèles. Step Functions : enchaînement de services AWS au sens large."
+      },
+      {
+        "part": "retenir",
+        "q": "Quel service pour quel contenu ?",
+        "a": "Image : Rekognition. Document scanné : Textract. Parole vers texte : Transcribe. Texte vers voix : Polly. Sens d'un texte : Comprehend. Autre langue : Translate. Chatbot : Lex."
+      },
+      {
+        "part": "choisir",
+        "q": "SageMaker ou un service prêt à l'emploi ?",
+        "a": "Besoin courant, comme lire une facture : service prêt à l'emploi. Texte ou agent génératif : Bedrock. Ton propre modèle, entraîné sur tes données : SageMaker AI."
       }
     ]
   },

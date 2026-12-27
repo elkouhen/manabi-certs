@@ -156,8 +156,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 | Questions d'entraînement | 303 (88, 72, 44, 42 et 57 par domaine) | 120 (30, 22, 20, 18, 16 et 14 par domaine) |
 | Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
 | Sujets | 32 | 18 |
-| Réponses de FAQ | 725 | 363 |
-| Ressources à connaître | 1044 | 414 |
+| Réponses de FAQ | 728 | 363 |
+| Ressources à connaître | 1060 | 414 |
 | Chiffres à connaître | 273 | 99 |
 | Architectures de référence | 98 | 56 |
 
