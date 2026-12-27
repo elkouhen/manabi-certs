@@ -1,6 +1,5 @@
 {
   "iam": {
-    "intro": "Qui a le droit de faire quoi. IAM accorde les droits, Identity Center connecte les employés et Cognito les clients de tes applications.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
     "aws_faqs": [
       {
@@ -16,93 +15,26 @@
         "url": "https://aws.amazon.com/cognito/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Employés vers plusieurs comptes",
-        "flow": [
-          "Annuaire d'entreprise",
-          "IAM Identity Center",
-          "Permission set",
-          "Comptes AWS"
-        ],
-        "what": "Un seul annuaire et des accès temporaires partout. Identity Center crée les rôles dans chaque compte.",
-        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
-      },
-      {
-        "name": "Application mobile sans serveur",
-        "flow": [
-          "Application",
-          "Cognito user pool",
-          "API Gateway",
-          "Lambda",
-          "DynamoDB"
-        ],
-        "what": "Cognito connecte l'utilisateur et donne un jeton. API Gateway le vérifie avant d'appeler Lambda : pas de code de connexion à écrire.",
-        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html"
-      },
-      {
-        "name": "Pipeline externe sans clé",
-        "flow": [
-          "GitHub Actions",
-          "Fournisseur OIDC dans IAM",
-          "Rôle IAM",
-          "Compte AWS"
-        ],
-        "what": "Le pipeline échange son jeton contre un accès temporaire. Limite la trust policy au dépôt et à la branche.",
-        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "1 à 12 heures",
-        "what": "La durée d'une session de rôle : par défaut, puis au maximum."
-      },
-      {
-        "value": "1 heure",
-        "what": "La limite d'une session obtenue en enchaînant deux rôles."
-      },
-      {
-        "value": "15 minutes",
-        "what": "La durée minimale d'une session de rôle."
-      },
-      {
-        "value": "6 144 caractères",
-        "what": "La taille maximale d'une politique gérée, sans compter les espaces."
-      },
-      {
-        "value": "20 puis 25",
-        "what": "Les politiques gérées par rôle : par défaut, puis au maximum."
-      },
-      {
-        "value": "1 000",
-        "what": "Les rôles par compte ; 10 000 au maximum."
-      },
-      {
-        "value": "2 048 caractères",
-        "what": "La taille maximale d'une session policy."
-      },
-      {
-        "value": "50",
-        "what": "Les session tags que l'on peut transmettre au plus."
-      },
-      {
-        "value": "3 500",
-        "what": "Les permission sets d'IAM Identity Center, par défaut."
-      }
-    ],
     "objects": [
       {
         "group": "Identités",
         "name": "Root user",
         "what": "Le compte d'origine, tout-puissant : MFA et aucun usage courant.",
-        "more": "Il est créé avec le compte et aucune politique IAM ne le limite. Seules les politiques d'Organizations (SCP et RCP) peuvent le restreindre, dans un compte membre. Garde-le pour les rares tâches qui l'exigent, comme fermer le compte. Avec Organizations, tu peux supprimer les credentials root des comptes membres et les gérer au centre. Piège : ne crée jamais de clé d'accès pour lui.",
+        "more": "Il est créé avec le compte et peut tout y faire. Dans un compte membre d'Organizations, une SCP peut le restreindre. Garde-le pour les rares tâches qui l'exigent, comme fermer un compte hors organisation. Le MFA est obligatoire pour lui. Avec Organizations, tu peux supprimer les credentials root des comptes membres et les gérer au centre. Piège : ne crée jamais de clé d'accès pour lui.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+      },
+      {
+        "group": "Identités",
+        "name": "MFA device",
+        "what": "La seconde preuve à la connexion : passkey, clé de sécurité ou code. Un mot de passe volé ne suffit alors plus.",
+        "more": "AWS conseille les passkeys et les clés de sécurité : elles résistent au phishing, mieux qu'un code sur le téléphone. Le root et chaque utilisateur IAM peuvent en enregistrer 8, ce qui évite de perdre l'accès avec un appareil. Le MFA est obligatoire pour le root de tous les comptes. Pour les employés, Identity Center gère le MFA en un seul endroit.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html"
       },
       {
         "group": "Identités",
         "name": "IAM user",
         "what": "Une identité avec des credentials permanents, pour une seule personne ou un seul outil. Un rôle, lui, est temporaire et sert à plusieurs.",
-        "more": "Il a un mot de passe, des clés d'accès, ou les deux, et ces credentials n'expirent pas seuls. Il reste utile pour un outil ancien qui ne sait pas assumer un rôle. À l'examen, une réponse qui crée un utilisateur IAM par employé ou par application est presque toujours fausse : choisis Identity Center ou un rôle.",
+        "more": "Il a un mot de passe, des clés d'accès, ou les deux, et ses clés n'expirent jamais seules. Il reste utile pour un outil ancien qui ne sait pas assumer un rôle. À l'examen, une réponse qui crée un utilisateur IAM par employé ou par application est presque toujours fausse : choisis Identity Center ou un rôle.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html"
       },
       {
@@ -136,14 +68,14 @@
       {
         "group": "Identités",
         "name": "Access key",
-        "what": "La clé d'un utilisateur IAM, valable tant qu'on ne la supprime pas. À remplacer par des accès STS, qui expirent seuls.",
+        "what": "La clé d'un utilisateur IAM, valable tant qu'on ne la désactive ou ne la supprime pas. À remplacer par des accès STS, qui expirent seuls.",
         "more": "Elle a deux parties : l'identifiant et le secret, montré une seule fois à la création. Un utilisateur peut en avoir 2, ce qui permet de tourner sans coupure : créer la seconde, changer l'application, puis désactiver la première. Sur EC2, Lambda ou ECS, un rôle la remplace toujours. Hors d'AWS, pense à IAM Roles Anywhere ou à OIDC.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
       },
       {
         "group": "Identités",
         "name": "STS temporary credentials",
-        "what": "Des accès obtenus en assumant un rôle. Ils expirent seuls, alors qu'une access key reste valable jusqu'à sa suppression.",
+        "what": "Des accès obtenus en assumant un rôle. Ils expirent seuls, alors qu'une access key reste valable jusqu'à ce qu'on la désactive.",
         "more": "Ils comptent trois éléments : une clé, un secret et un jeton de session. Pour un rôle, la durée va de 15 minutes à 12 heures selon son réglage. Piège : quand un rôle en assume un autre (role chaining), la session est limitée à 1 heure. Pour couper des sessions en cours, on ajoute un refus sur celles émises avant une date.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
       },
@@ -179,7 +111,7 @@
         "group": "Politiques",
         "name": "Permissions boundary",
         "what": "Le plafond durable d'un seul rôle ou utilisateur. Il ne donne aucun droit. Une SCP plafonne un compte entier, une session policy une seule session.",
-        "more": "Elle ne donne aucun droit : le droit réel est l'intersection de la limite et des politiques de l'identité. Usage type : laisser des développeurs créer des rôles, mais seulement si la limite y est attachée, grâce à la condition iam:PermissionsBoundary. Ils ne peuvent ainsi pas créer un rôle plus puissant qu'eux. La SCP, elle, agit sur tout un compte.",
+        "more": "Elle ne donne aucun droit : le droit réel est l'intersection de la limite et des politiques de l'identité. Usage type : laisser des développeurs créer des rôles, mais seulement si la limite y est attachée, grâce à la condition iam:PermissionsBoundary. Ils ne peuvent ainsi pas créer un rôle qui dépasse cette limite. La SCP, elle, agit sur tout un compte.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
       },
       {
@@ -218,11 +150,25 @@
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
       },
       {
+        "group": "Politiques",
+        "name": "Temporary delegation",
+        "what": "Donne à un partenaire d'AWS des droits courts pour installer son produit chez toi, après ton accord.",
+        "more": "Le fournisseur envoie une demande avec les droits voulus et une durée. Tu l'examines et l'approuves : les droits expirent seuls, au plus tard après 12 heures. CloudTrail garde la trace de ses actions. S'il lui faut un accès durable, il peut créer un rôle limité par une permissions boundary : ce rôle reste après la fin de la délégation. Seuls Amazon et les partenaires inscrits peuvent créer la demande.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-temporary-delegation.html"
+      },
+      {
         "group": "Accès des employés",
         "name": "IAM Identity Center",
         "what": "Le portail unique des employés vers tous les comptes.",
         "more": "Les employés se connectent une fois, puis choisissent un compte et un rôle, dans le portail ou la CLI. La source des identités est son annuaire intégré, Active Directory ou un fournisseur externe comme Okta, avec création automatique des comptes par SCIM. C'est la réponse par défaut pour des employés et plusieurs comptes. Pour les clients d'une application, c'est Cognito.",
         "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "group": "Accès des employés",
+        "name": "Identity Center multi-Region",
+        "what": "Copie Identity Center dans d'autres Régions : les employés gardent leur accès aux comptes si la Région principale a une panne.",
+        "more": "Les identités, les permission sets et les attributions sont copiés de la Région principale vers les autres. En cas de panne, l'employé passe par le portail d'une autre Région. Conditions : une instance d'organisation, une clé KMS multi-Région gérée par toi, et un annuaire externe comme Okta ou celui d'Identity Center. Piège : ce n'est pas possible si la source d'identité est Active Directory.",
+        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/multi-region-iam-identity-center.html"
       },
       {
         "group": "Accès des employés",
@@ -249,14 +195,14 @@
         "group": "Accès des employés",
         "name": "OIDC identity provider",
         "what": "Un fournisseur de jetons web de confiance, comme GitHub Actions : pour une application ou un pipeline. SAML sert plutôt aux employés.",
-        "more": "Un pipeline GitHub présente un jeton signé, et AssumeRoleWithWebIdentity lui rend des credentials courts. Plus aucune clé n'est stockée dans le dépôt. La trust policy doit vérifier le sujet du jeton, c'est-à-dire le dépôt et la branche. Piège : sans cette condition, n'importe quel dépôt GitHub pourrait prendre le rôle. EKS utilise le même principe avec IRSA.",
+        "more": "Un pipeline GitHub présente un jeton signé, et AssumeRoleWithWebIdentity lui rend des credentials courts. Plus aucune clé n'est stockée dans le dépôt. La trust policy doit vérifier le sujet du jeton, c'est-à-dire le dépôt et la branche. Piège : si cette condition est trop large, n'importe quel dépôt GitHub pourrait prendre le rôle. EKS utilise le même principe avec IRSA.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
       },
       {
         "group": "Accès des employés",
         "name": "Trusted identity propagation",
-        "what": "Transmet l'identité de l'employé jusqu'aux services de données.",
-        "more": "D'habitude, un outil d'analyse interroge les données avec un rôle commun : on ne sait plus qui a lu quoi. Ici, l'identité de la personne suit la requête, par exemple de Quick Sight (ex-QuickSight) à Redshift ou de l'éditeur à Lake Formation. Les droits se donnent à des utilisateurs et des groupes de l'annuaire, et CloudTrail montre la personne. Il faut Identity Center.",
+        "what": "Transmet l'identité de l'employé jusqu'aux services de données, au lieu d'un simple rôle IAM commun.",
+        "more": "D'habitude, un outil d'analyse interroge les données avec un rôle commun : on ne sait plus qui a lu quoi. Ici, l'identité de la personne suit la requête d'un service AWS à l'autre, par exemple de SageMaker Unified Studio à Lake Formation. Les droits se donnent à des utilisateurs et des groupes de l'annuaire, et CloudTrail montre la personne. C'est une fonction d'Identity Center.",
         "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/trustedidentitypropagation-overview.html"
       },
       {
@@ -298,7 +244,7 @@
         "group": "Accès des clients et des applications",
         "name": "Verified Access endpoint",
         "what": "L'accès sans VPN à une application, selon l'identité et l'appareil. Les droits à l'intérieur relèvent de Verified Permissions.",
-        "more": "Il se place devant une application interne : un load balancer, une interface réseau, une plage CIDR ou une base RDS. Chaque requête est comparée à une politique écrite en Cedar, selon l'identité et l'état de l'appareil. Pour une application web, le navigateur suffit ; sinon, il faut le Connectivity Client. À choisir quand l'énoncé parle de « zero trust » et d'accès par application. Client VPN, lui, ouvre un réseau.",
+        "more": "Il se place devant une application interne : un load balancer, une interface réseau, une plage CIDR ou une base RDS. Chaque demande est comparée à une politique, selon l'identité et l'état de l'appareil. Pour une application qui n'est pas en HTTP, il faut le Connectivity Client sur le poste. À choisir quand l'énoncé parle de « zero trust » et d'accès par application. Client VPN, lui, ouvre un réseau.",
         "doc": "https://docs.aws.amazon.com/verified-access/latest/ug/verified-access-endpoints.html"
       },
       {
@@ -307,6 +253,13 @@
         "what": "L'autorité de certification reconnue pour des serveurs hors AWS.",
         "more": "Tu y déclares ton autorité de certification : AWS Private CA ou la tienne. Un serveur hors d'AWS présente un certificat X.509 émis par elle, et reçoit des credentials temporaires. Un profil dit quels rôles il peut prendre. À choisir pour des serveurs sur site qui ont déjà des certificats et utilisent encore des clés d'accès.",
         "doc": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+      },
+      {
+        "group": "Accès des clients et des applications",
+        "name": "Outbound identity federation",
+        "what": "Permet à une charge AWS de s'identifier auprès d'un service externe, sans clé stockée. OIDC dans IAM fait l'inverse : il laisse entrer.",
+        "more": "L'application demande à STS un jeton court et signé, avec GetWebIdentityToken, puis le présente au service externe : un autre cloud, un SaaS ou ton application sur site. Ce service vérifie la signature avec les clés publiques d'AWS. Des politiques IAM limitent qui peut demander un jeton et pour quel destinataire. Chaque demande est dans CloudTrail. La fonction est à activer d'abord dans le compte.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound.html"
       },
       {
         "group": "Accès des clients et des applications",
@@ -319,7 +272,7 @@
         "group": "Accès des clients et des applications",
         "name": "Cognito Lambda trigger",
         "what": "Une fonction Lambda appelée par Cognito à une étape : inscription, connexion ou création du jeton.",
-        "more": "Trois usages : refuser une inscription, ajouter une information au jeton, ou reprendre un utilisateur de l'ancien annuaire à sa première connexion. La fonction doit répondre en 5 secondes. À l'examen, « déplacer les comptes peu à peu, sans que les utilisateurs changent de mot de passe » désigne le déclencheur de migration.",
+        "more": "Trois usages : refuser une inscription, ajouter une information au jeton, ou reprendre un utilisateur de l'ancien annuaire à sa première connexion. La fonction doit répondre en 5 secondes. À l'examen, « déplacer les comptes peu à peu, au moment où chacun se connecte » désigne le déclencheur de migration.",
         "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html"
       },
       {
@@ -455,7 +408,82 @@
         "q": "À quoi sert Verified Permissions ?",
         "a": "À décider qui peut faire quoi dans ton application, avec des politiques Cedar séparées du code."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "1 à 12 heures",
+        "what": "La durée d'une session de rôle : par défaut, puis au maximum."
+      },
+      {
+        "value": "1 heure",
+        "what": "La limite d'une session obtenue en enchaînant deux rôles."
+      },
+      {
+        "value": "15 minutes",
+        "what": "La durée minimale d'une session de rôle."
+      },
+      {
+        "value": "6 144 caractères",
+        "what": "La taille maximale d'une politique gérée, sans compter les espaces."
+      },
+      {
+        "value": "20 puis 25",
+        "what": "Les politiques gérées par rôle : par défaut, puis au maximum."
+      },
+      {
+        "value": "1 000",
+        "what": "Les rôles par compte ; 10 000 au maximum."
+      },
+      {
+        "value": "2 048 caractères",
+        "what": "La taille maximale d'une session policy."
+      },
+      {
+        "value": "50",
+        "what": "Les session tags que l'on peut transmettre au plus."
+      },
+      {
+        "value": "3 500",
+        "what": "Les permission sets d'IAM Identity Center, par défaut."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Employés vers plusieurs comptes",
+        "flow": [
+          "Annuaire d'entreprise",
+          "IAM Identity Center",
+          "Permission set",
+          "Comptes AWS"
+        ],
+        "what": "Un seul annuaire et des accès temporaires partout. Identity Center crée les rôles dans chaque compte.",
+        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "name": "Application mobile sans serveur",
+        "flow": [
+          "Application",
+          "Cognito user pool",
+          "API Gateway",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "what": "Cognito connecte l'utilisateur et donne un jeton. API Gateway le vérifie avant d'appeler Lambda : pas de code de connexion à écrire.",
+        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html"
+      },
+      {
+        "name": "Pipeline externe sans clé",
+        "flow": [
+          "GitHub Actions",
+          "Fournisseur OIDC dans IAM",
+          "Rôle IAM",
+          "Compte AWS"
+        ],
+        "what": "Le pipeline échange son jeton contre un accès temporaire. Limite la trust policy au dépôt et à la branche.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+      }
+    ],
+    "intro": "Qui a le droit de faire quoi. IAM accorde les droits, Identity Center connecte les employés et Cognito les clients de tes applications."
   },
   "organizations": {
     "intro": "Gérer beaucoup de comptes comme un seul ensemble. Organizations les range et fixe des limites, Control Tower les crée déjà conformes.",
@@ -890,7 +918,6 @@
     ]
   },
   "vpc": {
-    "intro": "Ton réseau privé dans AWS. Tu choisis les adresses, ce qui touche Internet et ce qui reste isolé. PrivateLink relie un service sans l'exposer.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
     "aws_faqs": [
       {
@@ -906,100 +933,19 @@
         "url": "https://aws.amazon.com/vpc/lattice/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Application web à trois niveaux",
-        "flow": [
-          "Internet",
-          "ALB public",
-          "EC2 en sous-réseau privé",
-          "Base en sous-réseau isolé"
-        ],
-        "what": "Seul l'ALB est exposé. Les serveurs sortent par une NAT gateway, et chaque niveau n'accepte que le security group précédent.",
-        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html"
-      },
-      {
-        "name": "S3 sans passer par Internet",
-        "flow": [
-          "EC2 privé",
-          "Gateway endpoint",
-          "S3"
-        ],
-        "what": "Une simple route, sans frais. Le trafic ne traverse plus la NAT gateway, qui facture chaque Go.",
-        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
-      },
-      {
-        "name": "Service privé offert à d'autres VPC",
-        "flow": [
-          "VPC client",
-          "Interface endpoint",
-          "PrivateLink",
-          "NLB",
-          "Service"
-        ],
-        "what": "Le client n'atteint que ce service, pas tout le réseau. Fonctionne même si les plages d'adresses se chevauchent.",
-        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "/16 à /28",
-        "what": "La taille d'un VPC ou d'un sous-réseau en IPv4."
-      },
-      {
-        "value": "5 adresses",
-        "what": "Les adresses réservées par AWS dans chaque sous-réseau."
-      },
-      {
-        "value": "5",
-        "what": "Les VPC par Région par défaut, un quota que l'on peut relever."
-      },
-      {
-        "value": "5 puis 50",
-        "what": "Les plages IPv4 d'un VPC : par défaut, puis au maximum."
-      },
-      {
-        "value": "60 règles",
-        "what": "Le quota par security group et par sens. 5 groupes par interface réseau."
-      },
-      {
-        "value": "20 règles",
-        "what": "Le quota par sens d'une network ACL, 40 au plus."
-      },
-      {
-        "value": "500 routes",
-        "what": "Le quota d'une table de routage ; 100 routes propagées au plus."
-      },
-      {
-        "value": "50 puis 125",
-        "what": "Les peerings actifs par VPC : par défaut, puis au maximum."
-      },
-      {
-        "value": "5 à 100 Gbit/s",
-        "what": "Le débit d'une NAT gateway, qui s'adapte seule."
-      },
-      {
-        "value": "55 000",
-        "what": "Les connexions simultanées par IP de NAT gateway vers une même destination."
-      },
-      {
-        "value": "10 à 100 Gbit/s",
-        "what": "Le débit d'un interface endpoint par AZ, qui s'adapte seul."
-      }
-    ],
     "objects": [
       {
         "group": "Bases du réseau",
         "name": "VPC",
         "what": "Ton réseau privé dans une Région, réparti sur plusieurs AZ.",
-        "more": "Il est isolé des autres par défaut. Sa plage IPv4 va de /16 à /28 et ne se change plus ensuite : on peut seulement en ajouter. Choisis-la sans chevauchement avec tes autres réseaux, sinon ni peering ni Transit Gateway ne pourront router entre eux. Un VPC ne dépasse jamais une Région.",
+        "more": "Il est isolé des autres par défaut. Sa plage IPv4 va de /16 à /28 et ne se change plus ensuite : on peut seulement en ajouter. Choisis-la sans chevauchement avec tes autres réseaux, sinon il faudra traduire les adresses pour les relier. Un VPC ne dépasse jamais une Région.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html"
       },
       {
         "group": "Bases du réseau",
         "name": "Secondary CIDR block",
         "what": "Une plage d'adresses ajoutée au VPC quand la première est pleine.",
-        "more": "C'est la solution quand un VPC manque d'adresses : tu ajoutes une plage, puis des sous-réseaux dedans, sans coupure. Pour des pods EKS nombreux, on prend souvent 100.64.0.0/10, qui entre rarement en conflit avec le site. Certaines combinaisons de plages sont interdites. Si le site ou d'autres VPC doivent joindre cette plage, route-la aussi sur les liaisons.",
+        "more": "C'est la solution quand un VPC manque d'adresses : tu ajoutes une plage, puis des sous-réseaux dedans. Pour des pods EKS nombreux, on place leurs interfaces dans ces nouveaux sous-réseaux, souvent en 100.64.0.0/10. Certaines combinaisons de plages sont interdites. Si le site ou d'autres VPC doivent joindre cette plage, route-la aussi sur les liaisons.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
       },
       {
@@ -1013,7 +959,7 @@
         "group": "Bases du réseau",
         "name": "Route table",
         "what": "Les chemins du trafic, pour les sous-réseaux que tu lui associes. La route la plus précise l'emporte.",
-        "more": "La route « local » relie tout le VPC et existe toujours. Pour les autres, la plus précise gagne : 10.1.0.0/16 passe avant 0.0.0.0/0. C'est la première chose à vérifier quand un flux ne passe pas. N'oublie pas la route de retour, de l'autre côté. Un sous-réseau n'a qu'une table, mais une table sert à plusieurs sous-réseaux.",
+        "more": "La route « local » relie tout le VPC et existe toujours. La route la plus précise gagne : 10.1.0.0/16 passe avant 0.0.0.0/0. Une route plus précise que « local » est même possible, pour faire inspecter le trafic interne. La table de routage est la première chose à vérifier quand un flux ne passe pas. N'oublie pas la route de retour, de l'autre côté. Un sous-réseau n'a qu'une table, mais une table sert à plusieurs sous-réseaux.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"
       },
       {
@@ -1069,7 +1015,7 @@
         "group": "Sortie et IPv6",
         "name": "Private NAT gateway",
         "what": "Traduit les adresses entre réseaux privés dont les plages se chevauchent. Elle ne donne pas accès à internet, à la différence des autres.",
-        "more": "Deux VPC ont la même plage 10.0.0.0/16 et doivent pourtant se parler. Tu ajoutes à chacun une petite plage unique, tu y poses la NAT privée, et l'autre côté ne voit que cette adresse. Côté destination, un load balancer placé dans la plage unique reçoit le trafic. Elle n'a pas d'Elastic IP et ne donne pas accès à internet.",
+        "more": "Deux VPC ont la même plage 10.0.0.0/16 et doivent pourtant se parler. Tu ajoutes à chacun une petite plage unique, tu y poses la NAT privée, et l'autre côté ne voit que cette adresse. Côté destination, un load balancer placé dans la plage unique reçoit le trafic. Si les VPC passent par un Transit Gateway, son 1:1 NAT évite ce montage.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-scenarios.html"
       },
       {
@@ -1099,6 +1045,13 @@
         "what": "Le filtre d'une ressource. Avec état : la réponse passe seule. Il ne sait qu'autoriser ; pour bloquer une adresse, il faut une network ACL.",
         "more": "Avec état : si l'entrée est permise, la réponse sort sans règle. Toutes les règles s'additionnent et il n'existe pas de refus. La bonne habitude est de citer un autre security group comme source, plutôt qu'une plage : « la base accepte le groupe de l'application ». Pour bloquer une adresse précise, il faut une network ACL ou WAF.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      },
+      {
+        "group": "Filtrage et inspection",
+        "name": "Security group VPC association",
+        "what": "Utilise le même security group dans plusieurs VPC de la Région. Le référencer comme source, c'est autre chose : il reste alors dans son VPC.",
+        "more": "Tu écris les règles une fois : un changement s'applique aussitôt dans tous les VPC associés. Le security group et les VPC doivent être dans la même Région, et ni le groupe ni le VPC par défaut ne peuvent servir. Pour un sous-réseau partagé entre comptes, il existe aussi le partage du security group par l'organisation. Pour imposer des règles à tous les comptes, prends Firewall Manager.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-assoc.html"
       },
       {
         "group": "Filtrage et inspection",
@@ -1132,7 +1085,7 @@
         "group": "Filtrage et inspection",
         "name": "VPC Block Public Access",
         "what": "Bloque l'accès internet de tous les VPC d'une Région, sauf exclusions.",
-        "more": "Il passe avant les routes et les security groups : même une erreur ne peut plus ouvrir un VPC. Deux modes : bloquer les deux sens, ou l'entrée seule en gardant la sortie par NAT gateway. Des exclusions laissent certains VPC ou sous-réseaux publics. Une politique d'Organizations peut l'imposer à tous les comptes. Site-to-Site VPN et Direct Connect en VIF privée ne sont pas concernés, mais une VIF publique est bloquée.",
+        "more": "Il coupe le trafic au niveau des internet gateways : une route ou un security group trop ouvert ne suffit plus à exposer un VPC. Deux modes : bloquer les deux sens, ou l'entrée seule en gardant la sortie par NAT gateway. Des exclusions laissent certains VPC ou sous-réseaux publics. Une politique d'Organizations peut l'imposer à tous les comptes. Site-to-Site VPN et Direct Connect en VIF privée ne sont pas concernés, mais une VIF publique est bloquée.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html"
       },
       {
@@ -1159,7 +1112,7 @@
       {
         "group": "Accès privés",
         "name": "Resource endpoint",
-        "what": "Accès privé à une seule base ou IP d'un autre VPC, sans load balancer. L'interface endpoint, lui, vise un service entier.",
+        "what": "Accès privé à une base, une IP ou un groupe de ressources d'un autre VPC, sans load balancer. L'interface endpoint, lui, vise un service entier.",
         "more": "Le propriétaire crée une resource gateway dans son VPC, décrit la ressource (base RDS, IP ou nom de domaine), puis la partage avec AWS RAM. Le consommateur crée l'endpoint et s'y connecte avec une IP privée. TCP seulement, et toujours du consommateur vers la ressource. À l'examen : ouvrir une seule base à un autre compte, sans peering ni Network Load Balancer.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-resources.html"
       },
@@ -1172,9 +1125,23 @@
       },
       {
         "group": "Accès privés",
+        "name": "Service network endpoint",
+        "what": "Une seule porte privée vers tous les services et ressources d'un réseau VPC Lattice. Le resource endpoint, lui, n'ouvre qu'une ressource ou un groupe.",
+        "more": "Tu crées l'endpoint dans ton VPC, et il donne accès à tout ce qui est rangé dans le service network. Il est aussi joignable depuis le site. Un VPC ne peut s'associer qu'à un seul service network ; avec des endpoints, il en rejoint plusieurs, un endpoint par réseau. Le partage entre comptes passe par AWS RAM.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-service-networks.html"
+      },
+      {
+        "group": "Accès privés",
+        "name": "Tunnel endpoint",
+        "what": "Accès privé à une plage d'adresses entière d'un autre VPC. Le resource endpoint, lui, vise des ressources déclarées d'avance.",
+        "more": "Utile quand les machines à joindre changent souvent ou ne sont pas connues d'avance : le fournisseur partage la plage, sans lister chaque ressource. Piège : ton application doit emballer son trafic en GENEVE avant de l'envoyer à l'endpoint. Le trafic emballé doit être en TCP, sauf les requêtes DNS ; l'enveloppe GENEVE, elle, voyage en UDP 6081. La connexion part toujours de ton VPC, et rien hors de la plage partagée n'est joignable.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-cidr-ranges.html"
+      },
+      {
+        "group": "Accès privés",
         "name": "Endpoint service",
-        "what": "Le côté fournisseur de PrivateLink : ton service, derrière un load balancer. Chaque client le joint par son propre interface endpoint.",
-        "more": "Tu places ton service derrière un NLB ou un Gateway Load Balancer, et chaque client crée son endpoint. Les plages d'adresses peuvent se chevaucher, et le client ne voit que ce service, pas ton réseau. Tu acceptes ou non chaque demande. C'est la réponse type d'un éditeur SaaS qui sert des centaines de clients.",
+        "what": "Le côté fournisseur de PrivateLink : ton service, derrière un load balancer. Chaque client le joint par son propre endpoint.",
+        "more": "Tu places ton service derrière un NLB ou un Gateway Load Balancer, et chaque client crée son endpoint : interface endpoint pour un NLB, Gateway Load Balancer endpoint pour l'autre. Les plages d'adresses peuvent se chevaucher, et le client ne voit que ce service, pas ton réseau. Tu acceptes ou non chaque demande. C'est la réponse type d'un éditeur SaaS qui sert des centaines de clients.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html"
       },
       {
@@ -1344,7 +1311,7 @@
       {
         "part": "retenir",
         "q": "Des VPC aux adresses identiques peuvent-ils communiquer ?",
-        "a": "Oui, pour un service précis, avec PrivateLink ou Lattice. Peering et Transit Gateway demandent des plages distinctes."
+        "a": "Oui, pour un service précis, avec PrivateLink ou Lattice. Pour tout le réseau, avec le 1:1 NAT d'un Transit Gateway. Le peering, lui, exige des plages distinctes."
       },
       {
         "part": "assembler",
@@ -1366,7 +1333,89 @@
         "q": "À quoi sert IPAM ?",
         "a": "À planifier et suivre les adresses de tous les comptes et Régions, sans chevauchement."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "/16 à /28",
+        "what": "La taille d'un VPC ou d'un sous-réseau en IPv4."
+      },
+      {
+        "value": "5 adresses",
+        "what": "Les adresses réservées par AWS dans chaque sous-réseau."
+      },
+      {
+        "value": "5",
+        "what": "Les VPC par Région par défaut, un quota que l'on peut relever."
+      },
+      {
+        "value": "5 puis 50",
+        "what": "Les plages IPv4 d'un VPC : par défaut, puis au maximum."
+      },
+      {
+        "value": "60 règles",
+        "what": "Le quota par security group et par sens. 5 groupes par interface réseau."
+      },
+      {
+        "value": "20 règles",
+        "what": "Le quota par sens d'une network ACL, 40 au plus."
+      },
+      {
+        "value": "500 routes",
+        "what": "Le quota d'une table de routage ; 100 routes propagées au plus."
+      },
+      {
+        "value": "50 puis 125",
+        "what": "Les peerings actifs par VPC : par défaut, puis au maximum."
+      },
+      {
+        "value": "5 à 100 Gbit/s",
+        "what": "Le débit d'une NAT gateway, qui s'adapte seule."
+      },
+      {
+        "value": "55 000",
+        "what": "Les connexions simultanées par IP de NAT gateway vers une même destination."
+      },
+      {
+        "value": "10 à 100 Gbit/s",
+        "what": "Le débit d'un interface endpoint par AZ, qui s'adapte seul."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Application web à trois niveaux",
+        "flow": [
+          "Internet",
+          "ALB public",
+          "EC2 en sous-réseau privé",
+          "Base en sous-réseau isolé"
+        ],
+        "what": "Seul l'ALB est exposé. Les serveurs sortent par une NAT gateway, et chaque niveau n'accepte que le security group précédent.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html"
+      },
+      {
+        "name": "S3 sans passer par Internet",
+        "flow": [
+          "EC2 privé",
+          "Gateway endpoint",
+          "S3"
+        ],
+        "what": "Une simple route, sans frais. Le trafic ne traverse plus la NAT gateway, qui facture chaque Go.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+      },
+      {
+        "name": "Service privé offert à d'autres VPC",
+        "flow": [
+          "VPC client",
+          "Interface endpoint",
+          "PrivateLink",
+          "NLB",
+          "Service"
+        ],
+        "what": "Le client n'atteint que ce service, pas tout le réseau. Fonctionne même si les plages d'adresses se chevauchent.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html"
+      }
+    ],
+    "intro": "Ton réseau privé dans AWS. Tu choisis les adresses, ce qui touche Internet et ce qui reste isolé. PrivateLink relie un service sans l'exposer."
   },
   "ec2": {
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
