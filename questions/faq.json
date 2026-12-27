@@ -11001,7 +11001,6 @@
     ]
   },
   "couts": {
-    "intro": "Payer moins et savoir qui dépense quoi. D'abord supprimer l'inutile, ensuite ajuster, enfin s'engager.",
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
     "aws_faqs": [
       {
@@ -11019,77 +11018,6 @@
       {
         "name": "Compute Optimizer",
         "url": "https://aws.amazon.com/compute-optimizer/faqs/"
-      }
-    ],
-    "architectures": [
-      {
-        "name": "Analyse détaillée de la facture",
-        "flow": [
-          "Data Exports",
-          "S3",
-          "Athena",
-          "Quick Sight"
-        ],
-        "what": "Le détail par ressource et par étiquette, avec tes propres requêtes. Cost Explorer suffit pour une vue rapide.",
-        "doc": "https://docs.aws.amazon.com/cur/latest/userguide/cur-query-athena.html"
-      },
-      {
-        "name": "Freiner un dépassement",
-        "flow": [
-          "AWS Budgets",
-          "Budget action",
-          "SCP, politique IAM ou arrêt d'instances"
-        ],
-        "what": "Un seuil franchi applique une action, seule ou après accord. Prévois-la surtout pour les comptes de test.",
-        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
-      },
-      {
-        "name": "Éteindre hors des heures de bureau",
-        "flow": [
-          "EventBridge Scheduler",
-          "Lambda",
-          "EC2 et RDS"
-        ],
-        "what": "Idéal pour le développement. Des étiquettes disent quelles ressources arrêter. AWS propose la solution Instance Scheduler.",
-        "doc": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "72 %",
-        "what": "La remise maximale d'un EC2 Instance Savings Plan."
-      },
-      {
-        "value": "66 %",
-        "what": "La remise maximale d'un Compute Savings Plan."
-      },
-      {
-        "value": "35 %",
-        "what": "La remise maximale d'un Database Savings Plan."
-      },
-      {
-        "value": "1 ou 3 ans",
-        "what": "L'engagement d'un Savings Plan ou d'une instance réservée ; 1 an seulement pour un Database Savings Plan."
-      },
-      {
-        "value": "3 fois par jour",
-        "what": "La mise à jour d'AWS Budgets, au plus ; quelques minutes pour un AI cost budget."
-      },
-      {
-        "value": "24 heures",
-        "what": "Le délai pour voir une nouvelle étiquette ou détecter une anomalie de coût."
-      },
-      {
-        "value": "13 / 18 mois",
-        "what": "L'historique, puis la prévision de Cost Explorer."
-      },
-      {
-        "value": "14 jours, 30 h",
-        "what": "Les métriques requises par Compute Optimizer pour EC2 ; 93 jours en option payante."
-      },
-      {
-        "value": "12 mois",
-        "what": "Le rattrapage maximal des étiquettes de coût."
       }
     ],
     "objects": [
@@ -11139,7 +11067,7 @@
         "group": "S'engager",
         "name": "Zonal Reserved Instance",
         "what": "La remise et la capacité garantie dans une AZ. Une réservation régionale, elle, ne donne que la remise.",
-        "more": "Deux portées possibles. Régionale : la remise suit toutes les AZ, et toutes les tailles de la famille sous Linux en tenancy partagée, mais sans garantie de place. Zonale : la place est gardée dans une AZ, pour une taille précise. Si tu veux la place sans t'engager un an, prends une On-Demand Capacity Reservation, et couvre-la avec un Savings Plan.",
+        "more": "Deux portées possibles, au même prix. Régionale : la remise suit toutes les AZ, et toutes les tailles de la famille sous Linux en tenancy par défaut, mais sans garantie de place. Zonale : la place est gardée dans une AZ, pour une taille précise. Si tu veux la place sans t'engager un an, prends une On-Demand Capacity Reservation, et couvre-la avec un Savings Plan.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
       },
       {
@@ -11160,14 +11088,14 @@
         "group": "Suivre",
         "name": "Cost Explorer",
         "what": "Des graphiques prêts à lire : dépenses passées et prévision. Pour le détail ligne à ligne en SQL, prends Data Exports.",
-        "more": "Il répond à « pourquoi la facture a monté en mars ? », en triant par service, compte ou étiquette. Il propose aussi des Savings Plans. L'affichage est gratuit, son API est payante à l'appel. Pour le détail ligne par ligne ou une analyse en SQL, il faut Data Exports et Athena. Il ne prévient pas : c'est Budgets.",
+        "more": "Il répond à « pourquoi la facture a monté en mars ? », avec des filtres et des regroupements, par service par exemple. Il conseille aussi des Reserved Instances. L'affichage est gratuit, son API est payante à l'appel. Pour le détail ligne par ligne ou une analyse en SQL, il faut Data Exports et Athena. Pour être prévenu d'un dépassement, c'est Budgets.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
       },
       {
         "group": "Suivre",
         "name": "Cost and Usage Report",
         "what": "Le détail par heure et par ressource, dans S3. C'est l'ancienne forme : Data Exports prend la suite, avec CUR 2.0.",
-        "more": "C'est la source la plus précise : chaque ressource, chaque heure, avec les étiquettes et l'effet des remises. Il arrive dans S3, puis Athena et Quick Sight l'exploitent. À l'examen, « refacturer aux équipes à la ressource près » le désigne. Les nouveaux exports se créent maintenant avec Data Exports, au format CUR 2.0.",
+        "more": "C'est la source la plus précise : chaque ressource, chaque heure, avec les étiquettes et l'effet des remises. Il arrive dans S3, puis Athena et Quick Sight l'exploitent. À l'examen, « refacturer aux équipes à la ressource près » le désigne. Pour un nouvel export, AWS conseille CUR 2.0, dans Data Exports ; l'ancien format reste possible.",
         "doc": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
       },
       {
@@ -11181,14 +11109,14 @@
         "group": "Suivre",
         "name": "Budget",
         "what": "Alerte quand un seuil que tu fixes est atteint ou prévu. Cost anomaly monitor, lui, n'a pas besoin de seuil.",
-        "more": "Il peut alerter sur le réel ou sur la prévision : la prévision prévient avant qu'il soit trop tard. Il suit un coût, un usage, ou le taux d'utilisation des engagements. Il se filtre par compte, service ou étiquette. Les données ont quelques heures de retard : ce n'est pas un coupe-circuit immédiat. Seul l'AI cost budget suit en quelques minutes.",
+        "more": "Il peut alerter sur le réel ou sur la prévision : la prévision prévient avant qu'il soit trop tard. Il suit un coût, un usage, ou le taux d'utilisation des engagements, comme un Savings Plan. L'alerte part par e-mail ou vers SNS. Ses données ont plusieurs heures de retard : ce n'est pas un coupe-circuit immédiat. Exception : l'AI cost budget suit en quelques minutes.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
       },
       {
         "group": "Suivre",
         "name": "Budget action",
         "what": "Agit quand le seuil est atteint : politique IAM, SCP ou arrêt d'instances. Le budget seul ne fait que prévenir.",
-        "more": "Exemple : à 100 % du budget d'un compte d'essai, poser une SCP qui interdit de lancer des instances. L'action part seule ou après l'accord d'une personne. Elle n'arrête que des instances EC2 et RDS précises. Un AI cost budget peut aussi bloquer Bedrock. Pour autre chose, envoie l'alerte vers SNS puis Lambda. À éviter sur la production.",
+        "more": "Exemple : à 100 % du budget d'un compte d'essai, poser une SCP qui interdit de lancer des instances. L'action part seule ou après l'accord d'une personne. Une SCP se pose depuis le compte de gestion ; pour EC2 et RDS, on ne vise que des instances précises de son propre compte. Un AI cost budget peut aussi bloquer les nouvelles demandes à Bedrock. À éviter sur la production.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
       },
       {
@@ -11216,7 +11144,7 @@
         "group": "Répartir",
         "name": "Cost Category",
         "what": "Regroupe les coûts selon tes règles : comptes, services, étiquettes. Rien à poser sur les ressources, à la différence d'un tag.",
-        "more": "Exemple : « Produit A » réunit deux comptes, une étiquette et une part du support. Elle rattrape des étiquettes mal posées sans toucher aux ressources. Elle apparaît ensuite dans Cost Explorer, Budgets et les exports ; la part de support répartie, elle, ne se lit que sur la page de la catégorie. À choisir quand l'organisation de l'entreprise ne suit pas celle des comptes.",
+        "more": "Exemple : « Produit A » réunit deux comptes, une étiquette et une part du support. La règle s'applique aux lignes de coût : les ressources ne changent pas. La catégorie apparaît ensuite dans Cost Explorer, Budgets et le Cost and Usage Report. La part de support répartie, elle, ne se lit que sur la page de la catégorie. À choisir quand l'organisation de l'entreprise ne suit pas celle des comptes.",
         "doc": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html"
       },
       {
@@ -11242,6 +11170,13 @@
       },
       {
         "group": "Répartir",
+        "name": "Custom billing view",
+        "what": "Montre à une équipe les coûts de plusieurs comptes, sans accès au compte de gestion. Billing Conductor, lui, change les tarifs affichés.",
+        "more": "Exemple : une filiale a cinq comptes et veut tout suivre dans Cost Explorer. Sans la vue, il faudrait lui ouvrir le compte de gestion. Seul ce compte peut créer la vue ; il la partage ensuite avec un compte, dans l'organisation ou en dehors, grâce à AWS RAM. On peut aussi réunir les vues de plusieurs organisations pour un suivi central.",
+        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/billing-view-getting-started.html"
+      },
+      {
+        "group": "Répartir",
         "name": "RI et Savings Plans sharing",
         "what": "Le partage des remises entre comptes, que l'on peut limiter.",
         "more": "Le partage est actif par défaut : c'est le mieux pour l'organisation, car rien n'est perdu. Mais une équipe qui a payé sa réservation peut voir sa remise partir ailleurs. On peut le couper pour un compte ou le limiter à des groupes. Achète les engagements dans un compte à part, pour les suivre facilement.",
@@ -11251,14 +11186,21 @@
         "group": "Optimiser",
         "name": "Compute Optimizer",
         "what": "Conseille la bonne taille de chaque ressource, d'après l'usage réel. Cost Optimization Hub réunit ces conseils avec les autres.",
-        "more": "Il étudie 14 jours de mesures et propose une taille pour EC2, Auto Scaling, EBS, Lambda, ECS sur Fargate et RDS, avec le risque. Sur EC2, il ne voit pas la mémoire sans le CloudWatch agent ou un outil tiers comme Datadog : règle ce point avant de réduire. Une option payante regarde 93 jours. Fais ce tri avant d'acheter un Savings Plan, sinon tu t'engages sur du gaspillage.",
+        "more": "Il étudie 14 jours de mesures et propose une taille pour EC2, Auto Scaling, EBS, Lambda, ECS sur Fargate et RDS. Il faut d'abord l'activer. Sur EC2, il ne voit pas la mémoire sans le CloudWatch agent ou un outil tiers comme Datadog : règle ce point avant de réduire. Une option payante regarde 93 jours. Fais ce tri avant d'acheter un Savings Plan, sinon tu t'engages sur du gaspillage.",
         "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
       },
       {
         "group": "Optimiser",
+        "name": "Compute Optimizer automation rule",
+        "what": "Applique seule certains conseils, chaque jour, semaine ou mois. Sans règle, c'est à toi de les appliquer.",
+        "more": "Pour l'instant, elle n'agit que sur EBS : prendre un snapshot puis effacer un volume détaché depuis 32 jours, ou passer à un type plus récent comme gp3. Tu la limites par Région et par étiquette. Chaque action est tracée, et tu peux l'annuler : un volume effacé se recrée si son snapshot existe encore ; un changement de type se défait si le volume n'a pas été modifié depuis. À l'examen : supprimer le gaspillage EBS de façon régulière, sans écrire de Lambda.",
+        "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/automation.html"
+      },
+      {
+        "group": "Optimiser",
         "name": "Cost Optimization Hub",
-        "what": "Réunit toutes les économies possibles, sans doublon, pour tous les comptes. Les conseils de taille viennent de Compute Optimizer.",
-        "more": "Compute Optimizer propose de réduire une instance, Cost Explorer de l'engager : le total serait faux. Le Hub retire ces doublons et donne une vraie somme, avec tes remises, pour tous les comptes et Régions. Il est gratuit, mais il faut l'activer. Il conseille ; depuis le Hub, tu peux seulement arrêter une instance EC2 inactive.",
+        "what": "Réunit les conseils d'économie d'AWS, sans doublon, pour tous les comptes. Les conseils de taille viennent de Compute Optimizer.",
+        "more": "Compute Optimizer propose de réduire une instance, un autre conseil de la supprimer : additionner les deux serait faux. Le Hub retire ces doublons et donne une vraie somme, avec tes remises, pour toutes les Régions. Il faut l'activer, ainsi que Compute Optimizer ; depuis le compte de gestion, on voit toute l'organisation. Une instance EC2 inactive s'y arrête à la main, mais seulement depuis le compte qui la possède ; pour appliquer certains conseils automatiquement, c'est Compute Optimizer.",
         "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html"
       },
       {
@@ -11377,7 +11319,7 @@
       {
         "part": "retenir",
         "q": "Pourquoi les adresses IPv4 coûtent-elles ?",
-        "a": "AWS facture à l'heure chaque adresse IPv4 publique qu'il fournit, pas celles que tu apportes (BYOIP). Réduis-les avec IPv6, des load balancers partagés ou des sous-réseaux privés."
+        "a": "AWS facture à l'heure chaque adresse IPv4 publique qu'il fournit, même utilisée. Réduis-les avec IPv6, des load balancers partagés ou des sous-réseaux privés. Tes propres adresses (BYOIP) sont exemptées."
       },
       {
         "part": "assembler",
@@ -11394,10 +11336,81 @@
         "q": "À quoi sert Billing Conductor ?",
         "a": "À présenter à chaque client ou filiale une facture interne avec tes propres tarifs, sans changer la vraie facture AWS."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "72 %",
+        "what": "La remise maximale d'un EC2 Instance Savings Plan."
+      },
+      {
+        "value": "66 %",
+        "what": "La remise maximale d'un Compute Savings Plan."
+      },
+      {
+        "value": "35 %",
+        "what": "La remise maximale d'un Database Savings Plan."
+      },
+      {
+        "value": "1 ou 3 ans",
+        "what": "L'engagement d'un Savings Plan ou d'une instance réservée ; 1 an seulement pour un Database Savings Plan."
+      },
+      {
+        "value": "3 fois par jour",
+        "what": "La mise à jour d'AWS Budgets, au plus ; quelques minutes pour un AI cost budget."
+      },
+      {
+        "value": "24 heures",
+        "what": "Le délai pour voir une nouvelle étiquette ou détecter une anomalie de coût."
+      },
+      {
+        "value": "13 / 18 mois",
+        "what": "L'historique, puis la prévision de Cost Explorer."
+      },
+      {
+        "value": "14 jours, 30 h",
+        "what": "Les métriques requises par Compute Optimizer pour EC2 ; 93 jours en option payante."
+      },
+      {
+        "value": "12 mois",
+        "what": "Le rattrapage maximal des étiquettes de coût."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Analyse détaillée de la facture",
+        "flow": [
+          "Data Exports",
+          "S3",
+          "Athena",
+          "Quick Sight"
+        ],
+        "what": "Le détail par ressource et par étiquette, avec tes propres requêtes. Cost Explorer suffit pour une vue rapide.",
+        "doc": "https://docs.aws.amazon.com/cur/latest/userguide/cur-query-athena.html"
+      },
+      {
+        "name": "Freiner un dépassement",
+        "flow": [
+          "AWS Budgets",
+          "Budget action",
+          "SCP, politique IAM ou arrêt d'instances"
+        ],
+        "what": "Un seuil franchi applique une action, seule ou après accord. Prévois-la surtout pour les comptes de test.",
+        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
+      },
+      {
+        "name": "Éteindre hors des heures de bureau",
+        "flow": [
+          "EventBridge Scheduler",
+          "Lambda",
+          "EC2 et RDS"
+        ],
+        "what": "Idéal pour le développement. Des étiquettes disent quelles ressources arrêter. AWS propose la solution Instance Scheduler.",
+        "doc": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html"
+      }
+    ],
+    "intro": "Payer moins et savoir qui dépense quoi. D'abord supprimer l'inutile, ensuite ajuster, enfin s'engager."
   },
   "reprise": {
-    "intro": "Continuer malgré une panne. Le RTO dit en combien de temps repartir, le RPO combien de données on accepte de perdre.",
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
     "aws_faqs": [
       {
@@ -11411,87 +11424,6 @@
       {
         "name": "Fault Injection Service",
         "url": "https://aws.amazon.com/fis/faqs/"
-      }
-    ],
-    "architectures": [
-      {
-        "name": "Sauvegardes à l'abri d'une attaque",
-        "flow": [
-          "Ressources",
-          "AWS Backup",
-          "Copie dans un autre compte",
-          "Vault Lock"
-        ],
-        "what": "Même un administrateur du compte touché ne peut pas effacer la copie. Teste aussi la restauration.",
-        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
-      },
-      {
-        "name": "Reprise de serveurs entiers",
-        "flow": [
-          "Serveurs",
-          "Elastic Disaster Recovery",
-          "Zone de transit",
-          "EC2 à la bascule"
-        ],
-        "what": "Les disques sont copiés en continu sur des ressources légères. Tu ne paies les vrais serveurs que pendant un test ou une panne.",
-        "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
-      },
-      {
-        "name": "Pilot light entre Régions",
-        "flow": [
-          "Aurora Région A",
-          "Réplication",
-          "Aurora Région B",
-          "Serveurs créés à la bascule"
-        ],
-        "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut des dizaines de minutes pour repartir, au lieu de quelques minutes.",
-        "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "24 heures ou moins",
-        "what": "Le RTO de backup and restore. Le RPO se compte en heures."
-      },
-      {
-        "value": "Dizaines de minutes",
-        "what": "Le RTO de pilot light. Le RPO se compte en minutes."
-      },
-      {
-        "value": "Minutes",
-        "what": "Le RTO de warm standby. Le RPO se compte en secondes."
-      },
-      {
-        "value": "99,9 %",
-        "what": "Une panne de 8 h 45 par an."
-      },
-      {
-        "value": "99,99 %",
-        "what": "Une panne de 52 minutes par an."
-      },
-      {
-        "value": "99,999 %",
-        "what": "Une panne de 5 minutes par an."
-      },
-      {
-        "value": "35 jours",
-        "what": "La restauration à un instant précis avec AWS Backup, au plus."
-      },
-      {
-        "value": "90 jours",
-        "what": "La durée minimale d'une sauvegarde en stockage froid."
-      },
-      {
-        "value": "72 heures",
-        "what": "Le délai minimal avant qu'un Vault Lock en mode compliance soit définitif."
-      },
-      {
-        "value": "5 Régions",
-        "what": "Les points d'accès d'un cluster ARC pour basculer un routing control."
-      },
-      {
-        "value": "Secondes / minutes",
-        "what": "Le RPO, inférieur à une seconde en général, et le RTO d'Elastic Disaster Recovery."
       }
     ],
     "objects": [
@@ -11548,14 +11480,14 @@
         "group": "Objectifs et stratégies",
         "name": "Architecture en cellules",
         "what": "Plusieurs copies complètes et isolées de l'application : une panne ne touche qu'une part des clients.",
-        "more": "Chaque cellule a ses serveurs et sa base, et ne partage rien avec les autres. Avec 10 cellules, une mise à jour ratée touche environ 10 % des demandes. Un routeur très simple envoie chaque client vers sa cellule. On déploie une cellule après l'autre. Le multi-AZ protège de la panne d'un lieu ; les cellules limitent aussi l'effet d'un bug ou d'un client trop gourmand.",
+        "more": "Chaque cellule traite une part des demandes et ne partage rien avec les autres. Avec 10 cellules, si l'une tombe, 90 % des demandes continuent. Un routeur, le plus simple possible, envoie chaque demande vers la bonne cellule. Le multi-AZ protège de la panne d'un lieu ; les cellules limitent aussi l'effet d'un déploiement raté ou d'une demande qui fait planter l'application.",
         "doc": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
       },
       {
         "group": "AWS Backup",
         "name": "Backup plan",
         "what": "L'ensemble des règles de sauvegarde. Chaque backup rule fixe une fréquence ; la resource assignment dit pour quoi.",
-        "more": "Un seul plan couvre EBS, RDS, DynamoDB, EFS, S3, FSx et d'autres, au lieu d'un réglage par service. Avec une backup policy d'Organizations, il s'impose à tous les comptes, et les équipes ne peuvent pas le retirer. Au premier usage dans une Région, tous les types de ressources sont activés d'office ; ceux qu'AWS ajoute ensuite sont à activer toi-même.",
+        "more": "Un seul plan couvre plusieurs services, comme EBS, DynamoDB, EFS ou FSx, au lieu d'un réglage par service. Avec une backup policy d'Organizations, il s'applique aux comptes visés : un compte membre le voit, mais ne peut pas le changer. Piège : le service opt-in se règle par compte et par Région. Si tu choisis les ressources par étiquette et que le service n'est pas activé, elles ne sont pas sauvegardées.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/about-backup-plans.html"
       },
       {
@@ -11595,6 +11527,13 @@
       },
       {
         "group": "AWS Backup",
+        "name": "Backup legal hold",
+        "what": "Empêche d'effacer des sauvegardes choisies, sans date de fin, pour un litige ou un audit. Vault Lock, lui, protège tout un coffre.",
+        "more": "Il reste actif jusqu'à ce qu'une personne autorisée le retire. Tant qu'une sauvegarde est retenue, elle ne peut pas être effacée, même si sa rétention est dépassée. Une fois retirés tous ses legal holds, elle reprend sa durée normale ; si elle est déjà expirée, elle est effacée sous 24 heures. Un legal hold ne protège pas une sauvegarde continue, et la copie d'une sauvegarde retenue ne le garde pas. À l'examen : « garder ces sauvegardes jusqu'à la fin du procès », sans connaître la date.",
+        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/legalhold.html"
+      },
+      {
+        "group": "AWS Backup",
         "name": "Vault access policy",
         "what": "Dit qui peut copier, restaurer ou supprimer dans le vault. Un administrateur peut la changer, à la différence de Vault Lock en mode compliance.",
         "more": "Exemple : interdire à tous de supprimer un recovery point, ou accepter les copies venues de l'organisation. Sans elle, une copie entre comptes est refusée. Un administrateur peut toutefois la modifier : pour une protection qui résiste même à lui, ajoute Vault Lock en mode compliance.",
@@ -11604,14 +11543,14 @@
         "group": "AWS Backup",
         "name": "Logically air-gapped vault",
         "what": "Un coffre verrouillé d'office, gardé à part par AWS, que l'on partage pour restaurer. Un vault ordinaire demande Vault Lock.",
-        "more": "Il est verrouillé d'office en mode compliance, et ses sauvegardes sont stockées dans un compte tenu par AWS. Un partage AWS RAM laisse un compte propre restaurer. Si ton compte est inaccessible ou vient d'être fermé, c'est Multi-party approval qui ouvre l'accès. On n'a pas à recopier d'abord : la reprise est plus rapide. À choisir contre un rançongiciel.",
+        "more": "Il est verrouillé d'office en mode compliance. Partagé avec AWS RAM, il laisse un autre compte restaurer directement, même hors de l'organisation : la reprise est plus rapide. Si ton compte est attaqué, Multi-party approval permet à un groupe de confiance d'ouvrir l'accès depuis un compte de reprise. Certaines ressources, comme S3 ou EFS, s'y sauvegardent directement, sans copie. À choisir contre un rançongiciel.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
       },
       {
         "group": "AWS Backup",
         "name": "Cross-account copy",
         "what": "Une copie gardée dans un autre compte, à l'abri d'une compromission.",
-        "more": "Un attaquant administrateur du compte de production ne peut pas toucher au compte de sauvegarde. Conditions : la même organisation, l'option activée, la politique du vault cible, et, si une ressource comme EBS ou RDS est chiffrée, une customer managed key, car la clé gérée par AWS ne se partage pas. Combine avec une autre Région si le RPO le permet.",
+        "more": "Si le compte de production est compromis, la copie reste dans un compte à part. Conditions : la même organisation, et une politique du vault cible qui accepte la copie. Pour une ressource chiffrée qu'AWS Backup ne gère pas entièrement, il faut aussi une customer managed key partagée avec l'autre compte : la clé gérée par AWS ne se partage pas. C'est le piège classique de l'examen.",
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
       },
       {
@@ -11629,10 +11568,17 @@
         "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html"
       },
       {
+        "group": "AWS Backup",
+        "name": "Backup malware scan",
+        "what": "Cherche des logiciels malveillants dans tes sauvegardes, avec GuardDuty. Restore testing, lui, vérifie qu'elles se restaurent.",
+        "more": "Utile après une attaque : tu sais quelle sauvegarde est saine avant de restaurer. Le scan ne couvre que les sauvegardes EC2, EBS et S3. Le scan peut être automatique, dans le backup plan, ou lancé à la demande. Incrémental, il ne lit que ce qui a changé : plus rapide et moins cher. Complet, il relit tout, avec les signatures les plus récentes. AWS conseille de garder un scan complet de temps en temps.",
+        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/malware-protection.html"
+      },
+      {
         "group": "Bascule",
         "name": "Elastic Disaster Recovery",
         "what": "Copie des serveurs en continu et les relance en minutes. AWS Backup, lui, repart de la dernière sauvegarde.",
-        "more": "Un agent copie chaque bloc vers AWS : le RPO est de quelques secondes, le RTO de quelques minutes, en ne payant en attente que de petits serveurs de réplication et leurs disques. Il protège des serveurs sur site, d'un autre cloud, ou d'une autre Région. On peut revenir à un point avant l'attaque. MGN déplace une fois ; lui protège en continu.",
+        "more": "Un agent copie les disques en continu : le RPO est de quelques secondes, le RTO de quelques minutes. En attente, tu paies un prix à l'heure par serveur copié, du stockage bon marché et de petits serveurs. Il protège des serveurs physiques, des machines virtuelles et d'autres clouds. On peut relancer l'état le plus récent ou un moment passé, par exemple avant une attaque. Il ne bascule pas le trafic : c'est à toi de changer le DNS. MGN sert à migrer ; lui protège en continu.",
         "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
       },
       {
@@ -11646,8 +11592,15 @@
         "group": "Bascule",
         "name": "Recovery instance",
         "what": "Le vrai serveur, lancé lors d'un exercice ou d'un sinistre. La staging area, elle, ne fait que recevoir la copie.",
-        "more": "Son réseau vient d'un launch template réglé d'avance. Son type est choisi selon le serveur source, sauf si tu coupes le right-sizing. Fais un exercice plusieurs fois par an : il ne coupe pas la réplication et ne touche pas à la production. Pense aux dépendances, comme le DNS et l'annuaire. Efface les machines d'exercice ensuite, car elles sont payées comme des instances normales.",
+        "more": "Un launch template, propre à chaque serveur source, prépare son lancement. Son type est choisi d'après le matériel du serveur source, si tu laisses le right-sizing actif. Fais un exercice plusieurs fois par an : il ne gêne pas la production. Efface les machines d'exercice ensuite, car elles sont payées comme des instances normales. DRS ne redirige pas les utilisateurs : prévois le changement de DNS.",
         "doc": "https://docs.aws.amazon.com/drs/latest/userguide/failback.html"
+      },
+      {
+        "group": "Bascule",
+        "name": "DRS recovery plan",
+        "what": "L'ordre de relance des serveurs dans DRS, par étapes. Region switch, lui, orchestre toute la bascule : bases, capacité, trafic.",
+        "more": "Une application à plusieurs niveaux doit repartir dans l'ordre : la base, puis l'application, puis le web. Tu ranges les serveurs par étapes, avec des attentes si besoin, et tu lances le tout en une action. Dans une étape, les serveurs repartent ensemble. Le même plan sert à l'exercice et au vrai sinistre. Limite : un seul compte et une seule Région par plan.",
+        "doc": "https://docs.aws.amazon.com/drs/latest/userguide/recovery-plans.html"
       },
       {
         "group": "Bascule",
@@ -11660,7 +11613,7 @@
         "group": "Bascule",
         "name": "Zonal shift",
         "what": "Tu écartes toi-même le trafic d'une AZ en difficulté, pour un temps. Avec zonal autoshift, AWS le fait seul.",
-        "more": "Tu décides toi-même d'éloigner le trafic d'une AZ, par exemple après un mauvais déploiement ou une panne partielle. Il concerne les ALB, les NLB, les Auto Scaling groups et EKS, une fois la ressource inscrite. C'est temporaire : d'une minute à 3 jours, prolongeable, et annulable à tout moment. Prévois assez de capacité dans les autres zones avant de commencer. Pour changer de Région, prends Region switch (toute la bascule) ou routing control (le DNS), pas zonal shift.",
+        "more": "Tu décides toi-même d'éloigner le trafic d'une AZ, par exemple après un mauvais déploiement ou une panne de zone. Il marche avec les ALB, les NLB et les Auto Scaling groups, entre autres. C'est temporaire : d'une minute à 3 jours, prolongeable, et annulable à tout moment. Prévois assez de capacité dans les autres zones avant de commencer. Il reste dans la même Région : pour en changer, prends Region switch.",
         "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
       },
       {
@@ -11674,21 +11627,21 @@
         "group": "Bascule",
         "name": "ARC Region switch plan",
         "what": "Les étapes d'une bascule de Région entière, exécutées dans l'ordre. Zonal shift, lui, n'écarte qu'une AZ.",
-        "more": "Les étapes sont écrites et testées avant : agrandir l'autre Région, basculer Aurora, changer le DNS, avec une approbation si tu veux. Plus de document à suivre à 3 h du matin. Il agit dans plusieurs comptes et s'exécute depuis la Région qui va bien. Il mesure aussi le temps réel de reprise.",
+        "more": "Le plan contient des étapes écrites et testées d'avance : agrandir l'autre Région, basculer Aurora, rediriger le trafic, avec une approbation humaine si tu veux. Tu le lances à la main, ou une alarme CloudWatch le déclenche. Il agit sur plusieurs comptes, et s'exécute sans dépendre de la Région en panne. Après chaque exécution, il donne le temps réel de reprise, à comparer à ton RTO.",
         "doc": "https://docs.aws.amazon.com/r53recovery/latest/dg/region-switch.html"
       },
       {
         "group": "Tester et mesurer",
         "name": "Resiliency policy",
         "what": "Les objectifs de RTO et RPO que tu fixes. L'assessment, lui, dit si l'architecture les tient.",
-        "more": "Tu fixes un RTO et un RPO pour quatre cas : application, infrastructure, AZ et Région. Resilience Hub lit ta stack ou ton cluster, dit si l'objectif est tenu, puis conseille des alarmes et des tests FIS. Il estime à partir de la configuration : seul un vrai exercice prouve le résultat.",
+        "more": "Tu fixes un RTO et un RPO pour quatre cas : application, infrastructure, AZ et Région. Resilience Hub lit ta stack ou ton cluster, dit si l'objectif est tenu, puis conseille des alarmes et des tests FIS. Dans la nouvelle génération du service, la politique se compose de blocs : disponibilité, reprise entre AZ, reprise entre Régions, données. C'est une estimation : seul un vrai exercice prouve le résultat.",
         "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/resiliency-policies.html"
       },
       {
         "group": "Tester et mesurer",
         "name": "Resilience Hub assessment",
         "what": "Compare l'architecture à tes objectifs, sur le papier. FIS, lui, provoque une vraie panne pour vérifier.",
-        "more": "Tu décris l'application et une politique de résilience, avec un RTO et un RPO par type de panne : application, infrastructure, AZ ou Région. L'évaluation estime ce que l'architecture peut tenir, puis conclut : politique respectée ou non, avec un score et des recommandations d'alarmes, de procédures et de tests. Refaite après un changement, elle signale les dérives. C'est une estimation : pour prouver la reprise, lance un test avec FIS.",
+        "more": "Tu décris l'application et une politique de résilience, avec un RTO et un RPO par type de panne. L'évaluation estime ce que l'architecture peut tenir, puis conclut : politique respectée ou non, avec un score et des recommandations. Refaite après un changement, elle signale les dérives. La nouvelle génération cherche aussi les points faibles avec l'IA générative, et propose des tests. Une estimation ne prouve rien : lance un test avec FIS.",
         "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/concepts-terms.html"
       },
       {
@@ -11697,6 +11650,13 @@
         "what": "Une vraie panne, provoquée et limitée par une condition d'arrêt. Resilience Hub, lui, ne casse rien : il analyse.",
         "more": "Le modèle réunit quatre choses : les actions (arrêter des instances, couper le réseau, ralentir), les cibles choisies par étiquette ou identifiant, un rôle IAM pour agir, et la stop condition. Celle-ci est une alarme CloudWatch : si elle sonne, FIS arrête l'expérience, qu'on ne peut pas reprendre. Définis d'abord l'état normal de l'application, puis ce que tu t'attends à voir. À l'examen : prouver la résistance à une panne, sans mettre la production en danger.",
         "doc": "https://docs.aws.amazon.com/fis/latest/userguide/experiment-templates.html"
+      },
+      {
+        "group": "Tester et mesurer",
+        "name": "FIS scenario library",
+        "what": "Des pannes toutes prêtes, écrites par AWS, comme la perte d'une AZ. L'experiment template, lui, est le modèle que tu lances.",
+        "more": "Tu choisis un scénario dans la console, tu donnes tes paramètres, et tu l'enregistres comme experiment template dans ton compte. Les cibles et les actions sont déjà définies, par exemple arrêter 30 % des instances d'un Auto Scaling group. La bibliothèque propose aussi une panne d'AZ ou la coupure entre deux Régions. Les scénarios trouvent en général leurs cibles par étiquette : étiquette d'abord tes ressources. La bibliothèque n'existe que dans la console.",
+        "doc": "https://docs.aws.amazon.com/fis/latest/userguide/scenario-library.html"
       },
       {
         "group": "Tester et mesurer",
@@ -11755,7 +11715,7 @@
       {
         "part": "retenir",
         "q": "Pourquoi tester la restauration ?",
-        "a": "Une sauvegarde réussie ne prouve rien. Un exercice révèle un droit manquant, un quota trop bas ou un délai trop long."
+        "a": "Une sauvegarde réussie ne prouve rien. Un exercice révèle des données abîmées, un quota trop bas ou un délai plus long que le RTO."
       },
       {
         "part": "choisir",
@@ -11817,7 +11777,89 @@
         "q": "Quelles données ne sont pas couvertes par Multi-AZ ?",
         "a": "Les erreurs humaines, la corruption et la panne d'une Région. Ajoute sauvegardes, versioning et copie inter-Régions."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "24 heures ou moins",
+        "what": "Le RTO de backup and restore. Le RPO se compte en heures."
+      },
+      {
+        "value": "Dizaines de minutes",
+        "what": "Le RTO de pilot light. Le RPO se compte en minutes."
+      },
+      {
+        "value": "Minutes",
+        "what": "Le RTO de warm standby. Le RPO se compte en secondes."
+      },
+      {
+        "value": "99,9 %",
+        "what": "Une panne de 8 h 45 par an."
+      },
+      {
+        "value": "99,99 %",
+        "what": "Une panne de 52 minutes par an."
+      },
+      {
+        "value": "99,999 %",
+        "what": "Une panne de 5 minutes par an."
+      },
+      {
+        "value": "35 jours",
+        "what": "La restauration à un instant précis avec AWS Backup, au plus."
+      },
+      {
+        "value": "90 jours",
+        "what": "La durée minimale d'une sauvegarde en stockage froid."
+      },
+      {
+        "value": "72 heures",
+        "what": "Le délai minimal avant qu'un Vault Lock en mode compliance soit définitif."
+      },
+      {
+        "value": "5 Régions",
+        "what": "Les points d'accès d'un cluster ARC pour basculer un routing control."
+      },
+      {
+        "value": "Secondes / minutes",
+        "what": "Le RPO, inférieur à une seconde en général, et le RTO d'Elastic Disaster Recovery."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Sauvegardes à l'abri d'une attaque",
+        "flow": [
+          "Ressources",
+          "AWS Backup",
+          "Copie dans un autre compte",
+          "Vault Lock"
+        ],
+        "what": "Même un administrateur du compte touché ne peut pas effacer la copie. Teste aussi la restauration.",
+        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+      },
+      {
+        "name": "Reprise de serveurs entiers",
+        "flow": [
+          "Serveurs",
+          "Elastic Disaster Recovery",
+          "Zone de transit",
+          "EC2 à la bascule"
+        ],
+        "what": "Les disques sont copiés en continu sur des ressources légères. Tu ne paies les vrais serveurs que pendant un test ou une panne.",
+        "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      },
+      {
+        "name": "Pilot light entre Régions",
+        "flow": [
+          "Aurora Région A",
+          "Réplication",
+          "Aurora Région B",
+          "Serveurs créés à la bascule"
+        ],
+        "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut des dizaines de minutes pour repartir, au lieu de quelques minutes.",
+        "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    ],
+    "intro": "Continuer malgré une panne. Le RTO dit en combien de temps repartir, le RPO combien de données on accepte de perdre."
   },
   "migration": {
     "intro": "Passer à AWS sans bloquer l'activité. On choisit une stratégie par application, puis on avance par vagues.",
