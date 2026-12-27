@@ -7041,7 +7041,6 @@
     "intro": "Du code qui s'exécute à la demande, sans serveur à gérer. On paie à l'usage, avec des limites de durée et de concurrence à connaître."
   },
   "conteneurs": {
-    "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images.",
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
     "aws_faqs": [
       {
@@ -7057,66 +7056,6 @@
         "url": "https://aws.amazon.com/fargate/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Microservice sans serveur à gérer",
-        "flow": [
-          "ECR",
-          "ECS sur Fargate",
-          "ALB",
-          "Aurora"
-        ],
-        "what": "ECR fournit l'image et ECS maintient le nombre de tâches. L'ALB envoie le trafic aux tâches en bonne santé, dans plusieurs AZ.",
-        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-load-balancing.html"
-      },
-      {
-        "name": "Microservices qui se parlent",
-        "flow": [
-          "Service ECS A",
-          "Service Connect",
-          "Service ECS B"
-        ],
-        "what": "Des noms simples, des relances et des métriques, sans load balancer interne entre chaque service.",
-        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
-      },
-      {
-        "name": "Kubernetes avec des droits par application",
-        "flow": [
-          "ALB",
-          "Pod EKS",
-          "EKS Pod Identity",
-          "S3 ou DynamoDB"
-        ],
-        "what": "Chaque application reçoit son propre rôle IAM. Les droits ne sont plus ceux du nœud, partagés par tous les pods.",
-        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "0,25 à 32 vCPU",
-        "what": "La puissance d'une tâche Fargate sous Linux."
-      },
-      {
-        "value": "20 à 200 Gio",
-        "what": "Le stockage temporaire d'une tâche Fargate."
-      },
-      {
-        "value": "2 minutes",
-        "what": "Le préavis avant l'arrêt d'une tâche Fargate Spot."
-      },
-      {
-        "value": "30 secondes",
-        "what": "Le stopTimeout par défaut ; 120 secondes au plus sur Fargate."
-      },
-      {
-        "value": "14 + 12 mois",
-        "what": "Le support d'une version d'EKS : standard, puis étendu et payant."
-      },
-      {
-        "value": "100 000",
-        "what": "Le quota d'images par dépôt ECR, que l'on peut relever."
-      }
-    ],
     "objects": [
       {
         "group": "ECS",
@@ -7129,28 +7068,35 @@
         "group": "ECS",
         "name": "Task definition",
         "what": "Le modèle : image, CPU, mémoire, rôles. La task en est une exécution, et le service en garde plusieurs en marche.",
-        "more": "Chaque changement crée une révision, et le service pointe vers l'une d'elles : revenir en arrière, c'est reprendre l'ancienne. Un secret s'y met par référence à Secrets Manager ou Parameter Store, jamais en clair. Indique une version d'image précise plutôt que « latest », sinon deux déploiements de la même révision peuvent lancer des images différentes.",
+        "more": "Chaque changement crée une révision, et le service pointe vers l'une d'elles : pour revenir en arrière, reprends l'ancienne. Un secret s'y met par référence à Secrets Manager ou Parameter Store, jamais en clair. Donne à chaque image une étiquette unique, plutôt que « latest » : cette étiquette suit la dernière image, et un nouveau déploiement de la même révision peut alors lancer une autre version.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html"
       },
       {
         "group": "ECS",
         "name": "Task",
         "what": "Une exécution de la task definition. Lancée seule, elle s'arrête une fois finie ; un service, lui, la remplace.",
-        "more": "Les conteneurs d'une tâche vivent sur la même machine et partagent le réseau : mets-y l'application et son auxiliaire, comme un agent de logs. Une tâche seule s'arrête quand le travail est fini : bien pour un traitement par lots lancé par EventBridge Scheduler. Pour un travail permanent, il faut un service.",
+        "more": "Les conteneurs d'une tâche vivent sur la même machine et, en mode awsvpc, partagent le réseau : mets-y l'application et son auxiliaire, comme un agent de logs. Une tâche seule s'arrête quand le travail est fini : bien pour un traitement par lots lancé par EventBridge Scheduler. Pour un travail permanent, il faut un service.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/standalone-tasks.html"
       },
       {
         "group": "ECS",
         "name": "Service ECS",
         "what": "Garde le nombre voulu de tâches en marche et les relie au load balancer. Une task seule, elle, n'est pas relancée.",
-        "more": "Si une tâche tombe, il en lance une autre et l'inscrit au load balancer. Il gère aussi les mises à jour : progressive, blue/green ou canary. Application Auto Scaling change le nombre de tâches ; sur EC2, il faut en plus ajuster les instances, ce que fait un capacity provider. Active le circuit breaker pour revenir seul en arrière.",
+        "more": "Si une tâche tombe, il en lance une autre et l'inscrit au load balancer. Il gère aussi les mises à jour : progressive, blue/green ou canary. Application Auto Scaling change le nombre de tâches ; sur EC2, il faut en plus ajuster les instances, ce que fait un capacity provider. Avec la mise à jour progressive, active le circuit breaker et son option de retour arrière ; en blue/green ou canary, le retour arrière automatique passe par des alarmes CloudWatch.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html"
+      },
+      {
+        "group": "ECS",
+        "name": "ECS Express Mode",
+        "what": "Donne une adresse HTTPS à un conteneur, avec tout le reste déjà réglé. Avec un service classique, tu crées toi-même le load balancer et le scaling.",
+        "more": "Tu donnes une image et deux rôles IAM, et ECS crée un service Fargate, l'Application Load Balancer, le certificat TLS, la mise à l'échelle et la surveillance. Tout reste visible dans ton compte. Bon pour un site web, une API ou un essai rapide, quand l'équipe connaît mal AWS. Le mode est gratuit : tu paies les ressources créées. Jusqu'à 25 services d'un même VPC partagent un load balancer.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html"
       },
       {
         "group": "ECS",
         "name": "Capacity provider",
         "what": "La source de capacité ECS : Fargate, Fargate Spot, Auto Scaling group ou Managed Instances.",
-        "more": "Il dit où tournent les tâches ECS : Fargate, Fargate Spot, un Auto Scaling group ou ECS Managed Instances. Une stratégie en combine plusieurs : base fixe un nombre minimal de tâches sur l'un d'eux, weight répartit le reste. Exemple : une base sur Fargate et le reste sur Fargate Spot, pour payer moins. Avec un Auto Scaling group, la mise à l'échelle gérée ajoute ou retire des instances selon les tâches. Piège : une même stratégie ne mélange pas Fargate et Auto Scaling group.",
+        "more": "Il dit où tournent les tâches. Une stratégie en combine plusieurs : base fixe un nombre minimal de tâches sur l'un d'eux, weight répartit le reste. Exemple : une base sur Fargate et le reste sur Fargate Spot, moins cher, mais qui peut être interrompu. Avec un Auto Scaling group, la mise à l'échelle gérée ajoute ou retire des instances selon les tâches. Piège : une même stratégie ne mélange pas Fargate et un Auto Scaling group.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html"
       },
       {
@@ -7199,7 +7145,7 @@
         "group": "ECS",
         "name": "ECS Anywhere external instance",
         "what": "Un serveur hors d'AWS piloté par ECS. Pour Kubernetes, l'équivalent est EKS Hybrid Nodes.",
-        "more": "Tu installes l'agent ECS et le SSM Agent sur ton serveur, et il apparaît dans le cluster. Il lui suffit d'un accès sortant vers AWS. À choisir pour garder un traitement près d'une machine locale, avec les mêmes outils qu'en ligne. Limites : pas de load balancer AWS, et tu gères toi-même le système.",
+        "more": "Tu installes l'agent ECS et le SSM Agent sur ton serveur, et il apparaît dans le cluster. Le serveur a besoin d'un accès sortant vers AWS, pour l'agent ECS et le SSM Agent. À choisir pour garder un traitement près d'une machine locale, avec les mêmes outils qu'en ligne. Limites : pas de load balancer AWS, et tu gères toi-même le système.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
         "customer_side": true
       },
@@ -7207,7 +7153,7 @@
         "group": "ECS",
         "name": "Task placement strategy",
         "what": "Dit sur quelles instances EC2 poser les tâches : serrées, réparties ou au hasard.",
-        "more": "binpack remplit une instance avant d'en prendre une autre : moins de machines, donc moins cher. spread répartit, par exemple entre les AZ : plus solide, et c'est le choix par défaut d'un service. random pose au hasard. On peut répartir entre les AZ, puis serrer dans chacune. Cela concerne les tâches sur EC2 ; avec Fargate, AWS choisit l'emplacement.",
+        "more": "binpack remplit une instance avant d'en prendre une autre : moins de machines, donc moins cher. spread répartit, par exemple entre les AZ : plus solide, et c'est le choix par défaut d'un service. random pose au hasard. On peut répartir entre les AZ, puis serrer dans chacune. Ces stratégies valent pour les instances EC2 que tu gères ; avec Fargate ou ECS Managed Instances, AWS choisit l'emplacement.",
         "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
       },
       {
@@ -7220,7 +7166,7 @@
       {
         "group": "EKS",
         "name": "Managed node group",
-        "what": "Des nœuds EC2 dont AWS automatise la création et la mise à jour. Tu choisis encore leur type, à la différence d'Auto Mode.",
+        "what": "Des nœuds EC2 dans des groupes gérés par AWS. Tu choisis leurs types et tu lances les mises à jour ; EKS Auto Mode fait les deux par défaut.",
         "more": "AWS crée l'Auto Scaling group et sait mettre à jour les nœuds en vidant d'abord leurs pods. Mais c'est toi qui lances la mise à jour et choisis les types d'instances. Il accepte Spot. Moins de travail que des nœuds gérés à la main, plus que EKS Auto Mode. Les instances se voient dans ton compte.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html"
       },
@@ -7242,7 +7188,7 @@
         "group": "EKS",
         "name": "EKS Hybrid Nodes",
         "what": "Tes serveurs sur site, rattachés à un cluster EKS dans AWS. Pour ECS, l'équivalent est ECS Anywhere.",
-        "more": "Le plan de contrôle reste dans la Région, tes machines font le calcul sur place. Il faut une liaison privée fiable, VPN ou Direct Connect : si elle tombe, les pods continuent, mais rien ne peut être replanifié sur les nœuds coupés. À choisir pour réutiliser du matériel existant. Sans lien vers AWS, c'est plutôt EKS Anywhere.",
+        "more": "AWS gère le plan de contrôle dans la Région, et tes machines font le calcul sur place. Il faut une liaison fiable, par VPN ou Direct Connect. Si tout le site est coupé, ses pods continuent de tourner, mais le cluster ne peut plus les piloter. À choisir pour réutiliser du matériel existant. Pour un site sans lien vers AWS, prends plutôt EKS Anywhere.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html",
         "customer_side": true
       },
@@ -7285,7 +7231,7 @@
         "group": "EKS",
         "name": "IAM Roles for Service Accounts (IRSA)",
         "what": "Donne aussi un rôle IAM à un pod, mais par un fournisseur OIDC à créer pour chaque cluster. Pod Identity évite cette étape.",
-        "more": "Il faut créer un fournisseur OIDC par cluster, et la trust policy du rôle nomme le namespace et le service account. Il marche sur Fargate et même hors d'EKS. Avec beaucoup de clusters, ces trust policies deviennent longues : EKS Pod Identity simplifie cela. Dans les deux cas, le pod n'utilise plus le rôle du nœud.",
+        "more": "Il faut créer un fournisseur OIDC par cluster, et la trust policy du rôle nomme le namespace et le service account. Il marche sur Fargate et même hors d'EKS. Avec beaucoup de clusters, ces trust policies deviennent longues : EKS Pod Identity simplifie cela. Avec IRSA comme avec Pod Identity, bloque aussi l'accès des pods aux métadonnées de l'instance (IMDS) : sinon, un pod peut encore prendre le rôle du nœud.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
       },
       {
@@ -7299,8 +7245,15 @@
         "group": "EKS",
         "name": "EKS add-on",
         "what": "Un composant du cluster fourni et testé par AWS, comme CoreDNS, que tu mets à jour par l'API EKS.",
-        "more": "VPC CNI, CoreDNS, kube-proxy, pilote EBS : AWS teste les versions qui vont avec ton Kubernetes. Mais il ne les met pas à jour tout seul, hors Auto Mode : pense-y à chaque montée de version du cluster. Certains demandent un rôle IAM, comme le pilote EBS. Sans lui, les volumes ne se créent pas.",
+        "more": "Exemples : VPC CNI, CoreDNS, kube-proxy, pilote EBS. AWS fournit les correctifs et vérifie qu'ils marchent avec EKS. Mais il ne les met pas à jour tout seul : pense-y à chaque montée de version du cluster. Certains demandent des droits IAM, comme le pilote EBS, qui appelle les API d'AWS. Avec EKS Auto Mode, beaucoup de ces modules deviennent inutiles.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html"
+      },
+      {
+        "group": "EKS",
+        "name": "EKS Capabilities",
+        "what": "Argo CD, ACK et kro, que AWS fait tourner pour ton cluster. Un EKS add-on, lui, consomme les ressources du cluster.",
+        "more": "Argo CD déploie les applications à partir d'un dépôt Git. Pour se connecter à Argo CD, IAM Identity Center est obligatoire. ACK crée des ressources AWS, comme un bucket ou une base RDS, avec des fichiers Kubernetes. kro regroupe plusieurs ressources sous un seul type. AWS installe ces trois outils, les met à jour et les adapte à la charge ; tu paies à l'heure. À choisir pour faire du GitOps sans gérer ces outils toi-même.",
+        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/capabilities.html"
       },
       {
         "group": "EKS",
@@ -7320,7 +7273,7 @@
         "group": "ECR",
         "name": "ECR repository",
         "what": "Le dépôt d'une image dans le registre du compte, avec ses versions et sa politique d'accès.",
-        "more": "Sa politique permet à un autre compte de tirer les images : garde un seul registre central plutôt que des copies. Active l'immuabilité des étiquettes, pour qu'une version publiée ne change jamais. Depuis un sous-réseau privé sans NAT, il faut deux interface endpoints ECR et un gateway endpoint S3, où sont stockées les couches.",
+        "more": "Par défaut, seul le compte qui l'a créé y accède. Sa politique peut ouvrir l'accès à un autre compte : un seul registre central suffit alors. Active l'immuabilité des étiquettes, pour qu'une version publiée ne soit pas écrasée. Depuis un sous-réseau privé sans NAT, il faut les interface endpoints ECR et un gateway endpoint S3, car S3 stocke les couches des images.",
         "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html"
       },
       {
@@ -7389,7 +7342,7 @@
       {
         "part": "choisir",
         "q": "Quel stockage partagé pour des conteneurs ?",
-        "a": "EFS, accessible depuis ECS et EKS, y compris sur Fargate. Un volume EBS sert à une seule tâche ECS ou, en général, aux pods d'un seul nœud."
+        "a": "EFS, partagé entre plusieurs tâches ECS ou pods EKS, y compris sur Fargate. Un volume EBS sert à une seule tâche ECS. Sur EKS, les pods Fargate n'acceptent pas EBS."
       },
       {
         "part": "comprendre",
@@ -7434,7 +7387,7 @@
       {
         "part": "assembler",
         "q": "Que faire si les pods manquent d'adresses IP ?",
-        "a": "Trop peu d'IP par nœud : délégation de préfixes du VPC CNI. Sous-réseaux épuisés : plage secondaire au VPC, ou nouveau cluster en IPv6, car on ne convertit pas un cluster existant."
+        "a": "Trop peu d'IP par nœud : préfixes du VPC CNI. Sous-réseaux épuisés : plage secondaire au VPC, ou nouveau cluster en IPv6, car un cluster IPv4 ne se convertit pas."
       },
       {
         "part": "choisir",
@@ -7456,7 +7409,68 @@
         "q": "Comment arrêter un déploiement ECS raté ?",
         "a": "Active le deployment circuit breaker avec retour arrière, ou relie des alarmes CloudWatch au déploiement."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "0,25 à 32 vCPU",
+        "what": "La puissance d'une tâche Fargate sous Linux."
+      },
+      {
+        "value": "20 à 200 Gio",
+        "what": "Le stockage temporaire d'une tâche Fargate."
+      },
+      {
+        "value": "2 minutes",
+        "what": "Le préavis avant l'arrêt d'une tâche Fargate Spot."
+      },
+      {
+        "value": "30 secondes",
+        "what": "Le stopTimeout par défaut ; 120 secondes au plus sur Fargate."
+      },
+      {
+        "value": "14 + 12 mois",
+        "what": "Le support d'une version d'EKS : standard, puis étendu et payant."
+      },
+      {
+        "value": "100 000",
+        "what": "Le quota d'images par dépôt ECR, que l'on peut relever."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Microservice sans serveur à gérer",
+        "flow": [
+          "ECR",
+          "ECS sur Fargate",
+          "ALB",
+          "Aurora"
+        ],
+        "what": "ECR fournit l'image et ECS maintient le nombre de tâches. L'ALB envoie le trafic aux tâches en bonne santé, dans plusieurs AZ.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-load-balancing.html"
+      },
+      {
+        "name": "Microservices qui se parlent",
+        "flow": [
+          "Service ECS A",
+          "Service Connect",
+          "Service ECS B"
+        ],
+        "what": "Des noms simples, des relances et des métriques, sans load balancer interne entre chaque service.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
+      },
+      {
+        "name": "Kubernetes avec des droits par application",
+        "flow": [
+          "ALB",
+          "Pod EKS",
+          "EKS Pod Identity",
+          "S3 ou DynamoDB"
+        ],
+        "what": "Chaque application reçoit son propre rôle IAM. Les droits ne sont plus ceux du nœud, partagés par tous les pods.",
+        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+      }
+    ],
+    "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images."
   },
   "messagerie": {
     "intro": "Faire communiquer des applications sans les lier. SQS met en attente, SNS diffuse, EventBridge trie selon le contenu.",
@@ -10217,88 +10231,11 @@
     ]
   },
   "cloudwatch": {
-    "intro": "Savoir ce qui se passe et être prévenu à temps. Les métriques alertent, les logs expliquent, les traces localisent.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
     "aws_faqs": [
       {
         "name": "CloudWatch",
         "url": "https://aws.amazon.com/cloudwatch/faqs/"
-      }
-    ],
-    "architectures": [
-      {
-        "name": "Suivre une requête entre services",
-        "flow": [
-          "Application OpenTelemetry",
-          "Collecteur ADOT",
-          "X-Ray",
-          "CloudWatch"
-        ],
-        "what": "Le code reste indépendant de l'outil de traces. La carte des services montre où se perd le temps.",
-        "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html"
-      },
-      {
-        "name": "Supervision de tous les comptes",
-        "flow": [
-          "Comptes sources",
-          "Observability Access Manager",
-          "Compte de supervision"
-        ],
-        "what": "Métriques, logs et traces se lisent depuis un seul compte, sans changer de console.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
-      },
-      {
-        "name": "Journaux vers un compte central",
-        "flow": [
-          "CloudWatch Logs",
-          "Subscription filter",
-          "Data Firehose",
-          "S3 central"
-        ],
-        "what": "Les logs partent presque en temps réel vers un stockage peu cher et protégé, dans un autre compte.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Firehose.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "15 / 63 / 455 jours",
-        "what": "La conservation des métriques par minute, par 5 minutes, puis par heure."
-      },
-      {
-        "value": "1 seconde",
-        "what": "La résolution la plus fine d'une métrique personnalisée."
-      },
-      {
-        "value": "10 secondes",
-        "what": "L'évaluation la plus rapide d'une alarme, en haute résolution."
-      },
-      {
-        "value": "Sans limite",
-        "what": "La conservation des logs par défaut : fixe une durée pour payer moins."
-      },
-      {
-        "value": "1 Mo",
-        "what": "La taille maximale d'un événement de log."
-      },
-      {
-        "value": "5",
-        "what": "Les subscription filters par log group, au plus."
-      },
-      {
-        "value": "60 minutes",
-        "what": "La durée maximale d'une requête Logs Insights."
-      },
-      {
-        "value": "1 par s, puis 5 %",
-        "what": "L'échantillonnage X-Ray par défaut."
-      },
-      {
-        "value": "30 jours",
-        "what": "La conservation des traces X-Ray."
-      },
-      {
-        "value": "1 minute",
-        "what": "La fréquence la plus élevée d'un canary Synthetics."
       }
     ],
     "objects": [
@@ -10320,7 +10257,7 @@
         "group": "Métriques et alarmes",
         "name": "Custom metric",
         "what": "Une métrique que ton application envoie, comme la mémoire utilisée. Celles des services AWS arrivent, elles, toutes seules.",
-        "more": "AWS ne voit pas l'intérieur de l'instance : la mémoire et l'espace disque demandent le CloudWatch agent. C'est une question d'examen très courante. Une mesure métier, comme les commandes par minute, est souvent la meilleure alarme. On l'envoie par PutMetricData ou, mieux depuis Lambda, par EMF.",
+        "more": "AWS ne voit pas l'intérieur de l'instance : la mémoire et l'espace disque demandent le CloudWatch agent. C'est une question d'examen très courante. Une mesure métier, comme les commandes par minute, est souvent la meilleure alarme. On l'envoie par PutMetricData ou, mieux depuis Lambda, par EMF. Pour une nouvelle application, AWS conseille plutôt OpenTelemetry.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html"
       },
       {
@@ -10334,7 +10271,7 @@
         "group": "Métriques et alarmes",
         "name": "Embedded metric format (EMF)",
         "what": "Ton code écrit la métrique dans un log et CloudWatch l'extrait. Le metric filter, lui, exploite des logs existants.",
-        "more": "La fonction écrit une ligne JSON dans ses logs, et CloudWatch en tire la métrique. On gagne l'appel d'API, qui ralentissait chaque requête, et le détail reste cherchable dans Logs Insights. Idéal pour Lambda et les conteneurs. La bibliothèque Powertools l'écrit pour toi. Un metric filter fait de même sans changer le format des logs, mais seulement pour ceux qui arrivent après sa création.",
+        "more": "La fonction écrit une ligne JSON dans ses logs, et CloudWatch en tire la métrique. On évite un appel d'API par métrique, et le détail reste cherchable dans Logs Insights. Idéal pour Lambda ; la bibliothèque Powertools l'écrit pour toi. Un metric filter fait de même sans toucher au code. Pour une nouvelle application, AWS conseille plutôt les métriques OpenTelemetry.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
       },
       {
@@ -10361,7 +10298,7 @@
       {
         "group": "Métriques et alarmes",
         "name": "Composite alarm",
-        "what": "Combine plusieurs alarmes avec ET, OU, NON : moins de bruit. Une alarme simple ne regarde qu'une métrique.",
+        "what": "Combine plusieurs alarmes avec ET, OU, NON : moins de bruit. Une alarme simple surveille, elle, une métrique ou un calcul sur des métriques.",
         "more": "Exemple : ne réveiller quelqu'un que si le taux d'erreurs ET la latence sont mauvais, et pas pendant un déploiement. Une panne de base ne donne plus cinquante messages, mais un seul. Les alarmes de base restent visibles, sans notification. Elle ne sait pas agir sur une instance ou un Auto Scaling group.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-combining.html"
       },
@@ -10383,7 +10320,7 @@
         "group": "Logs",
         "name": "Log group",
         "what": "Les logs d'une application, avec leur durée de garde et leurs droits. Il contient plusieurs log streams.",
-        "more": "C'est à ce niveau que l'on règle la rétention, la clé KMS, la classe et les filtres. Lambda en crée un par fonction, sans limite de durée. L'envoi des données coûte souvent plus que leur stockage : réduis d'abord le bavardage de l'application. Une règle Config peut vérifier la rétention partout.",
+        "more": "C'est à ce niveau que l'on règle la rétention, la clé KMS, la classe et les filtres. Lambda en crée un par fonction, sans limite de durée. L'envoi des données se paie une fois, mais leur stockage se paie tant qu'on les garde : réduis le bavardage de l'application et fixe une durée de garde. Une règle Config peut vérifier la rétention partout.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html"
       },
       {
@@ -10411,8 +10348,15 @@
         "group": "Logs",
         "name": "Subscription filter",
         "what": "Envoie les logs eux-mêmes, en continu, vers Firehose, Kinesis ou Lambda. Le metric filter, lui, n'en tire qu'un chiffre.",
-        "more": "C'est une façon de réunir les logs de tous les comptes : chacun envoie vers une destination du compte central, puis Firehose écrit dans S3 ou OpenSearch. Les règles de centralisation de CloudWatch Logs le font aussi, sans filtre. Il y a 5 filtres au plus par log group ; une règle de compte peut s'appliquer à tous. Attention aux boucles : ne traite pas les logs de la fonction elle-même.",
+        "more": "Il sert par exemple à réunir les logs de plusieurs comptes : chacun envoie vers une destination du compte central, puis Firehose les écrit dans S3 ou OpenSearch. Une règle de centralisation le fait aussi, mais les logs restent dans CloudWatch Logs. Limite : 5 filtres par log group ; un filtre posé sur le compte peut couvrir tous les groupes. Attention aux boucles : n'envoie pas à une fonction Lambda ses propres logs.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"
+      },
+      {
+        "group": "Logs",
+        "name": "Log centralization rule",
+        "what": "Copie les logs de plusieurs comptes et Régions dans un compte central. L'observability sink, lui, les montre sans les copier.",
+        "more": "Elle s'appuie sur Organizations : tu choisis les comptes, les Régions et le compte d'arrivée. Un compte hors de l'organisation ne peut pas y participer : pour lui, prends un subscription filter. Tu peux ajouter une Région de secours. La règle ne copie que les logs arrivés après sa création, pas l'historique. Dans le compte central, tu peux ensuite poser des metric filters ou des subscription filters. À choisir pour garder les logs de toute l'organisation, pour l'audit ou la sécurité.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogs_Centralization.html"
       },
       {
         "group": "Logs",
@@ -10439,8 +10383,15 @@
         "group": "Logs",
         "name": "Log class",
         "what": "Standard pour tout faire, Essentials pour ingérer moins cher.",
-        "more": "Essentials coûte moins cher à l'envoi, pas au stockage, et se cherche avec Logs Insights. Mais elle n'a ni metric filter ni Live Tail : garde Standard pour les logs suivis par un metric filter. Le choix se fait à la création du log group et ne change plus. Idéale pour des logs de débogage ou d'audit rarement lus.",
+        "more": "Essentials, l'ancienne classe Infrequent Access, coûte moins cher à l'envoi, pas au stockage, et se cherche avec Logs Insights. Mais elle n'a ni metric filter, ni subscription filter, ni Live Tail : garde Standard si tu as besoin de l'un d'eux. Le choix se fait à la création du log group et ne change plus. Idéale pour des logs de débogage ou d'audit rarement lus.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html"
+      },
+      {
+        "group": "Logs",
+        "name": "CloudWatch pipeline",
+        "what": "Collecte et transforme les logs et métriques avant de les ranger dans CloudWatch. Un subscription filter, lui, les envoie ailleurs.",
+        "more": "Il a une source, des étapes de transformation et une arrivée. Les sources : des services AWS, des outils tiers ou un bucket S3. Il peut mettre les logs au format OCSF, utile pour la sécurité, sans serveur ni outil de plus à gérer. Le traitement n'est pas facturé en plus, mais l'envoi des logs dans CloudWatch se paie comme d'habitude. Piège : quand un pipeline transforme un log, CloudWatch ne garde pas le log d'origine par défaut. Pour les logs qu'un service AWS envoie à CloudWatch Logs, une option garde le log d'origine, utile pour un audit. Côté métriques, un pipeline ne traite que celles envoyées au format OpenTelemetry.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-pipelines.html"
       },
       {
         "group": "Expérience et services",
@@ -10452,8 +10403,8 @@
       {
         "group": "Expérience et services",
         "name": "RUM app monitor",
-        "what": "Mesure ce que vivent les vrais visiteurs, dans leur navigateur. Sans visiteur, aucune mesure : pour cela, prends un canary.",
-        "more": "Un petit script dans la page mesure le chargement réel, les erreurs JavaScript, par pays, navigateur et appareil. Les serveurs peuvent aller bien alors que le site est lent au Brésil. Il lui faut de vrais visiteurs ; Synthetics teste sans eux : les deux se complètent. On peut n'observer qu'une part des sessions.",
+        "what": "Mesure ce que vivent les vrais visiteurs, sur un site web ou une application mobile. Sans visiteur, aucune mesure : pour cela, prends un canary.",
+        "more": "Sur un site web, un petit script dans la page mesure le chargement réel et les erreurs JavaScript, par pays, navigateur et appareil. Dans une application mobile, un SDK mesure les plantages et les lenteurs. Les serveurs peuvent aller bien alors que le site est lent au Brésil. Il lui faut de vrais visiteurs ; Synthetics teste sans eux : les deux se complètent. On peut n'observer qu'une part des sessions.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM.html"
       },
       {
@@ -10481,14 +10432,14 @@
         "group": "Expérience et services",
         "name": "Contributor Insights rule",
         "what": "Classe les éléments qui pèsent le plus, comme une IP ou une clé DynamoDB. Container Insights, lui, mesure des conteneurs.",
-        "more": "La table DynamoDB est freinée : quelle clé en est la cause ? Le site est lent : quelle adresse IP appelle le plus ? La règle lit les logs et tient un classement en continu. Des règles toutes prêtes existent pour DynamoDB et les VPC Flow Logs. On peut mettre une alarme sur le premier du classement.",
+        "more": "La table DynamoDB est freinée : quelle clé en est la cause ? Le site est lent : quelle adresse IP appelle le plus ? Pour DynamoDB, tu actives Contributor Insights sur la table, et DynamoDB crée les règles. Une règle que tu crées toi-même lit des logs et tient un classement en continu ; des modèles existent, par exemple pour les VPC Flow Logs. On peut mettre une alarme sur le premier du classement.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights.html"
       },
       {
         "group": "Expérience et services",
         "name": "Internet Monitor",
         "what": "L'effet des problèmes d'internet sur tes utilisateurs. Network Flow Monitor, lui, regarde le réseau à l'intérieur d'AWS.",
-        "more": "Des clients d'un fournisseur d'accès à Lyon se plaignent, mais tout va bien chez toi : il le montre, par ville et par réseau. Il utilise les mesures d'AWS, sans rien installer. Il conseille aussi, par exemple de passer par CloudFront ou une autre Région. Tu lui donnes tes VPC, Network Load Balancers ou distributions.",
+        "more": "Des clients d'un fournisseur d'accès à Lyon se plaignent, mais tout va bien chez toi : il le montre, par ville et par fournisseur. Il s'appuie sur les mesures qu'AWS fait déjà sur son réseau mondial. Il conseille aussi, par exemple de passer par CloudFront ou par une autre Région. Tu lui indiques tes VPC, Network Load Balancers, distributions CloudFront ou annuaires WorkSpaces.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-InternetMonitor.html"
       },
       {
@@ -10501,8 +10452,8 @@
       {
         "group": "Traces et collecte",
         "name": "Trace X-Ray",
-        "what": "Le trajet d'une requête à travers les services, pour trouver où elle ralentit. Une métrique ne donne, elle, qu'une moyenne.",
-        "more": "La page met trois secondes : la trace montre que deux viennent d'un appel à la base. Un identifiant passe de service en service dans un en-tête HTTP. API Gateway, Lambda, Step Functions et AppSync l'activent d'une case ; dans ton propre code, il faut instrumenter, de préférence avec OpenTelemetry. Les logs disent quoi, la trace dit où.",
+        "what": "Le trajet d'une requête à travers les services, pour trouver où elle ralentit. Une métrique résume, elle, beaucoup de requêtes en un chiffre.",
+        "more": "La page met trois secondes : la trace montre que deux viennent d'un appel à la base. Un identifiant passe de service en service dans un en-tête HTTP. API Gateway, Lambda, Step Functions et AppSync ont une option pour l'activer. Dans ton propre code, il faut ajouter des mesures : AWS conseille OpenTelemetry, car l'ancien SDK X-Ray ne reçoit plus que des correctifs de sécurité.",
         "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
       },
       {
@@ -10529,15 +10480,15 @@
       {
         "group": "Traces et collecte",
         "name": "CloudWatch agent",
-        "what": "Ajoute mémoire, disque et logs des serveurs, absents par défaut. Pour un standard ouvert, vers plusieurs outils, prends ADOT.",
-        "more": "Il marche sur Linux, Windows et les serveurs sur site. Sa configuration se range dans Parameter Store, et Systems Manager l'installe sur tout le parc d'un coup. L'instance a besoin d'un rôle avec CloudWatchAgentServerPolicy. Par défaut, EC2 n'envoie ni mémoire, ni disque, ni fichiers de logs : à l'examen, l'agent est la réponse habituelle.",
+        "what": "Ajoute mémoire, disque et logs des serveurs, absents par défaut. Pour envoyer aussi vers des outils hors d'AWS, prends ADOT.",
+        "more": "Il marche sur EC2 et sur les serveurs sur site. Systems Manager peut l'installer sur beaucoup de machines à la fois, et sa configuration peut se ranger dans Parameter Store. L'instance a besoin d'un rôle avec CloudWatchAgentServerPolicy. AWS conseille maintenant sa configuration OpenTelemetry. Par défaut, EC2 ne mesure pas la mémoire : à l'examen, l'agent est la réponse habituelle.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
       },
       {
         "group": "Traces et collecte",
         "name": "Observability sink",
         "what": "Le point du compte central qui reçoit les données des autres comptes.",
-        "more": "Le compte de supervision crée le sink, et chaque compte source s'y relie, d'office pour toute l'organisation. On voit alors métriques, logs et traces de tous, sans changer de compte ; seules les traces sont copiées. Le sink est lié à une Région. Pour garder une vraie copie centrale des logs, utilise une règle de centralisation de CloudWatch Logs, ou un subscription filter vers S3.",
+        "more": "Le compte de supervision crée le sink, et chaque compte source s'y relie. Avec Organizations, les nouveaux comptes s'ajoutent tout seuls. On voit alors métriques, logs et traces de tous, sans changer de compte. Le sink vaut pour une seule Région. Il montre les logs, mais ne les copie pas : pour une copie centrale, utilise une règle de centralisation.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
       },
       {
@@ -10584,7 +10535,7 @@
       {
         "part": "assembler",
         "q": "Comment surveiller plusieurs comptes ?",
-        "a": "Avec l'observabilité entre comptes : un compte central lit métriques, logs et traces des autres. Seules les traces sont copiées."
+        "a": "Avec l'observabilité entre comptes : un compte central voit les métriques, logs et traces des autres, dans une même Région."
       },
       {
         "part": "assembler",
@@ -10666,7 +10617,84 @@
         "q": "Tout tracer avec X-Ray ?",
         "a": "Rarement : une règle d'échantillonnage suffit. Garde plus de traces sur les chemins critiques et les erreurs."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "15 / 63 / 455 jours",
+        "what": "La conservation des métriques par minute, par 5 minutes, puis par heure."
+      },
+      {
+        "value": "1 seconde",
+        "what": "La résolution la plus fine d'une métrique personnalisée."
+      },
+      {
+        "value": "10 secondes",
+        "what": "L'évaluation la plus rapide d'une alarme, en haute résolution."
+      },
+      {
+        "value": "Sans limite",
+        "what": "La conservation des logs par défaut : fixe une durée pour payer moins."
+      },
+      {
+        "value": "1 Mo",
+        "what": "La taille maximale d'un événement de log."
+      },
+      {
+        "value": "5",
+        "what": "Les subscription filters par log group, au plus."
+      },
+      {
+        "value": "60 minutes",
+        "what": "La durée maximale d'une requête Logs Insights."
+      },
+      {
+        "value": "1 par s, puis 5 %",
+        "what": "L'échantillonnage X-Ray par défaut."
+      },
+      {
+        "value": "30 jours",
+        "what": "La conservation des traces X-Ray."
+      },
+      {
+        "value": "1 minute",
+        "what": "La fréquence la plus élevée d'un canary Synthetics."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Suivre une requête entre services",
+        "flow": [
+          "Application OpenTelemetry",
+          "Collecteur ADOT",
+          "X-Ray",
+          "CloudWatch"
+        ],
+        "what": "Le code reste indépendant de l'outil de traces. La carte des services montre où se perd le temps.",
+        "doc": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html"
+      },
+      {
+        "name": "Supervision de tous les comptes",
+        "flow": [
+          "Comptes sources",
+          "Observability Access Manager",
+          "Compte de supervision"
+        ],
+        "what": "Métriques, logs et traces se lisent depuis un seul compte, sans changer de console.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+      },
+      {
+        "name": "Journaux vers un compte central",
+        "flow": [
+          "CloudWatch Logs",
+          "Subscription filter",
+          "Data Firehose",
+          "S3 central"
+        ],
+        "what": "Les logs partent presque en temps réel vers un stockage peu cher et protégé, dans un autre compte.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Firehose.html"
+      }
+    ],
+    "intro": "Savoir ce qui se passe et être prévenu à temps. Les métriques alertent, les logs expliquent, les traces localisent."
   },
   "systems-manager": {
     "intro": "Administrer un parc de machines sans s'y connecter une à une : commandes, correctifs, sessions et réglages.",
