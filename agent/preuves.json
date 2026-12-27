@@ -51009,6 +51009,38 @@
    "quote": "You can start an automation by creating a State Manager association with a runbook."
   }
  ],
+ "faq/transit-gateway/architectures/Inspection centrale": [
+  {
+   "claim": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer."
+  },
+  {
+   "claim": "This eliminates the need to create and manage inspection VPCs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "This eliminates the need to create and manage inspection VPCs."
+  },
+  {
+   "claim": "Use this attachment type for firewall appliances that you deploy or for a firewall-as-a-service (FWaaS) offering.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Use this attachment type for firewall appliances that you deploy or for a firewall-as-a-service (FWaaS) offering."
+  },
+  {
+   "claim": "You can create a network function attachment to connect your transit gateway directly to AWS Network Firewall.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "You can create a network function attachment to connect your transit gateway directly to AWS Network Firewall."
+  },
+  {
+   "claim": "If your VPC attachments span multiple Availability Zones and you require traffic between source and destination hosts to be routed through the same appliance for stateful inspection, enable appliance mode support for the VPC attachment in which the appliance is located.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "If your VPC attachments span multiple Availability Zones and you require traffic between source and destination hosts to be routed through the same appliance for stateful inspection, enable appliance mode support for the VPC attachment in which the appliance is located."
+  }
+ ],
  "faq/transit-gateway/architectures/Réseau entre Régions": [
   {
    "claim": "Le trafic reste sur le réseau AWS",
@@ -51091,14 +51123,28 @@
  ],
  "faq/transit-gateway/items/Comment faire inspecter tout le trafic ?": [
   {
-   "claim": "Un VPC d'inspection avec des appliances",
+   "claim": "All traffic that's routed between transit gateway attachments is first inspected by the appliance in the shared services VPC.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-appliance-scenario.html",
    "quote": "All traffic that's routed between transit gateway attachments is first inspected by the appliance in the shared services VPC."
   },
   {
-   "claim": "Activer le mode appliance sur son attachment",
+   "claim": "enable appliance mode support for the VPC attachment in which the appliance is located",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-appliance-scenario.html",
    "quote": "enable appliance mode support for the VPC attachment in which the appliance is located"
+  },
+  {
+   "claim": "This eliminates the need to create and manage inspection VPCs.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "This eliminates the need to create and manage inspection VPCs."
+  },
+  {
+   "claim": "Network function attachments support transit gateway route table associations and static routes.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Network function attachments support transit gateway route table associations and static routes."
   }
  ],
  "faq/transit-gateway/items/Comment isoler production et développement ?": [
@@ -51238,19 +51284,33 @@
  ],
  "faq/transit-gateway/items/Que faire si deux VPC ont les mêmes adresses ?": [
   {
-   "claim": "Le Transit Gateway ne peut pas les router normalement",
-   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
-   "quote": "A transit gateway doesn't support routing between VPCs with identical CIDRs"
+   "claim": "plage de remplacement à chacun",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat-how-it-works.html",
+   "quote": "This is the recommended way to use 1:1 NAT for overlapping networks."
   },
   {
-   "claim": "Expose le service par PrivateLink",
+   "claim": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway."
+  },
+  {
+   "claim": "This is the normal pattern when each overlapping network has its own NAT CIDR.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "This is the normal pattern when each overlapping network has its own NAT CIDR."
+  },
+  {
+   "claim": "There's no separate NAT appliance or NAT gateway resource to deploy or manage.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "There's no separate NAT appliance or NAT gateway resource to deploy or manage."
+  },
+  {
+   "claim": "If the VPC is different, the consumer and service provider VPCs can have overlapping IP address ranges.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/aws-privatelink.html",
    "quote": "If the VPC is different, the consumer and service provider VPCs can have overlapping IP address ranges."
-  },
-  {
-   "claim": "change les adresses avec une NAT gateway privée",
-   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-scenarios.html",
-   "quote": "You can use a private NAT gateway to enable communication between networks even if they have overlapping CIDR ranges."
   }
  ],
  "faq/transit-gateway/items/Que faut-il modifier côté VPC ?": [
@@ -51270,6 +51330,62 @@
    "claim": "Un gros flux entre deux VPC coûte souvent moins cher par peering",
    "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/vpc-peering.html",
    "quote": "VPC peering offers the lowest overall cost and highest aggregate performance when compared to other options for inter-VPC connectivity."
+  }
+ ],
+ "faq/transit-gateway/items/Quels types d'attachments existent ?": [
+  {
+   "claim": "Attachments — You can attach the following:",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+   "quote": "Attachments — You can attach the following:"
+  },
+  {
+   "claim": "A peering connection with another transit gateway",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+   "quote": "A peering connection with another transit gateway"
+  },
+  {
+   "claim": "A VPN Concentrator to a transit gateway",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+   "quote": "A VPN Concentrator to a transit gateway"
+  },
+  {
+   "claim": "A Client VPN endpoint to a transit gateway",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+   "quote": "A Client VPN endpoint to a transit gateway"
+  },
+  {
+   "claim": "An SSE connect attachment connects your transit gateway to SSE connect, and your transit gateway sends traffic to the SSE through the attachment.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "An SSE connect attachment connects your transit gateway to SSE connect, and your transit gateway sends traffic to the SSE through the attachment."
+  },
+  {
+   "claim": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer."
+  },
+  {
+   "claim": "One or more Transit Gateway Connect attachments",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "One or more Transit Gateway Connect attachments"
+  },
+  {
+   "claim": "Attach a transit gateway to a Direct Connect gateway using a transit virtual interface.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-dcg-attachments.html",
+   "quote": "Attach a transit gateway to a Direct Connect gateway using a transit virtual interface."
+  },
+  {
+   "claim": "Both dynamic and static routes are supported, as well as IPv4 and IPv6.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html",
+   "quote": "Both dynamic and static routes are supported, as well as IPv4 and IPv6."
   }
  ],
  "faq/transit-gateway/items/Route statique ou propagée ?": [
@@ -51432,6 +51548,84 @@
    "quote": "Transit gateway route tables per transit gateway 20 Yes"
   }
  ],
+ "faq/transit-gateway/objects/1:1 NAT": [
+  {
+   "claim": "IPv4 seulement",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "IPv6 isn't supported. IPv6 traffic passes through untranslated."
+  },
+  {
+   "claim": "pas sur un attachment en appliance mode",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "You can't enable NAT on a VPC attachment that has appliance mode enabled."
+  },
+  {
+   "claim": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway."
+  },
+  {
+   "claim": "There's no separate NAT appliance or NAT gateway resource to deploy or manage.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "There's no separate NAT appliance or NAT gateway resource to deploy or manage."
+  },
+  {
+   "claim": "You define CIDR-to-CIDR mappings on each attachment, and the transit gateway translates the IPv4 addresses of traffic that matches those mappings in both inbound and outbound directions.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "You define CIDR-to-CIDR mappings on each attachment, and the transit gateway translates the IPv4 addresses of traffic that matches those mappings in both inbound and outbound directions."
+  },
+  {
+   "claim": "The original and NAT CIDRs must have the same prefix length, and host bits carry over unchanged (10.0.0.5 becomes 100.64.1.5).",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "The original and NAT CIDRs must have the same prefix length, and host bits carry over unchanged (10.0.0.5 becomes 100.64.1.5)."
+  },
+  {
+   "claim": "Translation doesn't depend on connection state, so return traffic is translated automatically, and other networks can also start connections to the NAT addresses.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "Translation doesn't depend on connection state, so return traffic is translated automatically, and other networks can also start connections to the NAT addresses."
+  },
+  {
+   "claim": "This is the normal pattern when each overlapping network has its own NAT CIDR.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "This is the normal pattern when each overlapping network has its own NAT CIDR."
+  },
+  {
+   "claim": "For example, if VPC-A uses 10.0.0.0/16, VPC-A can't reach VPC-B through a NAT CIDR of 10.0.5.0/24, because those addresses are part of VPC-A's own range.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat-how-it-works.html",
+   "quote": "For example, if VPC-A uses 10.0.0.0/16, VPC-A can't reach VPC-B through a NAT CIDR of 10.0.5.0/24, because those addresses are part of VPC-A's own range."
+  },
+  {
+   "claim": "When two or more networks use overlapping CIDRs, translate each of them to its own unique NAT CIDR.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat-how-it-works.html",
+   "quote": "When two or more networks use overlapping CIDRs, translate each of them to its own unique NAT CIDR."
+  },
+  {
+   "claim": "The host bits are kept, and ports aren't changed.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "The host bits are kept, and ports aren't changed."
+  },
+  {
+   "claim": "Private – Instances in private subnets can connect to other VPCs or your on-premises network through a private NAT gateway, but the instances can't receive unsolicited inbound connections from the other VPCs or the on-premises network.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+   "quote": "Private – Instances in private subnets can connect to other VPCs or your on-premises network through a private NAT gateway, but the instances can't receive unsolicited inbound connections from the other VPCs or the on-premises network."
+  },
+  {
+   "claim": "Both private and public NAT gateways map the source private IPv4 address of the instances to the private IPv4 address of the NAT gateway.",
+   "n": 11,
+   "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+   "quote": "Both private and public NAT gateways map the source private IPv4 address of the instances to the private IPv4 address of the NAT gateway."
+  }
+ ],
  "faq/transit-gateway/objects/AWS RAM resource share": [
   {
    "claim": "Le propriétaire garde seul les tables de routage",
@@ -51468,19 +51662,40 @@
  ],
  "faq/transit-gateway/objects/Association": [
   {
-   "claim": "Une seule association par attachment",
+   "claim": "Each attachment is associated with exactly one route table.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
    "quote": "Each attachment is associated with exactly one route table."
   },
   {
-   "claim": "La table associée route le trafic venu de l'attachment",
+   "claim": "That route table decides the next hop for the traffic coming from that resource attachment.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
    "quote": "That route table decides the next hop for the traffic coming from that resource attachment."
   },
   {
-   "claim": "Un attachment peut propager vers plusieurs tables",
+   "claim": "An attachment can be propagated to multiple route tables.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html",
    "quote": "An attachment can be propagated to multiple route tables."
+  },
+  {
+   "claim": "Each attachment can be associated with one route table.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "Each attachment can be associated with one route table."
+  },
+  {
+   "claim": "An attachment can propagate its routes to one or more route tables.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "An attachment can propagate its routes to one or more route tables."
+  },
+  {
+   "claim": "When an attachment is propagated to a transit gateway route table, these routes are installed in the route table.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "When an attachment is propagated to a transit gateway route table, these routes are installed in the route table."
   }
  ],
  "faq/transit-gateway/objects/Attachment subnet": [
@@ -51519,85 +51734,185 @@
  ],
  "faq/transit-gateway/objects/Blackhole route": [
   {
-   "claim": "Une route qui jette le trafic",
+   "claim": "You can create a blackhole route in your transit gateway route table that drops traffic that matches the route.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "You can create a blackhole route in your transit gateway route table that drops traffic that matches the route."
   },
   {
-   "claim": "ce VPC de sortie pourrait renvoyer le trafic vers un autre VPC",
+   "claim": "As a result, communication among VPCs succeeds even though AWS Transit Gateway does not directly route this traffic.",
+   "n": 2,
    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/creating-a-single-internet-exit-point-from-multiple-vpcs-using-aws-transit-gateway/",
    "quote": "As a result, communication among VPCs succeeds even though AWS Transit Gateway does not directly route this traffic."
   },
   {
-   "claim": "Une route blackhole sur les plages internes ferme ce détour",
+   "claim": "Adding the blackhole routes prevents undesired routing and makes sure VPCs remain isolated from each other.",
+   "n": 3,
    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/creating-a-single-internet-exit-point-from-multiple-vpcs-using-aws-transit-gateway/",
    "quote": "Adding the blackhole routes prevents undesired routing and makes sure VPCs remain isolated from each other."
   },
   {
-   "claim": "la route la plus précise gagne",
+   "claim": "The most specific route for the destination address.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "The most specific route for the destination address."
+  },
+  {
+   "claim": "You can create a blackhole route in your transit gateway route table that drops traffic that matches the route.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "You can create a blackhole route in your transit gateway route table that drops traffic that matches the route."
+  }
+ ],
+ "faq/transit-gateway/objects/Client VPN attachment": [
+  {
+   "claim": "When you associate a Client VPN endpoint with a transit gateway, a Client VPN attachment is automatically created, allowing you to route traffic between your VPCs, on-premises networks, and Client VPN endpoints.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-client-vpn-attachments.html",
+   "quote": "When you associate a Client VPN endpoint with a transit gateway, a Client VPN attachment is automatically created, allowing you to route traffic between your VPCs, on-premises networks, and Client VPN endpoints."
+  },
+  {
+   "claim": "Your transit gateway must have an assigned IPv4 or IPv6 CIDR block before you can create a Client VPN attachment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-client-vpn-attachments.html",
+   "quote": "Your transit gateway must have an assigned IPv4 or IPv6 CIDR block before you can create a Client VPN attachment."
+  },
+  {
+   "claim": "Route table propagation must be enabled for Client VPN attachments to allow traffic between your Client VPN endpoint and transit gateway.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-client-vpn-attachments.html",
+   "quote": "Route table propagation must be enabled for Client VPN attachments to allow traffic between your Client VPN endpoint and transit gateway."
+  },
+  {
+   "claim": "AWS Transit Gateway supports cross-account Client VPN attachments, allowing accounts that the transit gateway is shared with to create their own Client VPN attachments.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-client-vpn-attachments.html",
+   "quote": "AWS Transit Gateway supports cross-account Client VPN attachments, allowing accounts that the transit gateway is shared with to create their own Client VPN attachments."
+  },
+  {
+   "claim": "When you associate a Transit Gateway with a Client VPN endpoint, the connected VPN clients can access all the resources connected to the Transit Gateway if appropriate routes and authorization rules are configured in the Client VPN endpoint.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-tgw.html",
+   "quote": "When you associate a Transit Gateway with a Client VPN endpoint, the connected VPN clients can access all the resources connected to the Transit Gateway if appropriate routes and authorization rules are configured in the Client VPN endpoint."
+  },
+  {
+   "claim": "Return routes must be configured in VPC route tables to direct traffic destined for the client CIDR range to the Transit Gateway.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-tgw.html",
+   "quote": "Return routes must be configured in VPC route tables to direct traffic destined for the client CIDR range to the Transit Gateway."
+  },
+  {
+   "claim": "To allow access to a destination network, an authorization rule must be explicitly added. The default behavior is to deny access.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-rules.html",
+   "quote": "To allow access to a destination network, an authorization rule must be explicitly added. The default behavior is to deny access."
   }
  ],
  "faq/transit-gateway/objects/Connect attachment": [
   {
-   "claim": "S'appuie sur un attachment VPC ou Direct Connect, dit de transport",
+   "claim": "A Connect attachment uses an existing VPC or Direct Connect attachment as the underlying transport mechanism. This is referred to as the transport attachment.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "A Connect attachment uses an existing VPC or Direct Connect attachment as the underlying transport mechanism. This is referred to as the transport attachment."
   },
   {
-   "claim": "GRE et BGP",
+   "claim": "supports the Generic Routing Encapsulation (GRE) tunnel protocol for high performance, and Border Gateway Protocol (BGP) for dynamic routing.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "supports the Generic Routing Encapsulation (GRE) tunnel protocol for high performance, and Border Gateway Protocol (BGP) for dynamic routing."
   },
   {
-   "claim": "Les routes statiques ne sont pas acceptées",
+   "claim": "the routes are propagated to a transit gateway route table by default. Static routes are not supported.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "the routes are propagated to a transit gateway route table by default. Static routes are not supported."
+  },
+  {
+   "claim": "This is referred to as the transport attachment.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
+   "quote": "This is referred to as the transport attachment."
   }
  ],
  "faq/transit-gateway/objects/Connect peer": [
   {
-   "claim": "Deux sessions BGP : si l'une tombe, le routage continue",
+   "claim": "The two BGP peering sessions provide routing plane redundancy, ensuring that losing one BGP peering session does not impact your routing operation.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "The two BGP peering sessions provide routing plane redundancy, ensuring that losing one BGP peering session does not impact your routing operation."
   },
   {
-   "claim": "Un petit bloc interne en 169.254",
+   "claim": "You must specify a /29 CIDR block from the 169.254.0.0/16 range for IPv4.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "You must specify a /29 CIDR block from the 169.254.0.0/16 range for IPv4."
   },
   {
-   "claim": "Une adresse prise dans la plage du Transit Gateway",
+   "claim": "Specify this address from a transit gateway CIDR block.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
    "quote": "Specify this address from a transit gateway CIDR block."
   },
   {
-   "claim": "Plus de débit en ajoutant des peers au même Connect attachment",
+   "claim": "You can use ECMP to get higher bandwidth by scaling horizontally across multiple Connect peers of the same Connect attachment",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html",
    "quote": "You can use ECMP to get higher bandwidth by scaling horizontally across multiple Connect peers of the same Connect attachment"
+  },
+  {
+   "claim": "You establish two BGP sessions over the GRE tunnel to exchange routing information.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html",
+   "quote": "You establish two BGP sessions over the GRE tunnel to exchange routing information."
+  },
+  {
+   "claim": "Connect peers (GRE tunnels) per Connect attachment 4",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html",
+   "quote": "Connect peers (GRE tunnels) per Connect attachment 4"
   }
  ],
  "faq/transit-gateway/objects/Core network Cloud WAN": [
   {
-   "claim": "Un réseau mondial géré par une politique, découpé en segments",
+   "claim": "Choisis-le pour de nombreuses Régions",
+   "url": "https://aws.amazon.com/cloud-wan/faqs/",
+   "quote": "Cloud WAN provides built-in automation, segmentation, and configuration management features designed specifically for building and operating global networks."
+  },
+  {
+   "claim": "The core network policy is a declarative language that defines segments, AWS Region routing, and how attachments should map to segments.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "The core network policy is a declarative language that defines segments, AWS Region routing, and how attachments should map to segments."
   },
   {
-   "claim": "La partie du réseau que gère AWS",
+   "claim": "The part of your global network managed by AWS.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "The part of your global network managed by AWS."
   },
   {
-   "claim": "Reste sur Transit Gateway pour une ou deux Régions",
+   "claim": "Transit Gateway is a Regional network connectivity hub and is optimal if you operate in a few AWS Regions, want to manage your own peering and routing configuration, or prefer to use your own automation.",
+   "n": 3,
    "url": "https://aws.amazon.com/cloud-wan/faqs/",
    "quote": "Transit Gateway is a Regional network connectivity hub and is optimal if you operate in a few AWS Regions, want to manage your own peering and routing configuration, or prefer to use your own automation."
   },
   {
-   "claim": "Les deux peuvent se relier",
+   "claim": "You can connect your Transit Gateway with a core network edge natively by using a peering connection.",
+   "n": 4,
    "url": "https://aws.amazon.com/cloud-wan/faqs/",
    "quote": "You can connect your Transit Gateway with a core network edge natively by using a peering connection."
+  },
+  {
+   "claim": "All core network edges in your core network create full-mesh peering with each other to form a highly resilient network.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "All core network edges in your core network create full-mesh peering with each other to form a highly resilient network."
+  },
+  {
+   "claim": "You can interconnect your core network edge and transit gateway in the same AWS Region using a peering connection.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "You can interconnect your core network edge and transit gateway in the same AWS Region using a peering connection."
   }
  ],
  "faq/transit-gateway/objects/Core network edge": [
@@ -51695,56 +52010,216 @@
  ],
  "faq/transit-gateway/objects/Direct Connect gateway attachment": [
   {
-   "claim": "Raccordement par une transit VIF",
+   "claim": "Débit régulier",
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html",
+   "quote": "provides a more consistent network experience than internet-based VPN connections."
+  },
+  {
+   "claim": "une private VIF ne se raccorde pas à un Transit Gateway",
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html",
+   "quote": "A private virtual interface should be used to access an Amazon VPC using private IP addresses."
+  },
+  {
+   "claim": "Attach a transit gateway to a Direct Connect gateway using a transit virtual interface.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-dcg-attachments.html",
    "quote": "Attach a transit gateway to a Direct Connect gateway using a transit virtual interface."
   },
   {
-   "claim": "Une seule ligne sert tous les VPC",
+   "claim": "Manage a single connection for multiple VPCs or VPNs that are in the same Region.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-dcg-attachments.html",
    "quote": "Manage a single connection for multiple VPCs or VPNs that are in the same Region."
   },
   {
-   "claim": "Tu listes les préfixes annoncés vers le site",
+   "claim": "For a Transit Gateway association, you provision the allowed prefixes list on the Direct Connect gateway.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html",
    "quote": "For a Transit Gateway association, you provision the allowed prefixes list on the Direct Connect gateway."
   },
   {
-   "claim": "Le nombre de préfixes est limité",
+   "claim": "Number of prefixes per AWS Transit Gateway from AWS to on-premise on a transit virtual interface",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html",
    "quote": "Number of prefixes per AWS Transit Gateway from AWS to on-premise on a transit virtual interface"
   },
   {
-   "claim": "Une private VIF ne se raccorde pas à un Transit Gateway",
+   "claim": "A transit virtual interface should be used to access one or more Amazon VPC Transit Gateways associated with Direct Connect gateways.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html",
    "quote": "A transit virtual interface should be used to access one or more Amazon VPC Transit Gateways associated with Direct Connect gateways."
+  },
+  {
+   "claim": "AWS Direct Connect does not encrypt your traffic that is in transit by default.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html",
+   "quote": "AWS Direct Connect does not encrypt your traffic that is in transit by default."
+  },
+  {
+   "claim": "For a Transit Gateway association, you provision the allowed prefixes list on the Direct Connect gateway.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html",
+   "quote": "For a Transit Gateway association, you provision the allowed prefixes list on the Direct Connect gateway."
+  }
+ ],
+ "faq/transit-gateway/objects/Encryption Support": [
+  {
+   "claim": "sans changer les applications",
+   "url": "https://aws.amazon.com/blogs/aws/introducing-vpc-encryption-controls-enforce-encryption-in-transit-within-and-across-vpcs-in-a-region/",
+   "quote": "AWS Nitro instance types that support encryption in transit provide automatic hardware-level encryption, delivering transparent traffic encryption with no performance impact."
+  },
+  {
+   "claim": "Encryption Support on Transit Gateway allows you to enforce encryption-in-transit for traffic between VPCs attached to a Transit Gateway.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "Encryption Support on Transit Gateway allows you to enforce encryption-in-transit for traffic between VPCs attached to a Transit Gateway."
+  },
+  {
+   "claim": "You will need to manually activate Encryption Support on the Transit Gateway using the modify-transit-gateway command to encrypt traffic between the VPCs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "You will need to manually activate Encryption Support on the Transit Gateway using the modify-transit-gateway command to encrypt traffic between the VPCs."
+  },
+  {
+   "claim": "Once enabled, all traffic will traverse 100% encrypted links between VPCs that are in Enforce mode (without exclusions) through the Transit Gateway.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "Once enabled, all traffic will traverse 100% encrypted links between VPCs that are in Enforce mode (without exclusions) through the Transit Gateway."
+  },
+  {
+   "claim": "You can also connect VPCs that don’t have Encryption Controls turned on, or are in Monitor mode through a Transit Gateway that has Encryption Support enabled.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "You can also connect VPCs that don’t have Encryption Controls turned on, or are in Monitor mode through a Transit Gateway that has Encryption Support enabled."
+  },
+  {
+   "claim": "In this scenario Transit Gateway is guaranteed to encrypt traffic up to the Transit Gateway attachment in the VPC not running in enforce mode.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "In this scenario Transit Gateway is guaranteed to encrypt traffic up to the Transit Gateway attachment in the VPC not running in enforce mode."
+  },
+  {
+   "claim": "Encryption Controls allows you to audit the encryption status of the traffic flows in your VPC and then enforce encryption-in-transit for all traffic within the VPC.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "Encryption Controls allows you to audit the encryption status of the traffic flows in your VPC and then enforce encryption-in-transit for all traffic within the VPC."
+  },
+  {
+   "claim": "Connect attachments, Peering attachments, network function attachments, VPN Concentrator attachments, Client VPN attachments, security group references, and multicast features are not supported with Encryption Support.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html",
+   "quote": "Connect attachments, Peering attachments, network function attachments, VPN Concentrator attachments, Client VPN attachments, security group references, and multicast features are not supported with Encryption Support."
+  }
+ ],
+ "faq/transit-gateway/objects/Flexible cost allocation": [
+  {
+   "claim": "Source attachment owner - Charges are allocated to the account that owns the source attachment (default behavior)",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Source attachment owner - Charges are allocated to the account that owns the source attachment (default behavior)"
+  },
+  {
+   "claim": "Transit Gateway owner - Charges are allocated to the account that owns the transit gateway",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Transit Gateway owner - Charges are allocated to the account that owns the transit gateway"
+  },
+  {
+   "claim": "You can specify the account owner for allocating costs from the following options:",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "You can specify the account owner for allocating costs from the following options:"
+  },
+  {
+   "claim": "Flexible Cost Allocation enables flexible allocation of metering usage and in turn costs to account owners of your choice.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Flexible Cost Allocation enables flexible allocation of metering usage and in turn costs to account owners of your choice."
+  },
+  {
+   "claim": "Flexible cost allocation does not apply to attachments hourly usage and multicast data processing usage.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Flexible cost allocation does not apply to attachments hourly usage and multicast data processing usage."
+  },
+  {
+   "claim": "Only the transit gateway owner can create, modify, or delete metering policies.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Only the transit gateway owner can create, modify, or delete metering policies."
+  },
+  {
+   "claim": "Client cost allocation: Allocate data costs to client accounts when they create attachments to your transit gateway.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Client cost allocation: Allocate data costs to client accounts when they create attachments to your transit gateway."
+  },
+  {
+   "claim": "Destination attachment owner - Charges are allocated to the account that owns the destination attachment",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html",
+   "quote": "Destination attachment owner - Charges are allocated to the account that owns the destination attachment"
   }
  ],
  "faq/transit-gateway/objects/Global network": [
   {
-   "claim": "Le conteneur Network Manager qui réunit Transit Gateways et Cloud WAN",
+   "claim": "Network Manager affiche les événements",
+   "url": "https://aws.amazon.com/transit-gateway/faqs/",
+   "quote": "The dashboard of AWS Transit Gateway Network Manager also shows you these events and metrics, such as bytes in/out, packets in/out, and packets dropped."
+  },
+  {
+   "claim": "A global network can contain both AWS Transit Gateways and, if you're using AWS Cloud WAN, other Cloud WAN core networks.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html",
    "quote": "A global network can contain both AWS Transit Gateways and, if you're using AWS Cloud WAN, other Cloud WAN core networks."
   },
   {
-   "claim": "tu décris tes sites",
+   "claim": "Represents a physical on-premises location.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html",
    "quote": "Represents a physical on-premises location."
   },
   {
-   "claim": "sur plusieurs comptes et Régions",
+   "claim": "centrally manage those global networks across AWS accounts, Regions, and on-premises locations.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html",
    "quote": "centrally manage those global networks across AWS accounts, Regions, and on-premises locations."
   },
   {
-   "claim": "la carte, l'état des connexions",
+   "claim": "It offers a logical view and a geographic view of your network resources and connections, along with connection status.",
+   "n": 4,
    "url": "https://aws.amazon.com/transit-gateway/faqs/",
    "quote": "It offers a logical view and a geographic view of your network resources and connections, along with connection status."
   },
   {
-   "claim": "Il ne transporte aucun trafic : c'est un conteneur",
+   "claim": "A single, private network that acts as the high-level container for your network objects.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "A single, private network that acts as the high-level container for your network objects."
+  },
+  {
+   "claim": "Initially, the global network is empty.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/how-gnw-works.html",
+   "quote": "Initially, the global network is empty."
+  },
+  {
+   "claim": "You then register your existing transit gateways and define your on-premises resources in the global network.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/how-gnw-works.html",
+   "quote": "You then register your existing transit gateways and define your on-premises resources in the global network."
+  },
+  {
+   "claim": "If you want to create a core network within one of your global networks you'll use AWS Cloud WAN to create, manage, and monitor that core network.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html",
+   "quote": "If you want to create a core network within one of your global networks you'll use AWS Cloud WAN to create, manage, and monitor that core network."
+  },
+  {
+   "claim": "Site — Represents a physical on-premises location.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html",
+   "quote": "Site — Represents a physical on-premises location."
   }
  ],
  "faq/transit-gateway/objects/Multicast domain": [
@@ -51767,6 +52242,62 @@
    "claim": "Il faut activer le multicast à la création du hub : on ne peut pas l'ajouter après",
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-multicast-overview.html",
    "quote": "You must create a new transit gateway to support multicast."
+  }
+ ],
+ "faq/transit-gateway/objects/Network function attachment": [
+  {
+   "claim": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer."
+  },
+  {
+   "claim": "This eliminates the need to create and manage inspection VPCs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "This eliminates the need to create and manage inspection VPCs."
+  },
+  {
+   "claim": "With a firewall attachment, AWS automatically provisions and manages all the necessary resources behind the scenes.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "With a firewall attachment, AWS automatically provisions and manages all the necessary resources behind the scenes."
+  },
+  {
+   "claim": "Specify the Gateway Load Balancer VPC endpoint service that fronts the firewall deployment.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Specify the Gateway Load Balancer VPC endpoint service that fronts the firewall deployment."
+  },
+  {
+   "claim": "Use this attachment type for firewall appliances that you deploy or for a firewall-as-a-service (FWaaS) offering.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Use this attachment type for firewall appliances that you deploy or for a firewall-as-a-service (FWaaS) offering."
+  },
+  {
+   "claim": "Transit Gateway creates one Gateway Load Balancer endpoint in each Availability Zone you select.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Transit Gateway creates one Gateway Load Balancer endpoint in each Availability Zone you select."
+  },
+  {
+   "claim": "Network function attachments support transit gateway route table associations and static routes.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Network function attachments support transit gateway route table associations and static routes."
+  },
+  {
+   "claim": "A network function attachment does not support route propagation.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "A network function attachment does not support route propagation."
+  },
+  {
+   "claim": "With Network Firewall integration, you no longer need to create and manage inspection VPCs for your Network Firewall deployments.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "With Network Firewall integration, you no longer need to create and manage inspection VPCs for your Network Firewall deployments."
   }
  ],
  "faq/transit-gateway/objects/Network function group": [
@@ -51801,6 +52332,61 @@
    "quote": "all traffic destined to that network function group will be blackholed until you associate attachments to that group in appropriate Regions."
   }
  ],
+ "faq/transit-gateway/objects/Peering attachment": [
+  {
+   "claim": "Pour beaucoup de Régions, regarde Cloud WAN",
+   "url": "https://aws.amazon.com/cloud-wan/faqs/",
+   "quote": "Although you can create your own global network by interconnecting multiple Transit Gateways across Regions, Cloud WAN provides built-in automation, segmentation, and configuration management features designed specifically for building and operating global networks."
+  },
+  {
+   "claim": "To route traffic between the transit gateways, add a static route to the transit gateway route table that points to the transit gateway peering attachment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html",
+   "quote": "To route traffic between the transit gateways, add a static route to the transit gateway route table that points to the transit gateway peering attachment."
+  },
+  {
+   "claim": "For transit gateway peering attachments, only static routes are supported.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "For transit gateway peering attachments, only static routes are supported."
+  },
+  {
+   "claim": "Transit gateway peering attachments support static routing only.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "Transit gateway peering attachments support static routing only."
+  },
+  {
+   "claim": "Therefore traffic is encrypted using AES-256 encryption at the virtual network layer as it travels between Regions.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html",
+   "quote": "Therefore traffic is encrypted using AES-256 encryption at the virtual network layer as it travels between Regions."
+  },
+  {
+   "claim": "Inter-Region gateway peering uses the same network infrastructure as VPC peering.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html",
+   "quote": "Inter-Region gateway peering uses the same network infrastructure as VPC peering."
+  },
+  {
+   "claim": "With Transit Gateway peering, customers can peer their Transit Gateway instances within same or multiple Regions and route traffic between them.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/transit-gateway.html",
+   "quote": "With Transit Gateway peering, customers can peer their Transit Gateway instances within same or multiple Regions and route traffic between them."
+  },
+  {
+   "claim": "Multipath resilience is a cross-Region feature for transit gateway peering attachments.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/enable-multipath-resilience-tgw.html",
+   "quote": "Multipath resilience is a cross-Region feature for transit gateway peering attachments."
+  },
+  {
+   "claim": "When you enable multipath resilience, we replicate each packet across multiple paths on the AWS global network and de-duplicate the copies at the destination Region.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/enable-multipath-resilience-tgw.html",
+   "quote": "When you enable multipath resilience, we replicate each packet across multiple paths on the AWS global network and de-duplicate the copies at the destination Region."
+  }
+ ],
  "faq/transit-gateway/objects/Prefix list reference": [
   {
    "claim": "Une route qui vise une liste de plages tenue à un seul endroit",
@@ -51820,112 +52406,281 @@
  ],
  "faq/transit-gateway/objects/Propagation": [
   {
-   "claim": "Pour un VPC, ses plages d'adresses",
+   "claim": "For a VPC attachment, the CIDR blocks of the VPC are propagated to the transit gateway route table.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "For a VPC attachment, the CIDR blocks of the VPC are propagated to the transit gateway route table."
   },
   {
-   "claim": "Pour un VPN ou Direct Connect, les routes apprises par BGP",
+   "claim": "you can propagate the routes learned from the on-premises router through BGP to any of the transit gateway route tables.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "you can propagate the routes learned from the on-premises router through BGP to any of the transit gateway route tables."
   },
   {
-   "claim": "Un attachment peut propager vers plusieurs tables",
+   "claim": "An attachment can be propagated to multiple route tables.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html",
    "quote": "An attachment can be propagated to multiple route tables."
   },
   {
-   "claim": "Pas de propagation par un peering",
+   "claim": "Peering attachments between Transit Gateways do not support route propagation.",
+   "n": 4,
    "url": "https://aws.amazon.com/transit-gateway/faqs/",
    "quote": "Peering attachments between Transit Gateways do not support route propagation."
   },
   {
-   "claim": "À plage égale, la route statique passe avant la route propagée",
+   "claim": "When a static route and a propagated route have the same destination, the static route has the higher priority, so the propagated route is not included in the route table.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "When a static route and a propagated route have the same destination, the static route has the higher priority, so the propagated route is not included in the route table."
+  },
+  {
+   "claim": "An attachment can propagate its routes to one or more route tables.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "An attachment can propagate its routes to one or more route tables."
+  },
+  {
+   "claim": "When an attachment is propagated to a transit gateway route table, these routes are installed in the route table.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "When an attachment is propagated to a transit gateway route table, these routes are installed in the route table."
   }
  ],
  "faq/transit-gateway/objects/Route Analyzer": [
   {
-   "claim": "Vérifie le chemin entre deux attachments dans les tables du hub",
+   "claim": "Pour security groups et network ACL, prends Reachability Analyzer",
+   "url": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html",
+   "quote": "For example, paths can be blocked by configuration issues in a security group, network ACL, route table, or load balancer."
+  },
+  {
+   "claim": "Il suit aussi un peering",
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/example-route-analyzer.html",
+   "quote": "For example, the following results indicate that there is a forward path from transit gateway 1 to transit gateway 2, but no return path."
+  },
+  {
+   "claim": "The Route Analyzer analyzes routes in transit gateway route tables only.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
    "quote": "The Route Analyzer analyzes routes in transit gateway route tables only."
   },
   {
-   "claim": "Il ne regarde pas les tables des VPC",
+   "claim": "It does not analyze routes in VPC route tables or in your customer gateway devices.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
    "quote": "It does not analyze routes in VPC route tables or in your customer gateway devices."
   },
   {
-   "claim": "ni les security groups, ni les network ACL",
+   "claim": "The Route Analyzer does not analyze security group rules or network ACL rules.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
    "quote": "The Route Analyzer does not analyze security group rules or network ACL rules."
   },
   {
-   "claim": "aller et retour",
+   "claim": "The Route Analyzer only returns information for the return path if it can successfully return information for the forward path.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
    "quote": "The Route Analyzer only returns information for the return path if it can successfully return information for the forward path."
   },
   {
-   "claim": "Pour un chemin complet entre deux ressources, prends Reachability Analyzer",
+   "claim": "When the destination is reachable, Reachability Analyzer produces hop-by-hop details of the virtual network path between the source and the destination.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html",
    "quote": "When the destination is reachable, Reachability Analyzer produces hop-by-hop details of the virtual network path between the source and the destination."
+  },
+  {
+   "claim": "You can also analyze the return path for traffic from the specified destination back to the source.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
+   "quote": "You can also analyze the return path for traffic from the specified destination back to the source."
+  },
+  {
+   "claim": "Route Analyzer does not work with intra-Region peering.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
+   "quote": "Route Analyzer does not work with intra-Region peering."
+  },
+  {
+   "claim": "Through AWS Network Manager, Route Analyzer analyzes the routing path between a specified source and destination, and returns information about the connectivity between components.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html",
+   "quote": "Through AWS Network Manager, Route Analyzer analyzes the routing path between a specified source and destination, and returns information about the connectivity between components."
+  }
+ ],
+ "faq/transit-gateway/objects/SSE connect attachment": [
+  {
+   "claim": "Network function attachment relie un Network Firewall ou un GWLB",
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "AWS Transit Gateway supports network function attachments for AWS Network Firewall and Gateway Load Balancer."
+  },
+  {
+   "claim": "A security service edge (SSE) provides access control and security inspection for traffic between your users, your network, and public and SaaS applications.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "A security service edge (SSE) provides access control and security inspection for traffic between your users, your network, and public and SaaS applications."
+  },
+  {
+   "claim": "Amazon VPC SSE connect connects your network to an SSE that your SSE provider manages, so you don't need to deploy or manage inspection infrastructure in your VPCs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "Amazon VPC SSE connect connects your network to an SSE that your SSE provider manages, so you don't need to deploy or manage inspection infrastructure in your VPCs."
+  },
+  {
+   "claim": "An SSE connect attachment connects your transit gateway to SSE connect, and your transit gateway sends traffic to the SSE through the attachment.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "An SSE connect attachment connects your transit gateway to SSE connect, and your transit gateway sends traffic to the SSE through the attachment."
+  },
+  {
+   "claim": "You don't create an SSE connect attachment from your transit gateway.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "You don't create an SSE connect attachment from your transit gateway."
+  },
+  {
+   "claim": "The SSE connect owner creates the attachment from the SSE connect (see Create a transit gateway SSE connect attachment), and the attachment then appears on your transit gateway like other attachments:",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "The SSE connect owner creates the attachment from the SSE connect (see Create a transit gateway SSE connect attachment), and the attachment then appears on your transit gateway like other attachments:"
+  },
+  {
+   "claim": "If different accounts own them, the transit gateway owner must accept the attachment before traffic can flow.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "If different accounts own them, the transit gateway owner must accept the attachment before traffic can flow."
+  },
+  {
+   "claim": "When the provider-managed SSE is ready, the attachment propagates the default routes 0.0.0.0/0 and ::/0 into the route table.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "When the provider-managed SSE is ready, the attachment propagates the default routes 0.0.0.0/0 and ::/0 into the route table."
+  },
+  {
+   "claim": "You can create a network function attachment to connect your transit gateway directly to AWS Network Firewall.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "You can create a network function attachment to connect your transit gateway directly to AWS Network Firewall."
+  },
+  {
+   "claim": "After the attachment is available, associate it with a transit gateway route table and enable route propagation.",
+   "n": 11,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html",
+   "quote": "After the attachment is available, associate it with a transit gateway route table and enable route propagation."
   }
  ],
  "faq/transit-gateway/objects/Security group referencing": [
   {
-   "claim": "À activer sur le hub et sur les attachments",
+   "claim": "will only work if it has been enabled for both a transit gateway and its VPC attachments.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "will only work if it has been enabled for both a transit gateway and its VPC attachments."
   },
   {
-   "claim": "Règles entrantes seulement",
+   "claim": "You can cross-reference security groups in inbound rules only.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "You can cross-reference security groups in inbound rules only."
   },
   {
-   "claim": "Pas à travers un peering, entre VPC d'un même hub",
+   "claim": "Security group referencing is not supported across transit gateway peering connections. Both VPCs must be attached to the same transit gateway.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "Security group referencing is not supported across transit gateway peering connections. Both VPCs must be attached to the same transit gateway."
+  },
+  {
+   "claim": "You can use this feature to simplify security group management and control of instance-to-instance traffic across VPCs that are attached to the same transit gateway.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+   "quote": "You can use this feature to simplify security group management and control of instance-to-instance traffic across VPCs that are attached to the same transit gateway."
+  },
+  {
+   "claim": "Outbound security rules do not support security group referencing.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+   "quote": "Outbound security rules do not support security group referencing."
+  },
+  {
+   "claim": "Both VPCs must be attached to the same transit gateway.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+   "quote": "Both VPCs must be attached to the same transit gateway."
   }
  ],
  "faq/transit-gateway/objects/Segment": [
   {
-   "claim": "Un domaine de routage isolé dans Cloud WAN",
+   "claim": "Segments are dedicated routing domains, which means that by default, only attachments within the same segment can communicate.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "Segments are dedicated routing domains, which means that by default, only attachments within the same segment can communicate."
   },
   {
-   "claim": "sauf si la politique partage leurs routes",
+   "claim": "You can define segment actions that share routes across segments in the core network policy.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "You can define segment actions that share routes across segments in the core network policy."
   },
   {
-   "claim": "Tu peux aussi isoler les attachments à l'intérieur d'un segment",
+   "claim": "Optionally, resources in the same segment can be isolated from each other, with access only to shared services.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "Optionally, resources in the same segment can be isolated from each other, with access only to shared services."
   },
   {
-   "claim": "une simple étiquette sur le VPC suffit à le ranger",
+   "claim": "Those tags are then associated with the applicable segment.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
    "quote": "Those tags are then associated with the applicable segment."
+  },
+  {
+   "claim": "Instead of manually associating a segment to each attachment, attachments are tagged.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "Instead of manually associating a segment to each attachment, attachments are tagged."
+  },
+  {
+   "claim": "Those tags are then associated with the applicable segment.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "Those tags are then associated with the applicable segment."
+  },
+  {
+   "claim": "Using network segments, you can divide your global network into separate isolated networks.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html",
+   "quote": "Using network segments, you can divide your global network into separate isolated networks."
   }
  ],
  "faq/transit-gateway/objects/Static route": [
   {
-   "claim": "Une route écrite à la main, obligatoire vers un peering attachment",
+   "claim": "For transit gateway peering attachments, only static routes are supported.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "For transit gateway peering attachments, only static routes are supported."
   },
   {
-   "claim": "envoyer 0.0.0.0/0 vers un VPC central qui porte la NAT gateway",
+   "claim": "You add a static route in RT1 pointing all traffic to egress VPC.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-for-centralized-egress.html",
    "quote": "You add a static route in RT1 pointing all traffic to egress VPC."
   },
   {
-   "claim": "Elle l'emporte sur une route propagée de même plage",
+   "claim": "When a static route and a propagated route have the same destination, the static route has the higher priority, so the propagated route is not included in the route table.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
    "quote": "When a static route and a propagated route have the same destination, the static route has the higher priority, so the propagated route is not included in the route table."
+  },
+  {
+   "claim": "Network function attachments support transit gateway route table associations and static routes.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "Network function attachments support transit gateway route table associations and static routes."
+  },
+  {
+   "claim": "A network function attachment does not support route propagation.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html",
+   "quote": "A network function attachment does not support route propagation."
   }
  ],
  "faq/transit-gateway/objects/Transit Gateway ASN": [
@@ -51950,6 +52705,44 @@
    "quote": "You must first delete all transit gateway attachments configured prior to modifying the ASN on the transit gateway."
   }
  ],
+ "faq/transit-gateway/objects/Transit Gateway CIDR block": [
+  {
+   "claim": "You can optionally associate one or more IPv4 or IPv6 CIDR blocks with your transit gateway.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "You can optionally associate one or more IPv4 or IPv6 CIDR blocks with your transit gateway."
+  },
+  {
+   "claim": "You specify an IP address from the CIDR block when you establish a Transit Gateway Connect peer for a Transit Gateway Connect attachment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "You specify an IP address from the CIDR block when you establish a Transit Gateway Connect peer for a Transit Gateway Connect attachment."
+  },
+  {
+   "claim": "Transit gateway CIDR blocks are used if you are configuring Connect (GRE) attachments, PrivateIP VPNs, or Client VPN attachments.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "Transit gateway CIDR blocks are used if you are configuring Connect (GRE) attachments, PrivateIP VPNs, or Client VPN attachments."
+  },
+  {
+   "claim": "Transit Gateway assigns IPs for the Tunnel endpoints (GRE/PrivateIP VPN) and Client VPN attachments from this range.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "Transit Gateway assigns IPs for the Tunnel endpoints (GRE/PrivateIP VPN) and Client VPN attachments from this range."
+  },
+  {
+   "claim": "You can specify a size /24 CIDR block or larger (for example, /23 or /22) for IPv4, or a size /64 CIDR block or larger (for example, /63 or /62) for IPv6.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "You can specify a size /24 CIDR block or larger (for example, /23 or /22) for IPv4, or a size /64 CIDR block or larger (for example, /63 or /62) for IPv6."
+  },
+  {
+   "claim": "You can associate any public or private IP address range, except for addresses in the 169.254.0.0/16 range, and ranges that overlap with addresses for your VPC attachments and on-premises networks.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "You can associate any public or private IP address range, except for addresses in the 169.254.0.0/16 range, and ranges that overlap with addresses for your VPC attachments and on-premises networks."
+  }
+ ],
  "faq/transit-gateway/objects/Transit Gateway Flow Logs": [
   {
    "claim": "Les journaux des flux qui traversent le hub",
@@ -51972,21 +52765,110 @@
    "quote": "The Transit Gateway Flow Logs feature forms the basis on which an estimate of how much network traffic can be allocated to each account will be done."
   }
  ],
+ "faq/transit-gateway/objects/Transit Gateway policy table": [
+  {
+   "claim": "With PBR, forwarding decisions can be based on a combination of packet attributes including source and destination IP addresses, source and destination ports, and protocol rather than destination IP address alone.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html",
+   "quote": "With PBR, forwarding decisions can be based on a combination of packet attributes including source and destination IP addresses, source and destination ports, and protocol rather than destination IP address alone."
+  },
+  {
+   "claim": "Steer traffic selectively to security appliances or inspection services based on source, port, or protocol.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html",
+   "quote": "Steer traffic selectively to security appliances or inspection services based on source, port, or protocol."
+  },
+  {
+   "claim": "PBR is configured through policy tables, which are ordered lists of rules that classify traffic and direct matching packets to a specified transit gateway route table.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html",
+   "quote": "PBR is configured through policy tables, which are ordered lists of rules that classify traffic and direct matching packets to a specified transit gateway route table."
+  },
+  {
+   "claim": "A policy table replaces the standard route table on an attachment.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html",
+   "quote": "A policy table replaces the standard route table on an attachment."
+  },
+  {
+   "claim": "An attachment can be associated with either a policy table or a route table, but not both.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html",
+   "quote": "An attachment can be associated with either a policy table or a route table, but not both."
+  },
+  {
+   "claim": "The first rule that matches the incoming traffic is applied.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables-concepts.html",
+   "quote": "The first rule that matches the incoming traffic is applied."
+  },
+  {
+   "claim": "Because traffic is dropped if no rule matches, add a default rule at a high rule number if you want unmatched traffic to reach a route table rather than be silently dropped.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables-concepts.html",
+   "quote": "Because traffic is dropped if no rule matches, add a default rule at a high rule number if you want unmatched traffic to reach a route table rather than be silently dropped."
+  },
+  {
+   "claim": "Peering connections between Cloud WAN and transit gateways support dynamic routing with automatic exchange of routes using BGP.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-peerings.html",
+   "quote": "Peering connections between Cloud WAN and transit gateways support dynamic routing with automatic exchange of routes using BGP."
+  },
+  {
+   "claim": "You first need to create the peering connection and associate a policy table to the transit gateway peering attachment.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-peerings.html",
+   "quote": "You first need to create the peering connection and associate a policy table to the transit gateway peering attachment."
+  },
+  {
+   "claim": "Transit gateway peering attachments support static routing only.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "Transit gateway peering attachments support static routing only."
+  }
+ ],
  "faq/transit-gateway/objects/Transit Gateway route table": [
   {
-   "claim": "Elle décide vers quel attachment part le trafic",
+   "claim": "A route table includes dynamic and static routes that decide the next hop based on the destination IP address of the packet.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
    "quote": "A route table includes dynamic and static routes that decide the next hop based on the destination IP address of the packet."
   },
   {
-   "claim": "Plusieurs tables de routage servent à isoler",
+   "claim": "You can segment your network by creating multiple route tables in an AWS Transit Gateway and associate Amazon VPCs and VPNs to them.",
+   "n": 2,
    "url": "https://aws.amazon.com/transit-gateway/faqs/",
    "quote": "You can segment your network by creating multiple route tables in an AWS Transit Gateway and associate Amazon VPCs and VPNs to them."
   },
   {
-   "claim": "La table du sous-réseau doit aussi envoyer le trafic vers le hub",
+   "claim": "With a VPC, you must create static routes to send traffic to the transit gateway.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
    "quote": "With a VPC, you must create static routes to send traffic to the transit gateway."
+  },
+  {
+   "claim": "This enables you to segment your network.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "This enables you to segment your network."
+  },
+  {
+   "claim": "For example, you can associate development VPCs with one route table and production VPCs with a different route table.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+   "quote": "For example, you can associate development VPCs with one route table and production VPCs with a different route table."
+  },
+  {
+   "claim": "This enables you to isolate subsets of attachments.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "This enables you to isolate subsets of attachments."
+  },
+  {
+   "claim": "When you attach a VPC to a transit gateway, you must add a route to your subnet route table in order for traffic to route through the transit gateway.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "When you attach a VPC to a transit gateway, you must add a route to your subnet route table in order for traffic to route through the transit gateway."
   }
  ],
  "faq/transit-gateway/objects/Transit Gateway": [
@@ -52018,46 +52900,206 @@
  ],
  "faq/transit-gateway/objects/VPC attachment": [
   {
-   "claim": "Un sous-réseau par AZ",
+   "claim": "you must specify one subnet from each Availability Zone to be used by the transit gateway to route traffic.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "you must specify one subnet from each Availability Zone to be used by the transit gateway to route traffic."
   },
   {
-   "claim": "Une AZ sans sous-réseau d'attachment n'a pas d'accès au hub",
+   "claim": "any resources in Availability Zones where there is no transit gateway attachment cannot reach the transit gateway.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "any resources in Availability Zones where there is no transit gateway attachment cannot reach the transit gateway."
   },
   {
-   "claim": "VPC aux plages identiques ou qui se chevauchent : pas de communication",
+   "claim": "A transit gateway doesn't support routing between VPCs with identical CIDRs, or if a CIDR in a range overlaps a CIDR in an attached VPC.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "A transit gateway doesn't support routing between VPCs with identical CIDRs, or if a CIDR in a range overlaps a CIDR in an attached VPC."
   },
   {
-   "claim": "Appliance mode : même AZ pour l'aller et le retour",
+   "claim": "uses the same Availability Zone for that VPC attachment for the lifetime of the flow of traffic between a source and destination.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
    "quote": "uses the same Availability Zone for that VPC attachment for the lifetime of the flow of traffic between a source and destination."
+  },
+  {
+   "claim": "For a VPC attachment, the CIDR blocks of the VPC are propagated to the transit gateway route table.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "For a VPC attachment, the CIDR blocks of the VPC are propagated to the transit gateway route table."
+  },
+  {
+   "claim": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "1:1 NAT on AWS Transit Gateway provides static, stateless network address translation at the transit layer, delivered as a Regional private NAT gateway embedded directly in your transit gateway."
+  },
+  {
+   "claim": "This is the normal pattern when each overlapping network has its own NAT CIDR.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html",
+   "quote": "This is the normal pattern when each overlapping network has its own NAT CIDR."
+  },
+  {
+   "claim": "When you attach a VPC to a transit gateway, you must add a route to your subnet route table in order for traffic to route through the transit gateway.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "When you attach a VPC to a transit gateway, you must add a route to your subnet route table in order for traffic to route through the transit gateway."
   }
  ],
- "faq/transit-gateway/objects/VPN attachment": [
+ "faq/transit-gateway/objects/VPN Concentrator attachment": [
   {
-   "claim": "Une seule connexion VPN pour tous les VPC",
-   "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/scaling-vpn-throughput-using-aws-transit-gateway/",
-   "quote": "connect to any VPC attached to AWS Transit Gateway with a single VPN connection."
+   "claim": "Un VPN attachment classique ne porte qu'une connexion",
+   "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html",
+   "quote": "You can create a Site-to-Site VPN connection as an attachment on a transit gateway."
   },
   {
-   "claim": "Routage statique ou dynamique",
-   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html",
-   "quote": "Both dynamic and static routes are supported, as well as IPv4 and IPv6."
+   "claim": "VPN Concentrator is suitable for customers who need to connect 25+ remote sites to AWS, with each site needing low bandwidth (under 100 Mbps).",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "VPN Concentrator is suitable for customers who need to connect 25+ remote sites to AWS, with each site needing low bandwidth (under 100 Mbps)."
   },
   {
-   "claim": "Avec BGP et ECMP, le débit des tunnels s'ajoute",
+   "claim": "A VPN Concentrator appears as a single attachment on your transit gateway, but can host multiple Site-to-Site VPN connections.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "A VPN Concentrator appears as a single attachment on your transit gateway, but can host multiple Site-to-Site VPN connections."
+  },
+  {
+   "claim": "Traffic from all VPN connections on the Concentrator is routed through the same transit gateway attachment, allowing you to apply consistent routing policies and security rules across all connected sites.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "Traffic from all VPN connections on the Concentrator is routed through the same transit gateway attachment, allowing you to apply consistent routing policies and security rules across all connected sites."
+  },
+  {
+   "claim": "Scalable architecture: Connect up to 100 remote sites using a single Concentrator, with support for up to 5 Concentrators per transit gateway.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "Scalable architecture: Connect up to 100 remote sites using a single Concentrator, with support for up to 5 Concentrators per transit gateway."
+  },
+  {
+   "claim": "BGP routing only: VPN Concentrator supports BGP (dynamic) routing only.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "BGP routing only: VPN Concentrator supports BGP (dynamic) routing only."
+  },
+  {
+   "claim": "Performance considerations: Each VPN connection on a Concentrator is designed for a maximum of 100 Mbps bandwidth.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html",
+   "quote": "Performance considerations: Each VPN connection on a Concentrator is designed for a maximum of 100 Mbps bandwidth."
+  },
+  {
+   "claim": "VPN Concentrator - VPN Concentrator does not support ECMP.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html",
+   "quote": "VPN Concentrator - VPN Concentrator does not support ECMP."
+  },
+  {
+   "claim": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels.",
+   "n": 8,
    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html",
    "quote": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels."
   },
   {
-   "claim": "Une virtual private gateway ne fait pas d'ECMP ; il faut le routage dynamique et l'ECMP activé sur le hub",
+   "claim": "Currently, Site-to-Site VPN Concentrators support 5 Gbps aggregate bandwidth.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-concentrator.html",
+   "quote": "Currently, Site-to-Site VPN Concentrators support 5 Gbps aggregate bandwidth."
+  }
+ ],
+ "faq/transit-gateway/objects/VPN ECMP support": [
+  {
+   "claim": "If connections advertise the same CIDRs, the traffic is distributed equally between them.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "If connections advertise the same CIDRs, the traffic is distributed equally between them."
+  },
+  {
+   "claim": "To use ECMP, you must create a VPN connection that uses dynamic routing.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "To use ECMP, you must create a VPN connection that uses dynamic routing."
+  },
+  {
+   "claim": "VPN connections that use static routing do not support ECMP.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "VPN connections that use static routing do not support ECMP."
+  },
+  {
+   "claim": "Standard bandwidth: Up to 1.25 Gbps per tunnel (default)",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html",
+   "quote": "Standard bandwidth: Up to 1.25 Gbps per tunnel (default)"
+  },
+  {
+   "claim": "Large Bandwidth Tunnel (LBT): Up to 5 Gbps per tunnel",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html",
+   "quote": "Large Bandwidth Tunnel (LBT): Up to 5 Gbps per tunnel"
+  },
+  {
+   "claim": "Note that ECMP isn’t supported on VPN connections to Virtual Private Gateways (VGWs).",
+   "n": 6,
    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/aws-site-to-site-vpn-choosing-the-right-options-to-optimize-performance/",
    "quote": "Note that ECMP isn’t supported on VPN connections to Virtual Private Gateways (VGWs)."
+  },
+  {
+   "claim": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html",
+   "quote": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels."
+  }
+ ],
+ "faq/transit-gateway/objects/VPN attachment": [
+  {
+   "claim": "Mis en place en minutes, moins régulier",
+   "url": "https://aws.amazon.com/directconnect/faqs/",
+   "quote": "VPN Connections can be configured in minutes and are a good solution if you have an immediate need, have low to modest bandwidth requirements, and can tolerate the inherent variability of internet-based connectivity."
+  },
+  {
+   "claim": "connect to any VPC attached to AWS Transit Gateway with a single VPN connection.",
+   "n": 1,
+   "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/scaling-vpn-throughput-using-aws-transit-gateway/",
+   "quote": "connect to any VPC attached to AWS Transit Gateway with a single VPN connection."
+  },
+  {
+   "claim": "Both dynamic and static routes are supported, as well as IPv4 and IPv6.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html",
+   "quote": "Both dynamic and static routes are supported, as well as IPv4 and IPv6."
+  },
+  {
+   "claim": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-quotas.html",
+   "quote": "You can use equal-cost multipath routing (ECMP) to get higher VPN bandwidth by aggregating multiple VPN tunnels."
+  },
+  {
+   "claim": "Note that ECMP isn’t supported on VPN connections to Virtual Private Gateways (VGWs).",
+   "n": 4,
+   "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/aws-site-to-site-vpn-choosing-the-right-options-to-optimize-performance/",
+   "quote": "Note that ECMP isn’t supported on VPN connections to Virtual Private Gateways (VGWs)."
+  },
+  {
+   "claim": "Both dynamic and static routes are supported, as well as IPv4 and IPv6.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html",
+   "quote": "Both dynamic and static routes are supported, as well as IPv4 and IPv6."
+  },
+  {
+   "claim": "To use ECMP, you must create a VPN connection that uses dynamic routing.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/vpc/latest/tgw/create-tgw.html",
+   "quote": "To use ECMP, you must create a VPN connection that uses dynamic routing."
+  },
+  {
+   "claim": "This combination provides an IPsec-encrypted private connection that also reduces network costs, increases bandwidth throughput, and provides a more consistent network experience than internet-based VPN connections.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html",
+   "quote": "This combination provides an IPsec-encrypted private connection that also reduces network costs, increases bandwidth throughput, and provides a more consistent network experience than internet-based VPN connections."
   }
  ],
  "faq/vpc/architectures/Application web à trois niveaux": [

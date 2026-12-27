@@ -3708,7 +3708,6 @@
     ]
   },
   "transit-gateway": {
-    "intro": "Un carrefour qui relie des VPC et des sites, au lieu d'un lien par paire. Ses tables de routage décident qui parle à qui.",
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
     "aws_faqs": [
       {
@@ -3718,81 +3717,6 @@
       {
         "name": "Cloud WAN",
         "url": "https://aws.amazon.com/cloud-wan/faqs/"
-      }
-    ],
-    "architectures": [
-      {
-        "name": "Une seule sortie Internet",
-        "flow": [
-          "VPC privés",
-          "Transit Gateway",
-          "VPC de sortie",
-          "NAT gateway",
-          "Internet"
-        ],
-        "what": "Moins de NAT gateways à payer et un seul point à filtrer. En échange, Transit Gateway facture les données traitées.",
-        "doc": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-for-centralized-egress.html"
-      },
-      {
-        "name": "Inspection centrale",
-        "flow": [
-          "VPC applicatifs",
-          "Transit Gateway",
-          "Network Firewall",
-          "VPC de destination"
-        ],
-        "what": "Network Firewall se rattache directement au hub, comme un pare-feu tiers derrière un Gateway Load Balancer. Avec ton propre VPC d'inspection, active l'appliance mode.",
-        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
-      },
-      {
-        "name": "Réseau entre Régions",
-        "flow": [
-          "VPC",
-          "Transit Gateway Région A",
-          "Peering",
-          "Transit Gateway Région B",
-          "VPC"
-        ],
-        "what": "Le trafic reste sur le réseau AWS. Les routes de ce peering sont statiques : il faut les ajouter des deux côtés.",
-        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "5 000",
-        "what": "Les attachements par Transit Gateway, par défaut."
-      },
-      {
-        "value": "100 Gbit/s",
-        "what": "Le débit maximal d'un attachement VPC, par AZ et par sens."
-      },
-      {
-        "value": "10 000 routes",
-        "what": "Le total de toutes les tables de routage d'un Transit Gateway."
-      },
-      {
-        "value": "20",
-        "what": "Les tables de routage par Transit Gateway, par défaut."
-      },
-      {
-        "value": "5",
-        "what": "Les Transit Gateways par compte, par défaut. Un VPC peut en joindre 5 au plus."
-      },
-      {
-        "value": "50",
-        "what": "Les peerings par Transit Gateway, par défaut."
-      },
-      {
-        "value": "6",
-        "what": "Le maximum de Transit Gateways par Direct Connect gateway."
-      },
-      {
-        "value": "5 Gbit/s",
-        "what": "Le débit maximal d'un Connect peer, un tunnel GRE. 4 peers par attachement Connect."
-      },
-      {
-        "value": "200 préfixes",
-        "what": "Le quota annoncé par un Transit Gateway vers le site, sur une transit VIF."
       }
     ],
     "objects": [
@@ -3828,7 +3752,7 @@
         "group": "Transit Gateway",
         "name": "VPN ECMP support",
         "what": "Répartit le trafic sur plusieurs tunnels VPN dynamiques pour gagner en débit.",
-        "more": "Un tunnel VPN classique est limité à 1,25 Gbit/s. Avec ECMP, plusieurs tunnels annoncent les mêmes routes et le trafic se répartit entre eux. Deux conditions : le hub, car une virtual private gateway ne le fait pas, et le routage dynamique BGP. Piège : un seul flux reste limité au débit d'un tunnel.",
+        "more": "Un tunnel VPN est limité à 1,25 Gbit/s par défaut, et à 5 Gbit/s avec l'option Large Bandwidth. Avec ECMP, plusieurs tunnels annoncent les mêmes routes et le trafic se répartit entre eux. Deux conditions : le hub, car une virtual private gateway ne le fait pas, et le routage dynamique BGP. Avec des routes statiques, ECMP ne marche pas.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
       },
       {
@@ -3846,10 +3770,24 @@
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html"
       },
       {
+        "group": "Transit Gateway",
+        "name": "Encryption Support",
+        "what": "Impose le chiffrement du trafic entre les VPC reliés au hub. Il fonctionne avec les VPC Encryption Controls.",
+        "more": "Chaque VPC doit être en mode enforce, sans exclusion : tout le trafic entre eux passe alors par des liens chiffrés. Un VPC sans ce mode peut rester relié, mais le chiffrement n'est garanti que jusqu'à son attachment. Il faut l'activer toi-même sur le hub. Piège : il est incompatible avec le peering, Connect, network function, VPN Concentrator, Client VPN, le security group referencing et le multicast. À l'examen : « prouver et imposer le chiffrement en transit entre VPC, sans changer les applications ».",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-encryption-support.html"
+      },
+      {
+        "group": "Transit Gateway",
+        "name": "Flexible cost allocation",
+        "what": "Choisit quel compte paie les données traitées par le hub. Par défaut, c'est le compte de l'attachment source.",
+        "more": "Tu écris une metering policy, dont les règles attribuent le coût au compte source, au compte de destination ou au propriétaire du hub. Seul le propriétaire du hub peut la modifier. Piège : elle ne s'applique ni aux heures d'attachment, ni aux données traitées en multicast. À choisir quand l'équipe réseau veut refacturer le trafic aux équipes, ou au contraire tout payer.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html"
+      },
+      {
         "group": "Attachments",
         "name": "VPC attachment",
-        "what": "Raccorde un VPC, avec un sous-réseau par AZ utilisée. Ses plages peuvent se propager, à la différence d'un peering.",
-        "more": "Tu choisis un sous-réseau par AZ, et le Transit Gateway y place son point d'entrée. Une AZ oubliée n'a pas d'accès. Il faut aussi une route vers le Transit Gateway dans les tables du VPC. Deux VPC aux plages identiques ou qui se chevauchent ne peuvent pas communiquer. Pour un pare-feu à états, active l'appliance mode : l'aller et le retour passent par la même AZ.",
+        "what": "Raccorde un VPC, avec un sous-réseau par AZ utilisée. Ses plages d'adresses peuvent se propager toutes seules dans les tables du hub.",
+        "more": "Tu choisis un sous-réseau par AZ, et le Transit Gateway y place son point d'entrée. Une AZ oubliée n'a pas d'accès. Il faut aussi une route vers le Transit Gateway dans les tables du VPC. Deux VPC aux plages qui se chevauchent ne peuvent pas communiquer sans traduire leurs adresses, par exemple avec 1:1 NAT. Pour un pare-feu à états, active l'appliance mode : l'aller et le retour passent par la même AZ.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
       },
       {
@@ -3858,6 +3796,20 @@
         "what": "Raccorde un site par un VPN sur internet. Mis en place en minutes et chiffré, mais moins régulier que Direct Connect.",
         "more": "Il relie un site à tous tes VPC avec une seule connexion VPN, au lieu d'une par VPC. Le routage peut être statique ou dynamique. Avec BGP et ECMP activé sur le Transit Gateway, plusieurs tunnels se partagent le trafic et leur débit s'ajoute, ce qu'un Virtual Private Gateway ne permet pas. À l'examen : « augmenter le débit du VPN » appelle Transit Gateway avec ECMP.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-attachments.html"
+      },
+      {
+        "group": "Attachments",
+        "name": "VPN Concentrator attachment",
+        "what": "Raccorde beaucoup de petits sites par VPN avec un seul attachment. Un VPN attachment classique ne porte qu'une connexion.",
+        "more": "Fait pour plus de 25 sites à faible débit, comme des magasins : 100 sites au plus par Concentrator, à 100 Mbit/s au plus chacun et 5 Gbit/s au total. Tous les sites suivent la même table de routage du hub. Il exige BGP et n'accepte pas ECMP. Pour un site qui demande plus de débit, garde un VPN attachment avec ECMP, ou Direct Connect.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpn-concentrator-attachments.html"
+      },
+      {
+        "group": "Attachments",
+        "name": "Client VPN attachment",
+        "what": "Relie au hub les utilisateurs distants d'un Client VPN. VPN attachment, lui, relie un site entier.",
+        "more": "Les personnes connectées joignent alors les VPC et les sites reliés au hub. L'attachment se crée tout seul quand tu associes l'endpoint Client VPN au hub. Côté hub, il faut un CIDR block et la propagation active pour cet attachment. Côté Client VPN, il faut une route et une règle d'autorisation vers chaque réseau. Chaque VPC a aussi besoin d'une route de retour. Un autre compte peut le créer si le hub lui est partagé.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-client-vpn-attachments.html"
       },
       {
         "group": "Attachments",
@@ -3870,7 +3822,7 @@
         "group": "Attachments",
         "name": "Peering attachment",
         "what": "Relie deux Transit Gateways, souvent de deux Régions. Il exige des routes écrites à la main : rien ne s'y propage.",
-        "more": "Il relie deux hubs, souvent dans deux Régions, et le trafic est chiffré sur le réseau d'AWS. Il n'échange pas de routes : écris-les à la main des deux côtés. Il n'est pas transitif entre trois hubs. Si tu as beaucoup de Régions à relier avec un routage dynamique, regarde Cloud WAN.",
+        "more": "Il relie deux hubs, de la même Région ou de deux Régions. Entre Régions, le trafic est chiffré et reste sur le réseau d'AWS. Écris une route statique de chaque côté : sans elle, rien ne passe. L'option multipath resilience envoie chaque paquet par plusieurs chemins entre deux Régions. Pour beaucoup de Régions avec un routage dynamique, regarde Cloud WAN.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
       },
       {
@@ -3890,9 +3842,16 @@
       {
         "group": "Attachments",
         "name": "Network function attachment",
-        "what": "Relie directement un Network Firewall ou un Gateway Load Balancer au hub.",
-        "more": "Avant, il fallait un VPC d'inspection avec ses sous-réseaux, ses routes et l'appliance mode. Ici, avec Network Firewall, il n'y a plus de VPC à gérer ; avec un Gateway Load Balancer, tu gardes celui des appliances. AWS garde l'aller et le retour au même endroit. Tu n'as plus qu'à router le trafic vers cet attachment. À choisir pour une inspection centrale avec peu d'effort.",
+        "what": "Relie directement un Network Firewall ou un Gateway Load Balancer au hub, sans construire les routes d'un VPC d'inspection.",
+        "more": "Avec Network Firewall, il n'y a plus de VPC d'inspection à créer : AWS gère les ressources. Avec un Gateway Load Balancer, l'attachment sert à tes propres appliances ou à un pare-feu vendu comme un service. Rien ne se propage : écris une route statique vers cet attachment. À choisir pour une inspection centrale avec peu d'effort.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
+      },
+      {
+        "group": "Attachments",
+        "name": "SSE connect attachment",
+        "what": "Envoie le trafic vers un service de sécurité externe (SSE) géré par un fournisseur. Network function attachment, lui, relie un Network Firewall ou un GWLB.",
+        "more": "Un SSE contrôle l'accès et inspecte le trafic entre les utilisateurs, ton réseau, internet et les applications SaaS. Tu n'as rien à déployer dans tes VPC. L'attachment se crée depuis SSE connect, pas depuis le hub. Associe-le ensuite à une table et active la propagation : il y ajoute la route par défaut. Si les comptes sont différents, le propriétaire du hub doit l'accepter.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-sse-connect.html"
       },
       {
         "group": "Attachments",
@@ -3940,14 +3899,14 @@
         "group": "Routage",
         "name": "Static route",
         "what": "Une route écrite à la main, obligatoire vers un peering. À plage égale, elle passe avant une route propagée.",
-        "more": "Autre usage courant : envoyer 0.0.0.0/0 vers un VPC central qui porte la NAT gateway ou le pare-feu. Elle l'emporte sur une route propagée de même plage. Elle ne suit pas les changements : si l'attachment disparaît, elle devient un trou noir. Garde les routes dynamiques là où c'est possible.",
+        "more": "Usage courant : envoyer 0.0.0.0/0 vers un VPC central qui porte la NAT gateway ou le pare-feu. Elle l'emporte sur une route propagée de même plage. Elle est aussi obligatoire vers un network function attachment, qui ne propage rien. Elle ne suit pas les changements : garde les routes dynamiques là où c'est possible.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html"
       },
       {
         "group": "Routage",
         "name": "Blackhole route",
         "what": "Une route qui jette le trafic au lieu de l'envoyer. Elle interdit un chemin précis entre deux réseaux du hub.",
-        "more": "Cas type : une route par défaut mène au VPC de sortie, mais ce VPC pourrait renvoyer le trafic vers un autre VPC. Une route blackhole sur les plages internes ferme ce détour. Elle sert aussi à couper vite un réseau compromis. Comme toujours, la route la plus précise gagne : elle peut donc viser une seule plage.",
+        "more": "Cas type : une route par défaut mène au VPC de sortie, mais ce VPC pourrait renvoyer le trafic vers un autre VPC. Une route blackhole sur les plages internes ferme ce détour. Comme toujours, la route la plus précise gagne : elle peut donc viser une seule plage et laisser passer le reste.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html"
       },
       {
@@ -3963,6 +3922,13 @@
         "what": "Il garde l'aller et le retour d'une connexion dans la même AZ, pour un pare-feu.",
         "more": "Un pare-feu avec état doit voir les deux sens d'une connexion. Sans ce mode, le retour peut passer par une autre AZ, donc par une autre appliance, qui le jette. Active-le sur l'attachment du VPC d'inspection, pas sur ceux des applications. À l'examen : « connexions coupées au hasard à travers un pare-feu central ».",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+      },
+      {
+        "group": "Routage",
+        "name": "1:1 NAT",
+        "what": "Traduit une plage d'adresses en une autre dans le hub, pour relier des réseaux qui se chevauchent, sans NAT gateway à gérer.",
+        "more": "Tu écris une règle sur l'attachment : la plage d'origine et une plage de remplacement de même taille. La fin de l'adresse et les ports ne changent pas, et la règle vaut dans les deux sens. Si deux réseaux ont la même plage, donne à chacun sa plage de remplacement. Limites : IPv4 seulement, et pas sur un attachment en appliance mode. Une NAT gateway privée, elle, cache tout un réseau derrière ses adresses et ne laisse pas entrer de nouvelles connexions.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nat.html"
       },
       {
         "group": "Multicast et suivi",
@@ -3982,7 +3948,7 @@
         "group": "Multicast et suivi",
         "name": "Transit Gateway policy table",
         "what": "Choisit d'abord quelle table de routage lire, selon source, ports ou protocole. Une route table ne regarde que la destination.",
-        "more": "Sans elle, un attachment suit une seule table, selon la seule adresse de destination. Avec elle, tes règles envoient par exemple un protocole ou un port vers une autre table. Second usage : le peering entre un hub et Cloud WAN, où AWS gère les règles par segment du réseau global. Les routes s'échangent alors de façon dynamique, contrairement à un peering entre deux hubs.",
+        "more": "Elle remplace la table de routage sur un attachment : c'est l'une ou l'autre. Les règles sont lues dans l'ordre et la première qui correspond choisit la table. Exemple : envoyer un port précis vers la table du pare-feu. Piège : sans règle qui correspond, le trafic est jeté ; termine donc par une règle par défaut. Elle sert aussi au peering entre un hub et Cloud WAN, où les routes s'échangent seules.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-policy-tables.html"
       },
       {
@@ -4031,7 +3997,7 @@
         "group": "Network Manager et Cloud WAN",
         "name": "Route Analyzer",
         "what": "Vérifie le chemin entre deux attachments dans les tables du hub seulement. Pour security groups et network ACL, prends Reachability Analyzer.",
-        "more": "Il vient avec Network Manager. Tu donnes une source et une destination, il lit les tables du hub, aller et retour, y compris entre Régions. Il ne regarde ni les tables des VPC, ni les security groups, ni les network ACL. Pour un chemin complet entre deux ressources, prends Reachability Analyzer.",
+        "more": "Il vient avec Network Manager. Tu donnes une source et une destination, il lit les tables du hub, à l'aller et au retour. Il suit aussi un peering entre deux Régions, mais pas un peering dans la même Région. Il ne regarde ni les tables des VPC, ni les security groups, ni les network ACL. Pour un chemin complet entre deux ressources, prends Reachability Analyzer.",
         "doc": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html"
       }
     ],
@@ -4089,12 +4055,12 @@
       {
         "part": "assembler",
         "q": "Que faire si deux VPC ont les mêmes adresses ?",
-        "a": "Le Transit Gateway ne peut pas les router normalement. Expose le service par PrivateLink, ou change les adresses avec une NAT gateway privée."
+        "a": "Donne à chacun une plage de remplacement avec le 1:1 NAT du Transit Gateway. Pour exposer un seul service, PrivateLink suffit : les plages peuvent alors se chevaucher."
       },
       {
         "part": "comprendre",
         "q": "Quels types d'attachments existent ?",
-        "a": "VPC, VPN Site-to-Site, VPN Concentrator, Client VPN, Direct Connect gateway, peering avec un autre Transit Gateway, Connect pour le SD-WAN, et fonction réseau pour l'inspection."
+        "a": "VPC, VPN Site-to-Site, VPN Concentrator, Client VPN, Direct Connect gateway, peering, Connect pour le SD-WAN, fonction réseau pour l'inspection, et SSE connect pour un service de sécurité externe."
       },
       {
         "part": "retenir",
@@ -4151,7 +4117,83 @@
         "q": "Pourquoi les attachments sont-ils en attente ?",
         "a": "Ils viennent d'un autre compte. Accepte-les, ou active l'acceptation automatique pour les comptes de confiance."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "5 000",
+        "what": "Les attachements par Transit Gateway, par défaut."
+      },
+      {
+        "value": "100 Gbit/s",
+        "what": "Le débit maximal d'un attachement VPC, par AZ et par sens."
+      },
+      {
+        "value": "10 000 routes",
+        "what": "Le total de toutes les tables de routage d'un Transit Gateway."
+      },
+      {
+        "value": "20",
+        "what": "Les tables de routage par Transit Gateway, par défaut."
+      },
+      {
+        "value": "5",
+        "what": "Les Transit Gateways par compte, par défaut. Un VPC peut en joindre 5 au plus."
+      },
+      {
+        "value": "50",
+        "what": "Les peerings par Transit Gateway, par défaut."
+      },
+      {
+        "value": "6",
+        "what": "Le maximum de Transit Gateways par Direct Connect gateway."
+      },
+      {
+        "value": "5 Gbit/s",
+        "what": "Le débit maximal d'un Connect peer, un tunnel GRE. 4 peers par attachement Connect."
+      },
+      {
+        "value": "200 préfixes",
+        "what": "Le quota annoncé par un Transit Gateway vers le site, sur une transit VIF."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Une seule sortie Internet",
+        "flow": [
+          "VPC privés",
+          "Transit Gateway",
+          "VPC de sortie",
+          "NAT gateway",
+          "Internet"
+        ],
+        "what": "Moins de NAT gateways à payer et un seul point à filtrer. En échange, Transit Gateway facture les données traitées.",
+        "doc": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-for-centralized-egress.html"
+      },
+      {
+        "name": "Inspection centrale",
+        "flow": [
+          "VPC applicatifs",
+          "Transit Gateway",
+          "Network Firewall",
+          "VPC de destination"
+        ],
+        "what": "Network Firewall se rattache directement au hub, comme un pare-feu tiers derrière un Gateway Load Balancer. Avec ton propre VPC d'inspection, active l'appliance mode.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-nf-fw.html"
+      },
+      {
+        "name": "Réseau entre Régions",
+        "flow": [
+          "VPC",
+          "Transit Gateway Région A",
+          "Peering",
+          "Transit Gateway Région B",
+          "VPC"
+        ],
+        "what": "Le trafic reste sur le réseau AWS. Les routes de ce peering sont statiques : il faut les ajouter des deux côtés.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
+      }
+    ],
+    "intro": "Un carrefour qui relie des VPC et des sites, au lieu d'un lien par paire. Ses tables de routage décident qui parle à qui."
   },
   "hybride": {
     "intro": "Relier ton centre de données à AWS, ou faire venir AWS chez toi. Tout se joue entre débit, délai, résilience et chiffrement.",

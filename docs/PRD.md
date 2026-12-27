@@ -156,7 +156,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 | Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
 | Sujets | 31 | 18 |
 | Réponses de FAQ | 702 | 363 |
-| Ressources à connaître | 986 | 414 |
+| Ressources à connaître | 992 | 414 |
 | Chiffres à connaître | 267 | 99 |
 | Architectures de référence | 95 | 56 |
 
