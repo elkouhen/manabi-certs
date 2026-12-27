@@ -3313,7 +3313,6 @@
     ]
   },
   "cloudfront": {
-    "intro": "Servir le contenu près des utilisateurs et arrêter les attaques avant ton application. CloudFront met en cache, WAF filtre, Shield absorbe.",
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
     "aws_faqs": [
       {
@@ -3329,84 +3328,6 @@
         "url": "https://aws.amazon.com/shield/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Application dynamique protégée",
-        "flow": [
-          "Client",
-          "CloudFront et WAF",
-          "ALB",
-          "Application"
-        ],
-        "what": "WAF filtre au plus près du client. Un en-tête secret, vérifié par l'ALB, empêche de contourner CloudFront.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
-      },
-      {
-        "name": "Origine sans adresse publique",
-        "flow": [
-          "Client",
-          "CloudFront",
-          "VPC origin",
-          "ALB interne",
-          "ECS"
-        ],
-        "what": "L'ALB reste dans un sous-réseau privé : CloudFront devient la seule entrée, sans en-tête secret à gérer.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
-      },
-      {
-        "name": "Origine de secours",
-        "flow": [
-          "Client",
-          "CloudFront",
-          "Origin group",
-          "S3 principal, puis S3 répliqué"
-        ],
-        "what": "Si l'origine principale renvoie une erreur choisie, CloudFront demande à la seconde. Seulement pour GET, HEAD et OPTIONS.",
-        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "24 heures",
-        "what": "La durée de cache par défaut, sans règle de cache ni en-tête."
-      },
-      {
-        "value": "50 Go",
-        "what": "La taille maximale d'un fichier mis en cache."
-      },
-      {
-        "value": "30 secondes",
-        "what": "L'attente par défaut avant de passer à l'origine de secours : 3 essais de 10 secondes."
-      },
-      {
-        "value": "75",
-        "what": "Les cache behaviors par distribution, un quota que l'on peut relever."
-      },
-      {
-        "value": "1 000 par mois",
-        "what": "Les chemins d'invalidation gratuits."
-      },
-      {
-        "value": "10 Ko / 50 Mo",
-        "what": "La taille du code : CloudFront Functions, puis Lambda@Edge."
-      },
-      {
-        "value": "2",
-        "what": "Les adresses IP fixes données par Global Accelerator."
-      },
-      {
-        "value": "5 000 WCU",
-        "what": "La capacité maximale d'une web ACL WAF. Incluses dans le prix : 1 500, puis 2 500 dès février 2027."
-      },
-      {
-        "value": "5 minutes",
-        "what": "La fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes."
-      },
-      {
-        "value": "64 Ko",
-        "what": "Le corps de requête inspecté au plus par WAF pour CloudFront ; 16 Ko par défaut."
-      }
-    ],
     "objects": [
       {
         "group": "Distribution et cache",
@@ -3414,6 +3335,13 @@
         "what": "La configuration d'un site servi par CloudFront.",
         "more": "Elle réunit les origines, les règles par chemin, le certificat et WAF. Le certificat ACM doit être en us-east-1, quelle que soit la Région de l'application : c'est un piège fréquent. Un changement prend quelques minutes pour atteindre tous les points de présence. Le transfert d'une origine AWS vers CloudFront est gratuit.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.html"
+      },
+      {
+        "group": "Distribution et cache",
+        "name": "Multi-tenant distribution",
+        "what": "Un modèle commun à de nombreux sites clients : chacun a sa distribution tenant, avec son domaine. Une distribution standard sert un seul site.",
+        "more": "Un éditeur SaaS héberge des centaines de sites, un domaine par client. Il règle une fois le cache, la sécurité et les origines dans la distribution multi-tenant, puis crée un distribution tenant par client. Chaque tenant hérite de ces réglages et peut en changer certains. La distribution multi-tenant ne reçoit pas de trafic elle-même. Le certificat peut être commun ou propre au tenant. Une distribution multi-tenant n'accepte ni déploiement continu, ni price class, ni forfait flat-rate.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-config-options.html"
       },
       {
         "group": "Distribution et cache",
@@ -3447,7 +3375,7 @@
         "group": "Distribution et cache",
         "name": "Response headers policy",
         "what": "Agit sur la réponse au visiteur, comme HSTS ou CORS. L'origin request policy agit, elle, sur la demande à l'origine.",
-        "more": "Elle ajoute des en-têtes de sécurité (HSTS, X-Frame-Options), des en-têtes CORS ou les tiens, sans toucher à l'origine ni écrire de fonction. Elle peut aussi en retirer. AWS en fournit des toutes prêtes. Avant elle, il fallait régler l'origine ou écrire une fonction : à l'examen, préfère la solution sans code.",
+        "more": "La politique ajoute des en-têtes de sécurité (HSTS, X-Frame-Options), des en-têtes CORS ou les tiens, sans toucher à l'origine ni écrire de fonction. Elle peut aussi retirer des en-têtes de l'origine, sauf quelques-uns. AWS en fournit des toutes prêtes. À l'examen, préfère cette solution sans code à une CloudFront Function qui ferait la même chose.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/modifying-response-headers.html"
       },
       {
@@ -3468,7 +3396,7 @@
         "group": "Distribution et cache",
         "name": "Origin Shield",
         "what": "Une couche de cache de plus, en option et payante, dans une Région choisie. Le regional edge cache, lui, est inclus.",
-        "more": "Sans lui, chaque cache régional demande le fichier à l'origine. Avec lui, tous passent par une seule Région, et l'origine reçoit une seule demande. Choisis la Région la plus proche de l'origine. Il est utile pour des visiteurs du monde entier ou une origine fragile, par exemple qui prépare des vidéos à la volée. Il est payant à la requête.",
+        "more": "Sans lui, chaque cache régional demande le fichier à l'origine. Avec lui, tous passent par une seule Région, et l'origine reçoit bien moins de demandes, parfois une seule par fichier. Choisis la Région la plus proche de l'origine. Il est utile pour des visiteurs du monde entier ou une origine fragile, par exemple qui prépare des vidéos à la volée. Il est payant à la requête.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html"
       },
       {
@@ -3482,29 +3410,36 @@
         "group": "Distribution et cache",
         "name": "Continuous deployment policy",
         "what": "Envoie une part du trafic vers une distribution de test.",
-        "more": "Tu crées une distribution de staging avec la nouvelle configuration, puis tu y envoies les requêtes qui portent un en-tête, ou jusqu'à 15 % du trafic. Si tout va bien, tu la promeus en production. Cela évite d'essayer un changement de cache ou d'origine sur tous les visiteurs. Le nom de domaine ne change pas.",
+        "more": "Tu crées une distribution de staging avec la nouvelle configuration. La politique y envoie les requêtes qui portent un en-tête choisi, ou jusqu'à 15 % du trafic. Si tout va bien, tu promeus la nouvelle configuration vers la distribution principale. Cela évite d'essayer un changement de cache ou d'origine sur tous les visiteurs. Les deux distributions ne partagent pas leur cache.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/continuous-deployment.html"
       },
       {
         "group": "Distribution et cache",
         "name": "Price class",
         "what": "Le choix des zones du monde servies : moins de zones, moins cher, mais plus loin de certains visiteurs.",
-        "more": "Par défaut, CloudFront utilise tous ses emplacements, pour la meilleure vitesse partout. Une classe réduite écarte les zones les plus chères. Leurs visiteurs voient toujours le site, servi d'un emplacement plus lointain. À ne pas confondre avec geo restriction, qui bloque des pays. À l'examen : « clients en Europe et en Amérique du Nord, baisser le coût ».",
+        "more": "Par défaut, CloudFront utilise tous ses emplacements, pour la meilleure vitesse partout. Une classe réduite écarte les emplacements les plus chers. Les visiteurs de ces zones voient toujours le site, servi le plus souvent d'un emplacement plus lointain. À ne pas confondre avec geo restriction, qui bloque des pays. À l'examen : « clients en Europe et en Amérique du Nord, baisser le coût ».",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesGeneral.html"
+      },
+      {
+        "group": "Distribution et cache",
+        "name": "Flat-rate pricing plan",
+        "what": "Un forfait mensuel avec CDN, WAF et DNS, sans dépassement facturé. À l'usage, avec ou sans price class, la facture suit le trafic.",
+        "more": "Quatre niveaux : Free, Pro, Business et Premium, sans engagement d'un an. Une attaque ou un pic ne fait pas grimper le prix du forfait. Mais si l'usage dépasse longtemps le volume prévu, AWS peut ajuster la livraison du trafic : il faut alors changer de niveau. Sont exclus : les distributions multi-tenant, Shield Advanced, le déploiement continu et les logs en temps réel. Les appels Lambda@Edge restent facturés à l'usage. Le paiement à l'usage reste meilleur pour une configuration sur mesure ou de gros pics prévisibles.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html"
       },
       {
         "group": "Distribution et cache",
         "name": "Real-time access logs",
         "what": "Les requêtes des visiteurs arrivent en quelques secondes dans Kinesis Data Streams.",
-        "more": "Tu choisis les champs, la part des requêtes à garder et les chemins concernés. Firehose ou ton propre programme les lit ensuite, pour une alerte ou un tableau de bord. Les logs standard suffisent pour un audit ou une analyse du lendemain, sans flux Kinesis à payer. À l'examen, « réagir dans les secondes à une hausse d'erreurs » désigne les logs en temps réel.",
+        "more": "Tu choisis les champs, la part des requêtes à garder et les chemins concernés. Firehose ou ton propre programme les lit ensuite, pour une alerte ou un tableau de bord. CloudFront les facture, en plus du flux Kinesis. Les logs standard arrivent souvent dans l'heure, et suffisent pour un audit. À l'examen, « réagir dans les secondes à une hausse d'erreurs » désigne les logs en temps réel.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/real-time-logs.html"
       },
       {
         "group": "Distribution et cache",
         "name": "Amplify Hosting",
         "what": "Publie un site web depuis Git ou S3, avec HTTPS et CDN, sans distribution CloudFront à régler.",
-        "more": "Chaque envoi de code peut construire le site et en montrer un aperçu avant la mise en production. Amplify sert des pages statiques, et aussi des pages rendues par un serveur, comme avec Next.js. Choisis-le pour une équipe web qui veut aller vite. Garde S3 et CloudFront si tu veux régler toi-même le cache, les origines et les règles.",
-        "doc": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
+        "more": "Amplify reconnaît ton framework, construit le site et peut en montrer un aperçu avant la mise en production. Il sert des pages statiques, et aussi des pages rendues par un serveur, comme avec Next.js. Depuis S3, Amplify Hosting ne publie qu'un site statique. Choisis-le pour une équipe web qui veut aller vite. Garde S3 et CloudFront si tu veux régler toi-même le cache, les origines et les règles.",
+        "doc": "https://docs.aws.amazon.com/amplify/hosting/userguide/welcome.html"
       },
       {
         "group": "Accès au contenu",
@@ -3558,22 +3493,22 @@
       {
         "group": "Code au plus près",
         "name": "CloudFront Function",
-        "what": "Du JavaScript très court, sur la demande ou la réponse au visiteur, sans accès au réseau. Bien moins cher que Lambda@Edge.",
-        "more": "Du JavaScript en moins d'une milliseconde, sur la demande ou la réponse du visiteur. Parfait pour réécrire une URL, rediriger, vérifier un jeton simple. Elle coûte bien moins cher que Lambda@Edge. Elle ne lit pas le corps de la requête, et ne fait qu'un appel réseau par exécution, vers une origine de la même distribution. Pour des données variables, ajoute un KeyValueStore.",
+        "what": "Du JavaScript très court, sur la demande ou la réponse au visiteur, avec un seul appel réseau. Bien moins cher que Lambda@Edge.",
+        "more": "La fonction s'exécute en moins d'une milliseconde, à grande échelle. Parfaite pour réécrire une URL, rediriger ou vérifier un jeton simple. Elle ne lit pas le corps de la requête. Son seul appel réseau va vers une origine de la même distribution. Pour des données qui changent, ajoute un KeyValueStore. Pour plusieurs appels, une bibliothèque ou un calcul plus long, prends Lambda@Edge.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html"
       },
       {
         "group": "Code au plus près",
         "name": "Lambda@Edge",
-        "what": "Une vraie fonction Lambda, aussi exécutée côté origine, avec accès au réseau et au corps de la demande. Plus lente et plus chère qu'une CloudFront Function.",
-        "more": "Elle s'écrit en Node.js ou Python, se crée en us-east-1, puis est copiée partout. Quatre moments : demande et réponse, côté visiteur et côté origine. Côté origine, elle ne tourne que si le fichier n'est pas en cache, donc rarement. À choisir pour plusieurs appels réseau ou une destination hors de la distribution, un SDK, ou une image à redimensionner. Sinon, CloudFront Function est moins chère.",
+        "what": "Une vraie fonction Lambda, aussi exécutée côté origine, avec plusieurs appels réseau et le corps de la demande. Plus lente et plus chère qu'une CloudFront Function.",
+        "more": "La fonction s'écrit en Node.js ou Python, se crée en us-east-1, puis Lambda la copie dans le monde. Quatre moments possibles : demande et réponse, côté visiteur et côté origine. Côté origine, elle ne tourne pas si le fichier est déjà en cache, donc plus rarement. À choisir pour plusieurs appels réseau, un SDK, le corps de la demande ou une image à redimensionner.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html"
       },
       {
         "group": "Code au plus près",
         "name": "CloudFront KeyValueStore",
         "what": "Des données lues par une CloudFront Function, modifiables sans la redéployer.",
-        "more": "Il garde des couples clé-valeur copiés dans tous les points de présence : redirections, listes de pays, réglages A/B. Tu changes une valeur sans republier la fonction, et l'effet arrive en quelques secondes. Il contient 5 Mo au plus. Il ne sert pas à Lambda@Edge.",
+        "more": "Il garde des couples clé-valeur lus aux points de présence : redirections, listes de pays, réglages A/B. Tu changes une valeur sans republier la fonction, et l'effet arrive en quelques secondes. Un KeyValueStore contient 5 Mo au plus. Il est fait pour les CloudFront Functions, pas pour Lambda@Edge.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/kvs-with-functions.html"
       },
       {
@@ -3643,7 +3578,7 @@
         "group": "WAF et Shield",
         "name": "Shield Advanced protection",
         "what": "La version payante : équipe d'aide, alertes, remboursement des pics et WAF inclus. Shield Standard, gratuit, n'a rien de cela.",
-        "more": "Il coûte 3 000 dollars par mois pour l'organisation, avec un engagement d'un an. En échange : détection adaptée à ton application, équipe SRT, WAF inclus pour les ressources protégées, et crédit si une attaque a fait grimper la facture. À l'examen, « protection contre les coûts d'une attaque » ou « experts pendant l'attaque » le désigne.",
+        "more": "Il coûte 3 000 dollars par mois pour l'organisation, avec un engagement d'un an. En échange : détection adaptée à ton application, équipe SRT si tu as aussi un plan Support Business ou Enterprise, WAF inclus pour les ressources protégées, et crédit si une attaque a fait grimper la facture. À l'examen, « protection contre les coûts d'une attaque » ou « experts pendant l'attaque » le désigne.",
         "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary.html"
       },
       {
@@ -3688,7 +3623,7 @@
       {
         "part": "assembler",
         "q": "Comment publier une nouvelle version d'un fichier ?",
-        "a": "Change son nom, par exemple app.v2.js : c'est immédiat et sans frais d'invalidation. L'invalidation dépanne, mais devient payante au-delà d'un quota."
+        "a": "Change son nom, par exemple app.v2.js : pas d'attente ni de frais d'invalidation. L'invalidation dépanne : 1 000 chemins gratuits par mois et par compte, puis payante."
       },
       {
         "part": "assembler",
@@ -3775,7 +3710,86 @@
         "q": "Où publier un site web ?",
         "a": "Amplify Hosting : le plus rapide, depuis Git. S3 et CloudFront : pages statiques, réglages à la main. Lambda Web Functions : serveur Node.js ou Python. Conteneurs et ALB : application déjà en conteneur."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "24 heures",
+        "what": "La durée de cache par défaut, sans règle de cache ni en-tête."
+      },
+      {
+        "value": "50 Go",
+        "what": "La taille maximale d'un fichier mis en cache."
+      },
+      {
+        "value": "30 secondes",
+        "what": "L'attente par défaut avant de passer à l'origine de secours : 3 essais de 10 secondes."
+      },
+      {
+        "value": "75",
+        "what": "Les cache behaviors par distribution, un quota que l'on peut relever."
+      },
+      {
+        "value": "1 000 par mois",
+        "what": "Les chemins d'invalidation gratuits."
+      },
+      {
+        "value": "10 Ko / 50 Mo",
+        "what": "La taille du code : CloudFront Functions, puis Lambda@Edge."
+      },
+      {
+        "value": "2",
+        "what": "Les adresses IP fixes données par Global Accelerator."
+      },
+      {
+        "value": "5 000 WCU",
+        "what": "La capacité maximale d'une web ACL WAF. Incluses dans le prix : 1 500, puis 2 500 dès février 2027."
+      },
+      {
+        "value": "5 minutes",
+        "what": "La fenêtre par défaut d'une règle de débit WAF, de 1 à 10 minutes."
+      },
+      {
+        "value": "64 Ko",
+        "what": "Le corps de requête inspecté au plus par WAF pour CloudFront ; 16 Ko par défaut."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Application dynamique protégée",
+        "flow": [
+          "Client",
+          "CloudFront et WAF",
+          "ALB",
+          "Application"
+        ],
+        "what": "WAF filtre au plus près du client. Un en-tête secret, vérifié par l'ALB, empêche de contourner CloudFront.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
+      },
+      {
+        "name": "Origine sans adresse publique",
+        "flow": [
+          "Client",
+          "CloudFront",
+          "VPC origin",
+          "ALB interne",
+          "ECS"
+        ],
+        "what": "L'ALB reste dans un sous-réseau privé : CloudFront devient la seule entrée, sans en-tête secret à gérer.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
+      },
+      {
+        "name": "Origine de secours",
+        "flow": [
+          "Client",
+          "CloudFront",
+          "Origin group",
+          "S3 principal, puis S3 répliqué"
+        ],
+        "what": "Si l'origine principale renvoie une erreur choisie, CloudFront demande à la seconde. Seulement pour GET, HEAD et OPTIONS.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
+      }
+    ],
+    "intro": "Servir le contenu près des utilisateurs et arrêter les attaques avant ton application. CloudFront met en cache, WAF filtre, Shield absorbe."
   },
   "transit-gateway": {
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
@@ -12316,77 +12330,11 @@
     ]
   },
   "bedrock": {
-    "intro": "Utiliser des modèles d'IA par une API, sans les héberger. Le RAG leur donne tes documents, les Guardrails posent des limites.",
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "aws_faqs": [
       {
         "name": "Bedrock",
         "url": "https://aws.amazon.com/bedrock/faqs/"
-      }
-    ],
-    "architectures": [
-      {
-        "name": "Appel privé à un modèle",
-        "flow": [
-          "Application du VPC",
-          "Interface endpoint",
-          "Bedrock",
-          "Guardrails"
-        ],
-        "what": "Le trafic ne passe pas par Internet. L'endpoint policy limite les modèles et Guardrails filtre entrées et sorties.",
-        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
-      },
-      {
-        "name": "Assistant sur tes documents",
-        "flow": [
-          "S3",
-          "Bedrock Knowledge Bases",
-          "Base vectorielle",
-          "Modèle d'IA",
-          "Réponse avec sources"
-        ],
-        "what": "C'est le RAG géré. Il découpe, indexe et cherche pour toi. Resynchronise quand les documents changent.",
-        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
-      },
-      {
-        "name": "Gros volume sans urgence",
-        "flow": [
-          "S3",
-          "Batch inference Bedrock",
-          "S3"
-        ],
-        "what": "Des milliers de demandes en un seul travail, moins cher que l'appel immédiat. Lis les résultats dans S3.",
-        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "Environ 50 %",
-        "what": "L'économie du mode batch par rapport à la demande."
-      },
-      {
-        "value": "24 heures",
-        "what": "Le délai par défaut avant l'expiration d'un job batch, réglable jusqu'à 7 jours."
-      },
-      {
-        "value": "5 min, 30 min ou 1 h",
-        "what": "La durée du prompt caching, selon le modèle."
-      },
-      {
-        "value": "Environ 300 tokens",
-        "what": "La taille d'un morceau avec le découpage par défaut d'une knowledge base."
-      },
-      {
-        "value": "Environ 10 %",
-        "what": "L'économie du profil d'inférence Global par rapport au profil géographique."
-      },
-      {
-        "value": "4 niveaux",
-        "what": "Reserved, Priority, Standard et Flex : du plus garanti au plus économique."
-      },
-      {
-        "value": "0,7",
-        "what": "Un bon seuil de départ pour l'ancrage au contexte dans Guardrails (tier Standard)."
       }
     ],
     "objects": [
@@ -12408,49 +12356,56 @@
         "group": "Modèles et inférence",
         "name": "Application inference profile",
         "what": "Un profil que tu crées et étiquettes, pour séparer les coûts par application. Le profil système, lui, est fourni par AWS.",
-        "more": "Tu le crées toi-même, à partir d'un modèle (une Région) ou d'un profil fourni par AWS (plusieurs Régions). Tu y mets des étiquettes, par exemple l'équipe ou l'application, et le code appelle l'ARN du profil au lieu du modèle. Une fois les étiquettes activées pour la facturation, les coûts se lisent par application. C'est une réponse à « refacturer Bedrock par équipe dans un même compte », car un modèle de fondation, lui, ne s'étiquette pas. L'autre est d'étiqueter les rôles IAM qui appellent Bedrock.",
+        "more": "Tu le crées toi-même, à partir d'un modèle (une Région) ou d'un profil fourni par AWS (plusieurs Régions). Tu y mets des étiquettes, par exemple l'équipe ou l'application, et le code appelle l'ARN du profil au lieu du modèle. Une fois les étiquettes activées pour la facturation, les coûts à venir se lisent par application. C'est une réponse à « refacturer Bedrock par équipe dans un même compte ». Les autres : étiqueter les rôles IAM qui appellent Bedrock, ou utiliser un projet Bedrock par équipe.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html"
       },
       {
         "group": "Modèles et inférence",
+        "name": "Bedrock project",
+        "what": "Un espace par application ou par équipe : accès IAM et coûts séparés. Un application inference profile, lui, suit les coûts d'un seul modèle.",
+        "more": "Tu crées un projet « assistant client », tu l'étiquettes, et chaque appel le nomme. IAM dit qui peut appeler des modèles dans ce projet, et Cost Explorer montre son coût. Un projet accepte les modèles de base et les inference profiles entre Régions, mais ni le Provisioned Throughput, ni les modèles personnalisés ou importés. Un appel qui ne nomme aucun projet va dans le projet par défaut. Un projet appartient à une seule Région. Sur l'endpoint bedrock-runtime, les projets sont encore en préversion.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/projects.html"
+      },
+      {
+        "group": "Modèles et inférence",
         "name": "Provisioned Throughput",
-        "what": "Une capacité réservée à un modèle, payée à l'heure, même sans appel. Les service tiers, eux, se paient à l'appel.",
+        "what": "Une capacité réservée à un modèle, payée à l'heure, même sans appel. Les niveaux Priority, Standard et Flex, eux, se paient à l'usage.",
         "more": "On réserve des unités de modèle, sans engagement ou pour 1 ou 6 mois, avec un débit garanti. Il est souvent demandé pour un modèle personnalisé. Il se paie même sans appel : à éviter pour un trafic irrégulier. Pour un pic passager, essaie d'abord un inference profile entre Régions ou le niveau Priority.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Service tier",
-        "what": "Un choix à chaque appel : Priority, plus rapide, Standard, ou Flex, moins cher. Rien à réserver, à la différence de Provisioned Throughput.",
-        "more": "On le choisit à chaque appel, sans changer de modèle. Priority passe devant quand il y a du monde, pour un chat client. Flex coûte moins cher, mais peut attendre : bien pour un résumé ou une évaluation. Pour un très gros lot sans urgence, batch inference reste le plus simple.",
+        "what": "Un choix à chaque appel : Priority, plus rapide, Standard, ou Flex, moins cher. Ces trois niveaux ne se réservent pas, à la différence de Provisioned Throughput.",
+        "more": "On choisit le niveau à chaque appel, sans changer de modèle. Un quatrième niveau, Reserved, réserve de la capacité pour 1 ou 3 mois. Priority passe devant quand il y a du monde, pour un chat client. Flex coûte moins cher, mais peut attendre : bien pour un résumé ou une évaluation. Pour un très gros lot sans urgence, batch inference reste le plus simple.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Converse API",
         "what": "Une même API de conversation pour les modèles compatibles.",
-        "more": "Avec InvokeModel, chaque fournisseur a son format ; ici, changer de modèle revient à changer un identifiant. Elle gère les messages, les outils, les images et le guardrail. ConverseStream affiche la réponse au fil de l'eau. Le modèle ne se souvient de rien : tu renvoies l'historique à chaque appel.",
+        "more": "Avec InvokeModel, chaque fournisseur a son format ; avec Converse, changer de modèle revient surtout à changer un identifiant. L'API gère les messages, les outils, les images et le guardrail. ConverseStream affiche la réponse au fil de l'eau. Le modèle ne se souvient de rien : tu renvoies l'historique à chaque appel.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Tool use",
         "what": "Le modèle demande l'appel d'un outil ; en général, ton code l'exécute.",
-        "more": "Tu décris un outil, comme « chercher_commande », avec ses paramètres. Le modèle répond « appelle-le avec 42 », ton code le fait et renvoie le résultat. Le modèle n'a donc jamais tes droits. Vérifie toujours les paramètres reçus, comme une saisie d'utilisateur. Avec l'API Responses, Bedrock peut aussi exécuter l'outil lui-même. Pour héberger tout cela, vois AgentCore.",
+        "more": "Tu décris un outil, comme « chercher_commande », avec ses paramètres. Le modèle répond « appelle-le avec 42 », ton code l'exécute et renvoie le résultat. Le modèle n'exécute donc rien lui-même : ton code appelle l'outil, avec les droits IAM de ton application. Vérifie toujours les paramètres reçus, comme une saisie d'utilisateur. Avec l'API Responses, Bedrock peut aussi exécuter l'outil lui-même, par une fonction Lambda ou AgentCore Gateway, avec les droits IAM de ton application.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Prompt caching",
         "what": "Réutilise le début identique de plusieurs prompts : moins cher et plus rapide. Batch inference, lui, baisse le prix en différé.",
-        "more": "Un long document ou des consignes répétés à chaque question sont lus une fois, puis repris à un prix bien plus bas et plus vite. Place le contenu fixe au début et la question à la fin : un seul mot changé avant casse le cache. Il dure de 5 minutes à 1 heure selon le modèle, et chaque lecture relance le délai. Il y a une taille minimale selon le modèle.",
+        "more": "Un long document ou des consignes répétés à chaque question sont lus une fois, puis repris bien moins cher et plus vite. Place le contenu fixe au début et la question à la fin : un seul mot changé avant casse le cache. Selon le modèle, la mise en cache est automatique, sans garantie, ou tu marques toi-même la partie à garder. Le cache dure de 5 minutes à 1 heure selon le modèle, et chaque lecture relance le délai. Il y a une taille minimale.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
       },
       {
         "group": "Modèles et inférence",
         "name": "Batch inference",
         "what": "Un grand lot traité en différé, à prix réduit. Pour une réponse immédiate, garde un appel normal avec prompt caching.",
-        "more": "On dépose un fichier de demandes dans S3, et les réponses y reviennent plus tard, pour environ la moitié du prix. Idéal pour classer un million d'avis cette nuit. Il n'y a pas de réponse immédiate et pas de délai garanti à la minute. EventBridge prévient à la fin. Pour un chat, garde l'appel direct.",
+        "more": "On dépose un fichier de demandes dans S3, et les réponses y reviennent plus tard, pour environ la moitié du prix. Idéal pour classer un million d'avis sans urgence. La réponse n'est pas immédiate, et aucun délai n'est garanti : par défaut, un lot non terminé après 24 heures expire. EventBridge prévient à la fin. Pour un chat, garde l'appel direct.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
       },
       {
@@ -12478,14 +12433,14 @@
         "group": "RAG",
         "name": "Knowledge base",
         "what": "Le RAG géré : sources, découpage, recherche, citations.",
-        "more": "Le modèle répond à partir de tes documents et cite ses sources, sans entraînement : un document changé est pris au prochain passage. Base managée : AWS tient l'index, et AgenticRetrieveStream rédige la réponse. RetrieveAndGenerate ne marche pas avec une base managée. Retrieve rend seulement les passages. Une mauvaise réponse vient souvent du découpage ou de la recherche, pas du modèle : regarde d'abord les passages trouvés.",
+        "more": "Le modèle répond à partir de tes documents et cite ses sources, sans entraînement : un document changé est pris à la prochaine synchronisation. AWS conseille la base managée : il tient l'index, et AgenticRetrieveStream cherche et peut rédiger la réponse. RetrieveAndGenerate ne marche que sur une base que tu gères toi-même. Retrieve rend seulement les passages. Une mauvaise réponse vient souvent du découpage ou de la recherche, pas du modèle : regarde d'abord les passages trouvés.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
       },
       {
         "group": "RAG",
         "name": "Data source",
         "what": "L'origine des documents d'une base de connaissances.",
-        "more": "S3 est la plus courante ; il y a aussi Confluence, SharePoint, Salesforce ou un site web, à créer désormais sur une base managée. Il faut lancer une synchronisation : un fichier ajouté n'est pas visible tout seul. Planifie-la dans une base managée, ou déclenche-la par EventBridge et Lambda. Seuls les changements sont relus. Un fichier .metadata.json à côté du document sert ensuite à filtrer.",
+        "more": "S3 est la plus courante. Il y a aussi Confluence, SharePoint, Salesforce ou un site web, à créer désormais sur une base managée. Il faut lancer une synchronisation : un fichier ajouté n'est pas visible tout seul. Dans une base managée, tu peux la planifier ; sinon, lance-la toi-même, à la console ou par l'API. Seuls les changements sont relus. Un fichier .metadata.json à côté du document sert ensuite à filtrer.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-source-connectors.html"
       },
       {
@@ -12513,7 +12468,7 @@
         "group": "RAG",
         "name": "S3 vector index",
         "what": "Des vecteurs à faible coût, si quelques centaines de ms suffisent. Pour plus de vitesse, prends OpenSearch Serverless.",
-        "more": "Il vit dans un vector bucket et n'a pas de capacité à payer au repos : tu paies le stockage et les requêtes. Bien pour de grosses archives interrogées de temps en temps, ou un petit RAG. Il fait aussi la recherche par mots et hybride, mais seulement sur un index en mode ENHANCED. Pour un chat très sollicité, OpenSearch répond plus vite ; on peut combiner les deux.",
+        "more": "L'index vit dans un vector bucket et n'a pas de capacité à payer au repos : tu paies le stockage, les envois et les requêtes. Bien pour de grosses archives interrogées de temps en temps, ou un petit RAG. Il fait aussi la recherche par mots et hybride, mais seulement en mode ENHANCED, le mode par défaut des vector buckets récents. Pour un chat très sollicité, OpenSearch répond plus vite ; on peut combiner les deux.",
         "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html"
       },
       {
@@ -12546,6 +12501,13 @@
       },
       {
         "group": "Protection",
+        "name": "Bedrock API key",
+        "what": "Une clé pour appeler Bedrock sans signer les requêtes. En production, prends une clé courte durée ou, mieux, un rôle IAM.",
+        "more": "La clé courte durée vit 12 heures au plus, dans une seule Région, et reprend les droits de l'identité IAM qui l'a créée. La clé longue durée est liée à un utilisateur IAM : AWS la réserve aux essais. Une clé copiée dans le code peut fuiter, comme un mot de passe. Une clé Bedrock ne marche ni avec les API d'Agents, qui servent aussi à interroger une Knowledge Base, ni avec celles de Data Automation. CloudTrail garde la trace des appels. À l'examen, une application sur Lambda ou ECS appelle Bedrock avec son rôle IAM, sans aucune clé à garder.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html"
+      },
+      {
+        "group": "Protection",
         "name": "Denied topic",
         "what": "Refuse un sujet entier, décrit en langage naturel. Le filtre d'informations sensibles, lui, vise des données précises.",
         "more": "Une banque ne veut pas que son assistant donne des conseils de placement : on décrit le sujet en une phrase, avec quelques exemples. Il comprend le sens, pas seulement des mots. Une définition trop large bloque des questions normales : teste des deux côtés. Pour des mots précis, prends plutôt un word filter.",
@@ -12555,7 +12517,7 @@
         "group": "Protection",
         "name": "Sensitive information filter",
         "what": "Bloque ou masque des données personnelles, comme un numéro. Le denied topic, lui, refuse un sujet entier.",
-        "more": "Bloquer refuse tout le message ; masquer remplace le nom ou la carte par une étiquette et laisse passer le reste. Des types courants existent, et une expression régulière ajoute le tien. Il agit sur la conversation, pas sur les fichiers : pour nettoyer S3 avant le RAG, utilise Macie ou Comprehend.",
+        "more": "Bloquer refuse tout le message ; masquer remplace le nom ou la carte par une étiquette et laisse passer le reste. Des types courants existent, et une expression régulière ajoute le tien. Il agit sur la conversation, pas sur les fichiers : avant le RAG, Macie repère les données sensibles dans S3, et Comprehend produit une copie masquée des textes.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html"
       },
       {
@@ -12590,7 +12552,7 @@
         "group": "Travail et qualité",
         "name": "Prompt router",
         "what": "Choisit, pour chaque demande, le modèle le moins cher qui convient. Bedrock Flow, lui, enchaîne des étapes fixes.",
-        "more": "« Bonjour » n'a pas besoin du plus grand modèle. Le routeur estime la difficulté et choisit entre deux modèles d'une même famille : la facture baisse sans changer le code. On règle l'écart de qualité accepté. Si toutes tes demandes se ressemblent, choisis plutôt un seul petit modèle après un test.",
+        "more": "« Bonjour » n'a pas besoin du plus grand modèle. Le routeur prédit la qualité des réponses et choisit entre deux modèles d'une même famille. La facture peut baisser, mais chaque demande routée est facturée en plus, et le routeur n'est optimisé que pour l'anglais. On règle l'écart de qualité accepté. Si toutes tes demandes se ressemblent, choisis plutôt un seul petit modèle après un test.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html"
       },
       {
@@ -12724,9 +12686,75 @@
       {
         "part": "comprendre",
         "q": "À quoi sert la Converse API ?",
-        "a": "À parler à la plupart des modèles de conversation avec le même format, outils compris. Changer de modèle demande peu de code."
+        "a": "À parler avec le même format à tous les modèles de Bedrock qui acceptent des messages, outils compris. Changer de modèle demande peu de code."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "Environ 50 %",
+        "what": "L'économie du mode batch par rapport à la demande."
+      },
+      {
+        "value": "24 heures",
+        "what": "Le délai par défaut avant l'expiration d'un job batch, réglable jusqu'à 7 jours."
+      },
+      {
+        "value": "5 min, 30 min ou 1 h",
+        "what": "La durée du prompt caching, selon le modèle."
+      },
+      {
+        "value": "Environ 300 tokens",
+        "what": "La taille d'un morceau avec le découpage par défaut d'une knowledge base."
+      },
+      {
+        "value": "Environ 10 %",
+        "what": "L'économie du profil d'inférence Global par rapport au profil géographique."
+      },
+      {
+        "value": "4 niveaux",
+        "what": "Reserved, Priority, Standard et Flex : du plus garanti au plus économique."
+      },
+      {
+        "value": "0,7",
+        "what": "Un bon seuil de départ pour l'ancrage au contexte dans Guardrails (tier Standard)."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Appel privé à un modèle",
+        "flow": [
+          "Application du VPC",
+          "Interface endpoint",
+          "Bedrock",
+          "Guardrails"
+        ],
+        "what": "Le trafic ne passe pas par Internet. L'endpoint policy limite les modèles et Guardrails filtre entrées et sorties.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
+      },
+      {
+        "name": "Assistant sur tes documents",
+        "flow": [
+          "S3",
+          "Bedrock Knowledge Bases",
+          "Base vectorielle",
+          "Modèle d'IA",
+          "Réponse avec sources"
+        ],
+        "what": "C'est le RAG géré. Il découpe, indexe et cherche pour toi. Resynchronise quand les documents changent.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "name": "Gros volume sans urgence",
+        "flow": [
+          "S3",
+          "Batch inference Bedrock",
+          "S3"
+        ],
+        "what": "Des milliers de demandes en un seul travail, moins cher que l'appel immédiat. Lis les résultats dans S3.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
+      }
+    ],
+    "intro": "Utiliser des modèles d'IA par une API, sans les héberger. Le RAG leur donne tes documents, les Guardrails posent des limites."
   },
   "agents": {
     "intro": "Des IA qui agissent avec des outils. AgentCore les exécute, garde leur mémoire et contrôle leurs accès.",
