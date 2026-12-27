@@ -123,3 +123,45 @@ export function assemble(service, draft, passages) {
 
 /** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- ». */
 export const certOf = (id) => (id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
+
+const COMMON = new Set('the a an of to in and or is are for with on that this it its your you by from as at be can not no only one do does then than when if each per have has use uses used using into which them they what how why aws amazon google cloud'.split(' '))
+const roots = (s) => [...new Set((s.toLowerCase().match(/[a-z0-9@.-]+/g) ?? []).map((w) => w.replace(/[.-]+$/, '').replace(/(ies|es|s|ed|ing)$/, '')).filter((w) => w.length > 1 && !COMMON.has(w)))]
+/**
+ * Joint à chaque texte ses citations déjà gardées, puis les phrases officielles les plus proches de sa version anglaise.
+ * Un mot rare compte plus, et chaque phrase choisie doit apporter des mots pas encore couverts.
+ */
+export function gather(list, sentences, kept = {}, most = 9) {
+  const pool = sentences.map((p) => ({ ...p, words: roots(p.quote) })), seen = {}
+  for (const p of pool) for (const w of p.words) seen[w] = (seen[w] ?? 0) + 1
+  return list.map((x) => {
+    const wanted = new Set(roots(Object.values(x.traduction).flat().join(' '))), left = new Set(wanted), home = x.doc?.split('#')[0]
+    const near = pool.filter((p) => p.url === home || p.words.filter((w) => wanted.has(w)).length > 2)
+    const score = (p) => p.words.filter((w) => wanted.has(w)).reduce((n, w) => n + Math.log(1 + pool.length / seen[w]) * (left.has(w) ? 1 : 0.25), 0)
+      / (1 + p.words.length / 40) * (p.url === home ? 1.4 : 1)
+    const chosen = []
+    while (chosen.length < most) {
+      const [best] = near.filter((p) => !chosen.includes(p)).map((p) => [p, score(p)]).reduce((a, b) => (b[1] > a[1] ? b : a), [null, 0])
+      if (!best) break
+      chosen.push(best)
+      for (const w of best.words) left.delete(w)
+    }
+    const all = [...(kept[x.id] ?? []).filter((p) => p.quote), ...chosen]
+    return { ...x, passages: [...new Map(all.map(({ url, quote }) => [quote, { url, quote }])).values()].map((p, i) => ({ n: i + 1, ...p })) }
+  })
+}
+
+/** Applique à une fiche les lignes « CHAMP | ancien français | nouveau | ancien anglais | nouveau ». Rend aussi ce qui l'empêche. */
+export function amend({ texte, traduction }, fix) {
+  const next = { texte: { ...texte }, traduction: { ...traduction }, errors: [] }
+  const lines = (fix ?? '').split('\n').map((l) => l.trim().split(' | ')).filter((l) => l.length === 5)
+  if (!lines.length) next.errors.push('aucune ligne « champ | français | français | anglais | anglais »')
+  for (const [label, fr, newFr, en, newEn] of lines) {
+    const field = label.trim().split(' ').at(-1)
+    if (typeof texte[field] !== 'string') { next.errors.push(`champ inconnu : ${label}`); continue }
+    if (next.texte[field].split(fr).length !== 2 || next.traduction[field].split(en).length !== 2) { next.errors.push(`${field} : ancien texte introuvable ou répété`); continue }
+    next.texte[field] = next.texte[field].replace(fr, () => newFr)
+    next.traduction[field] = next.traduction[field].replace(en, () => newEn)
+    if (String(figures(next.texte[field]).sort()) !== String(figures(next.traduction[field]).sort())) next.errors.push(`${field} : chiffres différents en français et en anglais`)
+  }
+  return next
+}

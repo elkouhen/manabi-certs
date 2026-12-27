@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, assemble, certainty, certOf, choose, entries, figures, hash, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
+import { allowed, amend, assemble, certainty, certOf, choose, entries, figures, gather, hash, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -100,4 +100,18 @@ test('écrire depuis les preuves : un chiffre absent des passages est refusé', 
 test('passages : phrases entières, et cases de tableau avec leur ligne d’avant', () => {
   assert.deepEqual(sentences('You can run code without managing servers. It scales by itself when traffic grows.\nMemory allocated to one function\n10,240 MB'),
     ['You can run code without managing servers.', 'It scales by itself when traffic grows.', 'Memory allocated to one function 10,240 MB'])
+})
+
+test('les passages joints couvrent le texte, citations gardées d\'abord', () => {
+  const x = { id: 'a', doc: `${DOC}#part`, traduction: { what: 'A failover makes a running full load fail' } }
+  const page = ['Unrelated words about billing invoices and taxes.', 'A failover interrupts the full load that is running.', 'A failover interrupts the load.'].map((quote) => ({ url: DOC, quote }))
+  const [{ passages }] = gather([x], page, { a: [{ url: DOC, quote: 'Kept.' }, { calcul: '2 = two' }] }, 1)
+  assert.deepEqual(passages, [{ n: 1, url: DOC, quote: 'Kept.' }, { n: 2, url: DOC, quote: page[1].quote }])
+})
+
+test('une correction s\'applique dans les deux langues, ou dit pourquoi non', () => {
+  const x = { texte: { what: 'Après 15 minutes.', flow: ['a'] }, traduction: { what: 'After 15 minutes.', flow: ['a'] } }
+  const good = amend(x, 'Voir la page.\nwhat | 15 minutes | 30 $& minutes | 15 minutes | 30 $& minutes')
+  assert.deepEqual([good.errors, good.texte.what, good.traduction.what, x.texte.what], [[], 'Après 30 $& minutes.', 'After 30 $& minutes.', 'Après 15 minutes.'])
+  for (const fix of [undefined, 'texte libre', 'what | absent | b | 15 | 30', 'flow | a | b | a | b', 'what | 15 | 30 | 15 | 20']) assert.equal(amend(x, fix).errors.length, 1, fix)
 })

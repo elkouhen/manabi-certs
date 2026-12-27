@@ -56,6 +56,30 @@ node --test agent/                                      # tests
 Limites : le script vérifie qu'une citation existe, pas qu'elle prouve l'affirmation. Les textes sont écrits avec Claude : les
 relecteurs peuvent partager ses angles morts et ne remplacent pas une personne certifiée.
 
+## Relire les textes notés sous 8
+
+Le chemin le moins cher pour la FAQ. Le script choisit les citations officielles, l'agent juge, le script applique.
+
+```sh
+node agent/faibles.mjs /tmp/lots cloudformation audit   # un lot par service : /tmp/lots/lot-cloudformation, lot-audit
+# un agent relecteur-faq par lot, en demandant dans `fix` et dans le résumé la ligne décrite plus bas
+node agent/lot.mjs controle /tmp/lots/lot-audit         # un par lot
+node agent/lot.mjs bilan /tmp/lots                      # toujours après controle : garde les dates et les preuves
+node agent/corriger.mjs /tmp/lots                       # corrige les deux langues, prépare /tmp/lots/suite/lot-1
+# un relecteur neuf pour la suite, puis controle, bilan et, au besoin, corriger sur /tmp/lots/suite
+```
+
+- **Ligne de correction**, une par changement :
+  `CHAMP | texte français exact | nouveau texte français | texte anglais exact | nouveau texte anglais`.
+- `corriger.mjs` refuse tout le dossier si une seule correction ne passe pas : preuve non retrouvée, ancien texte introuvable ou
+  répété, chiffres différents entre les langues. Régler `verdicts.json`, relancer `controle`, puis `corriger`.
+- Un chiffre inventé pour un exemple se note dans `preuves` : `{ "claim": "500 : exemple inventé", "calcul": "500 : exemple inventé" }`.
+- Une phrase corrigée peut être citée dans `essai.json` : le test « Piège périmé » le signale.
+- Finir par le skill `publier`, avec les rapports copiés dans `rapports/`.
+
+Mesuré sur migration, agents et CI/CD, 64 textes : 33 000 tokens équivalents par texte, dont la moitié pour une conversation trop
+longue. Les relecteurs seuls : 16 600. Partir d'une conversation neuve.
+
 ## Écrire un service depuis ses preuves
 
 ```sh
