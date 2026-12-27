@@ -37,6 +37,8 @@ export type Step = {
   stage: 'read' | 'memorize' | 'train'; read: boolean; known: number; cards: number; id: string; name: string; total: number; right: number; goal: number; state: 'new' | 'started' | 'done' | 'review' }
 export type LearningPath = { chapters: { name: string; steps: Step[] }[]; exam_date: string | null }
 export type Option = { id: string; text: string; ok?: boolean; why?: string }
+/** Dernier contrôle d'un texte : date, certitude sur 10, état. Calculé par `agent/lot.mjs certitude`. */
+export type Checked = [date: string | null, score: number, state: 'ok' | 'modifie' | 'corrige' | 'ecrit' | 'doute' | 'jamais']
 /** Étude de cas, en anglais comme les énoncés. */
 export type Case = { id: string; name: string; about: string; today: string[]; needs: string[]; doc: string }
 export type Question = {
@@ -49,6 +51,7 @@ export type Question = {
   topic?: string
   takeaway?: string
   doc?: string
+  check?: Checked
   clues?: string[]
   twist?: string
   topics?: { id: string; name: string }[]
@@ -62,7 +65,7 @@ export type TopicDetail = {
   name: string
   marked: boolean
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { intro: string; doc: string; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
+  faq: { intro: string; doc: string; check: Checked; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string; check: Checked }[]; numbers: { value: string; what: string; check: Checked }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true; check: Checked }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string; check: Checked }[] }
 }
 export type ExamSummary = {
   id: string

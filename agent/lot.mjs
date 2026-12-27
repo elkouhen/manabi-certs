@@ -5,9 +5,10 @@
 //   node agent/lot.mjs cherche [--google] "mots" ["autres mots"]  cherche des pages avec AWS Knowledge ou Google Developer Knowledge
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
+//   node agent/lot.mjs certitude        recalcule la date et la note de chaque texte, après un changement de contenu
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, certainty, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -26,7 +27,14 @@ const cases = read(root, 'questions/pca/cases.json')
 const trials = { sap: read(root, 'agent/essai.json'), pca: read(root, 'agent/essai-pca.json') }
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
-if (!dir) stop('Usage : creer, corrige, controle ou bilan, puis un dossier.')
+if (!dir && command !== 'certitude') stop('Usage : creer, corrige, controle ou bilan, puis un dossier. Ou certitude.')
+
+/** Écrit la date et la note de chaque texte, une ligne par texte, pour l'application. */
+function rate(state, proofs) {
+  const rows = [...questions, ...faq].map((x) => [x.id, certainty(x, state, proofs)]).sort(([a], [b]) => (a < b ? -1 : 1))
+  writeFileSync(join(root, 'questions/verifications.json'), `{\n${rows.map(([id, v]) => `${JSON.stringify(id)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`)
+  return rows
+}
 
 /** Applique un piège : des remplacements de texte, qui doivent tous s'appliquer. */
 function spoil(q, edits) {
@@ -167,6 +175,14 @@ if (command === 'creer') {
   const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([id]) => alive.has(id)).sort())
   write(tidy(state), stateFile)
   write(tidy(proofs), proofFile)
+  rate(tidy(state), tidy(proofs))
   writeFileSync(join(dir, 'rapport.md'), report)
   console.log(join(dir, 'rapport.md'))
+} else if (command === 'certitude') {
+  const rows = rate(state, read(proofFile))
+  for (const cert of ['sap', 'pca']) for (const [name, onFaq] of [['fiches', true], ['questions', false]]) {
+    const notes = rows.filter(([id]) => certOf(id) === cert && id.startsWith('faq/') === onFaq).map(([, [, note]]) => note)
+    const count = [...new Set(notes)].sort((a, b) => b - a).map((n) => `${notes.filter((x) => x === n).length} à ${n}`)
+    console.log(`${cert}, ${notes.length} ${name} : ${count.join(', ')}. Moyenne ${(notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(1)}`)
+  }
 } else stop(`Commande inconnue : ${command}`)

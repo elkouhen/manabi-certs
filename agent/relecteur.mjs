@@ -7,7 +7,7 @@ export const hash = ({ anglais, ...q }) => createHash('sha256').update(JSON.stri
 /** Les modifiées et les jamais lues d'abord, puis les plus anciennes au-delà du délai. */
 export function choose(questions, state, today, days = 90) {
   const limit = new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10)
-  const age = (q) => (state[q.id]?.hash === hash(q) ? state[q.id].date : '')
+  const age = (q) => (state[q.id]?.hash === hash(q) && state[q.id].result !== 'ecrit' ? state[q.id].date : '')
   return questions.filter((q) => age(q) <= limit).sort((a, b) => age(a).localeCompare(age(b)))
 }
 
@@ -19,7 +19,7 @@ export function entries(faq, en) {
     ({ id, service, nature, doc, texte, traduction: Object.fromEntries(Object.entries(texte).map(([k, v]) => [k, english(v)])) })
   return Object.entries(faq).flatMap(([service, topic]) => [
     entry(`faq/${service}/intro`, service, 'intro', topic.doc, { intro: topic.intro }),
-    ...Object.entries(KINDS).flatMap(([nature, key]) => topic[nature].map(({ doc, part, group, ...texte }) =>
+    ...Object.entries(KINDS).flatMap(([nature, key]) => topic[nature].map(({ doc, part, group, customer_side, ...texte }) =>
       entry(`faq/${service}/${nature}/${texte[key]}`, service, nature, doc, texte))),
   ])
 }
@@ -34,6 +34,21 @@ export function uncovered(x, proofs) {
   const said = x.stem ? [...x.options.map((o) => o.why), x.takeaway, x.twist] : Object.values(x.texte).flat()
   const claimed = new Set(figures(proofs.map((p) => p.claim).join('\n')))
   return figures(said.join('\n')).filter((n) => !given.has(n) && !claimed.has(n))
+}
+
+/**
+ * Ce qu'on sait d'un texte : [date du dernier contrôle, certitude sur 10, état]. Calculé, jamais estimé.
+ * 10 est réservé à une relecture par une personne certifiée : aucun texte ne l'a aujourd'hui.
+ */
+export function certainty(x, state, proofs) {
+  const seen = state[x.id]
+  if (!seen) return [null, 2, 'jamais']
+  const same = seen.hash === hash(x), quotes = proofs[x.id]?.length ?? 0
+  const [score, status] = seen.result === 'ok' ? (same ? [quotes > 1 ? 9 : quotes ? 8 : 6, 'ok'] : [5, 'modifie'])
+    : seen.result === 'confirme' ? (same ? [1, 'doute'] : [6, 'corrige'])
+    : seen.result === 'ecrit' ? (same ? [5, 'ecrit'] : [4, 'modifie'])
+    : [3, 'doute']
+  return [seen.date, score, status]
 }
 
 /** Les textes qui contiennent tous les termes : là où la même erreur peut se cacher. */

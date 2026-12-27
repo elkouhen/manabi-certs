@@ -221,6 +221,36 @@ pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
         .collect()
 });
 
+/// Date du dernier contrôle, certitude de 0 à 10 et état, par question ou élément de FAQ.
+/// Écrit par `node agent/lot.mjs certitude`, qui explique la note.
+pub type Check = (Option<chrono::NaiveDate>, u8, String);
+
+static CHECKS: LazyLock<HashMap<String, Check>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../questions/verifications.json")).expect("vérifications JSON valides"));
+
+pub fn check(id: &str) -> Option<&'static Check> {
+    CHECKS.get(id)
+}
+
+/// La FAQ d'un sujet, chaque élément avec son contrôle.
+pub fn checked_faq(topic: &str) -> Option<&'static serde_json::Value> {
+    static CHECKED: LazyLock<HashMap<&str, serde_json::Value>> = LazyLock::new(|| {
+        let with_checks = |(id, faq): (&'static String, &Faq)| {
+            let mut out = serde_json::json!(faq);
+            out["check"] = serde_json::json!(check(&format!("faq/{id}/intro")));
+            for (nature, label) in [("objects", "name"), ("items", "q"), ("numbers", "what"), ("architectures", "name")] {
+                for e in out[nature].as_array_mut().into_iter().flatten() {
+                    let key = format!("faq/{id}/{nature}/{}", e[label].as_str().unwrap_or_default());
+                    e["check"] = serde_json::json!(check(&key));
+                }
+            }
+            (id.as_str(), out)
+        };
+        FAQ.iter().map(with_checks).collect()
+    });
+    CHECKED.get(topic)
+}
+
 /// Les noms des éléments de la FAQ d'un sujet : objets, questions, chiffres et architectures.
 fn labels(f: &Faq) -> impl Iterator<Item = &str> {
     let objects = f.objects.iter().map(|o| &o.name);
@@ -255,6 +285,22 @@ pub fn domain_size(cert: Cert, domain: u8) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_text_has_a_check() {
+        for q in BANK.iter() {
+            assert!(check(&q.id).is_some_and(|c| c.1 <= 10), "{}", q.id);
+        }
+        for id in FAQ.keys() {
+            let faq = checked_faq(id).unwrap();
+            assert!(faq["check"].is_array(), "{id}");
+            for nature in ["objects", "items", "numbers", "architectures"] {
+                for e in faq[nature].as_array().unwrap() {
+                    assert!(e["check"].is_array(), "{id} {e}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn topics_follow_each_other_without_a_gap() {

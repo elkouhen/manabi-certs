@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, certOf, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
+import { allowed, certainty, certOf, choose, entries, figures, hash, plain, proven, search, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -71,4 +71,18 @@ test('contrôle FAQ : sans preuve, un « ok » passe à vérifier ; les pièges 
 test('Google Cloud : sites officiels et certification d’un texte', () => {
   assert.ok(allowed('https://docs.cloud.google.com/iam/docs/overview') && !allowed('https://docs.cloud.google.com.evil.io/') && !allowed('https://medium.com/google-cloud'))
   assert.deepEqual(['p1-01', 'pe1-01', 'faq/gcp-iam/intro', 'd1-01', 'e1-01', 'faq/iam/intro'].map(certOf), ['pca', 'pca', 'pca', 'sap', 'sap', 'sap'])
+})
+test('certitude : une preuve sur le texte exact vaut plus qu’une preuve sur l’ancien', () => {
+  const q = { ...Q, id: 'a' }, note = (result, proofs = [], h = hash(q)) => certainty(q, { a: { hash: h, date: '2026-12-25', result } }, { a: proofs })
+  assert.deepEqual(note('ok', [1, 2]), ['2026-12-25', 9, 'ok'])
+  assert.deepEqual([note('ok', [1]), note('ok'), note('ok', [1, 2], 'x'), note('confirme', [], 'x'), note('ecrit'), note('a_verifier'), note('confirme')].map(([, n]) => n), [8, 6, 5, 6, 5, 3, 1])
+  assert.deepEqual(certainty(q, {}, {}), [null, 2, 'jamais'])
+  assert.deepEqual(choose([q], { a: { hash: hash(q), date: '2026-12-25', result: 'ecrit' } }, '2026-12-26'), [q])
+})
+test('certitude : le fichier suit le contenu (sinon : node agent/lot.mjs certitude)', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../${f}.json`, import.meta.url)))
+  const texts = [...['d1', 'd2', 'd3', 'd4', 'd5', 'exam', 'pca/questions'].flatMap((f) => read(`questions/${f}`)),
+    ...entries({ ...read('questions/faq'), ...read('questions/pca/faq') }, { ...read('questions/en'), ...read('questions/pca/en') })]
+  const state = read('agent/etat'), proofs = read('agent/preuves')
+  assert.deepEqual(read('questions/verifications'), Object.fromEntries(texts.map((x) => [x.id, certainty(x, state, proofs)])))
 })

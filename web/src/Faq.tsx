@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
+import { Check } from './Check'
 import { sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
@@ -203,6 +204,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   return (
     <>
       <p className="intro">{faq.intro}</p>
+      <Check of={faq.check} />
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
           {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => open(p)}>{PARTS[p].name}</button>)}
@@ -222,7 +224,6 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       {part === 'retenir' && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
         <Numbers topic={topic} numbers={faq.numbers} />
-        <p className="hint">{t(`Relevés dans la documentation ${sheet().vendor} en décembre 2026.`, `Taken from the ${sheet().vendor} documentation in December 2026.`)}</p>
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
       {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
@@ -259,6 +260,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
       <ol>{a.flow.map((step, i) => <li key={i}>{step}</li>)}</ol>
       <p>{a.what}</p>
       <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${a.name}`, `${sheet().vendor} documentation: ${a.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
+      <Check of={a.check} />
       <WantMore topic={topic} label={a.name} text />
     </>
   )
@@ -267,7 +269,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
 function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq']['numbers'] }) {
   return (
     <dl className="tile numbers">
-      {numbers.map((n) => <div key={n.value + n.what}><dt>{n.value}</dt><dd>{n.what}<WantMore topic={topic} label={n.what} /></dd></div>)}
+      {numbers.map((n) => <div key={n.value + n.what}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><WantMore topic={topic} label={n.what} /></dd></div>)}
     </dl>
   )
 }
@@ -275,7 +277,7 @@ function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq'
 function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq']['objects'] }) {
   return (
     <dl className="tile objects">
-      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more && <More object={o} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
+      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more ? <More object={o} /> : <Check of={o.check} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
     </dl>
   )
 }
@@ -287,6 +289,7 @@ function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) 
       <summary aria-label={t(`En savoir plus : ${o.name}`, `Learn more: ${o.name}`)}>{t('En savoir plus', 'Learn more')}</summary>
       <p>{o.more}</p>
       <a href={o.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${o.name}`, `${sheet().vendor} documentation: ${o.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
+      <Check of={o.check} />
     </details>
   )
 }
@@ -298,6 +301,7 @@ function Items({ topic, items }: { topic: string; items: TopicDetail['faq']['ite
         <details key={item.q} className="faq">
           <summary>{item.q}<Icon name="plus" /></summary>
           <p>{item.a}</p>
+          <Check of={item.check} />
           <WantMore topic={topic} label={item.q} text />
         </details>
       ))}

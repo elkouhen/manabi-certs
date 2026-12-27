@@ -211,6 +211,27 @@ en place dans les agents et leur script :
 Claude, qui peut avoir les mêmes angles morts des deux côtés ; aucune personne certifiée ne l'a validé. Les chiffres datent de
 décembre 2026.
 
+### 7.3 Date de vérification et note de certitude
+
+Chaque question et chaque élément de FAQ montre la date de son dernier contrôle et une note sur 10. La note est calculée par
+`node agent/lot.mjs certitude` à partir des traces de relecture, jamais estimée par une IA :
+
+| Note | Ce qui la justifie |
+|---|---|
+| 10 | Relu par une personne certifiée. Aucun texte aujourd'hui |
+| 9 | Texte exact validé, au moins deux citations retrouvées dans la documentation |
+| 8 | Texte exact validé, une citation |
+| 6 | Validé avant l'obligation de garder une citation, ou corrigé après un problème prouvé |
+| 5 | Validé puis modifié, ou écrit d'après la page officielle sans relecture |
+| 4 | Écrit puis modifié, sans relecture |
+| 3 | Relu, mais sans preuve suffisante |
+| 2 | Aucune trace de vérification |
+| 1 | Problème prouvé, pas encore corrigé |
+
+- La note baisse d'un point tous les 90 jours sans nouveau contrôle.
+- Tout changement d'un texte, même en anglais, fait baisser sa note : un test échoue si le fichier n'est pas recalculé.
+- La note mesure la qualité de la preuve. Elle ne garantit pas que le texte est juste.
+
 ## 8. Exigences non fonctionnelles
 
 - **Sécurité** : chaque utilisateur ne voit que ses lignes (RLS). Les droits d'administration sont

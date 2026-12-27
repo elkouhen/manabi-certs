@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type Case, type Question, type TopicDetail } from './api'
 import { sheet } from './certs'
 import { useLoad } from './hooks'
+import { Check } from './Check'
 import { Icon } from './Icon'
 import { FaqList } from './Faq'
 import { Sheet } from './Sheet'
@@ -80,6 +81,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
           <p>{q.takeaway}</p>
           <h2>{t('Variante', 'Variation')}</h2>
           <p>{q.twist}</p>
+          <Check of={q.check} />
           <div className="links">
           {q.topics?.slice(0, 2).map((topic) => <FaqSheet key={topic.id} {...topic} />)}
           <a href={q.doc} target="_blank" rel="noreferrer">{t(`Lire la documentation ${sheet().vendor}`, `Read the ${sheet().vendor} documentation`)}</a>

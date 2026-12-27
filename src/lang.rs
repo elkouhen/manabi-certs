@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn values_used_by_the_code_are_left_alone() {
-        for word in ["comprendre", "choisir", "assembler", "retenir", "question", "number", "architecture", "new", "right", "missed", "done", "read", "train"] {
+        for word in ["comprendre", "choisir", "assembler", "retenir", "question", "number", "architecture", "new", "right", "missed", "done", "read", "train", "ok", "modifie", "corrige", "ecrit", "doute", "jamais"] {
             assert_eq!(english(word), word);
         }
         let mut v = serde_json::json!({ "error": "Introuvable.", "list": ["Introuvable.", 3], "id": "iam" });

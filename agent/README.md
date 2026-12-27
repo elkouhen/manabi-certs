@@ -33,6 +33,10 @@ Ce que ces relectures ont appris :
 - Deux pages officielles peuvent se contredire : l'écrire en remarque, ne pas trancher.
 - Les noms, les limites et les fins de service changent vite : dater chaque relecture.
 
+Après tout changement de contenu, `node agent/lot.mjs certitude` recalcule la date et la note sur 10 de chaque texte dans
+`questions/verifications.json` (règle : PRD, section 7.3). `bilan` le fait aussi. Un texte ajouté sans relecture s'inscrit dans
+`etat.json` avec le résultat `ecrit`, seulement si sa page officielle a été lue ; il reste en tête des prochains lots.
+
 `etat.json` garde les dates de relecture, `preuves.json` les citations qui justifient chaque texte validé.
 
 ## Commandes

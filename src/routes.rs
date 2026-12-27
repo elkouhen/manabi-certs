@@ -179,6 +179,7 @@ fn present(q: &Question, seed: &str, reveal: bool) -> Value {
         out["topic"] = json!(q.topic);
         out["takeaway"] = json!(q.takeaway);
         out["doc"] = json!(q.doc);
+        out["check"] = json!(bank::check(&q.id));
         out["twist"] = json!(q.twist);
         out["clues"] = json!(q.clues);
         out["topics"] = bank::TOPICS
@@ -423,7 +424,7 @@ async fn faq(user: User) -> Result<Json<Value>> {
     let list = bank::topics(user.cert).map(|t| {
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
-            "faq": bank::FAQ.get(&t.id), "marked": marked.iter().any(|m| m.id == t.id),
+            "faq": bank::checked_faq(&t.id), "marked": marked.iter().any(|m| m.id == t.id),
         })
     });
     Ok(Json(list.collect()))
@@ -447,7 +448,7 @@ async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
     let (previous, next) = bank::around(&topic.id);
     let link = |t: Option<&bank::Topic>| t.map(|t| json!({ "id": t.id, "name": t.name }));
     Ok(Json(json!({
-        "id": topic.id, "name": topic.name, "previous": link(previous), "next": link(next), "questions": questions, "faq": bank::FAQ.get(&topic.id),
+        "id": topic.id, "name": topic.name, "previous": link(previous), "next": link(next), "questions": questions, "faq": bank::checked_faq(&topic.id),
         "marked": cards::marked(&learned).iter().any(|m| m.id == topic.id),
     })))
 }
