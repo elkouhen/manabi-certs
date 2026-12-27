@@ -64,7 +64,7 @@ if (command === 'creer') {
         const x = all.find((x) => x.id === id) ?? stop(`Essai périmé : ${id} n'existe plus.`)
         return trial.pieges[id] ? spoil(x, trial.pieges[id].edits) : x
       })
-    : choose(all.filter((x) => !option('service') || x.service === option('service')), state, today).slice(0, Number(option('nombre', 40)))
+    : choose(all.filter((x) => (!option('service') || x.service === option('service')) && (!option('seuls') || option('seuls').split(',').includes(x.id))), state, today).slice(0, Number(option('nombre', 40)))
   if (!queue.length) stop('Rien à relire.')
   const size = Number(option('par', 10))
   // --preuves : chaque texte arrive avec ses passages déjà trouvés. Le relecteur juge, il ne cherche plus.

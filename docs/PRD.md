@@ -35,7 +35,7 @@ les explications dans sa langue.
 |---|---|
 | Réussir l'examen | 750 ou plus à deux examens blancs complets de suite |
 | Travailler régulièrement | 5 jours étudiés par semaine |
-| Couvrir le programme | 31 étapes du parcours validées avant l'examen |
+| Couvrir le programme | 32 étapes du parcours validées avant l'examen |
 | Retenir | Préparation de 80 % ou plus la veille de l'examen |
 | Un contenu juste | Tout signalement traité en 7 jours |
 
@@ -76,7 +76,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Une adresse vers un service, une question ou un examen ramène à sa certification.
 
 ### 6.3 Parcours d'apprentissage
-- 31 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.
+- 32 étapes, une par sujet, en 7 chapitres, puis l'examen blanc.
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
 - **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
@@ -153,13 +153,13 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 
 | Contenu | AWS SAP-C03 | Google Cloud PCA |
 |---|---|---|
-| Questions d'entraînement | 300 (87, 72, 44, 42 et 55 par domaine) | 120 (30, 22, 20, 18, 16 et 14 par domaine) |
+| Questions d'entraînement | 303 (88, 72, 44, 42 et 57 par domaine) | 120 (30, 22, 20, 18, 16 et 14 par domaine) |
 | Questions réservées à l'examen complet | 225, soit trois examens (57, 57, 33, 33 et 45) | 180 (45, 33, 30, 27, 24 et 21) |
-| Sujets | 31 | 18 |
-| Réponses de FAQ | 702 | 363 |
-| Ressources à connaître | 1018 | 414 |
-| Chiffres à connaître | 267 | 99 |
-| Architectures de référence | 95 | 56 |
+| Sujets | 32 | 18 |
+| Réponses de FAQ | 725 | 363 |
+| Ressources à connaître | 1044 | 414 |
+| Chiffres à connaître | 273 | 99 |
+| Architectures de référence | 98 | 56 |
 
 Règles, vérifiées par les tests pour ce qui est mesurable :
 - Questions originales, jamais issues de l'examen réel. Quatre options pour un choix unique,

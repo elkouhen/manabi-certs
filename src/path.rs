@@ -170,7 +170,7 @@ mod tests {
     #[test]
     fn plan_points_to_the_first_open_step() {
         let start = plan(Sap, &[], &[], today());
-        assert_eq!((start.done, start.total, start.cards, start.questions), (0, 31, 0, 0));
+        assert_eq!((start.done, start.total, start.cards, start.questions), (0, 32, 0, 0));
         assert_eq!(start.next.unwrap().id, "iam");
 
         let iam = answered("iam", &[(true, true); 40]);
@@ -178,7 +178,7 @@ mod tests {
 
         let all: Vec<_> = bank::topics(Sap).flat_map(|t| answered(&t.id, &[(true, true); 40])).collect();
         let end = plan(Sap, &all, &[], today());
-        assert_eq!(end.done, 31);
+        assert_eq!(end.done, 32);
         assert!(end.next.is_none());
         // Tout est dû le lendemain, mais une série reste courte.
         assert_eq!(plan(Sap, &all, &[], "2026-12-26".parse().unwrap()).questions, 10);

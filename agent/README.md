@@ -46,6 +46,7 @@ Dans Claude Code : « Relis 40 questions avec relecteur » ou « Relis 40 fiches
 ```sh
 node agent/lot.mjs creer /tmp/lots --nombre 40          # puis un agent par lot ; --faq pour la FAQ
 node agent/lot.mjs creer /tmp/lots --faq --service lambda --nombre 200 --par 25
+node agent/lot.mjs creer /tmp/lots --seuls d1-88,d5-56  # des textes précis, comme une question toute neuve
 node agent/lot.mjs cherche "gp3 maximum IOPS"      # trouve la bonne page avec AWS Knowledge
 node agent/lot.mjs creer /tmp/lots --essai              # 29 questions, dont 16 piégées (essai.json)
 node agent/lot.mjs creer /tmp/lots --faq --essai        # 40 fiches, dont 14 piégées

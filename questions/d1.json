@@ -3609,5 +3609,46 @@
     "takeaway": "Obligation liée au pays : geolocation. Rapidité : latency. Distance ajustable : geoproximity.",
     "twist": "Et s'il fallait bloquer totalement un pays ? Ce serait une geo restriction CloudFront ou une règle WAF.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
+  },
+  {
+    "id": "d1-88",
+    "domain": 1,
+    "task": "1.1",
+    "topic": "Sortir un long traitement du site web",
+    "stem": "A real estate website runs in a load-balanced AWS Elastic Beanstalk environment. When an agent uploads a property video, the web request converts the video on the same Amazon EC2 instance, which takes up to 25 minutes. At busy times, the site becomes slow for all visitors. The conversion uses a commercial library that must be installed on the operating system of a server. The company wants to keep its existing deployment process with application versions, wants to scale the conversions separately from the site, and does not want to write code that polls a queue. Which solution will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Send each request to an Amazon SQS queue, and run the conversion in an AWS Lambda function that the queue invokes.",
+        "why": "Lambda ne donne pas de serveur où installer la bibliothèque, et la fonction sort du déploiement Beanstalk par versions."
+      },
+      {
+        "id": "b",
+        "ok": false,
+        "text": "Increase the maximum number of instances of the web environment, and add a scaling trigger based on the CPU utilization of the instances.",
+        "why": "Site et conversions restent sur les mêmes instances et ne grandissent pas séparément."
+      },
+      {
+        "id": "c",
+        "ok": true,
+        "text": "Create an Elastic Beanstalk worker environment for the conversion, let the site send messages to its SQS queue, and set an inactivity timeout longer than the conversion.",
+        "why": "Le daemon lit la file et appelle l'application : aucun code de lecture, mise à l'échelle à part, accès au serveur."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Create a second web server environment behind the same Application Load Balancer, and route the upload path to this environment.",
+        "why": "La requête web attend encore toute la conversion : rien n'absorbe les pics."
+      }
+    ],
+    "clues": [
+      "takes up to 25 minutes",
+      "scale the conversions separately",
+      "does not want to write code that polls a queue"
+    ],
+    "takeaway": "Long traitement, déjà sur Beanstalk, sans écrire la lecture de la file : worker environment avec SQS.",
+    "twist": "Et si la conversion était une image Docker sans serveur à gérer ? Une tâche ECS sur Fargate conviendrait mieux.",
+    "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html"
   }
 ]

@@ -2307,5 +2307,93 @@
     "takeaway": "Nouvelle cible à échauffer : slow start du groupe cible (30 à 900 secondes).",
     "twist": "Et avec l'algorithme des requêtes en attente les plus faibles ? Slow start n'y est pas disponible.",
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+  },
+  {
+    "id": "d5-56",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Déployer sur Elastic Beanstalk sans risque",
+    "stem": "A retailer runs its order application in a load-balanced AWS Elastic Beanstalk environment with 12 Amazon EC2 instances. Last month, a rolling deployment failed halfway, and customers received answers from two versions of the application until the team deployed the previous version again. The environment must keep its full capacity during every deployment. If a new version fails its health checks, the instances that run the current version must never have been modified. The team wants to keep a single environment and does not need to test the new version with a chosen share of the users. Which deployment policy will meet these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Use rolling deployments with an additional batch, and set the batch size to one quarter of the instances in the environment.",
+        "why": "Garde la capacité, mais modifie les instances en place : un échec à mi-chemin laisse encore deux versions."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Use immutable deployments with enhanced health reporting, and check that the EC2 quota allows twice the number of instances.",
+        "why": "Instances neuves dans un groupe à part ; en cas d'échec, ce groupe est supprimé et les anciennes sont intactes."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Use all-at-once deployments during a nightly maintenance window, and keep the previous application version ready to be deployed again.",
+        "why": "Coupe le service et modifie toutes les instances d'un coup."
+      },
+      {
+        "id": "d",
+        "ok": false,
+        "text": "Use rolling deployments with a batch size of one instance, and set a health check URL that tests the order database.",
+        "why": "Réduit la capacité et modifie les instances une à une : deux versions restent après un échec."
+      }
+    ],
+    "clues": [
+      "keep its full capacity",
+      "must never have been modified",
+      "a single environment"
+    ],
+    "takeaway": "« Instances actuelles jamais modifiées » et « retour arrière immédiat » dans un seul environnement Beanstalk : immutable.",
+    "twist": "Et s'il fallait essayer la version sur 10 % des clients d'abord ? Traffic splitting, avec un Application Load Balancer.",
+    "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html"
+  },
+  {
+    "id": "d5-57",
+    "domain": 5,
+    "task": "5.2",
+    "topic": "Changer de plateforme Beanstalk avec une base liée",
+    "stem": "A company runs an application in an AWS Elastic Beanstalk environment. An Amazon RDS for PostgreSQL database was created by Elastic Beanstalk as part of the same environment. The platform branch reaches its retirement date in two months, and the application must move to a new major version of its language runtime, which belongs to another platform branch. The company wants to test the application completely on the new platform before users reach it, wants to be able to send users back to the old environment, and must not lose any data. Which combination of actions will meet these requirements? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "ok": false,
+        "text": "Enable managed platform updates with the minor and patch level, and wait for the next weekly maintenance window.",
+        "why": "Les mises à jour gérées ne changent jamais de branche de plateforme."
+      },
+      {
+        "id": "b",
+        "ok": true,
+        "text": "Set the database deletion policy to Retain, apply the change, and then decouple the database from the environment.",
+        "why": "La base reste en service hors de l'environnement, et les deux environnements peuvent s'y connecter."
+      },
+      {
+        "id": "c",
+        "ok": false,
+        "text": "Clone the environment with the clone action, so that the new environment receives a synchronized copy of the database.",
+        "why": "Le clonage ne copie pas les données RDS et reste dans la même branche de plateforme."
+      },
+      {
+        "id": "d",
+        "ok": true,
+        "text": "Create a second environment on the new platform branch, deploy and test the application, and then swap the environment URLs.",
+        "why": "C'est le blue/green de Beanstalk : test complet, bascule par DNS, retour en échangeant à nouveau."
+      },
+      {
+        "id": "e",
+        "ok": false,
+        "text": "Change the deployment policy of the environment to immutable, and deploy an application version that declares the new language runtime.",
+        "why": "Un déploiement change le code, pas la branche de plateforme."
+      }
+    ],
+    "clues": [
+      "another platform branch",
+      "send users back to the old environment",
+      "must not lose any data"
+    ],
+    "takeaway": "Changer de branche de plateforme : base sortie de l'environnement avec Retain, second environnement, puis échange d'adresses.",
+    "twist": "Et pour une simple version corrective de la même branche ? Les mises à jour gérées suffisent, sans second environnement.",
+    "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html"
   }
 ]

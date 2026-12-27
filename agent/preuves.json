@@ -281,6 +281,100 @@
    "quote": "If you choose to supply a ground truth response (referenceResponse), Amazon Bedrock will use this parameter when calculating the Completeness (Builtin.Completeness) and Correctness (Builtin.Correctness) metrics."
   }
  ],
+ "d5-56": [
+  {
+   "claim": "Immutable : groupe séparé, anciennes instances intactes en cas d'échec",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If the new instances don't pass health checks, Elastic Beanstalk terminates them, leaving the original instances untouched."
+  },
+  {
+   "claim": "Il faut un quota pour le double d'instances",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests"
+  },
+  {
+   "claim": "En cas d'échec le groupe neuf est supprimé, retour immédiat",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group"
+  },
+  {
+   "claim": "Rolling with additional batch garde la capacité",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "but first launch a new batch of instances to ensure full capacity during the deployment process"
+  },
+  {
+   "claim": "Un déploiement par lots en échec laisse deux versions",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "the completed batches run the new version of your application while any pending batches continue to run the old version"
+  },
+  {
+   "claim": "All at once coupe le service",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "All instances in your environment are out of service for a short time while the deployment occurs."
+  },
+  {
+   "claim": "Rolling réduit la capacité",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "reducing your environment's capacity by the number of instances in a batch"
+  },
+  {
+   "claim": "Traffic splitting : essai sur une part du trafic, par exemple 10 %",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "It then forwards a specified percentage of incoming client traffic to the new application version for a specified evaluation period."
+  },
+  {
+   "claim": "Traffic splitting exige un Application Load Balancer",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Traffic-splitting deployments require an Application Load Balancer."
+  }
+ ],
+ "d5-57": [
+  {
+   "claim": "Retain garde la base en service hors de l'environnement, joignable par plusieurs environnements",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can then configure one or multiple environments to connect to the database as an external Amazon RDS database instance."
+  },
+  {
+   "claim": "La politique doit être appliquée avant de découpler",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "It’s important to apply the Database deletion policy setting separately from Decouple database."
+  },
+  {
+   "claim": "Changer de branche : blue/green",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "a blue/green deployment, to safely migrate your environment to the new platform branch"
+  },
+  {
+   "claim": "Bascule par DNS",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version."
+  },
+  {
+   "claim": "Retour en échangeant à nouveau",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/swap-the-environment-of-an-elastic-beanstalk-application.html",
+   "quote": "To perform a rollback, select Swap Environment URL again."
+  },
+  {
+   "claim": "Les mises à jour gérées ne changent pas de branche",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Managed platform updates don't support updates across platform branches"
+  },
+  {
+   "claim": "Le clone ne copie pas les données RDS",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "During the cloning process, Elastic Beanstalk doesn't copy data from Amazon RDS to the clone."
+  },
+  {
+   "claim": "Le clone reste dans la même branche",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "You can only clone an environment to a different platform version of the same platform branch."
+  },
+  {
+   "claim": "Une nouvelle version d'exécution relève d'une autre branche, donc d'une migration de plateforme et non d'un déploiement",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "for example to use a new runtime version or to move off of a deprecated or retired platform branch"
+  }
+ ],
  "e1-15": [
   {
    "claim": "Le périmètre MatchPaths décrit les chemins contraires à la règle",
@@ -4151,6 +4245,1423 @@
    "claim": "Gratuit",
    "url": "https://aws.amazon.com/well-architected-tool/faqs/",
    "quote": "There is no additional charge for the AWS Well-Architected Tool."
+  }
+ ],
+ "faq/beanstalk/architectures/Application web classique en production": [
+  {
+   "claim": "By default, Elastic Beanstalk creates an Application Load Balancer for your environment when you enable load balancing with the Elastic Beanstalk console or the EB CLI.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "By default, Elastic Beanstalk creates an Application Load Balancer for your environment when you enable load balancing with the Elastic Beanstalk console or the EB CLI."
+  },
+  {
+   "claim": "When you connect an external Amazon RDS instance to your Elastic Beanstalk environment, the database instance isn't dependent upon your environment's lifecycle, and, therefore, it isn't deleted when you terminate your environment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.RDS.html",
+   "quote": "When you connect an external Amazon RDS instance to your Elastic Beanstalk environment, the database instance isn't dependent upon your environment's lifecycle, and, therefore, it isn't deleted when you terminate your environment."
+  },
+  {
+   "claim": "After you launch your database instance and configure security groups, you can pass the connection information, such as the endpoint and password, to your application by using environment properties.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.RDS.html",
+   "quote": "After you launch your database instance and configure security groups, you can pass the connection information, such as the endpoint and password, to your application by using environment properties."
+  },
+  {
+   "claim": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments."
+  }
+ ],
+ "faq/beanstalk/architectures/Changer de version sans coupure": [
+  {
+   "claim": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly."
+  },
+  {
+   "claim": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one."
+  },
+  {
+   "claim": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version."
+  },
+  {
+   "claim": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments."
+  }
+ ],
+ "faq/beanstalk/architectures/Site rapide, travail en arrière-plan": [
+  {
+   "claim": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment."
+  },
+  {
+   "claim": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances."
+  },
+  {
+   "claim": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you."
+  },
+  {
+   "claim": "Together, Amazon EC2 Auto Scaling and CloudWatch monitor the CPU utilization of the running instances in the worker environment.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Together, Amazon EC2 Auto Scaling and CloudWatch monitor the CPU utilization of the running instances in the worker environment."
+  }
+ ],
+ "faq/beanstalk/intro": [
+  {
+   "claim": "Next, you provide information about the application, and Elastic Beanstalk automatically launches an environment and creates and configures the AWS resources needed to run your code.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Next, you provide information about the application, and Elastic Beanstalk automatically launches an environment and creates and configures the AWS resources needed to run your code."
+  },
+  {
+   "claim": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications."
+  }
+ ],
+ "faq/beanstalk/items/.ebextensions ou AMI personnalisée ?": [
+  {
+   "claim": "Configuration files are YAML- or JSON-formatted documents with a .config file extension that you place in a folder named .ebextensions and deploy in your application source bundle.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "Configuration files are YAML- or JSON-formatted documents with a .config file extension that you place in a folder named .ebextensions and deploy in your application source bundle."
+  },
+  {
+   "claim": "If you do a lot of server configuration in configuration files, you can reduce this time by making a custom AMI that already has the software and configuration that you need.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.customenv.html",
+   "quote": "If you do a lot of server configuration in configuration files, you can reduce this time by making a custom AMI that already has the software and configuration that you need."
+  }
+ ],
+ "faq/beanstalk/items/Base RDS dans l'environnement ou à part ?": [
+  {
+   "claim": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one."
+  },
+  {
+   "claim": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments."
+  },
+  {
+   "claim": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments."
+  },
+  {
+   "claim": "If you haven't used a database instance with your application before, we recommend that you first use the process described in this topic to add a database to a test environment using the Elastic Beanstalk service.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "If you haven't used a database instance with your application before, we recommend that you first use the process described in this topic to add a database to a test environment using the Elastic Beanstalk service."
+  }
+ ],
+ "faq/beanstalk/items/Beanstalk Standard ou Cluster ?": [
+  {
+   "claim": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications."
+  },
+  {
+   "claim": "Beanstalk Cluster runs applications on Amazon EKS and enables faster deployments, faster autoscaling, improved resource utilization when running multiple environments, and managed OpenTelemetry integration.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Beanstalk Cluster runs applications on Amazon EKS and enables faster deployments, faster autoscaling, improved resource utilization when running multiple environments, and managed OpenTelemetry integration."
+  }
+ ],
+ "faq/beanstalk/items/Beanstalk, ECS ou Lambda ?": [
+  {
+   "claim": "Elastic Beanstalk supports applications developed in Go, Java, .NET, Node.js, PHP, Python, and Ruby.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk supports applications developed in Go, Java, .NET, Node.js, PHP, Python, and Ruby."
+  },
+  {
+   "claim": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications."
+  },
+  {
+   "claim": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment."
+  }
+ ],
+ "faq/beanstalk/items/Combien coûte Beanstalk ?": [
+  {
+   "claim": "There is no additional charge for Elastic Beanstalk.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "There is no additional charge for Elastic Beanstalk."
+  },
+  {
+   "claim": "You pay only for the underlying AWS resources that your application consumes.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "You pay only for the underlying AWS resources that your application consumes."
+  }
+ ],
+ "faq/beanstalk/items/Comment accélérer une page qui lance un long traitement ?": [
+  {
+   "claim": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment."
+  },
+  {
+   "claim": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you."
+  },
+  {
+   "claim": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances."
+  }
+ ],
+ "faq/beanstalk/items/Comment arrêter de payer un environnement de test la nuit ?": [
+  {
+   "claim": "When you pause an AWS Elastic Beanstalk environment, Elastic Beanstalk scales its Auto Scaling group to zero instances.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-management-pause.html",
+   "quote": "When you pause an AWS Elastic Beanstalk environment, Elastic Beanstalk scales its Auto Scaling group to zero instances."
+  },
+  {
+   "claim": "Pausing is useful for development and test environments that sit idle outside working hours.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-management-pause.html",
+   "quote": "Pausing is useful for development and test environments that sit idle outside working hours."
+  },
+  {
+   "claim": "Pausing doesn't stop charges for resources that exist independently of the environment's instances, such as a load balancer, an Elastic IP address that a single-instance environment keeps allocated, a coupled Amazon RDS database instance, or stored application versions and CloudWatch data.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-management-pause.html",
+   "quote": "Pausing doesn't stop charges for resources that exist independently of the environment's instances, such as a load balancer, an Elastic IP address that a single-instance environment keeps allocated, a coupled Amazon RDS database instance, or stored application versions and CloudWatch data."
+  },
+  {
+   "claim": "The environment keeps its name, ID, URL, configuration, application version history, and any attached resources.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-management-pause.html",
+   "quote": "The environment keeps its name, ID, URL, configuration, application version history, and any attached resources."
+  }
+ ],
+ "faq/beanstalk/items/Comment changer de version majeure de langage sans coupure ?": [
+  {
+   "claim": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly."
+  },
+  {
+   "claim": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version."
+  },
+  {
+   "claim": "However, do not terminate your old environment until the DNS changes are propagated and your old DNS records expire.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "However, do not terminate your old environment until the DNS changes are propagated and your old DNS records expire."
+  },
+  {
+   "claim": "A different platform branch (different runtime, web server, application server, or operating system), for example to use a new runtime version or to move off of a deprecated or retired platform branch.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "A different platform branch (different runtime, web server, application server, or operating system), for example to use a new runtime version or to move off of a deprecated or retired platform branch."
+  },
+  {
+   "claim": "You can only clone an environment to a different platform version of the same platform branch.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "You can only clone an environment to a different platform version of the same platform branch."
+  }
+ ],
+ "faq/beanstalk/items/Comment donner un mot de passe à l'application ?": [
+  {
+   "claim": "It fetches these values from the respective ARNs of Secrets Manager and Systems Manager Parameter Store.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html",
+   "quote": "It fetches these values from the respective ARNs of Secrets Manager and Systems Manager Parameter Store."
+  },
+  {
+   "claim": "Elastic Beanstalk only pulls secrets into environment variables at the time of instance bootstrapping.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html",
+   "quote": "Elastic Beanstalk only pulls secrets into environment variables at the time of instance bootstrapping."
+  },
+  {
+   "claim": "For Environment variable value enter the ARN of the Systems Manager Parameter Store parameter or the Secrets Manager secret.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html",
+   "quote": "For Environment variable value enter the ARN of the Systems Manager Parameter Store parameter or the Secrets Manager secret."
+  }
+ ],
+ "faq/beanstalk/items/Comment garder les serveurs à jour avec le moins de travail ?": [
+  {
+   "claim": "Your application remains in service during the update process with no reduction in capacity.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Your application remains in service during the update process with no reduction in capacity."
+  },
+  {
+   "claim": "You can configure your environment to automatically apply patch version updates, or both patch and minor version updates.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "You can configure your environment to automatically apply patch version updates, or both patch and minor version updates."
+  },
+  {
+   "claim": "You can configure your environment to apply minor and patch version updates automatically during a configurable weekly maintenance window.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "You can configure your environment to apply minor and patch version updates automatically during a configurable weekly maintenance window."
+  }
+ ],
+ "faq/beanstalk/items/Comment sortir la base de l'environnement sans perdre de données ?": [
+  {
+   "claim": "Retain — The database instance isn't terminated.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "Retain — The database instance isn't terminated."
+  },
+  {
+   "claim": "It remains available and operational, though decoupled from Elastic Beanstalk.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "It remains available and operational, though decoupled from Elastic Beanstalk."
+  },
+  {
+   "claim": "The decoupled database can remain operational as an external Amazon RDS database instance.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "The decoupled database can remain operational as an external Amazon RDS database instance."
+  },
+  {
+   "claim": "It’s important to apply the Database deletion policy setting separately from Decouple database.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "It’s important to apply the Database deletion policy setting separately from Decouple database."
+  },
+  {
+   "claim": "If the prior-set deletion policy is Delete or Create Snapshot, you risk losing the database instead of following the intended pending policy.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "If the prior-set deletion policy is Delete or Create Snapshot, you risk losing the database instead of following the intended pending policy."
+  }
+ ],
+ "faq/beanstalk/items/Et OpsWorks ?": [
+  {
+   "claim": "Today, we are announcing new capabilities that enable customers to off-board their stacks, layers, and instances from AWS OpsWorks Stacks before it reaches End of Life on May 26, 2024.",
+   "n": 1,
+   "url": "https://aws.amazon.com/blogs/mt/seamlessly-off-board-from-aws-opsworks-stacks-by-detaching-resources/",
+   "quote": "Today, we are announcing new capabilities that enable customers to off-board their stacks, layers, and instances from AWS OpsWorks Stacks before it reaches End of Life on May 26, 2024."
+  },
+  {
+   "claim": "Previously, we released this blog post that provides customers a way to migrate workloads in a blue/green manner from OpsWorks Stacks to a new architecture that leverages AWS CloudFormation, AWS Systems Manager, and Amazon EC2 Auto Scaling groups.",
+   "n": 2,
+   "url": "https://aws.amazon.com/blogs/mt/seamlessly-off-board-from-aws-opsworks-stacks-by-detaching-resources/",
+   "quote": "Previously, we released this blog post that provides customers a way to migrate workloads in a blue/green manner from OpsWorks Stacks to a new architecture that leverages AWS CloudFormation, AWS Systems Manager, and Amazon EC2 Auto Scaling groups."
+  }
+ ],
+ "faq/beanstalk/items/Immutable, traffic splitting ou échange d'adresses ?": [
+  {
+   "claim": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group."
+  },
+  {
+   "claim": "Traffic-splitting deployments allow you to perform canary testing.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Traffic-splitting deployments allow you to perform canary testing."
+  },
+  {
+   "claim": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly."
+  },
+  {
+   "claim": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version."
+  }
+ ],
+ "faq/beanstalk/items/Où envoyer les journaux des instances ?": [
+  {
+   "claim": "ils partent avec l'instance quand Auto Scaling la remplace",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.logging.html",
+   "quote": "Logs created by the web server, application server, Elastic Beanstalk platform scripts, and CloudFormation are stored locally on individual instances."
+  },
+  {
+   "claim": "Configure your Elastic Beanstalk environment to upload rotated instance logs to the environment's Amazon S3 bucket.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-logging.html",
+   "quote": "Configure your Elastic Beanstalk environment to upload rotated instance logs to the environment's Amazon S3 bucket."
+  },
+  {
+   "claim": "Configure the environment to stream instance logs to Amazon CloudWatch Logs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-logging.html",
+   "quote": "Configure the environment to stream instance logs to Amazon CloudWatch Logs."
+  }
+ ],
+ "faq/beanstalk/items/Pourquoi deux versions répondent-elles après un déploiement raté ?": [
+  {
+   "claim": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version."
+  },
+  {
+   "claim": "Then perform another deployment with a fixed or known good version of your application to roll back.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Then perform another deployment with a fixed or known good version of your application to roll back."
+  },
+  {
+   "claim": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group."
+  }
+ ],
+ "faq/beanstalk/items/Pourquoi le secret changé n'est-il pas vu par l'application ?": [
+  {
+   "claim": "Elastic Beanstalk only pulls secrets into environment variables at the time of instance bootstrapping.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html",
+   "quote": "Elastic Beanstalk only pulls secrets into environment variables at the time of instance bootstrapping."
+  },
+  {
+   "claim": "When secret values are updated or rotated in Secrets Manager or Systems Manager Parameter Store, you must manually refresh your environment variables.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html",
+   "quote": "When secret values are updated or rotated in Secrets Manager or Systems Manager Parameter Store, you must manually refresh your environment variables."
+  }
+ ],
+ "faq/beanstalk/items/Pourquoi ne peut-on plus déployer après des mois de livraisons ?": [
+  {
+   "claim": "If you don't delete versions that you no longer use, you will eventually reach the application version quota and be unable to create new versions of that application.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "If you don't delete versions that you no longer use, you will eventually reach the application version quota and be unable to create new versions of that application."
+  },
+  {
+   "claim": "You can avoid hitting the quota by applying an application version lifecycle policy to your applications.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "You can avoid hitting the quota by applying an application version lifecycle policy to your applications."
+  },
+  {
+   "claim": "Elastic Beanstalk only applies the policy if the application version creation succeeds, so if you have already reached the quota, you must delete some versions manually prior to creating a new version.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "Elastic Beanstalk only applies the policy if the application version creation succeeds, so if you have already reached the quota, you must delete some versions manually prior to creating a new version."
+  }
+ ],
+ "faq/beanstalk/items/Quel déploiement pour garder la capacité au moindre coût ?": [
+  {
+   "claim": "To maintain full capacity during deployments, you can configure your environment to launch a new batch of instances before taking any instances out of service.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "To maintain full capacity during deployments, you can configure your environment to launch a new batch of instances before taking any instances out of service."
+  },
+  {
+   "claim": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated."
+  }
+ ],
+ "faq/beanstalk/items/Quel déploiement pour garder les anciennes instances intactes ?": [
+  {
+   "claim": "Immutable – Deploy the new version to a fresh group of instances.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Immutable – Deploy the new version to a fresh group of instances."
+  },
+  {
+   "claim": "If the new instances don't pass health checks, Elastic Beanstalk terminates them, leaving the original instances untouched.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If the new instances don't pass health checks, Elastic Beanstalk terminates them, leaving the original instances untouched."
+  }
+ ],
+ "faq/beanstalk/items/Quel est le déploiement par défaut ?": [
+  {
+   "claim": "By default, your environment uses all-at-once deployments.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "By default, your environment uses all-at-once deployments."
+  },
+  {
+   "claim": "All instances in your environment are out of service for a short time while the deployment occurs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "All instances in your environment are out of service for a short time while the deployment occurs."
+  },
+  {
+   "claim": "If you created the environment with the EB CLI and it's a scalable environment (you didn't specify the --single option), it uses rolling deployments.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If you created the environment with the EB CLI and it's a scalable environment (you didn't specify the --single option), it uses rolling deployments."
+  }
+ ],
+ "faq/beanstalk/items/Quel piège quand on clone un environnement ?": [
+  {
+   "claim": "During the cloning process, Elastic Beanstalk doesn't copy data from Amazon RDS to the clone.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "During the cloning process, Elastic Beanstalk doesn't copy data from Amazon RDS to the clone."
+  },
+  {
+   "claim": "Cloned Elastic Beanstalk environments do not carry over the security groups for ingress, leaving the environment open to all internet traffic.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "Cloned Elastic Beanstalk environments do not carry over the security groups for ingress, leaving the environment open to all internet traffic."
+  },
+  {
+   "claim": "You’ll need to reestablish ingress security groups for the cloned environment.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.clone.html",
+   "quote": "You’ll need to reestablish ingress security groups for the cloned environment."
+  }
+ ],
+ "faq/beanstalk/items/Web ou worker ?": [
+  {
+   "claim": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier."
+  },
+  {
+   "claim": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment."
+  },
+  {
+   "claim": "You can define periodic tasks in a file named cron.yaml in your source bundle to add jobs to your worker environment's queue automatically at a regular interval.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "You can define periodic tasks in a file named cron.yaml in your source bundle to add jobs to your worker environment's queue automatically at a regular interval."
+  }
+ ],
+ "faq/beanstalk/items/À quoi sert Elastic Beanstalk ?": [
+  {
+   "claim": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment."
+  },
+  {
+   "claim": "Next, you provide information about the application, and Elastic Beanstalk automatically launches an environment and creates and configures the AWS resources needed to run your code.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Next, you provide information about the application, and Elastic Beanstalk automatically launches an environment and creates and configures the AWS resources needed to run your code."
+  },
+  {
+   "claim": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment."
+  }
+ ],
+ "faq/beanstalk/numbers/L'intervalle des mesures avec enhanced health, contre 5 minutes avec le suivi de base.": [
+  {
+   "claim": "With enhanced health, the Elastic Beanstalk health agent reports metrics to Elastic Beanstalk every 10 seconds.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "With enhanced health, the Elastic Beanstalk health agent reports metrics to Elastic Beanstalk every 10 seconds."
+  },
+  {
+   "claim": "For basic health, these metrics are published every five minutes and can be monitored with graphs in the environment management console.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "For basic health, these metrics are published every five minutes and can be monitored with graphs in the environment management console."
+  }
+ ],
+ "faq/beanstalk/numbers/La capacité pendant un déploiement immutable, un court moment.": [
+  {
+   "claim": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated."
+  }
+ ],
+ "faq/beanstalk/numbers/La durée de la fenêtre hebdomadaire des mises à jour gérées.": [
+  {
+   "claim": "Maintenance windows are two hours long.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Maintenance windows are two hours long."
+  }
+ ],
+ "faq/beanstalk/numbers/La limite par défaut de versions d'application, par compte et par Région, toutes applications réunies.": [
+  {
+   "claim": "Application versions Each supported Region: 1,000",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "Application versions Each supported Region: 1,000"
+  },
+  {
+   "claim": "The maximum number of application versions that you can create in this account in the current Region.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "The maximum number of application versions that you can create in this account in the current Region."
+  },
+  {
+   "claim": "The limit applies across applications, not per application.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "The limit applies across applications, not per application."
+  }
+ ],
+ "faq/beanstalk/numbers/La taille maximale de l'archive de code envoyée à Beanstalk.": [
+  {
+   "claim": "Consist of a single ZIP file or WAR file (you can include multiple WAR files inside your ZIP file) Not exceed 500 MB",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-sourcebundle.html",
+   "quote": "Consist of a single ZIP file or WAR file (you can include multiple WAR files inside your ZIP file) Not exceed 500 MB"
+  }
+ ],
+ "faq/beanstalk/numbers/Le délai de grâce des clients existants après le retrait d'une branche de plateforme.": [
+  {
+   "claim": "There is a 90 day grace period from the published retirement date for existing customers with active environments that are running on retired platform branches.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/platforms-support-policy.html",
+   "quote": "There is a 90 day grace period from the published retirement date for existing customers with active environments that are running on retired platform branches."
+  }
+ ],
+ "faq/beanstalk/objects/.ebextensions": [
+  {
+   "claim": "Configuration files are YAML- or JSON-formatted documents with a .config file extension that you place in a folder named .ebextensions and deploy in your application source bundle.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "Configuration files are YAML- or JSON-formatted documents with a .config file extension that you place in a folder named .ebextensions and deploy in your application source bundle."
+  },
+  {
+   "claim": "Configuration files apply only to Beanstalk Standard environments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "Configuration files apply only to Beanstalk Standard environments."
+  },
+  {
+   "claim": "The option_settings section of a configuration file defines values for configuration options.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "The option_settings section of a configuration file defines values for configuration options."
+  },
+  {
+   "claim": "The Resources section lets you further customize the resources in your application's environment, and define additional AWS resources beyond the functionality provided by configuration options.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "The Resources section lets you further customize the resources in your application's environment, and define additional AWS resources beyond the functionality provided by configuration options."
+  },
+  {
+   "claim": "You can add and configure any resources supported by AWS CloudFormation, which Elastic Beanstalk uses to create environments.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "You can add and configure any resources supported by AWS CloudFormation, which Elastic Beanstalk uses to create environments."
+  },
+  {
+   "claim": "The other sections of a configuration file (packages, sources, files, users, groups, commands, container_commands, and services) let you configure the EC2 instances that are launched in your environment.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "The other sections of a configuration file (packages, sources, files, users, groups, commands, container_commands, and services) let you configure the EC2 instances that are launched in your environment."
+  }
+ ],
+ "faq/beanstalk/objects/All at once": [
+  {
+   "claim": "By default, your environment uses all-at-once deployments.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "By default, your environment uses all-at-once deployments."
+  },
+  {
+   "claim": "All instances in your environment are out of service for a short time while the deployment occurs.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "All instances in your environment are out of service for a short time while the deployment occurs."
+  },
+  {
+   "claim": "Then perform another deployment with a fixed or known good version of your application to roll back.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Then perform another deployment with a fixed or known good version of your application to roll back."
+  }
+ ],
+ "faq/beanstalk/objects/Application version": [
+  {
+   "claim": "An application version is part of an application.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application version is part of an application."
+  },
+  {
+   "claim": "Applications can have many versions and each application version is unique.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "Applications can have many versions and each application version is unique."
+  },
+  {
+   "claim": "Application versions Each supported Region: 1,000",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "Application versions Each supported Region: 1,000"
+  },
+  {
+   "claim": "The maximum number of application versions that you can create in this account in the current Region.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "The maximum number of application versions that you can create in this account in the current Region."
+  },
+  {
+   "claim": "The limit applies across applications, not per application.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/general/latest/gr/elasticbeanstalk.html",
+   "quote": "The limit applies across applications, not per application."
+  },
+  {
+   "claim": "A lifecycle policy tells Elastic Beanstalk to delete application versions that are old, or to delete application versions when the total number of versions for an application exceeds a specified number.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "A lifecycle policy tells Elastic Beanstalk to delete application versions that are old, or to delete application versions when the total number of versions for an application exceeds a specified number."
+  },
+  {
+   "claim": "Then perform another deployment with a fixed or known good version of your application to roll back.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Then perform another deployment with a fixed or known good version of your application to roll back."
+  },
+  {
+   "claim": "By default, Elastic Beanstalk leaves the application version's source bundle in Amazon S3 to prevent loss of data.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "By default, Elastic Beanstalk leaves the application version's source bundle in Amazon S3 to prevent loss of data."
+  }
+ ],
+ "faq/beanstalk/objects/Application": [
+  {
+   "claim": "An Elastic Beanstalk application is a logical grouping of Elastic Beanstalk components, including environments, versions, and environment configurations.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An Elastic Beanstalk application is a logical grouping of Elastic Beanstalk components, including environments, versions, and environment configurations."
+  },
+  {
+   "claim": "An application version is part of an application.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application version is part of an application."
+  },
+  {
+   "claim": "Applications can have many versions and each application version is unique.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "Applications can have many versions and each application version is unique."
+  }
+ ],
+ "faq/beanstalk/objects/Beanstalk Cluster": [
+  {
+   "claim": "With a Beanstalk Cluster environment, Elastic Beanstalk runs your application as containers on an Amazon Elastic Kubernetes Service (Amazon EKS) cluster that it creates and operates.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts-cluster.html",
+   "quote": "With a Beanstalk Cluster environment, Elastic Beanstalk runs your application as containers on an Amazon Elastic Kubernetes Service (Amazon EKS) cluster that it creates and operates."
+  },
+  {
+   "claim": "You provide a container image, or source code that Elastic Beanstalk builds into an image.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts-cluster.html",
+   "quote": "You provide a container image, or source code that Elastic Beanstalk builds into an image."
+  },
+  {
+   "claim": "The following diagram depicts two Beanstalk Cluster environments sharing an Amazon EKS cluster.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts-cluster.html",
+   "quote": "The following diagram depicts two Beanstalk Cluster environments sharing an Amazon EKS cluster."
+  },
+  {
+   "claim": "Configuration files apply only to Beanstalk Standard environments.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "Configuration files apply only to Beanstalk Standard environments."
+  },
+  {
+   "claim": "With Beanstalk Cluster, install your application's dependencies in the container image, either in your Dockerfile or in the source that Elastic Beanstalk builds, and set configuration options with --option-settings or in the console.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "With Beanstalk Cluster, install your application's dependencies in the container image, either in your Dockerfile or in the source that Elastic Beanstalk builds, and set configuration options with --option-settings or in the console."
+  },
+  {
+   "claim": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Beanstalk Standard runs applications directly on Amazon EC2, is highly cost effective when running smaller, or fewer, applications, and supports Windows applications."
+  }
+ ],
+ "faq/beanstalk/objects/Coupled database": [
+  {
+   "claim": "Elastic Beanstalk provides coupled database integration with Amazon Relational Database Service (Amazon RDS).",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "Elastic Beanstalk provides coupled database integration with Amazon Relational Database Service (Amazon RDS)."
+  },
+  {
+   "claim": "When you add a database instance that's coupled to an environment, Elastic Beanstalk provides the connection information to your application.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "When you add a database instance that's coupled to an environment, Elastic Beanstalk provides the connection information to your application."
+  },
+  {
+   "claim": "You can choose to create a snapshot of the database and then terminate it, retain the database operational as a standalone database external to Elastic Beanstalk, or permanently delete the database.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can choose to create a snapshot of the database and then terminate it, retain the database operational as a standalone database external to Elastic Beanstalk, or permanently delete the database."
+  },
+  {
+   "claim": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "You can connect to the external database from multiple environments, use database types that aren't supported with integrated databases, and perform blue/green deployments."
+  },
+  {
+   "claim": "The following deletion policies apply to a database after you decouple it from an Elastic Beanstalk environment or terminate the Elastic Beanstalk environment.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.db.html",
+   "quote": "The following deletion policies apply to a database after you decouple it from an Elastic Beanstalk environment or terminate the Elastic Beanstalk environment."
+  }
+ ],
+ "faq/beanstalk/objects/Enhanced health": [
+  {
+   "claim": "With enhanced health, the Elastic Beanstalk health agent reports metrics to Elastic Beanstalk every 10 seconds.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "With enhanced health, the Elastic Beanstalk health agent reports metrics to Elastic Beanstalk every 10 seconds."
+  },
+  {
+   "claim": "The health agent monitors web server logs and system metrics and relays them to the Elastic Beanstalk service.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "The health agent monitors web server logs and system metrics and relays them to the Elastic Beanstalk service."
+  },
+  {
+   "claim": "For an additional charge, you can choose to publish individual instance and environment-level metrics to CloudWatch every 60 seconds.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "For an additional charge, you can choose to publish individual instance and environment-level metrics to CloudWatch every 60 seconds."
+  },
+  {
+   "claim": "Immutable updates require enhanced health reporting to evaluate your environment's health during the update.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "Immutable updates require enhanced health reporting to evaluate your environment's health during the update."
+  },
+  {
+   "claim": "Managed updates require enhanced health, which the console also enables by default.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Managed updates require enhanced health, which the console also enables by default."
+  },
+  {
+   "claim": "Enhanced health reporting only incurs a charge if you choose to publish enhanced health metrics to CloudWatch.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "Enhanced health reporting only incurs a charge if you choose to publish enhanced health metrics to CloudWatch."
+  }
+ ],
+ "faq/beanstalk/objects/Environment": [
+  {
+   "claim": "An environment is a collection of AWS resources running an application version.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An environment is a collection of AWS resources running an application version."
+  },
+  {
+   "claim": "Each environment runs only one application version at a time, however, you can run the same application version or different application versions in many environments simultaneously.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "Each environment runs only one application version at a time, however, you can run the same application version or different application versions in many environments simultaneously."
+  },
+  {
+   "claim": "You can add and configure any resources supported by AWS CloudFormation, which Elastic Beanstalk uses to create environments.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "You can add and configure any resources supported by AWS CloudFormation, which Elastic Beanstalk uses to create environments."
+  },
+  {
+   "claim": "There is no additional charge for Elastic Beanstalk.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "There is no additional charge for Elastic Beanstalk."
+  },
+  {
+   "claim": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment."
+  },
+  {
+   "claim": "This rule must allow inbound access from the autogenerated security group that Elastic Beanstalk attaches to the Auto Scaling group for your environment.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.RDS.html",
+   "quote": "This rule must allow inbound access from the autogenerated security group that Elastic Beanstalk attaches to the Auto Scaling group for your environment."
+  }
+ ],
+ "faq/beanstalk/objects/Immutable": [
+  {
+   "claim": "First, Elastic Beanstalk launches a single instance with the new configuration in the new group.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "First, Elastic Beanstalk launches a single instance with the new configuration in the new group."
+  },
+  {
+   "claim": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "During an immutable environment update, the capacity of your environment doubles for a short time when the instances in the new Auto Scaling group start serving requests and before the original Auto Scaling group's instances are terminated."
+  },
+  {
+   "claim": "If your environment has many instances, or you have a low on-demand instance quota, ensure that you have enough capacity to perform an immutable environment update.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "If your environment has many instances, or you have a low on-demand instance quota, ensure that you have enough capacity to perform an immutable environment update."
+  },
+  {
+   "claim": "Immutable updates require enhanced health reporting to evaluate your environment's health during the update.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "Immutable updates require enhanced health reporting to evaluate your environment's health during the update."
+  },
+  {
+   "claim": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environmentmgmt-updates-immutable.html",
+   "quote": "If an immutable application deployment fails, Elastic Beanstalk reverts the changes immediately by terminating the new Auto Scaling group."
+  },
+  {
+   "claim": "Immutable – Deploy the new version to a fresh group of instances.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Immutable – Deploy the new version to a fresh group of instances."
+  },
+  {
+   "claim": "If the new instances don't pass health checks, Elastic Beanstalk terminates them, leaving the original instances untouched.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If the new instances don't pass health checks, Elastic Beanstalk terminates them, leaving the original instances untouched."
+  }
+ ],
+ "faq/beanstalk/objects/Instance profile": [
+  {
+   "claim": "An instance profile is a container for an AWS Identity and Access Management (IAM) role that you can use to pass role information to an Amazon EC2 instance when the instance starts.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "An instance profile is a container for an AWS Identity and Access Management (IAM) role that you can use to pass role information to an Amazon EC2 instance when the instance starts."
+  },
+  {
+   "claim": "Because of these security guidelines, Elastic Beanstalk no longer creates a default aws-elasticbeanstalk-ec2-role instance profile.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "Because of these security guidelines, Elastic Beanstalk no longer creates a default aws-elasticbeanstalk-ec2-role instance profile."
+  },
+  {
+   "claim": "AWSElasticBeanstalkWebTier – Grants permissions for the application to upload logs to Amazon S3 and debugging information to AWS X-Ray.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "AWSElasticBeanstalkWebTier – Grants permissions for the application to upload logs to Amazon S3 and debugging information to AWS X-Ray."
+  },
+  {
+   "claim": "AWSElasticBeanstalkWorkerTier – Grants permissions for log uploads, debugging, metric publication, and worker instance tasks, including queue management, leader election, and periodic tasks.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "AWSElasticBeanstalkWorkerTier – Grants permissions for log uploads, debugging, metric publication, and worker instance tasks, including queue management, leader election, and periodic tasks."
+  },
+  {
+   "claim": "An instance profile is a wrapper around a standard IAM role that allows an EC2 instance to assume the role.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "An instance profile is a wrapper around a standard IAM role that allows an EC2 instance to assume the role."
+  },
+  {
+   "claim": "If your AWS account doesn’t have an EC2 instance profile, you must create one using the IAM service.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "If your AWS account doesn’t have an EC2 instance profile, you must create one using the IAM service."
+  }
+ ],
+ "faq/beanstalk/objects/Load-balanced environment": [
+  {
+   "claim": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "When you enable load balancing, AWS Elastic Beanstalk creates an Elastic Load Balancing load balancer dedicated to your environment."
+  },
+  {
+   "claim": "Alternatively, you can choose to share a load balancer across several Elastic Beanstalk environments.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "Alternatively, you can choose to share a load balancer across several Elastic Beanstalk environments."
+  },
+  {
+   "claim": "With a shared load balancer, you save on operational cost by avoiding a dedicated load balancer for each environment.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "With a shared load balancer, you save on operational cost by avoiding a dedicated load balancer for each environment."
+  },
+  {
+   "claim": "You also assume more of the management responsibility for the shared load balancer that your environments use.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "You also assume more of the management responsibility for the shared load balancer that your environments use."
+  },
+  {
+   "claim": "By default, Elastic Beanstalk creates an Application Load Balancer for your environment when you enable load balancing with the Elastic Beanstalk console or the EB CLI.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.elb.html",
+   "quote": "By default, Elastic Beanstalk creates an Application Load Balancer for your environment when you enable load balancing with the Elastic Beanstalk console or the EB CLI."
+  },
+  {
+   "claim": "A load-balanced and scalable environment uses the Elastic Load Balancing and Amazon EC2 Auto Scaling services to provision the Amazon EC2 instances that are required for your deployed application.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "A load-balanced and scalable environment uses the Elastic Load Balancing and Amazon EC2 Auto Scaling services to provision the Amazon EC2 instances that are required for your deployed application."
+  }
+ ],
+ "faq/beanstalk/objects/Managed platform updates": [
+  {
+   "claim": "Your application remains in service during the update process with no reduction in capacity.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Your application remains in service during the update process with no reduction in capacity."
+  },
+  {
+   "claim": "You can configure your environment to automatically apply patch version updates, or both patch and minor version updates.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "You can configure your environment to automatically apply patch version updates, or both patch and minor version updates."
+  },
+  {
+   "claim": "Managed platform updates don't support updates across platform branches (updates to different major versions of platform components such as operating system, runtime, or Elastic Beanstalk components), because these can introduce changes that are backward incompatible.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Managed platform updates don't support updates across platform branches (updates to different major versions of platform components such as operating system, runtime, or Elastic Beanstalk components), because these can introduce changes that are backward incompatible."
+  },
+  {
+   "claim": "Managed updates require enhanced health, which the console also enables by default.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Managed updates require enhanced health, which the console also enables by default."
+  },
+  {
+   "claim": "You can't apply major version updates, which might make changes that are backward incompatible, with managed platform updates.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "You can't apply major version updates, which might make changes that are backward incompatible, with managed platform updates."
+  },
+  {
+   "claim": "Managed platform updates perform immutable environment updates to upgrade your environment to a new platform version.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Managed platform updates perform immutable environment updates to upgrade your environment to a new platform version."
+  },
+  {
+   "claim": "Your application remains in service during the update process with no reduction in capacity.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "Your application remains in service during the update process with no reduction in capacity."
+  }
+ ],
+ "faq/beanstalk/objects/Periodic task (cron.yaml)": [
+  {
+   "claim": "You can define periodic tasks in a file named cron.yaml in your source bundle to add jobs to your worker environment's queue automatically at a regular interval.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "You can define periodic tasks in a file named cron.yaml in your source bundle to add jobs to your worker environment's queue automatically at a regular interval."
+  },
+  {
+   "claim": "If you configure your worker environment with an existing SQS queue and choose an Amazon SQS FIFO queue, periodic tasks aren't supported.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "If you configure your worker environment with an existing SQS queue and choose an Amazon SQS FIFO queue, periodic tasks aren't supported."
+  },
+  {
+   "claim": "Elastic Beanstalk uses leader election to determine which instance in your worker environment queues the periodic task.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Elastic Beanstalk uses leader election to determine which instance in your worker environment queues the periodic task."
+  },
+  {
+   "claim": "Be aware that if you provide a FIFO queue, periodic tasks aren't supported.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Be aware that if you provide a FIFO queue, periodic tasks aren't supported."
+  }
+ ],
+ "faq/beanstalk/objects/Platform hooks": [
+  {
+   "claim": "préparer la machine avant le démarrage de l'application",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/platforms-linux-extend.hooks.html",
+   "quote": "prebuild – Files here run after the Elastic Beanstalk platform engine downloads and extracts the application source bundle, and before it sets up and configures the application and web server."
+  },
+  {
+   "claim": "agir juste après",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/platforms-linux-extend.hooks.html",
+   "quote": "postdeploy – Files here run after the Elastic Beanstalk platform engine deploys the application and proxy server."
+  },
+  {
+   "claim": "To provide platform hooks that run during an application deployment, place the files under the .platform/hooks directory in your source bundle, in one of the following subdirectories.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/platforms-linux-extend.hooks.html",
+   "quote": "To provide platform hooks that run during an application deployment, place the files under the .platform/hooks directory in your source bundle, in one of the following subdirectories."
+  },
+  {
+   "claim": "The option_settings section of a configuration file defines values for configuration options.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "The option_settings section of a configuration file defines values for configuration options."
+  },
+  {
+   "claim": "The Resources section lets you further customize the resources in your application's environment, and define additional AWS resources beyond the functionality provided by configuration options.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+   "quote": "The Resources section lets you further customize the resources in your application's environment, and define additional AWS resources beyond the functionality provided by configuration options."
+  }
+ ],
+ "faq/beanstalk/objects/Platform": [
+  {
+   "claim": "A platform is a combination of an operating system, programming language runtime, web server, application server, and Elastic Beanstalk components.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "A platform is a combination of an operating system, programming language runtime, web server, application server, and Elastic Beanstalk components."
+  },
+  {
+   "claim": "Elastic Beanstalk supports applications developed in Go, Java, .NET, Node.js, PHP, Python, and Ruby.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk supports applications developed in Go, Java, .NET, Node.js, PHP, Python, and Ruby."
+  },
+  {
+   "claim": "A different platform branch (different runtime, web server, application server, or operating system), for example to use a new runtime version or to move off of a deprecated or retired platform branch.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "A different platform branch (different runtime, web server, application server, or operating system), for example to use a new runtime version or to move off of a deprecated or retired platform branch."
+  },
+  {
+   "claim": "When you migrate to a different platform branch, there's a greater likelihood that your application, or some aspects of it, might not function as expected on the new platform version, and might require changes.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.platform.upgrade.html",
+   "quote": "When you migrate to a different platform branch, there's a greater likelihood that your application, or some aspects of it, might not function as expected on the new platform version, and might require changes."
+  },
+  {
+   "claim": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "A blue/green deployment is also required if you want to update an environment to an incompatible platform version."
+  },
+  {
+   "claim": "This chapter explains how you can use Elastic Beanstalk to deploy web applications from Docker containers.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/create_deploy_docker.html",
+   "quote": "This chapter explains how you can use Elastic Beanstalk to deploy web applications from Docker containers."
+  }
+ ],
+ "faq/beanstalk/objects/Rolling with additional batch": [
+  {
+   "claim": "To maintain full capacity during deployments, you can configure your environment to launch a new batch of instances before taking any instances out of service.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "To maintain full capacity during deployments, you can configure your environment to launch a new batch of instances before taking any instances out of service."
+  },
+  {
+   "claim": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version."
+  },
+  {
+   "claim": "When the deployment completes, Elastic Beanstalk terminates the additional batch of instances.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "When the deployment completes, Elastic Beanstalk terminates the additional batch of instances."
+  },
+  {
+   "claim": "Rolling with additional batch – Deploy the new version in batches, but first launch a new batch of instances to ensure full capacity during the deployment process.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Rolling with additional batch – Deploy the new version in batches, but first launch a new batch of instances to ensure full capacity during the deployment process."
+  }
+ ],
+ "faq/beanstalk/objects/Rolling": [
+  {
+   "claim": "Rolling – Deploy the new version in batches.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Rolling – Deploy the new version in batches."
+  },
+  {
+   "claim": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "If a deployment fails after one or more batches completed successfully, the completed batches run the new version of your application while any pending batches continue to run the old version."
+  },
+  {
+   "claim": "Each batch is taken out of service during the deployment phase, reducing your environment's capacity by the number of instances in a batch.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Each batch is taken out of service during the deployment phase, reducing your environment's capacity by the number of instances in a batch."
+  },
+  {
+   "claim": "During a rolling deployment, some instances serve requests with the old version of the application, while instances in completed batches serve other requests with the new version.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "During a rolling deployment, some instances serve requests with the old version of the application, while instances in completed batches serve other requests with the new version."
+  },
+  {
+   "claim": "Then perform another deployment with a fixed or known good version of your application to roll back.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Then perform another deployment with a fixed or known good version of your application to roll back."
+  }
+ ],
+ "faq/beanstalk/objects/Service role": [
+  {
+   "claim": "Elastic Beanstalk needs certain permissions to perform these actions, and it assumes AWS Identity and Access Management (IAM) service roles to get these permissions.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-servicerole.html",
+   "quote": "Elastic Beanstalk needs certain permissions to perform these actions, and it assumes AWS Identity and Access Management (IAM) service roles to get these permissions."
+  },
+  {
+   "claim": "The service role allows Elastic Beanstalk to interact with other AWS services on your behalf to gather information about the resources in your environment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/health-enhanced.html",
+   "quote": "The service role allows Elastic Beanstalk to interact with other AWS services on your behalf to gather information about the resources in your environment."
+  },
+  {
+   "claim": "To gain these permissions, Elastic Beanstalk assumes the managed-updates service role.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environment-platform-update-managed.html",
+   "quote": "To gain these permissions, Elastic Beanstalk assumes the managed-updates service role."
+  },
+  {
+   "claim": "An instance profile is a container for an AWS Identity and Access Management (IAM) role that you can use to pass role information to an Amazon EC2 instance when the instance starts.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/iam-instanceprofile.html",
+   "quote": "An instance profile is a container for an AWS Identity and Access Management (IAM) role that you can use to pass role information to an Amazon EC2 instance when the instance starts."
+  }
+ ],
+ "faq/beanstalk/objects/Single-instance environment": [
+  {
+   "claim": "A single-instance environment contains one Amazon EC2 instance with an Elastic IP address.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "A single-instance environment contains one Amazon EC2 instance with an Elastic IP address."
+  },
+  {
+   "claim": "A single-instance environment doesn't have a load balancer, which can help you reduce costs compared to a load-balanced, scalable environment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "A single-instance environment doesn't have a load balancer, which can help you reduce costs compared to a load-balanced, scalable environment."
+  },
+  {
+   "claim": "Use a single-instance environment if you expect your production application to have low traffic or if you are doing remote development.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "Use a single-instance environment if you expect your production application to have low traffic or if you are doing remote development."
+  },
+  {
+   "claim": "You can change your environment type to a single-instance or load-balanced, scalable environment by editing your environment's configuration.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "You can change your environment type to a single-instance or load-balanced, scalable environment by editing your environment's configuration."
+  }
+ ],
+ "faq/beanstalk/objects/Source bundle": [
+  {
+   "claim": "Consist of a single ZIP file or WAR file (you can include multiple WAR files inside your ZIP file) Not exceed 500 MB",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-sourcebundle.html",
+   "quote": "Consist of a single ZIP file or WAR file (you can include multiple WAR files inside your ZIP file) Not exceed 500 MB"
+  },
+  {
+   "claim": "Not include a parent folder or top-level directory (subdirectories are fine)",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-sourcebundle.html",
+   "quote": "Not include a parent folder or top-level directory (subdirectories are fine)"
+  },
+  {
+   "claim": "By default, Elastic Beanstalk leaves the application version's source bundle in Amazon S3 to prevent loss of data.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-lifecycle.html",
+   "quote": "By default, Elastic Beanstalk leaves the application version's source bundle in Amazon S3 to prevent loss of data."
+  },
+  {
+   "claim": "Configuration Files (.ebextensions) – Settings for any options that are not applied directly to the environment, and also not specified in a saved configuration, are loaded from configuration files in the .ebextensions folder at the root of the application source bundle.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options.html",
+   "quote": "Configuration Files (.ebextensions) – Settings for any options that are not applied directly to the environment, and also not specified in a saved configuration, are loaded from configuration files in the .ebextensions folder at the root of the application source bundle."
+  }
+ ],
+ "faq/beanstalk/objects/Swap environment URLs": [
+  {
+   "claim": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "To do this, deploy the new version to a separate environment, and then swap the CNAMEs of the two environments to redirect traffic to the new version instantly."
+  },
+  {
+   "claim": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version."
+  },
+  {
+   "claim": "However, do not terminate your old environment until the DNS changes are propagated and your old DNS records expire.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "However, do not terminate your old environment until the DNS changes are propagated and your old DNS records expire."
+  },
+  {
+   "claim": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one."
+  },
+  {
+   "claim": "Clone your current environment, or launch a new environment to run the platform version you want.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Clone your current environment, or launch a new environment to run the platform version you want."
+  }
+ ],
+ "faq/beanstalk/objects/Traffic splitting": [
+  {
+   "claim": "Traffic-splitting deployments allow you to perform canary testing.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Traffic-splitting deployments allow you to perform canary testing."
+  },
+  {
+   "claim": "Traffic-splitting deployments require an Application Load Balancer.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Traffic-splitting deployments require an Application Load Balancer."
+  },
+  {
+   "claim": "To perform traffic-splitting deployments, forwarding 15 percent of client traffic to the new application version and evaluating health for 10 minutes, specify the following options and values.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "To perform traffic-splitting deployments, forwarding 15 percent of client traffic to the new application version and evaluating health for 10 minutes, specify the following options and values."
+  },
+  {
+   "claim": "Rolling back the deployment to the previous application version is quick and doesn't impact service to client traffic.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Rolling back the deployment to the previous application version is quick and doesn't impact service to client traffic."
+  },
+  {
+   "claim": "There's never any service interruption.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "There's never any service interruption."
+  },
+  {
+   "claim": "Immutable – Deploy the new version to a fresh group of instances.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Immutable – Deploy the new version to a fresh group of instances."
+  }
+ ],
+ "faq/beanstalk/objects/Web server environment": [
+  {
+   "claim": "Il reçoit une adresse au nom de l'environnement",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/api/API_CreateEnvironment.html",
+   "quote": "If you don't specify the CNAMEPrefix parameter, the environment name becomes part of the CNAME, and therefore part of the visible URL for your application."
+  },
+  {
+   "claim": "que tu peux relier à ton domaine",
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts-webserver.html",
+   "quote": "Your domain name that you registered with your DNS provider will forward requests to the CNAME."
+  },
+  {
+   "claim": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier."
+  },
+  {
+   "claim": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "If your AWS Elastic Beanstalk application performs operations or workflows that take a long time to complete, you can offload those tasks to a dedicated worker environment."
+  },
+  {
+   "claim": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "To avoid running long-running tasks locally, you can use the AWS SDK for your programming language to send them to an Amazon Simple Queue Service (Amazon SQS) queue, and run the process that performs them on a separate set of instances."
+  },
+  {
+   "claim": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version."
+  }
+ ],
+ "faq/beanstalk/objects/Worker environment": [
+  {
+   "claim": "When the daemon pulls an item from the queue, it sends an HTTP POST request locally to http://localhost/ on port 80 with the contents of the queue message in the body.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "When the daemon pulls an item from the queue, it sends an HTTP POST request locally to http://localhost/ on port 80 with the contents of the queue message in the body."
+  },
+  {
+   "claim": "When the application in the worker environment returns a 200 OK response to acknowledge that it has received and successfully processed the request, the daemon sends a DeleteMessage call to the Amazon SQS queue to delete the message from the queue.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "When the application in the worker environment returns a 200 OK response to acknowledge that it has received and successfully processed the request, the daemon sends a DeleteMessage call to the Amazon SQS queue to delete the message from the queue."
+  },
+  {
+   "claim": "A worker environment tier for a web application that processes background tasks doesn't include a load balancer.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-types.html",
+   "quote": "A worker environment tier for a web application that processes background tasks doesn't include a load balancer."
+  },
+  {
+   "claim": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html",
+   "quote": "Elastic Beanstalk worker environments simplify this process by managing the Amazon SQS queue and running a daemon process on each instance that reads from the queue for you."
   }
  ],
  "faq/bedrock/architectures/Appel privé à un modèle": [

@@ -35,7 +35,7 @@ export const daysUntil = (date: string) => {
   return Math.round((target - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000)
 }
 
-/** « 3 étapes validées sur 31 », « 3 of 31 steps passed ». */
+/** « 3 étapes validées sur 32 », « 3 of 32 steps passed ». */
 export const outOf = (n: number, total: number, one: string, many: string, english: string) =>
   t(`${plural(n, one, many)} sur ${total}`, `${n} of ${total} ${english}`)
 

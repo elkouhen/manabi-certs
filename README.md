@@ -8,7 +8,7 @@ Application web mobile first pour préparer **AWS Certified Solutions Architect 
 L'application s'appelait Éclaircie : l'adresse du site, le paquet Rust et les clés gardées dans le navigateur ont encore ce nom.
 
 - Un programme du jour : réviser ce qui est dû, puis avancer dans le parcours
-- Parcours en 31 étapes pour AWS et 18 pour Google Cloud, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
+- Parcours en 32 étapes pour AWS et 18 pour Google Cloud, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
 - Séries de 10 questions, corrigées option par option
 - Révision espacée, calée sur la date de l'examen
 - Examen blanc : trois examens de questions réservées par certification, répartition officielle (AWS : 75 questions, 180 minutes ; PCA : 60 questions, 120 minutes)
@@ -16,7 +16,7 @@ L'application s'appelait Éclaircie : l'adresse du site, le paquet Rust et les c
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
-- 825 questions originales : 525 pour AWS (225 réservées à l'examen), 300 pour Google Cloud (180 réservées), sans lien avec AWS ni Google
+- 828 questions originales : 528 pour AWS (225 réservées à l'examen), 300 pour Google Cloud (180 réservées), sans lien avec AWS ni Google
 
 ## Organisation
 
