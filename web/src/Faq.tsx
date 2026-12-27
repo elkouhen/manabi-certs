@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
 import { sheet } from './certs'
 import { plural, useLoad } from './hooks'
+import { useDrag } from './gestures'
 import { Icon } from './Icon'
+import { returning } from './nav'
 import { Retry } from './Retry'
 import { plain, TopicHorizon } from './Topics'
 import { useWanted, WantMore } from './Wanted'
@@ -21,8 +23,8 @@ function FaqHead({ by }: { by: 'services' | 'architectures' }) {
       <CertSwitch />
       <h1>FAQ</h1>
       <nav className="segments" aria-label={t('Contenu de la FAQ', 'FAQ content')}>
-        <a href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
-        <a href="#/faq/architectures" aria-current={by === 'architectures' ? 'page' : undefined}>Architectures</a>
+        <a data-nav="swap" href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
+        <a data-nav="swap" href="#/faq/architectures" aria-current={by === 'architectures' ? 'page' : undefined}>Architectures</a>
       </nav>
     </>
   )
@@ -122,8 +124,8 @@ type Turn = { topic: TopicDetail }
 function FaqTurn({ topic: { previous, next } }: Turn) {
   return (
     <nav className="turn" aria-label={t('FAQ voisines', 'Nearby FAQs')}>
-      {previous && <a href={`#/faq/${previous.id}`} aria-label={t(`FAQ précédente : ${previous.name}`, `Previous FAQ: ${previous.name}`)}><Icon name="back" /></a>}
-      {next && <a href={`#/faq/${next.id}`} aria-label={t(`FAQ suivante : ${next.name}`, `Next FAQ: ${next.name}`)}><Icon name="arrow" /></a>}
+      {previous && <a data-nav="previous" href={`#/faq/${previous.id}`} aria-label={t(`FAQ précédente : ${previous.name}`, `Previous FAQ: ${previous.name}`)}><Icon name="back" /></a>}
+      {next && <a data-nav="next" href={`#/faq/${next.id}`} aria-label={t(`FAQ suivante : ${next.name}`, `Next FAQ: ${next.name}`)}><Icon name="arrow" /></a>}
     </nav>
   )
 }
@@ -132,8 +134,8 @@ function FaqTurn({ topic: { previous, next } }: Turn) {
 function FaqPager({ topic: { previous, next } }: Turn) {
   return (
     <nav className="pager" aria-label={t('Continuer la lecture', 'Keep reading')}>
-      {previous && <a href={`#/faq/${previous.id}`}><Icon name="back" /><span><span className="soft">{t('FAQ précédente', 'Previous FAQ')}</span><strong>{previous.name}</strong></span></a>}
-      {next && <a className="next" href={`#/faq/${next.id}`}><span><span className="soft">{t('FAQ suivante', 'Next FAQ')}</span><strong>{next.name}</strong></span><Icon name="arrow" /></a>}
+      {previous && <a data-nav="previous" href={`#/faq/${previous.id}`}><Icon name="back" /><span><span className="soft">{t('FAQ précédente', 'Previous FAQ')}</span><strong>{previous.name}</strong></span></a>}
+      {next && <a className="next" data-nav="next" href={`#/faq/${next.id}`}><span><span className="soft">{t('FAQ suivante', 'Next FAQ')}</span><strong>{next.name}</strong></span><Icon name="arrow" /></a>}
     </nav>
   )
 }
@@ -159,29 +161,54 @@ const PARTS = {
 } as const
 type Part = keyof typeof PARTS
 const ORDER = Object.keys(PARTS) as Part[]
+// L'étape de lecture de chaque service, rendue quand on y revient.
+const reached = new Map<string, Part>()
 
 /** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. */
 export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail['faq']; then?: React.ReactNode }) {
-  const [part, setPart] = useState<Part>('comprendre')
+  const [part, setPart] = useState<Part>(() => (returning() && reached.get(topic)) || 'comprendre')
   const admin = useWanted()
   const top = useRef<HTMLDivElement>(null)
   const { goal, questions } = PARTS[part]
   const items = faq.items.filter((i) => i.part === part)
   const next = ORDER[ORDER.indexOf(part) + 1]
-  function follow(to: Part) {
+  const start = useRef<HTMLParagraphElement>(null)
+  const page = useRef<HTMLElement | null>(null)
+  useEffect(() => { page.current = top.current!.parentElement }, [])
+  function open(to: Part) {
+    if (to === part) return
+    reached.set(topic, to)
+    page.current!.dataset.slide = ORDER.indexOf(to) > ORDER.indexOf(part) ? 'next' : 'previous'
     setPart(to)
-    top.current?.scrollIntoView()
+    // Plus bas dans la page, la nouvelle étape s'ouvre à son début.
+    if (start.current!.getBoundingClientRect().top < top.current!.getBoundingClientRect().bottom) start.current!.scrollIntoView()
+  }
+  function follow(to: Part) {
+    open(to)
     top.current?.focus({ preventScroll: true })
   }
+  // Glisser à gauche ou à droite passe d'une étape à l'autre, comme les boutons du haut.
+  const pull = (x: number) => page.current!.style.setProperty('--drag', `${x}px`)
+  useDrag(page, {
+    axis: 'x',
+    start: (target) => !target.closest('.stick, .horizon, .compact, .tabs') && target.closest('dialog, main') === page.current,
+    move: (x) => { page.current!.dataset.drag = ''; pull(ORDER[ORDER.indexOf(part) - Math.sign(x)] ? x : x / 5) },
+    end: (x, enough) => {
+      delete page.current!.dataset.drag
+      pull(0)
+      const to = ORDER[ORDER.indexOf(part) - Math.sign(x)]
+      if (enough && to) open(to)
+    },
+  })
   return (
     <>
       <p className="intro">{faq.intro}</p>
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
-          {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => setPart(p)}>{PARTS[p].name}</button>)}
+          {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => open(p)}>{PARTS[p].name}</button>)}
         </div>
       </div>
-      <p className="lead">{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
+      <p className="lead" ref={start}>{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}

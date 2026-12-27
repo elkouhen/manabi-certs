@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, type Access, type Dashboard } from './api'
-import { activate, CERTS, type Cert } from './certs'
+import { activate, certOf, CERTS, type Cert } from './certs'
 import { daysUntil, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { replace, tabOf } from './nav'
+import { Sheet } from './Sheet'
 import { t } from './lang'
 
 const KEY = 'eclaircie.cert'
@@ -35,6 +37,9 @@ export function CertProvider({ access, children }: { access: Access | null; chil
       localStorage.setItem(KEY, next)
     } catch { /* navigation privée : le choix dure le temps de la visite */ }
     setWanted(next)
+    // La page d'un service de l'autre certification n'a plus lieu d'être : retour à la liste.
+    const here = location.hash.replace(/^#\/?/, '')
+    if (certOf(here) && certOf(here) !== next) replace(tabOf(here), 'fade', false, true)
     // Un compte qui finit de charger après ce choix ne doit pas l'annuler.
     setKnown(next)
     // Hors connexion, le choix reste sur cet appareil.
@@ -59,13 +64,12 @@ export function CertSwitch() {
     button.current.focus({ preventScroll: true })
     changed = false
   }, [])
-  useEffect(() => { if (asking) sheet.current?.showModal() }, [asking])
   return (
     <>
       <button ref={button} className="cert" aria-haspopup="dialog" onClick={() => setAsking(true)}
         aria-label={t(`${CERTS[cert].name}, changer de certification`, `${CERTS[cert].name}, change certification`)}>{CERTS[cert].name}<Icon name="down" /></button>
       {asking && (
-        <dialog ref={sheet} className="sheet" aria-label={t('Ta certification', 'Your certification')} onClose={() => setAsking(false)}>
+        <Sheet box={sheet} label={t('Ta certification', 'Your certification')} onClose={() => setAsking(false)}>
           <h2>{t('Ta certification', 'Your certification')}</h2>
           <CertList cert={cert} pick={(next) => {
             sheet.current?.close()
@@ -75,7 +79,7 @@ export function CertSwitch() {
             scrollTo(0, 0)
           }} />
           <button className="link" onClick={() => sheet.current?.close()}>{t('Fermer', 'Close')}</button>
-        </dialog>
+        </Sheet>
       )}
     </>
   )

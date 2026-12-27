@@ -4,6 +4,7 @@ import { sheet } from './certs'
 import { useLoad } from './hooks'
 import { Icon } from './Icon'
 import { FaqList } from './Faq'
+import { Sheet } from './Sheet'
 import { t } from './lang'
 
 const LETTERS = 'ABCDEFGHI'
@@ -137,14 +138,13 @@ function FaqSheet({ id, name }: { id: string; name: string }) {
 function FaqDialog({ id, name, close }: { id: string; name: string; close: () => void }) {
   const { data, error, reload } = useLoad<TopicDetail>(`topics/${encodeURIComponent(id)}`)
   const box = useRef<HTMLDialogElement>(null)
-  useEffect(() => { if (!box.current?.open) box.current?.showModal() }, [])
   return (
-    <dialog ref={box} className="sheet" aria-label={t(`FAQ : ${name}`, `FAQ: ${name}`)} onClose={close}>
+    <Sheet box={box} label={t(`FAQ : ${name}`, `FAQ: ${name}`)} onClose={close}>
       <h2>{name}</h2>
       {error ? <><p role="alert">{error}</p><button className="secondary" onClick={reload}>{t('Réessayer', 'Try again')}</button></>
         : data ? <FaqList topic={id} faq={data.faq} /> : <p className="hint">{t('Chargement…', 'Loading…')}</p>}
       <button className="primary" onClick={() => box.current?.close()}>{t('Revenir à la correction', 'Back to the explanation')}</button>
-    </dialog>
+    </Sheet>
   )
 }
 

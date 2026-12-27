@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { STATES, WeatherIcon } from './Sky'
+import { Compact } from './ui'
 import { percent, t } from './lang'
 
 /** En texte, sans lien : la même adresse et la même présentation que sur le site Gokyo. */
@@ -20,10 +22,13 @@ const LINKS = [
 
 /** Accessible sans compte : on peut la lire avant de s'inscrire. */
 export function About({ signedIn }: { signedIn: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const back = signedIn ? { to: 'profil', label: t('Profil', 'Profile') } : { to: '', label: t('Se connecter', 'Sign in') }
   return (
     <main className="page">
-      <a className="back" href={signedIn ? '#/profil' : '#/'}>{signedIn ? t('Profil', 'Profile') : t('Se connecter', 'Sign in')}</a>
-      <h1>{t("À propos d'Éclaircie", 'About Éclaircie')}</h1>
+      <Compact title={t("À propos d'Éclaircie", 'About Éclaircie')} back={back} under={heading} />
+      <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>
+      <h1 ref={heading}>{t("À propos d'Éclaircie", 'About Éclaircie')}</h1>
       <p className="intro">{t("Éclaircie prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Éclaircie prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
       <section>
         <h2>{t('Comment ça marche', 'How it works')}</h2>

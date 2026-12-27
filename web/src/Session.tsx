@@ -3,6 +3,7 @@ import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, ty
 import { domain, sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
+import { replace } from './nav'
 import { NextUp } from './Next'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
@@ -106,7 +107,7 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
   }
   const ok = revealed && isRight(q, answers[index]!)
   const following = kind === 'single' ? nextInList(q.id) : undefined
-  const forward = () => (kind !== 'single' ? next() : following ? location.replace(`#/session/question/${following}/${scope.back.split('/')[1]}`) : leave())
+  const forward = () => (kind !== 'single' ? next() : following ? replace(`session/question/${following}/${scope.back.split('/')[1]}`, 'forward') : leave())
   enter.current = () => { if (revealed) forward(); else if (selected.length === q.pick) check() }
   return (
     <main className="page player">

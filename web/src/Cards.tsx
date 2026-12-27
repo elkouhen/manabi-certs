@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { recordLearning, type Card } from './api'
+import { useDrag } from './gestures'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { NextUp } from './Next'
@@ -35,6 +36,27 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
   const card = cards[index]
   useEffect(() => { scrollTo(0, 0); top.current?.focus({ preventScroll: true }) }, [index])
   useEffect(() => { if (shown) back.current?.focus({ preventScroll: true }) }, [shown])
+  // Une fois la réponse vue : à droite « je savais », à gauche « à revoir ». Les deux boutons font la même chose.
+  const paper = useRef<HTMLElement>(null)
+  const table = useRef<HTMLElement>(null)
+  const pull = (x: number) => {
+    const el = paper.current!
+    el.style.setProperty('--drag', `${x}px`)
+    el.style.setProperty('--turn', `${x / 30}deg`)
+    el.style.setProperty('--sure', `${Math.min(1, Math.abs(x) / 90)}`)
+    el.dataset.side = x > 0 ? 'known' : 'missed'
+  }
+  useDrag(table, {
+    axis: 'x',
+    start: (target) => !!target.closest('.card'),
+    move: (x) => { paper.current!.dataset.drag = ''; pull(x) },
+    end: (x, enough) => {
+      delete paper.current!.dataset.drag
+      if (!enough) return pull(0)
+      pull(Math.sign(x) * innerWidth * 1.2)
+      setTimeout(() => answer(x > 0), 180)
+    },
+  }, shown && !!card)
   if (!card) return <Done cards={cards} answers={answers} go={go} again={again} />
 
   function answer(known: boolean) {
@@ -43,7 +65,7 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
     setAnswers([...answers, known])
   }
   return (
-    <main className="page player">
+    <main className="page player" ref={table}>
       <div className="player-top" ref={top} tabIndex={-1} aria-label={t(`Carte ${index + 1} sur ${cards.length}`, `Card ${index + 1} of ${cards.length}`)}>
         <button className="close" onClick={() => go(topic ? 'parcours' : '')} aria-label={t('Quitter les cartes', 'Leave the cards')}><Icon name="close" /></button>
         <div className="dots" aria-hidden="true">
@@ -51,7 +73,11 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
         </div>
         <span className="position" aria-hidden="true">{index + 1} {t('sur', 'of')} {cards.length}</span>
       </div>
-      <article className={`card ${shown ? 'turned' : ''}`} key={card.id}>
+      <article className={`card ${shown ? 'turned' : ''}`} key={card.id} ref={paper}>
+        {shown && <>
+          <span className="stamp known" aria-hidden="true"><Icon name="check" />{t('Je savais', 'I knew it')}</span>
+          <span className="stamp missed" aria-hidden="true"><Icon name="close" />{t('À revoir', 'Review again')}</span>
+        </>}
         <p className="soft">{card.name}</p>
         <h1>{card.front}</h1>
         {shown
@@ -59,6 +85,7 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
               {card.kind === 'architecture' ? <div className="flow"><ol>{card.back.map((step, i) => <li key={i}>{step}</li>)}</ol></div> : <p>{card.back[0]}</p>}
             </div>
           : <p className="soft">{ASK[card.kind]}</p>}
+        {shown && index === 0 && <p className="hint swipe">{t('Tu peux aussi faire glisser la carte : à droite si tu savais, à gauche sinon.', 'You can also swipe the card: right if you knew it, left if not.')}</p>}
       </article>
       <div className={`dock ${shown ? 'dock-pair' : ''}`}>
         {shown ? <>

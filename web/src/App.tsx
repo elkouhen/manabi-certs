@@ -11,8 +11,9 @@ import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
 import { Architectures, Faq, FaqTopic } from './Faq'
 import { Home } from './Home'
-import { forget, useRoute } from './hooks'
+import { forget } from './hooks'
 import { Icon } from './Icon'
+import { forgetPlaces, replace, tabOf, useRoute } from './nav'
 import { Path, PathStep } from './Path'
 import { ExamProgramme } from './Programme'
 import { Profile } from './Profile'
@@ -36,7 +37,10 @@ export function App() {
   useEffect(() => {
     let owner: string | undefined
     const { data } = supabase.auth.onAuthStateChange((_, session) => {
-      if (session?.user.id !== owner) forget()
+      if (session?.user.id !== owner) {
+        forget()
+        if (owner) forgetPlaces()
+      }
       owner = session?.user.id
       setAuth(session)
     })
@@ -75,8 +79,8 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   useEffect(() => { if (other) choose(other) })
   // Ancienne adresse d'une FAQ, quand elle était rangée avec les questions.
   const moved = page === 'sujets' && id === 'faq'
-  useEffect(() => { if (moved) location.replace(`#/faq/${arg}`) }, [moved, arg])
-  const tab = page === 'domaines' ? 'sujets' : page === 'programme' ? 'examen' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page ?? ''
+  useEffect(() => { if (moved) replace(`faq/${arg}`) }, [moved, arg])
+  const tab = tabOf(route)
   if (other || moved) return null
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
@@ -99,7 +103,7 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
       <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
         <span className="brand" aria-hidden="true">Éclaircie</span>
         {TABS.map((item) => (
-          <a key={item.to} href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
+          <a key={item.to} data-nav="tab" href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
             <Icon name={item.icon} />{item.label}
           </a>
         ))}

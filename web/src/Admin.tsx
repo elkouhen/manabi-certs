@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { daysUntil, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { Retry } from './Retry'
+import { Sheet } from './Sheet'
 import { WantedList } from './Wanted'
+import { Compact } from './ui'
 import { locale, percent, t } from './lang'
 
 type Account = { id: string; email: string | null; created_at: string; last_day: string | null; suspended: boolean; is_admin: boolean; readiness: number }
@@ -20,10 +22,12 @@ function lastSeen(day: string | null) {
 
 /** Console d'administration. La base refuse ces données à tout autre compte. */
 export function Admin() {
+  const heading = useRef<HTMLHeadingElement>(null)
   return (
     <main className="page">
-      <a className="back" href="#/profil">{t('Profil', 'Profile')}</a>
-      <h1>{t('Administration', 'Administration')}</h1>
+      <Compact title={t('Administration', 'Administration')} back={{ to: 'profil', label: t('Profil', 'Profile') }} under={heading} />
+      <a className="back" data-nav="up" href="#/profil">{t('Profil', 'Profile')}</a>
+      <h1 ref={heading}>{t('Administration', 'Administration')}</h1>
       <WantedList />
       <Reports />
       <Users />
@@ -114,18 +118,16 @@ function Users() {
 }
 
 export function Confirm({ title, action, children, run, close }: { title: string; action: string; children: React.ReactNode; run: () => void; close: () => void }) {
+  const keep = useRef<HTMLButtonElement>(null)
+  // Le navigateur choisirait le premier bouton : celui qui supprime.
+  useEffect(() => keep.current?.focus(), [])
   return (
-    <dialog className="sheet" ref={(el) => {
-      if (!el || el.open) return
-      el.showModal()
-      // Le navigateur choisirait le premier bouton : celui qui supprime.
-      el.querySelector<HTMLElement>('.secondary')?.focus()
-    }} onClose={close} aria-label={title}>
+    <Sheet label={title} onClose={close}>
       <h2>{title}</h2>
       <p>{children}</p>
       <button className="primary danger" onClick={run}>{action}</button>
-      <button className="secondary" onClick={close}>{t('Annuler', 'Cancel')}</button>
-    </dialog>
+      <button ref={keep} className="secondary" onClick={close}>{t('Annuler', 'Cancel')}</button>
+    </Sheet>
   )
 }
 

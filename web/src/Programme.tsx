@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { CERTS, type Cert } from './certs'
 import { Sky } from './Sky'
+import { Compact } from './ui'
 import { percent, t } from './lang'
 
 type Programme = { domains: { weight: number; name: string }[]; share: string; format: string[]; guide: { url: string; label: string } }
@@ -38,14 +40,16 @@ const SAP: Programme = {
 /** Ce que l'examen attend. */
 export function ExamProgramme({ cert }: { cert: Cert }) {
   const of = cert === 'pca' ? PCA : SAP
+  const heading = useRef<HTMLHeadingElement>(null)
   return (
     <main className="home soon">
       <Sky clear={0} />
       <header>
-        <a className="back" href="#/examen">{t('Examen', 'Exam')}</a>
-        <h1>{cert === 'pca' ? 'Professional Cloud Architect' : 'AWS Solutions Architect Professional'}</h1>
+        <a className="back" data-nav="up" href="#/examen">{t('Examen', 'Exam')}</a>
+        <h1 ref={heading}>{cert === 'pca' ? 'Professional Cloud Architect' : 'AWS Solutions Architect Professional'}</h1>
         <p>{cert === 'pca' ? t("Ce que Google attend à l'examen : traduire les besoins d'une entreprise en une architecture sûre, fiable et tenable dans la durée.", 'What Google expects in the exam: turn the needs of a business into an architecture that is secure, reliable and sustainable over time.') : t("Ce qu'AWS attend à l'examen SAP-C03 : concevoir des solutions complexes, et choisir la meilleure parmi plusieurs qui marchent.", 'What AWS expects in the SAP-C03 exam: design complex solutions, and pick the best among several that work.')}</p>
       </header>
+      <Compact title={t("Ce que l'examen attend", 'What the exam expects')} back={{ to: 'examen', label: t('Examen', 'Exam') }} under={heading} />
       <div className="cols">
         <div className="home-col"><Syllabus of={of} /></div>
         <div className="home-col"><Format of={of} /></div>

@@ -12,6 +12,8 @@ const STATES = { missed: t('À revoir', 'To review'), new: t('Nouvelle', 'New'),
 const FILTERS = { all: t('Toutes', 'All'), missed: t('À revoir', 'To review'), new: t('Nouvelles', 'New'), right: t('Réussies', 'Right') }
 type Filter = keyof typeof FILTERS
 
+// Gardée quand on ouvre un service puis qu'on revient.
+let lastSearch = ''
 // Gardés entre la liste et les questions ouvertes depuis elle.
 let filterOf: { topic: string; filter: Filter } | null = null
 let listed: string[] = []
@@ -30,8 +32,8 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
       <CertSwitch />
       <h1>Questions</h1>
       <nav className="segments" aria-label={t('Classer les questions', 'Sort the questions')}>
-        <a href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
-        <a href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>{t('Par domaine', 'By domain')}</a>
+        <a data-nav="swap" href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
+        <a data-nav="swap" href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>{t('Par domaine', 'By domain')}</a>
       </nav>
       <LinkRow alone to="session" title={t('Session mélangée', 'Mixed session')} note={t('10 questions de tous les sujets', '10 questions from every topic')} />
     </>
@@ -40,7 +42,7 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
 
 export function Topics() {
   const { data, error, reload } = useLoad<Topic[]>('topics')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(lastSearch)
   if (error) return <Retry message={error} retry={reload} />
   const words = plain(search).split(/\s+/).filter(Boolean)
   const found = data?.filter((t) => {
@@ -55,7 +57,7 @@ export function Topics() {
       <TrainingHead by="topics" />
       <label className="search">
         <Icon name="search" />
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Chercher un service', 'Search for a service')} aria-label={t('Chercher un service', 'Search for a service')} />
+        <input type="search" value={search} onChange={(e) => { lastSearch = e.target.value; setSearch(e.target.value) }} placeholder={t('Chercher un service', 'Search for a service')} aria-label={t('Chercher un service', 'Search for a service')} />
       </label>
       {data && !found.length && <p className="lead" role="status">{t('Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».', 'No service found. Try another word, such as “Kafka” or “encryption”.')}</p>}
       {marked.length > 0 && (

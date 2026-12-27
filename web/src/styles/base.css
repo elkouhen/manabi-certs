@@ -58,6 +58,12 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 .chapters > section { break-inside: avoid; display: grid; gap: var(--s3); padding-top: var(--s5); }
 .page.wide > :is(.search, .segments, .lead) { max-width: var(--reading, 40rem); }
 
+/* Position en train d'être rendue : rien ne s'anime, sinon la page bougerait sous le doigt. */
+[data-settling] { overflow-anchor: none; }
+[data-settling] ::details-content { transition: none; }
+/* Ce qu'on fait glisser sort de la page sans l'élargir. */
+.page { overflow-x: clip; }
+
 /* Passage d'une page à l'autre : un fondu court. La navigation reste en place. */
 ::view-transition-old(root) { animation: 0.09s ease-in both leave; }
 ::view-transition-new(root) { animation: 0.2s 0.05s ease-out both appear; }
@@ -65,6 +71,20 @@ mark { background: var(--mark); color: inherit; border-radius: 0.25em; padding: 
 ::view-transition-old(tabs) { display: none; }
 ::view-transition-new(tabs) { animation: none; }
 @keyframes leave { to { opacity: 0; } }
+/* Mobile : la page suivante entre par la droite et repart par la droite. Changer d'onglet reste un fondu. */
+@media (max-width: 59.99rem) {
+  :root:is([data-nav='forward'], [data-nav='back'])::view-transition-image-pair(root) { isolation: auto; }
+  :root:is([data-nav='forward'], [data-nav='back'])::view-transition-group(root) { animation: none; }
+  :root:is([data-nav='forward'], [data-nav='back'])::view-transition-new(root), :root:is([data-nav='forward'], [data-nav='back'])::view-transition-old(root) { mix-blend-mode: normal; }
+  :root[data-nav='forward']::view-transition-new(root) { animation: from-right 0.3s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+  :root[data-nav='forward']::view-transition-old(root) { animation: to-left 0.3s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+  :root[data-nav='back']::view-transition-old(root) { z-index: 1; animation: to-right 0.3s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+  :root[data-nav='back']::view-transition-new(root) { animation: from-left 0.3s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+}
+@keyframes from-right { from { transform: translateX(100%); } }
+@keyframes to-right { to { transform: translateX(100%); } }
+@keyframes from-left { from { transform: translateX(-25%); } }
+@keyframes to-left { to { transform: translateX(-25%); } }
 
 /* Attente : une surface qui respire, seulement si l'attente se remarque. */
 .page[aria-busy='true']::before { content: ''; order: 1; grid-column: 2; height: 14rem; border-radius: var(--r-m); background: var(--sunken); animation: wait 0.9s 0.25s ease-in-out infinite alternate both; }

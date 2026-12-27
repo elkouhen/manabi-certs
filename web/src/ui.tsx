@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Icon } from './Icon'
 import { Sky } from './Sky'
 
@@ -24,12 +24,31 @@ export function LinkRow({ to, title, note, children, alone }: { to: string; titl
 
 /** Tête d'une page qui parle d'une chose mesurée : `clear` (0 à 100) règle le ciel, `from` son point de départ. */
 export function Horizon({ clear, from, title, back, turn, children }: { clear: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
-  return (
+  const heading = useRef<HTMLHeadingElement>(null)
+  return (<>
     <header className="horizon">
       <Sky clear={clear} from={from} />
-      {back && <a className="back" href={`#/${back.to}`}>{back.label}</a>}
+      {back && <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>}
       {turn}
-      <div><h1>{title}</h1>{children}</div>
+      <div><h1 ref={heading}>{title}</h1>{children}</div>
     </header>
+    {back && <Compact title={title} back={back} turn={turn} under={heading} />}
+  </>  )
+}
+
+/** Le titre une fois passé en haut de l'écran : le retour reste à portée du pouce. Mobile seulement. */
+export function Compact({ title, back, turn, under }: { title: string; back: { to: string; label: string }; turn?: ReactNode; under: RefObject<HTMLElement | null> }) {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const seen = new IntersectionObserver(([e]) => setShown(!e!.isIntersecting && e!.boundingClientRect.top < 100), { rootMargin: '-44px 0px 0px' })
+    seen.observe(under.current!)
+    return () => seen.disconnect()
+  }, [under])
+  return (
+    <div className="compact" data-shown={shown || undefined}>
+      <a className="back" data-nav="up" href={`#/${back.to}`} aria-label={back.label} />
+      <span aria-hidden="true">{title}</span>
+      {turn}
+    </div>
   )
 }

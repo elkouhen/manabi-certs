@@ -7,6 +7,7 @@ import { Icon } from './Icon'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
 import { Corrections, isRight } from './Session'
+import { Sheet } from './Sheet'
 import { locale, t } from './lang'
 import { Horizon, LinkRow, Meter, Scale } from './ui'
 
@@ -18,6 +19,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [short, setShort] = useState(false)
+  const [asking, setAsking] = useState(false)
   const ready = useRef<HTMLDialogElement>(null)
   const { full, short: brief } = sheet()
   const label = (s: boolean) => { const e = s ? brief : full; return t(`${e.questions} questions en ${e.time}`, `${e.questions} questions in ${e.time}`) }
@@ -50,13 +52,13 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
               ? t(`Les ${next.total} questions de l'examen complet sont nouvelles pour toi : la note sera plus juste.`, `All ${next.total} questions of the full exam are new to you, so the score will be more accurate.`)
               : t(`Prochain examen complet : ${plural(next.fresh, 'question nouvelle', 'questions nouvelles')} sur ${next.total}. Tu connais déjà les autres, la note sera plus flatteuse.`, `Next full exam: ${next.fresh} of ${next.total} questions are new. You already know the others, so the score will look better than it should.`)}</p>}
             <div className="formats">{[false, true].filter((s) => !next || (s ? next.short : next.full)).map((s) => (
-              <button key={String(s)} className={`tile session ${s ? 'quiet' : ''}`} onClick={() => { setShort(s); setProblem(null); ready.current?.showModal() }}>
+              <button key={String(s)} className={`tile session ${s ? 'quiet' : ''}`} onClick={() => { setShort(s); setProblem(null); setAsking(true) }}>
                 <span><span className="tile-title">{s ? t('Format court', 'Short format') : t('Examen complet', 'Full exam')}</span>
                   <span>{(s ? brief : full).questions} questions<br />{(s ? brief : full).time}</span></span>
                 <span className="round"><Icon name="arrow" /></span>
               </button>
             ))}</div>
-            <dialog ref={ready} className="sheet" aria-label={t('Avant de commencer', 'Before you start')}>
+            {asking && <Sheet box={ready} label={t('Avant de commencer', 'Before you start')} onClose={() => setAsking(false)}>
               <h2>{label(short)}</h2>
               <ul className="plain">
                 <li>{t("Le chronomètre ne s'arrête pas, même si tu fermes l'app.", 'The timer does not stop, even if you close the app.')}</li>
@@ -67,7 +69,7 @@ export function ExamHome({ go }: { go: (to: string) => void }) {
               {problem && <p className="error" role="alert">{problem}</p>}
               <button className="primary" disabled={busy} onClick={start}>{t('Lancer le chronomètre', 'Start the timer')}</button>
               <button className="link" onClick={() => ready.current?.close()}>{t('Pas maintenant', 'Not now')}</button>
-            </dialog>
+            </Sheet>}
           </>)}
       {past.length > 0 && (
         <section>
@@ -119,6 +121,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [listing, setListing] = useState(false)
   const grid = useRef<HTMLDialogElement>(null)
   const latest = useRef({ answers, flagged })
   const dirty = useRef(false)
@@ -208,7 +211,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
         <button className="close" onClick={() => { void save(); go('examen') }} aria-label={t('Quitter, le temps continue', 'Leave, the clock keeps running')}>
           <Icon name="close" />
         </button>
-        <button className="counter" onClick={() => grid.current?.showModal()}>Question {index + 1} {t('sur', 'of')} {exam.questions.length}</button>
+        <button className="counter" onClick={() => setListing(true)}>Question {index + 1} {t('sur', 'of')} {exam.questions.length}</button>
         <span className={`clock ${left < 600 ? 'bad' : ''}`} role="timer">{clock}</span>
       </div>
       <button className="flag" aria-pressed={isFlagged}
@@ -223,9 +226,9 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
         <button className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>{t('Précédente', 'Previous')}</button>
         {!last
           ? <button className="primary" onClick={() => setIndex(index + 1)}>{t('Suivante', 'Next')}</button>
-          : <button className="primary" onClick={() => grid.current?.showModal()}>{t('Terminer', 'Finish')}</button>}
+          : <button className="primary" onClick={() => setListing(true)}>{t('Terminer', 'Finish')}</button>}
       </div>
-      <dialog ref={grid} className="sheet" aria-label={confirm ? t("Rendre l'examen", 'Submit the exam') : t('Toutes les questions', 'All questions')} onClose={() => setConfirm(false)}>
+      {listing && <Sheet box={grid} label={confirm ? t("Rendre l'examen", 'Submit the exam') : t('Toutes les questions', 'All questions')} onClose={() => { setListing(false); setConfirm(false) }}>
         {confirm ? <>
           <h2>{t("Rendre l'examen ?", 'Submit the exam?')}</h2>
           <ul className="plain">
@@ -250,7 +253,7 @@ function Runner({ exam, go, onDone }: { exam: Exam; go: (to: string) => void; on
         <button className="primary" onClick={() => grid.current?.close()}>{t("Continuer l'examen", 'Continue the exam')}</button>
         <button className="link" onClick={() => setConfirm(true)}>{t("Rendre l'examen", 'Submit the exam')}</button>
         </>}
-      </dialog>
+      </Sheet>}
     </main>
   )
 }

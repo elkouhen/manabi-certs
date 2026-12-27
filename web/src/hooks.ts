@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { flushSync } from 'react-dom'
+import { useCallback, useEffect, useState } from 'react'
 import { api, flushAnswers, localDay } from './api'
 import { active } from './certs'
 import { t } from './lang'
@@ -27,25 +26,6 @@ export function useLoad<T>(path: string, fresh = false, cert = active()) {
   }, [path, key, cert])
   useEffect(load, [load])
   return { data, error, reload: load }
-}
-
-const read = () => location.hash.replace(/^#\/?/, '')
-let route = read()
-const watchers = new Set<() => void>()
-const watch = (fn: () => void) => { watchers.add(fn); return () => void watchers.delete(fn) }
-/** Une page se fond dans la suivante, là où le navigateur sait le faire et si le système ne demande pas moins d'animations. */
-addEventListener('hashchange', () => {
-  const change = () => {
-    route = read()
-    flushSync(() => watchers.forEach((fn) => fn()))
-    scrollTo(0, 0)
-  }
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
-  // Une page qui en chasse une autre en plein fondu l'interrompt : ce n'est pas une erreur.
-  document.startViewTransition(change).ready.catch(() => {})
-})
-export function useRoute(): [string, (to: string) => void] {
-  return [useSyncExternalStore(watch, () => route), (to) => (location.hash = `/${to}`)]
 }
 
 export const daysUntil = (date: string) => {

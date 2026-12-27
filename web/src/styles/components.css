@@ -108,6 +108,18 @@
 .sheet { width: 100%; max-width: 36rem; max-height: 88svh; margin: auto auto 0; padding: var(--s5) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--bg); color: var(--ink); overflow: auto; }
 .sheet[open] { display: grid; gap: var(--s3); animation: rise 0.2s ease-out; }
 .sheet::backdrop { background: var(--shade); }
+/* Poignée : la feuille se tire vers le bas, en plus de son bouton. */
+.sheet { overflow-x: hidden; overscroll-behavior: contain; transition: translate 0.16s ease-out; }
+.sheet[data-drag] { transition: none; }
+.grab { position: sticky; top: calc(-1 * var(--s5)); z-index: 2; height: var(--s5); margin: calc(-1 * var(--s5)) 0 calc(-1 * var(--s3)); display: grid; place-content: center; background: var(--bg); }
+.grab::before { content: ''; width: 2.25rem; height: var(--s1); border-radius: var(--r-full); background: var(--track); }
+
+/* Titre compact : il prend le relais quand le grand titre a défilé. Sur grand écran, la barre du haut suffit. */
+.compact { position: fixed; z-index: 2; inset: 0 0 auto; min-height: calc(var(--tap) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--s2) 0; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); visibility: hidden; opacity: 0; translate: 0 -0.5rem; transition: opacity var(--press), translate var(--press), visibility 0.15s; }
+.compact[data-shown] { visibility: visible; opacity: 1; translate: 0; }
+.compact > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.compact .back { justify-self: start; width: var(--tap); justify-content: center; color: var(--ink); }
+.compact .turn { margin: 0; gap: 0; grid-column: 3; }
 .sheet .field textarea { background: var(--surface); }
 @keyframes rise { from { transform: translateY(1.5rem); opacity: 0; } }
 .plain { display: grid; gap: var(--s2); padding-left: 1.25rem; list-style: disc; }
@@ -126,6 +138,7 @@
 @media (max-width: 23rem) { .tabs a { letter-spacing: -0.02em; } }
 
 @media (min-width: 60rem) {
+  .grab, .compact { display: none; }
   .sheet { margin: auto; padding: var(--s5); border-radius: var(--r-l); }
   .horizon { min-height: 20rem; padding-block: var(--s5) var(--s6); }
   .page:has(+ .tabs) > .horizon { padding-top: calc(var(--top) + var(--s3)); }
