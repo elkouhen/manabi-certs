@@ -230,7 +230,8 @@ if (command === 'creer') {
   const list = entries({ [service]: made }, { ...other, ...kept }), now = new Map(list.map((e) => [e.id, hash(e)]))
   // Un texte inchangé garde sa relecture : corriger une fiche ne fait pas repartir tout le service de zéro.
   for (const id of Object.keys(state)) if (id.startsWith(prefix) && state[id].hash !== now.get(id)) { delete state[id]; delete proofs[id] }
-  for (const e of list.filter((e) => !state[e.id])) {
+  // Un texte écrit mais jamais relu reçoit ses nouvelles preuves, même si ses mots n'ont pas changé.
+  for (const e of list.filter((e) => !state[e.id] || state[e.id].result === 'ecrit')) {
     state[e.id] = { hash: hash(e), date: today, result: 'ecrit' }
     proofs[e.id] = found[e.id]
   }

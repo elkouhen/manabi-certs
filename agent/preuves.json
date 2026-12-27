@@ -14901,6 +14901,26 @@
    "quote": "You can't connect to or recover a terminated instance."
   }
  ],
+ "faq/ec2/items/Beanstalk, CloudFormation ou CodeDeploy ?": [
+  {
+   "claim": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment."
+  },
+  {
+   "claim": "You create a template that describes all the AWS resources that you want (like Amazon EC2 instances or Amazon RDS DB instances), and CloudFormation takes care of provisioning and configuring those resources for you.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+   "quote": "You create a template that describes all the AWS resources that you want (like Amazon EC2 instances or Amazon RDS DB instances), and CloudFormation takes care of provisioning and configuring those resources for you."
+  },
+  {
+   "claim": "CodeDeploy is a deployment service that automates application deployments to Amazon EC2 instances, on-premises instances, serverless Lambda functions, or Amazon ECS services.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html",
+   "quote": "CodeDeploy is a deployment service that automates application deployments to Amazon EC2 instances, on-premises instances, serverless Lambda functions, or Amazon ECS services."
+  }
+ ],
  "faq/ec2/items/Combien de temps avant une interruption Spot ?": [
   {
    "claim": "2 minutes (deux minutes) de préavis avant une interruption Spot",
@@ -15078,6 +15098,19 @@
    "claim": "Tout en gardant la main sur les instances",
    "url": "https://aws.amazon.com/elasticbeanstalk/faqs/",
    "quote": "developers retain full control over the AWS resources powering their application"
+  }
+ ],
+ "faq/ec2/items/Quand choisir Graviton ?": [
+  {
+   "claim": "Un programme compilé pour x86 est à refaire pour ARM.",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advcost02-bp01.html",
+   "quote": "Compiled binaries, environment-specific libraries, and architecture-specific agents all need ARM64-compatible builds."
+  },
+  {
+   "claim": "AWS Graviton is a family of processors designed to deliver the best price performance for your cloud workloads running in Amazon Elastic Compute Cloud (Amazon EC2).",
+   "n": 1,
+   "url": "https://aws.amazon.com/ec2/graviton/",
+   "quote": "AWS Graviton is a family of processors designed to deliver the best price performance for your cloud workloads running in Amazon Elastic Compute Cloud (Amazon EC2)."
   }
  ],
  "faq/ec2/items/Quand utiliser AWS Batch ?": [
@@ -15317,6 +15350,20 @@
    "quote": "A partition placement group supports a maximum of seven partitions per Availability Zone."
   }
  ],
+ "faq/ec2/numbers/Le préavis avant l'interruption d'une instance Spot. Aucun préavis avec l'hibernation.": [
+  {
+   "claim": "When Amazon EC2 is going to interrupt your Spot Instance, it emits an event two minutes prior to the actual interruption (except for hibernation, which gets the interruption notice, but not two minutes in advance, because hibernation begins immediately).",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html",
+   "quote": "When Amazon EC2 is going to interrupt your Spot Instance, it emits an event two minutes prior to the actual interruption (except for hibernation, which gets the interruption notice, but not two minutes in advance, because hibernation begins immediately)."
+  },
+  {
+   "claim": "A Spot Instance interruption notice is a warning that is issued two minutes before Amazon EC2 stops or terminates your Spot Instance.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html",
+   "quote": "A Spot Instance interruption notice is a warning that is issued two minutes before Amazon EC2 stops or terminates your Spot Instance."
+  }
+ ],
  "faq/ec2/numbers/Le quota d'Elastic IP par défaut, que l'on peut relever.": [
   {
    "claim": "5 par Région : le quota d'Elastic IP par défaut",
@@ -15331,29 +15378,51 @@
  ],
  "faq/ec2/objects/AMI": [
   {
-   "claim": "Elle appartient à une Région : copie-la",
+   "claim": "Le script ralentit le lancement ; une AMI préparée démarre plus vite.",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
+   "quote": "Adding these tasks at boot time adds to the amount of time it takes to boot the instance."
+  },
+  {
+   "claim": "to use the same AMI in multiple Regions, you must copy it from the source Region to each target Region",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/CopyingAMIs.html",
    "quote": "to use the same AMI in multiple Regions, you must copy it from the source Region to each target Region"
   },
   {
-   "claim": "On peut la partager avec d'autres comptes",
+   "claim": "You can also share an AMI that you created with other accounts",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
    "quote": "You can also share an AMI that you created with other accounts"
   },
   {
-   "claim": "Système, logiciels, disques",
+   "claim": "Each AMI also contains a block device mapping that specifies the block devices to attach to the instances that you launch.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
    "quote": "Each AMI also contains a block device mapping that specifies the block devices to attach to the instances that you launch."
   },
   {
-   "claim": "Il faut aussi partager la clé KMS",
+   "claim": "you must allow the AWS accounts to use the KMS keys that were used to encrypt the snapshots",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sharingamis-explicit.html",
    "quote": "you must allow the AWS accounts to use the KMS keys that were used to encrypt the snapshots"
   },
   {
-   "claim": "Clé gérée par toi",
+   "claim": "An Amazon Machine Image (AMI) is an image that provides the software that is required to set up and boot an Amazon EC2 instance.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
+   "quote": "An Amazon Machine Image (AMI) is an image that provides the software that is required to set up and boot an Amazon EC2 instance."
+  },
+  {
+   "claim": "The first version specifies the instance type, AMI ID, subnet, and key pair to use to launch the instance.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html",
+   "quote": "The first version specifies the instance type, AMI ID, subnet, and key pair to use to launch the instance."
+  },
+  {
+   "claim": "You can’t share AMIs that are backed by snapshots that are encrypted with the default AWS managed key.",
+   "n": 9,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sharingamis-explicit.html",
-   "quote": "share AMIs that are backed by snapshots that are encrypted with the default AWS managed key"
+   "quote": "You can’t share AMIs that are backed by snapshots that are encrypted with the default AWS managed key."
   }
  ],
  "faq/ec2/objects/AWS Batch compute environment": [
@@ -15393,6 +15462,42 @@
    "quote": "choose the minimum number of vCPUs that your compute environment maintains, regardless of job queue demand."
   }
  ],
+ "faq/ec2/objects/AWS Parallel Computing Service (PCS)": [
+  {
+   "claim": "Génomique, météo",
+   "url": "https://aws.amazon.com/pcs/",
+   "quote": "genomics analysis, protein structure prediction, molecular dynamics, Cryo-EM, weather and climate modeling"
+  },
+  {
+   "claim": "AWS Batch convient à des tâches en conteneurs",
+   "url": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html",
+   "quote": "runs your containerized batch ML, simulation, and analytics workloads"
+  },
+  {
+   "claim": "AWS Parallel Computing Service (AWS PCS) is a managed service that makes it easier to run and scale high performance computing (HPC) workloads, and build scientific and engineering models on AWS using Slurm.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/pcs/latest/userguide/what-is-service.html",
+   "quote": "AWS Parallel Computing Service (AWS PCS) is a managed service that makes it easier to run and scale high performance computing (HPC) workloads, and build scientific and engineering models on AWS using Slurm."
+  },
+  {
+   "claim": "For running HPC and AI workloads, we recommend AWS Parallel Computing Service (AWS PCS), our managed Slurm service that lets you focus on running your workloads rather than managing infrastructure.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/parallelcluster/latest/ug/what-is-aws-parallelcluster.html",
+   "quote": "For running HPC and AI workloads, we recommend AWS Parallel Computing Service (AWS PCS), our managed Slurm service that lets you focus on running your workloads rather than managing infrastructure."
+  },
+  {
+   "claim": "AWS ParallelCluster is an AWS supported, open source cluster management tool that helps you to deploy and manage High-Performance Computing (HPC) clusters in the AWS Cloud.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/parallelcluster/latest/ug/what-is-aws-parallelcluster.html",
+   "quote": "AWS ParallelCluster is an AWS supported, open source cluster management tool that helps you to deploy and manage High-Performance Computing (HPC) clusters in the AWS Cloud."
+  },
+  {
+   "claim": "we do recommend running your EFA-enabled instances in a cluster placement group",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html",
+   "quote": "we do recommend running your EFA-enabled instances in a cluster placement group"
+  }
+ ],
  "faq/ec2/objects/Auto Scaling group": [
   {
    "claim": "Minimum, souhaité, maximum",
@@ -15422,130 +15527,313 @@
  ],
  "faq/ec2/objects/Capacity Block for ML": [
   {
-   "claim": "GPU réservés à une date future, durée courte",
+   "claim": "Capacity Blocks for ML allow you to reserve GPU-based accelerated computing instances on a future date to support your short duration machine learning (ML) workloads.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
    "quote": "Capacity Blocks for ML allow you to reserve GPU-based accelerated computing instances on a future date to support your short duration machine learning (ML) workloads."
   },
   {
-   "claim": "Quelques jours ou semaines",
+   "claim": "We recommend Capacity Blocks when you need GPUs to support your ML workloads for days or weeks at a time",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
    "quote": "We recommend Capacity Blocks when you need GPUs to support your ML workloads for days or weeks at a time"
   },
   {
-   "claim": "Payé d'avance",
+   "claim": "The price of a Capacity Block offering is charged up front.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-pricing-billing.html",
    "quote": "The price of a Capacity Block offering is charged up front."
   },
   {
-   "claim": "Instances proches, réseau rapide",
+   "claim": "Instances that run inside a Capacity Block are automatically placed close together inside Amazon EC2 UltraClusters",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
    "quote": "Instances that run inside a Capacity Block are automatically placed close together inside Amazon EC2 UltraClusters"
   },
   {
-   "claim": "HyperPod pour un besoin permanent",
+   "claim": "to enable large-scale training of foundation models on long-running and resilient compute clusters.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod.html",
    "quote": "to enable large-scale training of foundation models on long-running and resilient compute clusters."
   },
   {
-   "claim": "On ne peut pas annuler le bloc",
+   "claim": "Capacity Block cancellations aren't allowed.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
    "quote": "Capacity Block cancellations aren't allowed."
+  },
+  {
+   "claim": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+   "quote": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration."
+  }
+ ],
+ "faq/ec2/objects/Capacity Rebalancing": [
+  {
+   "claim": "Enable Capacity Rebalancing to proactively replace at-risk Spot Instances",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html",
+   "quote": "Enable Capacity Rebalancing to proactively replace at-risk Spot Instances"
+  },
+  {
+   "claim": "The signal that Amazon EC2 emits for a running Spot Instance when the instance is at an elevated risk of interruption.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+   "quote": "The signal that Amazon EC2 emits for a running Spot Instance when the instance is at an elevated risk of interruption."
+  },
+  {
+   "claim": "When replacing more than one instance, the termination of each previous instance starts after the new instance has launched and passed its health check.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html",
+   "quote": "When replacing more than one instance, the termination of each previous instance starts after the new instance has launched and passed its health check."
+  },
+  {
+   "claim": "It's not always possible for Amazon EC2 to send the rebalance recommendation signal before the two-minute Spot Instance interruption notice.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html",
+   "quote": "It's not always possible for Amazon EC2 to send the rebalance recommendation signal before the two-minute Spot Instance interruption notice."
+  },
+  {
+   "claim": "Sometimes, the rebalance recommendation signal arrives at the same time as the two-minute interruption notice.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html",
+   "quote": "Sometimes, the rebalance recommendation signal arrives at the same time as the two-minute interruption notice."
+  },
+  {
+   "claim": "You should be flexible about which instance types you request and in which Availability Zones you can deploy your workload.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "You should be flexible about which instance types you request and in which Availability Zones you can deploy your workload."
+  }
+ ],
+ "faq/ec2/objects/Capacity Reservation": [
+  {
+   "claim": "À choisir pour une reprise après sinistre dans une autre Région",
+   "url": "https://aws.amazon.com/blogs/architecture/pilot-light-with-reserved-capacity-how-to-optimize-dr-cost-using-on-demand-capacity-reservations/",
+   "quote": "You can use this strategy to reserve compute capacity in a secondary Region while also limiting cost."
+  },
+  {
+   "claim": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+   "quote": "Amazon EC2 Capacity Reservations allow you to reserve compute capacity for your Amazon EC2 instances in a specific Availability Zone for any duration."
+  },
+  {
+   "claim": "No commitment required for immediate-use Capacity Reservations.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+   "quote": "No commitment required for immediate-use Capacity Reservations."
+  },
+  {
+   "claim": "With future-dated Capacity Reservations, you specify a commitment duration for which you commit to keeping the capacity in your account.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+   "quote": "With future-dated Capacity Reservations, you specify a commitment duration for which you commit to keeping the capacity in your account."
+  },
+  {
+   "claim": "Capacity Reservations are charged at the equivalent On-Demand rate whether you run instances in reserved capacity or not, including any applicable regional surcharge for Dedicated Instances.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html",
+   "quote": "Capacity Reservations are charged at the equivalent On-Demand rate whether you run instances in reserved capacity or not, including any applicable regional surcharge for Dedicated Instances."
+  },
+  {
+   "claim": "Billing discounts for Savings Plans and Regional Reserved Instances apply to Capacity Reservations.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html",
+   "quote": "Billing discounts for Savings Plans and Regional Reserved Instances apply to Capacity Reservations."
+  },
+  {
+   "claim": "† You can combine Capacity Reservations with Savings Plans or Regional Reserved Instances to receive a discount.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+   "quote": "† You can combine Capacity Reservations with Savings Plans or Regional Reserved Instances to receive a discount."
   }
  ],
  "faq/ec2/objects/Cluster placement group": [
   {
-   "claim": "Une seule AZ",
+   "claim": "A cluster placement group is a logical grouping of instances within a single Availability Zone.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "A cluster placement group is a logical grouping of instances within a single Availability Zone."
   },
   {
-   "claim": "Débit élevé",
+   "claim": "Instances in the same cluster placement group enjoy a higher per-flow throughput limit for TCP/IP traffic",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "Instances in the same cluster placement group enjoy a higher per-flow throughput limit for TCP/IP traffic"
   },
   {
-   "claim": "Latence basse",
+   "claim": "This strategy enables workloads to achieve the low-latency network performance necessary for tightly coupled node-to-node communication",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
    "quote": "This strategy enables workloads to achieve the low-latency network performance necessary for tightly coupled node-to-node communication"
   },
   {
-   "claim": "Toutes les instances d'un coup",
+   "claim": "Use a single launch request to launch the number of instances that you need in the placement group.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "Use a single launch request to launch the number of instances that you need in the placement group."
   },
   {
-   "claim": "Même type",
+   "claim": "We recommend using the same instance type for all instances in a cluster placement group.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "We recommend using the same instance type for all instances in a cluster placement group."
   },
   {
-   "claim": "Arrêter puis redémarrer le groupe",
+   "claim": "stop and start all of the instances in the placement group, and try the launch again.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "stop and start all of the instances in the placement group, and try the launch again."
   },
   {
-   "claim": "Capacity Reservation",
+   "claim": "We recommend that you reserve capacity explicitly in the cluster placement group by creating an On-Demand Capacity Reservation in the cluster placement group.",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "We recommend that you reserve capacity explicitly in the cluster placement group by creating an On-Demand Capacity Reservation in the cluster placement group."
+  },
+  {
+   "claim": "A spread placement group is a group of instances that are each placed on distinct hardware.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
+   "quote": "A spread placement group is a group of instances that are each placed on distinct hardware."
   }
  ],
  "faq/ec2/objects/Dedicated Host": [
   {
-   "claim": "Licences par socket ou cœur, Windows Server, SQL Server",
+   "claim": "Certaines licences Oracle",
+   "url": "https://aws.amazon.com/ec2/dedicated-hosts/",
+   "quote": "Amazon EC2 Dedicated Hosts allow you to use your eligible software licenses from vendors such as Microsoft and Oracle on Amazon EC2"
+  },
+  {
+   "claim": "They allow you to use your existing per-socket, per-core, or per-VM software licenses, including Windows Server, SQL Server",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
    "quote": "They allow you to use your existing per-socket, per-core, or per-VM software licenses, including Windows Server, SQL Server"
   },
   {
-   "claim": "Sockets et cœurs visibles",
+   "claim": "Provides visibility of the number of sockets and physical cores",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
    "quote": "Provides visibility of the number of sockets and physical cores"
   },
   {
-   "claim": "Même machine dans le temps",
+   "claim": "an instance launched onto a specific host always restarts on the same host if stopped.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-understanding.html",
    "quote": "an instance launched onto a specific host always restarts on the same host if stopped."
   },
   {
-   "claim": "Facture sur le serveur entier",
+   "claim": "for active Dedicated Host, regardless of the quantity or the size of instances that you choose to launch on it.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-billing.html",
    "quote": "for active Dedicated Host, regardless of the quantity or the size of instances that you choose to launch on it."
   },
   {
-   "claim": "License Manager",
+   "claim": "You can add existing Dedicated Hosts to a host resource group and take advantage of automated host management through License Manager.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/license-manager/latest/userguide/host-resource-groups.html",
    "quote": "You can add existing Dedicated Hosts to a host resource group and take advantage of automated host management through License Manager."
   },
   {
-   "claim": "Dedicated Instance suffit pour l'isolement",
-   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
-   "quote": "Dedicated Instances are physically isolated at the host hardware level from instances that belong to other AWS accounts"
+   "claim": "If you require your instances to run on dedicated hardware, but you do not need visibility or control over instance placement, and you do not need to use per-socket or per-core software licenses, you can consider using Dedicated Instances instead.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
+   "quote": "If you require your instances to run on dedicated hardware, but you do not need visibility or control over instance placement, and you do not need to use per-socket or per-core software licenses, you can consider using Dedicated Instances instead."
+  },
+  {
+   "claim": "Allows you to consistently deploy your instances to the same physical server over time",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
+   "quote": "Allows you to consistently deploy your instances to the same physical server over time"
   }
  ],
  "faq/ec2/objects/Dedicated Instance": [
   {
-   "claim": "Matériel réservé au compte",
+   "claim": "Dedicated Instances are EC2 instances that run on hardware that's dedicated to a single AWS account.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
    "quote": "Dedicated Instances are EC2 instances that run on hardware that's dedicated to a single AWS account."
   },
   {
-   "claim": "D'autres instances du compte possibles",
+   "claim": "Dedicated Instances might share hardware with other instances from the same AWS account that are not Dedicated Instances.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
    "quote": "Dedicated Instances might share hardware with other instances from the same AWS account that are not Dedicated Instances."
   },
   {
-   "claim": "Sans contrôle ni visibilité",
+   "claim": "Dedicated Instances provide no visibility or control over instance placement, and they do not support host affinity.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
    "quote": "Dedicated Instances provide no visibility or control over instance placement, and they do not support host affinity."
   },
   {
-   "claim": "La machine peut changer après un arrêt",
+   "claim": "If you stop and start a Dedicated Instance, it might not run on the same host.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
    "quote": "If you stop and start a Dedicated Instance, it might not run on the same host."
   },
   {
-   "claim": "Licence par cœur : Dedicated Host",
+   "claim": "If you require visibility and control over instance placement and more comprehensive BYOL support, consider using a Dedicated Host instead.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html",
    "quote": "If you require visibility and control over instance placement and more comprehensive BYOL support, consider using a Dedicated Host instead."
+  },
+  {
+   "claim": "If you require your instances to run on dedicated hardware, but you do not need visibility or control over instance placement, and you do not need to use per-socket or per-core software licenses, you can consider using Dedicated Instances instead.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html",
+   "quote": "If you require your instances to run on dedicated hardware, but you do not need visibility or control over instance placement, and you do not need to use per-socket or per-core software licenses, you can consider using Dedicated Instances instead."
+  }
+ ],
+ "faq/ec2/objects/EC2 Image Builder": [
+  {
+   "claim": "Il part d'une image de base",
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "you can choose an existing AMI as a starting point"
+  },
+  {
+   "claim": "The Image Builder image pipeline is associated with an image recipe or container recipe that defines the build, validation, and test phases for an image build lifecycle.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "The Image Builder image pipeline is associated with an image recipe or container recipe that defines the build, validation, and test phases for an image build lifecycle."
+  },
+  {
+   "claim": "You can configure pipelines to automate updates and system patching for the images that you own.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "You can configure pipelines to automate updates and system patching for the images that you own."
+  },
+  {
+   "claim": "Image Builder distributes your image only if all of the configured tests have succeeded.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "Image Builder distributes your image only if all of the configured tests have succeeded."
+  },
+  {
+   "claim": "Set up a schedule for your pipeline.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "Set up a schedule for your pipeline."
+  },
+  {
+   "claim": "Select AWS Regions where Image Builder distributes your Amazon Machine Image (AMI) or container image.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "Select AWS Regions where Image Builder distributes your Amazon Machine Image (AMI) or container image."
+  },
+  {
+   "claim": "Configure AMI sharing across AWS accounts and Organizations.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "Configure AMI sharing across AWS accounts and Organizations."
+  },
+  {
+   "claim": "There is no cost to use EC2 Image Builder to create custom AMI or container images. However, standard pricing applies for other services that are used in the process. The following list includes the usage of some AWS services that can incur costs when you create, build, store, and distribute your custom AMI or container images, depending on your configuration. Launching an EC2 instance",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+   "quote": "There is no cost to use EC2 Image Builder to create custom AMI or container images. However, standard pricing applies for other services that are used in the process. The following list includes the usage of some AWS services that can incur costs when you create, build, store, and distribute your custom AMI or container images, depending on your configuration. Launching an EC2 instance"
   }
  ],
  "faq/ec2/objects/EC2 Instance Connect Endpoint": [
@@ -15590,36 +15878,104 @@
    "quote": "options for logging session histories in your AWS account"
   }
  ],
+ "faq/ec2/objects/Elastic Beanstalk environment": [
+  {
+   "claim": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+   "quote": "Elastic Beanstalk provisions Amazon EC2 instances or EKS clusters, configures load balancing, sets up health monitoring, and dynamically scales your environment."
+  },
+  {
+   "claim": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application that runs directly on Amazon EC2 and serves HTTP requests runs in a web server environment tier."
+  },
+  {
+   "claim": "A backend environment that runs directly on Amazon EC2 and pulls tasks from an Amazon Simple Queue Service (Amazon SQS) queue runs in a worker environment tier.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "A backend environment that runs directly on Amazon EC2 and pulls tasks from an Amazon Simple Queue Service (Amazon SQS) queue runs in a worker environment tier."
+  },
+  {
+   "claim": "An application that runs as containers on Amazon Elastic Kubernetes Service (Amazon EKS) runs in a cluster environment tier.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html",
+   "quote": "An application that runs as containers on Amazon Elastic Kubernetes Service (Amazon EKS) runs in a cluster environment tier."
+  },
+  {
+   "claim": "Immutable deployments perform an immutable update to launch a full set of new instances running the new version of the application in a separate Auto Scaling group, alongside the instances running the old version.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+   "quote": "Immutable deployments perform an immutable update to launch a full set of new instances running the new version of the application in a separate Auto Scaling group, alongside the instances running the old version."
+  },
+  {
+   "claim": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Elastic Beanstalk swaps the CNAME records of the old and new environments, redirecting traffic from the old version to the new version."
+  },
+  {
+   "claim": "When you connect an external Amazon RDS instance to your Elastic Beanstalk environment, the database instance isn't dependent upon your environment's lifecycle, and, therefore, it isn't deleted when you terminate your environment.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.RDS.html",
+   "quote": "When you connect an external Amazon RDS instance to your Elastic Beanstalk environment, the database instance isn't dependent upon your environment's lifecycle, and, therefore, it isn't deleted when you terminate your environment."
+  },
+  {
+   "claim": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+   "quote": "Blue/green deployments require that your environment runs independently of your production database, if your application uses one."
+  }
+ ],
  "faq/ec2/objects/Elastic Fabric Adapter (EFA)": [
   {
-   "claim": "Contourne le système d'exploitation",
+   "claim": "The Libfabric API bypasses the operating system kernel and communicates directly with the EFA device to put packets on the network.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
    "quote": "The Libfabric API bypasses the operating system kernel and communicates directly with the EFA device to put packets on the network."
   },
   {
-   "claim": "Faible latence pour calcul intensif et IA",
+   "claim": "The EFA device features enable low-latency, reliable transport functionality that allows EFA interface to provide better application performance for HPC and ML applications on Amazon EC2.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
    "quote": "The EFA device features enable low-latency, reliable transport functionality that allows EFA interface to provide better application performance for HPC and ML applications on Amazon EC2."
   },
   {
-   "claim": "Avec MPI ou NCCL",
+   "claim": "it supports NVIDIA Collective Communications Library (NCCL)",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
    "quote": "it supports NVIDIA Collective Communications Library (NCCL)"
   },
   {
-   "claim": "Avec un cluster placement group",
+   "claim": "we do recommend running your EFA-enabled instances in a cluster placement group",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html",
    "quote": "we do recommend running your EFA-enabled instances in a cluster placement group"
   },
   {
-   "claim": "Seuls certains types l'acceptent",
+   "claim": "EFA is available as an optional Amazon EC2 networking feature that you can enable on any supported instance at no additional cost.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
    "quote": "EFA is available as an optional Amazon EC2 networking feature that you can enable on any supported instance at no additional cost."
   },
   {
-   "claim": "ENA suffit pour un réseau IP ordinaire",
+   "claim": "While the ENA device offers traditional IP networking.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
    "quote": "While the ENA device offers traditional IP networking."
+  },
+  {
+   "claim": "HPC applications use MPI, to interface directly with the Libfabric API.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
+   "quote": "HPC applications use MPI, to interface directly with the Libfabric API."
+  },
+  {
+   "claim": "EFA traffic1 can't cross Availability Zones or VPCs.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
+   "quote": "EFA traffic1 can't cross Availability Zones or VPCs."
   }
  ],
  "faq/ec2/objects/Elastic IP": [
@@ -15651,66 +16007,218 @@
  ],
  "faq/ec2/objects/Elastic Network Adapter (ENA)": [
   {
-   "claim": "Enhanced networking par ENA",
+   "claim": "Amazon EC2 provides enhanced networking capabilities through the Elastic Network Adapter (ENA).",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enhanced-networking-ena.html",
    "quote": "Amazon EC2 provides enhanced networking capabilities through the Elastic Network Adapter (ENA)."
   },
   {
-   "claim": "Plus de paquets par seconde",
+   "claim": "Enhanced networking provides higher bandwidth, higher packet per second (PPS) performance, and consistently lower latency between instances.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enhanced-networking.html",
    "quote": "Enhanced networking provides higher bandwidth, higher packet per second (PPS) performance, and consistently lower latency between instances."
   },
   {
-   "claim": "Sans surcoût",
+   "claim": "There is no additional charge for using enhanced networking.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enhanced-networking.html",
    "quote": "There is no additional charge for using enhanced networking."
   },
   {
-   "claim": "Les AMI récentes l'ont déjà",
+   "claim": "The AMIs for Amazon Linux include the kernel driver required for enhanced networking with ENA installed and have ENA support enabled.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enabling_enhanced_networking.html",
    "quote": "The AMIs for Amazon Linux include the kernel driver required for enhanced networking with ENA installed and have ENA support enabled."
   },
   {
-   "claim": "Le pilote est nécessaire sur un type récent",
+   "claim": "Nitro-based instances require EBS-backed AMIs with the Elastic Network Adapter (ENA) drivers installed.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/resize-limitations.html",
    "quote": "Nitro-based instances require EBS-backed AMIs with the Elastic Network Adapter (ENA) drivers installed."
   },
   {
-   "claim": "ENA Express ajoute du débit pour un même flux",
+   "claim": "Increases the maximum bandwidth a single flow can use from 5 Gbps up to 25 Gbps within the same Region",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ena-express.html",
    "quote": "Increases the maximum bandwidth a single flow can use from 5 Gbps up to 25 Gbps within the same Region"
+  },
+  {
+   "claim": "The Libfabric API bypasses the operating system kernel and communicates directly with the EFA device to put packets on the network.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html",
+   "quote": "The Libfabric API bypasses the operating system kernel and communicates directly with the EFA device to put packets on the network."
+  },
+  {
+   "claim": "Increases the maximum bandwidth a single flow can use from 5 Gbps up to 25 Gbps within the same Region, up to the aggregate instance limit.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ena-express.html",
+   "quote": "Increases the maximum bandwidth a single flow can use from 5 Gbps up to 25 Gbps within the same Region, up to the aggregate instance limit."
   }
  ],
  "faq/ec2/objects/Elastic network interface (ENI)": [
   {
-   "claim": "Carte réseau virtuelle",
+   "claim": "An elastic network interface is a logical networking component in a VPC that represents a virtual network card.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
    "quote": "An elastic network interface is a logical networking component in a VPC that represents a virtual network card."
   },
   {
-   "claim": "Même AZ",
+   "claim": "You can create and configure network interfaces and attach them to instances that you launch in the same Availability Zone.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
    "quote": "You can create and configure network interfaces and attach them to instances that you launch in the same Availability Zone."
   },
   {
-   "claim": "Bascule vers une instance de secours",
+   "claim": "In the event of an instance failure, you can move the interface and/or secondary private IPv4 address to a standby instance.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/scenarios-enis.html",
    "quote": "In the event of an instance failure, you can move the interface and/or secondary private IPv4 address to a standby instance."
   },
   {
-   "claim": "IP et MAC conservées",
+   "claim": "Because the interface maintains its private IP addresses, Elastic IP addresses, and MAC address",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/scenarios-enis.html",
    "quote": "Because the interface maintains its private IP addresses, Elastic IP addresses, and MAC address"
   },
   {
-   "claim": "L'interface principale ne se détache pas",
+   "claim": "You can't detach a primary network interface from an instance.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
    "quote": "You can't detach a primary network interface from an instance."
   },
   {
-   "claim": "Le nombre dépend du type",
+   "claim": "Each instance type supports a maximum number of network interfaces, maximum number of private IPv4 addresses per network interface",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AvailableIpPerENI.html",
    "quote": "Each instance type supports a maximum number of network interfaces, maximum number of private IPv4 addresses per network interface"
+  },
+  {
+   "claim": "The attributes of a network interface follow it as it's attached or detached from an instance and reattached to another instance.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
+   "quote": "The attributes of a network interface follow it as it's attached or detached from an instance and reattached to another instance."
+  },
+  {
+   "claim": "One Elastic IP address (IPv4) for each private IPv4 address",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
+   "quote": "One Elastic IP address (IPv4) for each private IPv4 address"
+  },
+  {
+   "claim": "attach them to instances that you launch in the same Availability Zone",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html",
+   "quote": "attach them to instances that you launch in the same Availability Zone"
+  }
+ ],
+ "faq/ec2/objects/Hibernation": [
+  {
+   "claim": "un warm pool peut le faire",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
+   "quote": "you can keep instances in a Hibernated state to stop instances without deleting their memory contents (RAM)"
+  },
+  {
+   "claim": "Le volume racine EBS doit être chiffré",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html",
+   "quote": "The root volume must be encrypted to protect sensitive content that is in memory during hibernation."
+  },
+  {
+   "claim": "Hibernation saves the contents from the instance memory (RAM) to your Amazon Elastic Block Store (Amazon EBS) root volume.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+   "quote": "Hibernation saves the contents from the instance memory (RAM) to your Amazon Elastic Block Store (Amazon EBS) root volume."
+  },
+  {
+   "claim": "Previously attached data volumes are reattached and the instance retains its instance ID",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+   "quote": "Previously attached data volumes are reattached and the instance retains its instance ID"
+  },
+  {
+   "claim": "If an instance or application takes a long time to bootstrap and build a memory footprint to become fully productive, you can use hibernation to pre-warm the instance.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+   "quote": "If an instance or application takes a long time to bootstrap and build a memory footprint to become fully productive, you can use hibernation to pre-warm the instance."
+  },
+  {
+   "claim": "You're not charged for instance usage for a hibernated instance when it is in the stopped state or for data transfer when the contents of the RAM are transferred to the EBS root volume.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+   "quote": "You're not charged for instance usage for a hibernated instance when it is in the stopped state or for data transfer when the contents of the RAM are transferred to the EBS root volume."
+  },
+  {
+   "claim": "You are charged for storage of any EBS volumes, including storage for the RAM contents.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+   "quote": "You are charged for storage of any EBS volumes, including storage for the RAM contents."
+  },
+  {
+   "claim": "Because the EBS root volume is encrypted, the RAM data written to it during hibernation is also encrypted.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html",
+   "quote": "Because the EBS root volume is encrypted, the RAM data written to it during hibernation is also encrypted."
+  },
+  {
+   "claim": "We do not support keeping an instance hibernated for more than 60 days.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-hibernate-overview.html",
+   "quote": "We do not support keeping an instance hibernated for more than 60 days."
+  },
+  {
+   "claim": "Linux instances – Must be less than 150 GiB.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html",
+   "quote": "Linux instances – Must be less than 150 GiB."
+  },
+  {
+   "claim": "You can't enable hibernation on an existing instance, whether it is running or stopped.",
+   "n": 10,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html",
+   "quote": "You can't enable hibernation on an existing instance, whether it is running or stopped."
+  },
+  {
+   "claim": "You can't hibernate an instance that is in an Auto Scaling group or used by Amazon ECS.",
+   "n": 11,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-hibernate-overview.html",
+   "quote": "You can't hibernate an instance that is in an Auto Scaling group or used by Amazon ECS."
+  },
+  {
+   "claim": "You can keep instances in the warm pool in one of three states: Stopped, Running, or Hibernated.",
+   "n": 12,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
+   "quote": "You can keep instances in the warm pool in one of three states: Stopped, Running, or Hibernated."
+  }
+ ],
+ "faq/ec2/objects/Instance maintenance policy": [
+  {
+   "claim": "With an instance maintenance policy, you can make sure that Amazon EC2 Auto Scaling first launches a new instance and then waits for it to be fully ready before terminating the unhealthy instance.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html",
+   "quote": "With an instance maintenance policy, you can make sure that Amazon EC2 Auto Scaling first launches a new instance and then waits for it to be fully ready before terminating the unhealthy instance."
+  },
+  {
+   "claim": "You set the minimum and maximum healthy percentage parameters for the policy, and your Auto Scaling group can only increase and decrease capacity within that minimum-maximum range when replacing instances.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html",
+   "quote": "You set the minimum and maximum healthy percentage parameters for the policy, and your Auto Scaling group can only increase and decrease capacity within that minimum-maximum range when replacing instances."
+  },
+  {
+   "claim": "You can configure an instance maintenance policy for your Auto Scaling group to meet specific capacity requirements during events that cause instances to be replaced, such as an instance refresh or the health check process.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html",
+   "quote": "You can configure an instance maintenance policy for your Auto Scaling group to meet specific capacity requirements during events that cause instances to be replaced, such as an instance refresh or the health check process."
+  },
+  {
+   "claim": "Therefore, when one of these situations occur, your group's capacity might be less than the lower threshold of your instance maintenance policy.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-maintenance-policy-overview-and-considerations.html",
+   "quote": "Therefore, when one of these situations occur, your group's capacity might be less than the lower threshold of your instance maintenance policy."
+  },
+  {
+   "claim": "When the Amazon EC2 Spot Service initiates a Spot Instance interruption and a Spot Instance is then forcibly terminated.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-maintenance-policy-overview-and-considerations.html",
+   "quote": "When the Amazon EC2 Spot Service initiates a Spot Instance interruption and a Spot Instance is then forcibly terminated."
   }
  ],
  "faq/ec2/objects/Instance metadata (IMDSv2)": [
@@ -15806,39 +16314,58 @@
  ],
  "faq/ec2/objects/Instance store": [
   {
-   "claim": "Disque local",
+   "claim": "This storage is provided by disks that are physically attached to the host computer.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
    "quote": "This storage is provided by disks that are physically attached to the host computer."
   },
   {
-   "claim": "Survit au redémarrage",
+   "claim": "The data on an instance store volume persists even if the instance is rebooted.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html",
    "quote": "The data on an instance store volume persists even if the instance is rebooted."
   },
   {
-   "claim": "Perdu à l'arrêt ou à la mise en veille",
+   "claim": "the data does not persist if the instance is stopped, hibernated, or terminated.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html",
    "quote": "the data does not persist if the instance is stopped, hibernated, or terminated."
   },
   {
-   "claim": "Cache, fichiers temporaires",
+   "claim": "Instance store is ideal for temporary storage of information that changes frequently, such as buffers, caches, scratch data, and other temporary content.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
    "quote": "Instance store is ideal for temporary storage of information that changes frequently, such as buffers, caches, scratch data, and other temporary content."
   },
   {
-   "claim": "Inclus dans le prix",
+   "claim": "Instance store volumes are included as part of the usage cost of the instance.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
    "quote": "Instance store volumes are included as part of the usage cost of the instance."
   },
   {
-   "claim": "On ne peut pas le détacher",
+   "claim": "You can’t detach an instance store volume from one instance and attach it to a different instance.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html",
    "quote": "You can’t detach an instance store volume from one instance and attach it to a different instance."
   },
   {
-   "claim": "Pas de snapshot : il faut copier les données",
+   "claim": "you need to manually copy that data to more persistent storage",
+   "n": 7,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html",
    "quote": "you need to manually copy that data to more persistent storage"
+  },
+  {
+   "claim": "The data on the failed disk does not persist",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html",
+   "quote": "The data on the failed disk does not persist"
+  },
+  {
+   "claim": "It can also be used to store temporary data that you replicate across a fleet of instances, such as a load-balanced pool of web servers.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+   "quote": "It can also be used to store temporary data that you replicate across a fleet of instances, such as a load-balanced pool of web servers."
   }
  ],
  "faq/ec2/objects/Instance type": [
@@ -15897,29 +16424,46 @@
  ],
  "faq/ec2/objects/Launch template": [
   {
-   "claim": "Chaque changement crée une version",
+   "claim": "you can create a new version of the launch template that includes any changes you require",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html",
    "quote": "you can create a new version of the launch template that includes any changes you require"
   },
   {
-   "claim": "On peut revenir en arrière",
+   "claim": "When you launch an instance from a launch template, you can use any version of the launch template.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html",
    "quote": "When you launch an instance from a launch template, you can use any version of the launch template."
   },
   {
-   "claim": "Nécessaire pour mélanger On-Demand et Spot",
+   "claim": "You must use a launch template to configure these features.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-templates.html",
    "quote": "You must use a launch template to configure these features."
   },
   {
-   "claim": "Modifier le modèle ne change pas les instances en marche",
+   "claim": "Existing instances continue to run with the configuration that they were originally launched with.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/update-auto-scaling-group.html",
    "quote": "Existing instances continue to run with the configuration that they were originally launched with."
   },
   {
-   "claim": "Il contient AMI, type, security groups",
+   "claim": "The first version specifies the instance type, AMI ID, subnet, and key pair to use to launch the instance.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html",
    "quote": "The first version specifies the instance type, AMI ID, subnet, and key pair to use to launch the instance."
+  },
+  {
+   "claim": "An Amazon Machine Image (AMI) is an image that provides the software that is required to set up and boot an Amazon EC2 instance.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html",
+   "quote": "An Amazon Machine Image (AMI) is an image that provides the software that is required to set up and boot an Amazon EC2 instance."
+  },
+  {
+   "claim": "For example, you cannot create an Auto Scaling group that launches both Spot and On-Demand Instances or that specifies multiple instance types.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-templates.html",
+   "quote": "For example, you cannot create an Auto Scaling group that launches both Spot and On-Demand Instances or that specifies multiple instance types."
   }
  ],
  "faq/ec2/objects/Lifecycle hook": [
@@ -15947,6 +16491,62 @@
    "claim": "On signale CONTINUE ou ABANDON",
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html",
    "quote": "The result of the lifecycle hook can be either abandon or continue."
+  }
+ ],
+ "faq/ec2/objects/Maximum instance lifetime": [
+  {
+   "claim": "You must specify a value of at least 86,400 seconds (one day).",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html",
+   "quote": "You must specify a value of at least 86,400 seconds (one day)."
+  },
+  {
+   "claim": "Whenever an earlier instance is replaced and a new instance launches, the new instance uses the launch template or launch configuration that is currently associated with the Auto Scaling group.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html",
+   "quote": "Whenever an earlier instance is replaced and a new instance launches, the new instance uses the launch template or launch configuration that is currently associated with the Auto Scaling group."
+  },
+  {
+   "claim": "Amazon EC2 Auto Scaling will usually replace instances one at a time, with a pause between replacements.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html",
+   "quote": "Amazon EC2 Auto Scaling will usually replace instances one at a time, with a pause between replacements."
+  },
+  {
+   "claim": "Maximum lifetime not guaranteed to be exact for every instance: Instances are not guaranteed to be replaced only at the end of their maximum duration.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html",
+   "quote": "Maximum lifetime not guaranteed to be exact for every instance: Instances are not guaranteed to be replaced only at the end of their maximum duration."
+  },
+  {
+   "claim": "An instance refresh can replace instances one at a time, several at a time, or all at once.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html",
+   "quote": "An instance refresh can replace instances one at a time, several at a time, or all at once."
+  },
+  {
+   "claim": "The minimum healthy percentage is the percentage of the desired capacity to keep in service, healthy, and ready to use during an instance refresh so that the refresh can continue.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html",
+   "quote": "The minimum healthy percentage is the percentage of the desired capacity to keep in service, healthy, and ready to use during an instance refresh so that the refresh can continue."
+  },
+  {
+   "claim": "Create a new launch template or update the existing template with the desired configuration changes, such as a new Amazon Machine Image (AMI).",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html",
+   "quote": "Create a new launch template or update the existing template with the desired configuration changes, such as a new Amazon Machine Image (AMI)."
+  },
+  {
+   "claim": "After a checkpoint is reached, you have the opportunity to verify your deployment.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html",
+   "quote": "After a checkpoint is reached, you have the opportunity to verify your deployment."
+  },
+  {
+   "claim": "Using the auto rollback feature, you can automatically roll back the instance refresh when it fails, such as when there are errors or a specified Amazon CloudWatch alarm goes into the ALARM state.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html",
+   "quote": "Using the auto rollback feature, you can automatically roll back the instance refresh when it fails, such as when there are errors or a specified Amazon CloudWatch alarm goes into the ALARM state."
   }
  ],
  "faq/ec2/objects/Mixed instances policy": [
@@ -16005,34 +16605,51 @@
  ],
  "faq/ec2/objects/Partition placement group": [
   {
-   "claim": "Ses propres racks",
+   "claim": "Pour les grands systèmes comme Kafka",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+   "quote": "This strategy is typically used by large distributed and replicated workloads, such as Hadoop, Cassandra, and Kafka."
+  },
+  {
+   "claim": "Amazon EC2 ensures that each partition within a placement group has its own set of racks.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "Amazon EC2 ensures that each partition within a placement group has its own set of racks."
   },
   {
-   "claim": "7 partitions au plus par AZ",
+   "claim": "A partition placement group can have a maximum of seven partitions per Availability Zone.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "A partition placement group can have a maximum of seven partitions per Availability Zone."
   },
   {
-   "claim": "HDFS, Cassandra",
+   "claim": "Partition placement groups can be used to deploy large distributed and replicated workloads, such as HDFS, HBase, and Cassandra, across distinct racks.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "Partition placement groups can be used to deploy large distributed and replicated workloads, such as HDFS, HBase, and Cassandra, across distinct racks."
   },
   {
-   "claim": "Copies placées selon la partition",
+   "claim": "These applications use this information to make intelligent data replication decisions for increasing data availability and durability.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "These applications use this information to make intelligent data replication decisions for increasing data availability and durability."
   },
   {
-   "claim": "Une panne reste dans une partition",
+   "claim": "allowing you to contain the impact of a single hardware failure to only the associated partition.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "allowing you to contain the impact of a single hardware failure to only the associated partition."
   },
   {
-   "claim": "Des centaines d'instances",
+   "claim": "The number of instances that can be launched into a partition placement group is limited only by the limits of your account.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "The number of instances that can be launched into a partition placement group is limited only by the limits of your account."
+  },
+  {
+   "claim": "Spread placement groups are recommended for applications that have a small number of critical instances that should be kept separate from each other.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
+   "quote": "Spread placement groups are recommended for applications that have a small number of critical instances that should be kept separate from each other."
   }
  ],
  "faq/ec2/objects/Placement group": [
@@ -16059,78 +16676,223 @@
  ],
  "faq/ec2/objects/Predictive scaling policy": [
   {
-   "claim": "Au moins 24 heures",
+   "claim": "this metric must have at least 24 hours of data",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html",
    "quote": "this metric must have at least 24 hours of data"
   },
   {
-   "claim": "14 jours pour bien faire",
+   "claim": "forecasts are more effective if historical data spans two full weeks",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html",
    "quote": "forecasts are more effective if historical data spans two full weeks"
   },
   {
-   "claim": "Trafic qui se répète chaque jour ou chaque semaine",
+   "claim": "analyzing historical load data to detect daily or weekly patterns in traffic flows",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
    "quote": "analyzing historical load data to detect daily or weekly patterns in traffic flows"
   },
   {
-   "claim": "Instances lentes à démarrer",
+   "claim": "Applications that take a long time to initialize",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
    "quote": "Applications that take a long time to initialize"
   },
   {
-   "claim": "Commence en mode prévision seule",
+   "claim": "When you first enable predictive scaling, it runs in forecast only mode.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html",
    "quote": "When you first enable predictive scaling, it runs in forecast only mode."
   },
   {
-   "claim": "N'en retire pas",
+   "claim": "If the forecast expects a decrease in load, it will not scale in to remove capacity.",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html",
    "quote": "If the forecast expects a decrease in load, it will not scale in to remove capacity."
+  },
+  {
+   "claim": "Predictive scaling can help you scale faster by launching capacity in advance of forecasted load, compared to using only dynamic scaling, which is reactive in nature.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "quote": "Predictive scaling can help you scale faster by launching capacity in advance of forecasted load, compared to using only dynamic scaling, which is reactive in nature."
+  },
+  {
+   "claim": "You don't have to wait for dynamic scaling to react to changing traffic.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "quote": "You don't have to wait for dynamic scaling to react to changing traffic."
+  },
+  {
+   "claim": "After you create the policy, predictive scaling starts analyzing metric data from up to the past 14 days to identify patterns.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html",
+   "quote": "After you create the policy, predictive scaling starts analyzing metric data from up to the past 14 days to identify patterns."
+  }
+ ],
+ "faq/ec2/objects/Scale-in protection": [
+  {
+   "claim": "Une instance traite une longue tâche : elle se protège elle-même.",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/gracefully-handle-instance-termination.html",
+   "quote": "Applications can set protection either from the instances themselves, or from a centralized control plane that manages whether each instance is terminable."
+  },
+  {
+   "claim": "Empêche l'arrêt d'une instance quand le groupe rétrécit",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/gracefully-handle-instance-termination.html",
+   "quote": "especially to prevent an instance that is actively processing a long-running job from being terminated"
+  },
+  {
+   "claim": "Instance scale-in protection does not protect Auto Scaling instances from the following:",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html",
+   "quote": "Instance scale-in protection does not protect Auto Scaling instances from the following:"
+  },
+  {
+   "claim": "Health check replacement if the instance fails health checks.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html",
+   "quote": "Health check replacement if the instance fails health checks."
+  },
+  {
+   "claim": "A Spot Instance is terminated when capacity is no longer available or the Spot price exceeds your maximum price.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html",
+   "quote": "A Spot Instance is terminated when capacity is no longer available or the Spot price exceeds your maximum price."
+  },
+  {
+   "claim": "Manual termination through the terminate-instance-in-auto-scaling-group command.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html",
+   "quote": "Manual termination through the terminate-instance-in-auto-scaling-group command."
+  },
+  {
+   "claim": "Manual termination through the Amazon EC2 console, CLI commands, and API operations.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html",
+   "quote": "Manual termination through the Amazon EC2 console, CLI commands, and API operations."
+  },
+  {
+   "claim": "While the instance is in the wait state, you can invoke an AWS Lambda function or connect to the instance to download logs or other data before the instance is fully terminated.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html",
+   "quote": "While the instance is in the wait state, you can invoke an AWS Lambda function or connect to the instance to download logs or other data before the instance is fully terminated."
   }
  ],
  "faq/ec2/objects/Scheduled action": [
   {
-   "claim": "Change le minimum, le maximum ou le nombre souhaité à l'heure dite",
+   "claim": "A scheduled action sets the group's desired, minimum, and maximum capacity at the date and time specified.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
    "quote": "A scheduled action sets the group's desired, minimum, and maximum capacity at the date and time specified."
   },
   {
-   "claim": "Une fois ou de façon répétée",
+   "claim": "You can create scheduled actions that scale one time only or that scale on a recurring schedule.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
    "quote": "You can create scheduled actions that scale one time only or that scale on a recurring schedule."
   },
   {
-   "claim": "Pense au fuseau horaire",
+   "claim": "By default, the recurring schedules that you set are in Coordinated Universal Time (UTC).",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
    "quote": "By default, the recurring schedules that you set are in Coordinated Universal Time (UTC)."
   },
   {
-   "claim": "Associe-la à target tracking",
+   "claim": "the scaling policy can continue to make decisions about whether to further scale capacity",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
    "quote": "the scaling policy can continue to make decisions about whether to further scale capacity"
+  },
+  {
+   "claim": "With scheduled scaling, you can set up automatic scaling for your application based on predictable load changes.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+   "quote": "With scheduled scaling, you can set up automatic scaling for your application based on predictable load changes."
+  },
+  {
+   "claim": "Predictive scaling can help you scale faster by launching capacity in advance of forecasted load, compared to using only dynamic scaling, which is reactive in nature.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "quote": "Predictive scaling can help you scale faster by launching capacity in advance of forecasted load, compared to using only dynamic scaling, which is reactive in nature."
   }
  ],
  "faq/ec2/objects/Simple scaling policy": [
   {
-   "claim": "Un seul ajustement, puis cooldown",
+   "claim": "Step scaling, lui, continue de réagir.",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/simple-scaling-policies.html",
+   "quote": "In contrast, with step scaling, the policy continues to respond to additional alarms, even while a scaling activity or health check replacement is in progress."
+  },
+  {
+   "claim": "AWS conseille target tracking ou step scaling à la place.",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/simple-scaling-policies.html",
+   "quote": "we recommend that you use target tracking or step scaling policies instead"
+  },
+  {
+   "claim": "they're based on a single scaling adjustment, with a cooldown period between each scaling activity.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
    "quote": "they're based on a single scaling adjustment, with a cooldown period between each scaling activity."
   },
   {
-   "claim": "300 secondes par défaut",
+   "claim": "By default, this cooldown period is set to 300 seconds (5 minutes).",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html",
    "quote": "By default, this cooldown period is set to 300 seconds (5 minutes)."
   },
   {
-   "claim": "Ignore les alarmes entre-temps",
+   "claim": "A simple scaling policy must also wait for an in-progress scaling activity or health check replacement to complete and a cooldown period to end before it responds to additional alarms.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/simple-scaling-policies.html",
    "quote": "A simple scaling policy must also wait for an in-progress scaling activity or health check replacement to complete and a cooldown period to end before it responds to additional alarms."
+  }
+ ],
+ "faq/ec2/objects/Simplified automatic recovery": [
+  {
+   "claim": "Elle ne marche pas pour une instance de taille metal",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-configuration-recovery.html",
+   "quote": "Simplified automatic recovery is not supported for instances with the following characteristics: Instance size: metal instances"
   },
   {
-   "claim": "AWS conseille target tracking ou step scaling",
-   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html",
-   "quote": "A target tracking scaling policy or a step scaling policy is better for scaling performance."
+   "claim": "By default, simplified automatic recovery is enabled during instance launch.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+   "quote": "By default, simplified automatic recovery is enabled during instance launch."
+  },
+  {
+   "claim": "A failed system status check indicates a problem with the host's hardware or software, and not a problem with the instance itself.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+   "quote": "A failed system status check indicates a problem with the host's hardware or software, and not a problem with the instance itself."
+  },
+  {
+   "claim": "A recovered instance is identical to the original instance, except for the elements that are lost.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+   "quote": "A recovered instance is identical to the original instance, except for the elements that are lost."
+  },
+  {
+   "claim": "Not supported for instances that attach instance store volumes at launch",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+   "quote": "Not supported for instances that attach instance store volumes at launch"
+  },
+  {
+   "claim": "To achieve this, consider using AWS services such as Elastic Load Balancing (which distributes incoming traffic across multiple EC2 instances) and Amazon EC2 Auto Scaling (which automatically adjusts the number of instances based on demand and health).",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+   "quote": "To achieve this, consider using AWS services such as Elastic Load Balancing (which distributes incoming traffic across multiple EC2 instances) and Amazon EC2 Auto Scaling (which automatically adjusts the number of instances based on demand and health)."
+  },
+  {
+   "claim": "Auto Scaling: Instances that are part of an Auto Scaling group",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-configuration-recovery.html",
+   "quote": "Auto Scaling: Instances that are part of an Auto Scaling group"
+  },
+  {
+   "claim": "For Dedicated Hosts, use Dedicated Host Auto Recovery instead.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-configuration-recovery.html",
+   "quote": "For Dedicated Hosts, use Dedicated Host Auto Recovery instead."
   }
  ],
  "faq/ec2/objects/Spot Fleet et EC2 Fleet": [
@@ -16165,112 +16927,288 @@
    "quote": "We strongly discourage using the RequestSpotFleet API because it is a legacy API with no planned investment."
   }
  ],
+ "faq/ec2/objects/Spot Instance": [
+  {
+   "claim": "Garde le travail dans S3",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/prepare-for-interruptions.html",
+   "quote": "Store important data regularly in a place that isn't affected if the Spot Instance terminates."
+  },
+  {
+   "claim": "Garde le travail dans une file",
+   "url": "https://aws.amazon.com/blogs/compute/running-cost-effective-queue-workers-with-amazon-sqs-and-amazon-ec2-spot-instances/",
+   "quote": "the message simply becomes visible again for another instance to pick up and process after the Amazon SQS visibility timeout expires"
+  },
+  {
+   "claim": "Avec la stratégie price-capacity-optimized",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "We recommend using the price-capacity-optimized strategy because this strategy automatically provisions instances"
+  },
+  {
+   "claim": "A Spot Instance is an instance that uses spare EC2 capacity that is available for less than the On-Demand price.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+   "quote": "A Spot Instance is an instance that uses spare EC2 capacity that is available for less than the On-Demand price."
+  },
+  {
+   "claim": "Amazon EC2 Spot Instances let you take advantage of unused EC2 capacity in the AWS cloud and are available at up to a 90% discount compared to On-Demand prices.",
+   "n": 2,
+   "url": "https://aws.amazon.com/ec2/spot/",
+   "quote": "Amazon EC2 Spot Instances let you take advantage of unused EC2 capacity in the AWS cloud and are available at up to a 90% discount compared to On-Demand prices."
+  },
+  {
+   "claim": "Amazon EC2 provides a Spot Instance interruption notice, which gives the instance a two-minute warning before it is interrupted.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+   "quote": "Amazon EC2 provides a Spot Instance interruption notice, which gives the instance a two-minute warning before it is interrupted."
+  },
+  {
+   "claim": "Spot Instances are recommended for stateless, fault-tolerant, flexible applications.",
+   "n": 4,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "Spot Instances are recommended for stateless, fault-tolerant, flexible applications."
+  },
+  {
+   "claim": "You can use Spot Instances for various stateless, fault-tolerant, or flexible applications such as big data, containerized workloads, CI/CD, web servers, high-performance computing (HPC), and test & development workloads.",
+   "n": 5,
+   "url": "https://aws.amazon.com/ec2/spot/",
+   "quote": "You can use Spot Instances for various stateless, fault-tolerant, or flexible applications such as big data, containerized workloads, CI/CD, web servers, high-performance computing (HPC), and test & development workloads."
+  },
+  {
+   "claim": "You should be flexible about which instance types you request and in which Availability Zones you can deploy your workload.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "You should be flexible about which instance types you request and in which Availability Zones you can deploy your workload."
+  },
+  {
+   "claim": "A good rule of thumb is to be flexible across at least 10 instance types for each workload.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "A good rule of thumb is to be flexible across at least 10 instance types for each workload."
+  },
+  {
+   "claim": "This event can be detected by Amazon EventBridge.",
+   "n": 9,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html",
+   "quote": "This event can be detected by Amazon EventBridge."
+  },
+  {
+   "claim": "Spot Instances are not suitable for workloads that are inflexible, stateful, fault-intolerant, or tightly coupled between instance nodes.",
+   "n": 11,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html",
+   "quote": "Spot Instances are not suitable for workloads that are inflexible, stateful, fault-intolerant, or tightly coupled between instance nodes."
+  }
+ ],
  "faq/ec2/objects/Spread placement group": [
   {
-   "claim": "Matériel distinct",
+   "claim": "A spread placement group is a group of instances that are each placed on distinct hardware.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "A spread placement group is a group of instances that are each placed on distinct hardware."
   },
   {
-   "claim": "Plusieurs AZ, 7 au plus par AZ",
+   "claim": "A rack-level spread placement group can span multiple Availability Zones in the same Region, but it supports a maximum of seven running instances in each Availability Zone.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "A rack-level spread placement group can span multiple Availability Zones in the same Region, but it supports a maximum of seven running instances in each Availability Zone."
   },
   {
-   "claim": "Petit nombre d'instances importantes",
+   "claim": "Spread placement groups are recommended for applications that have a small number of critical instances that should be kept separate from each other.",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
    "quote": "Spread placement groups are recommended for applications that have a small number of critical instances that should be kept separate from each other."
   },
   {
-   "claim": "Partition pour des dizaines de nœuds",
+   "claim": "If you need more than seven instances in an Availability Zone, we recommend that you use multiple spread placement groups.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
-   "quote": "The number of instances that can be launched into a partition placement group is limited only by the limits of your account."
+   "quote": "If you need more than seven instances in an Availability Zone, we recommend that you use multiple spread placement groups."
+  },
+  {
+   "claim": "Partition placement groups can be used to deploy large distributed and replicated workloads, such as HDFS, HBase, and Cassandra, across distinct racks.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
+   "quote": "Partition placement groups can be used to deploy large distributed and replicated workloads, such as HDFS, HBase, and Cassandra, across distinct racks."
+  }
+ ],
+ "faq/ec2/objects/Step scaling policy": [
+  {
+   "claim": "When you create a step scaling policy, you specify one or more step adjustments that automatically scale the number of instances dynamically based on the size of the alarm breach.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+   "quote": "When you create a step scaling policy, you specify one or more step adjustments that automatically scale the number of instances dynamically based on the size of the alarm breach."
+  },
+  {
+   "claim": "You can define different step adjustments based on the breach size of the alarm.",
+   "n": 2,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+   "quote": "You can define different step adjustments based on the breach size of the alarm."
+  },
+  {
+   "claim": "We strongly recommend that you use target tracking scaling policies to scale on metrics like average CPU utilization or average request count per target.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+   "quote": "We strongly recommend that you use target tracking scaling policies to scale on metrics like average CPU utilization or average request count per target."
   }
  ],
  "faq/ec2/objects/Target tracking policy": [
   {
-   "claim": "Une valeur cible, comme 50 % de CPU",
+   "claim": "You can meet this need by creating a target tracking scaling policy that targets an average CPU utilization of 50 percent.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
    "quote": "You can meet this need by creating a target tracking scaling policy that targets an average CPU utilization of 50 percent."
   },
   {
-   "claim": "Maintient une métrique à une valeur cible, comme 50 % de CPU ; AWS crée les alarmes",
+   "claim": "Amazon EC2 Auto Scaling creates and manages the CloudWatch alarms that invoke scaling events when the metric deviates from the target.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
    "quote": "Amazon EC2 Auto Scaling creates and manages the CloudWatch alarms that invoke scaling events when the metric deviates from the target."
   },
   {
-   "claim": "La métrique doit baisser quand on ajoute des instances ; CPU moyen ou requêtes par cible",
+   "claim": "Metrics that decrease when capacity increases and increase when capacity decreases can be used to proportionally scale out or in",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
    "quote": "Metrics that decrease when capacity increases and increase when capacity decreases can be used to proportionally scale out or in"
   },
   {
-   "claim": "Pour SQS, messages par instance",
+   "claim": "a custom metric that measures the number of messages in the queue per EC2 instance in the Auto Scaling group can work",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
    "quote": "a custom metric that measures the number of messages in the queue per EC2 instance in the Auto Scaling group can work"
   },
   {
-   "claim": "Elle réagit après coup",
+   "claim": "compared to using only dynamic scaling, which is reactive in nature",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
    "quote": "compared to using only dynamic scaling, which is reactive in nature"
   },
   {
-   "claim": "Ajoute une action planifiée",
+   "claim": "You can use scheduled scaling and scaling policies together",
+   "n": 6,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
    "quote": "You can use scheduled scaling and scaling policies together"
+  },
+  {
+   "claim": "We strongly recommend that you use target tracking scaling policies to scale on metrics like average CPU utilization or average request count per target.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+   "quote": "We strongly recommend that you use target tracking scaling policies to scale on metrics like average CPU utilization or average request count per target."
+  },
+  {
+   "claim": "When you create a step scaling policy, you specify one or more step adjustments that automatically scale the number of instances dynamically based on the size of the alarm breach.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+   "quote": "When you create a step scaling policy, you specify one or more step adjustments that automatically scale the number of instances dynamically based on the size of the alarm breach."
+  }
+ ],
+ "faq/ec2/objects/Termination policy": [
+  {
+   "claim": "Par défaut, il vise les instances dont la configuration est la plus ancienne.",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html",
+   "quote": "By default, Amazon EC2 Auto Scaling uses a termination policy that's designed to terminate instances that are using outdated configurations first."
+  },
+  {
+   "claim": "Maintaining Zonal balance takes precedence over the termination policy.",
+   "n": 1,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html",
+   "quote": "Maintaining Zonal balance takes precedence over the termination policy."
+  },
+  {
+   "claim": "Finally, check for instances using the oldest version of the current launch template.",
+   "n": 3,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html",
+   "quote": "Finally, check for instances using the oldest version of the current launch template."
+  },
+  {
+   "claim": "OldestInstance – Terminate the oldest instance in the group.",
+   "n": 5,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html",
+   "quote": "OldestInstance – Terminate the oldest instance in the group."
+  },
+  {
+   "claim": "NewestInstance – Terminate the newest instance in the group.",
+   "n": 6,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html",
+   "quote": "NewestInstance – Terminate the newest instance in the group."
+  },
+  {
+   "claim": "Create a custom termination policy with Lambda",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lambda-custom-termination-policy.html",
+   "quote": "Create a custom termination policy with Lambda"
   }
  ],
  "faq/ec2/objects/User data": [
   {
-   "claim": "Limité à 16 Ko",
+   "claim": "Le script ralentit le lancement ; une AMI préparée démarre plus vite.",
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
+   "quote": "Adding these tasks at boot time adds to the amount of time it takes to boot the instance."
+  },
+  {
+   "claim": "User data is limited to 16 KB, in raw form, before it is base64-encoded.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
    "quote": "User data is limited to 16 KB, in raw form, before it is base64-encoded."
   },
   {
-   "claim": "Une seule fois par défaut, au premier démarrage",
-   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
-   "quote": "run only during the boot cycle when you first launch an instance"
-  },
-  {
-   "claim": "Droits root",
+   "claim": "Scripts entered as user data are run as the root user",
+   "n": 3,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
    "quote": "Scripts entered as user data are run as the root user"
   },
   {
-   "claim": "Jamais de secret, lisible par toute personne ayant accès à l'instance",
+   "claim": "Anyone who has direct access to the instance, and potentially any software running on the instance, can view its metadata.",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html",
    "quote": "Anyone who has direct access to the instance, and potentially any software running on the instance, can view its metadata."
   },
   {
-   "claim": "Regarde le journal cloud-init",
+   "claim": "To view the log file, connect to the instance and open /var/log/cloud-init-output.log.",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
    "quote": "To view the log file, connect to the instance and open /var/log/cloud-init-output.log."
+  },
+  {
+   "claim": "By default, user data scripts and cloud-init directives run only during the boot cycle when you first launch an instance.",
+   "n": 7,
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html",
+   "quote": "By default, user data scripts and cloud-init directives run only during the boot cycle when you first launch an instance."
   }
  ],
  "faq/ec2/objects/Warm pool": [
   {
-   "claim": "Réserve d'instances déjà initialisées",
+   "claim": "Il n'accepte pas les instances Spot",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
+   "quote": "Your mixed instances policy must be configured for On-Demand instances only when using warm pools."
+  },
+  {
+   "claim": "A warm pool is a pool of pre-initialized EC2 instances that sits alongside an Auto Scaling group.",
+   "n": 1,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
    "quote": "A warm pool is a pool of pre-initialized EC2 instances that sits alongside an Auto Scaling group."
   },
   {
-   "claim": "Arrêtées : tu ne paies que leurs disques et leurs adresses IP",
+   "claim": "With stopped instances, you pay only for the volumes that you use and the Elastic IP addresses attached to the instances.",
+   "n": 2,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
    "quote": "With stopped instances, you pay only for the volumes that you use and the Elastic IP addresses attached to the instances."
   },
   {
-   "claim": "N'accepte pas les instances Spot",
-   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
-   "quote": "support Spot Instances within mixed instance groups"
-  },
-  {
-   "claim": "Quand l'initialisation est longue",
+   "claim": "decrease latency for your applications that have exceptionally long boot times",
+   "n": 4,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html",
    "quote": "decrease latency for your applications that have exceptionally long boot times"
   },
   {
-   "claim": "Pic prévisible : predictive scaling",
+   "claim": "if you have regular patterns of traffic increases and applications that take a long time to initialize, you should consider using predictive scaling",
+   "n": 5,
    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
    "quote": "if you have regular patterns of traffic increases and applications that take a long time to initialize, you should consider using predictive scaling"
+  },
+  {
+   "claim": "The lifecycle hook puts the instance into a wait state (Pending:Wait) and then performs a custom action.",
+   "n": 8,
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
+   "quote": "The lifecycle hook puts the instance into a wait state (Pending:Wait) and then performs a custom action."
   }
  ],
  "faq/elb/architectures/API publique vers des conteneurs privés": [

@@ -1369,7 +1369,6 @@
     ]
   },
   "ec2": {
-    "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne.",
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
     "aws_faqs": [
       {
@@ -1381,75 +1380,6 @@
         "url": "https://aws.amazon.com/ec2/autoscaling/faqs/"
       }
     ],
-    "architectures": [
-      {
-        "name": "Application web élastique",
-        "flow": [
-          "ALB",
-          "Groupe Auto Scaling",
-          "EC2 sur plusieurs AZ",
-          "RDS Multi-AZ"
-        ],
-        "what": "L'ALB répartit et écarte les instances en panne. Auto Scaling les remplace et suit la charge. Garde les sessions hors des instances.",
-        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html"
-      },
-      {
-        "name": "Traitement au moindre coût",
-        "flow": [
-          "SQS",
-          "Groupe Auto Scaling",
-          "EC2 Spot",
-          "S3"
-        ],
-        "what": "La file absorbe les pics et garde le travail si Spot reprend l'instance. Le groupe s'ajuste à l'arriéré par instance.",
-        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
-      },
-      {
-        "name": "Image toujours à jour",
-        "flow": [
-          "EC2 Image Builder",
-          "AMI",
-          "Launch template",
-          "Instance refresh"
-        ],
-        "what": "L'image est construite et testée automatiquement, puis les instances sont remplacées peu à peu, sans correctif à la main.",
-        "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
-      }
-    ],
-    "numbers": [
-      {
-        "value": "2 minutes",
-        "what": "Le préavis avant l'interruption d'une instance Spot. Aucun préavis avec l'hibernation."
-      },
-      {
-        "value": "7 par AZ",
-        "what": "Le maximum d'instances d'un spread placement group."
-      },
-      {
-        "value": "7 par AZ",
-        "what": "Le maximum de partitions d'un partition placement group."
-      },
-      {
-        "value": "10 Gbit/s",
-        "what": "Le débit d'un seul flux dans un cluster placement group, contre 5 Gbit/s ailleurs."
-      },
-      {
-        "value": "1 heure",
-        "what": "L'attente par défaut d'un lifecycle hook d'Auto Scaling."
-      },
-      {
-        "value": "300 secondes",
-        "what": "Le délai de grâce des contrôles de santé, si tu crées le groupe dans la console."
-      },
-      {
-        "value": "24 heures",
-        "what": "L'historique minimal pour que le predictive scaling fasse une prévision."
-      },
-      {
-        "value": "5 par Région",
-        "what": "Le quota d'Elastic IP par défaut, que l'on peut relever."
-      }
-    ],
     "objects": [
       {
         "group": "Lancer et configurer",
@@ -1457,6 +1387,13 @@
         "what": "Ce que contient l'instance au départ : système, logiciels, disques. Le launch template dit, lui, comment la lancer.",
         "more": "Elle appartient à une Région : copie-la pour l'utiliser ailleurs, par exemple pour la reprise. On peut la partager avec d'autres comptes. Piège : si ses disques sont chiffrés, il faut aussi partager la clé KMS, qui doit être gérée par toi. Une AMI préparée d'avance démarre bien plus vite qu'un long script user data.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html"
+      },
+      {
+        "group": "Lancer et configurer",
+        "name": "EC2 Image Builder",
+        "what": "L'usine qui construit, teste et distribue tes AMI toute seule. L'AMI, elle, n'est que le résultat.",
+        "more": "Un pipeline part d'une image de base, installe tes logiciels et les correctifs, puis lance des tests. L'image n'est distribuée que si tous les tests réussissent. Il peut suivre un calendrier et partager le résultat avec d'autres Régions et d'autres comptes. Il fait aussi des images de conteneurs. Le service est gratuit : on paie seulement les ressources utilisées.",
+        "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
       },
       {
         "group": "Lancer et configurer",
@@ -1515,6 +1452,20 @@
         "doc": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html"
       },
       {
+        "group": "Lancer et configurer",
+        "name": "Hibernation",
+        "what": "Un arrêt qui garde la mémoire : son contenu est copié sur le disque EBS. Un arrêt normal, lui, la perd.",
+        "more": "Au réveil, l'instance retrouve ses programmes et son identifiant. Utile quand une application met longtemps à se préparer. Piège : elle s'active au lancement, jamais sur une instance existante. On ne met pas soi-même en veille une instance d'un groupe Auto Scaling ; un warm pool peut le faire. Pendant la veille, on paie le stockage EBS, pas l'instance. Le volume racine EBS doit être chiffré. Une veille dure 60 jours au plus, et une instance Linux doit avoir moins de 150 Go de mémoire.",
+        "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html"
+      },
+      {
+        "group": "Lancer et configurer",
+        "name": "Simplified automatic recovery",
+        "what": "EC2 relance seul une instance dont le serveur physique tombe en panne, avec le même identifiant. Auto Scaling, lui, en crée une autre.",
+        "more": "Elle est active par défaut sur les types compatibles, et réagit à un échec du contrôle système. L'instance revient identique, sauf ce qui était en mémoire. Elle ne marche pas pour une instance d'un groupe Auto Scaling, sur un Dedicated Host, de taille metal, ou avec des volumes instance store. Piège : elle ne répare pas une application bloquée. Pour une vraie haute disponibilité, prends plutôt plusieurs instances derrière un load balancer, avec Auto Scaling.",
+        "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html"
+      },
+      {
         "group": "Auto Scaling",
         "name": "Auto Scaling group",
         "what": "Le groupe qui maintient, remplace et ajuste le nombre d'instances.",
@@ -1525,14 +1476,14 @@
         "group": "Auto Scaling",
         "name": "Target tracking policy",
         "what": "Tu donnes une cible, comme 50 % de CPU, et AWS ajuste. Le choix par défaut, plus simple que step scaling.",
-        "more": "C'est le choix par défaut : tu donnes la cible, AWS crée les alarmes et ajuste dans les deux sens. La métrique doit baisser quand on ajoute des instances : CPU moyen ou requêtes par cible conviennent. Pour une file SQS, suis le nombre de messages par instance, pas le CPU. Elle réagit après coup : pour un pic connu, ajoute une action planifiée.",
+        "more": "Tu donnes la cible, AWS crée les alarmes et ajuste dans les deux sens. La métrique doit baisser quand on ajoute des instances : CPU moyen ou requêtes par cible conviennent. Pour une file SQS, suis le nombre de messages par instance, pas le CPU. Elle réagit après coup : pour un pic connu, ajoute une action planifiée.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
       },
       {
         "group": "Auto Scaling",
         "name": "Step scaling policy",
-        "what": "Tu écris les paliers : plus le seuil est dépassé, plus elle ajoute d'instances. Pour une réponse forte que target tracking ne donne pas.",
-        "more": "Tu écris des paliers : par exemple +1 instance entre 60 et 80 % de CPU, +4 au-delà. Utile si la charge monte brutalement et que tu veux une réponse forte. Contrairement à simple scaling, elle continue de réagir pendant qu'une action est en cours. Elle demande plus de réglages que target tracking, à préférer sinon.",
+        "what": "Tu écris les paliers : plus le seuil est dépassé, plus elle ajoute d'instances. Target tracking, lui, calcule seul l'ajustement.",
+        "more": "Exemple : +1 instance entre 60 et 80 % de CPU, +4 au-delà. Utile si tu veux une réponse plus forte quand la charge monte brutalement. C'est toi qui crées l'alarme CloudWatch et les paliers, il y a donc plus de réglages. AWS recommande target tracking pour suivre le CPU moyen ou le nombre de requêtes par cible : ne prends step scaling que si tu dois choisir toi-même les paliers.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
       },
       {
@@ -1579,16 +1530,23 @@
       },
       {
         "group": "Auto Scaling",
+        "name": "Instance maintenance policy",
+        "what": "Dit s'il faut lancer la nouvelle instance avant d'arrêter l'ancienne, ou l'inverse, à chaque remplacement.",
+        "more": "Tu fixes un pourcentage minimum et maximum d'instances saines : le groupe vise à rester entre les deux pendant un remplacement. Pour garder la capacité, fais lancer la nouvelle d'abord. Exception : un arrêt brutal, comme une interruption Spot, peut le faire passer sous le minimum. Elle vaut pour un instance refresh comme pour une instance en mauvaise santé. L'instance refresh déclenche le remplacement ; cette politique dit dans quel ordre il se fait.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html"
+      },
+      {
+        "group": "Auto Scaling",
         "name": "Simple scaling policy",
         "what": "L'ancienne politique : un seul ajustement, puis une attente (cooldown) où elle ignore les alarmes. Step scaling, lui, continue de réagir.",
-        "more": "Après chaque action, le groupe attend la fin du cooldown, 300 secondes par défaut, et ignore les alarmes entre-temps. Si la charge continue de monter, il réagit donc trop lentement. AWS conseille target tracking ou step scaling à la place. À l'examen, elle apparaît surtout comme mauvaise réponse ou comme cause d'un problème.",
+        "more": "Après chaque action, le groupe attend la fin du cooldown, 300 secondes par défaut, avant de répondre à une autre alarme. Si la charge continue de monter, il réagit donc trop lentement. AWS conseille target tracking ou step scaling à la place. À l'examen, un groupe qui réagit trop lentement aux alarmes peut désigner cette politique.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
       },
       {
         "group": "Auto Scaling",
         "name": "Termination policy",
         "what": "L'ordre dans lequel Auto Scaling choisit les instances à arrêter quand le groupe rétrécit.",
-        "more": "Auto Scaling cherche d'abord l'équilibre entre les AZ, puis applique la règle. Par défaut, il vise les instances dont la configuration est la plus ancienne. Tu peux viser la plus vieille, la plus récente, ou écrire ton choix dans une fonction Lambda. La termination policy dit qui part en premier ; scale-in protection empêche une instance de partir.",
+        "more": "Auto Scaling garde d'abord l'équilibre entre les AZ, puis applique la règle. Par défaut, il vise les instances dont la configuration est la plus ancienne. Tu peux viser la plus vieille instance, la plus récente, ou écrire ton choix dans une fonction Lambda. La termination policy dit qui part en premier ; scale-in protection retire une instance de la liste.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html"
       },
       {
@@ -1602,14 +1560,14 @@
         "group": "Auto Scaling",
         "name": "Maximum instance lifetime",
         "what": "Remplace chaque instance après une durée fixée, d'un jour au minimum.",
-        "more": "Répond à une règle de sécurité du type « aucun serveur de plus de 30 jours ». Les nouvelles instances prennent le launch template actuel, donc la nouvelle AMI si tu l'as changée. Le remplacement se fait tout seul, au fil du temps. Pour déployer une nouvelle AMI maintenant, lance plutôt un instance refresh.",
+        "more": "Répond à une règle de sécurité du type « aucun serveur de plus de 30 jours ». Les nouvelles instances prennent le launch template actuel, donc la nouvelle AMI si tu l'as changée. Le remplacement se fait peu à peu, et la date exacte n'est pas garantie pour chaque instance. Pour déployer une nouvelle AMI maintenant, lance plutôt un instance refresh.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-max-instance-lifetime.html"
       },
       {
         "group": "Auto Scaling",
         "name": "Capacity Rebalancing",
         "what": "Remplace une instance Spot dès qu'elle risque d'être reprise, au lieu d'attendre sa perte.",
-        "more": "EC2 signale le risque. Auto Scaling lance une autre instance, attend qu'elle soit en bonne santé, puis arrête l'ancienne. Sans cette option, il ne réagit qu'après l'interruption. Donne plusieurs types d'instances et plusieurs AZ au groupe, pour qu'il trouve de la place. L'application doit tout de même supporter un arrêt : le remplacement à temps n'est pas garanti.",
+        "more": "EC2 envoie un signal quand le risque augmente. Auto Scaling lance une autre instance, attend qu'elle soit en bonne santé, puis arrête l'ancienne. Donne plusieurs types d'instances et plusieurs AZ au groupe, pour qu'il trouve de la place. Le signal arrive parfois en même temps que le préavis de deux minutes : l'application doit donc toujours supporter un arrêt.",
         "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html"
       },
       {
@@ -1629,8 +1587,8 @@
       {
         "group": "Réseau et placement",
         "name": "Elastic Fabric Adapter (EFA)",
-        "what": "Une ENA qui permet en plus de contourner le système : latence très faible entre nœuds. Pour MPI et l'entraînement d'IA seulement.",
-        "more": "Elle contourne le système d'exploitation pour les échanges entre instances, avec MPI ou NCCL. À choisir pour une simulation ou un entraînement réparti sur beaucoup de machines, avec un cluster placement group. Seuls certains types l'acceptent. Pour une application web, elle n'apporte rien : ENA suffit.",
+        "what": "Une ENA qui permet en plus de contourner le système d'exploitation : latence très faible entre nœuds, pour le calcul intensif et l'entraînement d'IA.",
+        "more": "Elle sert aux échanges directs entre instances, avec MPI ou NCCL. À choisir pour une simulation ou un entraînement réparti sur beaucoup de machines, avec un cluster placement group. Son trafic direct ne sort ni de l'AZ ni du VPC. Seuls certains types d'instances l'acceptent. Pour une application web, elle n'apporte rien : ENA suffit.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"
       },
       {
@@ -1657,8 +1615,8 @@
       {
         "group": "Réseau et placement",
         "name": "Spread placement group",
-        "what": "Chaque instance sur un matériel distinct, 7 au plus par AZ. Pour peu d'instances critiques ; au-delà, prends partition.",
-        "more": "Il convient à un petit nombre d'instances importantes, comme trois nœuds d'un quorum ou une paire de bases. Il peut couvrir plusieurs AZ d'une Région. La limite de 7 instances par AZ est un piège courant : pour des dizaines de nœuds, prends partition.",
+        "what": "Chaque instance sur un matériel distinct, 7 au plus par AZ et par groupe. Pour peu d'instances critiques ; au-delà, crée plusieurs groupes spread.",
+        "more": "Il convient à un petit nombre d'instances importantes, comme trois nœuds d'un quorum ou une paire de bases. Il peut couvrir plusieurs AZ d'une Région. La limite de 7 instances par AZ est un piège courant. Pour un grand système réparti qui copie ses données, comme Cassandra ou HDFS, prends plutôt partition.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
       },
       {
@@ -1670,9 +1628,16 @@
       },
       {
         "group": "Capacité et matériel",
+        "name": "Spot Instance",
+        "what": "De la capacité inutilisée d'EC2, jusqu'à 90 % moins chère, mais qu'AWS peut reprendre avec deux minutes de préavis.",
+        "more": "Pour un travail qui supporte une coupure : calcul par lots, tests, conteneurs, serveurs web sans état. Garde le travail dans une file ou dans S3. Demande plusieurs types et plusieurs AZ, avec la stratégie price-capacity-optimized : AWS conseille au moins 10 types. EventBridge reçoit l'alerte d'interruption. À éviter pour une base de données ou des nœuds très liés entre eux.",
+        "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+      },
+      {
+        "group": "Capacité et matériel",
         "name": "Capacity Reservation",
         "what": "Une place garantie dans une AZ, payée même vide, sans remise. Un Savings Plan fait l'inverse : une remise, sans place garantie.",
-        "more": "Elle garantit un type d'instance dans une AZ, sans durée minimale si elle est à usage immédiat : tu l'annules quand tu veux. À date future, elle impose un engagement. Elle se paie au prix On-Demand, utilisée ou non. Pour payer moins, ajoute un Savings Plan ou une réservation régionale, qui s'y appliquent. À choisir pour une vente ou une reprise après sinistre dans une autre Région.",
+        "more": "Elle garantit un type d'instance dans une AZ. À usage immédiat, elle n'impose aucune durée : tu l'annules quand tu veux. À date future, elle impose un engagement. Elle se paie au prix On-Demand, utilisée ou non. Pour payer moins, ajoute un Savings Plan ou une réservation régionale, qui s'y appliquent. À choisir pour une vente ou une reprise après sinistre dans une autre Région.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
       },
       {
@@ -1706,15 +1671,15 @@
       {
         "group": "Capacité et matériel",
         "name": "Instance store",
-        "what": "Le disque dans le serveur même : très rapide, mais perdu à l'arrêt. Un volume EBS, lui, garde les données.",
-        "more": "Les données survivent à un redémarrage, mais pas à un arrêt, une mise en veille ou une panne du serveur. Il convient au cache, aux fichiers temporaires, ou à une base qui réplique déjà ses données. Il est inclus dans le prix de l'instance, et souvent plus rapide qu'EBS. On ne peut pas le détacher ni en faire un snapshot.",
+        "what": "Le disque physique du serveur, inclus dans le prix mais vidé à l'arrêt. Un volume EBS, lui, garde les données.",
+        "more": "Les données survivent à un redémarrage, mais pas à un arrêt, une mise en veille, une résiliation ou une panne du disque. Il convient au cache, aux fichiers temporaires, ou à des données déjà copiées sur d'autres instances. On ne peut pas le détacher pour l'attacher à une autre instance : copie ailleurs, vers EBS ou S3, ce qui doit durer.",
         "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
       },
       {
         "group": "Capacité et matériel",
         "name": "Elastic Beanstalk environment",
         "what": "L'application web et ses ressources, gérées par Elastic Beanstalk.",
-        "more": "Tu envoies le code, il crée instances, load balancer, Auto Scaling et alarmes, que tu peux encore modifier. Trois types : web, worker qui lit une file SQS, ou cluster sur EKS. Pour une mise à jour sûre, choisis immutable, ou échange les adresses de deux environnements (blue/green). Piège : une base RDS créée dans l'environnement peut disparaître avec lui, crée-la à part.",
+        "more": "Tu envoies le code, il crée les instances, le load balancer et la mise à l'échelle. Trois types : web, worker qui lit une file SQS, ou cluster sur EKS. Pour une mise à jour sûre, choisis immutable, qui lance de nouvelles instances à côté des anciennes, ou échange les adresses de deux environnements (blue/green). Crée la base RDS de production à part : elle ne dépend alors pas de la vie de l'environnement.",
         "doc": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html"
       },
       {
@@ -1771,7 +1736,7 @@
       {
         "part": "choisir",
         "q": "Quand choisir Graviton ?",
-        "a": "Dès que le logiciel tourne sur ARM : le rapport prix/performance est souvent meilleur. Le code compilé est à recompiler pour ARM ; Java, Python ou Node.js tournent en général sans modification."
+        "a": "Dès que le logiciel et ses bibliothèques existent pour ARM : le rapport prix/performance est souvent meilleur. Un programme compilé pour x86 est à refaire pour ARM."
       },
       {
         "part": "retenir",
@@ -1858,7 +1823,77 @@
         "q": "Contrôle de santé EC2 ou ELB ?",
         "a": "EC2 : la machine répond-elle ? ELB : l'application répond-elle ? Auto Scaling ne suit que EC2 par défaut. Active ELB pour qu'il remplace aussi une instance dont l'application est bloquée."
       }
-    ]
+    ],
+    "numbers": [
+      {
+        "value": "2 minutes",
+        "what": "Le préavis avant l'interruption d'une instance Spot. Aucun préavis avec l'hibernation."
+      },
+      {
+        "value": "7 par AZ",
+        "what": "Le maximum d'instances d'un spread placement group."
+      },
+      {
+        "value": "7 par AZ",
+        "what": "Le maximum de partitions d'un partition placement group."
+      },
+      {
+        "value": "10 Gbit/s",
+        "what": "Le débit d'un seul flux dans un cluster placement group, contre 5 Gbit/s ailleurs."
+      },
+      {
+        "value": "1 heure",
+        "what": "L'attente par défaut d'un lifecycle hook d'Auto Scaling."
+      },
+      {
+        "value": "300 secondes",
+        "what": "Le délai de grâce des contrôles de santé, si tu crées le groupe dans la console."
+      },
+      {
+        "value": "24 heures",
+        "what": "L'historique minimal pour que le predictive scaling fasse une prévision."
+      },
+      {
+        "value": "5 par Région",
+        "what": "Le quota d'Elastic IP par défaut, que l'on peut relever."
+      }
+    ],
+    "architectures": [
+      {
+        "name": "Application web élastique",
+        "flow": [
+          "ALB",
+          "Groupe Auto Scaling",
+          "EC2 sur plusieurs AZ",
+          "RDS Multi-AZ"
+        ],
+        "what": "L'ALB répartit et écarte les instances en panne. Auto Scaling les remplace et suit la charge. Garde les sessions hors des instances.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html"
+      },
+      {
+        "name": "Traitement au moindre coût",
+        "flow": [
+          "SQS",
+          "Groupe Auto Scaling",
+          "EC2 Spot",
+          "S3"
+        ],
+        "what": "La file absorbe les pics et garde le travail si Spot reprend l'instance. Le groupe s'ajuste à l'arriéré par instance.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+      },
+      {
+        "name": "Image toujours à jour",
+        "flow": [
+          "EC2 Image Builder",
+          "AMI",
+          "Launch template",
+          "Instance refresh"
+        ],
+        "what": "L'image est construite et testée automatiquement, puis les instances sont remplacées peu à peu, sans correctif à la main.",
+        "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+      }
+    ],
+    "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne."
   },
   "s3": {
     "intro": "Un stockage d'objets presque sans limite. Tout l'enjeu : choisir la bonne classe, contrôler l'accès et protéger les données.",

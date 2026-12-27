@@ -73,6 +73,9 @@ Mesuré sur Lambda, 75 textes : la relecture avec passages joints coûte environ
 contre 9 400 tokens d'entrée équivalents par texte). Sur 15 textes relus des deux façons, l'ancienne a trouvé une nuance
 de plus. Garder un échantillon relu à l'ancienne, et relire les corrections : 2 sur 9 étaient encore incomplètes.
 
+Mesuré sur EC2, 82 textes : 48 textes déjà notés 8 ou 9 repris tels quels, 34 repris avec preuves et relus. Total d'environ 12 000
+tokens équivalents par texte de la fiche, contre 20 600 pour Lambda. Ne relire que ce qui change est le plus gros gain.
+
 ## Travailler à moindre coût
 
 1. **Une conversation neuve par service ou par lot de 40 questions.** Chaque échange relit tout l'historique : sur Lambda, dans une
