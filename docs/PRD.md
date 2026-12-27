@@ -132,6 +132,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   **choisir** (comparatifs), **assembler** (architectures), **retenir** (chiffres, limites, pièges).
 - Chaque objet a une section repliée « En savoir plus » : à quoi il sert, le détail qui compte, le piège ou
   l'indice d'examen, et la page AWS qui l'appuie.
+- Une ressource installée chez le client (routeur, agent, passerelle, baie) porte la mention « Côté client ».
+  Celle qui ne fait que la décrire dans le cloud, comme la customer gateway, ne la porte pas.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
 - Des flèches en haut et les services voisins en bas mènent à la FAQ précédente ou suivante, dans l'ordre du parcours.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.

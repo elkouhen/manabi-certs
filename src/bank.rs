@@ -188,6 +188,9 @@ pub struct FaqObject {
     /// La page AWS qui va avec `more`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub doc: Option<String>,
+    /// Installé chez le client, hors du cloud : routeur, agent, passerelle, baie.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub customer_side: bool,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -289,6 +292,15 @@ mod tests {
             assert!(more.len() > 150 && more.len() < 1500, "{} : {}", o.name, more.len());
             assert!(doc.starts_with(Cert::of_topic(topic).docs()), "{} : {doc}", o.name);
         }
+    }
+
+    #[test]
+    fn customer_side_objects_are_marked() {
+        let marked = |topic: &str, name: &str| FAQ[topic].objects.iter().find(|o| o.name == name).expect(name).customer_side;
+        assert!(marked("hybride", "Customer gateway device") && marked("stockage", "Agent DataSync"));
+        assert!(marked("gcp-mig", "Transfer Appliance") && marked("gcp-gcs", "Transfer Appliance"));
+        // Le piège de l'examen : la customer gateway est la fiche du routeur, dans AWS.
+        assert!(!marked("hybride", "Customer gateway") && !marked("hybride", "Virtual private gateway"));
     }
 
     #[test]

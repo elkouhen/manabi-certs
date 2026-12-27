@@ -62,7 +62,7 @@ export type TopicDetail = {
   name: string
   marked: boolean
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { intro: string; doc: string; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
+  faq: { intro: string; doc: string; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string }[]; numbers: { value: string; what: string }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string }[] }
 }
 export type ExamSummary = {
   id: string

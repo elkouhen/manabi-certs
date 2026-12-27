@@ -182,6 +182,9 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
         </div>
       </div>
       <p className="lead">{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
+      {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
+        <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
+      )}
       {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (
         <section key={group} className="family">
           <h3>{group}</h3>
@@ -245,7 +248,7 @@ function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq'
 function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq']['objects'] }) {
   return (
     <dl className="tile objects">
-      {objects.map((o) => <div key={o.name}><dt lang="en">{o.name}</dt><dd>{o.what}{o.more && <More object={o} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
+      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more && <More object={o} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
     </dl>
   )
 }

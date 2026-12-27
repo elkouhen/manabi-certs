@@ -4244,7 +4244,8 @@
         "name": "Customer gateway device",
         "what": "Le vrai routeur ou pare-feu, sur site, qui termine les tunnels. La customer gateway n'en est que la description dans AWS.",
         "more": "AWS fournit un fichier de configuration pour les marques courantes. C'est souvent lui qui ouvre le tunnel, donc un peu de trafic doit partir du site, sauf si tu demandes à AWS de l'initier. Ouvre UDP 500, UDP 4500 et ESP dans le pare-feu. Un seul routeur reste un point de panne : prévois-en deux.",
-        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html"
+        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html",
+        "customer_side": true
       },
       {
         "group": "VPN",
@@ -4300,21 +4301,24 @@
         "name": "Outposts rack",
         "what": "Une baie AWS chez toi, reliée à une Région, pour un centre de données. Outposts server suffit à un petit site.",
         "more": "Tu y lances EC2, EBS, ECS, EKS, RDS et S3 on Outposts, avec les mêmes API. Deux raisons de le choisir : une latence de quelques millisecondes vers une usine, ou des données qui doivent rester sur place. Il dépend d'une liaison vers la Région : ce n'est pas une solution pour travailler sans réseau. La capacité est fixe.",
-        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+        "customer_side": true
       },
       {
         "group": "AWS chez toi ou près de toi",
         "name": "Outposts server",
         "what": "Un seul serveur AWS pour un petit site, comme un magasin. Moins de services que l'Outposts rack.",
         "more": "Il tient dans une armoire ordinaire, là où une baie entière serait trop grande. Il offre EC2, ECS et peu d'autres services : ni S3, ni RDS, ni EBS, mais le disque local ou une baie de stockage tierce. AWS ne le vend plus et oriente vers les racks ; à l'examen, il peut encore désigner un petit site, comme un magasin. Dès qu'il faut une base gérée sur place, prends le rack.",
-        "doc": "https://docs.aws.amazon.com/outposts/latest/server-userguide/what-is-outposts.html"
+        "doc": "https://docs.aws.amazon.com/outposts/latest/server-userguide/what-is-outposts.html",
+        "customer_side": true
       },
       {
         "group": "AWS chez toi ou près de toi",
         "name": "Local gateway",
         "what": "Relie un Outposts rack à ton réseau local.",
         "more": "Elle permet à une instance de l'Outposts de parler aux machines du site sans passer par la Région, donc avec une latence faible. Les instances utilisent soit leur adresse privée, soit une adresse prise dans ta plage locale. Ajoute une route vers elle dans la table du sous-réseau. Elle n'existe que sur le rack.",
-        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/outposts-local-gateways.html"
+        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/outposts-local-gateways.html",
+        "customer_side": true
       },
       {
         "group": "AWS chez toi ou près de toi",
@@ -4335,7 +4339,8 @@
         "name": "Storage Gateway",
         "what": "Le pont entre un site et S3 : fichiers, volumes ou bandes.",
         "more": "C'est une machine virtuelle sur site qui garde un cache local et range le reste dans AWS. Choisis selon le protocole : NFS ou SMB pour File Gateway, iSCSI pour Volume Gateway, bandes pour Tape Gateway. Elle sert un usage continu. Pour déplacer des données une bonne fois, c'est DataSync.",
-        "doc": "https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html"
+        "doc": "https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html",
+        "customer_side": true
       }
     ],
     "items": [
@@ -4700,7 +4705,8 @@
         "name": "Agent DataSync",
         "what": "La machine virtuelle qui lit le stockage local pour un transfert. Storage Gateway, lui, reste en place comme accès permanent.",
         "more": "On l'installe sur VMware, Hyper-V, KVM ou EC2, près du stockage à lire. Il parle NFS, SMB ou HDFS, et envoie les données compressées et chiffrées. Entre deux services AWS du même compte, comme S3 vers EFS, aucun agent n'est utile. Entre deux comptes, il en faut parfois un si aucun des deux n'est S3. Plusieurs agents sur un même transfert augmentent le débit.",
-        "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html"
+        "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html",
+        "customer_side": true
       },
       {
         "group": "Transferts et passerelles",
@@ -4728,21 +4734,24 @@
         "name": "S3 File Gateway",
         "what": "Un partage NFS ou SMB sur site : chaque fichier devient un objet S3 lisible. Volume Gateway, lui, donne des disques.",
         "more": "Un fichier écrit sur le partage devient un objet S3, lisible par Athena ou Lambda. Le cache local garde les fichiers récents pour une lecture rapide. Attention : si un objet est ajouté directement dans S3, il faut rafraîchir le cache pour le voir. À choisir pour des sauvegardes de fichiers ou un partage qui doit finir dans S3.",
-        "doc": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+        "doc": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html",
+        "customer_side": true
       },
       {
         "group": "Transferts et passerelles",
         "name": "Volume Gateway",
         "what": "Des disques iSCSI sur site, sauvegardés dans AWS en snapshots. Ce sont des blocs, pas des fichiers lisibles dans S3.",
         "more": "Deux modes. Cached : les données sont dans AWS et seules les plus lues restent sur site, pour économiser du disque. Stored : tout reste sur site, avec des copies vers AWS, pour garder une latence locale. Les snapshots deviennent des volumes EBS, utiles pour une reprise dans EC2. On ne voit pas les données dans son bucket.",
-        "doc": "https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html"
+        "doc": "https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html",
+        "customer_side": true
       },
       {
         "group": "Transferts et passerelles",
         "name": "Tape Gateway",
         "what": "Des bandes virtuelles pour garder ton logiciel de sauvegarde actuel, archivées dans S3 Glacier. Les deux autres servent des fichiers ou des disques.",
         "more": "Le logiciel (Veeam, NetBackup, Commvault…) croit écrire sur une bibliothèque iSCSI : ni lui ni ses tâches ne changent. Une bande éjectée part vers S3 Glacier Flexible Retrieval ou Deep Archive. Pour la relire, il faut d'abord la faire revenir, ce qui prend des heures. À l'examen, « remplacer les bandes physiques » le désigne.",
-        "doc": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
+        "doc": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html",
+        "customer_side": true
       }
     ],
     "items": [
@@ -6747,7 +6756,8 @@
         "name": "ECS Anywhere external instance",
         "what": "Un serveur hors d'AWS piloté par ECS. Pour Kubernetes, l'équivalent est EKS Hybrid Nodes.",
         "more": "Tu installes l'agent ECS et le SSM Agent sur ton serveur, et il apparaît dans le cluster. Il lui suffit d'un accès sortant vers AWS. À choisir pour garder un traitement près d'une machine locale, avec les mêmes outils qu'en ligne. Limites : pas de load balancer AWS, et tu gères toi-même le système.",
-        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html"
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-anywhere.html",
+        "customer_side": true
       },
       {
         "group": "EKS",
@@ -6782,7 +6792,8 @@
         "name": "EKS Hybrid Nodes",
         "what": "Tes serveurs sur site, rattachés à un cluster EKS dans AWS. Pour ECS, l'équivalent est ECS Anywhere.",
         "more": "Le plan de contrôle reste dans la Région, tes machines font le calcul sur place. Il faut une liaison privée fiable, VPN ou Direct Connect : si elle tombe, les pods continuent, mais rien ne peut être replanifié sur les nœuds coupés. À choisir pour réutiliser du matériel existant. Sans lien vers AWS, c'est plutôt EKS Anywhere.",
-        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html"
+        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html",
+        "customer_side": true
       },
       {
         "group": "EKS",
@@ -11455,7 +11466,8 @@
         "name": "Discovery agent",
         "what": "Mesure charge et connexions des serveurs sur site. Fermé aux nouveaux clients : voir AWS Transform.",
         "more": "L'agent, installé sur chaque serveur, voit les processus et les connexions réseau. Le collecteur sans agent lit VMware vCenter et, avec un module, les connexions entre serveurs : plus simple, mais moins de détail. À l'examen, les processus de chaque serveur ou des serveurs physiques mènent à l'agent. Pour un nouveau projet, AWS Transform prend la suite.",
-        "doc": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html"
+        "doc": "https://docs.aws.amazon.com/application-discovery/latest/userguide/discovery-agent.html",
+        "customer_side": true
       },
       {
         "group": "Évaluer et planifier",
@@ -11490,7 +11502,8 @@
         "name": "Source server MGN",
         "what": "La machine d'origine, copiée en continu jusqu'à la bascule. Le replication server, lui, reçoit la copie dans AWS.",
         "more": "Un agent copie les disques en continu, pendant que le serveur continue de travailler. Quand l'état est « prêt », le retard n'est plus que de quelques secondes. Il accepte des serveurs physiques, virtuels ou d'un autre cloud. C'est l'outil par défaut du rehost. Pour la base elle-même, DMS permet souvent une coupure plus courte.",
-        "doc": "https://docs.aws.amazon.com/mgn/latest/ug/source-servers.html"
+        "doc": "https://docs.aws.amazon.com/mgn/latest/ug/source-servers.html",
+        "customer_side": true
       },
       {
         "group": "Serveurs",
