@@ -21,8 +21,7 @@ Relecture du contenu : `agent/README.md`.
 
 - Tout suit la certification choisie. AWS et Google Cloud ont les mêmes fichiers dans `questions/sap/` et `questions/pca/` : ce qui
   change pour l'une se vérifie pour l'autre.
-- L'interface et la FAQ existent en français et en anglais. Les questions restent en anglais, comme à l'examen, sauf la question
-  d'essai de l'écran de connexion.
+- L'interface et la FAQ existent en français et en anglais. Les questions restent en anglais, comme à l'examen.
 - Un texte s'appuie sur la documentation officielle, jamais sur la mémoire du modèle. Après un changement de contenu :
   `node agent/lot.mjs certitude`.
 - Ne pas mélanger plusieurs services sans dire lequel fait quoi.

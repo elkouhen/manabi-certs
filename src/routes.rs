@@ -18,7 +18,7 @@ use axum::{
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{collections::HashMap, sync::LazyLock};
+use std::collections::HashMap;
 
 /// Tolérance réseau pour la dernière sauvegarde.
 const GRACE_SECONDS: i64 = 20;
@@ -26,7 +26,6 @@ const GRACE_SECONDS: i64 = 20;
 pub fn router(config: Config) -> Router {
     Router::new()
         .route("/api/health", get(health))
-        .route("/api/sample", get(sample))
         .route("/api/dashboard", get(dashboard))
         .route("/api/session", get(session))
         .route("/api/topics", get(topics))
@@ -102,38 +101,9 @@ fn check_uuid(id: &str) -> Result<&str> {
     ok.then_some(id).ok_or(ApiError::NotFound)
 }
 
+/// Sans compte : l'état de l'API et la taille du contenu, que montre l'écran de connexion.
 async fn health() -> Json<Value> {
-    Json(json!({ "ok": true, "questions": bank::BANK.len() }))
-}
-
-/// La question à essayer avant de se connecter : une par certification, courte et à réponse unique.
-const SAMPLES: [(Cert, &str); 2] = [(Cert::Sap, "d4-20"), (Cert::Pca, "pe2-27")];
-
-/// Leur énoncé en français. Ailleurs, les questions restent en anglais, comme à l'examen.
-#[derive(Deserialize)]
-struct French {
-    stem: String,
-    options: HashMap<String, String>,
-    clues: Vec<String>,
-}
-static FRENCH: LazyLock<HashMap<String, French>> =
-    LazyLock::new(|| serde_json::from_str(include_str!("../questions/sample.json")).expect("questions d'essai JSON valides"));
-
-/// Sans compte : une question fixe, jamais une autre, et la taille du contenu.
-async fn sample(headers: axum::http::HeaderMap) -> Result<Json<Value>> {
-    let cert = Cert::parse(headers.get("x-cert").and_then(|v| v.to_str().ok()));
-    let (_, id) = SAMPLES.iter().find(|(c, _)| *c == cert).ok_or(ApiError::NotFound)?;
-    let mut question = present(bank::get(id).ok_or(ApiError::NotFound)?, "sample", true);
-    // Leurs FAQ demandent un compte.
-    question["topics"] = json!([]);
-    if let Some(fr) = FRENCH.get(*id).filter(|_| !lang::wants_english(&headers)) {
-        question["stem"] = json!(fr.stem);
-        question["clues"] = json!(fr.clues);
-        for o in question["options"].as_array_mut().into_iter().flatten() {
-            o["text"] = json!(o["id"].as_str().and_then(|id| fr.options.get(id)));
-        }
-    }
-    Ok(Json(json!({ "question": question, "questions": bank::BANK.len(), "topics": bank::TOPICS.len() })))
+    Json(json!({ "ok": true, "questions": bank::BANK.len(), "topics": bank::TOPICS.len() }))
 }
 
 /// Les révisions d'une seule certification : tout ce qui en découle ne mélange donc jamais les deux.
@@ -817,21 +787,6 @@ mod tests {
         for secret in ["\"ok\"", "\"why\"", "\"takeaway\"", "\"doc\"", "\"topic\"", "\"clues\"", "\"twist\"", "\"topics\""] {
             assert!(!running.contains(secret), "{secret} visible pendant l'examen");
             assert!(exam(true).detail().to_string().contains(secret));
-        }
-    }
-
-    #[test]
-    fn each_certification_has_a_sample_question() {
-        for cert in Cert::ALL {
-            let (_, id) = SAMPLES.iter().find(|(c, _)| *c == cert).unwrap();
-            let q = bank::get(id).unwrap();
-            assert_eq!(q.cert(), cert);
-            assert_eq!(q.correct_ids().len(), 1);
-            assert!(q.case().is_none(), "{id} : une étude de cas est trop longue ici");
-            let fr = &FRENCH[*id];
-            assert!(fr.clues.iter().all(|c| fr.stem.contains(c)), "{id} : indice absent de l'énoncé français");
-            assert_eq!(fr.options.len(), q.options.len());
-            assert!(q.options.iter().all(|o| fr.options.contains_key(&o.id)), "{id} : option sans traduction");
         }
     }
 

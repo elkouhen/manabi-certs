@@ -1276,33 +1276,14 @@ run.entree = async () => {
       await w(1200)
       if (l === 'en') await noFr(P, 'entrée ' + u)
       if (u === 'out') {
-        await P.wait("document.querySelector('.try .option')")
-        await P.has(
-          'question dans la langue ' + w0,
-          `document.querySelector('.try .stem').lang==='${l}'&&document.querySelector('.try .stem').innerText.startsWith('${l}'==='fr'?'Une application':'An application')`,
-        )
+        await P.wait("document.querySelector('.auth .inside').innerText.includes('828')")
+        await P.has('pas de question ' + w0, "!document.querySelector('.auth .question')&&document.querySelectorAll('.google').length===1")
         await P.has('lien GitHub ' + w0, '!!document.querySelector(\'.auth footer a[href="https://github.com/elkouhen/manabi-certs"]\')')
         await P.has('nom japonais ' + w0, "document.querySelector('.auth .maru').innerText.trim()==='学び'")
+        if (w0 === 1280) await P.has('tout tient sans défiler', 'document.documentElement.scrollHeight<=innerHeight')
         await P.has('connexion visible ' + w0, "document.querySelector('.google').getBoundingClientRect().bottom<=innerHeight")
-        await P.ev("document.querySelector('.try').scrollIntoView()")
-        await P.shot('essai-' + w0)
-        await P.ev('scrollTo(0,0)')
       }
       await P.shot('entree-' + (u === 'out' || u === 'bob' ? u : 'neuf') + '-' + w0)
-      if (u === 'out') {
-        await P.ev("document.querySelector('.try .option input').click()")
-        await w(100)
-        await P.ev("document.querySelector('.try .primary').click()")
-        await P.wait("document.querySelector('.try .takeaway')")
-        await P.has('indices surlignés ' + w0, "document.querySelectorAll('.try .stem mark').length===3")
-        await P.has(
-          'essai corrigé ' + w0,
-          "document.querySelectorAll('.google').length===2&&document.querySelectorAll('.try .links .link').length===0&&document.documentElement.scrollWidth<=innerWidth",
-        )
-        if (l === 'en') await noFr(P, 'essai')
-        await P.ev("document.querySelector('.try .takeaway').scrollIntoView()")
-        await P.shot('corrige-' + w0)
-      }
     }
 }
 run.pied = async () => {
@@ -1314,7 +1295,7 @@ run.pied = async () => {
     const P = await page(d, l)
     await q('Emulation.setDeviceMetricsOverride', { width: w0, height: 640, deviceScaleFactor: 1, mobile: w0 < 900 }, P.s)
     await P.open('/?u=out#/')
-    await P.wait("document.querySelector('.try')")
+    await P.wait("document.querySelector('.auth .inside')")
     await w(500)
     await P.ev('scrollTo(0,99999)')
     await w(400)

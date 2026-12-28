@@ -6,7 +6,7 @@ import { Check } from './Check'
 import { Icon } from './Icon'
 import { FaqList } from './Faq'
 import { Sheet } from './Sheet'
-import { lang, t } from './lang'
+import { t } from './lang'
 
 const LETTERS = 'ABCDEFGHI'
 
@@ -21,11 +21,9 @@ type Props = {
   onSelect: (ids: string[]) => void
   /** Affiche la correction et bloque la saisie. */
   revealed: boolean
-  /** Sans compte : la question est dans la langue de l'écran, sans signalement. */
-  guest?: boolean
 }
 
-export function QuestionCard({ question: q, selected, onSelect, revealed, guest }: Props) {
+export function QuestionCard({ question: q, selected, onSelect, revealed }: Props) {
   const several = q.pick > 1
   const [tooMany, setTooMany] = useState(false)
   const clues = revealed ? (q.clues ?? []) : []
@@ -52,7 +50,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed, guest 
   return (
     <article className="question">
       {q.case && <CaseStudy key={q.case.id} {...q.case} />}
-      <p className="stem" lang={guest ? lang : 'en'}>{highlight(q.stem, clues)}</p>
+      <p className="stem" lang="en">{highlight(q.stem, clues)}</p>
       {clues.length > 0 && <p className="hint"><mark>{t('Surligné', 'Highlighted')}</mark>{t(' : ce qui désigne la bonne réponse.', ': what points to the right answer.')}</p>}
       <fieldset disabled={revealed}>
         {!revealed && <legend>{several ? t(`Choisis ${q.pick} réponses`, `Choose ${q.pick} answers`) : t('Choisis une réponse', 'Choose one answer')}<span className="keys">{t(`Au clavier : ${LETTERS[0]} à ${LETTERS[q.options.length - 1]}, puis Entrée`, `Keyboard: ${LETTERS[0]} to ${LETTERS[q.options.length - 1]}, then Enter`)}</span></legend>}
@@ -64,7 +62,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed, guest 
               <input type={several ? 'checkbox' : 'radio'} name={q.id} checked={chosen} onChange={() => toggle(o.id)} />
               <span className="letter" aria-hidden="true">{state === 'right' ? <Icon name="check" /> : state === 'wrong' ? <Icon name="close" /> : LETTERS[i]}</span>
               <span className="option-body">
-                <span lang={guest ? lang : 'en'}>{o.text}</span>
+                <span lang="en">{o.text}</span>
                 {revealed && (
                   <span className="why">
                     <b>{o.ok ? (chosen ? t('Bien vu. ', 'Well spotted. ') : t('Bonne réponse. ', 'Right answer. ')) : chosen ? t('Ton choix, incorrect. ', 'Your choice, incorrect. ') : ''}</b>
@@ -87,7 +85,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed, guest 
           <div className="links">
           {q.topics?.slice(0, 2).map((topic) => <FaqSheet key={topic.id} {...topic} />)}
           <a href={q.doc} target="_blank" rel="noreferrer">{t(`Lire la documentation ${sheet().vendor}`, `Read the ${sheet().vendor} documentation`)}</a>
-          {!guest && <Report id={q.id} />}
+          <Report id={q.id} />
           </div>
         </section>
       )}

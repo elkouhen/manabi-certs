@@ -60,7 +60,7 @@ Chaque certification a son dossier, avec les mêmes fichiers : `questions/sap/` 
 | `en.json` | La traduction anglaise de chaque texte français, mot pour mot |
 
 Deux fichiers sont propres à un examen : `sap/coverage.json` (les compétences du guide AWS) et `pca/cases.json` (les études de
-cas de Google). À la racine, `verifications.json` garde les notes de certitude et `sample.json` les questions à essayer sans compte.
+cas de Google). À la racine, `verifications.json` garde les notes de certitude.
 
 Après une modification, lancer `cargo test` (format, répartition, longueur des réponses, traductions), pousser sur `main`, puis
 déployer avec `vercel deploy --prod`. Un texte ajouté ou changé a toujours sa ligne dans `en.json`. Une traduction commune aux deux

@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-import { api, authError, supabase, type Question } from './api'
-import { sheet } from './certs'
+import { api, authError, supabase } from './api'
 import { Icon } from './Icon'
 import { LangPicker } from './LangPicker'
-import { QuestionCard } from './QuestionCard'
 import { Maru } from './Ring'
 import { useWash } from './theme'
 import { t } from './lang'
@@ -42,7 +40,6 @@ export function Auth() {
     }
   }
 
-  const google = <GoogleButton busy={busy} signIn={() => void signIn()} />
   return (
     <main className="auth wash">
       <div className="auth-col">
@@ -55,11 +52,11 @@ export function Auth() {
         <section className="tile">
           <h2>{t('Se connecter', 'Sign in')}</h2>
           {error && <p className="error" role="alert">{error}</p>}
-          {google}
+          <GoogleButton busy={busy} signIn={() => void signIn()} />
           <p className="hint">{t("Gratuit. L'app garde ton adresse et ta progression, que tu peux supprimer dans ton profil.", 'Free. The app keeps your address and your progress, which you can delete in your profile.')}</p>
         </section>
       </div>
-      <Preview google={google} />
+      <Preview />
       <footer>
         <a className="link about" href="#/apropos">{t("À propos de l'application", 'About the app')}</a>
         <a className="link about" href="https://github.com/elkouhen/manabi-certs" target="_blank" rel="noreferrer">{t('Code source sur GitHub', 'Source code on GitHub')}</a>
@@ -83,16 +80,15 @@ function GoogleButton({ busy, signIn }: { busy: boolean; signIn: () => void }) {
   )
 }
 
-type Sample = { question: Question; questions: number; topics: number }
+type Size = { questions: number; topics: number }
 
-/** Ce que contient l'application, et une vraie question à essayer avant de se connecter. */
-function Preview({ google }: { google: React.ReactNode }) {
-  const [data, setData] = useState<Sample | null>(null)
-  // Sans réponse du serveur, la connexion reste possible : l'essai n'apparaît pas.
-  useEffect(() => { api<Sample>('sample').then(setData, () => {}) }, [])
+/** Ce que contient l'application. */
+function Preview() {
+  const [data, setData] = useState<Size | null>(null)
+  // Sans réponse du serveur, la connexion reste possible : les nombres n'apparaissent pas.
+  useEffect(() => { api<Size>('health').then(setData, () => {}) }, [])
   return (
     <div className="auth-col">
-      {data && <Try question={data.question} google={google} />}
       <section className="tile">
         <h2>{t("Ce qui t'attend", 'What you get')}</h2>
         <ul className="list inside">
@@ -102,22 +98,5 @@ function Preview({ google }: { google: React.ReactNode }) {
         </ul>
       </section>
     </div>
-  )
-}
-
-function Try({ question, google }: { question: Question; google: React.ReactNode }) {
-  const [selected, setSelected] = useState<string[]>([])
-  const [revealed, setRevealed] = useState(false)
-  const ok = question.options.some((o) => o.ok && selected.includes(o.id))
-  return (
-    <section className="tile try">
-      <h2>{t('Essaie une question', 'Try a question')}</h2>
-      <p className="soft">{t(`${sheet().name}. Dans l'application, les questions sont en anglais, comme à l'examen.`, `${sheet().name}, as on exam day.`)}</p>
-      <QuestionCard question={question} selected={selected} onSelect={setSelected} revealed={revealed} guest />
-      {!revealed ? <button className="primary" disabled={!selected.length} onClick={() => setRevealed(true)}>{t('Valider', 'Check')}</button> : <>
-        <p role="status" className={ok ? 'good' : 'bad'}><strong>{ok ? t('Exact. Il y en a dix comme ça chaque jour.', 'Correct. There are ten like this every day.') : t("Raté, et c'est normal : c'est un examen difficile. L'explication est juste au-dessus.", 'Not this time, and that is normal: it is a hard exam. The explanation is just above.')}</strong></p>
-        {google}
-      </>}
-    </section>
   )
 }
