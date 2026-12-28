@@ -1,6 +1,6 @@
 # Manabi
 
-**En ligne : <https://eclaircie-kappa.vercel.app>**
+**En ligne : <https://manabi-certs.vercel.app>**
 
 Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)** ou
 **Google Cloud Professional Cloud Architect (PCA)**, au choix de l'élève.

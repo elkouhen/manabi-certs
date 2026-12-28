@@ -1,6 +1,6 @@
 # PRD : Manabi
 
-État au 25 décembre 2026. En ligne : <https://eclaircie-kappa.vercel.app>
+État au 25 décembre 2026. En ligne : <https://manabi-certs.vercel.app>
 
 Les points marqués **(à valider)** sont des propositions : ils n'ont pas encore été décidés.
 

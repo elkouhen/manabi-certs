@@ -5,5 +5,13 @@
   "buildCommand": "npm run build --prefix web",
   "outputDirectory": "web/dist",
   "regions": ["cdg1"],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "eclaircie-kappa.vercel.app" }],
+      "destination": "https://manabi-certs.vercel.app/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/axum" }]
 }
