@@ -62,7 +62,7 @@ export function Auth() {
       <Preview google={google} />
       <footer>
         <a className="link about" href="#/apropos">{t("À propos de l'application", 'About the app')}</a>
-        <a className="link about" href="https://github.com/elkouhen/manabi" target="_blank" rel="noreferrer">{t('Code source sur GitHub', 'Source code on GitHub')}</a>
+        <a className="link about" href="https://github.com/elkouhen/manabi-certs" target="_blank" rel="noreferrer">{t('Code source sur GitHub', 'Source code on GitHub')}</a>
         <LangPicker />
       </footer>
     </main>
