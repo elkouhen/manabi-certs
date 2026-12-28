@@ -47,7 +47,7 @@ export function Auth() {
     <main className="auth wash">
       <div className="auth-col">
         <header>
-          <Maru value={88} from={0} />
+          <Maru value={88} from={0}><span lang="ja" aria-hidden="true">学び</span></Maru>
           <h1>Manabi</h1>
           <p><strong>{t('Comprendre le cloud, réussir sa certification.', 'Understand the cloud, pass your certification.')}</strong></p>
           <p>{t("Prépare la certification d'architecte professionnel AWS ou Google Cloud, dix questions par jour.", 'Prepare for the AWS or Google Cloud professional architect certification, ten questions a day.')}</p>
