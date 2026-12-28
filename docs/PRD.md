@@ -59,7 +59,9 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Chacun voit quelles données sont gardées, et peut supprimer son compte.
 
 ### 6.2 Accueil
-- Préparation en pourcentage, série de jours, jours restants.
+- Le cercle du jour, fermé par dix questions, et les sept derniers jours. Série de jours, jours restants.
+- La part du programme maîtrisée, avec les domaines.
+- À la fin d'une série : où en est la journée, la suite avec sa durée, et une sortie.
 - **Un seul bouton, « Commencer »** : les cartes à revoir, puis les questions à revoir, puis la suite du parcours.
 - Services que l'élève a marqués « à retravailler », s'il y en a.
 - Avancement du parcours, révisions des 7 prochains jours, maîtrise par domaine.

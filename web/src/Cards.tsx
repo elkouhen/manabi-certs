@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { recordLearning, type Card } from './api'
+import { recordLearning, type Card, type Today } from './api'
+import { DayTile } from './Day'
 import { useDrag } from './gestures'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
-import { NextUp } from './Next'
+import { NextUp, UpToDate } from './Next'
 import { Retry } from './Retry'
 import { t } from './lang'
+import { Head } from './ui'
 
 const ASK = { question: t('Réponds de tête', 'Answer in your head'), number: t('Quel chiffre ?', 'Which figure?'), architecture: t('Quels services, dans quel ordre ?', 'Which services, in what order?') }
 
@@ -23,7 +25,7 @@ function Loader(props: Props & { again: () => void }) {
   // La série chargée ne change plus : une réponse ne doit pas remplacer les cartes en cours.
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true" />
-  if (!data.cards.length) return <main className="page"><h1>{t('Rien à revoir', 'Nothing to review')}</h1><p className="lead">{t('Tes cartes sont à jour.', 'Your cards are up to date.')}</p><NextUp go={go} again={again} /></main>
+  if (!data.cards.length) return <UpToDate note={t('Tes cartes sont à jour.', 'Your cards are up to date.')} go={go} again={again} />
   return <Round {...props} cards={data.cards} />
 }
 
@@ -98,12 +100,14 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
 }
 
 function Done({ cards, answers, go, again }: { cards: Card[]; answers: boolean[]; go: (to: string) => void; again: () => void }) {
+  const { data: today } = useLoad<Today>('today')
   const missed = cards.filter((_, i) => !answers[i])
   const known = cards.length - missed.length
   return (
     <main className="page">
-      <h1>{outOf(known, cards.length, 'carte sue', 'cartes sues', 'cards known')}</h1>
+      <Head from={0} value={(100 * known) / cards.length} title={outOf(known, cards.length, 'carte sue', 'cartes sues', 'cards known')} />
       <p className="lead">{missed.length ? t(`${plural(missed.length, 'carte reviendra', 'cartes reviendront')} demain. Relis-les une fois maintenant.`, `${plural(missed.length, 'card')} will come back tomorrow. Read them once more now.`) : t('Tout est su. Ces cartes reviendront plus tard, de moins en moins souvent.', 'You knew them all. These cards will come back later, less and less often.')}</p>
+      {today && <DayTile today={today} done={0} />}
       {missed.length > 0 && (
         <section>
           <h2>{t('À relire', 'Read again')}</h2>
@@ -112,7 +116,7 @@ function Done({ cards, answers, go, again }: { cards: Card[]; answers: boolean[]
           </dl>
         </section>
       )}
-      <NextUp go={go} again={again} />
+      <NextUp plan={today} go={go} again={again} />
     </main>
   )
 }

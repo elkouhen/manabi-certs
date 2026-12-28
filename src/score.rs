@@ -54,15 +54,30 @@ pub fn overall(states: &[DomainState]) -> u32 {
     states.iter().map(|s| s.mastery * tenths(s)).sum::<u32>().div_ceil(1000).min(100)
 }
 
+/// Un jour travaillé, et le nombre de questions faites.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Day {
+    pub day: NaiveDate,
+    pub answers: u32,
+}
+
+/// Questions faites chaque jour sur sept jours. Le dernier est aujourd'hui.
+pub fn week(days: &[Day], today: NaiveDate) -> [u32; 7] {
+    std::array::from_fn(|i| {
+        let ago = 6 - i as i64;
+        days.iter().find(|d| (today - d.day).num_days() == ago).map_or(0, |d| d.answers)
+    })
+}
+
 /// Jours consécutifs jusqu'à aujourd'hui, ou hier si rien n'est encore fait.
 /// `days` est trié du plus récent au plus ancien.
-pub fn streak(days: &[NaiveDate], today: NaiveDate) -> u32 {
-    let past: Vec<_> = days.iter().filter(|d| **d <= today).collect();
-    let Some(&&first) = past.first() else { return 0 };
+pub fn streak(days: &[Day], today: NaiveDate) -> u32 {
+    let past: Vec<_> = days.iter().map(|d| d.day).filter(|d| *d <= today).collect();
+    let Some(&first) = past.first() else { return 0 };
     if (today - first).num_days() > 1 {
         return 0;
     }
-    past.iter().enumerate().take_while(|(i, d)| (first - ***d).num_days() == *i as i64).count() as u32
+    past.iter().enumerate().take_while(|(i, d)| (first - **d).num_days() == *i as i64).count() as u32
 }
 
 /// Révisions prévues sur sept jours. Le premier compte aussi les retards.
@@ -100,8 +115,8 @@ pub fn grade_exam(cert: Cert, ids: &[String], answers: &HashMap<String, Vec<Stri
 mod tests {
     use super::*;
 
-    fn days(list: &[&str]) -> Vec<NaiveDate> {
-        list.iter().map(|d| d.parse().unwrap()).collect()
+    fn days(list: &[&str]) -> Vec<Day> {
+        list.iter().map(|d| Day { day: d.parse().unwrap(), answers: 4 }).collect()
     }
 
     #[test]
@@ -112,6 +127,13 @@ mod tests {
         assert_eq!(streak(&days(&["2026-12-21"]), today), 0);
         assert_eq!(streak(&days(&["2026-12-23", "2026-12-21"]), today), 1);
         assert_eq!(streak(&[], today), 0);
+    }
+
+    #[test]
+    fn week_ends_today_and_keeps_empty_days() {
+        let today = "2026-12-23".parse().unwrap();
+        assert_eq!(week(&days(&["2026-12-23", "2026-12-21", "2026-12-17", "2026-12-16"]), today), [4, 0, 0, 0, 4, 0, 4]);
+        assert_eq!(week(&[], today), [0; 7]);
     }
 
     #[test]

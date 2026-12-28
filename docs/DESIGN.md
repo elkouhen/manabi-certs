@@ -6,7 +6,8 @@ Page vivante, avec les vrais composants : `npm run dev --prefix web`, puis `/des
 
 « Manabi » veut dire « apprentissage ». Au Japon, le professeur entoure d'un cercle une bonne réponse. **Le cercle est une mesure,
 jamais un décor** : en tête d'une page qui parle d'une chose mesurée (accueil, service, parcours, bilan, examen), il montre la part
-acquise, tracée au pinceau. Dans une liste, le même cercle existe en petit. Une page sans mesure n'a pas de cercle, sauf la
+acquise, tracée au pinceau. À l'accueil, il mesure la journée : dix questions le ferment, un but qu'on atteint en un quart d'heure ;
+la part maîtrisée du programme est écrite avec les domaines. Dans une liste, le même cercle existe en petit. Une page sans mesure n'a pas de cercle, sauf la
 connexion, où il sert de logo. Aucun autre signe japonais.
 
 ## Règles
@@ -21,6 +22,7 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 6. **Cible tactile de 44 px au moins**, contraste de 4,5 au moins, animations coupées si le système le demande.
 7. **Un mouvement répond à un geste.** Sur mobile, une page entre par la droite et repart par la droite ; un onglet se fond dans l'autre, la pastille glisse vers l'onglet touché, une fiche
    s'ouvre, le signe juste ou faux tombe. Un seul moment plus ample : le cercle qui se ferme, au bilan et quand tu progresses.
+   Au bilan, la suite et sa durée restent en bas de l'écran, avec une sortie : on donne envie de continuer, on n'y force pas.
    Rien ne bouge seul.
 
 ## Fichiers
@@ -38,6 +40,7 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 | `hooks.ts` | Dernière version connue des pages de lecture, affichée tout de suite puis mise à jour |
 | `.wash` | Bande de couleur en haut d'une page, pêche pour AWS, bleue pour Google Cloud ; en thème sombre, bleu nuit pour les deux, jamais marron ; `useWash` la prolonge dans la barre du navigateur |
 | `Ring.tsx` | `Maru` (grand cercle), `Ring` (petit cercle), les mots qui vont avec la part acquise |
+| `Day.tsx` | Le cercle du jour : ses mots, les sept derniers jours, la tuile du bilan |
 | `ui.tsx` | `Head`, `Meter`, `Scale`, `LinkRow` |
 
 ## Écrans

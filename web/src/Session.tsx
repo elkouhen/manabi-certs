@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question } from './api'
+import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question, type Today } from './api'
 import { domain, sheet } from './certs'
+import { DayTile } from './Day'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { replace } from './nav'
-import { NextUp } from './Next'
+import { NextUp, UpToDate } from './Next'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
 import { Retry } from './Retry'
 import { nextInList } from './Topics'
@@ -62,7 +63,7 @@ function Loader({ load, start = [], ...props }: Props & { again: () => void; loa
   const { data, error, reload } = useLoad<{ questions: Question[] }>(`session${load ?? props.scope.query}`)
   if (error) return <Retry message={error} retry={reload} />
   if (!data) return <main className="page" aria-busy="true"><p className="lead">{t('Préparation des questions…', 'Preparing the questions…')}</p></main>
-  if (!data.questions.length) return <main className="page"><h1>{t('Rien à revoir', 'Nothing to review')}</h1><p className="lead">{t('Tes questions sont à jour.', 'Your questions are up to date.')}</p><NextUp go={props.go} again={props.again} /></main>
+  if (!data.questions.length) return <UpToDate note={t('Tes questions sont à jour.', 'Your questions are up to date.')} go={props.go} again={props.again} />
   return <Round {...props} questions={data.questions} start={start} />
 }
 
@@ -106,6 +107,8 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
     setIndex(index + 1)
   }
   const ok = revealed && isRight(q, answers[index]!)
+  // Bonnes réponses de suite, dite à partir de trois.
+  const run = revealed ? index - questions.findLastIndex((x, i) => i <= index && !isRight(x, answers[i]!)) : 0
   const following = kind === 'single' ? nextInList(q.id) : undefined
   const forward = () => (kind !== 'single' ? next() : following ? replace(`session/question/${following}/${scope.back.split('/')[1]}`, 'forward') : leave())
   enter.current = () => { if (revealed) forward(); else if (selected.length === q.pick) check() }
@@ -126,7 +129,7 @@ function Round({ scope, user, go, again, questions, start }: Props & { again: ()
       <QuestionCard key={q.id} question={q} selected={answers[index] ?? selected} onSelect={setSelected} revealed={revealed} />
       <div className="dock">
         {revealed && (
-          <p role="status" className={`verdict ${ok ? 'good' : 'bad'}`}><Icon name={ok ? 'check' : 'close'} />{ok ? t('Exact.', 'Correct.') : kind === 'practice' ? t('Pas cette fois. Relis la correction.', 'Not this time. Read the explanation again.') : t('Pas cette fois. La question reviendra bientôt.', 'Not this time. The question will come back soon.')}</p>
+          <p role="status" className={`verdict ${ok ? 'good' : 'bad'}`}><Icon name={ok ? 'check' : 'close'} />{ok ? t('Exact.', 'Correct.') + (run > 2 ? t(` ${run} d'affilée.`, ` ${run} in a row.`) : '') : kind === 'practice' ? t('Pas cette fois. Relis la correction.', 'Not this time. Read the explanation again.') : t('Pas cette fois. La question reviendra bientôt.', 'Not this time. The question will come back soon.')}</p>
         )}
         {!revealed ? <button className="primary" disabled={selected.length !== q.pick} onClick={check}>{t('Valider', 'Check')}</button>
           : <button className="primary" onClick={forward}>{kind === 'single' && !following ? t('Revenir à la liste', 'Back to the list') : kind !== 'single' && last ? t('Voir le bilan', 'See the summary') : t('Question suivante', 'Next question')}<Icon name="arrow" /></button>}
@@ -156,6 +159,7 @@ export function Corrections({ items }: { items: { q: Question; label: string; se
 function Done({ questions, answers, scope, again, go }: {
   questions: Question[]; answers: string[][]; scope: Scope; again: () => void; go: (to: string) => void
 }) {
+  const { data: today } = useLoad<Today>('today')
   const [waiting, setWaiting] = useState(0)
   useEffect(() => {
     void flushAnswers().then(() => setWaiting(pendingCount()))
@@ -183,6 +187,7 @@ function Done({ questions, answers, scope, again, go }: {
         : scope.kind === 'practice' ? t('Cet entraînement ne modifie pas tes révisions.', 'This practice does not change your reviews.')
         : t(`${plural(missed.length, 'question ratée reviendra', 'questions ratées reviendront')} à partir de demain.`, `${plural(missed.length, 'missed question')} will come back from tomorrow.`)}</p>
       {waiting > 0 && <p className="error" role="status">{t('Certaines réponses ne sont pas encore enregistrées. Elles partiront dès le retour du réseau.', 'Some answers are not saved yet. They will be sent as soon as the network is back.')}</p>}
+      {today && scope.kind !== 'practice' && <DayTile today={today} done={questions.length} />}
       {level && (
         <ul className="tile list">
           {domains.map((x) => <li key={x.d} className="row-line"><strong>{domain(x.d).name}</strong><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
@@ -196,7 +201,7 @@ function Done({ questions, answers, scope, again, go }: {
           <Corrections items={missed.map((r) => ({ ...r, label: r.q.topic!, note: t('Revoir', 'Review') }))} />
         </section>
       )}
-      {guided && <NextUp go={go} again={again} />}
+      {guided && <NextUp plan={today} go={go} again={again} />}
       {level && weak
         ? <button className="primary" onClick={() => go(`session/${weak.d}`)}>{t('Commencer par :', 'Start with:')} {domain(weak.d).short}<Icon name="arrow" /></button>
         : missed.length > 0 && <button className={guided ? 'link' : 'primary'} onClick={() => go(`session/refaire/${missed.map((r) => r.q.id).join(',')}/${scope.back}`)}>{missed.length > 1 ? t(`Refaire mes ${missed.length} erreurs`, `Redo my ${missed.length} mistakes`) : t('Refaire mon erreur', 'Redo my mistake')}{!guided && <Icon name="arrow" />}</button>}

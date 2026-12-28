@@ -4,12 +4,18 @@
 .home header .between { align-items: center; }
 .home header .between + .between { font-size: var(--t-s); font-weight: 500; color: var(--soft); }
 .home header .between + .between > * { min-height: var(--tap); display: inline-flex; align-items: center; }
-.home:not(.soon) header > :is(h1, h1 + p) { text-align: center; }
+.home:not(.soon) header > h1 { text-align: center; }
 .home h1 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }
-.home h1 + p { color: var(--soft); }
-.home .maru { width: min(100%, 17rem); margin: calc(-1 * var(--s3)) auto 0; }
+.home .maru { width: min(100%, 13rem); margin: calc(-1 * var(--s3)) auto 0; }
 .degree { font-size: var(--t-4xl); line-height: 1; font-weight: 700; letter-spacing: -0.05em; }
-.degree small { font-size: 0.36em; font-weight: 500; letter-spacing: 0; margin-left: 0.1em; }
+.degree { display: grid; justify-items: center; }
+.degree small { font-size: var(--t-s); line-height: 1.2; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+/* Les sept derniers jours */
+.days { display: flex; }
+.days li { flex: 1; }
+.days span { display: grid; justify-items: center; gap: var(--s1); font-size: var(--t-xs); color: var(--soft); }
+.days .now span { color: var(--ink); font-weight: 600; }
+.home .days { margin-top: var(--s4); }
 .cols, .home-col { display: grid; gap: var(--s3); align-content: start; }
 .home::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
 .auth { align-content: space-between; }
@@ -235,7 +241,8 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .card-back { padding-top: var(--s5); border-top: 1px solid var(--line); font-size: var(--t-l); animation: turn 0.22s ease-out; }
 .card-back.number p { font-size: var(--t-2xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
 @keyframes turn { from { opacity: 0; transform: translateY(0.375rem); } }
-.next-up { display: grid; gap: var(--s3); }
+/* La suite reste sous le pouce, même quand la correction est longue. */
+.next-up { position: sticky; bottom: 0; z-index: 2; display: grid; margin-inline: calc(-1 * var(--gutter)); padding: var(--s3) var(--gutter) max(var(--s2), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
 .next-up small { display: block; color: inherit; font-weight: 400; }
 .keep li { padding-block: var(--s3); }
 
@@ -284,8 +291,10 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
   .home:not(.soon) > header { position: sticky; top: calc(var(--top) + var(--s4)); align-self: start; margin: 0; padding: var(--s4) var(--s5) var(--s6); border-radius: var(--r-l); box-shadow: none; clip-path: none; }
   .home:not(.soon) > .cols { grid-column: 3; }
   .home h1 { font-size: var(--t-2xl); }
-  .home .maru { width: 24rem; margin-block: 0; }
+  .home .maru { width: 20rem; margin-block: 0; }
   .home .degree { font-size: var(--t-5xl); }
+  .next-up { grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: var(--s5); }
+  .home .degree small { font-size: var(--t-l); }
   /* Listes sur deux colonnes. */
   .page:has(+ .tabs) :is(.objects, .numbers, .list:has(> .faq), .list:has(.excerpt)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); align-items: start; }
   .page:has(+ .tabs) .chapters .list { grid-template-columns: minmax(0, 1fr); }

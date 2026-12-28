@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { api, localDay, savedSession, type Dashboard, type Plan } from './api'
 import { CertSwitch, FirstChoice } from './cert'
 import { domain, sheet } from './certs'
+import { dayPart, dayTitle, Week } from './Day'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
-import { nextMove, STAGES } from './Next'
+import { about, CARD_MINUTES, nextMove, QUESTION_MINUTES, STAGES } from './Next'
 import { useWash } from './theme'
 import { Retry } from './Retry'
 import { level, Maru, readyTitle, Ring } from './Ring'
@@ -22,6 +23,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
 
   const left = data.exam_date ? daysUntil(data.exam_date) : null
   const most = Math.max(...data.forecast, 1)
+  const answers = data.week.at(-1)!
   const saved = savedSession(user)
   const begun = data.domains.some((d) => d.seen > 0)
   return (
@@ -32,8 +34,8 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>
           <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>
         </p>
-        <h1><Maru value={data.readiness}><span className="degree">{data.readiness}<small>%</small></span></Maru>{readyTitle(data.readiness)}</h1>
-        <p>{data.readiness ? t(`Tu maîtrises ${data.readiness} % du programme`, `You have mastered ${data.readiness}% of the syllabus`) : t('Chaque bonne réponse referme le cercle', 'Every right answer closes the circle')}</p>
+        <h1><Maru value={dayPart(answers)}><span className="degree">{answers}<small>{answers < 10 ? t('sur 10', 'of 10') : 'questions'}</small></span></Maru>{dayTitle(answers)}</h1>
+        <Week days={data.week} />
       </header>
 
       <div className="cols">
@@ -48,7 +50,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
               <span className="round"><Icon name="arrow" /></span>
             </button>
           )}
-          <Today plan={data.plan} quiet={!!saved || !begun} go={go} />
+          <Today plan={data.plan} begun={answers > 0} quiet={!!saved || !begun} go={go} />
           <button className="tile session quiet" onClick={() => go('parcours')}>
             <span>
               <span className="tile-title">{t('Ton parcours', 'Your path')}</span>
@@ -79,7 +81,8 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           </section>
 
           <section className="tile">
-            <h2>{t('Maîtrise par domaine', 'Mastery by domain')}</h2>
+            <h2>{readyTitle(data.readiness)}</h2>
+            <p>{t(`Tu maîtrises ${data.readiness} % du programme.`, `You have mastered ${data.readiness}% of the syllabus.`)}</p>
             <ul>
               {data.domains.map((d) => (
                 <li key={d.domain}>
@@ -102,19 +105,19 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
 }
 
 /** Une seule action : les révisions dues, puis la suite du parcours. */
-function Today({ plan, quiet, go }: { plan: Plan; quiet: boolean; go: (to: string) => void }) {
+function Today({ plan, begun, quiet, go }: { plan: Plan; begun: boolean; quiet: boolean; go: (to: string) => void }) {
   const { cards, questions, next } = plan
   const reviews = [cards && plural(cards, t('carte', 'card')), questions && plural(questions, 'question')].filter(Boolean).join(', ')
-  const minutes = cards / 2 + questions * 1.5 + (next ? STAGES[next.stage].minutes : 0)
+  const minutes = cards * CARD_MINUTES + questions * QUESTION_MINUTES + (next ? STAGES[next.stage].minutes : 0)
   const move = nextMove(plan)
   return (
     <section className="tile today">
-      <h2 className="between"><span className="tile-title">{t("Aujourd'hui", 'Today')}</span>{minutes > 0 && <span className="soft">{t('environ', 'about')} {Math.max(5, 5 * Math.round(minutes / 5))} min</span>}</h2>
+      <h2 className="between"><span className="tile-title">{t("Aujourd'hui", 'Today')}</span>{minutes > 0 && <span className="soft">{about(minutes)}</span>}</h2>
       <ol>
         <li className={reviews ? 'now' : 'done'}><strong>{t('Réviser', 'Review')}</strong><span>{reviews || t('Rien à revoir', 'Nothing to review')}</span></li>
         <li className={reviews ? '' : 'now'}><strong>{t('Avancer', 'Continue')}</strong><span>{next ? <>{next.name}<br />{STAGES[next.stage].name}</> : t('Passer un examen blanc', 'Take a practice exam')}</span></li>
       </ol>
-      <button className={quiet ? 'secondary' : 'primary'} onClick={() => go(move.to)}>{t('Commencer', 'Start')}{!quiet && <Icon name="arrow" />}</button>
+      <button className={quiet ? 'secondary' : 'primary'} onClick={() => go(move.to)}>{begun ? t('Continuer', 'Continue') : t('Commencer', 'Start')}{!quiet && <Icon name="arrow" />}</button>
     </section>
   )
 }

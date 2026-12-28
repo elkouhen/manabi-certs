@@ -5,14 +5,20 @@ const clamp = (value: number) => Math.min(100, Math.max(0, value))
 // Le pinceau : un trait plein, puis des poils qui s'en écartent. [décalage, rayon, épaisseur, longueur, angle, opacité]
 const HAIRS = [[0, 100, 17, 1, 0, 1], [1.5, 108, 5, 0.93, 3, 0.9], [-1.5, 91, 4, 0.98, -2, 0.85], [1, 112, 1.6, 0.8, 9, 0.7], [0, 87, 1.4, 0.99, 2, 0.6]] as const
 
-/** Le cercle se ferme à mesure que l'élève apprend. `from` : la part d'où il part. Le chiffre est toujours écrit à côté. */
-export function Maru({ value, from = value, children }: { value: number; from?: number; children?: ReactNode }) {
-  const brush = `brush${useId().replace(/\W/g, '')}`
+/** Part montrée : `from` d'abord, puis `value`, pour que le trait avance sous les yeux. */
+function useGrowth(value: number, from: number) {
   const [shown, setShown] = useState(clamp(from))
   useEffect(() => {
     const frame = requestAnimationFrame(() => setShown(clamp(value)))
     return () => cancelAnimationFrame(frame)
   }, [value])
+  return shown
+}
+
+/** Le cercle se ferme à mesure que l'élève apprend. `from` : la part d'où il part. Le chiffre est toujours écrit à côté. */
+export function Maru({ value, from = value, children }: { value: number; from?: number; children?: ReactNode }) {
+  const brush = `brush${useId().replace(/\W/g, '')}`
+  const shown = useGrowth(value, from)
   // Un tout petit trait se pose du bout du pinceau, sans poils : à pleine largeur, il ferait une tache.
   const press = Math.min(1, 0.3 + shown / 12)
   return (
@@ -35,9 +41,9 @@ export function Maru({ value, from = value, children }: { value: number; from?: 
   )
 }
 
-/** Le même cercle, petit : un service ou un domaine dans une liste. */
-export function Ring({ value }: { value: number }) {
-  const part = clamp(value)
+/** Le même cercle, petit : un service, un domaine ou un jour dans une liste. */
+export function Ring({ value, from = value }: { value: number; from?: number }) {
+  const part = useGrowth(value, from)
   return (
     <svg className={part === 100 ? 'ring full' : 'ring'} viewBox="0 0 28 28" aria-hidden="true">
       <circle className="rest" cx="14" cy="14" r="11" />
@@ -57,9 +63,10 @@ export const LEVELS = [
 /** Un mot pour la part maîtrisée d'un domaine. */
 export const level = (mastery: number) => LEVELS.find((l) => mastery >= l.from)!.name
 
+/** Un mot pour la préparation à l'examen. */
 export function readyTitle(readiness: number) {
-  if (readiness >= 100) return t('Le cercle est fermé', 'The circle is closed')
-  if (readiness >= 90) return t('Le cercle est presque fermé', 'The circle is almost closed')
+  if (readiness >= 100) return t('Tout est acquis', 'All mastered')
+  if (readiness >= 90) return t('Presque prêt', 'Almost ready')
   if (readiness >= 70) return t("C'est solide", 'Looking solid')
   if (readiness >= 40) return t('Ça prend forme', 'Taking shape')
   if (readiness >= 10) return t("C'est bien parti", 'Off to a good start')

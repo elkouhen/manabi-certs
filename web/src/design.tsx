@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import tokens from './styles/tokens.css?raw'
 import type { Question } from './api'
+import { Week } from './Day'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Ring } from './Ring'
@@ -76,6 +77,9 @@ function Design() {
       </Part>
       <Part title="Petit cercle" rule="Un service, un domaine, une étape.">
         <div className="tile"><div className="between">{[0, 25, 50, 70, 95].map((v) => <span key={v}><Ring value={v} /><br /><small>{v} %</small></span>)}</div></div>
+      </Part>
+      <Part title="Sept jours" rule="Dix questions ferment un jour. Aujourd'hui est le dernier.">
+        <div className="tile"><Week days={[10, 4, 0, 12, 10, 0, 6]} /></div>
       </Part>
       <Part title="Question" rule="Rond : une réponse. Carré : plusieurs. Jamais la couleur seule.">
         <QuestionCard question={QUESTION} selected={selected} onSelect={onSelect} revealed={false} />

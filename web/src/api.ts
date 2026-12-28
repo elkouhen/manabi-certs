@@ -22,7 +22,8 @@ export type Dashboard = {
   due: number
   /** Révisions prévues sur sept jours, retards compris dans le premier. */
   forecast: number[]
-  today: { answers: number; correct: number }
+  /** Questions faites chaque jour sur sept jours. Le dernier est aujourd'hui. */
+  week: number[]
   exam_date: string | null
   plan: Plan
   /** Services que l'élève a marqués « à retravailler ». */
@@ -30,6 +31,8 @@ export type Dashboard = {
 }
 /** Le programme du jour. */
 export type Plan = { cards: number; questions: number; next: Step | null; done: number; total: number }
+/** Après une activité : le programme, et où en est la journée. */
+export type Today = Plan & { week: number[]; streak: number }
 export type Card = { id: string; topic: string; name: string; kind: 'question' | 'number' | 'architecture'; front: string; back: string[] }
 /** `cert` : dernière certification choisie. */
 export type Access = { admin: boolean; suspended: boolean; cert: Cert }

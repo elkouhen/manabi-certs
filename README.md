@@ -4,7 +4,7 @@
 
 Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)** ou
 **Google Cloud Professional Cloud Architect (PCA)**, au choix de l'élève.
-« Manabi » veut dire « apprentissage » en japonais. Le cercle de l'accueil se ferme à mesure que tu maîtrises le programme.
+« Manabi » veut dire « apprentissage » en japonais. Le cercle de l'accueil se ferme en dix questions, chaque jour.
 L'application s'appelait Éclaircie : l'adresse du site, le paquet Rust et les clés gardées dans le navigateur ont encore ce nom.
 
 - Un programme du jour : réviser ce qui est dû, puis avancer dans le parcours

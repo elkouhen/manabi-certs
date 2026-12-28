@@ -125,32 +125,26 @@ async fn exam_date(db: &Db, cert: Cert) -> Result<Option<NaiveDate>> {
     Ok(rows.into_iter().next().and_then(|r| r.date))
 }
 
+/// Les jours travaillés, du plus récent au plus ancien, toutes certifications confondues.
+async fn study_days(db: &Db) -> Result<Vec<score::Day>> {
+    db.select("rpc/study_days").await
+}
+
 async fn dashboard(user: User) -> Result<Json<Value>> {
-    #[derive(Deserialize)]
-    struct Day {
-        day: NaiveDate,
-        answers: u32,
-        correct: u32,
-    }
     let (reviews, learned, exam_date, days) = tokio::try_join!(
         reviews(&user.db, user.cert),
         learned(&user.db, user.cert),
         exam_date(&user.db, user.cert),
-        user.db.select::<Day>("rpc/study_days"),
+        study_days(&user.db),
     )?;
     let domains = score::domain_states(user.cert, &reviews);
-    let dates: Vec<_> = days.iter().map(|d| d.day).collect();
-    let today = days.iter().find(|d| d.day == user.today);
     Ok(Json(json!({
         "readiness": score::overall(&domains),
         "domains": domains,
-        "streak": score::streak(&dates, user.today),
+        "streak": score::streak(&days, user.today),
         "due": reviews.iter().filter(|r| r.due_on <= user.today).count(),
         "forecast": score::forecast(&reviews, user.today),
-        "today": {
-            "answers": today.map_or(0, |d| d.answers),
-            "correct": today.map_or(0, |d| d.correct),
-        },
+        "week": score::week(&days, user.today),
         "exam_date": exam_date,
         "plan": path::plan(user.cert, &reviews, &learned, user.today),
         "marked": cards::marked(&learned).iter().map(|t| json!({ "id": t.id, "name": t.name })).collect::<Vec<_>>(),
@@ -280,9 +274,13 @@ async fn learning_path(user: User) -> Result<Json<Value>> {
     Ok(Json(json!({ "chapters": path::chapters(user.cert, &reviews, &learned), "exam_date": exam_date })))
 }
 
-async fn today(user: User) -> Result<Json<path::Plan>> {
-    let (reviews, learned) = tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert))?;
-    Ok(Json(path::plan(user.cert, &reviews, &learned, user.today)))
+async fn today(user: User) -> Result<Json<Value>> {
+    let (reviews, learned, days) =
+        tokio::try_join!(reviews(&user.db, user.cert), learned(&user.db, user.cert), study_days(&user.db))?;
+    let mut out = json!(path::plan(user.cert, &reviews, &learned, user.today));
+    out["week"] = json!(score::week(&days, user.today));
+    out["streak"] = json!(score::streak(&days, user.today));
+    Ok(Json(out))
 }
 
 #[derive(Deserialize)]
