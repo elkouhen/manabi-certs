@@ -8216,6 +8216,13 @@
         "what": "Transforme et garde des données entre états, sans fonction Lambda.",
         "more": "JSONata sait calculer, filtrer une liste, mettre en forme une date : beaucoup de petites fonctions Lambda disparaissent. Une variable garde une valeur, comme le numéro de commande, sans la faire passer d'état en état. L'ancien langage, JSONPath, existe toujours : on choisit pour tout le workflow ou état par état.",
         "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/transforming-data.html"
+      },
+      {
+        "group": "Autre service",
+        "name": "Amazon SWF",
+        "what": "Simple Workflow Service : un service plus ancien, où tu écris toi-même le programme qui décide de la suite.",
+        "more": "Ton programme, le decider, choisit la tâche suivante. D'autres programmes à toi, les workers, font le travail, sur EC2 ou sur site. SWF garde l'état et distribue les tâches. AWS conseille Step Functions pour une nouvelle application. SWF reste utile si un signal extérieur doit intervenir en cours de route, ou si un processus enfant doit rendre un résultat à son parent.",
+        "doc": "https://docs.aws.amazon.com/amazonswf/latest/developerguide/swf-welcome.html"
       }
     ],
     "items": [
@@ -8333,6 +8340,11 @@
         "part": "assembler",
         "q": "Où sont gardées les données d'une exécution ?",
         "a": "Standard : historique consultable 90 jours. Express : seulement dans CloudWatch Logs, si tu l'actives."
+      },
+      {
+        "part": "choisir",
+        "q": "Step Functions ou SWF ?",
+        "a": "Step Functions pour presque tout : tu décris les étapes, AWS les enchaîne. SWF si tu dois écrire toi-même le programme qui décide, avec des signaux extérieurs ou des processus enfants."
       }
     ]
   },
