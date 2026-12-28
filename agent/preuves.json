@@ -220,6 +220,33 @@
    "quote": "uses machine learning models to detect and alert on anomalous spend patterns in your deployed AWS services"
   }
  ],
+ "d4-20": [
+  {
+   "claim": "Avec trois zones, on surprovisionne de 50 % pour que les deux zones restantes portent la charge : 6 × 1,5 = 9 instances (réponse d).",
+   "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+   "quote": "when we use three Availability Zones, we overprovision by 50 percent"
+  },
+  {
+   "claim": "Les zones saines doivent porter toute la charge si une zone est perdue (N-1 zones portent le pic).",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11-bp05.html",
+   "quote": "Enough instances are provisioned in each Availability Zone that the healthy zones can carry the full load if one zone is lost."
+  },
+  {
+   "claim": "La capacité est prévue avant la panne, sans rien lancer pendant : c'est la stabilité statique.",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11-bp05.html",
+   "quote": "Capacity to absorb a failure is provisioned before the failure, not requested during it."
+  },
+  {
+   "claim": "Compter sur le lancement d'instances de remplacement crée une dépendance au plan de contrôle d'EC2.",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html",
+   "quote": "this creates a dependency on the Amazon EC2 control plane to launch new instances"
+  },
+  {
+   "claim": "L'équilibrage entre zones répartit le trafic sur toutes les cibles : une répartition 3-3-2 n'est donc pas écartée pour déséquilibre, mais pour capacité insuffisante.",
+   "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+   "quote": "When cross-zone load balancing is enabled, each load balancer node distributes traffic across the registered targets in all enabled Availability Zones."
+  }
+ ],
  "d4-31": [
   {
    "claim": "Les actions tournent en test comme en bascule",
