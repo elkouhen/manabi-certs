@@ -5,7 +5,7 @@
 Application web mobile first pour préparer **AWS Certified Solutions Architect Professional (SAP-C03)** ou
 **Google Cloud Professional Cloud Architect (PCA)**, au choix de l'élève.
 « Manabi » veut dire « apprentissage » en japonais. Le cercle de l'accueil se ferme en dix questions, chaque jour.
-L'application s'appelait Éclaircie : l'adresse du site, le paquet Rust et les clés gardées dans le navigateur ont encore ce nom.
+L'application s'appelait Éclaircie : le paquet Rust et les clés gardées dans le navigateur ont encore ce nom.
 
 - Un programme du jour : réviser ce qui est dû, puis avancer dans le parcours
 - Parcours en 32 étapes pour AWS et 18 pour Google Cloud, des bases vers l'avancé : lire l'essentiel, mémoriser avec des cartes, s'entraîner
@@ -91,3 +91,7 @@ supabase db query --remote=<ref> "delete from public.doc_requests where id in (�
 
 Pour réserver les inscriptions à la table `allowed_emails`, activer `auth.hook.before_user_created` dans
 `supabase/config.toml`, puis `supabase config push`.
+
+## Licence
+
+Tous droits réservés : le code et le contenu se lisent, mais ne se réutilisent pas sans accord écrit. Voir [LICENSE](LICENSE).
