@@ -19,7 +19,7 @@ export function entries(faq, en) {
     ({ id, service, nature, doc, texte, traduction: Object.fromEntries(Object.entries(texte).map(([k, v]) => [k, english(v)])) })
   return Object.entries(faq).flatMap(([service, topic]) => [
     entry(`faq/${service}/intro`, service, 'intro', topic.doc, { intro: topic.intro }),
-    ...Object.entries(KINDS).flatMap(([nature, key]) => (topic[nature] ?? []).map(({ doc, part, group, customer_side, ...texte }) =>
+    ...Object.entries(KINDS).flatMap(([nature, key]) => (topic[nature] ?? []).map(({ doc, part, group, groups, customer_side, ...texte }) =>
       entry(`faq/${service}/${nature}/${texte[key]}`, service, nature, doc, texte))),
   ])
 }
@@ -109,7 +109,7 @@ export function assemble(service, draft, passages) {
     const found = p.map((n) => passages[n]).filter(Boolean)
     if (!found.length || found.length < p.length) faults.push(`${id} : passage manquant`)
     const known = new Set(figures([...found.map((f) => f.text), calcul ?? ''].join('\n')))
-    const { doc, group, part, ...texte } = e
+    const { doc, group, groups, part, ...texte } = e
     const bare = figures(Object.values(texte).flat().filter((t) => typeof t === 'string').join('\n')).filter((n) => !known.has(n))
     if (bare.length) faults.push(`${id} : chiffres absents des passages : ${bare.join(', ')}`)
     proofs[id] = [...found.map((f) => ({ claim: e.name ?? e.q ?? e.what ?? 'intro', url: f.url, quote: f.text })), ...(calcul ? [{ claim: calcul, calcul }] : [])]

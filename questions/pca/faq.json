@@ -383,25 +383,33 @@
   "services": [
    {
     "name": "Cloud KMS",
-    "group": "Clés",
+    "groups": [
+     "Clés"
+    ],
     "what": "Crée et contrôle les clés de chiffrement.",
     "doc": "https://docs.cloud.google.com/kms/docs/key-management-service"
    },
    {
     "name": "Secret Manager",
-    "group": "Secrets et certificats",
+    "groups": [
+     "Secret Manager"
+    ],
     "what": "Garde les mots de passe et les clés d'API hors du code.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
    },
    {
     "name": "Security Command Center",
-    "group": "Détecter",
+    "groups": [
+     "Security Command Center"
+    ],
     "what": "Rassemble les failles et les attaques repérées.",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
    },
    {
     "name": "Sensitive Data Protection",
-    "group": "Données sensibles",
+    "groups": [
+     "Données sensibles"
+    ],
     "what": "Trouve et masque les données personnelles.",
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview"
    }
@@ -522,60 +530,46 @@
     "doc": "https://docs.cloud.google.com/kms/docs/separation-of-duties"
    },
    {
-    "group": "Secrets et certificats",
+    "group": "Secret Manager",
     "name": "Secret",
     "what": "Un mot de passe, une clé d'API ou un certificat, rangé et contrôlé.",
     "more": "Donne le rôle d'accès sur le secret précis, pas sur tout le projet. Sépare production et test dans deux projets. Si une règle impose un lieu, crée un secret régional. À l'examen, un mot de passe dans le code, une image ou une variable en clair est faux.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
    },
    {
-    "group": "Secrets et certificats",
+    "group": "Secret Manager",
     "name": "Version de secret",
     "what": "Chaque changement en crée une. On peut revenir à la précédente.",
     "more": "En production, nomme un numéro de version plutôt que « latest » : un secret erroné ne se répand pas d'un coup. Avant de supprimer, désactive la version quelques jours pour voir si quelqu'un s'en sert encore.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/best-practices"
    },
    {
-    "group": "Secrets et certificats",
+    "group": "Secret Manager",
     "name": "Rotation de secret",
     "what": "Un rappel programmé : le plus souvent, tu changes toi-même le mot de passe. Une clé KMS symétrique, elle, peut tourner seule.",
     "more": "Secret Manager envoie un message Pub/Sub à la date prévue. Une fonction crée alors le nouveau mot de passe dans la base, puis une nouvelle version. Exception : pour Cloud SQL (PostgreSQL ou SQL Server), un secret régional peut changer seul. Mieux encore, supprime le mot de passe avec l'authentification IAM.",
     "doc": "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations"
    },
    {
-    "group": "Secrets et certificats",
-    "name": "Certificate Authority Service",
-    "what": "Ta propre autorité de certification privée, gérée par Google.",
-    "more": "Pour les certificats internes : services qui se parlent en mTLS, appareils, VPN. Elle peut dépendre de ton autorité actuelle sur site. Pour un site public, utilise Certificate Manager : les navigateurs ne connaissent pas une autorité privée.",
-    "doc": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview"
-   },
-   {
-    "group": "Détecter",
+    "group": "Security Command Center",
     "name": "Security Command Center",
     "what": "Le tableau de bord des risques et des attaques de Google Cloud. Google SecOps, lui, analyse les journaux de toute l'entreprise.",
     "more": "Standard, gratuit : les erreurs de configuration de base. Premium : menaces, chemins d'attaque et suivi des normes. Le niveau Enterprise est abandonné et s'arrête en mai 2027. À l'examen, il répond à « voir tous les risques de tous les projets ».",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/service-tiers"
    },
    {
-    "group": "Détecter",
+    "group": "Security Command Center",
     "name": "Event Threat Detection",
     "what": "Lit les journaux et signale une attaque en cours. Le chemin d'attaque, lui, montre ce qui pourrait arriver.",
     "more": "Exemples : données copiées hors de l'organisation, droits accordés à un compte étrange, minage de cryptomonnaie. Il fait partie de Security Command Center Premium. Il alerte, il ne bloque pas : pour empêcher une fuite, ajoute VPC Service Controls.",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview"
    },
    {
-    "group": "Détecter",
+    "group": "Security Command Center",
     "name": "Chemin d'attaque",
     "what": "Montre comment un attaquant pourrait atteindre une ressource précieuse. Event Threat Detection, lui, voit une attaque réelle.",
     "more": "Le score d'exposition aide à choisir quoi corriger d'abord parmi des centaines d'alertes. Déclare tes ressources de grande valeur : sans cela, le classement ne reflète pas ton métier.",
     "doc": "https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn"
-   },
-   {
-    "group": "Détecter",
-    "name": "Google Security Operations",
-    "what": "Garde et fouille les journaux de toute l'entreprise, même hors de Google Cloud. Security Command Center s'occupe, lui, des risques du cloud.",
-    "more": "C'est un SIEM : il réunit Google Cloud, les autres clouds, les postes et le réseau. À choisir quand une équipe de sécurité enquête et répond aux incidents. Security Command Center regarde l'état de Google Cloud ; les deux se complètent.",
-    "doc": "https://docs.cloud.google.com/chronicle/docs/overview"
    },
    {
     "group": "Données sensibles",
@@ -606,13 +600,6 @@
     "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization"
    },
    {
-    "group": "Données sensibles",
-    "name": "Model Armor",
-    "what": "Filtre les questions et les réponses d'une application d'IA.",
-    "more": "Il repère une tentative de détourner le modèle, une donnée sensible ou un contenu dangereux, à l'aller et au retour. Il marche avec un modèle de Google ou un autre. Il complète les droits d'accès, il ne les remplace pas.",
-    "doc": "https://docs.cloud.google.com/model-armor/overview"
-   },
-   {
     "group": "Conformité",
     "name": "Assured Workloads",
     "what": "Un dossier qui impose les règles d'une norme ou d'un pays.",
@@ -639,6 +626,27 @@
     "what": "Santé aux États-Unis, cartes bancaires : Google couvre son infrastructure, toi ton application.",
     "more": "HIPAA : signe l'accord BAA avec Google et n'utilise que des produits couverts. PCI DSS : isole le paiement de l'application principale et remplace le numéro de carte par un jeton, pour réduire ce qui est contrôlé. Google a ses certificats, mais ils ne rendent pas ton application conforme. À l'examen, un hôpital ou un marchand doit t'y faire penser.",
     "doc": "https://docs.cloud.google.com/docs/security/compliance/hipaa"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Certificate Authority Service",
+    "what": "Ta propre autorité de certification privée, gérée par Google.",
+    "more": "Pour les certificats internes : services qui se parlent en mTLS, appareils, VPN. Elle peut dépendre de ton autorité actuelle sur site. Pour un site public, utilise Certificate Manager : les navigateurs ne connaissent pas une autorité privée.",
+    "doc": "https://docs.cloud.google.com/certificate-authority-service/docs/ca-service-overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Google Security Operations",
+    "what": "Garde et fouille les journaux de toute l'entreprise, même hors de Google Cloud. Security Command Center s'occupe, lui, des risques du cloud.",
+    "more": "C'est un SIEM : il réunit Google Cloud, les autres clouds, les postes et le réseau. À choisir quand une équipe de sécurité enquête et répond aux incidents. Security Command Center regarde l'état de Google Cloud ; les deux se complètent.",
+    "doc": "https://docs.cloud.google.com/chronicle/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Model Armor",
+    "what": "Filtre les questions et les réponses d'une application d'IA.",
+    "more": "Il repère une tentative de détourner le modèle, une donnée sensible ou un contenu dangereux, à l'aller et au retour. Il marche avec un modèle de Google ou un autre. Il complète les droits d'accès, il ne les remplace pas.",
+    "doc": "https://docs.cloud.google.com/model-armor/overview"
    }
   ],
   "items": [
@@ -1103,19 +1111,26 @@
   "services": [
    {
     "name": "Cloud Load Balancing",
-    "group": "Répartiteurs",
+    "groups": [
+     "Répartiteurs",
+     "Pièces"
+    ],
     "what": "Répartit le trafic entre plusieurs serveurs.",
     "doc": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview"
    },
    {
     "name": "Cloud CDN",
-    "group": "Cache",
+    "groups": [
+     "Cache"
+    ],
     "what": "Garde une copie du contenu près des utilisateurs.",
     "doc": "https://docs.cloud.google.com/cdn/docs/overview"
    },
    {
     "name": "Cloud Armor",
-    "group": "Protection",
+    "groups": [
+     "Protection"
+    ],
     "what": "Bloque les attaques web et DDoS.",
     "doc": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
    }
@@ -1250,13 +1265,6 @@
    },
    {
     "group": "Pièces",
-    "name": "Certificate Manager",
-    "what": "Obtient et renouvelle les certificats TLS du répartiteur.",
-    "more": "Avec un certificat géré par Google, plus d'expiration oubliée. L'autorisation par DNS permet de préparer le certificat avant de déplacer le site, donc sans coupure. Conseillé à la place des certificats classiques de Compute Engine.",
-    "doc": "https://docs.cloud.google.com/certificate-manager/docs/overview"
-   },
-   {
-    "group": "Pièces",
     "name": "Niveau de réseau Premium ou Standard",
     "what": "Premium passe par le réseau de Google. Standard passe par internet.",
     "more": "Premium, le choix par défaut, entre au point le plus proche de l'utilisateur : plus rapide et nécessaire pour un répartiteur mondial. Standard coûte moins et suffit pour un service régional sans exigence de vitesse.",
@@ -1331,6 +1339,13 @@
     "what": "L'abonnement qui ajoute protection adaptative, renseignement et aide d'experts.",
     "more": "À regarder pour une entreprise souvent visée par des attaques. Le niveau Standard protège déjà des attaques réseau classiques derrière un répartiteur mondial et facture les règles à l'usage.",
     "doc": "https://docs.cloud.google.com/armor/docs/managed-protection-overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Certificate Manager",
+    "what": "Obtient et renouvelle les certificats TLS du répartiteur.",
+    "more": "Avec un certificat géré par Google, plus d'expiration oubliée. L'autorisation par DNS permet de préparer le certificat avant de déplacer le site, donc sans coupure. Conseillé à la place des certificats classiques de Compute Engine.",
+    "doc": "https://docs.cloud.google.com/certificate-manager/docs/overview"
    }
   ],
   "items": [
@@ -1441,25 +1456,41 @@
   "services": [
    {
     "name": "Cloud VPN",
-    "group": "VPN",
+    "groups": [
+     "VPN"
+    ],
     "what": "Un tunnel chiffré par Internet vers ton site.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
    },
    {
     "name": "Cloud Interconnect",
-    "group": "Interconnect",
+    "groups": [
+     "Interconnect"
+    ],
     "what": "Une liaison privée à haut débit vers ton site.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
    },
    {
     "name": "Cloud Router",
-    "group": "Relier et router",
+    "groups": [
+     "Cloud Router"
+    ],
     "what": "Échange les routes entre les deux réseaux.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
    },
    {
+    "name": "Network Connectivity Center",
+    "groups": [
+     "Network Connectivity Center"
+    ],
+    "what": "Relie plusieurs réseaux autour d'un hub central.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
+   },
+   {
     "name": "Cloud DNS",
-    "group": "DNS",
+    "groups": [
+     "DNS"
+    ],
     "what": "Traduit les noms en adresses, publics ou privés.",
     "doc": "https://docs.cloud.google.com/dns/docs/overview"
    }
@@ -1590,32 +1621,25 @@
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/tutorials/dedicated-creating-9999-availability"
    },
    {
-    "group": "Relier et router",
+    "group": "Cloud Router",
     "name": "Cloud Router",
     "what": "Échange les routes en BGP avec l'autre réseau. Il ne transporte pas le trafic.",
     "more": "Un nouveau sous-réseau est annoncé tout seul. Tu peux aussi annoncer une plage choisie, par exemple une seule grande plage. Pour que des sites voient des sous-réseaux d'autres régions, mets le routage dynamique du VPC en mode mondial.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
    },
    {
-    "group": "Relier et router",
+    "group": "Network Connectivity Center",
     "name": "Hub Network Connectivity Center",
     "what": "Le point central, qui relie réseaux VPC, VPN et Interconnect. Chaque branche est un rayon.",
     "more": "Il évite un peering entre chaque paire de réseaux, qui en plus n'est pas transitif. À choisir quand le nombre de réseaux monte et que tous doivent joindre les sites. Les plages d'adresses ne doivent pas se chevaucher.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
    },
    {
-    "group": "Relier et router",
+    "group": "Network Connectivity Center",
     "name": "Rayon hybride",
     "what": "Une branche du hub vers un site : VPN, Interconnect ou routeur virtuel. Un rayon VPC mène, lui, à un réseau VPC.",
     "more": "Avec le transfert de site à site, deux bureaux se parlent en passant par le réseau de Google, sans lien direct entre eux. Vérifie que la région choisie propose cette fonction.",
     "doc": "https://docs.cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/overview"
-   },
-   {
-    "group": "Relier et router",
-    "name": "Peering direct",
-    "what": "Mène aux services publics de Google, surtout Workspace. Il ne donne pas accès à ton VPC, à la différence d'Interconnect.",
-    "more": "Il ne donne pas accès aux adresses privées de ton VPC et n'a pas de garantie. À l'examen, c'est en général une mauvaise réponse : pour joindre un VPC, il faut VPN ou Interconnect.",
-    "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product"
    },
    {
     "group": "DNS",
@@ -1667,7 +1691,14 @@
     "doc": "https://docs.cloud.google.com/dns/docs/policies-overview"
    },
    {
-    "group": "Google Cloud dans tes locaux",
+    "group": "Autres services et outils",
+    "name": "Peering direct",
+    "what": "Mène aux services publics de Google, surtout Workspace. Il ne donne pas accès à ton VPC, à la différence d'Interconnect.",
+    "more": "Il ne donne pas accès aux adresses privées de ton VPC et n'a pas de garantie. À l'examen, c'est en général une mauvaise réponse : pour joindre un VPC, il faut VPN ou Interconnect.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product"
+   },
+   {
+    "group": "Autres services et outils",
     "name": "Google Distributed Cloud",
     "what": "Du matériel et des services Google Cloud installés dans tes locaux, reliés à Google ou totalement isolés.",
     "more": "Version connectée : tes clusters GKE tournent sur place et se gèrent depuis Google Cloud, pour une usine qui veut des réponses rapides. Version isolée (air-gapped) : aucune liaison avec Google Cloud, pour un secteur très réglementé. Une version logicielle tourne sur tes propres serveurs. S'il faut seulement relier ton site, un VPN ou Interconnect suffit.",
@@ -2804,19 +2835,27 @@
   "services": [
    {
     "name": "Cloud Storage",
-    "group": "Bucket et classes",
+    "groups": [
+     "Bucket et classes",
+     "Protéger les données",
+     "Accès"
+    ],
     "what": "Range des objets : images, sauvegardes, archives.",
     "doc": "https://docs.cloud.google.com/storage/docs/introduction"
    },
    {
     "name": "Filestore",
-    "group": "Fichiers partagés",
+    "groups": [
+     "Filestore"
+    ],
     "what": "Un dossier partagé entre plusieurs machines.",
     "doc": "https://docs.cloud.google.com/filestore/docs/overview"
    },
    {
     "name": "Storage Transfer Service",
-    "group": "Transférer",
+    "groups": [
+     "Storage Transfer Service"
+    ],
     "what": "Copie de gros volumes par le réseau.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    }
@@ -3017,47 +3056,47 @@
     "doc": "https://docs.cloud.google.com/storage/docs/hosting-static-website"
    },
    {
-    "group": "Fichiers partagés",
-    "name": "Filestore",
-    "what": "Un vrai partage NFS géré, monté par plusieurs machines. Pour du SMB et Windows, prends NetApp Volumes.",
-    "more": "À choisir quand une application ancienne lit et écrit des fichiers partagés depuis plusieurs VM ou pods. Le niveau régional survit à la perte d'une zone, le niveau zonal vise la performance. Pour des partages Windows en SMB, prends NetApp Volumes.",
-    "doc": "https://docs.cloud.google.com/filestore/docs/overview"
-   },
-   {
-    "group": "Fichiers partagés",
-    "name": "NetApp Volumes",
-    "what": "Des partages NFS et SMB gérés, avec les fonctions NetApp. Filestore, plus simple, ne fait que NFS.",
-    "more": "Le mot SMB, ou un partage de fichiers Windows, est l'indice qui l'emporte sur Filestore. Il convient aussi à une entreprise qui utilise déjà NetApp sur site et veut garder ses habitudes.",
-    "doc": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview"
-   },
-   {
-    "group": "Fichiers partagés",
+    "group": "Accès",
     "name": "Cloud Storage FUSE",
     "what": "Montre un bucket comme un dossier, à bas prix. Sans verrou ni vraie écriture partielle : pour cela, prends Filestore.",
     "more": "Pratique pour lire des modèles ou de gros fichiers sans changer le code. Mais il n'est pas conforme à POSIX : une application qui verrouille des fichiers ou les modifie sans arrêt a besoin de Filestore. C'est un piège d'examen classique.",
     "doc": "https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview"
    },
    {
-    "group": "Transférer",
+    "group": "Accès",
+    "name": "Envoi avec reprise",
+    "what": "Un gros envoi coupé reprend où il s'était arrêté, pendant une semaine au plus.",
+    "more": "À choisir pour un gros fichier ou une connexion instable, comme celle d'un téléphone. Un envoi simple recommence, lui, depuis le début. L'objet n'apparaît dans le bucket qu'une fois complet. Tu n'as souvent rien à coder : plusieurs bibliothèques de Google le font seules. Pour copier depuis un autre cloud, prends Storage Transfer Service.",
+    "doc": "https://docs.cloud.google.com/storage/docs/resumable-uploads"
+   },
+   {
+    "group": "Filestore",
+    "name": "Filestore",
+    "what": "Un vrai partage NFS géré, monté par plusieurs machines. Pour du SMB et Windows, prends NetApp Volumes.",
+    "more": "À choisir quand une application ancienne lit et écrit des fichiers partagés depuis plusieurs VM ou pods. Le niveau régional survit à la perte d'une zone, le niveau zonal vise la performance. Pour des partages Windows en SMB, prends NetApp Volumes.",
+    "doc": "https://docs.cloud.google.com/filestore/docs/overview"
+   },
+   {
+    "group": "Storage Transfer Service",
     "name": "Storage Transfer Service",
     "what": "Copie en masse par le réseau, depuis un autre cloud ou un site, avec planning. Si la liaison est trop lente, prends Transfer Appliance.",
     "more": "Conçu pour plus d'un téraoctet : il reprend après une erreur et ne recopie que ce qui a changé. Depuis Amazon S3 ou Azure, rien à installer. Depuis un centre de données, installe des agents. Pour une petite copie ponctuelle, la commande gcloud storage suffit.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    },
    {
-    "group": "Transférer",
+    "group": "Autres services et outils",
+    "name": "NetApp Volumes",
+    "what": "Des partages NFS et SMB gérés, avec les fonctions NetApp. Filestore, plus simple, ne fait que NFS.",
+    "more": "Le mot SMB, ou un partage de fichiers Windows, est l'indice qui l'emporte sur Filestore. Il convient aussi à une entreprise qui utilise déjà NetApp sur site et veut garder ses habitudes.",
+    "doc": "https://docs.cloud.google.com/netapp/volumes/docs/discover/overview"
+   },
+   {
+    "group": "Autres services et outils",
     "name": "Transfer Appliance",
     "customer_side": true,
     "what": "Un boîtier que tu remplis et renvoies, quand le réseau mettrait des semaines. Sinon, prends Storage Transfer Service.",
     "more": "Choisis-le si le réseau mettrait plus d'une semaine. Fais le calcul : 100 To à 100 Mbit/s prennent plus de 90 jours, à 10 Gbit/s environ un jour. Il ne suit pas les changements faits pendant le voyage : complète ensuite avec Storage Transfer Service.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
-   },
-   {
-    "group": "Transférer",
-    "name": "Envoi avec reprise",
-    "what": "Un gros envoi coupé reprend où il s'était arrêté, pendant une semaine au plus.",
-    "more": "À choisir pour un gros fichier ou une connexion instable, comme celle d'un téléphone. Un envoi simple recommence, lui, depuis le début. L'objet n'apparaît dans le bucket qu'une fois complet. Tu n'as souvent rien à coder : plusieurs bibliothèques de Google le font seules. Pour copier depuis un autre cloud, prends Storage Transfer Service.",
-    "doc": "https://docs.cloud.google.com/storage/docs/resumable-uploads"
    }
   ],
   "items": [
@@ -3168,19 +3207,26 @@
   "services": [
    {
     "name": "Cloud SQL",
-    "group": "Cloud SQL",
+    "groups": [
+     "Cloud SQL",
+     "Connexion"
+    ],
     "what": "Gère MySQL, PostgreSQL ou SQL Server : le choix courant.",
     "doc": "https://docs.cloud.google.com/sql/docs/introduction"
    },
    {
     "name": "AlloyDB",
-    "group": "AlloyDB",
+    "groups": [
+     "AlloyDB"
+    ],
     "what": "Un PostgreSQL plus puissant, pour les charges exigeantes.",
     "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
    },
    {
     "name": "Spanner",
-    "group": "Spanner",
+    "groups": [
+     "Spanner"
+    ],
     "what": "Une base SQL qui grandit à l'échelle mondiale.",
     "doc": "https://docs.cloud.google.com/spanner/docs"
    }
@@ -3386,14 +3432,14 @@
     "doc": "https://docs.cloud.google.com/spanner/docs/schema-and-data-model"
    },
    {
-    "group": "Migrer",
+    "group": "Autres services et outils",
     "name": "Database Migration Service",
     "what": "Déplace une base vers Cloud SQL ou AlloyDB : il copie les changements jusqu'à la bascule, avec peu d'arrêt. Datastream, lui, alimente l'analyse sans fin.",
     "more": "À choisir pour une bascule avec très peu d'arrêt. Il accepte la même base (PostgreSQL vers PostgreSQL) ou un changement de moteur, comme Oracle vers PostgreSQL ; dans ce cas, prévois du temps pour convertir le schéma et le code.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
    {
-    "group": "Migrer",
+    "group": "Autres services et outils",
     "name": "Datastream",
     "what": "Envoie sans fin les changements d'une base vers BigQuery ou un bucket. Pour déménager la base, prends Database Migration Service.",
     "more": "Sans serveur, il lit le journal de la base source, donc la charge ajoutée reste faible. Sers-t'en pour analyser presque en direct les données d'une application. Pour déménager une base, prends plutôt Database Migration Service.",
@@ -3508,19 +3554,25 @@
   "services": [
    {
     "name": "Bigtable",
-    "group": "Bigtable",
+    "groups": [
+     "Bigtable"
+    ],
     "what": "D'énormes volumes lus par une clé, comme des mesures.",
     "doc": "https://docs.cloud.google.com/bigtable/docs/overview"
    },
    {
     "name": "Firestore",
-    "group": "Firestore",
+    "groups": [
+     "Firestore"
+    ],
     "what": "Des documents pour une application web ou mobile.",
     "doc": "https://docs.cloud.google.com/firestore/native/docs/overview"
    },
    {
     "name": "Memorystore",
-    "group": "Memorystore",
+    "groups": [
+     "Memorystore"
+    ],
     "what": "Un cache en mémoire, compatible Redis.",
     "doc": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
    }
@@ -4181,25 +4233,33 @@
   "services": [
    {
     "name": "Pub/Sub",
-    "group": "Pub/Sub",
+    "groups": [
+     "Pub/Sub"
+    ],
     "what": "Reçoit des messages et les remet aux abonnés.",
     "doc": "https://docs.cloud.google.com/pubsub/docs/overview"
    },
    {
     "name": "Dataflow",
-    "group": "Traiter",
+    "groups": [
+     "Dataflow"
+    ],
     "what": "Transforme les données, en continu ou par lots.",
     "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
    },
    {
     "name": "Managed Service for Apache Spark",
-    "group": "Traiter",
+    "groups": [
+     "Managed Service for Apache Spark"
+    ],
     "what": "Fait tourner tes programmes Spark et Hadoop. Ancien nom : Dataproc.",
     "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
    },
    {
     "name": "Workflows",
-    "group": "Enchaîner",
+    "groups": [
+     "Workflows"
+    ],
     "what": "Enchaîne des appels de services dans l'ordre que tu décris.",
     "doc": "https://docs.cloud.google.com/workflows/docs/overview"
    }
@@ -4320,88 +4380,88 @@
     "doc": "https://docs.cloud.google.com/pubsub/docs/schemas"
    },
    {
-    "group": "Pub/Sub",
-    "name": "Managed Service for Apache Kafka",
-    "what": "Un vrai Kafka géré, pour garder tes applications Kafka. Pour du neuf, Pub/Sub est plus simple : aucun cluster.",
-    "more": "À choisir quand le code et les outils dépendent de Kafka et que l'énoncé demande peu de changements. Pour du neuf, Pub/Sub est plus simple : pas de cluster ni de partitions à dimensionner.",
-    "doc": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview"
-   },
-   {
-    "group": "Traiter",
+    "group": "Dataflow",
     "name": "Pipeline Dataflow",
     "what": "Du code Apache Beam, sans serveur, pour un flux ou des lots. Si tu as déjà du Spark ou du Hadoop, prends le service Spark.",
     "more": "Google crée les machines, en ajoute et rééquilibre le travail. Chaque donnée est traitée une seule fois par défaut. À l'examen, « flux », « fenêtres », « données en retard » ou « Beam » mènent ici.",
     "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
    },
    {
-    "group": "Traiter",
+    "group": "Dataflow",
     "name": "Fenêtre et données en retard",
     "what": "Regroupe un flux sans fin par tranche de temps.",
     "more": "Fenêtre fixe : un total par minute. Glissante : une moyenne mobile. De session : l'activité d'un utilisateur jusqu'à une pause. Le filigrane (watermark) estime quand une fenêtre est complète ; une règle dit quoi faire de ce qui arrive après.",
     "doc": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines"
    },
    {
-    "group": "Traiter",
+    "group": "Dataflow",
     "name": "Modèle Dataflow",
     "what": "Un pipeline tout prêt, lancé sans écrire de code.",
     "more": "Google en fournit pour les cas courants, par exemple de Pub/Sub vers BigQuery ou de Cloud Storage vers Bigtable. Tu peux aussi publier le tien : une équipe le lance alors sans connaître Beam.",
     "doc": "https://docs.cloud.google.com/dataflow/docs/guides/templates/provided-templates"
    },
    {
-    "group": "Traiter",
+    "group": "Managed Service for Apache Spark",
     "name": "Managed Service for Apache Spark",
     "what": "Pour reprendre du Spark ou du Hadoop existant sans le réécrire. Pour du neuf, surtout en flux, prends Dataflow. Ancien nom : Dataproc.",
     "more": "À choisir pour déplacer des traitements Spark ou Hadoop en changeant peu de code. Crée un cluster par traitement, puis supprime-le, et garde les données dans Cloud Storage plutôt que dans HDFS. Le mode sans serveur évite même le cluster.",
     "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
    },
    {
-    "group": "Traiter",
-    "name": "Cloud Data Fusion",
-    "what": "Des flux de données dessinés à la souris, avec des connecteurs. Dataflow et Spark servent surtout à exécuter du code.",
-    "more": "À choisir pour une équipe qui n'écrit pas de code et relie beaucoup de sources sur site et dans le cloud. Si l'équipe préfère le SQL dans BigQuery, Dataform coûte moins à faire vivre.",
-    "doc": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview"
-   },
-   {
-    "group": "Enchaîner",
-    "name": "Managed Service for Apache Airflow",
-    "what": "Airflow géré, pour des chaînes de données longues et complexes. Pour quelques appels, Workflows coûte moins. Ancien nom : Cloud Composer.",
-    "more": "Des dizaines d'étapes, des dépendances, des reprises à une date passée : c'est son terrain. Un environnement tourne en permanence, donc coûte même au repos. Pour quelques appels d'API, Workflows suffit.",
-    "doc": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview"
-   },
-   {
-    "group": "Enchaîner",
+    "group": "Workflows",
     "name": "Workflows",
     "what": "Appelle des services dans l'ordre, sans serveur, payé à l'étape. Pour des chaînes de données complexes, prends Airflow.",
     "more": "Il gère les erreurs, les attentes et les choix. Rien à payer au repos. À choisir pour enchaîner Cloud Run et des API, par exemple une commande avec paiement, stock et envoi. Prévois les étapes d'annulation si l'une échoue.",
     "doc": "https://docs.cloud.google.com/workflows/docs/overview"
    },
    {
-    "group": "Enchaîner",
+    "group": "Méthode",
+    "name": "Chargement ELT ou ETL",
+    "what": "ELT : charger puis transformer dans BigQuery, le plus simple. ETL : transformer avant, par exemple pour masquer des données.",
+    "more": "ELT : charge le brut dans BigQuery, puis transforme en SQL. Simple, et l'original reste disponible. ETL : transforme avant avec Dataflow, utile s'il faut masquer des données sensibles avant qu'elles arrivent.",
+    "doc": "https://docs.cloud.google.com/dataform/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Managed Service for Apache Airflow",
+    "what": "Airflow géré, pour des chaînes de données longues et complexes. Pour quelques appels, Workflows coûte moins. Ancien nom : Cloud Composer.",
+    "more": "Des dizaines d'étapes, des dépendances, des reprises à une date passée : c'est son terrain. Un environnement tourne en permanence, donc coûte même au repos. Pour quelques appels d'API, Workflows suffit.",
+    "doc": "https://docs.cloud.google.com/composer/docs/composer-3/composer-overview"
+   },
+   {
+    "group": "Autres services et outils",
     "name": "Cloud Tasks",
     "what": "Ton code envoie une tâche à un service précis, à un rythme choisi. Pub/Sub, lui, diffuse à tous les abonnés.",
     "more": "L'émetteur choisit le destinataire, le moment et le débit. À choisir pour protéger une API lente ou programmer un appel dans une heure. Pub/Sub, lui, diffuse un événement à plusieurs receveurs que l'émetteur ne connaît pas.",
     "doc": "https://docs.cloud.google.com/tasks/docs/dual-overview"
    },
    {
-    "group": "Enchaîner",
+    "group": "Autres services et outils",
     "name": "Eventarc",
     "what": "Réagit à un événement de Google Cloud et appelle ton service. Cloud Scheduler, lui, réagit à l'heure.",
     "more": "Un fichier arrive, une table change, une action est notée dans les journaux d'audit : Eventarc appelle Cloud Run ou lance Workflows. Il évite d'écrire le branchement soi-même, et parle un format standard, CloudEvents.",
     "doc": "https://docs.cloud.google.com/eventarc/docs/overview"
    },
    {
-    "group": "Enchaîner",
+    "group": "Autres services et outils",
     "name": "Cloud Scheduler",
     "what": "Lance une action à heure fixe, comme cron. Eventarc, lui, attend un événement.",
     "more": "Il appelle une adresse HTTP ou publie un message. Bon choix pour un job Cloud Run chaque nuit. Il ne connaît pas les dépendances entre étapes : pour cela, il lance un Workflows ou une chaîne Airflow.",
     "doc": "https://docs.cloud.google.com/scheduler/docs/overview"
    },
    {
-    "group": "Traiter",
-    "name": "Chargement ELT ou ETL",
-    "what": "ELT : charger puis transformer dans BigQuery, le plus simple. ETL : transformer avant, par exemple pour masquer des données.",
-    "more": "ELT : charge le brut dans BigQuery, puis transforme en SQL. Simple, et l'original reste disponible. ETL : transforme avant avec Dataflow, utile s'il faut masquer des données sensibles avant qu'elles arrivent.",
-    "doc": "https://docs.cloud.google.com/dataform/docs/overview"
+    "group": "Autres services et outils",
+    "name": "Cloud Data Fusion",
+    "what": "Des flux de données dessinés à la souris, avec des connecteurs. Dataflow et Spark servent surtout à exécuter du code.",
+    "more": "À choisir pour une équipe qui n'écrit pas de code et relie beaucoup de sources sur site et dans le cloud. Si l'équipe préfère le SQL dans BigQuery, Dataform coûte moins à faire vivre.",
+    "doc": "https://docs.cloud.google.com/data-fusion/docs/concepts/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Managed Service for Apache Kafka",
+    "what": "Un vrai Kafka géré, pour garder tes applications Kafka. Pour du neuf, Pub/Sub est plus simple : aucun cluster.",
+    "more": "À choisir quand le code et les outils dépendent de Kafka et que l'énoncé demande peu de changements. Pour du neuf, Pub/Sub est plus simple : pas de cluster ni de partitions à dimensionner.",
+    "doc": "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview"
    }
   ],
   "items": [
@@ -4846,19 +4906,25 @@
   "services": [
    {
     "name": "Cloud Monitoring",
-    "group": "Observer",
+    "groups": [
+     "Cloud Monitoring"
+    ],
     "what": "Mesure et prévient en cas de problème.",
     "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
    },
    {
     "name": "Cloud Logging",
-    "group": "Journaux",
+    "groups": [
+     "Journaux"
+    ],
     "what": "Garde les journaux et permet d'y chercher.",
     "doc": "https://docs.cloud.google.com/logging/docs/overview"
    },
    {
     "name": "Cloud Trace",
-    "group": "Observer",
+    "groups": [
+     "Cloud Trace"
+    ],
     "what": "Suit une requête pour trouver ce qui ralentit.",
     "doc": "https://docs.cloud.google.com/trace/docs/overview"
    }
@@ -4923,63 +4989,28 @@
   ],
   "objects": [
    {
-    "group": "Observer",
+    "group": "Cloud Monitoring",
     "name": "Cloud Monitoring",
     "what": "Métriques, tableaux de bord et alertes : dit qu'il y a un problème. Trace et Profiler aident, eux, à trouver où.",
     "more": "Une portée de métriques permet de voir plusieurs projets dans un seul tableau de bord. Pour la mémoire et l'espace disque occupé d'une VM, il faut l'agent Ops. Tes propres métriques, comme le nombre de commandes, valent souvent mieux que le processeur.",
     "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
    },
    {
-    "group": "Observer",
+    "group": "Cloud Monitoring",
     "name": "Règle d'alerte",
     "what": "Une condition sur tes mesures ou tes journaux, et qui prévenir. Elle peut aussi signaler un incident de Google, vu par l'état personnalisé des services.",
     "more": "Chaque alerte doit demander une action et dire laquelle, avec un lien vers la procédure. Sinon, c'est un tableau de bord. Une condition d'absence de données repère un service qui n'envoie plus rien. Trop d'alertes finissent ignorées.",
     "doc": "https://docs.cloud.google.com/monitoring/alerts"
    },
    {
-    "group": "Observer",
+    "group": "Cloud Monitoring",
     "name": "Test de disponibilité",
     "what": "Appelle ton site depuis plusieurs endroits du monde.",
     "more": "Il voit ce que voit l'utilisateur, même si tes serveurs se croient en bonne santé. Il sait aussi tester une adresse privée. Pour vérifier un parcours entier, comme se connecter puis payer, écris un test synthétique.",
     "doc": "https://docs.cloud.google.com/monitoring/uptime-checks/introduction"
    },
    {
-    "group": "Observer",
-    "name": "Cloud Trace",
-    "what": "Suit une demande à travers les services : quel service est lent ? Profiler regarde, lui, à l'intérieur du code.",
-    "more": "Premier outil quand une application en plusieurs services est lente et que personne ne sait laquelle. Il lit le format ouvert OpenTelemetry. Il dit quel service attend ; Cloud Profiler dit ensuite quelle fonction du code consomme.",
-    "doc": "https://docs.cloud.google.com/trace/docs/overview"
-   },
-   {
-    "group": "Observer",
-    "name": "Cloud Profiler",
-    "what": "Montre quelle fonction du code consomme processeur et mémoire. Trace, lui, compare les services entre eux.",
-    "more": "Il tourne en production avec un très faible surcoût. À choisir quand la facture ou la lenteur vient du calcul lui-même. Il compare aussi deux versions, utile après un déploiement qui ralentit tout.",
-    "doc": "https://docs.cloud.google.com/profiler/docs/about-profiler"
-   },
-   {
-    "group": "Observer",
-    "name": "Error Reporting",
-    "what": "Regroupe les erreurs identiques et prévient à la première. Une règle d'alerte, elle, surveille une condition que tu as écrite.",
-    "more": "Mille lignes de journal deviennent une seule erreur, avec le nombre de personnes touchées et la date d'apparition. Compare cette date avec ton dernier déploiement : c'est souvent la réponse.",
-    "doc": "https://docs.cloud.google.com/error-reporting/docs"
-   },
-   {
-    "group": "Observer",
-    "name": "Agent Ops",
-    "what": "Un programme à installer sur une VM pour ses journaux et ses métriques internes.",
-    "more": "Sans lui, il manque la mémoire vue par le système et les fichiers de journaux de la VM. Installe-le partout avec une règle plutôt qu'à la main. À l'examen, « la mémoire n'apparaît pas dans Monitoring » mène ici.",
-    "doc": "https://docs.cloud.google.com/monitoring/agent/ops-agent"
-   },
-   {
-    "group": "Observer",
-    "name": "Managed Service for Prometheus",
-    "what": "Garde tes métriques Prometheus sans gérer de serveur.",
-    "more": "À choisir quand les équipes Kubernetes ont déjà des tableaux et des alertes Prometheus. Les requêtes PromQL restent les mêmes, et les données de plusieurs clusters se lisent ensemble.",
-    "doc": "https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
-   },
-   {
-    "group": "Observer",
+    "group": "Cloud Monitoring",
     "name": "État personnalisé des services",
     "what": "Dit si un incident de Google touche tes projets. Tes propres mesures, elles, surveillent ton application.",
     "more": "À regarder tôt dans un incident : cela évite de chercher dans ton code une panne qui n'est pas la tienne. Tu peux en faire une alerte. Il ne remplace pas tes propres mesures : beaucoup de pannes viennent de nos changements.",
@@ -5012,6 +5043,13 @@
     "what": "Interroge les journaux avec du SQL, sans les copier.",
     "more": "Utile pour compter, regrouper ou joindre, ce que la recherche simple ne fait pas. Un lien vers BigQuery permet de croiser avec d'autres données, toujours sans export. Il faut d'abord activer l'option sur le bucket.",
     "doc": "https://docs.cloud.google.com/logging/docs/log-analytics"
+   },
+   {
+    "group": "Cloud Trace",
+    "name": "Cloud Trace",
+    "what": "Suit une demande à travers les services : quel service est lent ? Profiler regarde, lui, à l'intérieur du code.",
+    "more": "Premier outil quand une application en plusieurs services est lente et que personne ne sait laquelle. Il lit le format ouvert OpenTelemetry. Il dit quel service attend ; Cloud Profiler dit ensuite quelle fonction du code consomme.",
+    "doc": "https://docs.cloud.google.com/trace/docs/overview"
    },
    {
     "group": "Fiabilité",
@@ -5061,6 +5099,34 @@
     "what": "Froid : rien ne tourne, reprise lente, peu cher. Tiède : une petite copie tourne. Chaud : tout tourne déjà, reprise immédiate, cher.",
     "more": "Froid : on recrée depuis le code et les sauvegardes, en heures. Tiède : une version réduite, qu'il reste à agrandir. Chaud : deux régions actives, presque sans arrêt. L'infrastructure écrite en code rend le secours froid crédible.",
     "doc": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Cloud Profiler",
+    "what": "Montre quelle fonction du code consomme processeur et mémoire. Trace, lui, compare les services entre eux.",
+    "more": "Il tourne en production avec un très faible surcoût. À choisir quand la facture ou la lenteur vient du calcul lui-même. Il compare aussi deux versions, utile après un déploiement qui ralentit tout.",
+    "doc": "https://docs.cloud.google.com/profiler/docs/about-profiler"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Error Reporting",
+    "what": "Regroupe les erreurs identiques et prévient à la première. Une règle d'alerte, elle, surveille une condition que tu as écrite.",
+    "more": "Mille lignes de journal deviennent une seule erreur, avec le nombre de personnes touchées et la date d'apparition. Compare cette date avec ton dernier déploiement : c'est souvent la réponse.",
+    "doc": "https://docs.cloud.google.com/error-reporting/docs"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Agent Ops",
+    "what": "Un programme à installer sur une VM pour ses journaux et ses métriques internes.",
+    "more": "Sans lui, il manque la mémoire vue par le système et les fichiers de journaux de la VM. Installe-le partout avec une règle plutôt qu'à la main. À l'examen, « la mémoire n'apparaît pas dans Monitoring » mène ici.",
+    "doc": "https://docs.cloud.google.com/monitoring/agent/ops-agent"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Managed Service for Prometheus",
+    "what": "Garde tes métriques Prometheus sans gérer de serveur.",
+    "more": "À choisir quand les équipes Kubernetes ont déjà des tableaux et des alertes Prometheus. Les requêtes PromQL restent les mêmes, et les données de plusieurs clusters se lisent ensemble.",
+    "doc": "https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
    }
   ],
   "items": [
@@ -5171,31 +5237,41 @@
   "services": [
    {
     "name": "Cloud Build",
-    "group": "Construire",
+    "groups": [
+     "Cloud Build"
+    ],
     "what": "Compile, teste et fabrique l'image.",
     "doc": "https://docs.cloud.google.com/build/docs/overview"
    },
    {
     "name": "Artifact Registry",
-    "group": "Construire",
+    "groups": [
+     "Artifact Registry"
+    ],
     "what": "Garde les images et les paquets.",
     "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
    },
    {
     "name": "Cloud Deploy",
-    "group": "Livrer",
+    "groups": [
+     "Cloud Deploy"
+    ],
     "what": "Livre d'un environnement au suivant, jusqu'à la production.",
     "doc": "https://docs.cloud.google.com/deploy/docs/overview"
    },
    {
     "name": "Terraform",
-    "group": "Infrastructure en code",
+    "groups": [
+     "Terraform"
+    ],
     "what": "Décrit l'infrastructure dans des fichiers.",
     "doc": "https://docs.cloud.google.com/docs/terraform/terraform-overview"
    },
    {
     "name": "Apigee",
-    "group": "API",
+    "groups": [
+     "Apigee"
+    ],
     "what": "Publie et contrôle tes API pour des partenaires.",
     "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
    }
@@ -5259,158 +5335,158 @@
   ],
   "objects": [
    {
-    "group": "Construire",
+    "group": "Cloud Build",
     "name": "Cloud Build",
     "what": "Construit et teste ton code. Pour livrer d'un environnement au suivant, c'est Cloud Deploy.",
     "more": "Chaque étape est un conteneur, décrit dans un fichier du dépôt. Un déclencheur le lance à chaque changement. Donne-lui un compte de service aux droits réduits : c'est une cible de choix, car il peut écrire en production.",
     "doc": "https://docs.cloud.google.com/build/docs/overview"
    },
    {
-    "group": "Construire",
+    "group": "Cloud Build",
     "name": "Pool privé Cloud Build",
     "what": "Des machines de construction reliées à ton réseau.",
     "more": "À choisir si la construction doit joindre un dépôt interne ou un cluster privé, ou si un périmètre VPC Service Controls l'impose. Les machines partagées par défaut n'ont pas accès à ton réseau.",
     "doc": "https://docs.cloud.google.com/build/docs/private-pools/private-pools-overview"
    },
    {
-    "group": "Construire",
-    "name": "Artifact Registry",
-    "what": "Range tes images et paquets, et cherche leurs failles si tu actives l'analyse. Le dépôt distant y garde, lui, une copie de ceux du public.",
-    "more": "Il remplace Container Registry. Garde les droits par dépôt : développement, production. Une règle de nettoyage efface les vieilles images. Désigne une image par son empreinte, pas par « latest » : une étiquette peut changer de contenu.",
-    "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
-   },
-   {
-    "group": "Construire",
-    "name": "Dépôt distant",
-    "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI. Un dépôt ordinaire contient, lui, tes propres paquets.",
-    "more": "Si la source publique tombe, tes constructions continuent. Tu peux aussi faire analyser les paquets. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
-    "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview"
-   },
-   {
-    "group": "Construire",
+    "group": "Cloud Build",
     "name": "Provenance de construction",
     "what": "Une preuve signée : quelle image, de quel code, par quelle construction.",
     "more": "Elle répond à la question « cette image vient-elle bien de notre chaîne ? ». Binary Authorization peut l'exiger au déploiement. C'est la base d'une chaîne logicielle sûre, au sens de la norme SLSA.",
     "doc": "https://docs.cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance"
    },
    {
-    "group": "Construire",
-    "name": "Cloud Shell",
-    "what": "Un terminal Linux dans le navigateur, avec gcloud déjà prêt et 5 Go pour tes fichiers.",
-    "more": "Utile pour une commande ponctuelle ou un tutoriel, sans rien installer. La session s'arrête après 40 minutes sans activité. Ton dossier personnel reste, mais il est effacé après 120 jours sans visite. Pour le travail quotidien d'une équipe dans ton réseau, prends Cloud Workstations. Pour une construction automatique, prends Cloud Build.",
-    "doc": "https://docs.cloud.google.com/shell/docs/how-cloud-shell-works"
+    "group": "Artifact Registry",
+    "name": "Artifact Registry",
+    "what": "Range tes images et paquets, et cherche leurs failles si tu actives l'analyse. Le dépôt distant y garde, lui, une copie de ceux du public.",
+    "more": "Il remplace Container Registry. Garde les droits par dépôt : développement, production. Une règle de nettoyage efface les vieilles images. Désigne une image par son empreinte, pas par « latest » : une étiquette peut changer de contenu.",
+    "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
    },
    {
-    "group": "Construire",
-    "name": "Émulateur local",
-    "what": "Imite un service comme Pub/Sub sur ton ordinateur, pour tester sans toucher au vrai.",
-    "more": "La commande gcloud le lance, et une variable d'environnement y dirige l'application. Aucun message ne part vers la production. Il sert aux tests rapides du développeur. Il n'imite pas tout : celui de Pub/Sub ne gère pas les droits IAM. Garde donc un dernier test dans un vrai projet, séparé de la production.",
-    "doc": "https://docs.cloud.google.com/pubsub/docs/emulator"
+    "group": "Artifact Registry",
+    "name": "Dépôt distant",
+    "what": "Une copie locale de paquets venus de Docker Hub, npm ou PyPI. Un dépôt ordinaire contient, lui, tes propres paquets.",
+    "more": "Si la source publique tombe, tes constructions continuent. Tu peux aussi faire analyser les paquets. Un dépôt virtuel réunit ensuite tes paquets et ceux-là derrière une seule adresse, avec un ordre de priorité.",
+    "doc": "https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-overview"
    },
    {
-    "group": "Livrer",
+    "group": "Cloud Deploy",
     "name": "Cloud Deploy",
     "what": "Fait passer une version déjà construite d'un environnement au suivant, avec accord et retour. Cloud Build, lui, la construit.",
     "more": "Il sait livrer sur GKE et Cloud Run, demander une approbation, faire un canari et revenir en arrière. Cloud Build construit, Cloud Deploy livre. À l'examen, « promotion entre environnements » et « approbation » mènent ici.",
     "doc": "https://docs.cloud.google.com/deploy/docs/overview"
    },
    {
-    "group": "Livrer",
+    "group": "Cloud Deploy",
     "name": "Déploiement canari",
     "what": "Une petite part du trafic va d'abord vers la nouvelle version. Le drapeau, lui, choisit qui voit une fonction, sans redéployer.",
     "more": "Compare ses erreurs et sa latence avec l'ancienne avant d'élargir. À choisir quand un défaut coûterait cher mais ne se voit qu'avec de vrais utilisateurs. Les deux versions tournent ensemble : elles doivent accepter la même base de données.",
     "doc": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary"
    },
    {
-    "group": "Livrer",
+    "group": "Cloud Deploy",
     "name": "Vérification après livraison",
     "what": "Lance un test juste après la livraison, et marque un échec s'il rate.",
     "more": "Un simple appel à la page de paiement suffit souvent. Couplé à une automatisation, l'échec peut déclencher le retour à la version précédente. Les tests avant livraison restent nécessaires.",
     "doc": "https://docs.cloud.google.com/deploy/docs/verify-deployment"
    },
    {
-    "group": "Livrer",
-    "name": "Drapeau de fonctionnalité",
-    "what": "Livre le code éteint, puis l'allume pour quelques-uns. Le canari, lui, porte sur toute la version, pas une fonction.",
-    "more": "Il sépare la livraison de l'ouverture au public. On coupe une fonction fautive sans redéployer. Retire les vieux drapeaux, sinon le code devient illisible.",
-    "doc": "https://docs.cloud.google.com/app-lifecycle-manager/docs/overview"
-   },
-   {
-    "group": "Livrer",
-    "name": "Migration de base compatible",
-    "what": "Change la base en deux temps, pour que l'ancienne version marche encore.",
-    "more": "Ajoute d'abord la colonne, livre le code qui l'utilise, puis retire l'ancienne plus tard. Sans cela, revenir en arrière devient risqué : il faut aussi défaire la base. C'est le détail oublié de beaucoup de plans de déploiement à l'examen.",
-    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
-   },
-   {
-    "group": "Infrastructure en code",
+    "group": "Terraform",
     "name": "Terraform",
     "what": "Décrit l'infrastructure dans des fichiers, et c'est toi qui le lances et gardes l'état. Infrastructure Manager s'en charge pour toi.",
     "more": "Le plan montre ce qui va changer avant de le faire. Garde l'état dans un bucket Cloud Storage avec versions, jamais dans Git : il contient parfois des secrets. Un état par environnement limite les dégâts d'une erreur.",
     "doc": "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
    },
    {
-    "group": "Infrastructure en code",
-    "name": "Infrastructure Manager",
-    "what": "Exécute ton Terraform dans Google Cloud, et garde l'état et l'historique. Les fichiers restent du Terraform.",
-    "more": "Google lance le plan, l'applique avec un compte de service et garde l'état. À choisir pour ne pas entretenir un serveur Terraform. Il sert l'infrastructure, pas la livraison des applications.",
-    "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
-   },
-   {
-    "group": "Infrastructure en code",
-    "name": "Config Connector",
-    "what": "Crée des ressources Google Cloud depuis Kubernetes, et corrige régulièrement les écarts. Pour une équipe sans Kubernetes, prends Terraform.",
-    "more": "Une base Cloud SQL se déclare comme un pod, et Config Connector corrige régulièrement les écarts. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
-    "doc": "https://docs.cloud.google.com/config-connector/docs/overview"
-   },
-   {
-    "group": "Infrastructure en code",
+    "group": "Terraform",
     "name": "Écart de configuration",
     "what": "La différence entre le code et la réalité, après un geste à la main.",
     "more": "Terraform le montre dans son plan. Retire les droits d'écriture des personnes en production, garde un accès d'urgence tracé, et reporte ensuite le changement dans le code. Sinon, le prochain passage l'efface.",
     "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
    },
    {
-    "group": "Infrastructure en code",
-    "name": "Deployment Manager (arrêté)",
-    "what": "L'ancien outil de Google. Son support s'est arrêté en mars 2026.",
-    "more": "S'il apparaît dans une question, ne le choisis pas pour du neuf. Une entreprise qui l'utilise encore doit convertir ses modèles en Terraform et importer les ressources existantes, sans les recréer.",
-    "doc": "https://docs.cloud.google.com/deployment-manager/docs/deprecations"
-   },
-   {
-    "group": "API",
+    "group": "Apigee",
     "name": "Apigee",
     "what": "La gestion complète d'API : quotas, portail, facturation, transformation. Pour protéger simplement quelques services, API Gateway suffit.",
     "more": "À choisir pour des API ouvertes à des partenaires ou vendues, ou pour mettre une façade moderne devant un système ancien. Il change les formats, garde des réponses en cache et ouvre un portail aux développeurs. Pour quelques API simples, c'est trop d'outil.",
     "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
    },
    {
-    "group": "API",
-    "name": "API Gateway",
-    "what": "Une porte simple et sans serveur devant Cloud Run ou des fonctions. Pour un portail ou la vente d'API, prends Apigee.",
-    "more": "Il vérifie une clé ou un jeton à partir d'un fichier OpenAPI. À choisir pour quelques API internes ou mobiles, sans portail ni facturation. Il sait compter un quota par projet client. Si l'énoncé parle de portail, d'offres, de vente ou de formats à traduire, prends Apigee.",
-    "doc": "https://docs.cloud.google.com/api-gateway/docs/about-api-gateway"
+    "group": "Bonnes pratiques",
+    "name": "Drapeau de fonctionnalité",
+    "what": "Livre le code éteint, puis l'allume pour quelques-uns. Le canari, lui, porte sur toute la version, pas une fonction.",
+    "more": "Il sépare la livraison de l'ouverture au public. On coupe une fonction fautive sans redéployer. Retire les vieux drapeaux, sinon le code devient illisible.",
+    "doc": "https://docs.cloud.google.com/app-lifecycle-manager/docs/overview"
    },
    {
-    "group": "API",
+    "group": "Bonnes pratiques",
+    "name": "Migration de base compatible",
+    "what": "Change la base en deux temps, pour que l'ancienne version marche encore.",
+    "more": "Ajoute d'abord la colonne, livre le code qui l'utilise, puis retire l'ancienne plus tard. Sans cela, revenir en arrière devient risqué : il faut aussi défaire la base. C'est le détail oublié de beaucoup de plans de déploiement à l'examen.",
+    "doc": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change"
+   },
+   {
+    "group": "Bonnes pratiques",
     "name": "Version d'API",
     "what": "Permet de changer une API sans casser ceux qui l'utilisent.",
     "more": "Un ajout ne demande pas de nouvelle version. Un retrait ou un changement de sens, si. Garde l'ancienne un temps annoncé, mesure qui l'appelle encore, puis ferme-la. Une façade Apigee peut traduire l'ancienne vers la nouvelle.",
     "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
    },
    {
-    "group": "Livrer",
+    "group": "Autres services et outils",
+    "name": "Cloud Shell",
+    "what": "Un terminal Linux dans le navigateur, avec gcloud déjà prêt et 5 Go pour tes fichiers.",
+    "more": "Utile pour une commande ponctuelle ou un tutoriel, sans rien installer. La session s'arrête après 40 minutes sans activité. Ton dossier personnel reste, mais il est effacé après 120 jours sans visite. Pour le travail quotidien d'une équipe dans ton réseau, prends Cloud Workstations. Pour une construction automatique, prends Cloud Build.",
+    "doc": "https://docs.cloud.google.com/shell/docs/how-cloud-shell-works"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Émulateur local",
+    "what": "Imite un service comme Pub/Sub sur ton ordinateur, pour tester sans toucher au vrai.",
+    "more": "La commande gcloud le lance, et une variable d'environnement y dirige l'application. Aucun message ne part vers la production. Il sert aux tests rapides du développeur. Il n'imite pas tout : celui de Pub/Sub ne gère pas les droits IAM. Garde donc un dernier test dans un vrai projet, séparé de la production.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/emulator"
+   },
+   {
+    "group": "Autres services et outils",
     "name": "Gemini Cloud Assist",
     "what": "Un assistant qui aide à concevoir, à enquêter et à réduire les coûts.",
     "more": "Il lit journaux et métriques et propose une cause probable pendant un incident. Vérifie toujours sa proposition avant d'agir. Quand tu l'interroges, il ne voit que ce que tes droits permettent.",
     "doc": "https://docs.cloud.google.com/cloud-assist/overview"
    },
    {
-    "group": "Livrer",
+    "group": "Autres services et outils",
     "name": "App Hub",
     "what": "Regroupe des ressources de plusieurs projets en une application.",
     "more": "Il répond à « de quoi est faite cette application, et qui en est responsable ? ». Utile quand les projets suivent les équipes et non les applications, par exemple pour trier un incident.",
     "doc": "https://docs.cloud.google.com/app-hub/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Infrastructure Manager",
+    "what": "Exécute ton Terraform dans Google Cloud, et garde l'état et l'historique. Les fichiers restent du Terraform.",
+    "more": "Google lance le plan, l'applique avec un compte de service et garde l'état. À choisir pour ne pas entretenir un serveur Terraform. Il sert l'infrastructure, pas la livraison des applications.",
+    "doc": "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Config Connector",
+    "what": "Crée des ressources Google Cloud depuis Kubernetes, et corrige régulièrement les écarts. Pour une équipe sans Kubernetes, prends Terraform.",
+    "more": "Une base Cloud SQL se déclare comme un pod, et Config Connector corrige régulièrement les écarts. À choisir pour des équipes qui vivent dans Kubernetes. Pour le reste de l'entreprise, Terraform est plus simple à partager.",
+    "doc": "https://docs.cloud.google.com/config-connector/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Deployment Manager (arrêté)",
+    "what": "L'ancien outil de Google. Son support s'est arrêté en mars 2026.",
+    "more": "S'il apparaît dans une question, ne le choisis pas pour du neuf. Une entreprise qui l'utilise encore doit convertir ses modèles en Terraform et importer les ressources existantes, sans les recréer.",
+    "doc": "https://docs.cloud.google.com/deployment-manager/docs/deprecations"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "API Gateway",
+    "what": "Une porte simple et sans serveur devant Cloud Run ou des fonctions. Pour un portail ou la vente d'API, prends Apigee.",
+    "more": "Il vérifie une clé ou un jeton à partir d'un fichier OpenAPI. À choisir pour quelques API internes ou mobiles, sans portail ni facturation. Il sait compter un quota par projet client. Si l'énoncé parle de portail, d'offres, de vente ou de formats à traduire, prends Apigee.",
+    "doc": "https://docs.cloud.google.com/api-gateway/docs/about-api-gateway"
    }
   ],
   "items": [
@@ -5521,19 +5597,25 @@
   "services": [
    {
     "name": "Migrate to Virtual Machines",
-    "group": "Serveurs",
+    "groups": [
+     "Migrate to Virtual Machines"
+    ],
     "what": "Déplace des serveurs vers Compute Engine.",
     "doc": "https://docs.cloud.google.com/migrate/virtual-machines/docs/5.0"
    },
    {
     "name": "Database Migration Service",
-    "group": "Bases de données",
+    "groups": [
+     "Database Migration Service"
+    ],
     "what": "Déplace une base avec peu d'arrêt.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
    {
     "name": "Storage Transfer Service",
-    "group": "Fichiers et données",
+    "groups": [
+     "Storage Transfer Service"
+    ],
     "what": "Copie les fichiers par le réseau.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    }
@@ -5619,13 +5701,6 @@
    },
    {
     "group": "Préparer",
-    "name": "Migration Center",
-    "what": "Fait l'inventaire de tes serveurs et estime le coût dans Google Cloud.",
-    "more": "Il découvre machines et usage réel, propose des tailles et aide à comparer les coûts. C'est la première réponse quand l'énoncé dit « personne ne sait ce qui tourne ». Complète avec les équipes : un outil ne devine pas l'importance d'une application.",
-    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
-   },
-   {
-    "group": "Préparer",
     "name": "Zone d'accueil",
     "what": "Le socle posé avant la première application.",
     "more": "Dossiers et projets, identités, réseau et lien vers le site, journaux, règles d'organisation, budgets. Écris-le en Terraform. Sauter cette étape fait gagner deux semaines et perdre deux ans.",
@@ -5639,63 +5714,98 @@
     "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
    },
    {
-    "group": "Serveurs",
+    "group": "Préparer",
+    "name": "Coût total (TCO)",
+    "what": "Tout ce que coûte un système, pas seulement les machines.",
+    "more": "Côté site : matériel, salle, énergie, licences, équipe, renouvellement. Côté cloud : usage, réseau sortant, support, formation, migration. Compare sur trois à cinq ans. Copier la taille des serveurs actuels fausse le calcul.",
+    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
+   },
+   {
+    "group": "Migrate to Virtual Machines",
     "name": "Migrate to Virtual Machines",
     "what": "Une VM reste une VM : copie vers Compute Engine pendant qu'elle tourne. Pour en faire un conteneur, prends Migrate to Containers.",
     "more": "Les données se copient en arrière-plan. Tu lances un clone de test dans un réseau isolé, puis tu bascules avec un court arrêt. La source reste là pour revenir en arrière. Adapte la taille de la VM à l'usage réel au passage.",
     "doc": "https://docs.cloud.google.com/migrate/virtual-machines/docs/5.0/discover/architecture"
    },
    {
-    "group": "Serveurs",
-    "name": "Migrate to Containers",
-    "what": "Transforme une VM en conteneur, sans réécrire l'application. Migrate to Virtual Machines, lui, la garde telle quelle.",
-    "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une grosse base très sollicitée ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
-    "doc": "https://docs.cloud.google.com/migrate/containers/docs"
-   },
-   {
-    "group": "Serveurs",
-    "name": "Google Cloud VMware Engine",
-    "what": "Ton environnement VMware sur des machines de Google : mêmes outils, aucune conversion. Les autres outils sortent de VMware.",
-    "more": "Mêmes outils, mêmes VM, mêmes adresses si besoin. À choisir quand il faut quitter un site vite avec des centaines de VM VMware, ou quand l'équipe ne connaît que cela. Plus cher que des VM ajustées : vois-le souvent comme une étape.",
-    "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
-   },
-   {
-    "group": "Serveurs",
-    "name": "Bare Metal Solution",
-    "what": "Des serveurs physiques reliés à Google Cloud, pour un logiciel difficile à mettre sur des VM.",
-    "more": "Le cas classique est une grosse base Oracle, avec sa licence. Google fournit les machines ; toi, tu gères le système et la base. Il n'existe pas dans toutes les régions. Oracle Database@Google Cloud est une autre voie : les services de base d'Oracle tournent sur Exadata dans un centre de Google. Si la base peut changer, vise Cloud SQL ou AlloyDB.",
-    "doc": "https://docs.cloud.google.com/bare-metal/docs/bms-planning"
-   },
-   {
-    "group": "Bases de données",
+    "group": "Database Migration Service",
     "name": "Database Migration Service",
     "what": "Déménage une base MySQL, PostgreSQL, SQL Server ou Oracle vers Cloud SQL ou AlloyDB, puis s'arrête. Datastream, lui, alimente BigQuery en continu.",
     "more": "En continu : copie complète, puis changements, puis bascule courte. En une fois : plus simple, mais avec un arrêt plus long. Entre moteurs différents, comme d'Oracle à PostgreSQL, il aide à convertir le schéma et le code : garde du temps pour tester.",
     "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
    },
    {
-    "group": "Bases de données",
-    "name": "Datastream",
-    "what": "Suit les changements d'une base et les envoie ailleurs, sans fin. Database Migration Service, lui, s'arrête après la bascule.",
-    "more": "Son usage courant : alimenter BigQuery presque en direct depuis une base de production, sans la charger de requêtes. Pour déplacer une base une bonne fois, prends plutôt Database Migration Service.",
-    "doc": "https://docs.cloud.google.com/datastream/docs/overview"
-   },
-   {
-    "group": "Bases de données",
-    "name": "BigQuery Migration Service",
-    "what": "Pour un entrepôt comme Teradata ou Snowflake : traduit le SQL vers BigQuery. Pour une base d'application, prends Database Migration Service.",
-    "more": "Il évalue l'existant, traduit le SQL et aide à vérifier les résultats. Fais tourner les deux entrepôts en parallèle et compare les chiffres avant d'arrêter l'ancien. Migre rapport par rapport, pas table par table.",
-    "doc": "https://docs.cloud.google.com/bigquery/docs/migration-intro"
-   },
-   {
-    "group": "Fichiers et données",
+    "group": "Storage Transfer Service",
     "name": "Storage Transfer Service",
     "what": "De gros volumes de fichiers, par le réseau, sur planning. Pour un petit envoi, gcloud storage suffit ; liaison trop lente : Transfer Appliance.",
     "more": "Depuis Amazon S3 ou Azure : rien à installer. Depuis un site : des agents sur tes machines. Il reprend après une coupure, vérifie les données et sait limiter le débit. Pour quelques gigaoctets, la commande gcloud storage suffit.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
    },
    {
-    "group": "Fichiers et données",
+    "group": "Décider et protéger",
+    "name": "Plan de retour",
+    "what": "Comment revenir à l'ancien système si la bascule échoue.",
+    "more": "Décide avant : qui dit stop, à quelle heure, sur quel signe. Une copie des nouvelles données vers l'ancienne base permet de revenir sans perte. Baisse la durée de cache DNS quelques jours avant, pour que le changement d'adresse soit rapide.",
+    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
+   },
+   {
+    "group": "Décider et protéger",
+    "name": "Licences",
+    "what": "Le droit d'utiliser ton logiciel dans le cloud.",
+    "more": "Certaines licences se comptent par processeur physique : il faut alors des nœuds à locataire unique. D'autres se paient à l'usage avec l'image. Vérifie Windows, SQL Server et Oracle avant de choisir l'architecture, pas après.",
+    "doc": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes"
+   },
+   {
+    "group": "Décider et protéger",
+    "name": "Hybride ou plusieurs clouds",
+    "what": "Garder une partie ailleurs, pour un temps ou pour toujours.",
+    "more": "Bonnes raisons : une loi, une latence en usine, un bail pas fini, une fusion. Mauvaise raison : « au cas où ». Chaque frontière ajoute une facture de réseau, des identités et des pannes. Garde proches les services qui se parlent beaucoup.",
+    "doc": "https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Migration Center",
+    "what": "Fait l'inventaire de tes serveurs et estime le coût dans Google Cloud.",
+    "more": "Il découvre machines et usage réel, propose des tailles et aide à comparer les coûts. C'est la première réponse quand l'énoncé dit « personne ne sait ce qui tourne ». Complète avec les équipes : un outil ne devine pas l'importance d'une application.",
+    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Migrate to Containers",
+    "what": "Transforme une VM en conteneur, sans réécrire l'application. Migrate to Virtual Machines, lui, la garde telle quelle.",
+    "more": "Bon pour une application web classique dont on a le binaire mais plus l'équipe. Mauvais pour une grosse base très sollicitée ou un logiciel lié au noyau. Vérifie d'abord l'aptitude avec l'outil d'évaluation.",
+    "doc": "https://docs.cloud.google.com/migrate/containers/docs"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Google Cloud VMware Engine",
+    "what": "Ton environnement VMware sur des machines de Google : mêmes outils, aucune conversion. Les autres outils sortent de VMware.",
+    "more": "Mêmes outils, mêmes VM, mêmes adresses si besoin. À choisir quand il faut quitter un site vite avec des centaines de VM VMware, ou quand l'équipe ne connaît que cela. Plus cher que des VM ajustées : vois-le souvent comme une étape.",
+    "doc": "https://docs.cloud.google.com/vmware-engine/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Bare Metal Solution",
+    "what": "Des serveurs physiques reliés à Google Cloud, pour un logiciel difficile à mettre sur des VM.",
+    "more": "Le cas classique est une grosse base Oracle, avec sa licence. Google fournit les machines ; toi, tu gères le système et la base. Il n'existe pas dans toutes les régions. Oracle Database@Google Cloud est une autre voie : les services de base d'Oracle tournent sur Exadata dans un centre de Google. Si la base peut changer, vise Cloud SQL ou AlloyDB.",
+    "doc": "https://docs.cloud.google.com/bare-metal/docs/bms-planning"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "Datastream",
+    "what": "Suit les changements d'une base et les envoie ailleurs, sans fin. Database Migration Service, lui, s'arrête après la bascule.",
+    "more": "Son usage courant : alimenter BigQuery presque en direct depuis une base de production, sans la charger de requêtes. Pour déplacer une base une bonne fois, prends plutôt Database Migration Service.",
+    "doc": "https://docs.cloud.google.com/datastream/docs/overview"
+   },
+   {
+    "group": "Autres services et outils",
+    "name": "BigQuery Migration Service",
+    "what": "Pour un entrepôt comme Teradata ou Snowflake : traduit le SQL vers BigQuery. Pour une base d'application, prends Database Migration Service.",
+    "more": "Il évalue l'existant, traduit le SQL et aide à vérifier les résultats. Fais tourner les deux entrepôts en parallèle et compare les chiffres avant d'arrêter l'ancien. Migre rapport par rapport, pas table par table.",
+    "doc": "https://docs.cloud.google.com/bigquery/docs/migration-intro"
+   },
+   {
+    "group": "Autres services et outils",
     "name": "Transfer Appliance",
     "customer_side": true,
     "what": "Un boîtier que tu remplis et renvoies, quand la liaison est trop lente. Sinon, Storage Transfer Service passe par le réseau.",
@@ -5703,53 +5813,25 @@
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
    },
    {
-    "group": "Fichiers et données",
+    "group": "Autres services et outils",
     "name": "Outil gcloud storage",
     "what": "Une commande pour un petit envoi vers un bucket. Pour de gros volumes, avec planning et reprise, prends Storage Transfer Service.",
     "more": "Elle envoie plusieurs morceaux en parallèle. Bon choix sous un téraoctet, ou dans un script. Pour une copie qui dure des jours, un service géré reprend mieux après une coupure.",
     "doc": "https://docs.cloud.google.com/storage-transfer/docs/transfer-options"
    },
    {
-    "group": "Fichiers et données",
+    "group": "Autres services et outils",
     "name": "Mainframe Connector",
     "what": "Copie les données d'un mainframe IBM vers Cloud Storage et BigQuery.",
     "more": "Souvent une bonne première étape : les gros rapports se calculent dans BigQuery, et le mainframe a moins de travail. Les tâches partent toujours des scripts JCL habituels. Pour le code lui-même, Mainframe Assessment Tool l'analyse et aide à préparer la migration. Avance par étapes, sans tout réécrire d'un coup.",
     "doc": "https://docs.cloud.google.com/mainframe-connector/docs/overview"
    },
    {
-    "group": "Protéger",
+    "group": "Autres services et outils",
     "name": "Backup and DR Service",
     "what": "Sauvegarde VM et bases depuis un seul endroit, dans un coffre inaltérable.",
     "more": "Le coffre refuse l'effacement avant la date prévue, même à un administrateur : c'est la défense contre un rançongiciel. Il couvre aussi les bases installées sur une VM, avec une sauvegarde cohérente.",
     "doc": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-dr"
-   },
-   {
-    "group": "Protéger",
-    "name": "Plan de retour",
-    "what": "Comment revenir à l'ancien système si la bascule échoue.",
-    "more": "Décide avant : qui dit stop, à quelle heure, sur quel signe. Une copie des nouvelles données vers l'ancienne base permet de revenir sans perte. Baisse la durée de cache DNS quelques jours avant, pour que le changement d'adresse soit rapide.",
-    "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started"
-   },
-   {
-    "group": "Protéger",
-    "name": "Licences",
-    "what": "Le droit d'utiliser ton logiciel dans le cloud.",
-    "more": "Certaines licences se comptent par processeur physique : il faut alors des nœuds à locataire unique. D'autres se paient à l'usage avec l'image. Vérifie Windows, SQL Server et Oracle avant de choisir l'architecture, pas après.",
-    "doc": "https://docs.cloud.google.com/compute/docs/nodes/sole-tenant-nodes"
-   },
-   {
-    "group": "Protéger",
-    "name": "Hybride ou plusieurs clouds",
-    "what": "Garder une partie ailleurs, pour un temps ou pour toujours.",
-    "more": "Bonnes raisons : une loi, une latence en usine, un bail pas fini, une fusion. Mauvaise raison : « au cas où ». Chaque frontière ajoute une facture de réseau, des identités et des pannes. Garde proches les services qui se parlent beaucoup.",
-    "doc": "https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns"
-   },
-   {
-    "group": "Préparer",
-    "name": "Coût total (TCO)",
-    "what": "Tout ce que coûte un système, pas seulement les machines.",
-    "more": "Côté site : matériel, salle, énergie, licences, équipe, renouvellement. Côté cloud : usage, réseau sortant, support, formation, migration. Compare sur trois à cinq ans. Copier la taille des serveurs actuels fausse le calcul.",
-    "doc": "https://docs.cloud.google.com/migration-center/docs/migration-center-overview"
    }
   ],
   "items": [

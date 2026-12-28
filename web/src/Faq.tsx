@@ -192,12 +192,12 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
     open(to)
     top.current?.focus({ preventScroll: true })
   }
-  /** D'un service du haut de la page à la famille qui en parle. */
-  function show(group: string) {
+  /** D'un service du haut de la page à ses concepts. */
+  function show(service: string) {
     flushSync(() => open('comprendre'))
-    const family = [...page.current!.querySelectorAll<HTMLElement>('.family')].find((f) => f.dataset.name === group)
-    family?.focus({ preventScroll: true })
-    family?.scrollIntoView()
+    const section = [...page.current!.querySelectorAll<HTMLElement>('.service')].find((f) => f.dataset.name === service)
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView()
   }
   // Glisser à gauche ou à droite passe d'une étape à l'autre, comme les boutons du haut.
   const pull = (x: number) => page.current!.style.setProperty('--drag', `${x}px`)
@@ -217,7 +217,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       <p className="intro">{faq.services.length ? opening(faq.intro) : faq.intro}</p>
       {faq.services.length > 0 && (
         <ul className="tile list services">
-          {faq.services.map((s) => <li key={s.name}><button onClick={() => show(s.group)}><strong>{s.name}</strong><span>{s.what}</span></button></li>)}
+          {faq.services.map((s) => <li key={s.name}><button onClick={() => show(s.name)}><strong>{s.name}</strong><span>{s.what}</span></button></li>)}
         </ul>
       )}
       <Check of={faq.check} />
@@ -226,16 +226,17 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
           {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => open(p)}>{PARTS[p].name}</button>)}
         </div>
       </div>
-      <p className="lead" ref={start}>{goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
+      <p className="lead" ref={start}>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}
-      {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (
-        <section key={group} className="family" data-name={group} tabIndex={-1}>
-          <h3>{group}</h3>
-          <Objects topic={topic} objects={faq.objects.filter((o) => o.group === group)} />
+      {part === 'comprendre' && (faq.services.length ? chapters(faq).map(({ name, what, groups }) => (
+        <section key={name} className="service" data-name={name} tabIndex={-1}>
+          <h2>{name}</h2>
+          {what && <p>{what}</p>}
+          {groups.map((g) => <Family key={g} topic={topic} name={groups.length > 1 && g} objects={faq.objects.filter((o) => o.group === g)} />)}
         </section>
-      ))}
+      )) : groupsOf(faq).map((g) => <Family key={g} topic={topic} name={g} objects={faq.objects.filter((o) => o.group === g)} />))}
       {part === 'assembler' && <Flows topic={topic} architectures={faq.architectures} />}
       {part === 'retenir' && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
@@ -287,6 +288,26 @@ function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq'
     <dl className="tile numbers">
       {numbers.map((n) => <div key={n.value + n.what}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><WantMore topic={topic} label={n.what} /></dd></div>)}
     </dl>
+  )
+}
+
+const groupsOf = (faq: TopicDetail['faq']) => [...new Set(faq.objects.map((o) => o.group))]
+
+/** Un chapitre par service, avec ses seules familles. Une famille sans service a son propre chapitre. */
+function chapters(faq: TopicDetail['faq']): { name: string; what?: string; groups: string[] }[] {
+  return groupsOf(faq).flatMap((g) => {
+    const service = faq.services.find((s) => s.groups.includes(g))
+    if (!service) return [{ name: g, groups: [g] }]
+    return service.groups[0] === g ? [service] : []
+  })
+}
+
+function Family({ topic, name, objects }: { topic: string; name: string | false; objects: TopicDetail['faq']['objects'] }) {
+  return (
+    <div className="family">
+      {name && <h3>{name}</h3>}
+      <Objects topic={topic} objects={objects} />
+    </div>
   )
 }
 

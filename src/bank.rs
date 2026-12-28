@@ -160,8 +160,8 @@ pub struct Faq {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct FaqService {
     pub name: String,
-    /// La famille d'objets qui en parle.
-    pub group: String,
+    /// Ses familles d'objets, dans l'ordre de lecture. Aucune ne parle d'un autre service.
+    pub groups: Vec<String>,
     pub what: String,
     pub doc: String,
 }
@@ -486,7 +486,17 @@ mod tests {
             for s in &faq.services {
                 assert!((15..=72).contains(&s.what.chars().count()), "{} : {}", t.id, s.name);
                 assert!(s.doc.starts_with(t.cert().docs()), "{} : {}", t.id, s.name);
-                assert!(faq.objects.iter().any(|o| o.group == s.group), "{} : {} sans famille", t.id, s.name);
+                assert!(!s.groups.is_empty(), "{} : {} sans famille", t.id, s.name);
+                assert!(s.groups.iter().all(|g| faq.objects.iter().any(|o| o.group == *g)), "{} : {} sans objet", t.id, s.name);
+            }
+            if !faq.services.is_empty() {
+                // Une famille appartient à un seul service, et la page suit l'ordre du guide.
+                let owned: Vec<_> = faq.services.iter().flat_map(|s| &s.groups).collect();
+                let mut read: Vec<_> = faq.objects.iter().map(|o| &o.group).collect();
+                read.dedup();
+                assert_eq!(read.iter().collect::<HashSet<_>>().len(), read.len(), "{} : famille coupée en deux", t.id);
+                read.retain(|g| owned.contains(g));
+                assert_eq!(read, owned, "{} : familles et services", t.id);
             }
             for part in [Part::Choisir, Part::Assembler, Part::Retenir] {
                 assert!(faq.items.iter().any(|i| i.part == part), "{} : rien pour {part:?}", t.id);
