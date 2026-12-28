@@ -41,7 +41,7 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 | `.wash` | Bande de couleur en haut d'une page, pêche pour AWS, bleue pour Google Cloud ; en thème sombre, bleu nuit pour les deux, jamais marron ; `useWash` la prolonge dans la barre du navigateur |
 | `Ring.tsx` | `Maru` (grand cercle), `Ring` (petit cercle), les mots qui vont avec la part acquise |
 | `Day.tsx` | Le cercle du jour : ses mots, les sept derniers jours, la tuile du bilan |
-| `.services` | En tête d'une FAQ qui réunit plusieurs services : une ligne par service, qui mène à son chapitre. Un chapitre (`.service`) ne contient que les concepts de son service ; les services sans chapitre sont réunis à la fin, une fiche chacun. L'introduction se réduit alors à sa première phrase |
+| `.services` | En tête d'une FAQ qui réunit plusieurs services : une ligne par service, qui mène à son chapitre. Un chapitre (`.service`) ne contient que les concepts de son service ; les services sans chapitre sont réunis à la fin, une fiche chacun. Les chiffres de « Retenir » suivent le même rangement. L'introduction se réduit alors à sa première phrase |
 | `ui.tsx` | `Head`, `Meter`, `Scale`, `LinkRow` |
 
 ## Écrans

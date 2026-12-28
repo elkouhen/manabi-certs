@@ -240,7 +240,12 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       {part === 'assembler' && <Flows topic={topic} architectures={faq.architectures} />}
       {part === 'retenir' && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
-        <Numbers topic={topic} numbers={faq.numbers} />
+        {figures(faq).map(({ name, numbers }) => (
+          <div key={name ?? ''} className="family">
+            {name && <h3>{name}</h3>}
+            <Numbers topic={topic} numbers={numbers} />
+          </div>
+        ))}
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
       {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
@@ -300,6 +305,14 @@ function chapters(faq: TopicDetail['faq']): { name: string; what?: string; group
     if (!service) return [{ name: g, groups: [g] }]
     return service.groups[0] === g ? [service] : []
   })
+}
+
+/** Les chiffres service par service. Ceux qui valent pour plusieurs viennent après ; sans aucun service nommé, une seule liste. */
+function figures({ services, numbers }: TopicDetail['faq']) {
+  const of = (service?: string) => numbers.filter((n) => n.service === service)
+  const named = services.map((s) => ({ name: s.name as string | undefined, numbers: of(s.name) }))
+  const general = { name: numbers.some((n) => n.service) ? t('En général', 'In general') : undefined, numbers: of() }
+  return [...named, general].filter((f) => f.numbers.length)
 }
 
 function Family({ topic, name, objects }: { topic: string; name: string | false; objects: TopicDetail['faq']['objects'] }) {

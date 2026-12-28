@@ -184,6 +184,9 @@ pub struct FaqArchitecture {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct FaqNumber {
+    /// Le service concerné, si le sujet en réunit plusieurs. Absent : le chiffre vaut pour plusieurs, ou pour aucun.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
     pub value: String,
     pub what: String,
 }
@@ -497,6 +500,12 @@ mod tests {
                 assert_eq!(read.iter().collect::<HashSet<_>>().len(), read.len(), "{} : famille coupée en deux", t.id);
                 read.retain(|g| owned.contains(g));
                 assert_eq!(read, owned, "{} : familles et services", t.id);
+                // Les chiffres suivent le même ordre ; ceux sans service ferment la liste.
+                let rank = |n: &FaqNumber| match &n.service {
+                    Some(s) => faq.services.iter().position(|x| x.name == *s).unwrap_or_else(|| panic!("{} : {s} inconnu", t.id)),
+                    None => usize::MAX,
+                };
+                assert!(faq.numbers.is_sorted_by_key(rank), "{} : chiffres en désordre", t.id);
             }
             for part in [Part::Choisir, Part::Assembler, Part::Retenir] {
                 assert!(faq.items.iter().any(|i| i.part == part), "{} : rien pour {part:?}", t.id);

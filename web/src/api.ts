@@ -68,7 +68,7 @@ export type TopicDetail = {
   name: string
   marked: boolean
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { intro: string; services: { name: string; groups: string[]; what: string; check: Checked }[]; doc: string; check: Checked; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string; check: Checked }[]; numbers: { value: string; what: string; check: Checked }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true; check: Checked }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string; check: Checked }[] }
+  faq: { intro: string; services: { name: string; groups: string[]; what: string; check: Checked }[]; doc: string; check: Checked; aws_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string; check: Checked }[]; numbers: { service?: string; value: string; what: string; check: Checked }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true; check: Checked }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string; check: Checked }[] }
 }
 export type ExamSummary = {
   id: string
