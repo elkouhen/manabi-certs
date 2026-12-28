@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { LEVELS, Ring } from './Ring'
+import { LEVELS, Maru, Ring } from './Ring'
 import { Compact } from './ui'
 import { percent, t } from './lang'
 
@@ -29,7 +29,18 @@ export function About({ signedIn }: { signedIn: boolean }) {
       <Compact title={t("À propos de Manabi", 'About Manabi')} back={back} under={heading} />
       <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>
       <h1 ref={heading}>{t("À propos de Manabi", 'About Manabi')}</h1>
-      <p className="intro">{t("Manabi veut dire « apprentissage » en japonais. L'application prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Manabi means “learning” in Japanese. The app prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
+      <p className="intro">{t("Manabi prépare à deux certifications, AWS Solutions Architect Professional (SAP-C03) et Google Cloud Professional Cloud Architect (PCA), par petites sessions, sur téléphone ou sur ordinateur. C'est gratuit.", 'Manabi prepares you for two certifications, AWS Solutions Architect Professional (SAP-C03) and Google Cloud Professional Cloud Architect (PCA), in short sessions, on your phone or computer. It is free.')}</p>
+      <section>
+        <h2>{t('Pourquoi « Manabi » ?', 'Why “Manabi”?')}</h2>
+        <div className="tile naming">
+          <Maru value={100}><span lang="ja" aria-hidden="true">学び</span></Maru>
+          <div>
+            <p>{t('En japonais, manabi veut dire « apprentissage ». Le mot vient du verbe manabu, apprendre.', 'In Japanese, manabi means “learning”. The word comes from the verb manabu, to learn.')}</p>
+            <p>{t("Le rond vient aussi du Japon : à l'école, le professeur entoure d'un cercle une bonne réponse. Ici, tes cercles se ferment à mesure que tu apprends.", 'The circle also comes from Japan: at school, teachers circle a right answer. Here, your circles close as you learn.')}</p>
+            <p>{t('Chaque jour, dix questions suffisent pour fermer celui de l’accueil.', 'Each day, ten questions are enough to close the one on the home page.')}</p>
+          </div>
+        </div>
+      </section>
       <section>
         <h2>{t('Comment ça marche', 'How it works')}</h2>
         <ol className="tile list method">

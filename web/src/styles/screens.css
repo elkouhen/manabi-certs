@@ -54,6 +54,9 @@
 .outlook { text-align: left; }
 .outlook > span:first-of-type { font-weight: 500; }
 .outlook b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Petit écran : le niveau passe sous le nom du domaine */
+@media (max-width: 23rem) { .outlook { grid-template-columns: 1.75rem minmax(0, 1fr) 3.5rem; row-gap: 0; padding-block: var(--s2); } .outlook .soft { grid-area: 2 / 2; } .outlook > :first-child, .outlook b { grid-row: 1 / 3; } .outlook b { grid-column: 3; } }
+.home > .about { grid-column: 1 / -1; }
 li + li > .outlook { border-top: 1px solid var(--line); }
 ul:has(> li > .outlook) { margin-block: calc(-1 * var(--s2)); }
 /* Services que l'élève veut retravailler */
@@ -256,6 +259,10 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .keep li { padding-block: var(--s3); }
 
 /* À propos */
+.naming { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.naming .maru span { font-size: var(--t-xl); font-weight: 600; }
+.naming > div { display: grid; gap: var(--s3); }
+@media (max-width: 23rem) { .naming { grid-template-columns: minmax(0, 1fr); } .naming .maru { width: 6rem; } }
 .method { counter-reset: step; }
 .method li { counter-increment: step; position: relative; display: grid; gap: var(--s1); padding: var(--s4) 0 var(--s4) 2.5rem; }
 .method li::before { content: counter(step); position: absolute; left: 0; top: var(--s4); width: 1.75rem; color: var(--soft); font-size: var(--t-xl); line-height: 1.1; font-weight: 600; }

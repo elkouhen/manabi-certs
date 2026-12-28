@@ -100,6 +100,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
           </section>
         </div>
       </div>
+      <a className="link about" href="#/apropos">{t('À propos de Manabi', 'About Manabi')}</a>
     </main>
   )
 }
