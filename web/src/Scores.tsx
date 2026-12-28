@@ -19,6 +19,7 @@ function texts({ faq }: Entry): Text[] {
     { label: t('Introduction', 'Introduction'), check: faq.check },
     ...faq.objects.map((o) => ({ label: o.name, check: o.check })),
     ...faq.items.map((i) => ({ label: i.q, check: i.check })),
+    ...faq.services.map((s) => ({ label: `${s.name} : ${s.what}`, check: s.check })),
     ...faq.numbers.map((n) => ({ label: `${n.value} : ${n.what}`, check: n.check })),
     ...faq.architectures.map((a) => ({ label: a.name, check: a.check })),
   ]

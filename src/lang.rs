@@ -79,6 +79,7 @@ mod tests {
         }
         for f in FAQ.values() {
             all.push(&f.intro);
+            all.extend(f.services.iter().map(|s| s.what.as_str()));
             all.extend(f.architectures.iter().flat_map(|a| [a.name.as_str(), &a.what]));
             all.extend(f.numbers.iter().map(|n| n.what.as_str()));
             all.extend(f.objects.iter().map(|o| o.what.as_str()));
@@ -95,6 +96,7 @@ mod tests {
         for f in FAQ.values() {
             all.extend(f.architectures.iter().flat_map(|a| a.flow.iter().map(String::as_str)));
             all.extend(f.numbers.iter().map(|n| n.value.as_str()));
+            all.extend(f.services.iter().map(|s| s.name.as_str()));
             all.extend(f.objects.iter().flat_map(|o| [o.group.as_str(), &o.name]));
         }
         all

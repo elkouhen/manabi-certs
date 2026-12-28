@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
 import { Check } from './Check'
@@ -114,7 +115,7 @@ export function Faq() {
 function ServiceRow({ entry: e }: { entry: Entry }) {
   return (
     <li>
-      <LinkRow to={`faq/${e.id}`} title={e.name} note={`${e.faq.intro.split('. ')[0]!.replace(/\.$/, '')}.`} />
+      <LinkRow to={`faq/${e.id}`} title={e.name} note={opening(e.faq.intro)} />
     </li>
   )
 }
@@ -154,6 +155,9 @@ export function FaqTopic({ id }: { id: string }) {
   )
 }
 
+/** La première phrase d'une introduction. */
+const opening = (intro: string) => `${intro.split('. ')[0]!.replace(/\.$/, '')}.`
+
 const PARTS = {
   comprendre: { name: t('Comprendre', 'Understand'), goal: t('Le vocabulaire, une famille à la fois.', 'The vocabulary, one family at a time.'), questions: t('À quoi ça sert', 'What it is for') },
   choisir: { name: t('Choisir', 'Choose'), goal: t("Trancher entre deux solutions proches : c'est le cœur de l'examen.", 'Deciding between two similar solutions: this is the heart of the exam.'), questions: null },
@@ -188,6 +192,13 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
     open(to)
     top.current?.focus({ preventScroll: true })
   }
+  /** D'un service du haut de la page à la famille qui en parle. */
+  function show(group: string) {
+    flushSync(() => open('comprendre'))
+    const family = [...page.current!.querySelectorAll<HTMLElement>('.family')].find((f) => f.dataset.name === group)
+    family?.focus({ preventScroll: true })
+    family?.scrollIntoView()
+  }
   // Glisser à gauche ou à droite passe d'une étape à l'autre, comme les boutons du haut.
   const pull = (x: number) => page.current!.style.setProperty('--drag', `${x}px`)
   useDrag(page, {
@@ -203,7 +214,12 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   })
   return (
     <>
-      <p className="intro">{faq.intro}</p>
+      <p className="intro">{faq.services.length ? opening(faq.intro) : faq.intro}</p>
+      {faq.services.length > 0 && (
+        <ul className="tile list services">
+          {faq.services.map((s) => <li key={s.name}><button onClick={() => show(s.group)}><strong>{s.name}</strong><span>{s.what}</span></button></li>)}
+        </ul>
+      )}
       <Check of={faq.check} />
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
@@ -215,7 +231,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}
       {part === 'comprendre' && [...new Set(faq.objects.map((o) => o.group))].map((group) => (
-        <section key={group} className="family">
+        <section key={group} className="family" data-name={group} tabIndex={-1}>
           <h3>{group}</h3>
           <Objects topic={topic} objects={faq.objects.filter((o) => o.group === group)} />
         </section>

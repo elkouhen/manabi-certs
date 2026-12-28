@@ -1,5 +1,38 @@
 {
   "iam": {
+    "intro": "Qui a le droit de faire quoi. IAM accorde les droits, Identity Center connecte les employés et Cognito les clients de tes applications.",
+    "services": [
+      {
+        "name": "IAM",
+        "group": "Identités",
+        "what": "Dit qui peut faire quoi dans un compte AWS.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+      },
+      {
+        "name": "IAM Identity Center",
+        "group": "Accès des employés",
+        "what": "Connecte tes employés à tous les comptes et applications AWS.",
+        "doc": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "name": "Cognito",
+        "group": "Accès des clients et des applications",
+        "what": "Connecte les utilisateurs de ton application web ou mobile.",
+        "doc": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html"
+      },
+      {
+        "name": "IAM Access Analyzer",
+        "group": "Analyse",
+        "what": "Trouve les ressources partagées avec l'extérieur et les droits en trop.",
+        "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
+      },
+      {
+        "name": "WorkSpaces",
+        "group": "Postes de travail",
+        "what": "Donne un bureau Windows ou Linux dans le cloud.",
+        "doc": "https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
     "aws_faqs": [
       {
@@ -496,11 +529,36 @@
         "what": "Le pipeline échange son jeton contre un accès temporaire. Limite la trust policy au dépôt et à la branche.",
         "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
       }
-    ],
-    "intro": "Qui a le droit de faire quoi. IAM accorde les droits, Identity Center connecte les employés et Cognito les clients de tes applications."
+    ]
   },
   "organizations": {
     "intro": "Gérer beaucoup de comptes comme un seul ensemble. Organizations les range et fixe des limites, Control Tower les crée déjà conformes.",
+    "services": [
+      {
+        "name": "Organizations",
+        "group": "Structure",
+        "what": "Regroupe tes comptes AWS et leur fixe des limites communes.",
+        "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+      },
+      {
+        "name": "Control Tower",
+        "group": "Control Tower",
+        "what": "Crée des comptes déjà conformes à tes règles.",
+        "doc": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html"
+      },
+      {
+        "name": "Resource Access Manager",
+        "group": "Partage et self-service",
+        "what": "Partage une ressource, comme un sous-réseau, entre comptes.",
+        "doc": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
+      },
+      {
+        "name": "Service Catalog",
+        "group": "Partage et self-service",
+        "what": "Propose aux équipes des produits déjà approuvés.",
+        "doc": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html",
     "aws_faqs": [
       {
@@ -932,6 +990,27 @@
     ]
   },
   "vpc": {
+    "intro": "Ton réseau privé dans AWS. Tu choisis les adresses, ce qui touche Internet et ce qui reste isolé. PrivateLink relie un service sans l'exposer.",
+    "services": [
+      {
+        "name": "VPC",
+        "group": "Bases du réseau",
+        "what": "Ton réseau isolé dans AWS, avec ses adresses et ses routes.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+      },
+      {
+        "name": "Network Firewall",
+        "group": "Filtrage et inspection",
+        "what": "Inspecte et filtre le trafic de tout un VPC.",
+        "doc": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
+      },
+      {
+        "name": "PrivateLink",
+        "group": "Accès privés",
+        "what": "Donne accès à un service sans passer par Internet.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
     "aws_faqs": [
       {
@@ -1428,10 +1507,24 @@
         "what": "Le client n'atteint que ce service, pas tout le réseau. Fonctionne même si les plages d'adresses se chevauchent.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html"
       }
-    ],
-    "intro": "Ton réseau privé dans AWS. Tu choisis les adresses, ce qui touche Internet et ce qui reste isolé. PrivateLink relie un service sans l'exposer."
+    ]
   },
   "ec2": {
+    "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne.",
+    "services": [
+      {
+        "name": "EC2",
+        "group": "Lancer et configurer",
+        "what": "Des serveurs virtuels, avec la taille et le système de ton choix.",
+        "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+      },
+      {
+        "name": "EC2 Auto Scaling",
+        "group": "Auto Scaling",
+        "what": "Ajoute, retire et remplace des serveurs selon le besoin.",
+        "doc": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
     "aws_faqs": [
       {
@@ -1955,8 +2048,7 @@
         "what": "L'image est construite et testée automatiquement, puis les instances sont remplacées peu à peu, sans correctif à la main.",
         "doc": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
       }
-    ],
-    "intro": "Des serveurs virtuels que tu choisis et règles. Auto Scaling en ajuste le nombre et remplace ceux qui tombent en panne."
+    ]
   },
   "s3": {
     "doc": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
@@ -2457,6 +2549,20 @@
   },
   "elb": {
     "intro": "Une seule porte d'entrée devant plusieurs serveurs. Un load balancer répartit le trafic, API Gateway gère en plus les clés, les limites et l'authentification.",
+    "services": [
+      {
+        "name": "Elastic Load Balancing",
+        "group": "Types de load balancers",
+        "what": "Répartit le trafic entre plusieurs serveurs en bonne santé.",
+        "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      },
+      {
+        "name": "API Gateway",
+        "group": "API Gateway",
+        "what": "Publie tes API, avec clés, limites et authentification.",
+        "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
     "aws_faqs": [
       {
@@ -2911,6 +3017,20 @@
   },
   "dns": {
     "intro": "Diriger chaque utilisateur vers le bon endroit. Route 53 agit par le nom, Global Accelerator par des adresses fixes sur le réseau AWS.",
+    "services": [
+      {
+        "name": "Route 53",
+        "group": "Zones et enregistrements",
+        "what": "Traduit un nom de site en adresse et choisit la bonne réponse.",
+        "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+      },
+      {
+        "name": "Global Accelerator",
+        "group": "Global Accelerator",
+        "what": "Donne deux adresses fixes et fait passer le trafic par le réseau AWS.",
+        "doc": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
     "aws_faqs": [
       {
@@ -3327,6 +3447,27 @@
     ]
   },
   "cloudfront": {
+    "intro": "Servir le contenu près des utilisateurs et arrêter les attaques avant ton application. CloudFront met en cache, WAF filtre, Shield absorbe.",
+    "services": [
+      {
+        "name": "CloudFront",
+        "group": "Distribution et cache",
+        "what": "Garde une copie du contenu près des utilisateurs.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+      },
+      {
+        "name": "WAF",
+        "group": "WAF et Shield",
+        "what": "Filtre les requêtes web dangereuses.",
+        "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html"
+      },
+      {
+        "name": "Shield",
+        "group": "WAF et Shield",
+        "what": "Protège des attaques DDoS, qui noient un site sous le trafic.",
+        "doc": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
     "aws_faqs": [
       {
@@ -3802,10 +3943,30 @@
         "what": "Si l'origine principale renvoie une erreur choisie, CloudFront demande à la seconde. Seulement pour GET, HEAD et OPTIONS.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
       }
-    ],
-    "intro": "Servir le contenu près des utilisateurs et arrêter les attaques avant ton application. CloudFront met en cache, WAF filtre, Shield absorbe."
+    ]
   },
   "transit-gateway": {
+    "intro": "Un carrefour qui relie des VPC et des sites, au lieu d'un lien par paire. Ses tables de routage décident qui parle à qui.",
+    "services": [
+      {
+        "name": "Transit Gateway",
+        "group": "Transit Gateway",
+        "what": "Relie des VPC et des sites par un point central.",
+        "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+      },
+      {
+        "name": "Cloud WAN",
+        "group": "Network Manager et Cloud WAN",
+        "what": "Construit un réseau mondial décrit par une seule politique.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
+      },
+      {
+        "name": "Network Manager",
+        "group": "Network Manager et Cloud WAN",
+        "what": "Montre et surveille tout ton réseau au même endroit.",
+        "doc": "https://docs.aws.amazon.com/network-manager/latest/tgwnm/what-are-global-networks.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
     "aws_faqs": [
       {
@@ -4290,11 +4451,36 @@
         "what": "Le trafic reste sur le réseau AWS. Les routes de ce peering sont statiques : il faut les ajouter des deux côtés.",
         "doc": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
       }
-    ],
-    "intro": "Un carrefour qui relie des VPC et des sites, au lieu d'un lien par paire. Ses tables de routage décident qui parle à qui."
+    ]
   },
   "hybride": {
     "intro": "Relier ton centre de données à AWS, ou faire venir AWS chez toi. Tout se joue entre débit, délai, résilience et chiffrement.",
+    "services": [
+      {
+        "name": "Direct Connect",
+        "group": "Direct Connect : la liaison",
+        "what": "Une liaison physique privée entre ton site et AWS.",
+        "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+      },
+      {
+        "name": "Site-to-Site VPN",
+        "group": "VPN",
+        "what": "Un tunnel chiffré entre ton site et AWS.",
+        "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"
+      },
+      {
+        "name": "Client VPN",
+        "group": "VPN",
+        "what": "Connecte un employé à ton réseau, depuis son ordinateur.",
+        "doc": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html"
+      },
+      {
+        "name": "Outposts",
+        "group": "AWS chez toi ou près de toi",
+        "what": "Installe du matériel AWS dans tes propres locaux.",
+        "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
     "aws_faqs": [
       {
@@ -4759,6 +4945,44 @@
   },
   "stockage": {
     "intro": "Un disque pour une instance (EBS), un dossier partagé (EFS, FSx), et les outils pour déplacer les fichiers.",
+    "services": [
+      {
+        "name": "EBS",
+        "group": "EBS",
+        "what": "Un disque attaché à un serveur.",
+        "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+      },
+      {
+        "name": "EFS",
+        "group": "EFS",
+        "what": "Un dossier partagé entre plusieurs serveurs Linux.",
+        "doc": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      },
+      {
+        "name": "FSx",
+        "group": "FSx",
+        "what": "Des systèmes de fichiers connus, comme Windows ou Lustre.",
+        "doc": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
+      },
+      {
+        "name": "DataSync",
+        "group": "Transferts et passerelles",
+        "what": "Copie de gros volumes de fichiers vers AWS, par le réseau.",
+        "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      },
+      {
+        "name": "Storage Gateway",
+        "group": "Transferts et passerelles",
+        "what": "Donne à tes serveurs sur site un stockage gardé dans AWS.",
+        "doc": "https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html"
+      },
+      {
+        "name": "Transfer Family",
+        "group": "Transferts et passerelles",
+        "what": "Reçoit des fichiers par SFTP ou FTPS et les range dans S3 ou EFS.",
+        "doc": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
     "aws_faqs": [
       {
@@ -5193,6 +5417,27 @@
     ]
   },
   "rds": {
+    "intro": "Des bases SQL gérées par AWS. Multi-AZ protège d'une panne, les réplicas servent les lectures, Aurora pousse les deux plus loin.",
+    "services": [
+      {
+        "name": "RDS",
+        "group": "Instance et configuration",
+        "what": "Gère une base SQL classique : MySQL, PostgreSQL, Oracle…",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+      },
+      {
+        "name": "Aurora",
+        "group": "Aurora",
+        "what": "La base d'AWS compatible MySQL et PostgreSQL, plus rapide.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
+      },
+      {
+        "name": "RDS Proxy",
+        "group": "Connexion et exploitation",
+        "what": "Partage les connexions pour ne pas saturer la base.",
+        "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html",
     "aws_faqs": [
       {
@@ -5645,11 +5890,30 @@
         "what": "La copie passe par le stockage, avec en général moins d'une seconde de retard. La Région B sert aussi les lectures locales.",
         "doc": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
       }
-    ],
-    "intro": "Des bases SQL gérées par AWS. Multi-AZ protège d'une panne, les réplicas servent les lectures, Aurora pousse les deux plus loin."
+    ]
   },
   "dynamodb": {
     "intro": "Des bases rapides pour des accès connus d'avance. DynamoDB s'organise autour de sa clé, et un cache réduit encore l'attente.",
+    "services": [
+      {
+        "name": "DynamoDB",
+        "group": "Clés et index",
+        "what": "Une base clé-valeur sans serveur, rapide à toute taille.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      },
+      {
+        "name": "DAX",
+        "group": "Caches et autres bases",
+        "what": "Un cache fait pour DynamoDB.",
+        "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+      },
+      {
+        "name": "ElastiCache",
+        "group": "Caches et autres bases",
+        "what": "Garde en mémoire les données souvent lues, devant toute base.",
+        "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html",
     "aws_faqs": [
       {
@@ -6134,6 +6398,44 @@
   },
   "analytique": {
     "intro": "Recevoir, ranger, transformer, puis interroger de gros volumes. Chaque service couvre une ou plusieurs étapes de cette chaîne.",
+    "services": [
+      {
+        "name": "Kinesis Data Streams",
+        "group": "Flux",
+        "what": "Reçoit des données en continu, pour plusieurs lecteurs.",
+        "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+      },
+      {
+        "name": "Data Firehose",
+        "group": "Flux",
+        "what": "Livre des données en continu dans S3, Redshift ou OpenSearch.",
+        "doc": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      },
+      {
+        "name": "Glue",
+        "group": "Catalogue et data lake",
+        "what": "Trouve, décrit et transforme les données.",
+        "doc": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+      },
+      {
+        "name": "Lake Formation",
+        "group": "Catalogue et data lake",
+        "what": "Dit qui peut lire quelles données du data lake.",
+        "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+      },
+      {
+        "name": "Athena",
+        "group": "Requêtes et entrepôt",
+        "what": "Interroge en SQL des fichiers rangés dans S3.",
+        "doc": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+      },
+      {
+        "name": "Redshift",
+        "group": "Requêtes et entrepôt",
+        "what": "Un entrepôt pour de grosses analyses SQL répétées.",
+        "doc": "https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
     "aws_faqs": [
       {
@@ -7081,6 +7383,33 @@
     "intro": "Du code qui s'exécute à la demande, sans serveur à gérer. On paie à l'usage, avec des limites de durée et de concurrence à connaître."
   },
   "conteneurs": {
+    "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images.",
+    "services": [
+      {
+        "name": "ECS",
+        "group": "ECS",
+        "what": "Lance et surveille des conteneurs, à la façon d'AWS.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+      },
+      {
+        "name": "EKS",
+        "group": "EKS",
+        "what": "Fait la même chose avec Kubernetes.",
+        "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+      },
+      {
+        "name": "Fargate",
+        "group": "ECS",
+        "what": "Fournit les machines à ECS ou EKS, sans serveur à gérer.",
+        "doc": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+      },
+      {
+        "name": "ECR",
+        "group": "ECR",
+        "what": "Garde les images de conteneurs.",
+        "doc": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
     "aws_faqs": [
       {
@@ -7516,11 +7845,48 @@
         "what": "Chaque application reçoit son propre rôle IAM. Les droits ne sont plus ceux du nœud, partagés par tous les pods.",
         "doc": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
       }
-    ],
-    "intro": "Faire tourner des conteneurs. ECS ou EKS les organise, Fargate ou EC2 fournit les machines, ECR garde les images."
+    ]
   },
   "messagerie": {
     "intro": "Faire communiquer des applications sans les lier. SQS met en attente, SNS diffuse, EventBridge trie selon le contenu.",
+    "services": [
+      {
+        "name": "SQS",
+        "group": "SQS",
+        "what": "Une file d'attente : un message attend qu'une application le traite.",
+        "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+      },
+      {
+        "name": "SNS",
+        "group": "SNS",
+        "what": "Une annonce : un message part à tous les abonnés.",
+        "doc": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+      },
+      {
+        "name": "EventBridge",
+        "group": "EventBridge",
+        "what": "Un aiguilleur : chaque événement va vers la bonne cible.",
+        "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      },
+      {
+        "name": "Amazon MQ",
+        "group": "Amazon MQ",
+        "what": "Remplace un ActiveMQ ou un RabbitMQ existant sans changer le code.",
+        "doc": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
+      },
+      {
+        "name": "SES",
+        "group": "Amazon SES",
+        "what": "Envoie des e-mails à tes clients.",
+        "doc": "https://docs.aws.amazon.com/ses/latest/dg/Welcome.html"
+      },
+      {
+        "name": "IoT Core",
+        "group": "AWS IoT",
+        "what": "Reçoit les messages d'objets connectés.",
+        "doc": "https://docs.aws.amazon.com/iot/latest/developerguide/what-is-aws-iot.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html",
     "aws_faqs": [
       {
@@ -7979,6 +8345,20 @@
   },
   "step-functions": {
     "intro": "Enchaîner des étapes avec attentes, reprises et gestion des erreurs, sans écrire cette logique dans ton code.",
+    "services": [
+      {
+        "name": "Step Functions",
+        "group": "Workflow",
+        "what": "Enchaîne des étapes que tu décris, sans code de coordination.",
+        "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      },
+      {
+        "name": "SWF",
+        "group": "Autre service",
+        "what": "Plus ancien : ton propre programme décide de la suite.",
+        "doc": "https://docs.aws.amazon.com/amazonswf/latest/developerguide/welcome.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
     "aws_faqs": [
       {
@@ -8350,6 +8730,32 @@
   },
   "kms": {
     "intro": "Protéger les données et les secrets. KMS gère les clés, Secrets Manager les mots de passe, ACM les certificats.",
+    "services": [
+      {
+        "name": "KMS",
+        "group": "Clés",
+        "what": "Crée et contrôle les clés qui chiffrent tes données.",
+        "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+      },
+      {
+        "name": "CloudHSM",
+        "group": "Stockage des clés",
+        "what": "Te donne ton propre coffre matériel, que toi seul contrôles.",
+        "doc": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"
+      },
+      {
+        "name": "Secrets Manager",
+        "group": "Secrets",
+        "what": "Garde les mots de passe et les change tout seul.",
+        "doc": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+      },
+      {
+        "name": "Certificate Manager",
+        "group": "Certificats",
+        "what": "Fournit et renouvelle les certificats HTTPS.",
+        "doc": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
     "aws_faqs": [
       {
@@ -8738,6 +9144,38 @@
   },
   "detection": {
     "intro": "Repérer les menaces et les failles. Chaque service cherche une chose différente, et Security Hub rassemble les résultats.",
+    "services": [
+      {
+        "name": "GuardDuty",
+        "group": "GuardDuty",
+        "what": "Repère une attaque en cours, en lisant les journaux.",
+        "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+      },
+      {
+        "name": "Security Hub",
+        "group": "Security Hub",
+        "what": "Rassemble les alertes et les classe par priorité.",
+        "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub-v2.html"
+      },
+      {
+        "name": "Inspector",
+        "group": "Vulnérabilités et données",
+        "what": "Cherche les failles connues dans tes serveurs, images et fonctions.",
+        "doc": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      },
+      {
+        "name": "Macie",
+        "group": "Vulnérabilités et données",
+        "what": "Trouve les données personnelles dans S3.",
+        "doc": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+      },
+      {
+        "name": "Detective",
+        "group": "Enquête et réponse",
+        "what": "Aide à comprendre d'où vient une alerte.",
+        "doc": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
     "aws_faqs": [
       {
@@ -9110,6 +9548,26 @@
   },
   "audit": {
     "intro": "Garder la preuve de ce qui s'est passé. CloudTrail dit qui a fait quoi, Config dit dans quel état étaient les ressources.",
+    "services": [
+      {
+        "name": "CloudTrail",
+        "group": "CloudTrail",
+        "what": "Note qui a fait quoi, et quand.",
+        "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      },
+      {
+        "name": "AWS Config",
+        "group": "AWS Config",
+        "what": "Note comment chaque ressource était réglée, et si c'est conforme.",
+        "doc": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      },
+      {
+        "name": "Audit Manager",
+        "group": "Preuves et analyse",
+        "what": "Rassemble les preuves pour un auditeur. Fermé aux nouveaux clients.",
+        "doc": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
     "aws_faqs": [
       {
@@ -9497,6 +9955,26 @@
   },
   "cloudformation": {
     "intro": "Décrire l'infrastructure dans des fichiers pour la recréer à l'identique. CDK écrit ces modèles avec un vrai langage.",
+    "services": [
+      {
+        "name": "CloudFormation",
+        "group": "Modèle",
+        "what": "Crée tes ressources à partir d'un fichier modèle.",
+        "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+      },
+      {
+        "name": "CDK",
+        "group": "CDK et SAM",
+        "what": "Écrit ce modèle avec un vrai langage, comme Python.",
+        "doc": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+      },
+      {
+        "name": "SAM",
+        "group": "CDK et SAM",
+        "what": "Un modèle plus court pour les applications sans serveur.",
+        "doc": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
     "aws_faqs": [
       {
@@ -9913,6 +10391,32 @@
   },
   "cicd": {
     "intro": "Livrer souvent sans casser. Un pipeline construit, teste et déploie, avec un retour arrière si une alarme se déclenche.",
+    "services": [
+      {
+        "name": "CodePipeline",
+        "group": "CodePipeline",
+        "what": "Enchaîne les étapes, du code à la production.",
+        "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      },
+      {
+        "name": "CodeBuild",
+        "group": "CodeBuild et paquets",
+        "what": "Compile le code et lance les tests.",
+        "doc": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html"
+      },
+      {
+        "name": "CodeDeploy",
+        "group": "CodeDeploy",
+        "what": "Installe la nouvelle version, d'un coup ou peu à peu.",
+        "doc": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html"
+      },
+      {
+        "name": "CodeArtifact",
+        "group": "CodeBuild et paquets",
+        "what": "Garde les paquets de code partagés entre équipes.",
+        "doc": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
     "aws_faqs": [
       {
@@ -10316,6 +10820,21 @@
     ]
   },
   "cloudwatch": {
+    "intro": "Savoir ce qui se passe et être prévenu à temps. Les métriques alertent, les logs expliquent, les traces localisent.",
+    "services": [
+      {
+        "name": "CloudWatch",
+        "group": "Métriques et alarmes",
+        "what": "Mesure, garde les logs et prévient en cas de problème.",
+        "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      },
+      {
+        "name": "X-Ray",
+        "group": "Traces et collecte",
+        "what": "Suit une requête d'un service à l'autre pour trouver ce qui ralentit.",
+        "doc": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
     "aws_faqs": [
       {
@@ -10778,8 +11297,7 @@
         "what": "Les logs partent presque en temps réel vers un stockage peu cher et protégé, dans un autre compte.",
         "doc": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions-Firehose.html"
       }
-    ],
-    "intro": "Savoir ce qui se passe et être prévenu à temps. Les métriques alertent, les logs expliquent, les traces localisent."
+    ]
   },
   "systems-manager": {
     "intro": "Administrer un parc de machines sans s'y connecter une à une : commandes, correctifs, sessions et réglages.",
@@ -11149,6 +11667,33 @@
     ]
   },
   "couts": {
+    "intro": "Payer moins et savoir qui dépense quoi. D'abord supprimer l'inutile, ensuite ajuster, enfin s'engager.",
+    "services": [
+      {
+        "name": "Savings Plans",
+        "group": "S'engager",
+        "what": "Un prix plus bas contre un engagement d'un ou trois ans.",
+        "doc": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+      },
+      {
+        "name": "Cost Explorer",
+        "group": "Suivre",
+        "what": "Montre tes dépenses en graphiques.",
+        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+      },
+      {
+        "name": "Budgets",
+        "group": "Suivre",
+        "what": "Prévient quand un montant est dépassé.",
+        "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+      },
+      {
+        "name": "Compute Optimizer",
+        "group": "Optimiser",
+        "what": "Propose une meilleure taille pour tes serveurs.",
+        "doc": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html",
     "aws_faqs": [
       {
@@ -11555,10 +12100,36 @@
         "what": "Idéal pour le développement. Des étiquettes disent quelles ressources arrêter. AWS propose la solution Instance Scheduler.",
         "doc": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html"
       }
-    ],
-    "intro": "Payer moins et savoir qui dépense quoi. D'abord supprimer l'inutile, ensuite ajuster, enfin s'engager."
+    ]
   },
   "reprise": {
+    "intro": "Continuer malgré une panne. Le RTO dit en combien de temps repartir, le RPO combien de données on accepte de perdre.",
+    "services": [
+      {
+        "name": "AWS Backup",
+        "group": "AWS Backup",
+        "what": "Centralise les sauvegardes de tes services.",
+        "doc": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+      },
+      {
+        "name": "Elastic Disaster Recovery",
+        "group": "Objectifs et stratégies",
+        "what": "Copie tes serveurs en continu pour les relancer ailleurs.",
+        "doc": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      },
+      {
+        "name": "Resilience Hub",
+        "group": "Tester et mesurer",
+        "what": "Vérifie que ton application peut tenir ses objectifs de reprise.",
+        "doc": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+      },
+      {
+        "name": "Fault Injection Service",
+        "group": "Tester et mesurer",
+        "what": "Provoque des pannes exprès, pour voir si tout tient.",
+        "doc": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
     "aws_faqs": [
       {
@@ -12006,11 +12577,30 @@
         "what": "Les données sont prêtes, les serveurs non. Moins cher que warm standby, mais il faut des dizaines de minutes pour repartir, au lieu de quelques minutes.",
         "doc": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
       }
-    ],
-    "intro": "Continuer malgré une panne. Le RTO dit en combien de temps repartir, le RPO combien de données on accepte de perdre."
+    ]
   },
   "migration": {
     "intro": "Passer à AWS sans bloquer l'activité. On choisit une stratégie par application, puis on avance par vagues.",
+    "services": [
+      {
+        "name": "Transform MGN",
+        "group": "Serveurs",
+        "what": "Déplace des serveurs tels quels vers AWS.",
+        "doc": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
+      },
+      {
+        "name": "Database Migration Service",
+        "group": "Bases de données",
+        "what": "Déplace une base, avec peu d'arrêt.",
+        "doc": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html"
+      },
+      {
+        "name": "DataSync",
+        "group": "Données",
+        "what": "Copie les fichiers par le réseau.",
+        "doc": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html",
     "aws_faqs": [
       {
@@ -12401,6 +12991,27 @@
     ]
   },
   "bedrock": {
+    "intro": "Utiliser des modèles d'IA par une API, sans les héberger. Le RAG leur donne tes documents, les Guardrails posent des limites.",
+    "services": [
+      {
+        "name": "Bedrock",
+        "group": "Modèles et inférence",
+        "what": "Donne accès à des modèles d'IA, sans serveur à gérer.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
+      },
+      {
+        "name": "Knowledge Bases",
+        "group": "RAG",
+        "what": "Fait répondre le modèle à partir de tes documents.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "name": "Guardrails",
+        "group": "Protection",
+        "what": "Bloque les sujets, mots et données que tu interdis.",
+        "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "aws_faqs": [
       {
@@ -12824,8 +13435,7 @@
         "what": "Des milliers de demandes en un seul travail, moins cher que l'appel immédiat. Lis les résultats dans S3.",
         "doc": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
       }
-    ],
-    "intro": "Utiliser des modèles d'IA par une API, sans les héberger. Le RAG leur donne tes documents, les Guardrails posent des limites."
+    ]
   },
   "agents": {
     "intro": "Des IA qui agissent avec des outils. AgentCore les exécute, garde leur mémoire et contrôle leurs accès.",
@@ -13203,6 +13813,20 @@
   },
   "sagemaker": {
     "intro": "Entraîner, déployer et surveiller tes propres modèles. À choisir quand un modèle prêt à l'emploi ne suffit pas.",
+    "services": [
+      {
+        "name": "SageMaker AI",
+        "group": "Entraînement",
+        "what": "Entraîne et déploie tes propres modèles.",
+        "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
+      },
+      {
+        "name": "IA prête à l'emploi",
+        "group": "IA prête à l'emploi",
+        "what": "Rekognition, Textract, Transcribe… : image, document ou voix.",
+        "doc": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html"
+      }
+    ],
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
     "aws_faqs": [
       {

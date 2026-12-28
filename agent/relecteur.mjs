@@ -11,7 +11,7 @@ export function choose(questions, state, today, days = 90) {
   return questions.filter((q) => age(q) <= limit).sort((a, b) => age(a).localeCompare(age(b)))
 }
 
-const KINDS = { numbers: 'what', items: 'q', objects: 'name', architectures: 'name' }
+const KINDS = { services: 'name', numbers: 'what', items: 'q', objects: 'name', architectures: 'name' }
 /** Chaque élément de la FAQ, avec sa traduction et un identifiant qui survit à un changement d'ordre. */
 export function entries(faq, en) {
   const english = (v) => (Array.isArray(v) ? v.map(english) : en[v] ?? v)
@@ -19,7 +19,7 @@ export function entries(faq, en) {
     ({ id, service, nature, doc, texte, traduction: Object.fromEntries(Object.entries(texte).map(([k, v]) => [k, english(v)])) })
   return Object.entries(faq).flatMap(([service, topic]) => [
     entry(`faq/${service}/intro`, service, 'intro', topic.doc, { intro: topic.intro }),
-    ...Object.entries(KINDS).flatMap(([nature, key]) => topic[nature].map(({ doc, part, group, customer_side, ...texte }) =>
+    ...Object.entries(KINDS).flatMap(([nature, key]) => (topic[nature] ?? []).map(({ doc, part, group, customer_side, ...texte }) =>
       entry(`faq/${service}/${nature}/${texte[key]}`, service, nature, doc, texte))),
   ])
 }
@@ -96,7 +96,7 @@ export function sentences(page) {
   return [...new Set(lines.flatMap((l, i) => [...l.split(/(?<=[.!?]) (?=[A-Z])/), rows[i]]))].filter((s) => words(s) >= 6 && s.length <= 700)
 }
 
-const NATURES = { objects: 'name', items: 'q', numbers: 'what', architectures: 'name' }
+const NATURES = { services: 'name', objects: 'name', items: 'q', numbers: 'what', architectures: 'name' }
 /**
  * Un service écrit à partir de ses passages. Chaque élément du brouillon porte `en` (ses traductions, par champ), `p` (les
  * numéros des passages qui le prouvent) et, au besoin, `calcul` (d'où vient un chiffre que la page écrit autrement).
@@ -117,7 +117,7 @@ export function assemble(service, draft, passages) {
   }
   const { intro, ...rest } = draft
   const faq = { ...rest, intro: take(`faq/${service}/intro`, intro).intro }
-  for (const [nature, key] of Object.entries(NATURES)) faq[nature] = draft[nature].map((e) => take(`faq/${service}/${nature}/${e[key]}`, e))
+  for (const [nature, key] of Object.entries(NATURES)) if (draft[nature]) faq[nature] = draft[nature].map((e) => take(`faq/${service}/${nature}/${e[key]}`, e))
   return { faq, words, proofs, faults }
 }
 

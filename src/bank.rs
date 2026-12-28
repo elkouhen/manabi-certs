@@ -141,6 +141,9 @@ pub fn around(id: &str) -> (Option<&'static Topic>, Option<&'static Topic>) {
 pub struct Faq {
     /// À quoi sert le sujet, en deux phrases : lu en premier.
     pub intro: String,
+    /// Quand le sujet réunit plusieurs services : à quoi sert chacun, en une ligne.
+    #[serde(default)]
+    pub services: Vec<FaqService>,
     pub doc: String,
     /// Les FAQ officielles des services du sujet, sur aws.amazon.com.
     #[serde(default)]
@@ -152,6 +155,15 @@ pub struct Faq {
     /// Les composants à savoir nommer (Transit Gateway : attachment, association…).
     pub objects: Vec<FaqObject>,
     pub items: Vec<FaqItem>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct FaqService {
+    pub name: String,
+    /// La famille d'objets qui en parle.
+    pub group: String,
+    pub what: String,
+    pub doc: String,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -238,7 +250,7 @@ pub fn checked_faq(topic: &str) -> Option<&'static serde_json::Value> {
         let with_checks = |(id, faq): (&'static String, &Faq)| {
             let mut out = serde_json::json!(faq);
             out["check"] = serde_json::json!(check(&format!("faq/{id}/intro")));
-            for (nature, label) in [("objects", "name"), ("items", "q"), ("numbers", "what"), ("architectures", "name")] {
+            for (nature, label) in [("services", "name"), ("objects", "name"), ("items", "q"), ("numbers", "what"), ("architectures", "name")] {
                 for e in out[nature].as_array_mut().into_iter().flatten() {
                     let key = format!("faq/{id}/{nature}/{}", e[label].as_str().unwrap_or_default());
                     e["check"] = serde_json::json!(check(&key));
@@ -470,6 +482,12 @@ mod tests {
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
             assert!((60..=180).contains(&faq.intro.chars().count()), "{} : introduction", t.id);
+            assert_ne!(faq.services.len(), 1, "{} : un seul service, l'introduction suffit", t.id);
+            for s in &faq.services {
+                assert!((15..=72).contains(&s.what.chars().count()), "{} : {}", t.id, s.name);
+                assert!(s.doc.starts_with(t.cert().docs()), "{} : {}", t.id, s.name);
+                assert!(faq.objects.iter().any(|o| o.group == s.group), "{} : {} sans famille", t.id, s.name);
+            }
             for part in [Part::Choisir, Part::Assembler, Part::Retenir] {
                 assert!(faq.items.iter().any(|i| i.part == part), "{} : rien pour {part:?}", t.id);
             }

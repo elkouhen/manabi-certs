@@ -171,7 +171,11 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 [data-slide='previous'] > .stick ~ * { animation: slide-previous 0.22s ease-out; }
 @keyframes slide-next { from { opacity: 0; translate: 2.5rem; } }
 @keyframes slide-previous { from { opacity: 0; translate: -2.5rem; } }
-.family { display: grid; gap: var(--s2); margin-top: var(--s4); }
+.family { display: grid; gap: var(--s2); margin-top: var(--s4); scroll-margin-top: calc(var(--top) + 7.5rem); }
+.family:focus { outline: none; }
+/* Une page, plusieurs services : à quoi sert chacun */
+.services button { width: 100%; min-height: var(--tap); display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: var(--s3); padding-block: var(--s2); text-align: left; }
+.services span { color: var(--soft); }
 .objects { gap: var(--s4); }
 .objects dt { font-weight: 600; }
 .objects dd { color: var(--soft); }

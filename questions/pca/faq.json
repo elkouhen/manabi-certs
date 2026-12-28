@@ -380,6 +380,32 @@
  },
  "gcp-sec": {
   "intro": "Garder la main sur les clés, sortir les mots de passe du code, trouver les données sensibles et voir les attaques.",
+  "services": [
+   {
+    "name": "Cloud KMS",
+    "group": "Clés",
+    "what": "Crée et contrôle les clés de chiffrement.",
+    "doc": "https://docs.cloud.google.com/kms/docs/key-management-service"
+   },
+   {
+    "name": "Secret Manager",
+    "group": "Secrets et certificats",
+    "what": "Garde les mots de passe et les clés d'API hors du code.",
+    "doc": "https://docs.cloud.google.com/secret-manager/docs/overview"
+   },
+   {
+    "name": "Security Command Center",
+    "group": "Détecter",
+    "what": "Rassemble les failles et les attaques repérées.",
+    "doc": "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
+   },
+   {
+    "name": "Sensitive Data Protection",
+    "group": "Données sensibles",
+    "what": "Trouve et masque les données personnelles.",
+    "doc": "https://docs.cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/kms/docs/key-management-service",
   "architectures": [
    {
@@ -1074,6 +1100,26 @@
  },
  "gcp-lb": {
   "intro": "La porte d'entrée de tes applications : répartir le trafic, garder le contenu près des utilisateurs, arrêter les attaques.",
+  "services": [
+   {
+    "name": "Cloud Load Balancing",
+    "group": "Répartiteurs",
+    "what": "Répartit le trafic entre plusieurs serveurs.",
+    "doc": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview"
+   },
+   {
+    "name": "Cloud CDN",
+    "group": "Cache",
+    "what": "Garde une copie du contenu près des utilisateurs.",
+    "doc": "https://docs.cloud.google.com/cdn/docs/overview"
+   },
+   {
+    "name": "Cloud Armor",
+    "group": "Protection",
+    "what": "Bloque les attaques web et DDoS.",
+    "doc": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview",
   "architectures": [
    {
@@ -1392,6 +1438,32 @@
  },
  "gcp-hyb": {
   "intro": "Relier Google Cloud à un centre de données ou à un autre cloud, et faire en sorte que les noms se résolvent des deux côtés.",
+  "services": [
+   {
+    "name": "Cloud VPN",
+    "group": "VPN",
+    "what": "Un tunnel chiffré par Internet vers ton site.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+   },
+   {
+    "name": "Cloud Interconnect",
+    "group": "Interconnect",
+    "what": "Une liaison privée à haut débit vers ton site.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+   },
+   {
+    "name": "Cloud Router",
+    "group": "Relier et router",
+    "what": "Échange les routes entre les deux réseaux.",
+    "doc": "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
+   },
+   {
+    "name": "Cloud DNS",
+    "group": "DNS",
+    "what": "Traduit les noms en adresses, publics ou privés.",
+    "doc": "https://docs.cloud.google.com/dns/docs/overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product",
   "architectures": [
    {
@@ -2729,6 +2801,26 @@
  },
  "gcp-gcs": {
   "intro": "Le stockage d'objets de Google Cloud : images, sauvegardes, archives, données à analyser. Et ses voisins pour les fichiers partagés.",
+  "services": [
+   {
+    "name": "Cloud Storage",
+    "group": "Bucket et classes",
+    "what": "Range des objets : images, sauvegardes, archives.",
+    "doc": "https://docs.cloud.google.com/storage/docs/introduction"
+   },
+   {
+    "name": "Filestore",
+    "group": "Fichiers partagés",
+    "what": "Un dossier partagé entre plusieurs machines.",
+    "doc": "https://docs.cloud.google.com/filestore/docs/overview"
+   },
+   {
+    "name": "Storage Transfer Service",
+    "group": "Transférer",
+    "what": "Copie de gros volumes par le réseau.",
+    "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/storage/docs/introduction",
   "architectures": [
    {
@@ -2954,7 +3046,8 @@
    },
    {
     "group": "Transférer",
-    "name": "Transfer Appliance", "customer_side": true,
+    "name": "Transfer Appliance",
+    "customer_side": true,
     "what": "Un boîtier que tu remplis et renvoies, quand le réseau mettrait des semaines. Sinon, prends Storage Transfer Service.",
     "more": "Choisis-le si le réseau mettrait plus d'une semaine. Fais le calcul : 100 To à 100 Mbit/s prennent plus de 90 jours, à 10 Gbit/s environ un jour. Il ne suit pas les changements faits pendant le voyage : complète ensuite avec Storage Transfer Service.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
@@ -3072,6 +3165,26 @@
  },
  "gcp-sql": {
   "intro": "Les trois bases relationnelles gérées. Cloud SQL pour la plupart des cas, AlloyDB pour un PostgreSQL exigeant, Spanner pour l'échelle mondiale.",
+  "services": [
+   {
+    "name": "Cloud SQL",
+    "group": "Cloud SQL",
+    "what": "Gère MySQL, PostgreSQL ou SQL Server : le choix courant.",
+    "doc": "https://docs.cloud.google.com/sql/docs/introduction"
+   },
+   {
+    "name": "AlloyDB",
+    "group": "AlloyDB",
+    "what": "Un PostgreSQL plus puissant, pour les charges exigeantes.",
+    "doc": "https://docs.cloud.google.com/alloydb/docs/overview"
+   },
+   {
+    "name": "Spanner",
+    "group": "Spanner",
+    "what": "Une base SQL qui grandit à l'échelle mondiale.",
+    "doc": "https://docs.cloud.google.com/spanner/docs"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/sql/docs/introduction",
   "architectures": [
    {
@@ -3392,6 +3505,26 @@
  },
  "gcp-nosql": {
   "intro": "Trois bases sans schéma rigide : Bigtable pour d'énormes volumes, Firestore pour les applications mobiles et web, Memorystore pour le cache.",
+  "services": [
+   {
+    "name": "Bigtable",
+    "group": "Bigtable",
+    "what": "D'énormes volumes lus par une clé, comme des mesures.",
+    "doc": "https://docs.cloud.google.com/bigtable/docs/overview"
+   },
+   {
+    "name": "Firestore",
+    "group": "Firestore",
+    "what": "Des documents pour une application web ou mobile.",
+    "doc": "https://docs.cloud.google.com/firestore/native/docs/overview"
+   },
+   {
+    "name": "Memorystore",
+    "group": "Memorystore",
+    "what": "Un cache en mémoire, compatible Redis.",
+    "doc": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/bigtable/docs/overview",
   "architectures": [
    {
@@ -4045,6 +4178,32 @@
  },
  "gcp-flux": {
   "intro": "Faire circuler les données : recevoir des messages, les transformer en continu ou par lots, et enchaîner les étapes.",
+  "services": [
+   {
+    "name": "Pub/Sub",
+    "group": "Pub/Sub",
+    "what": "Reçoit des messages et les remet aux abonnés.",
+    "doc": "https://docs.cloud.google.com/pubsub/docs/overview"
+   },
+   {
+    "name": "Dataflow",
+    "group": "Traiter",
+    "what": "Transforme les données, en continu ou par lots.",
+    "doc": "https://docs.cloud.google.com/dataflow/docs/overview"
+   },
+   {
+    "name": "Managed Service for Apache Spark",
+    "group": "Traiter",
+    "what": "Fait tourner tes programmes Spark et Hadoop. Ancien nom : Dataproc.",
+    "doc": "https://docs.cloud.google.com/managed-spark/docs/concepts/clusters-overview"
+   },
+   {
+    "name": "Workflows",
+    "group": "Enchaîner",
+    "what": "Enchaîne des appels de services dans l'ordre que tu décris.",
+    "doc": "https://docs.cloud.google.com/workflows/docs/overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/pubsub/docs/overview",
   "architectures": [
    {
@@ -4684,6 +4843,26 @@
  },
  "gcp-ops": {
   "intro": "Voir ce qui se passe, savoir quand agir, et se relever d'une panne dans le temps promis.",
+  "services": [
+   {
+    "name": "Cloud Monitoring",
+    "group": "Observer",
+    "what": "Mesure et prévient en cas de problème.",
+    "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview"
+   },
+   {
+    "name": "Cloud Logging",
+    "group": "Journaux",
+    "what": "Garde les journaux et permet d'y chercher.",
+    "doc": "https://docs.cloud.google.com/logging/docs/overview"
+   },
+   {
+    "name": "Cloud Trace",
+    "group": "Observer",
+    "what": "Suit une requête pour trouver ce qui ralentit.",
+    "doc": "https://docs.cloud.google.com/trace/docs/overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/monitoring/docs/monitoring-overview",
   "architectures": [
    {
@@ -4989,6 +5168,38 @@
  },
  "gcp-cicd": {
   "intro": "Du code à la production, sans gestes à la main : construire, vérifier, livrer par étapes, et décrire l'infrastructure dans des fichiers.",
+  "services": [
+   {
+    "name": "Cloud Build",
+    "group": "Construire",
+    "what": "Compile, teste et fabrique l'image.",
+    "doc": "https://docs.cloud.google.com/build/docs/overview"
+   },
+   {
+    "name": "Artifact Registry",
+    "group": "Construire",
+    "what": "Garde les images et les paquets.",
+    "doc": "https://docs.cloud.google.com/artifact-registry/docs/overview"
+   },
+   {
+    "name": "Cloud Deploy",
+    "group": "Livrer",
+    "what": "Livre d'un environnement au suivant, jusqu'à la production.",
+    "doc": "https://docs.cloud.google.com/deploy/docs/overview"
+   },
+   {
+    "name": "Terraform",
+    "group": "Infrastructure en code",
+    "what": "Décrit l'infrastructure dans des fichiers.",
+    "doc": "https://docs.cloud.google.com/docs/terraform/terraform-overview"
+   },
+   {
+    "name": "Apigee",
+    "group": "API",
+    "what": "Publie et contrôle tes API pour des partenaires.",
+    "doc": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/build/docs/overview",
   "architectures": [
    {
@@ -5307,6 +5518,26 @@
  },
  "gcp-mig": {
   "intro": "Déplacer serveurs, bases et fichiers : évaluer, préparer une base solide, migrer par vagues, puis améliorer.",
+  "services": [
+   {
+    "name": "Migrate to Virtual Machines",
+    "group": "Serveurs",
+    "what": "Déplace des serveurs vers Compute Engine.",
+    "doc": "https://docs.cloud.google.com/migrate/virtual-machines/docs/5.0"
+   },
+   {
+    "name": "Database Migration Service",
+    "group": "Bases de données",
+    "what": "Déplace une base avec peu d'arrêt.",
+    "doc": "https://docs.cloud.google.com/database-migration/docs/overview"
+   },
+   {
+    "name": "Storage Transfer Service",
+    "group": "Fichiers et données",
+    "what": "Copie les fichiers par le réseau.",
+    "doc": "https://docs.cloud.google.com/storage-transfer/docs/overview"
+   }
+  ],
   "doc": "https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started",
   "architectures": [
    {
@@ -5465,7 +5696,8 @@
    },
    {
     "group": "Fichiers et données",
-    "name": "Transfer Appliance", "customer_side": true,
+    "name": "Transfer Appliance",
+    "customer_side": true,
     "what": "Un boîtier que tu remplis et renvoies, quand la liaison est trop lente. Sinon, Storage Transfer Service passe par le réseau.",
     "more": "Fais le calcul d'abord : volume divisé par débit. Si le réseau demande des mois, prends le boîtier. Les données y sont chiffrées, puis effacées après le transfert. Prévois les délais de livraison, et une copie des changements faits entre-temps.",
     "doc": "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
