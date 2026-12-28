@@ -2,11 +2,11 @@
 //   node agent/faibles.mjs DOSSIER SERVICE...     un lot par service, puis un agent relecteur-faq par lot
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { certOf, entries, fetchPage, gather, plain, sentences } from './relecteur.mjs'
+import { certOf, content, entries, fetchPage, gather, plain, sentences } from './relecteur.mjs'
 
 const [dir, ...services] = process.argv.slice(2)
 const read = (file) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'))
-const faq = entries({ ...read('questions/faq.json'), ...read('questions/pca/faq.json') }, { ...read('questions/en.json'), ...read('questions/pca/en.json') })
+const faq = entries(content('faq'), content('en'))
 const scores = read('questions/verifications.json'), kept = read('agent/preuves.json')
 const unknown = services.filter((s) => !faq.some((x) => x.service === s))
 if (!dir || !services.length || unknown.length) {

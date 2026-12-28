@@ -1,5 +1,6 @@
 // Outils de la relecture : ordre de passage, lecture d'une page officielle, contrôle des preuves.
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 // La traduction et les passages joints à un texte n'entrent pas dans son empreinte.
 export const hash = ({ anglais, passages, ...q }) => createHash('sha256').update(JSON.stringify(q)).digest('hex').slice(0, 16)
@@ -9,6 +10,14 @@ export function choose(questions, state, today, days = 90) {
   const limit = new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10)
   const age = (q) => (state[q.id]?.hash === hash(q) && state[q.id].result !== 'ecrit' ? state[q.id].date : '')
   return questions.filter((q) => age(q) <= limit).sort((a, b) => age(a).localeCompare(age(b)))
+}
+
+export const CERTS = ['sap', 'pca']
+const json = (file) => JSON.parse(readFileSync(new URL(`../questions/${file}.json`, import.meta.url), 'utf8'))
+/** Un même fichier de contenu, réuni pour toutes les certifications : une liste, ou un dictionnaire. */
+export function content(name) {
+  const all = CERTS.map((cert) => json(`${cert}/${name}`))
+  return Array.isArray(all[0]) ? all.flat() : Object.assign({}, ...all)
 }
 
 const KINDS = { services: 'name', numbers: 'what', items: 'q', objects: 'name', architectures: 'name' }

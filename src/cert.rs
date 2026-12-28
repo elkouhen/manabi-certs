@@ -13,6 +13,26 @@ pub enum Cert {
     Pca,
 }
 
+/// Le contenu d'une certification : les mêmes fichiers pour toutes, dans `questions/<nom>/`.
+pub struct Files {
+    pub questions: &'static str,
+    pub topics: &'static str,
+    pub faq: &'static str,
+    /// Traductions anglaises.
+    pub en: &'static str,
+}
+
+macro_rules! files {
+    ($dir:literal) => {
+        Files {
+            questions: include_str!(concat!("../questions/", $dir, "/questions.json")),
+            topics: include_str!(concat!("../questions/", $dir, "/topics.json")),
+            faq: include_str!(concat!("../questions/", $dir, "/faq.json")),
+            en: include_str!(concat!("../questions/", $dir, "/en.json")),
+        }
+    };
+}
+
 impl Cert {
     pub const ALL: [Self; 2] = [Self::Sap, Self::Pca];
 
@@ -25,6 +45,13 @@ impl Cert {
         match self {
             Self::Sap => "sap",
             Self::Pca => "pca",
+        }
+    }
+
+    pub fn files(self) -> Files {
+        match self {
+            Self::Sap => files!("sap"),
+            Self::Pca => files!("pca"),
         }
     }
 

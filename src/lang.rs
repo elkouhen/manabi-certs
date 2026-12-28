@@ -1,4 +1,4 @@
-//! Version anglaise. Le contenu est écrit en français ; `questions/en.json` associe chaque texte
+//! Version anglaise. Le contenu est écrit en français ; `questions/<certification>/en.json` associe chaque texte
 //! français, mot pour mot, à sa traduction. Les noms identiques dans les deux langues n'y sont pas.
 use axum::{
     body::{Body, to_bytes},
@@ -12,7 +12,7 @@ use std::{collections::HashMap, sync::LazyLock};
 
 pub static ENGLISH: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
     let mut all = HashMap::new();
-    for raw in [include_str!("../questions/en.json"), include_str!("../questions/pca/en.json")] {
+    for raw in crate::cert::Cert::ALL.map(|c| c.files().en) {
         for (fr, en) in serde_json::from_str::<HashMap<String, String>>(raw).expect("traductions JSON valides") {
             // Un même texte français n'a qu'une traduction, quelle que soit la certification.
             assert!(all.insert(fr.clone(), en).is_none(), "traduit deux fois : {fr}");

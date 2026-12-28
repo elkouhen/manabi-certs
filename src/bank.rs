@@ -81,17 +81,9 @@ impl Question {
 }
 
 pub static BANK: LazyLock<Vec<Question>> = LazyLock::new(|| {
-    [
-        include_str!("../questions/d1.json"),
-        include_str!("../questions/d2.json"),
-        include_str!("../questions/d3.json"),
-        include_str!("../questions/d4.json"),
-        include_str!("../questions/d5.json"),
-        include_str!("../questions/exam.json"),
-        include_str!("../questions/pca/questions.json"),
-    ]
+    Cert::ALL
     .iter()
-    .flat_map(|raw| serde_json::from_str::<Vec<Question>>(raw).expect("questions JSON valides"))
+    .flat_map(|c| serde_json::from_str::<Vec<Question>>(c.files().questions).expect("questions JSON valides"))
     .collect()
 });
 
@@ -107,9 +99,9 @@ pub struct Topic {
 }
 
 pub static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
-    [include_str!("../questions/topics.json"), include_str!("../questions/pca/topics.json")]
+    Cert::ALL
         .iter()
-        .flat_map(|raw| serde_json::from_str::<Vec<Topic>>(raw).expect("sujets JSON valides"))
+        .flat_map(|c| serde_json::from_str::<Vec<Topic>>(c.files().topics).expect("sujets JSON valides"))
         .collect()
 });
 
@@ -145,9 +137,9 @@ pub struct Faq {
     #[serde(default)]
     pub services: Vec<FaqService>,
     pub doc: String,
-    /// Les FAQ officielles des services du sujet, sur aws.amazon.com.
+    /// Les FAQ officielles des services du sujet. Absent pour Google Cloud.
     #[serde(default)]
-    pub aws_faqs: Vec<AwsFaq>,
+    pub official_faqs: Vec<OfficialFaq>,
     /// Schémas d'intégration courants avec d'autres services.
     pub architectures: Vec<FaqArchitecture>,
     /// Durées, tailles, quotas et taux à retenir, relevés dans la documentation AWS.
@@ -167,7 +159,7 @@ pub struct FaqService {
 }
 
 #[derive(Debug, Deserialize, Serialize)]
-pub struct AwsFaq {
+pub struct OfficialFaq {
     pub name: String,
     pub url: String,
 }
@@ -230,9 +222,9 @@ pub enum Part {
 }
 
 pub static FAQ: LazyLock<HashMap<String, Faq>> = LazyLock::new(|| {
-    [include_str!("../questions/faq.json"), include_str!("../questions/pca/faq.json")]
+    Cert::ALL
         .iter()
-        .flat_map(|raw| serde_json::from_str::<HashMap<_, _>>(raw).expect("FAQ JSON valide"))
+        .flat_map(|c| serde_json::from_str::<HashMap<_, _>>(c.files().faq).expect("FAQ JSON valide"))
         .collect()
 });
 
@@ -365,10 +357,10 @@ mod tests {
     }
 
     #[test]
-    fn every_topic_links_to_the_aws_faqs() {
+    fn every_topic_links_to_the_official_faqs() {
         for (id, faq) in FAQ.iter().filter(|(id, _)| Cert::of_topic(id) == Cert::Sap) {
-            assert!(!faq.aws_faqs.is_empty(), "{id}");
-            for f in &faq.aws_faqs {
+            assert!(!faq.official_faqs.is_empty(), "{id}");
+            for f in &faq.official_faqs {
                 assert!(!f.name.is_empty(), "{id}");
                 let page = f.url.strip_prefix("https://aws.amazon.com/").expect(&f.url);
                 assert!(page.ends_with("/faqs/") || page.ends_with("/faq/"), "{id} : {}", f.url);
@@ -431,11 +423,11 @@ mod tests {
             assert!(!q.topics.is_empty() && q.topics.iter().all(|t| names.contains(t)), "{} : sujets", q.id);
         }
         for q in BANK.iter().filter(|q| !q.reserved()) {
-            assert!(filed.contains(q.id.as_str()), "{} : sans sujet (questions/topics.json)", q.id);
+            assert!(filed.contains(q.id.as_str()), "{} : sans sujet (questions/<certification>/topics.json)", q.id);
         }
     }
 
-    /// `questions/coverage.json` reprend les compétences et les services du guide officiel SAP-C03.
+    /// `questions/sap/coverage.json` reprend les compétences et les services du guide officiel SAP-C03.
     #[test]
     fn bank_covers_the_official_exam_guide() {
         #[derive(Deserialize)]
@@ -444,7 +436,7 @@ mod tests {
             services: Vec<String>,
         }
         let coverage: Coverage =
-            serde_json::from_str(include_str!("../questions/coverage.json")).unwrap();
+            serde_json::from_str(include_str!("../questions/sap/coverage.json")).unwrap();
 
         // Nombre de compétences par domaine dans le guide.
         for (d, count) in Cert::Sap.domains().zip([34, 24, 19, 17, 21]) {
@@ -461,10 +453,10 @@ mod tests {
             }
         }
         for q in questions(Cert::Sap) {
-            assert!(mapped.contains(q.id.as_str()), "{} : sans compétence (questions/coverage.json)", q.id);
+            assert!(mapped.contains(q.id.as_str()), "{} : sans compétence (questions/sap/coverage.json)", q.id);
         }
 
-        let mut text = include_str!("../questions/faq.json").to_owned();
+        let mut text = Cert::Sap.files().faq.to_owned();
         for q in questions(Cert::Sap) {
             text += &q.stem;
             text += &q.takeaway;

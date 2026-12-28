@@ -9,7 +9,7 @@ import { amend, certOf } from './relecteur.mjs'
 const dir = process.argv[2]
 if (!dir) { console.error('Usage : node agent/corriger.mjs DOSSIER'); process.exit(1) }
 const json = (...path) => JSON.parse(readFileSync(join(...path), 'utf8'))
-const file = (cert, name) => new URL(`../questions/${cert === 'pca' ? 'pca/' : ''}${name}.json`, import.meta.url)
+const file = (cert, name) => new URL(`../questions/${cert}/${name}.json`, import.meta.url)
 const lots = readdirSync(dir).filter((l) => l.startsWith('lot-') && existsSync(join(dir, l, 'resultat.json')))
 const files = {}, fixed = [], refused = []
 const swap = (url, before, after) => {

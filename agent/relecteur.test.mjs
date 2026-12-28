@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, amend, assemble, certainty, certOf, choose, entries, figures, gather, hash, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
+import { allowed, amend, assemble, certainty, certOf, choose, content, entries, figures, gather, hash, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -54,8 +54,7 @@ test('la même erreur est cherchée partout, tous les termes ensemble', () => {
   assert.deepEqual(search(texts, []), [])
 })
 test('FAQ : identifiants uniques et traduction jointe', () => {
-  const read = (f) => JSON.parse(readFileSync(new URL(`../questions/${f}.json`, import.meta.url)))
-  const all = entries(read('faq'), read('en'))
+  const all = entries(content('faq'), content('en'))
   assert.equal(new Set(all.map((e) => e.id)).size, all.length)
   assert.ok(all.length > 2000 && all.every((e) => Object.keys(e.traduction).length === Object.keys(e.texte).length))
 })
@@ -82,8 +81,7 @@ test('certitude : une preuve sur le texte exact vaut plus qu’une preuve sur l�
 })
 test('certitude : le fichier suit le contenu (sinon : node agent/lot.mjs certitude)', () => {
   const read = (f) => JSON.parse(readFileSync(new URL(`../${f}.json`, import.meta.url)))
-  const texts = [...['d1', 'd2', 'd3', 'd4', 'd5', 'exam', 'pca/questions'].flatMap((f) => read(`questions/${f}`)),
-    ...entries({ ...read('questions/faq'), ...read('questions/pca/faq') }, { ...read('questions/en'), ...read('questions/pca/en') })]
+  const texts = [...content('questions'), ...entries(content('faq'), content('en'))]
   const state = read('agent/etat'), proofs = read('agent/preuves')
   assert.deepEqual(read('questions/verifications'), Object.fromEntries(texts.map((x) => [x.id, certainty(x, state, proofs)])))
 })

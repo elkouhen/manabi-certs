@@ -252,7 +252,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       <section className="sources">
         <h2>{t(`Sur le site ${sheet().vendor}`, `On the ${sheet().vendor} website`)}</h2>
         <ul>
-          {faq.aws_faqs.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{t(`FAQ ${f.name}`, `${f.name} FAQs`)}</a></li>)}
+          {faq.official_faqs.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{t(`FAQ ${f.name}`, `${f.name} FAQs`)}</a></li>)}
           <li><a href={faq.doc} target="_blank" rel="noreferrer">Documentation</a></li>
         </ul>
       </section>

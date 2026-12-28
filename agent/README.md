@@ -8,7 +8,7 @@ la FAQ, traduction anglaise comprise (`.claude/agents/`).
 Elle a servi à relire les 31 services de SAP-C03 : 2 003 fiches, 246 problèmes prouvés, 9 textes à vérifier. Elle vaut pour
 toute certification.
 
-1. **Partir du guide officiel.** Chaque compétence a au moins une question (`questions/coverage.json`), chaque service du
+1. **Partir du guide officiel.** Chaque compétence a au moins une question (`questions/sap/coverage.json`), chaque service du
    programme est cité dans le contenu, et `cargo test` le vérifie. Le programme passe avant la quantité.
 2. **Éprouver les agents avant de s'y fier.** Un lot d'essai mélange des textes justes et des textes piégés. Un piège manqué
    se corrige dans les consignes de l'agent, puis on relance l'essai. Dernier résultat noté :
@@ -48,7 +48,7 @@ node agent/lot.mjs creer /tmp/lots --nombre 40          # puis un agent par lot 
 node agent/lot.mjs creer /tmp/lots --faq --service lambda --nombre 200 --par 25
 node agent/lot.mjs creer /tmp/lots --seuls d1-88,d5-56  # des textes précis, comme une question toute neuve
 node agent/lot.mjs cherche "gp3 maximum IOPS"      # trouve la bonne page avec AWS Knowledge
-node agent/lot.mjs creer /tmp/lots --essai              # 29 questions, dont 16 piégées (essai.json)
+node agent/lot.mjs creer /tmp/lots --essai              # 29 questions, dont 16 piégées (essai-sap.json)
 node agent/lot.mjs creer /tmp/lots --faq --essai        # 40 fiches, dont 14 piégées
 node agent/lot.mjs bilan /tmp/lots                      # rapport ; ajouter --essai pour un essai
 node --test agent/                                      # tests
@@ -75,7 +75,7 @@ node agent/corriger.mjs /tmp/lots                       # corrige les deux langu
 - `corriger.mjs` refuse tout le dossier si une seule correction ne passe pas : preuve non retrouvée, ancien texte introuvable ou
   répété, chiffres différents entre les langues. Régler `verdicts.json`, relancer `controle`, puis `corriger`.
 - Un chiffre inventé pour un exemple se note dans `preuves` : `{ "claim": "500 : exemple inventé", "calcul": "500 : exemple inventé" }`.
-- Une phrase corrigée peut être citée dans `essai.json` : le test « Piège périmé » le signale.
+- Une phrase corrigée peut être citée dans `essai-sap.json` : le test « Piège périmé » le signale.
 - Finir par le skill `publier`, avec les rapports copiés dans `rapports/`.
 
 Mesuré sur migration, agents et CI/CD, 64 textes : 33 000 tokens équivalents par texte, dont la moitié pour une conversation trop

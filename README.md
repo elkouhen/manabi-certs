@@ -41,11 +41,22 @@ npm run dev --prefix web          # interface sur :5173
 
 ## Corriger ou ajouter une question
 
-Modifier `questions/dN.json`, classer toute nouvelle question dans `questions/topics.json` (FAQ dans `questions/faq.json`) et `questions/coverage.json` (compétences du guide officiel), lancer `cargo test` (format, répartition, longueur des réponses),
-puis pousser sur `main` et déployer avec `vercel deploy --prod`. Une question réservée à l'examen complet va dans `questions/exam.json`, avec ses sujets dans le champ `topics`. Les signalements se lisent dans la console d'administration.
+Chaque certification a son dossier, avec les mêmes fichiers : `questions/sap/` pour AWS, `questions/pca/` pour Google Cloud.
 
-Le contenu s'écrit en français. Sa version anglaise est dans `questions/en.json`, qui associe chaque texte français,
-mot pour mot, à sa traduction : après avoir ajouté ou changé un texte, y mettre à jour la ligne correspondante.
+| Fichier | Contenu |
+|---|---|
+| `questions.json` | Les questions. Celles dont l'identifiant commence par `e` ou `pe` sont réservées à l'examen complet |
+| `topics.json` | Les sujets, dans l'ordre du parcours, et leurs questions |
+| `faq.json` | La FAQ de chaque sujet |
+| `en.json` | La traduction anglaise de chaque texte français, mot pour mot |
+
+Deux fichiers sont propres à un examen : `sap/coverage.json` (les compétences du guide AWS) et `pca/cases.json` (les études de
+cas de Google). À la racine, `verifications.json` garde les notes de certitude et `sample.json` les questions à essayer sans compte.
+
+Après une modification, lancer `cargo test` (format, répartition, longueur des réponses, traductions), pousser sur `main`, puis
+déployer avec `vercel deploy --prod`. Un texte ajouté ou changé a toujours sa ligne dans `en.json`. Une traduction commune aux deux
+certifications n'est écrite qu'une fois. Les signalements se lisent dans la console d'administration.
+
 `cargo test` signale les textes sans traduction, les traductions qui ne servent plus et les chiffres différents.
 Le design system est décrit dans `docs/DESIGN.md` ; `/design.html` le montre en développement.
 
@@ -71,7 +82,7 @@ supabase db query --remote=<ref> "insert into private.admin (user_id) select id 
 ```
 
 Dans la FAQ, l'administrateur touche le drapeau d'un élément pour demander plus de détails. La réponse s'écrit dans
-`questions/faq.json`, dans les champs `more` (l'explication) et `doc` (la page AWS) de l'objet. Pour lire les demandes puis les retirer une fois la mise à jour en ligne :
+le `faq.json` de la certification, dans les champs `more` (l'explication) et `doc` (la page officielle) de l'objet. Pour lire les demandes puis les retirer une fois la mise à jour en ligne :
 
 ```bash
 supabase db query --remote=<ref> --read-only "select id, topic, label from public.doc_requests order by topic, id"

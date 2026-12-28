@@ -11,7 +11,7 @@
 //   node agent/lot.mjs certitude        recalcule la date et la note de chaque texte, après un changement de contenu
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, assemble, certainty, certOf, choose, entries, fetchPage, hash, OFFICIAL, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
+import { allowed, assemble, certainty, certOf, CERTS, choose, content, entries, fetchPage, hash, OFFICIAL, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -22,12 +22,12 @@ const root = new URL('..', import.meta.url).pathname
 const stateFile = join(root, 'agent/etat.json'), proofFile = join(root, 'agent/preuves.json')
 const today = new Date().toISOString().slice(0, 10)
 const state = existsSync(stateFile) ? read(stateFile) : {}
-const en = { ...read(root, 'questions/en.json'), ...read(root, 'questions/pca/en.json') }
-const questions = ['d1', 'd2', 'd3', 'd4', 'd5', 'exam', 'pca/questions'].flatMap((f) => read(root, `questions/${f}.json`))
-const faq = entries({ ...read(root, 'questions/faq.json'), ...read(root, 'questions/pca/faq.json') }, en)
+const en = content('en')
+const questions = content('questions')
+const faq = entries(content('faq'), en)
 const cases = read(root, 'questions/pca/cases.json')
 /** Les textes piégés : un fichier par certification. */
-const trials = { sap: read(root, 'agent/essai.json'), pca: read(root, 'agent/essai-pca.json') }
+const trials = Object.fromEntries(CERTS.map((cert) => [cert, read(root, `agent/essai-${cert}.json`)]))
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 if (!dir && command !== 'certitude') stop('Usage : creer, corrige, controle ou bilan, puis un dossier. Ou certitude.')
@@ -211,21 +211,20 @@ if (command === 'creer') {
 } else if (command === 'passages') {
   for (const [n, { text }] of Object.entries(read(dir, 'passages.json'))) if (args.every((w) => text.toLowerCase().includes(w.toLowerCase()))) console.log(`${n} ${text}`)
 } else if (command === 'integrer') {
-  const service = args[0], pca = certOf(`faq/${service}/`) === 'pca'
-  const faqFile = `questions/${pca ? 'pca/' : ''}faq.json`, enFile = `questions/${pca ? 'pca/' : ''}en.json`
+  const service = args[0], cert = certOf(`faq/${service}/`)
+  const faqFile = `questions/${cert}/faq.json`, enFile = `questions/${cert}/en.json`
   const { faq: made, words, proofs: found, faults } = assemble(service, read(dir, 'brouillon.json'), read(dir, 'passages.json'))
   if (faults.length) stop(faults.join('\n'))
   const all = read(root, faqFile), before = all[service]
   all[service] = made
   // Une traduction part avec le texte qu'elle servait, sauf si un autre texte s'en sert encore.
   const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [])
-  const used = new Set(strings([all, questions, read(root, 'questions/topics.json'), read(root, 'questions/pca/topics.json')]))
+  const used = new Set(strings([all, questions, content('topics')]))
   const gone = new Set(strings(before).filter((s) => !used.has(s)))
-  const other = read(root, `questions/${pca ? '' : 'pca/'}en.json`)
+  const other = Object.assign({}, ...CERTS.filter((c) => c !== cert).map((c) => read(root, `questions/${c}/en.json`)))
   const kept = { ...Object.fromEntries(Object.entries(read(root, enFile)).filter(([fr]) => !gone.has(fr))), ...Object.fromEntries(Object.entries(words).filter(([fr]) => !(fr in other))) }
-  const save = (value, file, space) => writeFileSync(join(root, file), `${JSON.stringify(value, null, space)}\n`)
-  save(all, faqFile, pca ? 1 : 2)
-  save(kept, enFile, 1)
+  write(all, root, faqFile)
+  write(kept, root, enFile)
   const proofs = read(proofFile), prefix = `faq/${service}/`
   const list = entries({ [service]: made }, { ...other, ...kept }), now = new Map(list.map((e) => [e.id, hash(e)]))
   // Un texte inchangé garde sa relecture : corriger une fiche ne fait pas repartir tout le service de zéro.
@@ -241,7 +240,7 @@ if (command === 'creer') {
   console.log(`${service} : ${Object.keys(found).length} textes, ${Object.values(found).flat().filter((p) => p.quote).length} citations. Lance maintenant certitude et cargo test.`)
 } else if (command === 'certitude') {
   const rows = rate(state, read(proofFile))
-  for (const cert of ['sap', 'pca']) for (const [name, onFaq] of [['fiches', true], ['questions', false]]) {
+  for (const cert of CERTS) for (const [name, onFaq] of [['fiches', true], ['questions', false]]) {
     const notes = rows.filter(([id]) => certOf(id) === cert && id.startsWith('faq/') === onFaq).map(([, [, note]]) => note)
     const count = [...new Set(notes)].sort((a, b) => b - a).map((n) => `${notes.filter((x) => x === n).length} à ${n}`)
     console.log(`${cert}, ${notes.length} ${name} : ${count.join(', ')}. Moyenne ${(notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(1)}`)
