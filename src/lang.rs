@@ -39,7 +39,7 @@ fn translate(value: &mut Value) {
     }
 }
 
-fn wants_english(headers: &HeaderMap) -> bool {
+pub fn wants_english(headers: &HeaderMap) -> bool {
     headers.get("x-lang").is_some_and(|v| v == "en")
 }
 

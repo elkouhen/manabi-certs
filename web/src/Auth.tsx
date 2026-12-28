@@ -111,7 +111,7 @@ function Try({ question, google }: { question: Question; google: React.ReactNode
   return (
     <section className="tile try">
       <h2>{t('Essaie une question', 'Try a question')}</h2>
-      <p className="soft">{t(`${sheet().name}, en anglais comme le jour J.`, `${sheet().name}, as on exam day.`)}</p>
+      <p className="soft">{t(`${sheet().name}. Dans l'application, les questions sont en anglais, comme à l'examen.`, `${sheet().name}, as on exam day.`)}</p>
       <QuestionCard question={question} selected={selected} onSelect={setSelected} revealed={revealed} guest />
       {!revealed ? <button className="primary" disabled={!selected.length} onClick={() => setRevealed(true)}>{t('Valider', 'Check')}</button> : <>
         <p role="status" className={ok ? 'good' : 'bad'}><strong>{ok ? t('Exact. Il y en a dix comme ça chaque jour.', 'Correct. There are ten like this every day.') : t("Raté, et c'est normal : c'est un examen difficile. L'explication est juste au-dessus.", 'Not this time, and that is normal: it is a hard exam. The explanation is just above.')}</strong></p>

@@ -18,7 +18,7 @@ use axum::{
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::LazyLock};
 
 /// Tolérance réseau pour la dernière sauvegarde.
 const GRACE_SECONDS: i64 = 20;
@@ -109,6 +109,16 @@ async fn health() -> Json<Value> {
 /// La question à essayer avant de se connecter : une par certification, courte et à réponse unique.
 const SAMPLES: [(Cert, &str); 2] = [(Cert::Sap, "d4-20"), (Cert::Pca, "pe2-27")];
 
+/// Leur énoncé en français. Ailleurs, les questions restent en anglais, comme à l'examen.
+#[derive(Deserialize)]
+struct French {
+    stem: String,
+    options: HashMap<String, String>,
+    clues: Vec<String>,
+}
+static FRENCH: LazyLock<HashMap<String, French>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../questions/sample.json")).expect("questions d'essai JSON valides"));
+
 /// Sans compte : une question fixe, jamais une autre, et la taille du contenu.
 async fn sample(headers: axum::http::HeaderMap) -> Result<Json<Value>> {
     let cert = Cert::parse(headers.get("x-cert").and_then(|v| v.to_str().ok()));
@@ -116,6 +126,13 @@ async fn sample(headers: axum::http::HeaderMap) -> Result<Json<Value>> {
     let mut question = present(bank::get(id).ok_or(ApiError::NotFound)?, "sample", true);
     // Leurs FAQ demandent un compte.
     question["topics"] = json!([]);
+    if let Some(fr) = FRENCH.get(*id).filter(|_| !lang::wants_english(&headers)) {
+        question["stem"] = json!(fr.stem);
+        question["clues"] = json!(fr.clues);
+        for o in question["options"].as_array_mut().into_iter().flatten() {
+            o["text"] = json!(o["id"].as_str().and_then(|id| fr.options.get(id)));
+        }
+    }
     Ok(Json(json!({ "question": question, "questions": bank::BANK.len(), "topics": bank::TOPICS.len() })))
 }
 
@@ -811,6 +828,10 @@ mod tests {
             assert_eq!(q.cert(), cert);
             assert_eq!(q.correct_ids().len(), 1);
             assert!(q.case().is_none(), "{id} : une étude de cas est trop longue ici");
+            let fr = &FRENCH[*id];
+            assert!(fr.clues.iter().all(|c| fr.stem.contains(c)), "{id} : indice absent de l'énoncé français");
+            assert_eq!(fr.options.len(), q.options.len());
+            assert!(q.options.iter().all(|o| fr.options.contains_key(&o.id)), "{id} : option sans traduction");
         }
     }
 
