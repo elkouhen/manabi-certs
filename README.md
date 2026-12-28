@@ -39,6 +39,15 @@ cargo run --bin dev               # API sur :3001
 npm run dev --prefix web          # interface sur :5173
 ```
 
+Contrôler avant de pousser :
+
+```bash
+bash .claude/skills/publier/controler.sh   # tests, règles du design, construction du site
+bash web/e2e/lancer.sh                     # parcours dans Chrome, avec un faux Supabase (Chrome et Python 3 requis)
+```
+
+Les règles de travail avec Claude Code sont dans `CLAUDE.md`.
+
 ## Corriger ou ajouter une question
 
 Chaque certification a son dossier, avec les mêmes fichiers : `questions/sap/` pour AWS, `questions/pca/` pour Google Cloud.

@@ -12,7 +12,8 @@ dans Supabase, ni `push --force`, ni réécriture de l'historique.
 1. **Regarder** : `git fetch`, puis `git status -sb` et `git diff --stat`. Si `main` est en retard sur `origin/main`, ou si un
    changement ne vient pas du travail en cours, arrête-toi et demande.
 2. **Contrôler** : `bash .claude/skills/publier/controler.sh`. Un échec arrête la publication : corrige, puis relance.
-   Si l'interface a changé, essaie-la aussi dans le navigateur : ce script ne le fait pas.
+   Puis `bash web/e2e/lancer.sh`, qui essaie
+   l'application dans Chrome.
 3. **Committer** : ajoute les fichiers par leur nom, puis `bash .claude/skills/publier/secrets.sh`, qui cherche des secrets dans ce
    qui est ajouté. Message en français, comme `git log` : `feat:` ou `fix:`, puis ce qui change pour l'utilisateur.
 4. **Pousser et déployer** : `git push origin main`, puis en même temps `vercel deploy --prod --yes` et `gh run watch` sur la CI.
