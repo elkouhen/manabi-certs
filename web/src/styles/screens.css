@@ -18,8 +18,14 @@
 .home .days { margin-top: var(--s4); }
 .cols, .home-col { display: grid; gap: var(--s3); align-content: start; }
 .home::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
-.auth { align-content: space-between; }
-.auth .maru { width: 7rem; margin: var(--s4) 0 var(--s2) calc(-1 * var(--s3)); }
+.auth { gap: var(--s5) 0; }
+.auth-col { display: grid; gap: var(--s5); align-content: start; }
+.auth .maru { width: 5.5rem; margin: 0 0 var(--s2) calc(-1 * var(--s2)); }
+.auth footer { display: grid; gap: var(--s3); }
+.auth .keys { display: none; }
+.try .question { margin: 0; }
+.inside li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s3); padding-block: var(--s3); }
+.inside span { grid-column: 2; color: var(--soft); }
 .auth h1 { font-size: var(--t-3xl); font-weight: 700; letter-spacing: -0.045em; }
 .auth header p { margin-top: var(--s2); max-width: 21rem; font-size: var(--t-l); }
 .auth { --measure: 30rem; padding-bottom: var(--s4); }
@@ -301,6 +307,11 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .wanted > span { display: grid; min-width: 0; }
 
 @media (min-width: 60rem) {
+  /* Connexion : la promesse à gauche, l'essai à droite. */
+  .auth { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 26rem) minmax(0, 38rem) minmax(var(--gutter), 1fr); column-gap: var(--s7); padding-top: var(--s7); }
+  .auth > .auth-col + .auth-col { grid-column: 3; }
+  .auth > .auth-col:first-child { position: sticky; top: var(--s7); align-self: start; }
+  .auth > footer { grid-column: 2 / 4; justify-self: center; width: 26rem; }
   /* Le cercle reste à gauche pendant que le programme du jour défile à droite. */
   .home { padding-top: calc(var(--top) + var(--s5)); }
   .home:not(.soon) { grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 28rem) minmax(0, 36rem) minmax(var(--gutter), 1fr); column-gap: var(--s6); }

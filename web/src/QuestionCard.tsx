@@ -21,9 +21,11 @@ type Props = {
   onSelect: (ids: string[]) => void
   /** Affiche la correction et bloque la saisie. */
   revealed: boolean
+  /** Sans compte : pas de signalement. */
+  guest?: boolean
 }
 
-export function QuestionCard({ question: q, selected, onSelect, revealed }: Props) {
+export function QuestionCard({ question: q, selected, onSelect, revealed, guest }: Props) {
   const several = q.pick > 1
   const [tooMany, setTooMany] = useState(false)
   const clues = revealed ? (q.clues ?? []) : []
@@ -85,7 +87,7 @@ export function QuestionCard({ question: q, selected, onSelect, revealed }: Prop
           <div className="links">
           {q.topics?.slice(0, 2).map((topic) => <FaqSheet key={topic.id} {...topic} />)}
           <a href={q.doc} target="_blank" rel="noreferrer">{t(`Lire la documentation ${sheet().vendor}`, `Read the ${sheet().vendor} documentation`)}</a>
-          <Report id={q.id} />
+          {!guest && <Report id={q.id} />}
           </div>
         </section>
       )}
