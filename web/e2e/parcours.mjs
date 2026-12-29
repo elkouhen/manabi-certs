@@ -802,6 +802,10 @@ run.guide = async () => {
     await P.wait("document.querySelectorAll('.services li').length===" + n)
     await P.has('guide ' + k + ' largeur', 'document.documentElement.scrollWidth<=innerWidth')
     if (l === 'en') await noFr(P, 'guide')
+    await P.has(
+      'guide ' + k + ' couleurs',
+      "(()=>{const c=e=>getComputedStyle(e).color,l=[...document.querySelectorAll('.services li')];return new Set(l.map(e=>c(e.querySelector('strong')))).size===Math.min(6,l.length)&&l.every(e=>{const s=e.querySelector('strong'),t=[...document.querySelectorAll('.service')].find(x=>x.dataset.name===s.innerText);return t&&c(t.querySelector('h2'))===c(s)})&&new Set([...document.querySelectorAll('.parts .icon')].map(c)).size===4})()",
+    )
     await P.shot('guide-' + k)
     await P.click('Choisir'.replace('Choisir', l === 'en' ? 'Choose' : 'Choisir'))
     await w(300)
@@ -826,6 +830,7 @@ run.guide = async () => {
     'chiffres par service',
     "[...document.querySelectorAll('.family h3')].map(e=>e.innerText).join()==='GuardDuty,Macie,Security Hub,Detective'&&document.querySelectorAll('.numbers dt').length===6",
   )
+  await G.has('chiffres : couleur du service', "[...document.querySelectorAll('.family[data-tone]')].every(f=>getComputedStyle(f.querySelector('dt')).color===getComputedStyle([...document.querySelectorAll('.services strong')].find(s=>s.innerText===f.querySelector('h3').innerText)).color)")
   await G.ev("document.querySelector('.numbers').scrollIntoView({block:'center'})")
   await G.shot('guide-chiffres')
   const N = await page(1, 'en')

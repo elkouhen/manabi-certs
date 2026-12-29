@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
@@ -6,7 +6,7 @@ import { Check } from './Check'
 import { sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { returning } from './nav'
 import { Retry } from './Retry'
 import { plain, TopicHead } from './Topics'
@@ -15,6 +15,9 @@ import { t } from './lang'
 import { LinkRow } from './ui'
 
 type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { faq: TopicDetail['faq'] }
+
+/** Une des six couleurs, dans l'ordre de la page. Après la sixième, on recommence. */
+const tone = (i: number) => (i % 6) + 1
 
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''
@@ -43,7 +46,7 @@ export function Architectures() {
       <FaqHead by="architectures" />
       <p className="lead">{t("Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.", 'The combinations of services to recognize in a question, from basics to advanced.')}</p>
       {chapters.map((chapter, i) => (
-        <section key={chapter} className="chapter">
+        <section key={chapter} className="chapter" data-tone={tone(i)}>
           <h2>{i + 1}. {chapter}</h2>
           <div className="chapters">{services.filter((e) => e.group === chapter).map((e) => (
             <section key={e.id} className="family">
@@ -103,7 +106,7 @@ export function Faq() {
         <section><h2>{t('À retravailler', 'To work on')}</h2><ul className="tile list">{marked.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {words.length === 0 && <div className="chapters">{groups.map((group, i) => (
-        <section key={group}>
+        <section key={group} data-tone={tone(i)}>
           <h2>{i + 1}. {group}</h2>
           <ul className="tile list">{services.filter((e) => e.group === group).map((e) => <ServiceRow key={e.id} entry={e} />)}</ul>
         </section>
@@ -158,12 +161,12 @@ export function FaqTopic({ id }: { id: string }) {
 /** La première phrase d'une introduction. */
 const opening = (intro: string) => `${intro.split('. ')[0]!.replace(/\.$/, '')}.`
 
-const PARTS = {
-  comprendre: { name: t('Comprendre', 'Understand'), goal: t('Le vocabulaire, une famille à la fois.', 'The vocabulary, one family at a time.'), questions: t('À quoi ça sert', 'What it is for') },
-  choisir: { name: t('Choisir', 'Choose'), goal: t("Trancher entre deux solutions proches : c'est le cœur de l'examen.", 'Deciding between two similar solutions: this is the heart of the exam.'), questions: null },
-  assembler: { name: t('Assembler', 'Build'), goal: t('Relier les services entre eux.', 'Connecting services to each other.'), questions: t('Comment faire', 'How to do it') },
-  retenir: { name: t('Retenir', 'Remember'), goal: t("Les limites et les pièges. Cherche la réponse avant de l'ouvrir.", 'Limits and traps. Try to answer before you open it.'), questions: t('Limites et pièges', 'Limits and traps') },
-} as const
+const PARTS: Record<'comprendre' | 'choisir' | 'assembler' | 'retenir', { name: string; icon: IconName; tone: number; goal: string; questions: string | null }> = {
+  comprendre: { name: t('Comprendre', 'Understand'), icon: 'book', tone: 1, goal: t('Le vocabulaire, une famille à la fois.', 'The vocabulary, one family at a time.'), questions: t('À quoi ça sert', 'What it is for') },
+  choisir: { name: t('Choisir', 'Choose'), icon: 'fork', tone: 2, goal: t("Trancher entre deux solutions proches\u00a0: c'est le cœur de l'examen.", 'Deciding between two similar solutions: this is the heart of the exam.'), questions: null },
+  assembler: { name: t('Assembler', 'Build'), icon: 'flow', tone: 3, goal: t('Relier les services entre eux.', 'Connecting services to each other.'), questions: t('Comment faire', 'How to do it') },
+  retenir: { name: t('Retenir', 'Remember'), icon: 'bulb', tone: 6, goal: t("Les limites et les pièges. Cherche la réponse avant de l'ouvrir.", 'Limits and traps. Try to answer before you open it.'), questions: t('Limites et pièges', 'Limits and traps') },
+}
 type Part = keyof typeof PARTS
 const ORDER = Object.keys(PARTS) as Part[]
 // L'étape de lecture de chaque service, rendue quand on y revient.
@@ -179,7 +182,11 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   const next = ORDER[ORDER.indexOf(part) + 1]
   const start = useRef<HTMLParagraphElement>(null)
   const page = useRef<HTMLElement | null>(null)
-  useEffect(() => { page.current = top.current!.parentElement }, [])
+  // La page prend la couleur de l'étape ; un service ou une famille y garde la sienne.
+  useLayoutEffect(() => { page.current = top.current!.parentElement; page.current!.dataset.tone = String(PARTS[part].tone) }, [part])
+  const names = faq.services.length ? chapters(faq).map((c) => c.name) : groupsOf(faq)
+  /** La couleur d'un service ou d'une famille, la même dans toute la page. Rien pour un nom inconnu : celle de l'étape. */
+  const toneOf = (name?: string) => (name && names.includes(name) ? tone(names.indexOf(name)) : undefined)
   function open(to: Part) {
     if (to === part) return
     reached.set(topic, to)
@@ -217,31 +224,31 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       <p className="intro">{faq.services.length ? opening(faq.intro) : faq.intro}</p>
       {faq.services.length > 0 && (
         <ul className="tile list services">
-          {faq.services.map((s) => <li key={s.name}><button onClick={() => show(s.name)}><strong>{s.name}</strong><span>{s.what}</span></button></li>)}
+          {faq.services.map((s) => <li key={s.name} data-tone={toneOf(s.name)}><button onClick={() => show(s.name)}><strong>{s.name}</strong><span>{s.what}</span></button></li>)}
         </ul>
       )}
       <Check of={faq.check} />
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
-          {ORDER.map((p) => <button key={p} aria-pressed={p === part} onClick={() => open(p)}>{PARTS[p].name}</button>)}
+          {ORDER.map((p) => <button key={p} data-tone={PARTS[p].tone} aria-pressed={p === part} onClick={() => open(p)}><Icon name={PARTS[p].icon} />{PARTS[p].name}</button>)}
         </div>
       </div>
-      <p className="lead" ref={start}>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</p>
+      <p className="lead goal" ref={start}><Icon name={PARTS[part].icon} /><span>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</span></p>
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}
       {part === 'comprendre' && (faq.services.length ? chapters(faq).map(({ name, what, groups }) => (
-        <section key={name} className="service" data-name={name} tabIndex={-1}>
+        <section key={name} className="service" data-tone={toneOf(name)} data-name={name} tabIndex={-1}>
           <h2>{name}</h2>
           {what && <p>{what}</p>}
           {groups.map((g) => <Family key={g} topic={topic} name={groups.length > 1 && g} objects={faq.objects.filter((o) => o.group === g)} />)}
         </section>
-      )) : groupsOf(faq).map((g) => <Family key={g} topic={topic} name={g} objects={faq.objects.filter((o) => o.group === g)} />))}
+      )) : groupsOf(faq).map((g) => <Family key={g} tone={toneOf(g)} topic={topic} name={g} objects={faq.objects.filter((o) => o.group === g)} />))}
       {part === 'assembler' && <Flows topic={topic} architectures={faq.architectures} />}
       {part === 'retenir' && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
         {figures(faq).map(({ name, numbers }) => (
-          <div key={name ?? ''} className="family">
+          <div key={name ?? ''} className="family" data-tone={toneOf(name)}>
             {name && <h3>{name}</h3>}
             <Numbers topic={topic} numbers={numbers} />
           </div>
@@ -315,9 +322,9 @@ function figures({ services, numbers }: TopicDetail['faq']) {
   return [...named, general].filter((f) => f.numbers.length)
 }
 
-function Family({ topic, name, objects }: { topic: string; name: string | false; objects: TopicDetail['faq']['objects'] }) {
+function Family({ topic, name, objects, tone }: { tone?: number; topic: string; name: string | false; objects: TopicDetail['faq']['objects'] }) {
   return (
-    <div className="family">
+    <div className="family" data-tone={tone}>
       {name && <h3>{name}</h3>}
       <Objects topic={topic} objects={objects} />
     </div>

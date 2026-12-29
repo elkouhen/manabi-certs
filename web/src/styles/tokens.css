@@ -28,7 +28,7 @@
   --on-note: light-dark(#332500, #fff4d2);
   --mark: light-dark(#ffe08a, #6b5613);
 
-  /* Un domaine de l'examen, dans l'ordre du guide. Ni vert ni rouge : ils disent juste et faux. */
+  /* Un domaine de l'examen, dans l'ordre du guide ; dans une FAQ, un service, une famille ou une étape. Ni vert ni rouge : ils disent juste et faux. */
   --d1: light-dark(#6b3fd4, #b9a0ff);
   --d2: light-dark(#00697f, #6fdcef);
   --d3: light-dark(#a81f86, #ff9ede);
@@ -36,7 +36,7 @@
   --d5: light-dark(#4d596b, #d3dbe8);
   --d6: light-dark(#5a6300, #dbe57a);
 
-  --tone: var(--action); /* La couleur du domaine dont on parle, sinon l'accent */
+  --tone: var(--action); /* La couleur de ce dont on parle, sinon l'accent */
 
   /* Juste, faux */
   --good: light-dark(#0a6a41, #8ce5b6);
@@ -111,12 +111,12 @@
   --rest: light-dark(#b34700, #b9c5d8);
 }
 
-[data-domain='1'] { --tone: var(--d1); }
-[data-domain='2'] { --tone: var(--d2); }
-[data-domain='3'] { --tone: var(--d3); }
-[data-domain='4'] { --tone: var(--d4); }
-[data-domain='5'] { --tone: var(--d5); }
-[data-domain='6'] { --tone: var(--d6); }
+:is([data-domain='1'], [data-tone='1']) { --tone: var(--d1); }
+:is([data-domain='2'], [data-tone='2']) { --tone: var(--d2); }
+:is([data-domain='3'], [data-tone='3']) { --tone: var(--d3); }
+:is([data-domain='4'], [data-tone='4']) { --tone: var(--d4); }
+:is([data-domain='5'], [data-tone='5']) { --tone: var(--d5); }
+:is([data-domain='6'], [data-tone='6']) { --tone: var(--d6); }
 
 @media (min-width: 60rem) {
   :root {

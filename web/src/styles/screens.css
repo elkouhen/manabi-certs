@@ -176,9 +176,19 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .stick::before { content: ''; position: absolute; z-index: -1; inset: -0.5rem; background: var(--bg); opacity: 0; }
 @container scroll-state(stuck: top) { .stick::before { opacity: 1; } }
 .page > .stick { top: calc(var(--tap) + var(--s2) + env(safe-area-inset-top)); }
-.stick + .lead { scroll-margin-top: calc(2 * var(--tap) + var(--s6) + env(safe-area-inset-top)); }
+.stick + .lead { scroll-margin-top: calc(var(--tap) + var(--control) + var(--s6) + env(safe-area-inset-top)); }
 .sheet > .stick { top: var(--s2); }
-.parts > * { padding-inline: var(--s1); font-size: var(--t-xs); }
+.parts { border-radius: var(--r-m); }
+.parts > * { min-height: var(--control); padding-inline: var(--s1); justify-items: center; gap: 0.125rem; border-radius: var(--r-s); font-size: var(--t-xs); }
+.parts .icon { width: 1.25rem; height: 1.25rem; color: var(--tone); }
+/* L'étape ouverte : sa teinte, sous son nom et dans la phrase qui dit son but. */
+.segments.parts::before { border-radius: var(--r-s); background: color-mix(in srgb, var(--tone) 22%, var(--surface)); }
+.goal { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-s); background: color-mix(in srgb, var(--tone) 14%, var(--surface)); color: var(--ink); }
+.goal .icon { color: var(--tone); }
+/* Dans une FAQ, un service ou une famille a sa couleur : son titre, ses mots, le fond de son bloc. */
+[data-tone] :is(.family h3, .service > h2, .chapters h2, .objects dt > [lang], .numbers dt, .services strong, .flow h3), .chapter > h2 { color: var(--tone); }
+[data-tone] :is(.objects, .numbers, .flow.tile, .list:has(> .faq), .chapters .list) { background: color-mix(in srgb, var(--tone) 7%, var(--surface)); }
+[data-tone] :is(.faq > summary .icon, .chapters .topic > .icon) { color: var(--tone); }
 /* L'étape suit le doigt, puis la suivante entre du côté d'où elle vient. */
 :is(.page, .sheet):has(> .stick) { touch-action: pan-y pinch-zoom; }
 [data-drag] > .stick ~ * { translate: var(--drag, 0px); }
@@ -188,7 +198,7 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 @keyframes slide-previous { from { opacity: 0; translate: -2.5rem; } }
 .family { display: grid; gap: var(--s2); margin-top: var(--s4); }
 /* Un service, sa phrase, puis ses seuls concepts */
-.service { margin-top: var(--s6); scroll-margin-top: calc(var(--top) + 7.5rem); }
+.service { margin-top: var(--s6); scroll-margin-top: calc(var(--top) + 8.25rem); }
 .service:focus { outline: none; }
 .service > h2 { margin: 0 0 var(--s1); font-size: var(--t-xl); }
 .service > p { color: var(--soft); }
@@ -205,7 +215,7 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .more .check { margin: 0 0 var(--s5); }
 .objects > div + div { padding-top: var(--s4); border-top: 1px solid var(--line); }
 .more { margin-bottom: calc(-1 * var(--s3)); }
-.more > summary { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--action); font-weight: 600; font-size: var(--t-s); }
+.more > summary { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--tone); font-weight: 600; font-size: var(--t-s); }
 .more[open] > summary { color: var(--soft); }
 .more > p { color: var(--ink); max-width: 65ch; }
 .more > a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--t-s); }
@@ -237,8 +247,8 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .faq > .flow { display: grid; gap: var(--s3); padding-bottom: var(--s4); }
 .flow ol { display: grid; }
 .flow li { position: relative; padding: var(--s1) 0 var(--s1) 1.625rem; font-weight: 600; }
-.flow li::before { content: ''; position: absolute; left: 0.1875rem; top: 0.6875rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--action); }
-.flow li:not(:last-child)::after { content: ''; position: absolute; left: 0.4375rem; top: 1.0625rem; bottom: -0.6875rem; width: 0.125rem; background: var(--action); opacity: 0.4; }
+.flow li::before { content: ''; position: absolute; left: 0.1875rem; top: 0.6875rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--tone); }
+.flow li:not(:last-child)::after { content: ''; position: absolute; left: 0.4375rem; top: 1.0625rem; bottom: -0.6875rem; width: 0.125rem; background: var(--tone); opacity: 0.4; }
 .flow p { color: var(--soft); max-width: 65ch; }
 .flow a { justify-self: start; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--soft); font-size: var(--t-s); }
 .flow p + a { margin-block: calc(-1 * var(--s2)); }

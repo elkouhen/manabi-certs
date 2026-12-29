@@ -32,5 +32,13 @@ for (const pair of pairs.split(' ')) for (const theme of [1, 2]) for (const cert
   const ratio = (text + 0.05) / (under + 0.05)
   if (ratio < 4.5) report('tokens.css', 1, `contraste ${theme === 1 ? 'clair' : 'sombre'} ${cert} de ${pair}`, ratio.toFixed(2))
 }
+// Le même contraste sur les fonds teintés d'une couleur de domaine : 7 % pour un bloc, 14 % pour un encadré, 22 % pour l'étape ouverte.
+const mix = (a, b, part) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+for (const theme of [1, 2]) for (const n of [1, 2, 3, 4, 5, 6]) for (const [part, texts] of [[0.07, ['ink', 'soft', `d${n}`]], [0.14, ['ink']], [0.22, ['ink']]]) for (const name of texts) {
+  const under = mix(value(`d${n}`, 'google')[theme], value('surface', 'google')[theme], part)
+  const [text, back] = [value(name, 'google')[theme], under].map(light).sort((a, b) => b - a)
+  const ratio = (text + 0.05) / (back + 0.05)
+  if (ratio < 4.5) report('tokens.css', 1, `contraste ${theme === 1 ? 'clair' : 'sombre'} de ${name} sur d${n} à ${part * 100} %`, ratio.toFixed(2))
+}
 if (bad) process.exit(1)
 console.log('Design system respecté.')

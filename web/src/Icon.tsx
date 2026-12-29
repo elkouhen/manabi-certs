@@ -21,6 +21,8 @@ const PATHS = {
   flow: 'M4 4h6v6H4ZM14 14h6v6h-6ZM10 7h7v7M7 10v7h7',
   rocket: 'M12 3c3.5 2 5 5 5 8.5L15 16H9l-2-4.5C7 8 8.5 5 12 3ZM12 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM10 19.5v1M14 19.5v1',
   pulse: 'M3 12.5h4l2.5-7 5 13 2.5-6h4',
+  fork: 'M12 21v-7L6 8V4M12 14l6-6V4M3.5 6.5 6 4l2.5 2.5M15.5 6.5 18 4l2.5 2.5',
+  bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z',
   flag: 'M6 21V4h12l-3 4.5 3 4.5H6',
 }
 export type IconName = keyof typeof PATHS
