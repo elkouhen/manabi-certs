@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question, type Today } from './api'
 import { domain, sheet } from './certs'
+import { DomainName } from './Domain'
 import { DayTile } from './Day'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
@@ -190,7 +191,7 @@ function Done({ questions, answers, scope, again, go }: {
       {today && scope.kind !== 'practice' && <DayTile today={today} done={questions.length} />}
       {level && (
         <ul className="tile list">
-          {domains.map((x) => <li key={x.d} className="row-line"><strong>{domain(x.d).name}</strong><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
+          {domains.map((x) => <li key={x.d} className="row-line"><DomainName n={x.d} /><span>{x.right} {t('sur', 'of')} {x.total}</span></li>)}
         </ul>
       )}
       {missed.length > 0 && (

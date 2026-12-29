@@ -5,11 +5,12 @@
   &[data-theme='dark'] { color-scheme: dark; }
 
   /* Surfaces, de la plus basse à la plus haute */
-  --bg: light-dark(#f4f6f9, #101722);
-  --surface: light-dark(#ffffff, #1a2433);
-  --sunken: light-dark(#e1e7ef, #2b374a);
-  --bar: light-dark(#ffffff, #1e293a);
-  --bar-glass: light-dark(rgb(255 255 255 / 0.82), rgb(30 41 58 / 0.8));
+  --bg: light-dark(#f4f6f9, #080b13);
+  --bg-end: light-dark(#e8edf6, #121b36); /* Le bas du dégradé de la page */
+  --surface: light-dark(#ffffff, #171f33);
+  --sunken: light-dark(#e1e7ef, #28334c);
+  --bar: light-dark(#ffffff, #171f33);
+  --bar-glass: light-dark(rgb(255 255 255 / 0.82), rgb(23 31 51 / 0.82));
   --line: light-dark(rgb(21 32 47 / 0.13), rgb(255 255 255 / 0.13));
 
   /* Texte */
@@ -22,10 +23,20 @@
   --focus: light-dark(#15202f, #ffffff);
 
   /* Jauges, et jaune du surligneur : ce qui est à retenir. */
-  --track: light-dark(#d3dae4, #3a475b);
+  --track: light-dark(#d3dae4, #36425c);
   --note: light-dark(#ffedb8, #453a1c);
   --on-note: light-dark(#332500, #fff4d2);
   --mark: light-dark(#ffe08a, #6b5613);
+
+  /* Un domaine de l'examen, dans l'ordre du guide. Ni vert ni rouge : ils disent juste et faux. */
+  --d1: light-dark(#6b3fd4, #b9a0ff);
+  --d2: light-dark(#00697f, #6fdcef);
+  --d3: light-dark(#a81f86, #ff9ede);
+  --d4: light-dark(#3b4cc0, #93a8ff);
+  --d5: light-dark(#4d596b, #d3dbe8);
+  --d6: light-dark(#5a6300, #dbe57a);
+
+  --tone: var(--action); /* La couleur du domaine dont on parle, sinon l'accent */
 
   /* Juste, faux */
   --good: light-dark(#0a6a41, #8ce5b6);
@@ -44,7 +55,7 @@
   /* Certification : son nom, et la bande de couleur en haut des pages */
   --cert-bg: light-dark(#dbe7fb, #1f3760);
   --on-cert: light-dark(#123f8f, #cfe0ff);
-  --wash: light-dark(#d6e5ff, #162c54);
+  --wash: light-dark(#d6e5ff, #10204a);
   --on-wash: light-dark(#3b5078, #b7c9ea);
   --rest: light-dark(#1a5fd0, #7fb2ff);
 
@@ -95,10 +106,17 @@
   --on-action: light-dark(#ffffff, #2b1200);
   --cert-bg: light-dark(#f7e2d3, #2b374a);
   --on-cert: light-dark(#7a3000, #ffdcc2);
-  --wash: light-dark(#ffe6d3, #22304a);
+  --wash: light-dark(#ffe6d3, #121b33);
   --on-wash: light-dark(#4f5d73, #b9c5d8);
   --rest: light-dark(#b34700, #b9c5d8);
 }
+
+[data-domain='1'] { --tone: var(--d1); }
+[data-domain='2'] { --tone: var(--d2); }
+[data-domain='3'] { --tone: var(--d3); }
+[data-domain='4'] { --tone: var(--d4); }
+[data-domain='5'] { --tone: var(--d5); }
+[data-domain='6'] { --tone: var(--d6); }
 
 @media (min-width: 60rem) {
   :root {

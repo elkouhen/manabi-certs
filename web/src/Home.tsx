@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { api, localDay, savedSession, type Dashboard, type Plan } from './api'
 import { CertSwitch, FirstChoice } from './cert'
-import { domain, sheet } from './certs'
+import { sheet } from './certs'
 import { dayPart, dayTitle, Week } from './Day'
+import { advised, DomainBlock } from './Domain'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { MarkedTile } from './Marked'
 import { about, CARD_MINUTES, nextMove, QUESTION_MINUTES, STAGES } from './Next'
 import { useWash } from './theme'
 import { Retry } from './Retry'
-import { level, Maru, readyTitle, Ring } from './Ring'
-import { locale, percent, t } from './lang'
+import { Maru, readyTitle } from './Ring'
+import { locale, t } from './lang'
 import { Meter } from './ui'
 
 const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
@@ -25,6 +26,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
   const most = Math.max(...data.forecast, 1)
   const answers = data.week.at(-1)!
   const saved = savedSession(user)
+  const best = advised(data.domains)
   const begun = data.domains.some((d) => d.seen > 0)
   return (
     <main className="home">
@@ -62,6 +64,14 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
         </div>
 
         <div className="home-col">
+          <section className="outlooks">
+            <h2>{readyTitle(data.readiness)}</h2>
+            <p>{t(`Tu maîtrises ${data.readiness} % du programme.`, `You have mastered ${data.readiness}% of the syllabus.`)}</p>
+            <ul>
+              {data.domains.map((d) => <li key={d.domain}><DomainBlock d={d} first={d.domain === best} onClick={() => go(`session/${d.domain}`)} /></li>)}
+            </ul>
+            <a className="guide" href="#/programme">{t("Ce que l'examen attend", 'What the exam expects')}</a>
+          </section>
           <MarkedTile list={data.marked} />
           <section className="tile">
             <h2>{t('Révisions à venir', 'Upcoming reviews')}</h2>
@@ -78,25 +88,6 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
                 )
               })}
             </ol>}
-          </section>
-
-          <section className="tile">
-            <h2>{readyTitle(data.readiness)}</h2>
-            <p>{t(`Tu maîtrises ${data.readiness} % du programme.`, `You have mastered ${data.readiness}% of the syllabus.`)}</p>
-            <ul>
-              {data.domains.map((d) => (
-                <li key={d.domain}>
-                  <button className="outlook" onClick={() => go(`session/${d.domain}`)}
-                    aria-label={t(`S'entraîner : ${domain(d.domain).name}, ${level(d.mastery)}, ${d.mastery} % maîtrisé`, `Practice: ${domain(d.domain).name}, ${level(d.mastery)}, ${d.mastery}% mastered`)}>
-                    <Ring value={d.mastery} />
-                    <span>{domain(d.domain).short}</span>
-                    <span className="soft">{level(d.mastery)}</span>
-                    <b>{percent(d.mastery)}</b>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <a className="guide" href="#/programme">{t("Ce que l'examen attend", 'What the exam expects')}</a>
           </section>
         </div>
       </div>

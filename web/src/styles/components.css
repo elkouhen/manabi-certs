@@ -1,12 +1,24 @@
 .icon { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Cercle : la part acquise, tracée au pinceau. Il se ferme quand elle grandit. Jamais décoratif. */
+/* Cercle : la part acquise, d'un trait net. Le pinceau est réservé au logo. Il se ferme quand elle grandit. Jamais décoratif. */
 .maru { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
 .maru > * { grid-area: 1 / 1; }
 .maru svg { width: 100%; height: 100%; overflow: visible; }
 .maru circle, .ring circle { fill: none; stroke: var(--action); stroke-linecap: round; }
 .maru circle { transition: stroke-dasharray 0.9s 0.15s ease-out; }
 .maru .rest { stroke: var(--rest); stroke-width: 15; opacity: 0.16; }
+.maru .net { stroke-width: 17; stroke-linecap: butt; }
+/* Le repère au bout du trait : là où on en est. */
+.tip { stroke: var(--ink); stroke-width: 7; transform-origin: center; transform-box: view-box; transition: rotate 0.9s 0.15s ease-out; }
+/* Cercle d'un domaine : sa couleur, son icône au centre. */
+.dial { position: relative; flex: none; display: grid; place-items: center; width: 4.75rem; aspect-ratio: 1; color: var(--tone); }
+.dial > * { grid-area: 1 / 1; }
+.dial > svg:first-child { width: 100%; height: 100%; }
+.dial circle { fill: none; stroke: currentColor; stroke-width: 6; transition: stroke-dasharray 0.9s 0.15s ease-out; }
+.dial .rest { opacity: 0.2; }
+.dial .tip { stroke-width: 3; }
+.tone { display: inline-flex; align-items: center; gap: var(--s2); color: var(--tone); }
+.tone .icon { width: 1.125rem; height: 1.125rem; }
 .ring { width: 1.75rem; height: 1.75rem; flex: none; }
 .ring circle { stroke-width: 4.5; transition: stroke-dasharray 0.9s 0.15s ease-out; }
 .ring path { fill: none; stroke: var(--on-action); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -56,7 +68,7 @@
 
 /* Jauge : un compte dans une liste. */
 .meter { display: block; height: 0.375rem; overflow: hidden; border-radius: var(--r-full); background: var(--track); }
-.meter i { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width 0.7s ease-out; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--tone); transition: width 0.7s ease-out; }
 
 @keyframes veil { from { opacity: 0; } to { opacity: 1; } }
 
@@ -146,7 +158,7 @@
 .brand { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.03em; }
 .tabs :is(.brand, .cert) { display: none; }
 /* Le contenu s'efface avant la barre : aucun mot ne dépasse autour d'elle. */
-.page:has(+ .tabs)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg) 55%); pointer-events: none; }
+.page:has(+ .tabs)::after { content: ''; position: fixed; z-index: 2; inset: auto 0 0; height: calc(var(--nav) + var(--s4)); background: linear-gradient(transparent, var(--bg-end) 55%); pointer-events: none; }
 @media (max-width: 23rem) { .tabs a { letter-spacing: -0.02em; } }
 
 @media (min-width: 60rem) {

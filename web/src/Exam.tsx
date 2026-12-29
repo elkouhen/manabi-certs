@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, type Exam, type ExamSummary } from './api'
 import { CertSwitch, useCert } from './cert'
 import { active, domain, sheet } from './certs'
+import { DomainName } from './Domain'
 import { outOf, plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { QuestionCard, shortcutBlocked } from './QuestionCard'
@@ -289,8 +290,8 @@ function Result({ exam, go }: { exam: Exam; go: (to: string) => void }) {
         <h2>{t('Par domaine', 'By domain')}</h2>
         <ul className="tile list">
           {exam.by_domain?.map((d) => (
-            <li key={d.domain} className="attempt">
-              <span className="between"><strong>{domain(d.domain).name}</strong><span className="soft">{d.correct} {t('sur', 'of')} {d.total}</span></span>
+            <li key={d.domain} className="attempt" data-domain={d.domain}>
+              <span className="between"><DomainName n={d.domain} /><span className="soft">{d.correct} {t('sur', 'of')} {d.total}</span></span>
               <Meter value={(100 * d.correct) / d.total} />
             </li>
           ))}

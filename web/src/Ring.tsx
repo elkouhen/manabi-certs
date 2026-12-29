@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
+import { Icon, type IconName } from './Icon'
 import { t } from './lang'
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value))
@@ -15,28 +16,54 @@ function useGrowth(value: number, from: number) {
   return shown
 }
 
-/** Le cercle se ferme à mesure que l'élève apprend. `from` : la part d'où il part. Le chiffre est toujours écrit à côté. */
-export function Maru({ value, from = value, children }: { value: number; from?: number; children?: ReactNode }) {
-  const brush = `brush${useId().replace(/\W/g, '')}`
+/** Le cercle se ferme à mesure que l'élève apprend. `from` : la part d'où il part. Le chiffre est toujours écrit à côté.
+ *  `brush` : tracé au pinceau, pour le logo seulement. */
+export function Maru({ value, from = value, brush, children }: { value: number; from?: number; brush?: boolean; children?: ReactNode }) {
   const shown = useGrowth(value, from)
-  // Un tout petit trait se pose du bout du pinceau, sans poils : à pleine largeur, il ferait une tache.
-  const press = Math.min(1, 0.3 + shown / 12)
   return (
     <span className="maru">
       <svg viewBox="0 0 260 260" aria-hidden="true">
-        <filter id={brush} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="7" />
-        </filter>
-        <circle className="rest" cx="130" cy="130" r="100" filter={`url(#${brush})`} />
-        <g filter={`url(#${brush})`} opacity={shown ? 1 : 0}>
-          {HAIRS.slice(0, shown < 6 ? 1 : HAIRS.length).map(([off, r, width, length, turn, opacity]) => (
-            <circle key={r} cx={130 + off} cy={130 - off} r={r} pathLength="100" strokeWidth={width * press} opacity={opacity}
-              strokeDasharray={`${shown * length} 200`} transform={`rotate(${turn - 94} 130 130)`} />
-          ))}
-        </g>
+        {brush ? <Brush shown={shown} /> : <>
+          <circle className="rest" cx="130" cy="130" r="100" />
+          <g><circle className="net" cx="130" cy="130" r="100" pathLength="100" strokeDasharray={`${shown} 200`} transform="rotate(-90 130 130)" /></g>
+          {shown > 0 && shown < 100 && <path className="tip" d="M130 20v20" style={{ rotate: `${shown * 3.6}deg` }} />}
+        </>}
       </svg>
       {children}
+    </span>
+  )
+}
+
+function Brush({ shown }: { shown: number }) {
+  const brush = `brush${useId().replace(/\W/g, '')}`
+  // Un tout petit trait se pose du bout du pinceau, sans poils : à pleine largeur, il ferait une tache.
+  const press = Math.min(1, 0.3 + shown / 12)
+  return (<>
+    <filter id={brush} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="7" />
+    </filter>
+    <circle className="rest" cx="130" cy="130" r="100" filter={`url(#${brush})`} />
+    <g filter={`url(#${brush})`} opacity={shown ? 1 : 0}>
+      {HAIRS.slice(0, shown < 6 ? 1 : HAIRS.length).map(([off, r, width, length, turn, opacity]) => (
+        <circle key={r} cx={130 + off} cy={130 - off} r={r} pathLength="100" strokeWidth={width * press} opacity={opacity}
+          strokeDasharray={`${shown * length} 200`} transform={`rotate(${turn - 94} 130 130)`} />
+      ))}
+    </g>
+  </>)
+}
+
+/** Le cercle d'un domaine, avec son icône. Sa couleur vient de `data-domain`, posé plus haut. */
+export function Dial({ value, icon }: { value: number; icon: IconName }) {
+  const shown = clamp(value)
+  return (
+    <span className="dial" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle className="rest" cx="32" cy="32" r="28" />
+        {shown > 0 && <circle cx="32" cy="32" r="28" pathLength="100" strokeDasharray={`${shown} 200`} transform="rotate(-90 32 32)" />}
+        {shown > 0 && shown < 100 && <path className="tip" d="M32 0.5v7" style={{ rotate: `${shown * 3.6}deg` }} />}
+      </svg>
+      <Icon name={icon} />
     </span>
   )
 }
@@ -62,6 +89,9 @@ export const LEVELS = [
 ]
 /** Un mot pour la part maîtrisée d'un domaine. */
 export const level = (mastery: number) => LEVELS.find((l) => mastery >= l.from)!.name
+
+/** Le même niveau en chiffre, de 1 à 5. */
+export const rank = (mastery: number) => LEVELS.length - LEVELS.findIndex((l) => mastery >= l.from)
 
 /** Un mot pour la préparation à l'examen. */
 export function readyTitle(readiness: number) {

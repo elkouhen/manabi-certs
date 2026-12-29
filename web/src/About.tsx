@@ -33,7 +33,7 @@ export function About({ signedIn }: { signedIn: boolean }) {
       <section>
         <h2>{t('Pourquoi « Manabi » ?', 'Why “Manabi”?')}</h2>
         <div className="tile naming">
-          <Maru value={100}><span lang="ja" aria-hidden="true">学び</span></Maru>
+          <Maru brush value={100}><span lang="ja" aria-hidden="true">学び</span></Maru>
           <div>
             <p>{t('En japonais, manabi veut dire « apprentissage ». Le mot vient du verbe manabu, apprendre.', 'In Japanese, manabi means “learning”. The word comes from the verb manabu, to learn.')}</p>
             <p>{t("Le rond vient aussi du Japon : à l'école, le professeur entoure d'un cercle une bonne réponse. Ici, tes cercles se ferment à mesure que tu apprends.", 'The circle also comes from Japan: at school, teachers circle a right answer. Here, your circles close as you learn.')}</p>
@@ -52,7 +52,7 @@ export function About({ signedIn }: { signedIn: boolean }) {
         <p className="soft">{t("Le cercle se ferme quand tu progresses. Il montre ce que tu maîtrises dans l'application, pas tes chances de réussir l'examen.", 'The circle closes as you progress. It shows what you have mastered in the app, not your chances of passing the exam.')}</p>
         <ul className="tile list">
           {LEVELS.map(({ from, name }, i) => (
-            <li key={from} className="row-line"><strong className="reading"><Ring value={i ? from : 100} />{name}</strong><span>{t(`${from} à ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`, `${from} to ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`)}</span></li>
+            <li key={from} className="row-line"><strong className="reading"><Ring value={i ? from : 100} />{t('Niveau', 'Level')} {LEVELS.length - i} · {name}</strong><span>{t(`${from} à ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`, `${from} to ${percent(i ? LEVELS[i - 1]!.from - 1 : 100)}`)}</span></li>
           ))}
         </ul>
       </section>

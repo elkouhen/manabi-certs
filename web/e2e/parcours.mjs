@@ -768,6 +768,7 @@ run.rond = async () => {
       'chiffre centré ' + n,
       "(()=>{const a=document.querySelector('.maru').getBoundingClientRect(),b=document.querySelector('.degree').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<3&&b.left>a.left+20})()",
     )
+    await P.has('trait net ' + n, "!document.querySelector('.maru filter')")
     await P.shot('rond-' + n + (pc ? '-pc' : '') + (d ? '-nuit' : ''))
   }
   const P = await page(0)
@@ -1777,6 +1778,37 @@ run.bureau = async () => {
         await P.shot('petit-' + c)
         await q('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, P.s)
       }
+    }
+  }
+}
+// Un bloc par domaine : sa couleur, son icône, son niveau, et un seul conseil.
+run.domaines = async () => {
+  const V = (mastery, seen) =>
+    `const f=fetch;window.fetch=async(...a)=>{const r=await f(...a);const u=String(a[0].url??a[0]);if(!/dashboard/.test(u))return r;const j=await r.json();j.domains.forEach((d,i)=>{d.mastery=${JSON.stringify(mastery)}[i];d.seen=${seen}});return new Response(JSON.stringify(j),{status:r.status,headers:r.headers})}`
+  for (const [n, mastery, seen, width, d, l, conseil] of [
+    ['390', [86, 64, 41, 18, 7], 20, 390, 1, 'fr', 1],
+    ['320', [86, 64, 41, 18, 7], 20, 320, 1, 'en', 1],
+    ['1280', [86, 64, 41, 18, 7], 20, 1280, 0, 'fr', 1],
+    ['debut', [0, 0, 0, 0, 0], 0, 390, 0, 'fr', 0],
+    ['fini', [100, 100, 100, 100, 100], 20, 390, 1, 'fr', 0],
+  ]) {
+    const P = await page(d, l)
+    await q('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('eclaircie.theme','${d ? 'dark' : 'light'}')}catch{};` + V(mastery, seen) }, P.s)
+    await q('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 960 }, P.s)
+    await P.open('/?u=v1#/')
+    for (const [where, hash] of [['accueil', '#/'], ['liste', '#/domaines']]) {
+      await P.ev(`location.hash='${hash}'`)
+      await P.wait("document.querySelectorAll('.outlook').length===5" + (where === 'liste' ? "&&document.querySelector('.stack > .outlook')" : ''))
+      await w(1100)
+      const all = "[...document.querySelectorAll('.outlook')]"
+      await P.has(`${where} ${n} niveaux`, all + `.every((o,i)=>/(Niveau|Level) [1-5]\\/5/.test(o.innerText)&&o.innerText.replace(/\\s/g,'').includes(${JSON.stringify(mastery)}[i]+'%'))`)
+      await P.has(`${where} ${n} couleurs`, `new Set(${all}.map(o=>getComputedStyle(o.querySelector('strong')).color)).size===5&&new Set(${all}.map(o=>o.querySelector('.dial .icon path').getAttribute('d'))).size===5`)
+      await P.has(`${where} ${n} conseil`, `document.querySelectorAll('.outlook[data-advised]').length===${conseil}`)
+      await P.has(`${where} ${n} largeur`, 'document.documentElement.scrollWidth<=innerWidth&&' + all + '.every(o=>o.scrollWidth<=o.clientWidth+1)')
+      await P.ev("document.querySelector('.outlook').scrollIntoView({block:'start'})")
+      await P.ev("scrollBy(0,-90)")
+      await w(200)
+      await P.shot(`domaines-${where}-${n}`)
     }
   }
 }

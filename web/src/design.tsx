@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import tokens from './styles/tokens.css?raw'
 import type { Question } from './api'
 import { Week } from './Day'
+import { DomainBlock } from './Domain'
 import { Icon } from './Icon'
 import { QuestionCard } from './QuestionCard'
 import { Ring } from './Ring'
@@ -77,6 +78,9 @@ function Design() {
       </Part>
       <Part title="Petit cercle" rule="Un service, un domaine, une étape.">
         <div className="tile"><div className="between">{[0, 25, 50, 70, 95].map((v) => <span key={v}><Ring value={v} /><br /><small>{v} %</small></span>)}</div></div>
+      </Part>
+      <Part title="Domaines" rule="Une couleur, une icône et un niveau par domaine. Un trait clair entoure celui qui a le plus à rapporter.">
+        {[1, 2, 3, 4, 5].map((n) => <DomainBlock key={n} d={{ domain: n, weight: 20, mastery: 20 * n, seen: 3 * n, total: 30 }} first={n === 1} onClick={() => {}} />)}
       </Part>
       <Part title="Sept jours" rule="Dix questions ferment un jour. Aujourd'hui est le dernier.">
         <div className="tile"><Week days={[10, 4, 0, 12, 10, 0, 6]} /></div>

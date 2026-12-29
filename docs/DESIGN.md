@@ -6,18 +6,19 @@ Page vivante, avec les vrais composants : `npm run dev --prefix web`, puis `/des
 
 « Manabi » veut dire « apprentissage ». Au Japon, le professeur entoure d'un cercle une bonne réponse. **Le cercle est une mesure,
 jamais un décor** : en tête d'une page qui parle d'une chose mesurée (accueil, service, parcours, bilan, examen), il montre la part
-acquise, tracée au pinceau. À l'accueil, il mesure la journée : dix questions le ferment, un but qu'on atteint en un quart d'heure ;
+acquise, d'un trait net avec un repère au bout. Le pinceau est réservé au logo (connexion, page À propos). À l'accueil, il mesure la journée : dix questions le ferment, un but qu'on atteint en un quart d'heure ;
 la part maîtrisée du programme est écrite avec les domaines. Dans une liste, le même cercle existe en petit. Une page sans mesure n'a pas de cercle, sauf la
 connexion, où il sert de logo. Aucun autre signe japonais.
 
 ## Règles
 
 1. **Une couleur, un sens.** L'accent : ce qui s'actionne et ce qui est acquis. Il est orange pour AWS, bleu pour Google Cloud,
-   et c'est la seule différence entre les deux. Jaune : à retenir. Vert, rouge : juste, faux.
+   et c'est la seule différence entre les deux. Chaque domaine de l'examen a sa couleur (`--d1` à `--d6`) et son icône, ni vert ni rouge. Jaune : à retenir. Vert, rouge : juste, faux.
    La couleur ne parle jamais seule : une icône, un chiffre ou un mot dit la même chose.
 2. **Le chiffre exact est toujours écrit** à côté d'un cercle ou d'une jauge. La jauge sert à un compte dans une liste.
 3. **Le contenu a des coins, les commandes sont des pilules.**
-4. **Une liste est une surface**, avec des filets. Pas une pile de cartes.
+4. **Une liste est une surface**, avec des filets. Pas une pile de cartes. Seule exception : les domaines, un bloc chacun, avec un grand cercle et
+   un encadré teinté qui dit son état. Un trait clair entoure le domaine conseillé : poids à l'examen × part non maîtrisée.
 5. **Un seul bouton principal par écran.**
 6. **Cible tactile de 44 px au moins**, contraste de 4,5 au moins, animations coupées si le système le demande.
 7. **Un mouvement répond à un geste.** Sur mobile, une page entre par la droite et repart par la droite ; un onglet se fond dans l'autre, la pastille glisse vers l'onglet touché, une fiche
@@ -38,8 +39,9 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 | `gestures.ts` | Suivre un doigt sur un axe |
 | `Sheet.tsx` | La feuille : retour, appui à côté, tirer vers le bas |
 | `hooks.ts` | Dernière version connue des pages de lecture, affichée tout de suite puis mise à jour |
-| `.wash` | Bande de couleur en haut d'une page, pêche pour AWS, bleue pour Google Cloud ; en thème sombre, bleu nuit pour les deux, jamais marron ; `useWash` la prolonge dans la barre du navigateur |
-| `Ring.tsx` | `Maru` (grand cercle), `Ring` (petit cercle), les mots qui vont avec la part acquise |
+| `.wash` | Bande de couleur en haut d'une page, pêche pour AWS, bleue pour Google Cloud ; en thème sombre, bleu nuit pour les deux, jamais marron. La page elle-même va du presque noir au bleu nuit (`--bg` à `--bg-end`) ; `useWash` la prolonge dans la barre du navigateur |
+| `Domain.tsx` | Le bloc d'un domaine, son nom dans une liste de résultats, le choix du domaine conseillé |
+| `Ring.tsx` | `Maru` (grand cercle), `Dial` (cercle d'un domaine), `Ring` (petit cercle), les mots qui vont avec la part acquise |
 | `Day.tsx` | Le cercle du jour : ses mots, les sept derniers jours, la tuile du bilan |
 | `.services` | En tête d'une FAQ qui réunit plusieurs services : une ligne par service, qui mène à son chapitre. Un chapitre (`.service`) ne contient que les concepts de son service ; les services sans chapitre sont réunis à la fin, une fiche chacun. Les chiffres de « Retenir » suivent le même rangement. L'introduction se réduit alors à sa première phrase |
 | `ui.tsx` | `Head`, `Meter`, `Scale`, `LinkRow` |
