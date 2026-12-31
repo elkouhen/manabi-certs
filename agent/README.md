@@ -131,3 +131,16 @@ La certification visée est Professional Cloud Architect (PCA), dans la même ap
 
 Le piège principal sera de transposer AWS. Un VPC de Google Cloud, par exemple, est mondial et non régional : écrire chaque
 fiche depuis la documentation de Google, jamais par analogie.
+
+## Certification Claude
+
+Les fiches de `questions/cca/` suivent « Écrire un service depuis ses preuves », avec ces différences :
+
+- **Sources :** `platform.claude.com`, `code.claude.com`, `www.anthropic.com` et `modelcontextprotocol.io`.
+- **Guide de l'examen :** c'est un PDF. En extraire le texte, puis `node agent/lot.mjs dossier DOSSIER plan.json --guide guide.txt` : ses
+  phrases deviennent les passages `g.1`, `g.2`… `controle` ne sait pas relire ce PDF : une preuve du guide se vérifie à la main.
+- **Guide ou documentation :** les outils changent plus vite que l'examen. Si les deux diffèrent, la fiche dit ce que l'examen attend et ce
+  qui est vrai aujourd'hui.
+- **Pas encore de relecture :** il manque un fichier de textes piégés, `essai-cca.json`. Tous les textes sont notés 7.
+- **Format :** l'application ne charge pas ces fiches, donc `cargo test` ne les voit pas. `node --test agent/` les contrôle.
+- Ne jamais recopier une question d'exemple du guide.

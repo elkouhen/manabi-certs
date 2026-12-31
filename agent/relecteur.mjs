@@ -12,7 +12,7 @@ export function choose(questions, state, today, days = 90) {
   return questions.filter((q) => age(q) <= limit).sort((a, b) => age(a).localeCompare(age(b)))
 }
 
-export const CERTS = ['sap', 'pca']
+export const CERTS = ['sap', 'pca', 'cca']
 const json = (file) => JSON.parse(readFileSync(new URL(`../questions/${file}.json`, import.meta.url), 'utf8'))
 /** Un même fichier de contenu, réuni pour toutes les certifications : une liste, ou un dictionnaire. */
 export function content(name) {
@@ -66,7 +66,10 @@ export function search(texts, terms, except) {
   return wanted.length ? texts.filter(({ id, text }) => id !== except && wanted.every((t) => text.toLowerCase().includes(t))).map(({ id }) => id) : []
 }
 
-export const OFFICIAL = ['docs.aws.amazon.com', 'aws.amazon.com', 'docs.cloud.google.com', 'cloud.google.com']
+export const OFFICIAL = ['docs.aws.amazon.com', 'aws.amazon.com', 'docs.cloud.google.com', 'cloud.google.com',
+  'platform.claude.com', 'code.claude.com', 'www.anthropic.com', 'modelcontextprotocol.io']
+/** Le guide de l'examen Claude Certified Architect. Un PDF, que `fetchPage` ne sait pas lire : `dossier --guide` prend son texte. */
+export const GUIDE = 'https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf'
 export function allowed(url) {
   try {
     const { protocol, hostname, username, port } = new URL(url)
@@ -98,11 +101,11 @@ export function proven({ url, quote }, pages) {
   return !!page && said.split(' ').length >= 6 && norm(page).includes(said)
 }
 
-/** Les phrases d'une page qui peuvent servir de preuve : six mots au moins, sans doublon. Un chiffre seul dans une case de tableau garde la ligne d'avant. */
+/** Les phrases d'une page qui peuvent servir de preuve : six mots au moins, sans doublon ni code de la page (celle de Claude Code en contient). Un chiffre seul dans une case de tableau garde la ligne d'avant. */
 export function sentences(page) {
   const lines = page.split('\n').map((l) => l.trim()).filter(Boolean), words = (s) => norm(s).split(' ').length
   const rows = lines.map((l, i) => (words(l) < 6 && /\d/.test(l) && i ? `${lines[i - 1]} ${l}` : ''))
-  return [...new Set(lines.flatMap((l, i) => [...l.split(/(?<=[.!?]) (?=[A-Z])/), rows[i]]))].filter((s) => words(s) >= 6 && s.length <= 700)
+  return [...new Set(lines.flatMap((l, i) => [...l.split(/(?<=[.!?]) (?=[A-Z])/), rows[i]]))].filter((s) => words(s) >= 6 && s.length <= 700 && !/_jsxs?\(|compiledSource/.test(s))
 }
 
 const NATURES = { services: 'name', objects: 'name', items: 'q', numbers: 'what', architectures: 'name' }
@@ -130,8 +133,8 @@ export function assemble(service, draft, passages) {
   return { faq, words, proofs, faults }
 }
 
-/** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- ». */
-export const certOf = (id) => (id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
+/** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- », une fiche Claude par « faq/cca- ». */
+export const certOf = (id) => (id.startsWith('faq/cca-') ? 'cca' : id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
 
 const COMMON = new Set('the a an of to in and or is are for with on that this it its your you by from as at be can not no only one do does then than when if each per have has use uses used using into which them they what how why aws amazon google cloud'.split(' '))
 const roots = (s) => [...new Set((s.toLowerCase().match(/[a-z0-9@.-]+/g) ?? []).map((w) => w.replace(/[.-]+$/, '').replace(/(ies|es|s|ed|ing)$/, '')).filter((w) => w.length > 1 && !COMMON.has(w)))]

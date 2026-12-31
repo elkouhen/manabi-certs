@@ -244,6 +244,18 @@ Chaque question et chaque élément de FAQ montre la date de son dernier contrô
 - Tout changement d'un texte, même en anglais, fait baisser sa note : un test échoue si le fichier n'est pas recalculé.
 - La note mesure la qualité de la preuve. Elle ne garantit pas que le texte est juste.
 
+### 7.4 Certification Claude, en préparation
+
+Décidé le 31 décembre 2026 : préparer d'abord les FAQ de Claude Certified Architect – Foundations. Elles sont dans
+`questions/cca/`, **sans être visibles dans l'application**.
+
+- Fait : 11 sujets pour les 30 compétences des 5 domaines du guide (`coverage.json`), soit 220 réponses, 220 notions, 55 chiffres et
+  33 architectures, en français et en anglais. Note de certitude : 7 sur 10, car les textes sont écrits depuis leurs preuves mais pas relus.
+- Examen, selon le guide v1.2 : 60 questions, 120 minutes, 720 sur 1 000, 4 scénarios tirés parmi 6.
+- Quand le guide et la documentation actuelle diffèrent, la fiche dit les deux. Exemple : l'outil Task s'appelle maintenant Agent.
+- Reste à décider avant l'ouverture : les questions, l'examen blanc par scénario, la relecture des fiches, et le changement de
+  l'application et de Supabase, qui n'acceptent aujourd'hui que `sap` et `pca`.
+
 ## 8. Exigences non fonctionnelles
 
 - **Sécurité** : chaque utilisateur ne voit que ses lignes (RLS). Les droits d'administration sont
@@ -277,11 +289,12 @@ Tables : `profiles`, `reviews`, `answers`, `exams`, `reports`, `learning` (carte
 2. Signaler une erreur depuis la FAQ.
 3. Revue régulière des chiffres et des limites AWS.
 4. Agents de relecture : appliquer les règles de coût de la section 7.2.
-5. Revérifier les 566 descriptions AWS réécrites, en commençant par VPC, IAM, S3, RDS, EC2 et Organizations.
+5. Ouvrir une troisième certification, **Claude Certified Architect – Foundations (CCAR-F)** : voir la section 7.4.
+6. Revérifier les 566 descriptions AWS réécrites, en commençant par VPC, IAM, S3, RDS, EC2 et Organizations.
 
 ## 11. Hors périmètre
 
-- Une troisième certification, application native, mode hors ligne complet, notifications.
+- Application native, mode hors ligne complet, notifications.
 - Génération de questions par IA dans l'application.
 - Questions réelles d'examen.
 - Paiement, classement et fonctions sociales.

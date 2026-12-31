@@ -1,0 +1,3383 @@
+{
+ "cca-loop": {
+  "objects": [
+   {
+    "group": "La boucle",
+    "name": "Boucle agentique",
+    "what": "Envoyer la demande, lire stop_reason, exécuter l'outil, renvoyer le résultat, recommencer.",
+    "more": "Avec un outil client, c'est ton application qui fait tourner la boucle ; le modèle n'exécute jamais rien lui-même. À l'examen, la bonne réponse lit stop_reason, pas le texte de Claude.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+   },
+   {
+    "group": "La boucle",
+    "name": "stop_reason: tool_use",
+    "what": "Claude attend le résultat d'un ou plusieurs outils : exécute-les et continue.",
+    "more": "La réponse contient un ou plusieurs blocs tool_use. Ton code lance chaque outil, puis renvoie les blocs tool_result dans le message suivant. C'est le signal normal pour faire un tour de plus.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+   },
+   {
+    "group": "La boucle",
+    "name": "stop_reason: end_turn",
+    "what": "Claude a fini son tour : la boucle s'arrête et tu rends la réponse.",
+    "more": "La boucle s'arrête aussi sur d'autres valeurs, comme max_tokens ou refusal, mais ce ne sont pas des succès. Traite chaque valeur à part : une réponse coupée n'est pas une réponse terminée.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "group": "La boucle",
+    "name": "Bloc tool_result",
+    "what": "Le message par lequel ton code rend à Claude le résultat d'un outil.",
+    "more": "Il suit immédiatement le bloc tool_use auquel il répond, et vient en premier dans le message de l'utilisateur. Sans lui dans l'historique, Claude ne peut pas raisonner sur ce que l'outil a trouvé.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   },
+   {
+    "group": "La boucle",
+    "name": "Historique complet",
+    "what": "L'API Messages ne garde rien par défaut : tu renvoies toute la conversation à chaque demande.",
+    "more": "Chaque tour ajoute la réponse de Claude et les résultats d'outils. Si tu n'envoies que le dernier message, Claude perd ses décisions précédentes et la conversation devient incohérente.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+   },
+   {
+    "group": "La boucle",
+    "name": "Tour",
+    "what": "Un passage dans la boucle : Claude répond, les outils demandés tournent, les résultats lui reviennent.",
+    "more": "Dans l'Agent SDK, les tours s'enchaînent jusqu'à une réponse sans appel d'outil, qui donne le résultat final. Un tour peut contenir plusieurs appels : compter les tours n'est pas compter les outils.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+   },
+   {
+    "group": "La boucle",
+    "name": "Appels en parallèle",
+    "what": "Claude peut demander plusieurs outils indépendants dans une même réponse.",
+    "more": "Renvoie tous les résultats dans un seul message, sans texte avant eux : c'est ce qui garde le parallélisme. Si un appel dépend du résultat d'un autre, il doit attendre son tour.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+   },
+   {
+    "group": "Fins particulières",
+    "name": "stop_reason: max_tokens",
+    "what": "La réponse a atteint la limite que tu avais fixée : elle est coupée.",
+    "more": "Si la coupure tombe au milieu d'un bloc tool_use, l'appel est incomplet : ne l'exécute pas. Relance la demande avec un max_tokens plus élevé pour obtenir l'appel entier.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "group": "Fins particulières",
+    "name": "stop_reason: pause_turn",
+    "what": "Un outil exécuté par Anthropic a atteint sa limite de tours : le travail n'est pas fini.",
+    "more": "Les outils serveur ont leur propre boucle dans l'infrastructure d'Anthropic. Si elle s'interrompt, renvoie la conversation avec la réponse en pause pour que Claude reprenne où il en était.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+   },
+   {
+    "group": "Fins particulières",
+    "name": "Limite de tours",
+    "what": "max_turns arrête un agent qui tourne trop longtemps. C'est un garde-fou, pas la fin normale.",
+    "more": "Quand la limite est atteinte, l'Agent SDK rend l'erreur error_max_turns, sans réponse finale. Piège de l'examen : un plafond arbitraire comme moyen principal d'arrêter la boucle est un mauvais choix.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+   },
+   {
+    "group": "Fins particulières",
+    "name": "Limite de budget",
+    "what": "max_budget_usd arrête l'agent quand la dépense atteint le montant choisi.",
+    "more": "La documentation conseille d'en fixer un pour les agents en production. La dépense des sous-agents compte dans le total, donc un agent qui délègue beaucoup l'atteint plus vite.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+   },
+   {
+    "group": "Workflows",
+    "name": "Workflow",
+    "what": "Des appels à Claude reliés par un chemin écrit d'avance dans ton code.",
+    "more": "Il est prévisible et régulier pour une tâche bien définie. L'agent, lui, choisit ses étapes : il convient quand le chemin ne peut pas être écrit d'avance.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Workflows",
+    "name": "Enchaînement de prompts",
+    "what": "Une suite d'étapes fixes, où chaque appel travaille sur le résultat du précédent.",
+    "more": "Utile pour contrôler les résultats intermédiaires ou imposer un ordre. Ton code peut vérifier chaque étape avant de passer à la suivante. Exemple : relire chaque fichier, puis relire l'ensemble.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Workflows",
+    "name": "Routage",
+    "what": "Classe d'abord la demande, puis l'envoie vers le traitement fait pour elle.",
+    "more": "Adapté à des catégories bien distinctes, si le classement est fiable. On peut aussi envoyer les questions simples à un modèle moins cher et garder les difficiles pour un modèle plus capable.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Workflows",
+    "name": "Parallélisation",
+    "what": "Plusieurs appels travaillent en même temps, puis ton code réunit leurs résultats.",
+    "more": "Deux raisons de la choisir : aller plus vite sur des morceaux indépendants, ou obtenir plusieurs avis pour une réponse plus sûre. Les morceaux sont connus d'avance, à la différence de l'orchestrateur.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Workflows",
+    "name": "Orchestrateur et exécutants",
+    "what": "Un appel central découpe la tâche, la confie à d'autres, puis réunit les résultats.",
+    "more": "À choisir quand on ne peut pas prévoir les sous-tâches, par exemple une modification qui touche un nombre inconnu de fichiers. C'est l'orchestrateur qui décide du découpage, selon la demande.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Workflows",
+    "name": "Évaluateur et optimiseur",
+    "what": "Un appel produit, un autre critique, et la boucle reprend jusqu'au bon niveau.",
+    "more": "La forme la plus courante est l'autocorrection : écrire un brouillon, le relire selon des critères, puis l'améliorer d'après cette relecture. Il faut des critères clairs, sinon la critique n'apporte rien.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   },
+   {
+    "group": "Découper le travail",
+    "name": "Découpage fixe",
+    "what": "Les étapes sont connues avant de commencer : un enchaînement suffit.",
+    "more": "Pour une relecture à plusieurs aspects, toujours les mêmes, choisis l'enchaînement de prompts. Il est plus simple à tester et à surveiller qu'un agent libre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper le travail",
+    "name": "Découpage adaptatif",
+    "what": "Chaque découverte crée les sous-tâches suivantes : le plan change en route.",
+    "more": "Pour une enquête ouverte, comme ajouter des tests à un vieux code : dresse la carte du code, repère les zones les plus importantes, puis suis un plan à priorités qui s'adapte aux dépendances trouvées.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper le travail",
+    "name": "Passe par fichier, puis d'ensemble",
+    "what": "Relire chaque fichier seul, puis chercher les problèmes entre fichiers.",
+    "more": "Une seule passe sur une grosse modification disperse l'attention : des fichiers sont survolés. Les passes locales trouvent les défauts de chaque fichier ; la passe d'ensemble suit les données d'un fichier à l'autre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Qui exécute l'outil demandé par Claude ?",
+    "a": "Ton code pour un outil client, Anthropic pour un outil serveur. Le modèle, lui, ne fait qu'écrire une demande structurée."
+   },
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce qui distingue un agent d'un workflow ?",
+    "a": "Dans un workflow, ton code fixe le chemin. Dans un agent, Claude choisit le prochain outil selon ce qu'il vient d'apprendre."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi ajouter chaque résultat d'outil à l'historique ?",
+    "a": "Pour que Claude puisse s'en servir au tour suivant. L'API ne se souvient pas des demandes précédentes."
+   },
+   {
+    "part": "comprendre",
+    "q": "Comment l'Agent SDK sait-il que le travail est fini ?",
+    "a": "Quand Claude répond sans demander d'outil. Le SDK rend alors le résultat final."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il lire le texte de Claude pour savoir s'il a fini ?",
+    "a": "Non. Un texte comme « j'ai terminé » n'est pas un signal fiable. Lis stop_reason : tool_use continue, end_turn termine."
+   },
+   {
+    "part": "choisir",
+    "q": "Enchaînement ou agent pour une tâche toujours pareille ?",
+    "a": "Un enchaînement. Prends la solution la plus simple qui marche, et n'ajoute de la complexité que si elle est nécessaire."
+   },
+   {
+    "part": "choisir",
+    "q": "Que choisir quand le nombre d'étapes est imprévisible ?",
+    "a": "Un agent, ou un orchestrateur avec des exécutants : le découpage se décide pendant le travail."
+   },
+   {
+    "part": "choisir",
+    "q": "Parallélisation ou orchestrateur ?",
+    "a": "Parallélisation si les morceaux sont connus d'avance. Orchestrateur si c'est la demande qui décide des morceaux."
+   },
+   {
+    "part": "choisir",
+    "q": "Quand le routage est-il un bon choix ?",
+    "a": "Quand les demandes tombent dans des catégories nettes, mieux traitées séparément, et que le classement est fiable."
+   },
+   {
+    "part": "choisir",
+    "q": "Comment relire une modification de nombreux fichiers ?",
+    "a": "Une passe par fichier pour les défauts locaux, puis une passe séparée pour les liens entre fichiers."
+   },
+   {
+    "part": "choisir",
+    "q": "Par quoi commencer pour tester un vieux code sans tests ?",
+    "a": "Dresse la carte du code, repère les zones importantes, puis avance selon des priorités que tu revois en route."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment écrire la condition de la boucle ?",
+    "a": "Tant que stop_reason vaut tool_use, exécute les outils et continue. Toute autre valeur sort de la boucle et se traite à part."
+   },
+   {
+    "part": "assembler",
+    "q": "Où placer les résultats de trois outils demandés ensemble ?",
+    "a": "Tous dans un seul message de l'utilisateur, au début, un tool_result pour chaque tool_use."
+   },
+   {
+    "part": "assembler",
+    "q": "Où ajouter un contrôle dans un enchaînement ?",
+    "a": "Entre deux étapes : ton code vérifie le résultat intermédiaire et arrête la chaîne s'il est mauvais."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment protéger un agent en production ?",
+    "a": "Un plafond de tours et de budget, des essais dans un environnement isolé, et des garde-fous sur les actions."
+   },
+   {
+    "part": "assembler",
+    "q": "Que faire si l'appel d'outil est coupé par max_tokens ?",
+    "a": "Ne l'exécute pas. Renvoie la demande avec une limite plus haute pour recevoir l'appel entier."
+   },
+   {
+    "part": "retenir",
+    "q": "Le plafond de tours est-il une bonne condition d'arrêt ?",
+    "a": "Seulement en secours. La fin normale vient de stop_reason ; le plafond évite qu'un agent bloqué tourne sans fin."
+   },
+   {
+    "part": "retenir",
+    "q": "Que rend l'Agent SDK quand le budget est épuisé ?",
+    "a": "Un résultat d'erreur, error_max_budget_usd. Ton code doit le distinguer d'une réussite."
+   },
+   {
+    "part": "retenir",
+    "q": "Faut-il renvoyer telle quelle une réponse vide ?",
+    "a": "Non, cela ne sert à rien. Corrige l'ordre des messages, puis ajoute un nouveau message qui demande de continuer."
+   },
+   {
+    "part": "retenir",
+    "q": "Quel est le prix d'un agent autonome ?",
+    "a": "Il coûte plus cher, et une erreur peut en entraîner d'autres. Garde un workflow quand le chemin est connu."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Agent avec outils",
+    "flow": [
+     "Demande",
+     "Claude",
+     "Outil exécuté par ton code",
+     "tool_result",
+     "Réponse finale"
+    ],
+    "what": "Claude et l'outil se relaient tant que stop_reason vaut tool_use. La réponse finale arrive avec end_turn.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+   },
+   {
+    "name": "Relecture en deux temps",
+    "flow": [
+     "Fichiers modifiés",
+     "Une passe par fichier",
+     "Passe entre fichiers",
+     "Rapport"
+    ],
+    "what": "Chaque passe garde un petit sujet. La dernière cherche ce qu'aucun fichier ne montre seul.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Tri des demandes",
+    "flow": [
+     "Demande",
+     "Classement",
+     "Traitement spécialisé",
+     "Réponse"
+    ],
+    "what": "Le classement choisit un seul chemin. Les questions simples peuvent aller vers un modèle moins cher.",
+    "doc": "https://www.anthropic.com/engineering/building-effective-agents"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "60",
+    "what": "Le nombre de questions de l'examen CCAR-F, toutes liées à un scénario."
+   },
+   {
+    "value": "120 minutes",
+    "what": "La durée de l'examen, soit deux minutes par question en moyenne."
+   },
+   {
+    "value": "720",
+    "what": "La note à atteindre, sur une échelle de 100 à 1 000."
+   },
+   {
+    "value": "4 sur 6",
+    "what": "Les scénarios tirés au sort pour ton examen, sur ceux du guide officiel."
+   },
+   {
+    "value": "12 mois",
+    "what": "La durée de validité de la certification, à partir de son obtention."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+  "intro": "Claude demande un outil, ton code l'exécute, puis renvoie le résultat. La boucle continue tant que Claude demande des outils : c'est lui qui choisit la suite."
+ },
+ "cca-agents": {
+  "objects": [
+   {
+    "group": "Le coordinateur",
+    "name": "Coordinateur",
+    "what": "Découpe la demande, choisit les sous-agents, réunit leurs résultats.",
+    "more": "Toute la communication passe par lui : les sous-agents ne se parlent pas. C'est ce qui rend le système facile à suivre, traite les erreurs partout de la même façon et contrôle quelle information circule.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "group": "Le coordinateur",
+    "name": "Choix dynamique",
+    "what": "Le coordinateur n'appelle que les sous-agents utiles à la demande.",
+    "more": "Faire passer chaque question par toute la chaîne gaspille du temps et des tokens. Une simple recherche de fait demande un seul agent ; une recherche complexe peut en demander plus de dix.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "group": "Le coordinateur",
+    "name": "Partage du sujet",
+    "what": "Donne à chaque sous-agent un sous-sujet ou un type de source différent.",
+    "more": "Sans partage clair, plusieurs agents font la même recherche et laissent des trous ailleurs. Anthropic l'a observé avec des consignes trop courtes, que les agents comprenaient mal.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "group": "Le coordinateur",
+    "name": "Découpage trop étroit",
+    "what": "Des sous-tâches bien faites, mais qui oublient une partie du sujet.",
+    "more": "Indice à l'examen : chaque sous-agent a réussi, pourtant le rapport ne couvre qu'une partie d'un sujet large. La faute vient du découpage du coordinateur, pas des sous-agents.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Le coordinateur",
+    "name": "Boucle d'amélioration",
+    "what": "Le coordinateur relit la synthèse, repère les manques et relance des recherches ciblées.",
+    "more": "Il ne recommence pas tout : il renvoie seulement les questions sans réponse aux agents de recherche, puis refait la synthèse. La boucle s'arrête quand la couverture suffit.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Lancer un sous-agent",
+    "name": "Outil Agent (ex-Task)",
+    "what": "L'outil avec lequel un agent lance un sous-agent.",
+    "more": "Le guide de l'examen l'appelle Task. La documentation actuelle l'appelle Agent : avant la version 2.1.63 de Claude Code, les appels portaient encore le nom Task. À l'examen, les deux noms désignent le même mécanisme.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Lancer un sous-agent",
+    "name": "allowedTools et sous-agents",
+    "what": "La liste d'outils du coordinateur doit contenir l'outil qui lance les sous-agents.",
+    "more": "Le guide demande d'y mettre \"Task\" ; les exemples actuels de l'Agent SDK y mettent \"Agent\". Symptôme classique d'un oubli : le coordinateur fait tout lui-même et ne délègue jamais.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Lancer un sous-agent",
+    "name": "AgentDefinition",
+    "what": "La fiche d'un sous-agent : sa description, son prompt et ses outils.",
+    "more": "La description dit à Claude quand l'appeler, le prompt fixe son rôle, et la liste d'outils limite ce qu'il peut faire. Si tu n'indiques pas d'outils, il reçoit tous ceux offerts aux sous-agents.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Lancer un sous-agent",
+    "name": "Description du sous-agent",
+    "what": "La phrase que Claude lit pour choisir à qui confier la tâche.",
+    "more": "Une description vague donne de mauvais choix. Dis ce que le sous-agent fait et quand l'utiliser. Garde-la courte, car toutes les descriptions occupent le contexte de l'agent principal.",
+    "doc": "https://code.claude.com/docs/en/sub-agents"
+   },
+   {
+    "group": "Lancer un sous-agent",
+    "name": "Lancement en parallèle",
+    "what": "Plusieurs appels de sous-agents dans une même réponse du coordinateur.",
+    "more": "Des tâches indépendantes finissent alors dans le temps de la plus lente, pas dans la somme de toutes. Les lancer l'une après l'autre, à des tours différents, perd cet avantage.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Le contexte",
+    "name": "Contexte isolé",
+    "what": "Le sous-agent démarre sans voir la conversation du coordinateur.",
+    "more": "Il ne voit ni l'historique, ni les fichiers déjà lus. C'est voulu : son travail bavard reste chez lui. Mais il ne devine rien : ce dont il a besoin doit être dans son prompt.",
+    "doc": "https://code.claude.com/docs/en/sub-agents"
+   },
+   {
+    "group": "Le contexte",
+    "name": "Passage de contexte",
+    "what": "Écris dans le prompt les fichiers, erreurs, décisions et résultats utiles.",
+    "more": "Exemple : l'agent de synthèse reçoit le texte complet des recherches et des analyses. Lui dire « utilise les résultats précédents » ne marche pas, car il ne les a jamais vus.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Le contexte",
+    "name": "Contenu et métadonnées",
+    "what": "Sépare ce qui est dit de sa provenance : adresse, document, page.",
+    "more": "Un format structuré garde le lien entre chaque fait et sa source quand il passe d'un agent à l'autre. Dans un simple résumé, ce lien se perd et le rapport ne peut plus citer.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Le contexte",
+    "name": "Résultat rendu",
+    "what": "L'agent principal reçoit un résumé, pas tout ce que le sous-agent a lu.",
+    "more": "Un sous-agent peut lire des dizaines de milliers de tokens et n'en rendre que 1 000 à 2 000. C'est la première raison d'en utiliser un : protéger le contexte principal.",
+    "doc": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   },
+   {
+    "group": "Le contexte",
+    "name": "Reprendre un sous-agent",
+    "what": "Il continue avec tout son historique, au lieu de repartir de zéro.",
+    "more": "Utile pour une question de suivi : il garde ses appels d'outils, ses résultats et son raisonnement. Un nouveau lancement, lui, ne partage aucune mémoire avec le précédent.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   },
+   {
+    "group": "Bien consigner",
+    "name": "Objectif plutôt que recette",
+    "what": "Donne le but et les critères de qualité, pas chaque geste à faire.",
+    "more": "Une liste d'étapes trop précise empêche le sous-agent de s'adapter à ce qu'il trouve. Un but clair, un format de sortie et des limites lui laissent choisir le chemin.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Bien consigner",
+    "name": "Consigne complète",
+    "what": "Un but, un format de sortie, les outils et sources, et des limites claires.",
+    "more": "Ce sont les quatre éléments que l'équipe de recherche d'Anthropic donne à chaque sous-agent. S'il en manque un, les agents se répètent, laissent des trous ou cherchent au mauvais endroit.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "group": "Bien consigner",
+    "name": "Outils limités au rôle",
+    "what": "Chaque sous-agent ne reçoit que les outils de son métier.",
+    "more": "Un relecteur peut avoir la lecture et la recherche, sans l'écriture. Un agent qui a des outils hors de sa spécialité finit par mal s'en servir, comme une synthèse qui part chercher sur le web.",
+    "doc": "https://code.claude.com/docs/en/sub-agents"
+   },
+   {
+    "group": "Bien consigner",
+    "name": "Coût d'un système à plusieurs agents",
+    "what": "Il consomme bien plus de tokens qu'une conversation.",
+    "more": "Anthropic a mesuré environ 15 fois plus de tokens qu'une conversation, contre 4 fois pour un agent seul. Réserve-le aux tâches de valeur, qui se découpent bien en morceaux parallèles.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "group": "Bien consigner",
+    "name": "Profondeur des sous-agents",
+    "what": "Un sous-agent peut en lancer d'autres, jusqu'à une limite de profondeur.",
+    "more": "Un seul prompt peut ainsi devenir un arbre d'agents, et chacun fait ses propres appels payants. À la limite, Claude Code retire l'outil et le sous-agent fait le travail lui-même.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/subagents"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que voit un sous-agent quand il démarre ?",
+    "a": "Son propre prompt système et la consigne reçue. Ni la conversation du coordinateur, ni les fichiers déjà lus."
+   },
+   {
+    "part": "comprendre",
+    "q": "Deux sous-agents peuvent-ils se parler ?",
+    "a": "Pas dans l'architecture du guide : tout passe par le coordinateur, qui garde ainsi la vue d'ensemble."
+   },
+   {
+    "part": "comprendre",
+    "q": "Task ou Agent : quel est le nom de l'outil ?",
+    "a": "Le guide dit Task. La documentation actuelle dit Agent, et le nom Task apparaît encore dans la liste d'outils du démarrage."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi utiliser un sous-agent ?",
+    "a": "Pour isoler un travail bavard, avancer en parallèle ou donner des consignes spécialisées, sans alourdir l'agent principal."
+   },
+   {
+    "part": "choisir",
+    "q": "Un agent ou plusieurs pour écrire du code ?",
+    "a": "Souvent un seul : la plupart des tâches de code se découpent moins bien en parallèle qu'une recherche."
+   },
+   {
+    "part": "choisir",
+    "q": "Sous-agent ou recherche directe pour trouver une fonction ?",
+    "a": "Une recherche directe. Un sous-agent doit d'abord rassembler son contexte : pour une petite tâche, il est plus lent."
+   },
+   {
+    "part": "choisir",
+    "q": "Quand un système à plusieurs agents vaut-il son prix ?",
+    "a": "Pour une tâche de valeur, très parallèle, qui dépasse un seul contexte ou utilise beaucoup d'outils."
+   },
+   {
+    "part": "choisir",
+    "q": "Le rapport oublie une partie du sujet : que corriger ?",
+    "a": "Le découpage fait par le coordinateur, s'il est trop étroit. Ajoute aussi une relecture qui cherche les manques."
+   },
+   {
+    "part": "choisir",
+    "q": "Consignes détaillées ou objectifs pour le coordinateur ?",
+    "a": "Des objectifs et des critères de qualité. Les sous-agents peuvent alors adapter leur chemin à ce qu'ils trouvent."
+   },
+   {
+    "part": "choisir",
+    "q": "Reprendre un sous-agent ou en lancer un nouveau ?",
+    "a": "Reprends-le si la suite dépend de ce qu'il a déjà vu. Sinon, un nouveau démarre avec un contexte propre."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il donner tous les outils au sous-agent de synthèse ?",
+    "a": "Non. Hors de son rôle, il les utilise mal. Donne-lui au plus un petit outil de vérification pour les cas fréquents."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment lancer trois recherches en même temps ?",
+    "a": "Le coordinateur émet les trois appels dans une seule réponse, pas dans trois tours successifs."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment passer les résultats à l'agent de synthèse ?",
+    "a": "En les écrivant en entier dans son prompt, avec leurs sources dans un format structuré."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter que deux agents fassent la même recherche ?",
+    "a": "Attribue à chacun un sous-sujet ou un type de source distinct, avec des limites écrites."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment rendre un sous-agent incapable de modifier un fichier ?",
+    "a": "Limite sa liste d'outils à la lecture et à la recherche, ou interdis Write et Edit."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment rendre visible le travail des sous-agents ?",
+    "a": "Fais passer leurs échanges par le coordinateur, et suis leur fin avec un hook SubagentStop."
+   },
+   {
+    "part": "retenir",
+    "q": "Le coordinateur ne délègue jamais : quelle cause vérifier d'abord ?",
+    "a": "La présence de l'outil de délégation dans allowedTools, puis la clarté des descriptions des sous-agents."
+   },
+   {
+    "part": "retenir",
+    "q": "Un sous-agent hérite-t-il de la mémoire du précédent ?",
+    "a": "Non. Chaque lancement repart de zéro, sauf si tu reprends explicitement le même sous-agent."
+   },
+   {
+    "part": "retenir",
+    "q": "Que se passe-t-il quand un sous-agent atteint maxTurns ?",
+    "a": "Son résultat est marqué comme partiel. L'agent principal sait donc que le travail n'est pas fini et peut le reprendre."
+   },
+   {
+    "part": "retenir",
+    "q": "L'agent principal transmet-il mot pour mot le rapport reçu ?",
+    "a": "Pas forcément : il peut le résumer dans sa réponse. Demande-lui de garder les sources et les chiffres."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Recherche à plusieurs agents",
+    "flow": [
+     "Question",
+     "Coordinateur",
+     "Recherche et analyse en parallèle",
+     "Synthèse",
+     "Rapport cité"
+    ],
+    "what": "Le coordinateur donne à chaque agent un sous-sujet, puis transmet tous les résultats à la synthèse.",
+    "doc": "https://www.anthropic.com/engineering/multi-agent-research-system"
+   },
+   {
+    "name": "Combler les manques",
+    "flow": [
+     "Synthèse",
+     "Coordinateur cherche les trous",
+     "Recherches ciblées",
+     "Nouvelle synthèse"
+    ],
+    "what": "Seules les questions sans réponse repartent en recherche. La boucle s'arrête quand le sujet est couvert.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Exploration isolée",
+    "flow": [
+     "Agent principal",
+     "Sous-agent d'exploration",
+     "Nombreux fichiers lus",
+     "Résumé court"
+    ],
+    "what": "Les lectures restent dans le contexte du sous-agent. L'agent principal ne reçoit que la conclusion.",
+    "doc": "https://code.claude.com/docs/en/sub-agents"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "15 fois",
+    "what": "Les tokens d'un système à plusieurs agents, comparés à une conversation, selon Anthropic."
+   },
+   {
+    "value": "90,2 %",
+    "what": "Le gain mesuré par Anthropic avec plusieurs agents, sur son évaluation interne de recherche."
+   },
+   {
+    "value": "3 à 5",
+    "what": "Les sous-agents que l'agent principal de recherche d'Anthropic lance en parallèle."
+   },
+   {
+    "value": "1 000 à 2 000 tokens",
+    "what": "La taille courante du résumé rendu par un sous-agent, après une longue exploration."
+   },
+   {
+    "value": "27 %",
+    "what": "Le poids du domaine Architecture agentique dans l'examen, le plus lourd des cinq."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "intro": "Un agent coordinateur découpe le travail et le confie à des sous-agents. Chacun a son propre contexte et ne rend que son résultat."
+ },
+ "cca-hooks": {
+  "objects": [
+   {
+    "group": "Imposer une règle",
+    "name": "Règle imposée par le code",
+    "what": "Un contrôle dans ton programme, que Claude ne peut pas oublier ni contourner.",
+    "more": "À choisir dès qu'une erreur coûte cher : argent, identité, données. À l'examen, les mots « garantir », « toujours » ou « conformité » mènent au hook ou au contrôle préalable, pas à une phrase de plus dans le prompt.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Imposer une règle",
+    "name": "Consigne dans le prompt",
+    "what": "Claude la suit presque toujours, mais jamais avec certitude.",
+    "more": "Elle convient à un style, une préférence, un ordre de travail conseillé. Même répétée ou écrite en majuscules, elle garde un taux d'échec qui n'est pas nul.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Imposer une règle",
+    "name": "Contrôle préalable",
+    "what": "Bloque un outil tant qu'une étape obligatoire n'a pas réussi.",
+    "more": "Exemple : le remboursement reste bloqué tant que l'outil d'identification n'a pas rendu un client vérifié. La règle vit dans ton code, donc un prompt habile ne la fait pas sauter.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Hooks",
+    "name": "Hook",
+    "what": "Du code à toi, lancé à un moment précis du travail de l'agent.",
+    "more": "Il peut agir avant un outil, après un outil ou à la fin du tour. Il rend certaines actions certaines, au lieu de compter sur le modèle pour y penser.",
+    "doc": "https://code.claude.com/docs/en/hooks-guide"
+   },
+   {
+    "group": "Hooks",
+    "name": "PreToolUse",
+    "what": "S'exécute avant l'outil : il peut refuser, demander un accord ou modifier la demande.",
+    "more": "C'est le hook des règles strictes : bloquer un remboursement au-dessus de 500 dollars et proposer un conseiller humain, par exemple. La raison du refus revient à Claude, qui peut alors changer de voie.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "group": "Hooks",
+    "name": "PostToolUse",
+    "what": "S'exécute après l'outil : il peut compléter ou remplacer son résultat.",
+    "more": "Il arrive trop tard pour empêcher l'action, qui a déjà eu lieu. Sers-t'en pour nettoyer, alléger ou noter un résultat avant que Claude ne le lise.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "group": "Hooks",
+    "name": "Normaliser les données",
+    "what": "Un hook PostToolUse met les formats de plusieurs outils sous une même forme.",
+    "more": "Un outil rend une date en secondes, un autre en texte, un troisième un code chiffré. Le hook convertit tout avant que Claude ne raisonne dessus : moins d'erreurs, et rien à expliquer dans le prompt.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Hooks",
+    "name": "Matcher",
+    "what": "Le filtre qui dit pour quels outils un hook se déclenche.",
+    "more": "Une expression comme ^mcp__ vise tous les outils MCP ; Write|Edit vise les deux outils d'écriture. Sans filtre adapté, le hook se déclenche trop souvent ou jamais.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "group": "Hooks",
+    "name": "Code de sortie 2",
+    "what": "Dans Claude Code, un hook qui sort avec 2 bloque l'action.",
+    "more": "Le message écrit sur la sortie d'erreur explique le blocage à Claude. Piège : le code 1 signale une erreur, mais laisse l'action se faire. Pour une règle, utilise 2.",
+    "doc": "https://code.claude.com/docs/en/hooks"
+   },
+   {
+    "group": "Hooks",
+    "name": "Priorité entre hooks",
+    "what": "Si plusieurs hooks répondent, le refus l'emporte sur tout.",
+    "more": "L'ordre est : refuser, reporter, demander, autoriser. Un hook qui autorise ne fait pas non plus sauter les règles d'interdiction des réglages, qui sont vérifiées de toute façon.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "group": "Hooks",
+    "name": "Règles d'autorisation de l'Agent SDK",
+    "what": "Des listes d'outils permis ou interdits, vérifiées à chaque appel.",
+    "more": "Une interdiction vaut dans tous les modes. Pour un agent très fermé, donne une liste d'outils permis et le mode dontAsk : tout le reste est refusé, sans question.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/permissions"
+   },
+   {
+    "group": "Hooks",
+    "name": "Hook de type prompt",
+    "what": "Un modèle juge la situation, au lieu d'une règle écrite en code.",
+    "more": "Utile quand la décision demande du jugement, par exemple « le travail demandé est-il vraiment fini ? ». Pour un seuil ou un format, garde une règle en code : elle donne toujours la même réponse.",
+    "doc": "https://code.claude.com/docs/en/hooks-guide"
+   },
+   {
+    "group": "Hooks",
+    "name": "canUseTool",
+    "what": "La fonction de ton application qui demande l'accord de l'utilisateur pour un outil.",
+    "more": "Elle n'est appelée que si aucune règle n'a déjà répondu. Un outil autorisé d'avance ne passe pas par elle : pour contrôler chaque appel, il faut un hook PreToolUse.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/permissions"
+   },
+   {
+    "group": "Passer la main",
+    "name": "Résumé de transfert",
+    "what": "Ce que l'agent remet au conseiller humain : client, cause, montant, action conseillée.",
+    "more": "Le conseiller ne voit pas forcément la conversation. Un résumé structuré lui évite de tout redemander au client. « Le client est mécontent » ne suffit pas.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer la main",
+    "name": "Demande à plusieurs sujets",
+    "what": "Un message qui contient plusieurs problèmes, à séparer avant d'agir.",
+    "more": "Fais-en une liste, étudie chaque point en parallèle avec le même contexte client, puis donne une seule réponse complète. Sinon, l'agent règle le premier point et oublie les autres.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Sessions",
+    "name": "Session",
+    "what": "L'historique d'une conversation avec l'agent, gardé sur le disque.",
+    "more": "Elle contient les messages, les appels d'outils et leurs résultats. Le fichier reste sur la machine qui l'a créé : pour reprendre ailleurs, il faut le copier.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/sessions"
+   },
+   {
+    "group": "Sessions",
+    "name": "Reprendre avec --resume",
+    "what": "Continue une conversation précise, par son nom ou son identifiant.",
+    "more": "Donne un nom à une session d'enquête pour la retrouver plusieurs jours de suite. --continue, lui, reprend simplement la conversation la plus récente du dossier.",
+    "doc": "https://code.claude.com/docs/en/sessions"
+   },
+   {
+    "group": "Sessions",
+    "name": "fork_session",
+    "what": "Copie la conversation pour essayer une autre voie, sans toucher à l'originale.",
+    "more": "Idéal pour comparer deux approches à partir de la même analyse. Attention : la copie porte sur l'historique, pas sur les fichiers. Deux copies dans le même dossier modifient les mêmes fichiers.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/sessions"
+   },
+   {
+    "group": "Sessions",
+    "name": "Résultat périmé",
+    "what": "Une lecture de fichier gardée dans la session, alors que le fichier a changé.",
+    "more": "L'agent raisonne alors sur un code qui n'existe plus. Dis-lui quels fichiers ont changé pour qu'il ne relise que ceux-là. Si presque tout a changé, ouvre une nouvelle session.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Sessions",
+    "name": "Nouvelle session avec résumé",
+    "what": "Repartir d'un contexte propre, avec les conclusions utiles écrites au début.",
+    "more": "Plus fiable que de reprendre une session pleine de résultats périmés. Le résumé garde les décisions et les faits, sans les anciennes lectures qui trompent l'agent.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Quelle est la différence entre un hook et une consigne ?",
+    "a": "Le hook est du code qui s'exécute à coup sûr. La consigne influence le modèle, qui peut parfois ne pas la suivre."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que peut décider un hook PreToolUse ?",
+    "a": "Autoriser, refuser, demander un accord ou reporter. Il peut aussi modifier les paramètres de l'appel."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que copie un fork de session ?",
+    "a": "L'historique de la conversation, dans une nouvelle session. L'originale reste intacte ; les fichiers ne sont pas copiés."
+   },
+   {
+    "part": "comprendre",
+    "q": "Où est gardée une session ?",
+    "a": "Dans un fichier sur la machine qui l'a créée, rangé selon le dossier de travail."
+   },
+   {
+    "part": "choisir",
+    "q": "Un remboursement sans vérification d'identité est arrivé : que faire ?",
+    "a": "Bloque l'outil de remboursement par du code tant que le client n'est pas vérifié. Renforcer le prompt ne garantit rien."
+   },
+   {
+    "part": "choisir",
+    "q": "PreToolUse ou PostToolUse pour empêcher une action ?",
+    "a": "PreToolUse : il agit avant. Quand PostToolUse s'exécute, l'outil a déjà fait son travail."
+   },
+   {
+    "part": "choisir",
+    "q": "Où convertir des dates venues de plusieurs outils ?",
+    "a": "Dans un hook PostToolUse, avant que Claude ne lise le résultat. Le prompt laisserait la conversion au hasard."
+   },
+   {
+    "part": "choisir",
+    "q": "Hook ou consigne pour un ton amical ?",
+    "a": "Une consigne. Un hook sert aux règles qui doivent tenir à chaque fois, pas aux préférences."
+   },
+   {
+    "part": "choisir",
+    "q": "Reprendre la session ou en ouvrir une nouvelle ?",
+    "a": "Reprends-la si le contexte est encore juste. Repars avec un résumé si ses lectures d'outils sont périmées."
+   },
+   {
+    "part": "choisir",
+    "q": "Comment comparer deux stratégies de test à partir d'une même analyse ?",
+    "a": "Fais deux forks de la session d'analyse, un par stratégie. Aucun ne modifie l'historique de l'autre."
+   },
+   {
+    "part": "choisir",
+    "q": "Quelques fichiers ont changé depuis hier : que dire à l'agent ?",
+    "a": "Reprends la session et cite les fichiers modifiés. Il les relit, sans refaire toute l'exploration."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment bloquer les remboursements de plus de 500 dollars ?",
+    "a": "Un hook PreToolUse lit le montant, refuse l'appel et donne la raison. Claude propose alors un conseiller."
+   },
+   {
+    "part": "assembler",
+    "q": "Que mettre dans un transfert vers un humain ?",
+    "a": "L'identifiant du client, la cause trouvée, le montant en jeu et l'action conseillée."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment traiter un message qui contient trois problèmes ?",
+    "a": "Sépare-les, étudie-les en parallèle avec le même contexte, puis réponds une seule fois à tout."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment journaliser tous les appels d'outils MCP ?",
+    "a": "Un hook dont le filtre vise ^mcp__ : il se déclenche pour tout outil dont le nom commence ainsi."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment vérifier aussi les appels déjà autorisés ?",
+    "a": "Avec un hook PreToolUse. La fonction canUseTool, elle, n'est pas appelée quand une règle a déjà dit oui."
+   },
+   {
+    "part": "retenir",
+    "q": "Le code de sortie 1 bloque-t-il l'action ?",
+    "a": "Pas d'habitude : c'est une erreur non bloquante. Pour appliquer une règle, sors avec 2."
+   },
+   {
+    "part": "retenir",
+    "q": "Un hook qui autorise fait-il sauter une interdiction ?",
+    "a": "Non. Les règles d'interdiction des réglages sont vérifiées quoi que rende le hook."
+   },
+   {
+    "part": "retenir",
+    "q": "Deux forks peuvent-ils se gêner ?",
+    "a": "Oui, sur les fichiers : ils partagent le même dossier. Sépare-les avec des worktrees Git."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on ouvrir la même session dans deux terminaux ?",
+    "a": "C'est possible, mais les deux écrivent dans le même historique. Fais plutôt un fork."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Remboursement protégé",
+    "flow": [
+     "Claude demande un remboursement",
+     "Hook PreToolUse",
+     "Refus au-dessus du seuil",
+     "Conseiller humain"
+    ],
+    "what": "Le code décide du seuil, pas le modèle. Le refus porte une raison, qui oriente Claude vers le transfert.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "name": "Résultats au même format",
+    "flow": [
+     "Outils MCP variés",
+     "Hook PostToolUse",
+     "Dates et codes convertis",
+     "Claude"
+    ],
+    "what": "Claude ne voit que des données propres, dans un seul format, sans consigne à ajouter.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/hooks"
+   },
+   {
+    "name": "Comparer deux approches",
+    "flow": [
+     "Session d'analyse",
+     "Deux forks",
+     "Un essai par fork",
+     "Choix"
+    ],
+    "what": "L'analyse n'est faite qu'une fois. Chaque fork la reprend et suit sa propre voie.",
+    "doc": "https://code.claude.com/docs/en/agent-sdk/sessions"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "2",
+    "what": "Le code de sortie d'un hook qui bloque l'action dans Claude Code."
+   },
+   {
+    "value": "1",
+    "what": "Le code de sortie d'une erreur qui, d'habitude, ne bloque pas l'action."
+   },
+   {
+    "value": "500 dollars",
+    "what": "Le seuil de remboursement pris en exemple dans le guide de l'examen."
+   },
+   {
+    "value": "4 décisions",
+    "what": "Ce que peut rendre PreToolUse : autoriser, refuser, demander ou reporter."
+   },
+   {
+    "value": "30 jours",
+    "what": "La durée de conservation des sessions de Claude Code par défaut, qui peut être changée."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "intro": "Un prompt oriente Claude, sans garantie. Un hook ou une règle s'applique à chaque fois. Les sessions gardent, reprennent ou copient une conversation."
+ },
+ "cca-tools": {
+  "objects": [
+   {
+    "group": "Décrire",
+    "name": "Description d'outil",
+    "what": "Le texte que Claude lit pour décider quel outil utiliser, et quand.",
+    "more": "C'est le premier levier quand Claude se trompe d'outil. Dis ce que fait l'outil, quand l'utiliser, quand ne pas l'utiliser, et ce qu'il rend. Vise au moins trois ou quatre phrases.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "group": "Décrire",
+    "name": "Frontière entre outils",
+    "what": "Une phrase qui dit quand choisir cet outil plutôt que son voisin.",
+    "more": "Deux descriptions presque identiques provoquent des erreurs de choix. Ajoute le format attendu, un exemple de demande et les cas limites. Si une personne hésite entre deux outils, Claude hésitera aussi.",
+    "doc": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   },
+   {
+    "group": "Décrire",
+    "name": "Nom d'outil",
+    "what": "Un nom précis, avec un préfixe par service, évite les confusions.",
+    "more": "Renomme un outil trop général d'après ce qu'il fait vraiment : analyze_content devient extract_web_results. Les paramètres aussi : user_id dit plus que user.",
+    "doc": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+   },
+   {
+    "group": "Décrire",
+    "name": "input_examples",
+    "what": "Des exemples de paramètres valides, joints à la définition d'un outil.",
+    "more": "Utiles pour un outil complexe, avec des objets imbriqués ou un format délicat. Ils complètent une bonne description, mais ils ne la remplacent pas : commence par elle.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "group": "Décrire",
+    "name": "Mots du prompt système",
+    "what": "Un mot-clé dans le prompt système peut pousser Claude vers le mauvais outil.",
+    "more": "Si les descriptions sont bonnes et que le choix reste mauvais, relis le prompt système. Une consigne liée à un mot, comme « compte », peut l'emporter sur une description bien écrite.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper",
+    "name": "Outil trop général",
+    "what": "Un outil qui fait plusieurs métiers, à séparer en outils précis.",
+    "more": "Exemple : analyze_document devient extract_data_points, summarize_content et verify_claim_against_source. Chacun a une entrée et une sortie claires, donc Claude sait lequel prendre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper",
+    "name": "Regrouper des opérations",
+    "what": "Un seul outil peut réunir des gestes qui se font toujours ensemble.",
+    "more": "Trop d'outils, ou des outils qui se recouvrent, détournent l'agent. Ne copie pas chaque point d'entrée de ton API : pars plutôt de la tâche que l'agent doit accomplir.",
+    "doc": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+   },
+   {
+    "group": "Découper",
+    "name": "Outils par rôle",
+    "what": "Chaque agent ne reçoit que les outils utiles à son rôle.",
+    "more": "Le guide donne l'ordre de grandeur : 4 ou 5 outils plutôt que 18. Trop de choix rend la sélection moins sûre, et un outil hors spécialité finit par être mal utilisé.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper",
+    "name": "Petit outil partagé",
+    "what": "Un outil limité, donné à un agent pour un besoin fréquent hors de son rôle.",
+    "more": "Exemple : verify_fact pour l'agent de synthèse. Il vérifie seul les faits simples, sans aller-retour ; les cas complexes passent toujours par le coordinateur.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper",
+    "name": "Outil restreint",
+    "what": "Remplace un outil trop puissant par une version qui vérifie ses entrées.",
+    "more": "Exemple : load_document n'accepte que des adresses de documents valides, là où fetch_url ouvrait n'importe quelle page. La limite est dans l'outil, pas dans une consigne.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Découper",
+    "name": "Recherche d'outils",
+    "what": "Claude cherche l'outil utile au lieu de charger toutes les définitions.",
+    "more": "Les définitions marquées defer_loading restent hors du contexte jusqu'à ce que Claude en ait besoin. À envisager à partir de 10 outils, ou quand leurs définitions prennent une place visible.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+   },
+   {
+    "group": "Signaler une erreur",
+    "name": "isError",
+    "what": "Le drapeau MCP qui dit à l'agent que l'outil a échoué.",
+    "more": "L'erreur revient dans le résultat de l'outil, donc Claude la lit et peut réagir. Dans l'API Messages, le champ équivalent s'écrit is_error, avec un tiret bas.",
+    "doc": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+   },
+   {
+    "group": "Signaler une erreur",
+    "name": "Erreur structurée",
+    "what": "Une catégorie, un drapeau « à retenter » et une explication lisible.",
+    "more": "Avec errorCategory et isRetryable, l'agent sait s'il doit réessayer, corriger ou expliquer. Un simple « opération échouée » ne lui laisse aucune bonne décision possible.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Signaler une erreur",
+    "name": "Erreur passagère",
+    "what": "Un délai dépassé ou un service indisponible : réessayer a un sens.",
+    "more": "Un sous-agent la règle d'abord lui-même, par quelques nouveaux essais. Il ne remonte au coordinateur que ce qu'il n'a pas pu résoudre, avec ce qu'il a tenté et ses résultats partiels.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Signaler une erreur",
+    "name": "Erreur métier",
+    "what": "La demande est bien formée, mais une règle de l'entreprise l'interdit.",
+    "more": "Réessayer ne sert à rien : marque-la comme non retentable et joins une phrase claire pour le client. L'agent peut alors expliquer la règle au lieu d'insister.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Signaler une erreur",
+    "name": "Résultat vide",
+    "what": "La recherche a marché, mais rien ne correspond. Ce n'est pas une erreur.",
+    "more": "Ne le confonds pas avec une panne d'accès : après une panne, l'agent peut réessayer ; après un résultat vide, il doit l'accepter ou élargir sa recherche. L'outil doit dire lequel des deux s'est produit.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Choisir l'appel",
+    "name": "tool_choice: auto",
+    "what": "Claude décide seul s'il appelle un outil ou s'il répond en texte.",
+    "more": "C'est le réglage conseillé par la documentation actuelle : il marche avec tous les modèles et laisse Claude réfléchir avant l'appel. Il ne garantit pas qu'un outil sera appelé.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "group": "Choisir l'appel",
+    "name": "tool_choice: any",
+    "what": "Claude doit appeler un outil, mais il choisit lequel.",
+    "more": "Selon le guide, c'est la réponse quand il faut un appel d'outil plutôt qu'une phrase. En pratique, les modèles récents comme Claude Opus 5.6 le refusent avec une erreur 400 : laisse auto et guide par le prompt.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "group": "Choisir l'appel",
+    "name": "Outil imposé",
+    "what": "tool_choice nomme l'outil précis que Claude doit appeler.",
+    "more": "Le guide s'en sert pour lancer une étape en premier, comme extract_metadata, puis rend le choix libre aux tours suivants. Les modèles récents qui refusent any refusent aussi ce réglage.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   },
+   {
+    "group": "Choisir l'appel",
+    "name": "Mode strict",
+    "what": "strict: true fait respecter le schéma de l'outil par ses paramètres.",
+    "more": "Sans lui, Claude peut rendre un texte à la place d'un nombre ou oublier un champ obligatoire. Il règle la forme des données, pas leur justesse : une valeur fausse mais bien formée passe.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que lit Claude pour choisir un outil ?",
+    "a": "Surtout sa description, avec son nom et ses paramètres. Une description minimale donne des choix peu fiables."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelles sont les quatre familles d'erreurs du guide ?",
+    "a": "Passagère, de validation, métier et d'autorisation. Chacune demande une réaction différente."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre erreur de protocole et erreur d'exécution en MCP ?",
+    "a": "L'erreur d'exécution revient dans le résultat, et le modèle peut la corriger. Celle de protocole touche la forme de la requête."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que contient une bonne description ?",
+    "a": "Le rôle de l'outil, les entrées attendues, un exemple, les cas limites, et quand préférer un autre outil."
+   },
+   {
+    "part": "choisir",
+    "q": "Claude confond deux outils proches : que faire d'abord ?",
+    "a": "Améliore leurs descriptions : c'est simple et cela traite la cause. Un routeur ou des exemples viennent après."
+   },
+   {
+    "part": "choisir",
+    "q": "Un agent a 18 outils et choisit mal : que faire ?",
+    "a": "Répartis-les entre des sous-agents spécialisés, chacun avec les quelques outils de son rôle."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il séparer ou regrouper des outils ?",
+    "a": "Sépare un outil qui fait des métiers différents. Regroupe des opérations proches qui servent la même tâche."
+   },
+   {
+    "part": "choisir",
+    "q": "auto, any ou un outil nommé ?",
+    "a": "auto laisse le choix, any impose un appel, un nom impose cet outil. Vérifie d'abord que ton modèle accepte un appel forcé."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il réessayer après une erreur ?",
+    "a": "Oui si elle est passagère. Non pour une règle métier : le même appel échouera encore."
+   },
+   {
+    "part": "choisir",
+    "q": "Où traiter une panne courte dans un système à plusieurs agents ?",
+    "a": "Dans le sous-agent touché. Le coordinateur ne reçoit que les échecs non résolus, avec leur contexte."
+   },
+   {
+    "part": "choisir",
+    "q": "Quand activer la recherche d'outils ?",
+    "a": "À partir de 10 outils environ, ou quand les définitions prennent trop de place dans le contexte."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment écrire un message d'erreur utile ?",
+    "a": "Dis ce qui a échoué, si un nouvel essai peut marcher, et quoi changer. Évite les codes sans explication."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment signaler une erreur d'outil avec l'API Messages ?",
+    "a": "Renvoie quand même un bloc tool_result, avec is_error à true et l'explication dans son contenu."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment refuser proprement un remboursement interdit ?",
+    "a": "Rends une erreur métier, non retentable, avec une phrase que l'agent peut dire au client."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment lancer toujours l'extraction avant les autres étapes ?",
+    "a": "Le guide impose l'outil au premier tour. Avec un modèle récent, demande-le dans le message ou ordonne les étapes par le code."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment alléger la réponse d'un outil bavard ?",
+    "a": "Offre un paramètre pour choisir une réponse courte ou détaillée, et ajoute filtres et pagination."
+   },
+   {
+    "part": "retenir",
+    "q": "« Aucun résultat » est-il un échec ?",
+    "a": "Non. C'est une réponse valide. Une panne d'accès, elle, doit être signalée comme une erreur."
+   },
+   {
+    "part": "retenir",
+    "q": "Un outil inutilisé a-t-il un coût ?",
+    "a": "Oui. Sa définition occupe le contexte à chaque demande, et un choix plus large rend la sélection moins sûre."
+   },
+   {
+    "part": "retenir",
+    "q": "any garantit-il des paramètres justes ?",
+    "a": "Non, seulement un appel. Ajoute strict pour la forme ; le sens des valeurs reste à vérifier."
+   },
+   {
+    "part": "retenir",
+    "q": "Quel modèle refuse un appel d'outil forcé ?",
+    "a": "Entre autres Claude Opus 5.6 et Sonnet 5.6, avec une erreur 400. D'autres modèles l'acceptent encore."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Échec bien traité",
+    "flow": [
+     "Outil en panne",
+     "Essais locaux",
+     "Erreur structurée",
+     "Coordinateur",
+     "Décision"
+    ],
+    "what": "Le sous-agent règle ce qu'il peut. Le coordinateur reçoit la cause, les essais faits et les résultats partiels.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Outils répartis par rôle",
+    "flow": [
+     "Coordinateur",
+     "Agent de recherche web",
+     "Agent d'analyse",
+     "Agent de synthèse"
+    ],
+    "what": "Chaque agent n'a que ses outils. La synthèse garde un petit outil pour vérifier un fait simple.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Outils chargés à la demande",
+    "flow": [
+     "Demande",
+     "Recherche d'outils",
+     "Quelques définitions",
+     "Appel"
+    ],
+    "what": "Seules les définitions utiles entrent dans le contexte. Les autres restent cherchables.",
+    "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "4 à 5 outils",
+    "what": "Le nombre d'outils par agent cité par le guide, au lieu de 18."
+   },
+   {
+    "value": "3 ou 4 phrases",
+    "what": "La longueur minimale conseillée pour décrire un outil."
+   },
+   {
+    "value": "10 outils",
+    "what": "Le seuil à partir duquel la documentation conseille la recherche d'outils."
+   },
+   {
+    "value": "85 %",
+    "what": "La baisse typique du poids des définitions, avec la recherche d'outils."
+   },
+   {
+    "value": "25 000 tokens",
+    "what": "La limite par défaut d'une réponse d'outil dans Claude Code, selon Anthropic."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "intro": "Claude choisit un outil en lisant sa description. Des outils peu nombreux, bien distincts, avec des erreurs claires, donnent un agent fiable."
+ },
+ "cca-mcp": {
+  "objects": [
+   {
+    "group": "Notions MCP",
+    "name": "Serveur MCP",
+    "what": "Un programme qui offre à Claude des outils, des données et des modèles de prompts.",
+    "more": "Claude Code découvre ce que le serveur propose au moment de la connexion. Un même serveur peut servir à plusieurs applications : tu n'écris pas une intégration par produit.",
+    "doc": "https://modelcontextprotocol.io/docs/2025-11-25/learn/server-concepts"
+   },
+   {
+    "group": "Notions MCP",
+    "name": "Outil MCP",
+    "what": "Une action que le modèle décide lui-même d'appeler.",
+    "more": "Il est décrit par un schéma JSON, comme tout outil. Dans l'Agent SDK, son nom complet suit la forme mcp__serveur__outil : c'est ce nom qu'on met dans une règle ou un hook.",
+    "doc": "https://modelcontextprotocol.io/docs/2025-11-25/learn/server-concepts"
+   },
+   {
+    "group": "Notions MCP",
+    "name": "Ressource MCP",
+    "what": "Une donnée en lecture seule, que l'application donne au modèle comme contexte.",
+    "more": "Idéale pour un catalogue : liste des tickets, plan de la documentation, schéma d'une base. L'agent voit ce qui existe, sans multiplier les appels d'exploration.",
+    "doc": "https://modelcontextprotocol.io/docs/2025-11-25/learn/server-concepts"
+   },
+   {
+    "group": "Notions MCP",
+    "name": "Prompt MCP",
+    "what": "Un modèle de demande que l'utilisateur lance lui-même.",
+    "more": "Dans Claude Code, il apparaît comme une commande. Retiens qui décide : le modèle pour un outil, l'application pour une ressource, l'utilisateur pour un prompt.",
+    "doc": "https://modelcontextprotocol.io/docs/2025-11-25/learn/server-concepts"
+   },
+   {
+    "group": "Notions MCP",
+    "name": "Serveur existant ou maison",
+    "what": "Prends un serveur déjà fait pour un service connu ; écris le tien pour un besoin propre.",
+    "more": "Pour Jira, par exemple, un serveur de la communauté suffit le plus souvent. Garde le développement maison pour les processus que seule ton équipe possède.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Configurer",
+    "name": "Portée projet",
+    "what": "Le fichier .mcp.json, à la racine du projet, partagé par Git avec l'équipe.",
+    "more": "Toute personne qui clone le dépôt reçoit les mêmes serveurs. Par sécurité, Claude Code demande un accord avant d'utiliser un serveur venu de ce fichier.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Portée utilisateur",
+    "what": "Un serveur personnel, disponible dans tous tes projets.",
+    "more": "Il est noté dans ~/.claude.json, hors du dépôt : tes collègues ne le voient pas. C'est l'endroit que le guide réserve à un serveur personnel ou à l'essai.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Portée locale",
+    "what": "Le réglage par défaut : un serveur pour toi seul, dans ce seul projet.",
+    "more": "Le guide parle surtout des portées projet et utilisateur, mais une commande d'ajout sans option écrit ici. Bon choix pour un essai ou un serveur avec des identifiants à garder pour toi.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Variable d'environnement",
+    "what": "${GITHUB_TOKEN} dans .mcp.json : le fichier est partagé, pas le secret.",
+    "more": "Chacun fournit sa propre valeur sur sa machine. La forme ${VAR:-valeur} donne une valeur par défaut. Sans valeur ni défaut, Claude Code signale la variable manquante.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Transport HTTP ou stdio",
+    "what": "HTTP pour un serveur distant, stdio pour un programme lancé sur ta machine.",
+    "more": "La documentation conseille HTTP pour les serveurs distants. L'ancien transport SSE est déconseillé : ne le choisis donc pas pour un nouveau serveur, même s'il existe encore.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Outils MCP à la demande",
+    "what": "Seuls les noms des outils sont chargés au départ ; les détails viennent ensuite.",
+    "more": "Le guide dit que tous les outils connectés sont disponibles en même temps. C'est vrai, mais Claude Code les cherche maintenant à la demande, ce qui économise beaucoup de contexte.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Configurer",
+    "name": "Description d'un outil MCP",
+    "what": "Trop courte, elle pousse l'agent à préférer un outil intégré moins adapté.",
+    "more": "Si l'agent utilise Grep alors qu'un outil MCP ferait mieux, enrichis la description : ce que l'outil sait faire, ce qu'il rend, et quand il est meilleur.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Configurer",
+    "name": "Référence @",
+    "what": "Dans Claude Code, @ suivi du serveur et de l'adresse joint une ressource à ta demande.",
+    "more": "La forme est @serveur:protocole://chemin. C'est toi qui choisis la ressource, comme pour un fichier du projet, et son contenu rejoint alors ta conversation.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Grep",
+    "what": "Cherche un texte ou un motif dans le contenu des fichiers.",
+    "more": "Pour trouver les appels d'une fonction, un message d'erreur ou un import. Sur macOS, Linux et WSL, Claude Code passe aujourd'hui par grep dans Bash ; l'examen parle toujours de l'outil Grep.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Glob",
+    "what": "Trouve des fichiers d'après leur nom ou leur extension.",
+    "more": "Exemple : **/*.test.tsx pour tous les fichiers de test. Il ne lit pas ce qu'ils contiennent. Comme Grep, il n'est plus dans les outils par défaut sur macOS, Linux et WSL.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Read",
+    "what": "Rend le contenu d'un fichier, avec ses numéros de ligne.",
+    "more": "Lis d'abord les points d'entrée trouvés par une recherche, puis suis les imports. Lire tous les fichiers au départ remplit le contexte de choses inutiles à la tâche.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Edit",
+    "what": "Remplace un passage précis d'un fichier. Le texte visé doit être unique.",
+    "more": "Si le passage apparaît plusieurs fois, Claude donne plus de texte autour ou demande de tout remplacer. En général, le fichier doit avoir été lu avant d'être modifié.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Write",
+    "what": "Crée un fichier, ou remplace tout son contenu.",
+    "more": "C'est la solution de secours du guide quand Edit ne trouve pas de texte unique : lire le fichier entier avec Read, puis l'écrire avec Write. Pour un petit changement, préfère Edit.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Bash",
+    "what": "Lance une commande : tests, Git, compilation, scripts.",
+    "more": "Une sortie trop longue est coupée : au-delà d'environ 30 000 caractères, elle n'est plus donnée en entier. Filtre donc les longs journaux avant de les afficher.",
+    "doc": "https://code.claude.com/docs/en/tools-reference"
+   },
+   {
+    "group": "Outils intégrés",
+    "name": "Exploration progressive",
+    "what": "Chercher un point d'entrée, le lire, suivre ses liens, puis recommencer.",
+    "more": "Pour suivre une fonction à travers des modules relais, liste d'abord tous les noms sous lesquels elle est exportée, puis cherche chacun d'eux dans le code.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Qui décide d'utiliser un outil, une ressource ou un prompt MCP ?",
+    "a": "Le modèle pour un outil, l'application pour une ressource, l'utilisateur pour un prompt."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert une ressource MCP ?",
+    "a": "À montrer ce qui existe, comme un catalogue ou un schéma, sans que l'agent doive explorer à l'aveugle."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre Grep et Glob ?",
+    "a": "Grep cherche dans le contenu des fichiers. Glob cherche parmi leurs noms."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que veut dire mcp__github__list_issues ?",
+    "a": "L'outil list_issues du serveur nommé github. Ce nom sert dans les règles d'autorisation."
+   },
+   {
+    "part": "choisir",
+    "q": "Où déclarer un serveur MCP pour toute l'équipe ?",
+    "a": "Dans .mcp.json, à la racine du projet, suivi par Git."
+   },
+   {
+    "part": "choisir",
+    "q": "Où mettre un serveur que tu testes seul ?",
+    "a": "Hors du dépôt : portée locale pour ce projet, ou portée utilisateur pour tous tes projets."
+   },
+   {
+    "part": "choisir",
+    "q": "Où placer le jeton d'accès d'un serveur partagé ?",
+    "a": "Dans une variable d'environnement, citée par .mcp.json. Jamais en clair dans un fichier suivi par Git."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il écrire son propre serveur pour Jira ?",
+    "a": "Non, prends d'abord un serveur existant. Écris le tien pour un processus propre à ton équipe."
+   },
+   {
+    "part": "choisir",
+    "q": "Grep ou Read pour comprendre un code inconnu ?",
+    "a": "Grep pour trouver les points d'entrée, puis Read sur ces fichiers. Pas de lecture complète au départ."
+   },
+   {
+    "part": "choisir",
+    "q": "Edit ou Write pour changer trois lignes ?",
+    "a": "Edit, qui ne touche que le passage visé. Write remplace tout le fichier."
+   },
+   {
+    "part": "choisir",
+    "q": "Que faire si Edit échoue faute de texte unique ?",
+    "a": "Donne plus de texte autour du passage. En dernier recours, lis tout avec Read puis réécris avec Write."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment partager un serveur sans partager le secret ?",
+    "a": "Mets ${NOM_DE_VARIABLE} dans .mcp.json. Chaque personne définit la valeur sur son poste."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment vérifier qu'un serveur MCP est connecté ?",
+    "a": "Lance claude mcp get avec son nom : la commande donne l'état du serveur."
+   },
+   {
+    "part": "assembler",
+    "q": "L'agent ignore un outil MCP plus puissant que Grep : que faire ?",
+    "a": "Détaille sa description : ses capacités, ce qu'il rend, et le cas où il est préférable."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment trouver tous les fichiers de test ?",
+    "a": "Avec un motif de nom, comme **/*.test.tsx : c'est le travail de Glob."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment suivre une fonction réexportée sous plusieurs noms ?",
+    "a": "Relève d'abord tous ses noms d'export, puis cherche chaque nom dans tout le code."
+   },
+   {
+    "part": "retenir",
+    "q": "Que se passe-t-il si la variable d'un serveur manque ?",
+    "a": "La configuration se charge, mais Claude Code avertit et garde le texte ${VAR} tel quel."
+   },
+   {
+    "part": "retenir",
+    "q": "Un serveur du projet démarre-t-il sans demander ?",
+    "a": "Non. En session interactive, Claude Code demande ton accord avant d'utiliser un serveur de .mcp.json."
+   },
+   {
+    "part": "retenir",
+    "q": "Glob et Grep existent-ils encore dans Claude Code ?",
+    "a": "Oui, mais pas par défaut sur macOS, Linux et WSL. On peut les demander en les nommant au démarrage."
+   },
+   {
+    "part": "retenir",
+    "q": "Ajouter beaucoup de serveurs MCP remplit-il le contexte ?",
+    "a": "Beaucoup moins qu'avant : par défaut, seuls les noms d'outils et les consignes des serveurs sont chargés au départ."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Serveur partagé par l'équipe",
+    "flow": [
+     ".mcp.json dans Git",
+     "Variable sur chaque poste",
+     "Accord de l'utilisateur",
+     "Serveur connecté"
+    ],
+    "what": "La configuration est commune, le secret reste personnel, et chacun accepte le serveur avant usage.",
+    "doc": "https://code.claude.com/docs/en/mcp"
+   },
+   {
+    "name": "Comprendre un code inconnu",
+    "flow": [
+     "Grep sur un nom",
+     "Read du point d'entrée",
+     "Suivi des imports",
+     "Nouvelle recherche"
+    ],
+    "what": "On ne lit que les fichiers utiles. Chaque lecture dit où chercher ensuite.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Catalogue puis action",
+    "flow": [
+     "Ressource MCP",
+     "Liste des tickets",
+     "Choix de Claude",
+     "Outil MCP"
+    ],
+    "what": "La ressource montre ce qui existe. L'outil agit ensuite sur le bon élément, sans essais inutiles.",
+    "doc": "https://modelcontextprotocol.io/docs/2025-11-25/learn/server-concepts"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "3 portées",
+    "what": "Locale, projet et utilisateur : les endroits où enregistrer un serveur MCP."
+   },
+   {
+    "value": "25 000 tokens",
+    "what": "La taille maximale par défaut du résultat d'un outil MCP dans Claude Code."
+   },
+   {
+    "value": "10 000 tokens",
+    "what": "Le seuil d'avertissement pour le résultat d'un outil MCP."
+   },
+   {
+    "value": "30 000 caractères",
+    "what": "La taille approximative de sortie de Bash donnée directement à Claude."
+   },
+   {
+    "value": "18 %",
+    "what": "Le poids du domaine Outils et MCP dans l'examen."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://code.claude.com/docs/en/mcp",
+  "intro": "MCP relie Claude à des services extérieurs par des serveurs. Les outils intégrés, eux, lisent, cherchent et modifient les fichiers du projet."
+ },
+ "cca-memory": {
+  "objects": [
+   {
+    "group": "CLAUDE.md",
+    "name": "CLAUDE.md du projet",
+    "what": "Les consignes communes de l'équipe, suivies par Git avec le code.",
+    "more": "Il se place à la racine du dépôt ou dans .claude/. Mets-y les commandes utiles, les conventions et les pièges du projet. Reste court : vise moins de 200 lignes.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "CLAUDE.md",
+    "name": "CLAUDE.md personnel",
+    "what": "~/.claude/CLAUDE.md : tes habitudes, dans tous tes projets, pour toi seul.",
+    "more": "Il n'est pas partagé par Git. Panne classique de l'examen : un nouveau collègue ne reçoit pas les consignes, car elles sont dans ton fichier personnel et non dans celui du projet.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "CLAUDE.md",
+    "name": "CLAUDE.md de sous-dossier",
+    "what": "Des consignes propres à une partie du code.",
+    "more": "Il ne se charge que lorsque Claude travaille sur un fichier de ce dossier. Pratique pour un paquet bien délimité, moins pour une convention qui touche des fichiers partout.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "CLAUDE.md",
+    "name": "CLAUDE.local.md",
+    "what": "Tes préférences pour ce projet, à ne pas partager.",
+    "more": "Place-le à la racine et ajoute-le à .gitignore. Il se lit en plus du CLAUDE.md du projet, sans le remplacer. Exemple : l'adresse de ton serveur d'essai.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "CLAUDE.md",
+    "name": "Import avec @",
+    "what": "@chemin/fichier insère un autre fichier dans CLAUDE.md.",
+    "more": "Chaque paquet peut importer seulement les normes qui le concernent. Un fichier importé peut en importer d'autres, sur quatre niveaux au plus. Écris le chemin entre accents graves pour le citer sans l'importer.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "CLAUDE.md",
+    "name": "/memory",
+    "what": "La commande qui montre les fichiers de consignes de Claude Code.",
+    "more": "Premier réflexe quand Claude ignore une règle ou change de comportement d'une session à l'autre : vérifie d'abord que le bon fichier est bien pris en compte.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "Règles ciblées",
+    "name": "Dossier .claude/rules/",
+    "what": "Des fichiers de règles par sujet, au lieu d'un CLAUDE.md énorme.",
+    "more": "Par exemple testing.md, api-conventions.md et deployment.md. Sans filtre de chemin, une règle se charge dès le démarrage, comme le CLAUDE.md du projet.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "Règles ciblées",
+    "name": "Champ paths",
+    "what": "Limite une règle aux fichiers dont le chemin correspond à un motif.",
+    "more": "Écrit en tête du fichier de règle, par exemple terraform/**/*. La règle n'entre dans le contexte que si Claude travaille sur ces fichiers : moins de bruit, moins de tokens.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "Règles ciblées",
+    "name": "Règle par type de fichier",
+    "what": "Un motif comme **/*.test.tsx suit les tests, où qu'ils soient.",
+    "more": "C'est la bonne réponse quand les fichiers visés sont dispersés dans tout le code. Un CLAUDE.md de sous-dossier devrait, lui, être recopié partout.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "group": "Réglages",
+    "name": "settings.json du projet",
+    "what": ".claude/settings.json : autorisations et hooks communs, suivis par Git.",
+    "more": "Claude Code l'applique lui-même : le modèle ne peut pas l'ignorer, contrairement à une phrase dans CLAUDE.md. C'est donc la place des interdictions.",
+    "doc": "https://code.claude.com/docs/en/settings"
+   },
+   {
+    "group": "Réglages",
+    "name": "Priorité des réglages",
+    "what": "Le réglage local passe avant celui du projet, qui passe avant le personnel.",
+    "more": "Les réglages gérés par l'entreprise restent au-dessus, sauf rares exceptions. Pour les autorisations, un refus l'emporte toujours sur une permission plus précise.",
+    "doc": "https://code.claude.com/docs/en/settings"
+   },
+   {
+    "group": "Réglages",
+    "name": "Préférence, interdiction, action",
+    "what": "Trois besoins, trois outils : CLAUDE.md, règle d'autorisation, hook.",
+    "more": "Un style va dans CLAUDE.md. Une action interdite va dans les autorisations. Une action qui doit se produire à chaque fois, comme formater après une modification, va dans un hook.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Réglages",
+    "name": "Règle d'autorisation",
+    "what": "Une ligne des réglages qui autorise, demande ou refuse un outil.",
+    "more": "Claude Code lit d'abord les refus, puis les demandes, puis les permissions. C'est lui qui les applique, pas le modèle : une consigne contraire dans un prompt n'y change rien.",
+    "doc": "https://code.claude.com/docs/en/permissions"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "Skill",
+    "what": "Un dossier avec un fichier SKILL.md, chargé seulement quand il sert.",
+    "more": "À créer quand tu répètes toujours la même procédure, ou quand une partie de CLAUDE.md devient un mode d'emploi. Tant qu'il ne sert pas, il ne coûte presque rien.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "Commande personnalisée",
+    "what": "Un fichier dans .claude/commands/ que l'on lance avec /nom.",
+    "more": "Dans le projet, toute l'équipe la reçoit par Git ; dans ~/.claude/commands/, elle est à toi. Ce format marche toujours, mais les commandes font maintenant partie des skills.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "context: fork",
+    "what": "Fait tourner le skill dans un sous-agent, à part de la conversation.",
+    "more": "Pour une analyse de code bavarde ou une recherche d'idées : les détails restent dans le sous-agent, et ta conversation principale ne reçoit que le résultat.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "allowed-tools",
+    "what": "Les outils que le skill peut utiliser sans demander ton accord.",
+    "more": "Attention : le guide le présente comme une limite. La documentation actuelle dit qu'il dispense d'accord ; pour refuser un outil pendant le skill, il y a disallowed-tools.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "argument-hint",
+    "what": "Le texte qui rappelle quel paramètre donner au skill.",
+    "more": "Il s'affiche quand tu lances la commande, par exemple <branche>. Dans le skill, $ARGUMENTS reprend tout ce que tu as écrit après le nom de la commande.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "Skill personnel",
+    "what": "Un skill dans ~/.claude/skills/, pour toi seul.",
+    "more": "Pour adapter un skill de l'équipe, crée ta variante sous un autre nom. Sous le même nom, c'est ta version personnelle qui se lancerait chez toi à la place de celle du projet.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   },
+   {
+    "group": "Skills et commandes",
+    "name": "disable-model-invocation",
+    "what": "Empêche Claude de lancer le skill de lui-même.",
+    "more": "À mettre sur tout ce qui a un effet important, comme un déploiement : seul toi peux alors le lancer avec /nom. L'inverse existe aussi, avec user-invocable: false.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "CLAUDE.md est-il appliqué à coup sûr ?",
+    "a": "Non. C'est du contexte que Claude lit et essaie de suivre. Pour bloquer une action, il faut un hook ou une autorisation."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quand se charge un CLAUDE.md de sous-dossier ?",
+    "a": "Quand Claude lit ou modifie un fichier de ce dossier, pas au démarrage."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre CLAUDE.md et un skill ?",
+    "a": "CLAUDE.md est toujours chargé : il porte les règles générales. Un skill arrive à la demande, pour une tâche précise."
+   },
+   {
+    "part": "comprendre",
+    "q": "Les commandes et les skills sont-ils deux choses différentes ?",
+    "a": "Plus vraiment : les commandes ont été réunies aux skills. Les anciens fichiers de .claude/commands/ marchent encore."
+   },
+   {
+    "part": "choisir",
+    "q": "Un nouveau collègue n'a pas les consignes : pourquoi ?",
+    "a": "Elles sont sans doute dans un fichier personnel. Déplace-les dans le CLAUDE.md du projet."
+   },
+   {
+    "part": "choisir",
+    "q": "Où mettre une convention pour tous les fichiers de test ?",
+    "a": "Dans une règle de .claude/rules/ avec un motif de chemin, si les tests sont dispersés."
+   },
+   {
+    "part": "choisir",
+    "q": "CLAUDE.md, autorisation ou hook ?",
+    "a": "Préférence : CLAUDE.md. Interdiction : autorisation. Action à faire à chaque fois : hook."
+   },
+   {
+    "part": "choisir",
+    "q": "CLAUDE.md dépasse 400 lignes : que faire ?",
+    "a": "Répartis-le en règles par sujet, et passe les procédures dans des skills. Vise moins de 200 lignes."
+   },
+   {
+    "part": "choisir",
+    "q": "Où ranger une commande de relecture pour l'équipe ?",
+    "a": "Dans le dépôt : .claude/commands/, ou mieux aujourd'hui, un skill dans .claude/skills/."
+   },
+   {
+    "part": "choisir",
+    "q": "Quand utiliser context: fork ?",
+    "a": "Quand le skill produit beaucoup de texte dont la conversation n'a pas besoin."
+   },
+   {
+    "part": "choisir",
+    "q": "Comment changer un skill de l'équipe pour toi seul ?",
+    "a": "Copie-le dans ~/.claude/skills/ sous un autre nom. Tes collègues gardent l'original."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment écrire une règle pour les seuls fichiers Terraform ?",
+    "a": "Un fichier dans .claude/rules/, avec en tête un champ paths qui contient terraform/**/*."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment donner à chaque paquet ses propres normes ?",
+    "a": "Son CLAUDE.md importe avec @ les seuls fichiers de normes qui le concernent."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment empêcher à coup sûr la modification d'un fichier ?",
+    "a": "Avec une règle d'interdiction ou un hook PreToolUse. Une phrase dans CLAUDE.md ne suffit pas."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment donner l'état de Git à un skill ?",
+    "a": "Écris la commande dans le skill avec la forme !`commande` : son résultat remplace la ligne avant la lecture."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment vérifier les fichiers réellement chargés ?",
+    "a": "Avec /memory pour les fichiers de consignes, et /context pour tout ce qui occupe la conversation."
+   },
+   {
+    "part": "retenir",
+    "q": "Deux consignes se contredisent : que se passe-t-il ?",
+    "a": "Claude peut suivre l'une ou l'autre. Cherche les doublons entre tes fichiers et n'en garde qu'une."
+   },
+   {
+    "part": "retenir",
+    "q": "Un refus et une permission visent le même outil : qui gagne ?",
+    "a": "Le refus. L'ordre est toujours : refuser, demander, autoriser."
+   },
+   {
+    "part": "retenir",
+    "q": "CLAUDE.md survit-il à une compaction ?",
+    "a": "Celui de la racine, oui : il est relu depuis le disque. Les règles ciblées reviennent quand on en a besoin."
+   },
+   {
+    "part": "retenir",
+    "q": "allowed-tools empêche-t-il d'utiliser les autres outils ?",
+    "a": "Selon le guide, il restreint. Selon la documentation actuelle, il évite les demandes d'accord ; disallowed-tools refuse."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Consignes en couches",
+    "flow": [
+     "Entreprise",
+     "Personnel",
+     "Projet",
+     "Sous-dossier"
+    ],
+    "what": "Les fichiers s'ajoutent, du plus général au plus précis. Celui du sous-dossier n'arrive que si l'on y travaille.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "name": "Règle au bon moment",
+    "flow": [
+     "Claude ouvre un test",
+     "Motif **/*.test.tsx",
+     "Règle chargée",
+     "Modification"
+    ],
+    "what": "La règle n'occupe le contexte que lorsqu'un fichier de test est concerné.",
+    "doc": "https://code.claude.com/docs/en/memory"
+   },
+   {
+    "name": "Skill isolé",
+    "flow": [
+     "/analyse",
+     "Sous-agent",
+     "Exploration bavarde",
+     "Résumé dans la conversation"
+    ],
+    "what": "context: fork garde les détails hors de la conversation principale.",
+    "doc": "https://code.claude.com/docs/en/skills"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "200 lignes",
+    "what": "La taille à ne pas dépasser, de préférence, pour un fichier CLAUDE.md."
+   },
+   {
+    "value": "4 niveaux",
+    "what": "La profondeur maximale des imports avec @ dans CLAUDE.md."
+   },
+   {
+    "value": "500 lignes",
+    "what": "La taille conseillée au plus pour un fichier SKILL.md."
+   },
+   {
+    "value": "1 536 caractères",
+    "what": "La longueur à laquelle la description d'un skill est coupée dans la liste."
+   },
+   {
+    "value": "20 %",
+    "what": "Le poids du domaine Claude Code dans l'examen."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://code.claude.com/docs/en/memory",
+  "intro": "CLAUDE.md donne les consignes permanentes, les règles ciblent certains fichiers, les skills se chargent à la demande, les hooks imposent."
+ },
+ "cca-code": {
+  "objects": [
+   {
+    "group": "Planifier",
+    "name": "Mode plan",
+    "what": "Claude explore et propose un plan. Il ne modifie rien avant ton accord.",
+    "more": "À choisir pour une grande modification, plusieurs solutions possibles ou un choix d'architecture. Exemple du guide : une migration de bibliothèque qui touche plus de 45 fichiers.",
+    "doc": "https://code.claude.com/docs/en/permission-modes"
+   },
+   {
+    "group": "Planifier",
+    "name": "Exécution directe",
+    "what": "Claude modifie tout de suite, sans plan préalable.",
+    "more": "Adaptée à un changement simple et bien compris : un bug dans un seul fichier avec une trace claire, ou une vérification à ajouter. Un plan ferait alors perdre du temps.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Planifier",
+    "name": "Plan puis exécution",
+    "what": "On étudie en mode plan, on valide, puis on réalise directement.",
+    "more": "Les deux modes se complètent. Quand tu valides le plan, Claude sort du mode plan et commence à modifier les fichiers, selon l'autorisation que tu as choisie.",
+    "doc": "https://code.claude.com/docs/en/permission-modes"
+   },
+   {
+    "group": "Planifier",
+    "name": "Sous-agent Explore",
+    "what": "Cherche dans le code à part et ne rend qu'un résumé.",
+    "more": "Utile quand la découverte lit beaucoup de fichiers : la conversation principale garde sa place pour le plan et le code. Il cherche seulement, sans modifier de fichier.",
+    "doc": "https://code.claude.com/docs/en/sub-agents"
+   },
+   {
+    "group": "Améliorer par étapes",
+    "name": "Exemples d'entrée et de sortie",
+    "what": "Deux ou trois cas concrets, quand une description est mal comprise.",
+    "more": "C'est le moyen le plus efficace selon le guide pour montrer une transformation. Ajoute un cas limite, comme une valeur vide dans une migration, avec le résultat attendu.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Améliorer par étapes",
+    "name": "Tests d'abord",
+    "what": "Écris les tests, puis donne les échecs à Claude jusqu'à ce que tout passe.",
+    "more": "Les tests couvrent le cas normal, les cas limites et les performances attendues. Claude a ainsi un but vérifiable, au lieu d'un avis sur son propre travail.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Améliorer par étapes",
+    "name": "Entretien",
+    "what": "Claude te pose des questions avant de coder.",
+    "more": "Bon choix dans un domaine que tu connais mal : il fait sortir les points oubliés, comme les pannes possibles ou le cache. Les réponses vont dans un fichier SPEC.md, puis une session neuve réalise.",
+    "doc": "https://code.claude.com/docs/en/best-practices"
+   },
+   {
+    "group": "Améliorer par étapes",
+    "name": "Problèmes liés",
+    "what": "À donner tous ensemble, dans un seul message détaillé.",
+    "more": "Si une correction en change une autre, Claude doit tout voir pour trouver une solution cohérente. Si les problèmes sont indépendants, traite-les plutôt un par un.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Améliorer par étapes",
+    "name": "Repartir à neuf",
+    "what": "Après deux corrections ratées, efface la conversation et écris un meilleur prompt.",
+    "more": "Une troisième correction s'ajoute à une conversation déjà pleine d'essais manqués. Avec /clear et une demande qui contient ce que tu as appris, Claude repart mieux.",
+    "doc": "https://code.claude.com/docs/en/best-practices"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "Option -p",
+    "what": "Lance Claude Code sans interaction : une demande, une réponse, puis il s'arrête.",
+    "more": "Dans un pipeline, personne ne peut répondre : sans -p, la tâche reste bloquée à attendre une saisie au clavier. L'option longue, --print, fait la même chose.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "Sortie JSON",
+    "what": "--output-format json et --json-schema donnent un résultat lisible par un programme.",
+    "more": "Ton script peut alors publier chaque remarque au bon endroit d'une pull request. Vérifie que le champ structured_output est présent : il manque si Claude n'a pas pu répondre au schéma.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "Limites d'exécution",
+    "what": "--max-turns et --max-budget-usd arrêtent une exécution trop longue ou trop chère.",
+    "more": "Dans un pipeline sans surveillance, elles évitent une boucle sans fin. Elles s'ajoutent aux limites de durée de ton outil d'intégration, sans les remplacer.",
+    "doc": "https://code.claude.com/docs/en/cli-reference"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "--append-system-prompt",
+    "what": "Ajoute tes consignes au comportement normal de Claude Code.",
+    "more": "--system-prompt, lui, remplace tout le prompt de départ : tu perds alors ses consignes habituelles. Pour ajouter un rôle de relecteur, préfère l'ajout.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "Option --bare",
+    "what": "Démarre sans CLAUDE.md, hooks, skills ni serveurs MCP du projet.",
+    "more": "Le résultat dépend moins de la machine et le démarrage est plus rapide. Mais Claude ne lit plus tes conventions : il faut les lui donner dans la demande.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "CLAUDE.md dans la CI",
+    "what": "Le contexte du projet pour Claude quand il tourne dans un pipeline.",
+    "more": "Écris-y les normes de test, les données d'essai disponibles et ce qui fait un bon test. Claude génère alors de meilleurs tests, et moins de tests sans intérêt.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Intégration continue",
+    "name": "Reprise d'une exécution",
+    "what": "La sortie JSON donne un session_id, à redonner avec --resume.",
+    "more": "Une étape du pipeline peut ainsi poursuivre le travail de la précédente avec son contexte. N'en abuse pas pour la relecture : là, une session neuve juge mieux.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "group": "Relecture automatique",
+    "name": "Relecteur indépendant",
+    "what": "Une session neuve relit le code, pas celle qui l'a écrit.",
+    "more": "La session d'origine garde son raisonnement et remet peu en cause ses choix. Dans le terminal, /code-review utilise pour cela un sous-agent qui n'a pas vu la conversation.",
+    "doc": "https://code.claude.com/docs/en/best-practices"
+   },
+   {
+    "group": "Relecture automatique",
+    "name": "REVIEW.md",
+    "what": "Les consignes réservées à la relecture de code.",
+    "more": "Dis ce qu'il faut signaler, avec quelle gravité, et quoi ignorer, comme les fichiers générés. Laisse le contexte général du projet dans CLAUDE.md.",
+    "doc": "https://code.claude.com/docs/en/code-review-customize"
+   },
+   {
+    "group": "Relecture automatique",
+    "name": "Relecture après un nouveau commit",
+    "what": "Donne à Claude ses remarques précédentes pour éviter les doublons.",
+    "more": "Demande-lui de ne signaler que ce qui est nouveau ou toujours pas réglé. Sinon, chaque envoi de code répète les mêmes commentaires, et l'équipe finit par ne plus les lire.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relecture automatique",
+    "name": "Tests existants en contexte",
+    "what": "Montre à Claude les tests déjà écrits avant d'en demander d'autres.",
+    "more": "Sans eux, il propose des cas déjà couverts. Ajoute aussi dans CLAUDE.md ce que l'équipe attend d'un test utile et les données d'essai déjà prêtes.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que fait Claude en mode plan ?",
+    "a": "Il lit, cherche et écrit un plan. Il attend ton accord avant de modifier le code."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert l'option -p ?",
+    "a": "À lancer Claude Code sans dialogue, dans un script ou un pipeline."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi une session relit-elle mal son propre code ?",
+    "a": "Elle garde le raisonnement qui l'a menée là. Une session neuve juge le code pour ce qu'il est."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre REVIEW.md et CLAUDE.md ?",
+    "a": "REVIEW.md ne sert qu'à la relecture. CLAUDE.md vaut pour toutes les tâches, relecture comprise."
+   },
+   {
+    "part": "choisir",
+    "q": "Mode plan ou exécution directe ?",
+    "a": "Plan si plusieurs fichiers, plusieurs solutions ou l'architecture sont en jeu. Direct si le changement est petit et clair."
+   },
+   {
+    "part": "choisir",
+    "q": "Claude interprète mal ta description : que faire ?",
+    "a": "Donne deux ou trois exemples d'entrée avec la sortie attendue, au lieu d'allonger le texte."
+   },
+   {
+    "part": "choisir",
+    "q": "Un ou plusieurs messages pour cinq problèmes ?",
+    "a": "Un seul si les corrections se touchent. Un par problème si elles sont indépendantes."
+   },
+   {
+    "part": "choisir",
+    "q": "Domaine inconnu : par quoi commencer ?",
+    "a": "Demande à Claude de t'interroger d'abord. Il fera sortir les choix auxquels tu n'as pas pensé."
+   },
+   {
+    "part": "choisir",
+    "q": "Un job de CI reste bloqué : quelle cause probable ?",
+    "a": "Claude Code attend une saisie. Lance-le avec -p."
+   },
+   {
+    "part": "choisir",
+    "q": "--system-prompt ou --append-system-prompt ?",
+    "a": "L'ajout garde le comportement normal de Claude Code. Le remplacement est réservé à un usage très différent."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il réunir l'écriture et la relecture dans une session ?",
+    "a": "Non. Lance la relecture dans une instance séparée, sans l'historique de l'écriture."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment publier des remarques sur une pull request ?",
+    "a": "Demande une sortie JSON avec un schéma : fichier, ligne, gravité, texte. Ton script publie chaque élément."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment éviter les commentaires en double ?",
+    "a": "Donne à la nouvelle relecture les remarques passées, et demande seulement le nouveau ou le non réglé."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment limiter le coût d'un pipeline ?",
+    "a": "Avec --max-turns et --max-budget-usd, et un CLAUDE.md court, car il est lu à chaque exécution."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire les remarques sans importance ?",
+    "a": "Dans REVIEW.md, fixe la gravité, limite le nombre de petites remarques et liste les dossiers à ignorer."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment suivre la dépense d'une exécution ?",
+    "a": "Avec --output-format json : la réponse contient total_cost_usd."
+   },
+   {
+    "part": "retenir",
+    "q": "Une troisième correction vaut-elle la peine ?",
+    "a": "Souvent non. Après deux échecs, efface la conversation et écris une demande plus claire."
+   },
+   {
+    "part": "retenir",
+    "q": "--bare lit-il CLAUDE.md ?",
+    "a": "Non. Il ignore aussi les hooks, les skills et les serveurs MCP trouvés automatiquement."
+   },
+   {
+    "part": "retenir",
+    "q": "Que se passe-t-il quand le budget d'une exécution est atteint ?",
+    "a": "Claude Code s'arrête et arrête ses sous-agents en arrière-plan. La dépense est une estimation."
+   },
+   {
+    "part": "retenir",
+    "q": "structured_output est-il toujours présent ?",
+    "a": "Non. Il manque si l'exécution finit sans résultat conforme. Vérifie-le avant de t'en servir."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Grande migration",
+    "flow": [
+     "Mode plan",
+     "Exploration par sous-agent",
+     "Plan validé",
+     "Exécution",
+     "Tests"
+    ],
+    "what": "On discute le plan avant la première modification, ce qui évite de refaire le travail.",
+    "doc": "https://code.claude.com/docs/en/permission-modes"
+   },
+   {
+    "name": "Relecture dans la CI",
+    "flow": [
+     "Pull request",
+     "claude -p",
+     "Sortie JSON",
+     "Script",
+     "Commentaires dans le code"
+    ],
+    "what": "Claude rend des données, ton script les publie. Aucun passage n'attend une saisie.",
+    "doc": "https://code.claude.com/docs/en/headless"
+   },
+   {
+    "name": "Tests comme but",
+    "flow": [
+     "Tests écrits",
+     "Code de Claude",
+     "Échecs partagés",
+     "Correction",
+     "Tout passe"
+    ],
+    "what": "Chaque échec dit exactement quoi corriger, sans longue explication.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "45 fichiers",
+    "what": "L'ordre de grandeur du guide pour une migration qui mérite le mode plan."
+   },
+   {
+    "value": "2 à 3 exemples",
+    "what": "Les cas concrets que le guide conseille quand une description ne suffit pas."
+   },
+   {
+    "value": "2 corrections",
+    "what": "Le nombre d'échecs après lequel il vaut mieux effacer et reformuler."
+   },
+   {
+    "value": "3 tours",
+    "what": "La limite prise en exemple par la documentation pour --max-turns."
+   },
+   {
+    "value": "5 dollars",
+    "what": "Le plafond pris en exemple par la documentation pour --max-budget-usd."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://code.claude.com/docs/en/common-workflows",
+  "intro": "Prévois avant une grosse modification, donne des exemples et des tests à Claude, puis fais-le tourner sans clavier dans ton intégration continue."
+ },
+ "cca-prompt": {
+  "objects": [
+   {
+    "group": "Critères",
+    "name": "Critère explicite",
+    "what": "Dit exactement quoi signaler, au lieu de demander « vérifie bien ».",
+    "more": "Exemple : signale un commentaire seulement si ce qu'il affirme contredit le code. Claude peut appliquer cette phrase telle quelle ; « vérifie que les commentaires sont justes » laisse tout à deviner.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Critères",
+    "name": "Consigne vague",
+    "what": "« Sois prudent » ou « seulement si tu es sûr » n'améliore pas la précision.",
+    "more": "Claude ne sait pas où tu places la limite. Remplace ces phrases par des catégories : bugs et sécurité à signaler, style mineur et habitudes locales à ignorer.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Critères",
+    "name": "Échelle de gravité",
+    "what": "Chaque niveau a une définition et un exemple de code.",
+    "more": "Sans exemple, deux relectures du même défaut donnent deux gravités. Montre pour chaque niveau un cas réel de ton projet, pour que le classement reste le même d'une fois à l'autre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Critères",
+    "name": "Faux positif",
+    "what": "Une alerte qui signale un problème inexistant.",
+    "more": "Trop de fausses alertes dans une catégorie font perdre confiance dans toutes les autres. Coupe un moment la catégorie bruyante, corrige son prompt, puis remets-la.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Critères",
+    "name": "Explication du pourquoi",
+    "what": "Donner la raison d'une consigne aide Claude à bien l'appliquer.",
+    "more": "Avec la raison, il comprend ton but et peut traiter un cas que tu n'avais pas prévu. Une règle nue, elle, se lit au pied de la lettre ou se comprend de travers.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "group": "Exemples",
+    "name": "Few-shot",
+    "what": "Quelques exemples de demandes avec leur bonne réponse, dans le prompt.",
+    "more": "C'est la technique la plus efficace selon le guide quand des consignes détaillées donnent encore des résultats irréguliers. Elle fixe à la fois le format et la façon de juger.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "group": "Exemples",
+    "name": "Exemple d'un cas ambigu",
+    "what": "Montre la décision prise et pourquoi une autre, plausible, a été écartée.",
+    "more": "Choisis les cas où Claude hésite, pas les cas évidents. En lisant le raisonnement, il étend ce jugement à des situations nouvelles, au lieu de copier l'exemple.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Exemples",
+    "name": "Exemple de format",
+    "what": "Un résultat complet, avec tous les champs attendus.",
+    "more": "Pour une relecture de code : emplacement, problème, gravité, correction proposée. Un seul modèle complet évite des réponses tantôt longues, tantôt sans solution.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Exemples",
+    "name": "Code acceptable et vrai défaut",
+    "what": "Deux exemples côte à côte pour apprendre à ne pas crier au loup.",
+    "more": "Montre un code inhabituel mais correct, puis un vrai bug qui lui ressemble. Claude apprend la frontière et réduit les fausses alertes sans devenir aveugle.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Exemples",
+    "name": "Exemples de documents variés",
+    "what": "Des extraits de formes différentes, pour une extraction plus sûre.",
+    "more": "Si des champs reviennent vides alors que l'information existe, montre un document où elle se trouve ailleurs : dans une note, dans un tableau, dans le corps du texte.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Structurer le prompt",
+    "name": "Balises XML",
+    "what": "Séparent les consignes, le contexte, les exemples et les données.",
+    "more": "Avec <instructions>, <context> ou <example>, Claude ne prend pas un exemple pour une consigne. Utile dès que le prompt mélange plusieurs sortes de contenu.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "group": "Structurer le prompt",
+    "name": "Test du collègue",
+    "what": "Fais lire ton prompt à quelqu'un qui ne connaît pas le sujet.",
+    "more": "Demande-lui de suivre les consignes. S'il hésite ou se trompe, Claude hésitera sans doute aussi : corrige d'abord le prompt, avant d'accuser le modèle.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "group": "Structurer le prompt",
+    "name": "Autocorrection en trois appels",
+    "what": "Écrire, critiquer selon des critères, puis améliorer.",
+    "more": "Chaque appel a un seul travail et tu peux regarder ce qui sort de chacun. Pour trouver des défauts fins, une instance neuve reste meilleure que celle qui a écrit.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+   },
+   {
+    "group": "Relire",
+    "name": "Auto-relecture",
+    "what": "Le modèle relit ce qu'il vient d'écrire, dans la même session.",
+    "more": "Il garde le raisonnement qui l'a mené là, donc il remet peu ses choix en cause. Lui demander de réfléchir plus longtemps ne remplace pas un regard neuf.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relire",
+    "name": "Instance indépendante",
+    "what": "Un deuxième appel, qui ne voit que le résultat à relire.",
+    "more": "Il ne connaît pas le raisonnement de l'auteur : il repère mieux les défauts discrets. C'est la réponse attendue quand une question oppose auto-relecture et relecture séparée.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relire",
+    "name": "Plusieurs passes",
+    "what": "Une passe par fichier, puis une passe pour les liens entre fichiers.",
+    "more": "Une passe unique sur beaucoup de fichiers disperse l'attention et peut même se contredire. Des passes courtes gardent la même exigence du premier au dernier fichier.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relire",
+    "name": "Passe de vérification",
+    "what": "Contrôle chaque remarque et indique un niveau de confiance.",
+    "more": "Les remarques sûres partent directement, les autres vont à une personne. Le service Code Review d'Anthropic vérifie aussi chaque remarque contre le code avant de la publier.",
+    "doc": "https://code.claude.com/docs/en/code-review"
+   },
+   {
+    "group": "Mesurer",
+    "name": "Critère de réussite",
+    "what": "Un but précis et mesurable, fixé avant d'améliorer le prompt.",
+    "more": "Sans lui, tu changes le prompt au hasard. Écris ce que « bon » veut dire, avec un chiffre ou une échelle claire, puis compare chaque version au même test.",
+    "doc": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   },
+   {
+    "group": "Mesurer",
+    "name": "Jeu d'évaluation",
+    "what": "Des cas proches du travail réel, avec les cas limites.",
+    "more": "Pour un agent, Anthropic conseille de commencer avec 20 à 50 tâches simples tirées de vrais échecs. Mieux vaut un petit jeu dès maintenant qu'un grand jeu plus tard.",
+    "doc": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   },
+   {
+    "group": "Mesurer",
+    "name": "Juge automatique",
+    "what": "Un modèle note les réponses à l'aide d'une grille précise.",
+    "more": "Prends de préférence un autre modèle que celui testé, donne-lui le droit de répondre « inconnu », et compare régulièrement ses notes à celles d'une personne.",
+    "doc": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce qu'un critère explicite ?",
+    "a": "Une règle que deux personnes appliqueraient de la même façon, avec ce qu'on signale et ce qu'on ignore."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi servent les exemples dans un prompt ?",
+    "a": "À montrer le format et la façon de juger, surtout là où une consigne écrite reste ambiguë."
+   },
+   {
+    "part": "comprendre",
+    "q": "Combien d'exemples donner ?",
+    "a": "Le guide dit 2 à 4, la documentation actuelle dit 3 à 5. Choisis-les variés et proches de tes vrais cas."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi un modèle relit-il mal son propre travail ?",
+    "a": "Il garde le contexte de sa rédaction et doute peu de ses propres décisions."
+   },
+   {
+    "part": "choisir",
+    "q": "Trop de fausses alertes : que faire en premier ?",
+    "a": "Précise ce qu'il faut signaler et ignorer. « Sois plus prudent » ne change presque rien."
+   },
+   {
+    "part": "choisir",
+    "q": "Une seule catégorie est bruyante : faut-il tout arrêter ?",
+    "a": "Non. Coupe seulement cette catégorie pendant que tu améliores son prompt ; les autres gardent la confiance de l'équipe."
+   },
+   {
+    "part": "choisir",
+    "q": "Consignes plus longues ou exemples ?",
+    "a": "Des exemples, si les consignes sont déjà détaillées et que le résultat varie encore."
+   },
+   {
+    "part": "choisir",
+    "q": "Auto-relecture ou deuxième instance ?",
+    "a": "Une deuxième instance, sans le contexte de la première. Elle voit mieux les défauts discrets."
+   },
+   {
+    "part": "choisir",
+    "q": "Une passe ou plusieurs pour quatorze fichiers ?",
+    "a": "Une par fichier, puis une passe sur les échanges de données entre fichiers."
+   },
+   {
+    "part": "choisir",
+    "q": "Filtrer selon la confiance du modèle ou selon des catégories ?",
+    "a": "Par catégories écrites pour décider quoi signaler. La confiance sert ensuite à choisir ce qu'une personne relit."
+   },
+   {
+    "part": "choisir",
+    "q": "Juge automatique ou contrôle par du code ?",
+    "a": "Du code quand la réponse se vérifie exactement. Un juge pour le ton ou la qualité, réglé sur des avis humains."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment écrire un bon exemple de cas ambigu ?",
+    "a": "Donne la demande, la décision, et la raison d'écarter l'autre choix plausible."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment obtenir la même gravité à chaque relecture ?",
+    "a": "Définis chaque niveau et joins un exemple de code réel pour chacun."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment empêcher Claude de mélanger exemples et consignes ?",
+    "a": "Mets les exemples dans des balises <example>, et les consignes dans leur propre balise."
+   },
+   {
+    "part": "assembler",
+    "q": "Des champs reviennent vides : que montrer à Claude ?",
+    "a": "Des exemples corrects tirés de documents de formes variées, où l'information n'est pas au même endroit."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment trier les remarques avant une personne ?",
+    "a": "Une passe de vérification note la confiance de chaque remarque. Les moins sûres vont à la relecture humaine."
+   },
+   {
+    "part": "retenir",
+    "q": "« Signale seulement si tu es sûr » suffit-il ?",
+    "a": "Non. Le guide cite cette phrase comme une consigne qui n'améliore pas la précision."
+   },
+   {
+    "part": "retenir",
+    "q": "Les exemples limitent-ils Claude aux cas montrés ?",
+    "a": "Non, s'ils sont variés et expliquent la décision : Claude applique le même jugement à des cas nouveaux."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on commencer la réponse de Claude à sa place ?",
+    "a": "Pas avec les modèles récents : ils refusent un message prérempli, avec une erreur 400. Donne plutôt le format attendu."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on faire confiance à un juge automatique sans le vérifier ?",
+    "a": "Non. Compare ses notes à celles de personnes expertes, et lis régulièrement des échanges complets."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Relecture de code fiable",
+    "flow": [
+     "Critères écrits",
+     "Passe par fichier",
+     "Passe entre fichiers",
+     "Vérification",
+     "Personne si doute"
+    ],
+    "what": "Chaque étape a un petit travail. Seules les remarques peu sûres demandent du temps humain.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Auteur et relecteur séparés",
+    "flow": [
+     "Instance qui écrit",
+     "Résultat seul",
+     "Instance neuve",
+     "Remarques",
+     "Correction"
+    ],
+    "what": "On ne transmet pas le raisonnement de l'auteur, pour garder un regard neuf.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Améliorer un prompt",
+    "flow": [
+     "Critère de réussite",
+     "Jeu de test",
+     "Essai",
+     "Lecture des échecs",
+     "Nouvelle version"
+    ],
+    "what": "On change une chose à la fois et l'on compare sur les mêmes cas.",
+    "doc": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "2 à 4 exemples",
+    "what": "Le nombre d'exemples ciblés que le guide de l'examen conseille."
+   },
+   {
+    "value": "3 à 5 exemples",
+    "what": "Le nombre d'exemples que la documentation actuelle conseille."
+   },
+   {
+    "value": "20 à 50 tâches",
+    "what": "La taille de départ conseillée pour évaluer un agent."
+   },
+   {
+    "value": "400",
+    "what": "Le code d'erreur rendu par les modèles récents pour une réponse préremplie."
+   },
+   {
+    "value": "20 %",
+    "what": "Le poids du domaine Prompts et sorties structurées dans l'examen."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "intro": "Des critères précis, quelques exemples bien choisis et un relecteur indépendant valent mieux qu'une consigne vague comme « sois prudent »."
+ },
+ "cca-json": {
+  "objects": [
+   {
+    "group": "Sortie structurée",
+    "name": "Sortie structurée",
+    "what": "Une réponse qui suit un schéma JSON, prête à être lue par ton code.",
+    "more": "Deux voies dans l'API : output_config.format pour la réponse de Claude, et strict: true pour les paramètres d'un outil. Elles peuvent servir ensemble dans une même demande.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+   },
+   {
+    "group": "Sortie structurée",
+    "name": "Outil d'extraction",
+    "what": "Un outil dont les paramètres sont les champs à extraire.",
+    "more": "Claude « appelle » l'outil, et ton code lit les champs dans le bloc tool_use. Le guide y voit la méthode la plus fiable ; output_config.format fait aujourd'hui le même travail sans outil.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Sortie structurée",
+    "name": "Plusieurs schémas possibles",
+    "what": "Type de document inconnu : un outil par type, et Claude choisit.",
+    "more": "Le guide ajoute tool_choice: any pour exiger un appel. Les modèles récents refusent ce réglage : laisse auto, demande clairement l'extraction, et vérifie qu'un outil a bien été appelé.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Sortie structurée",
+    "name": "Erreur de syntaxe",
+    "what": "Un JSON mal formé ou un type faux. Le schéma l'élimine presque toujours.",
+    "more": "Dans de rares cas, la réponse peut quand même s'écarter du schéma : refus, limite de tokens atteinte ou contrôle du schéma en échec. Lis donc stop_reason avant de lire le JSON.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+   },
+   {
+    "group": "Sortie structurée",
+    "name": "Erreur de sens",
+    "what": "Un JSON parfait avec une valeur fausse ou rangée au mauvais endroit.",
+    "more": "Exemple : les lignes d'une facture dont la somme ne fait pas le total. Aucun schéma ne voit cette faute : c'est à ton code de comparer les montants et de la signaler.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Dessiner le schéma",
+    "name": "Champ nullable",
+    "what": "Un champ qui peut valoir null quand l'information manque.",
+    "more": "Si le champ est obligatoire sans cette possibilité, Claude peut inventer une valeur pour le remplir. La documentation conseille de le garder obligatoire, mais d'accepter null.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting"
+   },
+   {
+    "group": "Dessiner le schéma",
+    "name": "Champ facultatif",
+    "what": "Un champ que Claude peut laisser de côté.",
+    "more": "Le guide le conseille quand la source peut ne pas contenir l'information. Limite à connaître : Claude peut aussi le sauter alors que la valeur existe, d'où l'intérêt de null.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting"
+   },
+   {
+    "group": "Dessiner le schéma",
+    "name": "Valeur « autre »",
+    "what": "Une liste fermée, avec une sortie et un champ de détail.",
+    "more": "Sans « autre », Claude force un cas nouveau dans une mauvaise catégorie. Avec un champ de texte à côté, tu découvres les catégories à ajouter plus tard.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Dessiner le schéma",
+    "name": "Valeur « pas clair »",
+    "what": "Permet à Claude de dire que le document est ambigu.",
+    "more": "C'est une réponse honnête, que ton code peut envoyer à une personne. Sans elle, une simple supposition ressemble à une certitude dans tes données.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Dessiner le schéma",
+    "name": "Règle de format",
+    "what": "Une consigne du prompt qui fixe l'écriture des dates, montants ou unités.",
+    "more": "Le schéma dit « texte » ou « nombre », pas toujours comment écrire la valeur. Si les documents varient, ajoute la règle dans le prompt, avec un exemple.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Vérifier et retenter",
+    "name": "Nouvel essai avec l'erreur",
+    "what": "Renvoie le document, la réponse fausse et l'erreur exacte.",
+    "more": "Claude voit ainsi précisément ce qu'il doit corriger. Redemander sans rien ajouter, c'est compter sur la chance : la même faute peut très bien revenir.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Vérifier et retenter",
+    "name": "Essai inutile",
+    "what": "L'information n'est pas dans le document : aucun essai ne la fera apparaître.",
+    "more": "Réessaie pour un format ou une structure à corriger. Si la donnée est absente ou se trouve dans un autre document, accepte null ou va chercher ce document.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Vérifier et retenter",
+    "name": "Total annoncé et total calculé",
+    "what": "Deux champs pour repérer un document qui se contredit.",
+    "more": "Demande stated_total et calculated_total, puis compare-les dans ton code. Un champ conflict_detected signale les autres contradictions, au lieu de les cacher.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Vérifier et retenter",
+    "name": "Champ detected_pattern",
+    "what": "Note quelle forme de code a déclenché chaque remarque.",
+    "more": "Quand les développeurs rejettent des remarques, tu vois quelles formes reviennent. Tu corriges alors le prompt là où il se trompe, au lieu de deviner.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "Message Batches API",
+    "what": "Envoie beaucoup de demandes d'un coup, à moitié prix, sans réponse immédiate.",
+    "more": "La plupart des lots finissent en moins d'une heure, mais rien ne le promet : le délai peut aller jusqu'à 24 heures. Parfait pour un rapport de nuit, mauvais pour un contrôle qui bloque une équipe.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "custom_id",
+    "what": "L'étiquette unique qui relie chaque résultat à sa demande.",
+    "more": "Les résultats arrivent dans n'importe quel ordre : ne te fie jamais à leur position. Elle sert aussi à renvoyer seulement les demandes qui ont échoué.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "Outils dans un lot",
+    "what": "Un lot accepte les outils, mais n'attend pas le résultat de tes propres outils.",
+    "more": "Chaque demande est traitée seule, sans aller-retour avec ton code. Pour un agent qui doit appeler tes outils plusieurs fois de suite, garde l'API normale.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "Échecs d'un lot",
+    "what": "Chaque demande réussit, échoue, expire ou est annulée séparément.",
+    "more": "Renvoie seulement les demandes en échec, après correction : par exemple, coupe en morceaux un document trop long. Les demandes en erreur ne sont pas facturées.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "Essai sur un échantillon",
+    "what": "Règle le prompt sur quelques documents avant de lancer tout le lot.",
+    "more": "Une erreur de prompt sur dix mille documents se paie deux fois, en argent et en attente. Vérifie aussi la forme de la demande avec l'API normale : les erreurs d'un lot n'apparaissent qu'à la fin.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "group": "Traiter par lots",
+    "name": "Fréquence d'envoi",
+    "what": "Se calcule à partir du délai promis et des 24 heures du lot.",
+    "more": "Exemple du guide : pour un délai garanti de 30 heures, envoie un lot toutes les 4 heures. Même au pire, 4 heures d'attente et 24 heures de traitement restent sous 30.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Que garantit un schéma JSON ?",
+    "a": "La forme : champs, types, valeurs permises. Pas l'exactitude de ce que Claude a extrait."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi Claude invente-t-il une valeur ?",
+    "a": "Souvent parce que le champ est obligatoire et que le document ne contient pas l'information. Autorise null."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre erreur de syntaxe et erreur de sens ?",
+    "a": "La première casse la forme, et le schéma l'évite. La seconde est bien formée mais fausse : ton code doit la chercher."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert custom_id ?",
+    "a": "À retrouver quel résultat répond à quelle demande, car l'ordre n'est pas garanti."
+   },
+   {
+    "part": "choisir",
+    "q": "Lot ou API normale pour un contrôle avant fusion ?",
+    "a": "L'API normale. Les développeurs attendent, et un lot peut prendre jusqu'à 24 heures."
+   },
+   {
+    "part": "choisir",
+    "q": "Lot ou API normale pour un rapport de nuit ?",
+    "a": "Un lot : personne n'attend le résultat, et le prix est réduit de moitié."
+   },
+   {
+    "part": "choisir",
+    "q": "output_config.format ou outil strict ?",
+    "a": "Le format pour une réponse en données. L'outil strict quand Claude doit agir ou choisir entre plusieurs schémas."
+   },
+   {
+    "part": "choisir",
+    "q": "Champ facultatif ou obligatoire avec null ?",
+    "a": "Les deux évitent d'inventer. La documentation actuelle préfère obligatoire avec null, car un champ facultatif peut être oublié."
+   },
+   {
+    "part": "choisir",
+    "q": "Faut-il retenter une extraction ratée ?",
+    "a": "Oui pour un format à corriger. Non si l'information est absente du document."
+   },
+   {
+    "part": "choisir",
+    "q": "Une catégorie nouvelle apparaît dans les documents : que prévoir ?",
+    "a": "Une valeur « autre » avec un champ de détail, et « pas clair » pour les cas ambigus."
+   },
+   {
+    "part": "choisir",
+    "q": "Tout renvoyer ou seulement les échecs d'un lot ?",
+    "a": "Seulement les échecs, retrouvés grâce à leur custom_id et corrigés avant l'envoi."
+   },
+   {
+    "part": "assembler",
+    "q": "Que mettre dans une demande de correction ?",
+    "a": "Le document d'origine, l'extraction ratée et l'erreur précise trouvée par ton contrôle."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment repérer une facture incohérente ?",
+    "a": "Extrais le total écrit et le total recalculé, puis compare-les. Un écart va à la relecture."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment tenir un délai de 30 heures avec des lots ?",
+    "a": "Envoie un lot toutes les 4 heures : 4 heures d'attente et 24 de traitement au plus, soit 28."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment comprendre les remarques rejetées par l'équipe ?",
+    "a": "Enregistre detected_pattern avec chaque remarque, puis compte les rejets par forme de code."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire encore le coût d'un lot ?",
+    "a": "Mets en cache le contexte commun, avec la durée d'une heure, car un lot peut durer plus de 5 minutes."
+   },
+   {
+    "part": "retenir",
+    "q": "Un JSON valide est-il juste ?",
+    "a": "Pas forcément. Vérifie les sommes, les dates et la cohérence dans ton code."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on demander des citations avec output_config.format ?",
+    "a": "Non, l'API rend une erreur 400. Mets plutôt la source dans un champ de ton schéma."
+   },
+   {
+    "part": "retenir",
+    "q": "Un lot finit-il toujours en une heure ?",
+    "a": "Non. C'est fréquent, pas garanti. Après 24 heures, les demandes non traitées expirent."
+   },
+   {
+    "part": "retenir",
+    "q": "Que faire si la réponse est coupée par max_tokens ?",
+    "a": "Ne lis pas ce JSON incomplet. Renvoie la demande avec une limite plus haute."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Extraction contrôlée",
+    "flow": [
+     "Document",
+     "Sortie avec schéma",
+     "Contrôle du sens",
+     "Essai avec l'erreur",
+     "Personne si échec"
+    ],
+    "what": "Le schéma règle la forme, ton code vérifie le sens, et une personne tranche les derniers cas.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Traitement de nuit",
+    "flow": [
+     "Échantillon",
+     "Prompt réglé",
+     "Lot",
+     "Tri par custom_id",
+     "Renvoi des échecs"
+    ],
+    "what": "On teste petit avant de lancer grand, puis on ne renvoie que ce qui a échoué.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   },
+   {
+    "name": "Document de type inconnu",
+    "flow": [
+     "Document",
+     "Un outil par type",
+     "Choix de Claude",
+     "Champs lus dans tool_use"
+    ],
+    "what": "Chaque type a son schéma. Ton code vérifie qu'un outil a été appelé avant de lire les champs.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "50 %",
+    "what": "La réduction de prix de la Message Batches API."
+   },
+   {
+    "value": "24 heures",
+    "what": "Le temps maximal de traitement d'un lot, après quoi il expire."
+   },
+   {
+    "value": "100 000 demandes",
+    "what": "La taille maximale d'un lot, ou 256 Mo si cette limite vient avant."
+   },
+   {
+    "value": "29 jours",
+    "what": "La durée pendant laquelle les résultats d'un lot restent disponibles."
+   },
+   {
+    "value": "4 heures",
+    "what": "L'intervalle d'envoi du guide pour tenir un délai de 30 heures."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "intro": "Un schéma garantit la forme du JSON, pas la justesse des valeurs. Vérifie le sens, retente avec l'erreur précise, et groupe ce qui peut attendre."
+ },
+ "cca-context": {
+  "objects": [
+   {
+    "group": "Comprendre la fenêtre",
+    "name": "Fenêtre de contexte",
+    "what": "Tout ce que Claude peut lire pour une réponse : consignes, messages, outils.",
+    "more": "Les résultats d'outils et les définitions d'outils comptent aussi. La plupart des modèles actuels ont une fenêtre d'un million de tokens, mais la remplir n'est pas un but.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "group": "Comprendre la fenêtre",
+    "name": "Usure du contexte",
+    "what": "Plus le contexte est long, moins Claude retrouve bien une information.",
+    "more": "La baisse est progressive, pas brutale. Choisir ce qui entre dans le contexte compte donc autant que la place disponible : vise peu de texte, mais utile.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "group": "Comprendre la fenêtre",
+    "name": "Perdu au milieu",
+    "what": "Le début et la fin d'un long texte sont mieux lus que le milieu.",
+    "more": "Mets le résumé des points clés au début, et range les détails sous des titres clairs. Pour de longs documents, place-les en haut et ta question après.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Comprendre la fenêtre",
+    "name": "Dérive d'une longue session",
+    "what": "L'agent devient vague et parle de « schémas habituels » au lieu du code lu.",
+    "more": "C'est le signe que les premières découvertes se perdent. Fais écrire les faits dans un fichier, réduis la conversation, et confie la suite à des sous-agents.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les faits",
+    "name": "Bloc de faits",
+    "what": "Montants, dates, numéros et statuts, recopiés dans chaque demande.",
+    "more": "Il vit hors du résumé de la conversation, donc il ne s'efface pas. Sans lui, « remboursement de 84,50 euros promis le 3 mars » devient « le client veut un remboursement ».",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les faits",
+    "name": "Résumé progressif",
+    "what": "Remplacer les anciens échanges par un texte court.",
+    "more": "Il libère de la place, mais il efface d'abord les chiffres, les dates et les attentes du client. Sors ces faits de l'historique avant de résumer, et garde-les à part.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les faits",
+    "name": "Demandes à plusieurs dossiers",
+    "what": "Une fiche structurée par problème : numéro, montant, état.",
+    "more": "Quand un client a trois commandes en litige, les détails se mélangent vite. Une fiche par problème, gardée à part, évite de donner à l'un la réponse de l'autre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les faits",
+    "name": "Fichier de notes",
+    "what": "L'agent y écrit ses découvertes et les relit plus tard.",
+    "more": "Il survit à une compaction et à une nouvelle session. Fais noter les faits précis : noms de classes, fichiers, décisions, et non des impressions générales.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les faits",
+    "name": "Manifeste de reprise",
+    "what": "L'état de chaque agent, enregistré à un endroit connu.",
+    "more": "Après une panne, le coordinateur lit ce fichier et redonne à chaque agent ce qu'il faut pour continuer. Sans lui, il faut recommencer une longue exploration depuis le début.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Alléger",
+    "name": "Tri des résultats d'outils",
+    "what": "Ne garde que les champs utiles avant qu'ils entrent dans le contexte.",
+    "more": "Exemple du guide : une commande rend plus de 40 champs alors que 5 servent. Multiplié par dix appels, l'inutile remplit la fenêtre et cache l'important.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Alléger",
+    "name": "Compaction",
+    "what": "Remplace la conversation par un résumé quand elle devient trop longue.",
+    "more": "L'API peut la lancer seule à partir d'un seuil. C'est la première solution conseillée pour une longue conversation, à condition de garder ailleurs les faits exacts.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/compaction"
+   },
+   {
+    "group": "Alléger",
+    "name": "/compact",
+    "what": "La commande de Claude Code qui résume la conversation.",
+    "more": "Dis-lui quoi garder, par exemple « /compact garde les changements de l'API ». Une règle à ne jamais perdre va dans le CLAUDE.md de la racine, relu après la compaction.",
+    "doc": "https://code.claude.com/docs/en/sessions"
+   },
+   {
+    "group": "Alléger",
+    "name": "Fenêtre glissante",
+    "what": "Ne garder que les échanges les plus récents de la conversation.",
+    "more": "Simple à écrire, mais ce qui sort de la fenêtre disparaît vraiment : une promesse faite au début est oubliée. Garde donc les faits exacts dans un bloc à part.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Alléger",
+    "name": "Effacement des anciens résultats",
+    "what": "Retire du contexte les vieux résultats d'outils, sans résumer le reste.",
+    "more": "Bon choix pour un agent qui appelle beaucoup d'outils. En échange, le cache du prompt est perdu à partir de l'endroit effacé, et un résultat retiré ne peut plus être relu.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+   },
+   {
+    "group": "Alléger",
+    "name": "Sorties courtes entre agents",
+    "what": "Des faits, des sources et une note d'intérêt, sans tout le raisonnement.",
+    "more": "L'agent suivant a lui aussi une place limitée. Change l'agent en amont pour qu'il rende des données structurées, au lieu de demander au suivant de tout trier.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Alléger",
+    "name": "Cache de prompt",
+    "what": "Réduit le prix d'un début de demande qui se répète.",
+    "more": "Il ne libère aucune place : les tokens en cache comptent toujours dans la fenêtre. Pour un contexte trop plein, il faut trier, effacer ou résumer les anciens échanges.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+   },
+   {
+    "group": "Explorer un grand code",
+    "name": "Exploration déléguée",
+    "what": "Une question précise par sous-agent, un résumé en retour.",
+    "more": "Exemple : « trouve tous les fichiers de test » ou « suis le chemin d'un remboursement ». L'agent principal garde la vue d'ensemble, sans lire chaque fichier.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Explorer un grand code",
+    "name": "Exploration par phases",
+    "what": "Résume une phase avant de lancer les agents de la suivante.",
+    "more": "Le résumé entre dans la consigne de départ des nouveaux agents. Ils démarrent avec un contexte vide : sans ce résumé, ils referaient les mêmes recherches.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Explorer un grand code",
+    "name": "Chargement au bon moment",
+    "what": "Garder des adresses de fichiers, et n'ouvrir que ceux qui servent.",
+    "more": "L'agent découvre peu à peu ce qui compte, au lieu de tout charger au départ. Claude Code mélange les deux : CLAUDE.md dès le début, puis une recherche dans les fichiers.",
+    "doc": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   },
+   {
+    "group": "Explorer un grand code",
+    "name": "Reprise sur plusieurs sessions",
+    "what": "Un journal de progrès et des commits Git relient les sessions.",
+    "more": "Chaque nouvelle session lit le journal, fait un petit pas, puis note ce qu'elle a fait. Anthropic utilise un fichier de progrès avec l'historique Git pour les travaux très longs.",
+    "doc": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Qu'est-ce qui occupe le contexte ?",
+    "a": "Les consignes, tous les messages, les résultats d'outils et les définitions d'outils."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi une grande fenêtre ne suffit-elle pas ?",
+    "a": "La précision baisse quand le contexte grandit. Un petit contexte bien choisi donne de meilleures réponses."
+   },
+   {
+    "part": "comprendre",
+    "q": "Que perd-on en résumant une conversation ?",
+    "a": "Surtout les détails exacts : montants, dates, pourcentages, promesses faites au client."
+   },
+   {
+    "part": "comprendre",
+    "q": "Quelle différence entre effacer et résumer ?",
+    "a": "Effacer retire les vieux résultats d'outils. Résumer remplace la conversation par un texte plus court."
+   },
+   {
+    "part": "choisir",
+    "q": "L'agent oublie le montant promis au client : que faire ?",
+    "a": "Mets les faits exacts dans un bloc à part, ajouté à chaque demande et jamais résumé."
+   },
+   {
+    "part": "choisir",
+    "q": "Un outil rend 40 champs dont 5 utiles : où couper ?",
+    "a": "Avant l'entrée dans le contexte : dans l'outil lui-même ou dans un hook PostToolUse."
+   },
+   {
+    "part": "choisir",
+    "q": "Des conclusions du milieu sont oubliées : que changer ?",
+    "a": "Place un résumé des points clés au début et structure la suite avec des titres."
+   },
+   {
+    "part": "choisir",
+    "q": "Compaction ou fichier de notes ?",
+    "a": "Compaction pour une longue discussion continue. Notes pour un travail par étapes, qui doit survivre à la session."
+   },
+   {
+    "part": "choisir",
+    "q": "Explorer soi-même ou envoyer un sous-agent ?",
+    "a": "Un sous-agent si la recherche lit beaucoup de fichiers dont le détail ne servira plus."
+   },
+   {
+    "part": "choisir",
+    "q": "Le cache règle-t-il un contexte trop plein ?",
+    "a": "Non. Il baisse le prix, pas la place occupée. Il faut trier, effacer ou résumer."
+   },
+   {
+    "part": "choisir",
+    "q": "Continuer ou repartir d'une session neuve ?",
+    "a": "Repars à neuf entre deux travaux sans lien, avec les notes utiles. Un contexte ciblé donne de meilleures réponses."
+   },
+   {
+    "part": "assembler",
+    "q": "Que mettre dans un bloc de faits client ?",
+    "a": "Numéros de commande, montants, dates, état du dossier et ce que le client attend."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment survivre à une panne en pleine exploration ?",
+    "a": "Chaque agent enregistre son état au même endroit. À la reprise, le coordinateur lit ce manifeste et repart de là."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment passer d'une phase à l'autre ?",
+    "a": "Résume les découvertes, puis écris ce résumé dans la consigne des nouveaux sous-agents."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment diriger une compaction ?",
+    "a": "Ajoute une consigne à /compact, ou une section « Compact Instructions » dans CLAUDE.md."
+   },
+   {
+    "part": "assembler",
+    "q": "Où placer un long document dans un prompt ?",
+    "a": "En haut, avant la question et les consignes. Demande d'abord les citations utiles, puis la réponse."
+   },
+   {
+    "part": "retenir",
+    "q": "L'API garde-t-elle la conversation pour toi ?",
+    "a": "Non, pas par défaut. Tu renvoies l'historique utile à chaque demande."
+   },
+   {
+    "part": "retenir",
+    "q": "Quel signe montre qu'une session se dégrade ?",
+    "a": "Des réponses qui se contredisent, ou qui citent des habitudes générales au lieu des classes trouvées plus tôt."
+   },
+   {
+    "part": "retenir",
+    "q": "Une consigne donnée au début survit-elle à la compaction ?",
+    "a": "Pas toujours. Écris les règles durables dans le CLAUDE.md de la racine, qui est relu ensuite."
+   },
+   {
+    "part": "retenir",
+    "q": "Une définition d'outil inutilisée prend-elle de la place ?",
+    "a": "Oui, si elle est chargée. La recherche d'outils ne charge que celles dont Claude a besoin."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Agent de service client",
+    "flow": [
+     "Résultat d'outil",
+     "Champs utiles",
+     "Bloc de faits",
+     "Conversation résumée",
+     "Réponse"
+    ],
+    "what": "Le résumé peut perdre des détails, car les faits exacts restent dans un bloc à part.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Exploration d'un grand code",
+    "flow": [
+     "Question",
+     "Sous-agents",
+     "Résumés",
+     "Fichier de notes",
+     "Phase suivante"
+    ],
+    "what": "Chaque phase laisse des faits écrits. La suivante démarre avec eux, sans relire tout le code.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Reprise après une panne",
+    "flow": [
+     "État de chaque agent",
+     "Manifeste",
+     "Coordinateur relancé",
+     "Agents relancés"
+    ],
+    "what": "Les agents repartent de leur dernier état enregistré, pas du début.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "1 million de tokens",
+    "what": "La fenêtre de contexte de la plupart des modèles Claude actuels."
+   },
+   {
+    "value": "150 000 tokens",
+    "what": "Le seuil par défaut où l'API lance la compaction activée."
+   },
+   {
+    "value": "40 champs",
+    "what": "Ce que rend une commande dans l'exemple du guide, quand 5 suffisent."
+   },
+   {
+    "value": "5 fichiers",
+    "what": "Les fichiers récents que Claude Code gardait avec le résumé, selon Anthropic."
+   },
+   {
+    "value": "15 %",
+    "what": "Le poids du domaine Contexte et fiabilité dans l'examen."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "intro": "Le contexte est une place limitée. Garde les faits importants à part, allège le reste, et confie les lectures bavardes à des sous-agents."
+ },
+ "cca-fiable": {
+  "objects": [
+   {
+    "group": "Passer à un humain",
+    "name": "Demande d'un humain",
+    "what": "Le client demande une personne : transfère tout de suite.",
+    "more": "N'essaie pas d'abord d'enquêter ni de le convaincre. S'il est seulement agacé et que le problème est simple, reconnais sa gêne et propose la solution ; transfère s'il redemande.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer à un humain",
+    "name": "Règle absente ou ambiguë",
+    "what": "La règle de l'entreprise ne prévoit pas ce cas : demande à un humain.",
+    "more": "Exemple du guide : le client veut l'alignement sur le prix d'un concurrent, alors que la règle ne parle que du site de l'entreprise. L'agent ne doit pas inventer la réponse.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer à un humain",
+    "name": "Blocage",
+    "what": "L'agent a essayé et n'avance plus : il passe la main.",
+    "more": "Un cas difficile n'est pas en soi une raison de transférer. La bonne question est plutôt : l'agent peut-il encore faire un vrai pas vers la solution ?",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer à un humain",
+    "name": "Critères de transfert",
+    "what": "Écrits dans le prompt système, avec quelques exemples.",
+    "more": "Montre un cas à transférer et un cas à régler seul, avec la raison. C'est la première correction quand un agent transfère trop souvent ou pas assez.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer à un humain",
+    "name": "Humeur et confiance",
+    "what": "Deux mauvais signaux pour décider d'un transfert.",
+    "more": "Un client en colère peut avoir un problème très simple, et un modèle sûr de lui peut se tromper. Appuie-toi sur des critères écrits, pas sur le ton ni sur une note que le modèle se donne.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Passer à un humain",
+    "name": "Plusieurs clients trouvés",
+    "what": "La recherche rend plusieurs personnes : demande une précision.",
+    "more": "Un numéro de commande ou une adresse suffit souvent à trancher. Prendre le plus récent ou le plus probable peut montrer à quelqu'un les données d'un autre.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Faire circuler les erreurs",
+    "name": "Erreur avec contexte",
+    "what": "Type de panne, demande tentée, résultats partiels, autres pistes.",
+    "more": "Avec ces quatre éléments, le coordinateur peut réessayer, changer de source ou continuer sans. « Recherche indisponible » ne lui permet aucun de ces choix.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Faire circuler les erreurs",
+    "name": "Panne ou résultat vide",
+    "what": "« Je n'ai pas pu chercher » n'est pas « j'ai cherché, il n'y a rien ».",
+    "more": "La panne appelle un nouvel essai ou une autre source. Le résultat vide est une vraie réponse, à écrire dans le rapport. Mélanger les deux fausse la conclusion.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Faire circuler les erreurs",
+    "name": "Erreur cachée",
+    "what": "Rendre une liste vide comme si tout allait bien : à éviter.",
+    "more": "Personne ne sait alors qu'une source a manqué, et le rapport paraît complet. L'excès inverse est aussi mauvais : tout arrêter parce qu'un seul agent a échoué.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Faire circuler les erreurs",
+    "name": "Reprise locale",
+    "what": "Le sous-agent règle seul les pannes courtes.",
+    "more": "Il retente un délai dépassé, puis remonte seulement ce qu'il n'a pas pu résoudre. Le coordinateur garde ainsi son contexte pour les vraies décisions.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Faire circuler les erreurs",
+    "name": "Note de couverture",
+    "what": "Dit quelles parties du rapport sont solides et lesquelles ont des trous.",
+    "more": "Si une source n'a pas répondu, le rapport le dit à l'endroit concerné. Le lecteur sait alors sur quoi il peut s'appuyer, au lieu de croire que tout a été vérifié.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relecture humaine",
+    "name": "Moyenne trompeuse",
+    "what": "97 % de réussite au total peut cacher un type de document très mal lu.",
+    "more": "Mesure la précision par type de document et par champ. Tu ne réduis la relecture que là où chaque groupe est bon, pas sur la foi d'un chiffre global.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relecture humaine",
+    "name": "Confiance par champ",
+    "what": "Une note pour chaque champ extrait, pas pour tout le document.",
+    "more": "Seuls les champs douteux partent en relecture. La note brute du modèle ne suffit pas : règle le seuil sur des documents déjà vérifiés par des personnes.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relecture humaine",
+    "name": "Échantillon par groupe",
+    "what": "Des cas pris au hasard dans chaque type, même parmi les plus sûrs.",
+    "more": "Il mesure les erreurs que la confiance ne montre pas et fait voir des défauts nouveaux. Continue-le après l'automatisation : les documents changent avec le temps.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Relecture humaine",
+    "name": "File de relecture",
+    "what": "Les cas peu sûrs ou contradictoires passent en premier.",
+    "more": "Le temps des relecteurs est limité. Envoie-leur les champs à faible confiance et les documents ambigus, pas un mélange au hasard ni la totalité des documents.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les sources",
+    "name": "Lien entre fait et source",
+    "what": "Chaque affirmation garde son adresse, son document et son extrait.",
+    "more": "Le lien se perd quand un agent résume pour un autre. Impose un format structuré à chaque étape, et demande à la synthèse de réunir les sources sans les effacer.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les sources",
+    "name": "Chiffres en conflit",
+    "what": "Deux sources sérieuses se contredisent : garde les deux.",
+    "more": "Note chaque valeur avec sa source, et signale le désaccord. L'agent d'analyse finit son travail ; le coordinateur décide ensuite comment le présenter.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les sources",
+    "name": "Date des données",
+    "what": "La date de publication ou de mesure, jointe à chaque chiffre.",
+    "more": "Deux nombres différents peuvent être justes tous les deux, à des années différentes. Sans date, une simple évolution passe alors pour une contradiction.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "group": "Garder les sources",
+    "name": "Citations de l'API",
+    "what": "Une option qui relie la réponse aux passages exacts des documents fournis.",
+    "more": "Les passages cités existent vraiment dans tes documents. Elle ne se combine pas avec une réponse en JSON strict : dans ce cas, prévois des champs pour la source.",
+    "doc": "https://platform.claude.com/docs/en/build-with-claude/citations"
+   },
+   {
+    "group": "Garder les sources",
+    "name": "Rapport honnête",
+    "what": "Sépare ce qui est bien établi de ce qui est discuté.",
+    "more": "Garde les mots et la méthode de chaque source. Choisis aussi la bonne forme : un tableau pour des chiffres, un texte pour l'actualité, une liste pour des résultats techniques.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "items": [
+   {
+    "part": "comprendre",
+    "q": "Quand un agent doit-il passer la main ?",
+    "a": "Quand le client le demande, quand la règle ne prévoit pas le cas, ou quand il n'avance plus."
+   },
+   {
+    "part": "comprendre",
+    "q": "Pourquoi une panne n'est-elle pas un résultat vide ?",
+    "a": "Après une panne, on ne sait rien. Un résultat vide dit que la recherche a marché et n'a rien trouvé."
+   },
+   {
+    "part": "comprendre",
+    "q": "À quoi sert une confiance par champ ?",
+    "a": "À n'envoyer en relecture que les champs douteux, après avoir réglé le seuil sur des cas vérifiés."
+   },
+   {
+    "part": "comprendre",
+    "q": "Comment la source d'un fait se perd-elle ?",
+    "a": "Lors d'un résumé, quand on garde l'affirmation sans son adresse ni son extrait."
+   },
+   {
+    "part": "choisir",
+    "q": "Le client en colère a un problème simple : transférer ?",
+    "a": "Pas tout de suite. Reconnais sa gêne, propose la solution, et transfère s'il redemande une personne."
+   },
+   {
+    "part": "choisir",
+    "q": "Le client dit « je veux parler à quelqu'un » : que faire ?",
+    "a": "Transfère immédiatement, avec un résumé. Ne commence pas une enquête d'abord."
+   },
+   {
+    "part": "choisir",
+    "q": "Trois clients portent le même nom : lequel choisir ?",
+    "a": "Aucun. Demande un autre élément, comme un numéro de commande."
+   },
+   {
+    "part": "choisir",
+    "q": "Un sous-agent échoue : faut-il arrêter tout le travail ?",
+    "a": "Non. Continue avec les autres résultats, et signale le trou dans le rapport."
+   },
+   {
+    "part": "choisir",
+    "q": "97 % de précision : peut-on supprimer la relecture ?",
+    "a": "Pas encore. Vérifie d'abord chaque type de document et chaque champ, puis garde un échantillon."
+   },
+   {
+    "part": "choisir",
+    "q": "Deux sources donnent deux chiffres : lequel garder ?",
+    "a": "Les deux, avec leur source et leur date. Le lecteur voit le désaccord."
+   },
+   {
+    "part": "choisir",
+    "q": "Humeur du client ou critères écrits pour transférer ?",
+    "a": "Des critères écrits avec des exemples. Le ton ne dit pas si le cas est difficile."
+   },
+   {
+    "part": "assembler",
+    "q": "Que doit contenir une erreur remontée au coordinateur ?",
+    "a": "Le type de panne, ce qui a été tenté, les résultats partiels et les autres pistes possibles."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment écrire des critères de transfert ?",
+    "a": "Dans le prompt système : les cas à transférer, ceux à régler seul, et un exemple expliqué pour chacun."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment garder les sources jusqu'au rapport final ?",
+    "a": "Chaque sous-agent rend des fiches : affirmation, adresse, extrait, date. La synthèse les conserve."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment choisir les documents à faire relire ?",
+    "a": "D'abord les champs peu sûrs et les sources contradictoires, plus un échantillon de cas jugés sûrs."
+   },
+   {
+    "part": "assembler",
+    "q": "Comment réduire les affirmations inventées ?",
+    "a": "Autorise « je ne sais pas », et demande une citation pour chaque fait. Sans citation, le fait est retiré."
+   },
+   {
+    "part": "retenir",
+    "q": "Peut-on rendre une liste vide après une panne ?",
+    "a": "Non : l'échec passerait pour une vraie réponse. Rends une erreur claire."
+   },
+   {
+    "part": "retenir",
+    "q": "La confiance annoncée par le modèle est-elle fiable ?",
+    "a": "Pas telle quelle. Compare-la à des cas vérifiés avant de fixer un seuil."
+   },
+   {
+    "part": "retenir",
+    "q": "Un cas complexe suffit-il pour transférer ?",
+    "a": "Non. Il faut une demande du client, une règle manquante ou un vrai blocage."
+   },
+   {
+    "part": "retenir",
+    "q": "Deux chiffres différents sont-ils toujours en conflit ?",
+    "a": "Non. Ils peuvent venir de deux dates différentes : compare les dates avant de conclure."
+   }
+  ],
+  "architectures": [
+   {
+    "name": "Service client avec transfert",
+    "flow": [
+     "Demande",
+     "Critères écrits",
+     "Solution ou transfert",
+     "Résumé pour le conseiller"
+    ],
+    "what": "Les critères décident, pas l'humeur du client. Le conseiller reçoit un résumé complet.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Extraction avec relecture",
+    "flow": [
+     "Document",
+     "Confiance par champ",
+     "Seuil réglé",
+     "Relecture des cas douteux",
+     "Échantillon"
+    ],
+    "what": "Les personnes voient d'abord les cas douteux, puis quelques cas sûrs pour contrôle.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   },
+   {
+    "name": "Rapport avec sources",
+    "flow": [
+     "Sous-agents",
+     "Fiches fait et source",
+     "Synthèse",
+     "Conflits signalés",
+     "Rapport"
+    ],
+    "what": "Chaque fait garde sa source et sa date. Les trous et les désaccords restent visibles.",
+    "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+   }
+  ],
+  "numbers": [
+   {
+    "value": "97 %",
+    "what": "La moyenne citée par le guide pour montrer qu'un total peut cacher un point faible."
+   },
+   {
+    "value": "95 %",
+    "what": "La précision de transfert à viser au moins, selon la documentation d'Anthropic."
+   },
+   {
+    "value": "3 raisons",
+    "what": "Demande du client, règle absente ou ambiguë, blocage : quand transférer."
+   },
+   {
+    "value": "4 éléments",
+    "what": "Ce que contient une erreur utile : panne, demande, résultats partiels, autres pistes."
+   },
+   {
+    "value": "2 valeurs",
+    "what": "Ce que tu gardes quand deux sources sérieuses se contredisent, avec leur source."
+   }
+  ],
+  "official_faqs": [],
+  "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+  "intro": "Un système fiable sait passer la main, dire ce qui a échoué, faire relire ce qui est douteux et garder la source de chaque fait."
+ }
+}

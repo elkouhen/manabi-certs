@@ -6,12 +6,13 @@
 //   node agent/lot.mjs controle LOT     vérifie les verdicts et leurs citations
 //   node agent/lot.mjs bilan DOSSIER    réunit les lots dans un rapport
 //   node agent/lot.mjs dossier DOSSIER PLAN.json     lit une fois les pages d'un service : { "adresse": ["mot", ...] }
+//        --guide GUIDE.txt : ajoute le texte du guide de l'examen Claude, passages « g.1 », « g.2 »...
 //   node agent/lot.mjs passages DOSSIER mot...       cherche d'autres phrases dans ces pages, sans les relire
 //   node agent/lot.mjs integrer DOSSIER SERVICE      contrôle DOSSIER/brouillon.json, puis remplace la FAQ du service
 //   node agent/lot.mjs certitude        recalcule la date et la note de chaque texte, après un changement de contenu
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { allowed, assemble, certainty, certOf, CERTS, choose, content, entries, fetchPage, hash, OFFICIAL, plain, proven, search, sentences, uncovered } from './relecteur.mjs'
+import { allowed, assemble, certainty, certOf, CERTS, choose, content, entries, fetchPage, hash, OFFICIAL, plain, proven, search, sentences, uncovered, GUIDE } from './relecteur.mjs'
 
 const [command, dir, ...args] = process.argv.slice(2)
 const option = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise)
@@ -27,7 +28,8 @@ const questions = content('questions')
 const faq = entries(content('faq'), en)
 const cases = read(root, 'questions/pca/cases.json')
 /** Les textes piégés : un fichier par certification. */
-const trials = Object.fromEntries(CERTS.map((cert) => [cert, read(root, `agent/essai-${cert}.json`)]))
+// La certification Claude n'en a pas encore : elle n'a que des fiches, jamais relues.
+const trials = Object.fromEntries(CERTS.filter((cert) => existsSync(join(root, `agent/essai-${cert}.json`))).map((cert) => [cert, read(root, `agent/essai-${cert}.json`)]))
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 if (!dir && command !== 'certitude') stop('Usage : creer, corrige, controle ou bilan, puis un dossier. Ou certitude.')
@@ -55,7 +57,8 @@ const neighbours = ({ doc }) => questions.filter((q) => doc && q.doc.split('#')[
 
 if (command === 'creer') {
   const onFaq = args.includes('--faq'), cert = option('cert', 'sap')
-  if (!trials[cert]) stop(`Certification inconnue : ${cert}`)
+  if (!CERTS.includes(cert)) stop(`Certification inconnue : ${cert}`)
+  if (args.includes('--essai') && !trials[cert]) stop(`Pas encore de textes piégés pour ${cert}.`)
   if (existsSync(dir) && readdirSync(dir).length) stop('Ce dossier contient déjà quelque chose.')
   const trial = args.includes('--essai') && trials[cert][onFaq ? 'faq' : 'questions']
   const all = (onFaq ? faq : questions).filter((x) => certOf(x.id) === cert)
@@ -199,6 +202,9 @@ if (command === 'creer') {
     return res?.ok ? sentences(plain(await res.text())) : stop(`Page illisible : ${u}`)
   }))
   const passages = Object.fromEntries(pages.flatMap((url, i) => texts[i].map((text, j) => [`${i + 1}.${j + 1}`, { url, text }])))
+  // Le texte d'un PDF coupe les phrases en fin de ligne, et commence chaque point par une puce.
+  if (option('guide')) sentences(readFileSync(option('guide'), 'utf8').replace(/\s*\n(?!\s*[•●▪-])\s*/g, ' ').replace(/^\s*[•●▪-]\s*/gm, ''))
+    .forEach((text, j) => { passages[`g.${j + 1}`] = { url: GUIDE, text } })
   mkdirSync(dir, { recursive: true })
   write(passages, dir, 'passages.json')
   pages.forEach((url, i) => {
@@ -242,6 +248,7 @@ if (command === 'creer') {
   const rows = rate(state, read(proofFile))
   for (const cert of CERTS) for (const [name, onFaq] of [['fiches', true], ['questions', false]]) {
     const notes = rows.filter(([id]) => certOf(id) === cert && id.startsWith('faq/') === onFaq).map(([, [, note]]) => note)
+    if (!notes.length) continue
     const count = [...new Set(notes)].sort((a, b) => b - a).map((n) => `${notes.filter((x) => x === n).length} à ${n}`)
     console.log(`${cert}, ${notes.length} ${name} : ${count.join(', ')}. Moyenne ${(notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(1)}`)
   }

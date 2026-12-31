@@ -98,6 +98,7 @@ test('écrire depuis les preuves : un chiffre absent des passages est refusé', 
 test('passages : phrases entières, et cases de tableau avec leur ligne d’avant', () => {
   assert.deepEqual(sentences('You can run code without managing servers. It scales by itself when traffic grows.\nMemory allocated to one function\n10,240 MB'),
     ['You can run code without managing servers.', 'It scales by itself when traffic grows.', 'Memory allocated to one function 10,240 MB'])
+  assert.deepEqual(sentences('_jsx(_components.p, { children: "one two three four" })\nClaude reads the file before it edits it.'), ['Claude reads the file before it edits it.'])
 })
 
 test('les passages joints couvrent le texte, citations gardées d\'abord', () => {
@@ -112,4 +113,38 @@ test('une correction s\'applique dans les deux langues, ou dit pourquoi non', ()
   const good = amend(x, 'Voir la page.\nwhat | 15 minutes | 30 $& minutes | 15 minutes | 30 $& minutes')
   assert.deepEqual([good.errors, good.texte.what, good.traduction.what, x.texte.what], [[], 'Après 30 $& minutes.', 'After 30 $& minutes.', 'Après 15 minutes.'])
   for (const fix of [undefined, 'texte libre', 'what | absent | b | 15 | 30', 'flow | a | b | a | b', 'what | 15 | 30 | 15 | 20']) assert.equal(amend(x, fix).errors.length, 1, fix)
+})
+
+test('certification Claude : sites officiels et format des fiches, que l\'application ne charge pas encore', () => {
+  assert.ok(allowed('https://platform.claude.com/docs/en/x') && allowed('https://code.claude.com/docs/en/x') && !allowed('https://code.claude.com.evil.io/') && !allowed('https://claude.com/blog'))
+  assert.equal(certOf('faq/cca-loop/intro'), 'cca')
+  const read = (name) => JSON.parse(readFileSync(new URL(`../questions/cca/${name}.json`, import.meta.url), 'utf8'))
+  const [topics, faq, en, coverage] = ['topics', 'faq', 'en', 'coverage'].map(read), size = (s) => [...s].length
+  const shared = Object.assign({}, ...['sap', 'pca'].map((c) => JSON.parse(readFileSync(new URL(`../questions/${c}/en.json`, import.meta.url), 'utf8'))))
+  const between = (s, min, max, where) => assert.ok(size(s) >= min && size(s) <= max, `${where} : ${size(s)} signes, ${s}`)
+  // Un nom technique est le même dans les deux langues : il n'a pas de ligne dans en.json.
+  const english = (s) => { const t = en[s] ?? shared[s] ?? (size(s) <= 40 && /^[\x20-\x7e]+$/.test(s) ? s : ''); assert.ok(t, `sans traduction : ${s}`); return t }
+  assert.deepEqual(Object.keys(faq).sort(), topics.map((t) => t.id).sort())
+  // Les 30 compétences du guide de l'examen ont chacune un sujet.
+  const skills = [7, 5, 6, 6, 6].flatMap((n, i) => Array.from({ length: n }, (_, j) => `${i + 1}.${j + 1}`))
+  assert.deepEqual(Object.keys(coverage).sort(), skills.sort())
+  assert.ok(Object.values(coverage).every((ids) => ids.length && ids.every((id) => id in faq)))
+  for (const { id, name, group, keywords } of topics) {
+    [name, group, keywords].forEach(english)
+    const f = faq[id]
+    between(f.intro, 60, 180, id)
+    english(f.intro)
+    for (const [kind, least] of [['items', 20], ['objects', 20], ['numbers', 5], ['architectures', 3]]) assert.ok(f[kind].length >= least, `${id} : ${kind}`)
+    for (const part of ['choisir', 'assembler', 'retenir']) assert.ok(f.items.some((i) => i.part === part), `${id} : ${part}`)
+    const labels = [...f.objects.map((o) => o.name), ...f.items.map((i) => i.q), ...f.numbers.map((n) => n.what), ...f.architectures.map((a) => a.name)]
+    for (const l of labels) assert.ok(size(l) <= 300 && !l.includes('\u00a0'), l)
+    assert.equal(new Set(labels.map(english)).size, labels.length, `${id} : deux textes anglais identiques`)
+    const groups = f.objects.map((o) => o.group).filter((g, i, all) => g !== all[i - 1])
+    assert.equal(new Set(groups).size, groups.length, `${id} : une famille est coupée en deux`)
+    groups.forEach(english)
+    for (const o of f.objects) { between(o.what, 15, 170, o.name); assert.ok(Buffer.byteLength(o.more) >= 150, o.name); [o.what, o.more].forEach(english) }
+    for (const i of f.items) { assert.ok(i.q.endsWith(' ?'), i.q); between(i.a, 20, 220, i.q); english(i.a) }
+    for (const n of f.numbers) { between(n.value, 1, 24, n.what); between(n.what, 15, 110, n.value) }
+    for (const a of f.architectures) { assert.ok(a.flow.length >= 3 && a.flow.length <= 6); a.flow.forEach((s) => between(s, 1, 48, a.name)); between(a.what, 40, 170, a.name); english(a.what) }
+  }
 })
