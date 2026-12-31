@@ -1,5 +1,5 @@
 //! Les certifications préparées. Les identifiants disent à laquelle appartient un contenu :
-//! une question PCA commence par « p », un sujet PCA par « gcp- ».
+//! une question PCA commence par « p », un sujet PCA par « gcp- », un sujet Claude par « cca- ».
 use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 
@@ -11,6 +11,8 @@ pub enum Cert {
     Sap,
     /// Google Cloud Professional Cloud Architect.
     Pca,
+    /// Claude Certified Architect – Foundations. Seulement des FAQ : ni question, ni examen, ni date.
+    Cca,
 }
 
 /// Le contenu d'une certification : les mêmes fichiers pour toutes, dans `questions/<nom>/`.
@@ -34,17 +36,18 @@ macro_rules! files {
 }
 
 impl Cert {
-    pub const ALL: [Self; 2] = [Self::Sap, Self::Pca];
+    pub const ALL: [Self; 3] = [Self::Sap, Self::Pca, Self::Cca];
 
     /// Sans précision, ou avec une valeur inconnue : AWS, comme avant l'arrivée de PCA.
     pub fn parse(name: Option<&str>) -> Self {
-        if name == Some("pca") { Self::Pca } else { Self::Sap }
+        Self::ALL.into_iter().find(|c| Some(c.name()) == name).unwrap_or_default()
     }
 
     pub fn name(self) -> &'static str {
         match self {
             Self::Sap => "sap",
             Self::Pca => "pca",
+            Self::Cca => "cca",
         }
     }
 
@@ -52,6 +55,7 @@ impl Cert {
         match self {
             Self::Sap => files!("sap"),
             Self::Pca => files!("pca"),
+            Self::Cca => files!("cca"),
         }
     }
 
@@ -61,14 +65,19 @@ impl Cert {
 
     /// D'un sujet, ou d'une carte et d'une marque : leur identifiant commence par le sujet.
     pub fn of_topic(id: &str) -> Self {
-        if id.starts_with("gcp-") { Self::Pca } else { Self::Sap }
+        match id {
+            _ if id.starts_with("gcp-") => Self::Pca,
+            _ if id.starts_with("cca-") => Self::Cca,
+            _ => Self::Sap,
+        }
     }
 
-    /// Poids officiels des domaines, en dixièmes de pour cent.
+    /// Poids officiels des domaines, en dixièmes de pour cent. Aucun tant qu'il n'y a pas de questions.
     pub fn weights(self) -> &'static [u32] {
         match self {
             Self::Sap => &[250, 250, 150, 150, 200],
             Self::Pca => &[250, 175, 175, 150, 125, 125],
+            Self::Cca => &[],
         }
     }
 
@@ -82,6 +91,7 @@ impl Cert {
             Self::Sap => &[19, 19, 11, 11, 15],
             // Google annonce 50 à 60 questions.
             Self::Pca => &[15, 11, 10, 9, 8, 7],
+            Self::Cca => &[],
         }
     }
 
@@ -90,6 +100,7 @@ impl Cert {
         match self {
             Self::Sap => &[6, 6, 4, 4, 5],
             Self::Pca => &[5, 4, 3, 3, 3, 2],
+            Self::Cca => &[],
         }
     }
 
@@ -102,33 +113,44 @@ impl Cert {
         match (self, short) {
             (Self::Sap, false) => 180,
             (Self::Sap, true) => 60,
-            (Self::Pca, false) => 120,
-            (Self::Pca, true) => 40,
+            (Self::Pca | Self::Cca, false) => 120,
+            (Self::Pca | Self::Cca, true) => 40,
         }
     }
 
-    /// Colonne de `profiles` qui garde la date de l'examen.
-    pub fn date_column(self) -> &'static str {
+    /// Colonne de `profiles` qui garde la date de l'examen. Aucune pour Claude : la base ne connaît pas cette certification.
+    pub fn date_column(self) -> Option<&'static str> {
         match self {
-            Self::Sap => "exam_date",
-            Self::Pca => "pca_exam_date",
+            Self::Sap => Some("exam_date"),
+            Self::Pca => Some("pca_exam_date"),
+            Self::Cca => None,
         }
     }
 
     /// Filtres PostgREST sur les révisions et sur les cartes de cette certification.
     pub fn filters(self) -> (&'static str, &'static str) {
         match self {
-            Self::Sap => ("question_id=not.like.p*", "item_id=not.like.gcp-*"),
+            Self::Sap => ("question_id=not.like.p*", "item_id=not.like.gcp-*&item_id=not.like.cca-*"),
             Self::Pca => ("question_id=like.p*", "item_id=like.gcp-*"),
+            Self::Cca => ("question_id=like.cca-*", "item_id=like.cca-*"),
         }
     }
 
-    /// Le site qui fait foi.
-    pub fn docs(self) -> &'static str {
-        match self {
-            Self::Sap => "https://docs.aws.amazon.com/",
-            Self::Pca => "https://docs.cloud.google.com/",
-        }
+    /// Cette page vient-elle d'un site qui fait foi ?
+    pub fn official(self, url: &str) -> bool {
+        let sites: &[&str] = match self {
+            Self::Sap => &["https://docs.aws.amazon.com/"],
+            Self::Pca => &["https://docs.cloud.google.com/"],
+            Self::Cca => &[
+                "https://platform.claude.com/docs/",
+                "https://code.claude.com/docs/",
+                "https://www.anthropic.com/engineering/",
+                "https://modelcontextprotocol.io/",
+                // Le guide de l'examen, un PDF.
+                "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/",
+            ],
+        };
+        sites.iter().any(|site| url.starts_with(site))
     }
 }
 

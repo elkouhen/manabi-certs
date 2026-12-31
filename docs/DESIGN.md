@@ -12,8 +12,8 @@ connexion, où il sert de logo. Aucun autre signe japonais.
 
 ## Règles
 
-1. **Une couleur, un sens.** L'accent : ce qui s'actionne et ce qui est acquis. Il est orange pour AWS, bleu pour Google Cloud,
-   et c'est la seule différence entre les deux. Chaque domaine de l'examen a sa couleur (`--d1` à `--d6`) et son icône, ni vert ni rouge.
+1. **Une couleur, un sens.** L'accent : ce qui s'actionne et ce qui est acquis. Il est orange pour AWS, bleu pour Google Cloud et pour Claude,
+   et c'est la seule différence entre AWS et Google Cloud. Chaque domaine de l'examen a sa couleur (`--d1` à `--d6`) et son icône, ni vert ni rouge.
    Une FAQ reprend ces six couleurs : chaque service, ou chaque famille s'il n'y a qu'un service, a la sienne dans toute la page (liste du
    haut, titre, mots, fond, chiffres). Ses quatre étapes ont chacune une couleur et une icône, portées par ce qui n'appartient à aucun service. Jaune : à retenir. Vert, rouge : juste, faux.
    La couleur ne parle jamais seule : une icône, un chiffre ou un mot dit la même chose.

@@ -165,9 +165,12 @@ class H(http.server.BaseHTTPRequestHandler):
                     r = json.loads(body)
                     mine[r["item_id"]] = r
                     return s.out(201, b"[" + body + b"]")
-                i = urllib.parse.parse_qs(s.path.split("?")[1]).get("item_id", ["eq."])[0]
-                gcp = lambda r: r["item_id"].startswith("gcp-")
-                keep = {"like.gcp-*": gcp, "not.like.gcp-*": lambda r: not gcp(r)}.get(i, lambda r: i == "eq." or r["item_id"] == i[3:])
+                i = urllib.parse.parse_qs(s.path.split("?")[1]).get("item_id", [])
+                def one(f, item):
+                    if f.startswith("not."):
+                        return not one(f[4:], item)
+                    return item.startswith(f[5:-1]) if f.startswith("like.") else item == f[3:]
+                keep = lambda r: all(one(f, r["item_id"]) for f in i)
                 return s.out(200, json.dumps([r for r in mine.values() if keep(r)]).encode())
             if p.endswith("/profiles") and s.command == "POST" and "cert" in json.loads(body):
                 CERT[tok] = json.loads(body)["cert"]

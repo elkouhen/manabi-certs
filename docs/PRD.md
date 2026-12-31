@@ -246,15 +246,19 @@ Chaque question et chaque élément de FAQ montre la date de son dernier contrô
 
 ### 7.4 Certification Claude, en préparation
 
-Décidé le 31 décembre 2026 : préparer d'abord les FAQ de Claude Certified Architect – Foundations. Elles sont dans
-`questions/cca/`, **sans être visibles dans l'application**.
+Décidé le 31 décembre 2026 : ouvrir d'abord les FAQ de Claude Certified Architect – Foundations, seules. Elles sont dans
+`questions/cca/` et **visibles dans l'application**, avec la mention « FAQ seulement, en préparation ».
+
+- Dans l'application : deux onglets, FAQ et Profil. Les autres pages mènent à la FAQ, et le profil ne demande pas de date d'examen.
+- Supabase n'a pas changé : `profiles.cert` n'accepte que `sap` et `pca`. Le choix de Claude reste donc sur l'appareil. Seule la marque
+  « à retravailler » est enregistrée dans le compte.
 
 - Fait : 11 sujets pour les 30 compétences des 5 domaines du guide (`coverage.json`), soit 220 réponses, 220 notions, 55 chiffres et
   33 architectures, en français et en anglais. Note de certitude : 7 sur 10, car les textes sont écrits depuis leurs preuves mais pas relus.
 - Examen, selon le guide v1.2 : 60 questions, 120 minutes, 720 sur 1 000, 4 scénarios tirés parmi 6.
 - Quand le guide et la documentation actuelle diffèrent, la fiche dit les deux. Exemple : l'outil Task s'appelle maintenant Agent.
-- Reste à décider avant l'ouverture : les questions, l'examen blanc par scénario, la relecture des fiches, et le changement de
-  l'application et de Supabase, qui n'acceptent aujourd'hui que `sap` et `pca`.
+- Reste à décider avant l'ouverture complète : les questions, l'examen blanc par scénario, la relecture des fiches, et le changement de
+  Supabase pour garder le choix, la date et les examens.
 
 ## 8. Exigences non fonctionnelles
 

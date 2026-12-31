@@ -122,7 +122,8 @@ async fn exam_date(db: &Db, cert: Cert) -> Result<Option<NaiveDate>> {
     struct Row {
         date: Option<NaiveDate>,
     }
-    let rows: Vec<Row> = db.select(&format!("profiles?select=date:{}", cert.date_column())).await?;
+    let Some(column) = cert.date_column() else { return Ok(None) };
+    let rows: Vec<Row> = db.select(&format!("profiles?select=date:{column}")).await?;
     Ok(rows.into_iter().next().and_then(|r| r.date))
 }
 
@@ -338,6 +339,10 @@ struct CertBody {
 }
 
 async fn choose_cert(user: User, Json(body): Json<CertBody>) -> Result<Json<Value>> {
+    // La base n'accepte pas Claude : ce choix reste sur l'appareil.
+    if body.cert == Cert::Cca {
+        return Err(ApiError::NotFound);
+    }
     let _: Vec<Value> =
         user.db.insert("profiles?on_conflict=user_id", &body, "merge-duplicates").await?;
     Ok(Json(json!({ "ok": true })))
@@ -515,7 +520,8 @@ struct ProfileBody {
 }
 
 async fn save_profile(user: User, Json(body): Json<ProfileBody>) -> Result<Json<Value>> {
-    let row = json!({ user.cert.date_column(): body.exam_date });
+    let column = user.cert.date_column().ok_or(ApiError::NotFound)?;
+    let row = json!({ column: body.exam_date });
     let _: Vec<Value> =
         user.db.insert("profiles?on_conflict=user_id", &row, "merge-duplicates").await?;
     // Les révisions déjà planifiées après l'examen sont ramenées à la veille.
@@ -644,7 +650,7 @@ async fn start_exam(user: User, Query(query): Query<StartQuery>) -> Result<Json<
         true => (select::mixed(user.cert, user.cert.short_mix(), &seen, &mut rng), user.cert.short_mix()),
         false => (select::full_exam(user.cert, &seen, &mut rng), user.cert.exam_mix()),
     };
-    if picked.len() < mix.iter().sum() {
+    if picked.is_empty() || picked.len() < mix.iter().sum() {
         return Err(ApiError::Bad("Pas encore assez de questions pour cet examen."));
     }
     let ids: Vec<_> = picked.into_iter().map(|q| q.id.as_str()).collect();

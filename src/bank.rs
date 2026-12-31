@@ -343,7 +343,7 @@ mod tests {
         for (topic, o) in FAQ.iter().flat_map(|(t, f)| f.objects.iter().map(move |o| (t, o))) {
             let (more, doc) = (o.more.as_deref().unwrap_or(""), o.doc.as_deref().unwrap_or(""));
             assert!(more.len() > 150 && more.len() < 1500, "{} : {}", o.name, more.len());
-            assert!(doc.starts_with(Cert::of_topic(topic).docs()), "{} : {doc}", o.name);
+            assert!(Cert::of_topic(topic).official(doc), "{} : {doc}", o.name);
         }
     }
 
@@ -377,7 +377,7 @@ mod tests {
             assert!(ids.insert(&q.id), "id en double : {}", q.id);
             assert!(q.cert().domains().contains(&q.domain), "{}", q.id);
             assert!(q.task.starts_with(&format!("{}.", q.domain)), "{} : tâche", q.id);
-            assert!(q.doc.starts_with(q.cert().docs()), "{} : doc", q.id);
+            assert!(q.cert().official(&q.doc), "{} : doc", q.id);
             assert!(q.stem.len() > 80 && !q.takeaway.is_empty(), "{}", q.id);
             assert!(q.options.iter().all(|o| !o.text.is_empty() && !o.why.is_empty()), "{}", q.id);
             assert!((1..=3).contains(&q.clues.len()), "{} : indices", q.id);
@@ -409,7 +409,8 @@ mod tests {
         for t in TOPICS.iter() {
             assert!(names.insert(&t.id), "sujet en double : {}", t.id);
             assert!(!t.name.is_empty() && !t.group.is_empty(), "{}", t.id);
-            assert!(t.questions.len() >= 2, "{} : trop peu de questions", t.id);
+            // La certification Claude n'a que des FAQ.
+            assert!(t.questions.len() >= 2 || t.cert() == Cert::Cca, "{} : trop peu de questions", t.id);
             let unique: HashSet<_> = t.questions.iter().collect();
             assert_eq!(unique.len(), t.questions.len(), "{} : doublon", t.id);
             for id in &t.questions {
@@ -472,7 +473,7 @@ mod tests {
         assert_eq!(FAQ.len(), TOPICS.len());
         for t in TOPICS.iter() {
             let faq = FAQ.get(&t.id).unwrap_or_else(|| panic!("{} : sans FAQ", t.id));
-            assert!(faq.doc.starts_with(t.cert().docs()), "{} : doc", t.id);
+            assert!(t.cert().official(&faq.doc), "{} : doc", t.id);
             assert!(faq.items.len() >= 20, "{} : FAQ trop courte", t.id);
             assert!(faq.objects.len() >= 20, "{} : objets manquants", t.id);
             assert!(faq.numbers.len() >= 5, "{} : chiffres manquants", t.id);
@@ -480,7 +481,7 @@ mod tests {
             assert_ne!(faq.services.len(), 1, "{} : un seul service, l'introduction suffit", t.id);
             for s in &faq.services {
                 assert!((15..=72).contains(&s.what.chars().count()), "{} : {}", t.id, s.name);
-                assert!(s.doc.starts_with(t.cert().docs()), "{} : {}", t.id, s.name);
+                assert!(t.cert().official(&s.doc), "{} : {}", t.id, s.name);
                 assert!(!s.groups.is_empty(), "{} : {} sans famille", t.id, s.name);
                 assert!(s.groups.iter().all(|g| faq.objects.iter().any(|o| o.group == *g)), "{} : {} sans objet", t.id, s.name);
             }
@@ -507,7 +508,7 @@ mod tests {
                 assert!((3..=6).contains(&a.flow.len()), "{} : {}", t.id, a.name);
                 assert!(a.flow.iter().all(|s| !s.is_empty() && s.chars().count() <= 48), "{} : {}", t.id, a.name);
                 assert!((40..=170).contains(&a.what.chars().count()), "{} : {}", t.id, a.name);
-                assert!(a.doc.starts_with(t.cert().docs()), "{} : {}", t.id, a.name);
+                assert!(t.cert().official(&a.doc), "{} : {}", t.id, a.name);
             }
             for n in &faq.numbers {
                 assert!((1..=24).contains(&n.value.chars().count()), "{} : {}", t.id, n.value);

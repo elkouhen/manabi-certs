@@ -1596,6 +1596,68 @@ run.certif = async () => {
   await O.wait(T + ".includes('60 questions')")
   await noFr(O, 'pca examen')
 }
+run.claude = async () => {
+  const P = await page()
+  const lab = "document.querySelector('.cert')?.innerText"
+  const tabs = "[...document.querySelectorAll('.tabs a')].map(a=>a.innerText.trim()).join()"
+  await P.open('/?u=admC#/')
+  await P.wait(lab)
+  await P.click('AWS SAP-C03')
+  await P.wait("document.querySelectorAll('dialog[open] .certs button').length===3")
+  await P.has('claude annoncée en préparation', T + ".includes('FAQ seulement, en préparation')")
+  await P.ev("[...document.querySelectorAll('.certs button')][2].click()")
+  await P.wait(lab + "==='Claude CCAR-F'&&location.hash==='#/faq'&&document.querySelectorAll('main .topic').length===11")
+  await P.has('claude : onglets FAQ et Profil', tabs + "==='FAQ,Profil'")
+  await P.has('claude : ni service ni AWS', "!/Par service|AWS|Google/.test(document.querySelector('main').innerText)")
+  await P.shot('410-claude-faq')
+  await P.ev("location.hash='#/faq/cca-loop'")
+  await P.wait("document.querySelector('.sources')")
+  await P.has('claude : fiche sans question ni cercle', "!document.querySelector('main .head .maru')&&!/NaN|sur 0|0 question/.test(" + T + ")&&" + T + ".includes('Sur le site Anthropic')&&" + T + ".includes('pas encore relu')")
+  await P.shot('411-claude-fiche')
+  await P.click('Marquer à retravailler')
+  await w(500)
+  for (const [from, to] of [['examen', 'faq'], ['sujets', 'faq'], ['domaines', 'faq'], ['parcours', 'faq'], ['programme', 'faq'], ['cartes/jour', 'faq'], ['session', 'faq'], ['sujets/cca-mcp', 'faq/cca-mcp']]) {
+    await P.ev(`location.hash='#/${from}'`)
+    await P.wait(`location.hash==='#/${to}'&&document.querySelector('main h1')`)
+    await P.has(`claude : ${from} mène à ${to}`, `location.hash==='#/${to}'`)
+  }
+  await P.ev("location.hash='#/faq/architectures'")
+  await P.wait("document.querySelectorAll('main .faq').length===33")
+  await P.has('claude : architectures', '!/assemblages de services/.test(' + T + ')')
+  await P.ev("location.hash='#/profil'")
+  await P.wait("document.querySelector('main h2')")
+  await w(500)
+  await P.has("claude : pas de date d'examen", "!document.querySelector('[type=date]')")
+  await P.open('/?u=admC&r=1#/')
+  await P.wait(lab + "==='Claude CCAR-F'&&document.querySelectorAll('main .topic').length>=11")
+  await P.has('claude : choix gardé sur cet appareil', "document.documentElement.dataset.cert==='cca'")
+  await P.has('claude : marque retrouvée', T + ".includes('À retravailler')")
+  await P.click('Claude CCAR-F')
+  await P.wait("document.querySelector('dialog[open] .certs')")
+  await P.ev("[...document.querySelectorAll('.certs button')][0].click()")
+  await P.wait(lab + "==='AWS SAP-C03'&&document.querySelectorAll('.tabs a').length===5&&document.querySelectorAll('main .topic').length>=30")
+  await P.has('claude : sa marque reste absente en aws', '!' + T + ".includes('À retravailler')")
+  const O = await page(1, 'en')
+  await small(O)
+  await O.open('/?u=admD#/faq/cca-hooks')
+  await O.wait(lab + "==='Claude CCAR-F'||document.querySelector('.sources')")
+  await O.wait("document.querySelector('.sources')")
+  await noFr(O, 'fiche claude')
+  await O.has('claude 320 sans débordement', 'document.documentElement.scrollWidth<=innerWidth')
+  await O.shot('412-claude-320')
+  await O.ev("location.hash='#/faq'")
+  await O.wait("document.querySelectorAll('main .topic').length>=11")
+  await noFr(O, 'faq claude')
+  await O.shot('413-claude-faq-320')
+  const D = await page()
+  await q('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, D.s)
+  await D.open('/?u=admE#/faq/cca-mcp')
+  await D.wait("document.querySelector('.sources')")
+  await D.shot('414-claude-1280')
+  await D.ev("location.hash='#/faq'")
+  await D.wait("document.querySelectorAll('main .topic').length>=11")
+  await D.shot('415-claude-faq-1280')
+}
 run.choix = async () => {
   const P = await page()
   const lab = "document.querySelector('.cert')?.innerText"
@@ -1603,8 +1665,8 @@ run.choix = async () => {
   await P.wait("document.querySelector('#first-choice')")
   await w(600)
   await P.has(
-    'deux choix, AWS par défaut',
-    "document.querySelectorAll('.certs button').length===2&&document.querySelector('.certs [aria-current]').innerText.includes('SAP-C03')",
+    'trois choix, AWS par défaut',
+    "document.querySelectorAll('.certs button').length===3&&document.querySelector('.certs [aria-current]').innerText.includes('SAP-C03')",
   )
   await P.shot('400-choix')
   await P.click('Google Cloud PCA')
@@ -1638,7 +1700,7 @@ run.cas = async () => {
   await P.wait("document.querySelector('.cert')")
   await P.click('AWS SAP-C03')
   await P.wait(
-    "document.querySelectorAll('dialog[open] .certs button').length===2&&!document.querySelector('.certs').innerText.includes('…')",
+    "document.querySelectorAll('dialog[open] .certs button').length===3&&!document.querySelector('.certs').innerText.includes('…')",
   )
   await P.ev("[...document.querySelectorAll('.certs button')][1].click()")
   await P.wait("document.querySelectorAll('.outlook').length===6")
@@ -1852,7 +1914,7 @@ run.pca = async () => {
   const sw = async (from, i) => {
     await P.click(from)
     await P.wait(
-      "document.querySelectorAll('dialog[open] .certs button').length===2&&!document.querySelector('.certs').innerText.includes('…')",
+      "document.querySelectorAll('dialog[open] .certs button').length===3&&!document.querySelector('.certs').innerText.includes('…')",
     )
     await P.ev(`[...document.querySelectorAll('.certs button')][${i}].click()`)
   }

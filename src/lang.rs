@@ -15,7 +15,8 @@ pub static ENGLISH: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
     for raw in crate::cert::Cert::ALL.map(|c| c.files().en) {
         for (fr, en) in serde_json::from_str::<HashMap<String, String>>(raw).expect("traductions JSON valides") {
             // Un même texte français n'a qu'une traduction, quelle que soit la certification.
-            assert!(all.insert(fr.clone(), en).is_none(), "traduit deux fois : {fr}");
+            let old = all.insert(fr.clone(), en.clone());
+            assert!(old.is_none_or(|o| o == en), "deux traductions : {fr}");
         }
     }
     all

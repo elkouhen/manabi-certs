@@ -184,7 +184,7 @@ export const pendingCount = () => readPending().length
 
 // Session en cours, gardée sur l'appareil pour la reprendre dans la journée. Une par certification.
 export type Saved = { user: string; day: string; lang?: Lang; query: string; back: string; questions: Question[]; answers: string[][] }
-const SAVED = { sap: 'eclaircie.session', pca: 'eclaircie.session.pca' }
+const SAVED = { sap: 'eclaircie.session', pca: 'eclaircie.session.pca', cca: 'eclaircie.session.cca' }
 export function savedSession(user: string): Saved | null {
   try {
     const s: Saved | null = JSON.parse(localStorage.getItem(SAVED[active()]) ?? 'null')

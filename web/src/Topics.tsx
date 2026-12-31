@@ -99,11 +99,11 @@ function TopicRow({ topic }: { topic: Topic }) {
 /** Le cercle d'un service : la part de ses questions réussies la dernière fois. */
 export function TopicHead({ topic, back, turn, children }: { topic: TopicDetail; back: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
   const right = topic.questions.filter((q) => q.state === 'right').length
-  const part = (100 * right) / topic.questions.length
+  const total = topic.questions.length
   return (
     <>
-      <Head value={part} title={topic.name} back={back} turn={turn}>
-        <p>{outOf(right, topic.questions.length, 'question réussie', 'questions réussies', 'questions right')}</p>
+      <Head value={total ? (100 * right) / total : undefined} title={topic.name} back={back} turn={turn}>
+        {total > 0 && <p>{outOf(right, total, 'question réussie', 'questions réussies', 'questions right')}</p>}
       </Head>
       <div className="tools"><MarkTopic topic={topic} />{children}</div>
     </>

@@ -2,7 +2,7 @@ import type { IconName } from './Icon'
 import { t } from './lang'
 import { tint } from './theme'
 
-export type Cert = 'sap' | 'pca'
+export type Cert = 'sap' | 'pca' | 'cca'
 type Exam = { questions: number; time: string }
 type Sheet = {
   name: string
@@ -13,6 +13,8 @@ type Sheet = {
   full: Exam
   short: Exam
   domains: { short: string; name: string; icon: IconName }[]
+  /** Seulement des FAQ : ni questions, ni parcours, ni examen. La base ne la connaît pas, le choix reste sur l'appareil. */
+  faqOnly?: true
 }
 
 export const CERTS: Record<Cert, Sheet> = {
@@ -45,6 +47,15 @@ export const CERTS: Record<Cert, Sheet> = {
       { short: t('Exploitation', 'Operations'), name: t("Excellence de la solution et de l'exploitation", 'Solution and operations excellence'), icon: 'pulse' },
     ],
   },
+  cca: {
+    name: 'Claude CCAR-F',
+    title: 'Claude Certified Architect – Foundations',
+    vendor: 'Anthropic',
+    full: { questions: 60, time: t('2 heures', '2 hours') },
+    short: { questions: 20, time: '40 minutes' },
+    domains: [],
+    faqOnly: true,
+  },
 }
 
 // La certification à l'écran. Les pages sont remplacées à chaque changement : elles peuvent la lire directement.
@@ -59,7 +70,7 @@ export function certOf(route: string): Cert | null {
   const [page, a, b] = route.split('/')
   const topic = page === 'session' && (a === 'sujet' || a === 'parcours') ? b
     : ['sujets', 'faq', 'parcours', 'cartes'].includes(page ?? '') && a !== 'jour' && a !== 'architectures' ? a : undefined
-  if (topic) return topic.startsWith('gcp-') ? 'pca' : 'sap'
+  if (topic) return topic.startsWith('gcp-') ? 'pca' : topic.startsWith('cca-') ? 'cca' : 'sap'
   if (page === 'session' && (a === 'question' || a === 'refaire') && b) return b.startsWith('p') ? 'pca' : 'sap'
   return null
 }

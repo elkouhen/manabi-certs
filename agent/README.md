@@ -142,5 +142,5 @@ Les fiches de `questions/cca/` suivent « Écrire un service depuis ses preuves 
 - **Guide ou documentation :** les outils changent plus vite que l'examen. Si les deux diffèrent, la fiche dit ce que l'examen attend et ce
   qui est vrai aujourd'hui.
 - **Pas encore de relecture :** il manque un fichier de textes piégés, `essai-cca.json`. Tous les textes sont notés 7.
-- **Format :** l'application ne charge pas ces fiches, donc `cargo test` ne les voit pas. `node --test agent/` les contrôle.
+- **Format :** l'application charge ces fiches : `cargo test` et `node --test agent/` les contrôlent.
 - Ne jamais recopier une question d'exemple du guide.

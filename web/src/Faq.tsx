@@ -19,6 +19,9 @@ type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { fa
 /** Une des six couleurs, dans l'ordre de la page. Après la sixième, on recommence. */
 const tone = (i: number) => (i % 6) + 1
 
+/** Les FAQ d'AWS et de Google Cloud suivent des services, celles de Claude des sujets. */
+const bySubject = () => sheet().vendor === 'Anthropic'
+
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''
 
@@ -28,7 +31,7 @@ function FaqHead({ by }: { by: 'services' | 'architectures' }) {
       <CertSwitch />
       <h1>FAQ</h1>
       <nav className="segments" aria-label={t('Contenu de la FAQ', 'FAQ content')}>
-        <a data-nav="swap" href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
+        <a data-nav="swap" href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{bySubject() ? t('Par sujet', 'By topic') : t('Par service', 'By service')}</a>
         <a data-nav="swap" href="#/faq/architectures" aria-current={by === 'architectures' ? 'page' : undefined}>Architectures</a>
       </nav>
     </>
@@ -44,7 +47,7 @@ export function Architectures() {
   return (
     <main className="page wide" aria-busy={!data}>
       <FaqHead by="architectures" />
-      <p className="lead">{t("Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.", 'The combinations of services to recognize in a question, from basics to advanced.')}</p>
+      <p className="lead">{bySubject() ? t('Les assemblages à reconnaître dans un énoncé.', 'The combinations to recognize in a question.') : t("Les assemblages de services à reconnaître dans un énoncé, des bases vers l'avancé.", 'The combinations of services to recognize in a question, from basics to advanced.')}</p>
       {chapters.map((chapter, i) => (
         <section key={chapter} className="chapter" data-tone={tone(i)}>
           <h2>{i + 1}. {chapter}</h2>
@@ -89,15 +92,15 @@ export function Faq() {
       <label className="search">
         <Icon name="search" />
         <input type="search" value={search} onChange={(e) => { lastSearch = e.target.value; setSearch(e.target.value) }}
-          placeholder={t('Objet, service, mot', 'Resource, service, word')} aria-label={t('Chercher dans les FAQ', 'Search the FAQs')} />
+          placeholder={bySubject() ? t('Notion, sujet, mot', 'Concept, topic, word') : t('Objet, service, mot', 'Resource, service, word')} aria-label={t('Chercher dans les FAQ', 'Search the FAQs')} />
       </label>
       {words.length > 0 && data && (
         <p className="lead" role="status">
-          {total ? t(`${plural(total, 'résultat')} pour « ${search.trim()} »`, `${plural(total, 'result')} for “${search.trim()}”`) : services.length ? t('Aucune réponse avec ces mots, mais ce service correspond.', 'No answer with these words, but this service matches.') : t('Rien trouvé. Essaie un mot plus court, comme « quota » ou « chiffrement ».', 'Nothing found. Try a shorter word, such as “quota” or “encryption”.')}
+          {total ? t(`${plural(total, 'résultat')} pour « ${search.trim()} »`, `${plural(total, 'result')} for “${search.trim()}”`) : services.length ? t(`Aucune réponse avec ces mots, mais ce ${bySubject() ? 'sujet' : 'service'} correspond.`, `No answer with these words, but this ${bySubject() ? 'topic' : 'service'} matches.`) : bySubject() ? t('Rien trouvé. Essaie un mot plus court, comme « agent » ou « hook ».', 'Nothing found. Try a shorter word, such as “agent” or “hook”.') : t('Rien trouvé. Essaie un mot plus court, comme « quota » ou « chiffrement ».', 'Nothing found. Try a shorter word, such as “quota” or “encryption”.')}
         </p>
       )}
       {words.length > 0 && services.length > 0 && (
-        <section><h2>Services</h2><ul className="tile list">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
+        <section><h2>{bySubject() ? t('Sujets', 'Topics') : 'Services'}</h2><ul className="tile list">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {answers.map((e) => (
         <section key={e.id}><h2>{e.name}</h2>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></section>
@@ -152,7 +155,7 @@ export function FaqTopic({ id }: { id: string }) {
   return (
     <main className="page">
       <TopicHead topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} turn={<FaqTurn topic={data} />} />
-      <FaqList topic={id} faq={data.faq} then={<a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
+      <FaqList topic={id} faq={data.faq} then={data.questions.length > 0 && <a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
       <FaqPager topic={data} />
     </main>
   )
@@ -233,7 +236,7 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
           {ORDER.map((p) => <button key={p} data-tone={PARTS[p].tone} aria-pressed={p === part} onClick={() => open(p)}><Icon name={PARTS[p].icon} />{PARTS[p].name}</button>)}
         </div>
       </div>
-      <p className="lead goal" ref={start}><Icon name={PARTS[part].icon} /><span>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</span></p>
+      <p className="lead goal" ref={start}><Icon name={PARTS[part].icon} /><span>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : part === 'assembler' && bySubject() ? t('Relier les éléments entre eux.', 'Connecting the pieces to each other.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</span></p>
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}

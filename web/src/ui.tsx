@@ -23,8 +23,8 @@ export function LinkRow({ to, title, note, children, alone }: { to: string; titl
   )
 }
 
-/** Tête d'une page qui parle d'une chose mesurée : `value` (0 à 100) ferme le cercle, `from` son point de départ. */
-export function Head({ value, from, title, back, turn, children }: { value: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
+/** Tête d'une page qui parle d'une chose mesurée : `value` (0 à 100) ferme le cercle, `from` son point de départ. Sans mesure, pas de cercle. */
+export function Head({ value, from, title, back, turn, children }: { value?: number; from?: number; title: string; back?: { to: string; label: string }; turn?: ReactNode; children?: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useWash()
   return (<>
@@ -32,7 +32,7 @@ export function Head({ value, from, title, back, turn, children }: { value: numb
       {back && <a className="back" data-nav="up" href={`#/${back.to}`}>{back.label}</a>}
       {turn}
       <div><h1 ref={heading}>{title}</h1>{children}</div>
-      <Maru value={value} from={from} />
+      {value !== undefined && <Maru value={value} from={from} />}
     </header>
     {back && <Compact title={title} back={back} turn={turn} under={heading} />}
   </>)

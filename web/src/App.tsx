@@ -6,7 +6,7 @@ import { api, flushAnswers, supabase, type Access } from './api'
 import { Auth } from './Auth'
 import { Cards } from './Cards'
 import { CertProvider, CertSwitch, useCert } from './cert'
-import { certOf } from './certs'
+import { certOf, CERTS } from './certs'
 import { Domains } from './Domains'
 import { ExamHome, ExamView } from './Exam'
 import { Architectures, Faq, FaqTopic } from './Faq'
@@ -30,6 +30,9 @@ const TABS = [
   { to: 'examen', label: t('Examen', 'Exam'), icon: 'clock' },
   { to: 'profil', label: t('Profil', 'Profile'), icon: 'user' },
 ] as const
+/** Ce qui reste d'une certification qui n'a que des FAQ. */
+const FAQ_TABS = TABS.filter((x) => x.to === 'faq' || x.to === 'profil')
+const FAQ_PAGES = ['faq', 'profil', 'apropos', 'admin']
 
 export function App() {
   const [route] = useRoute()
@@ -81,8 +84,14 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   // Ancienne adresse d'une FAQ, quand elle était rangée avec les questions.
   const moved = page === 'sujets' && id === 'faq'
   useEffect(() => { if (moved) replace(`faq/${arg}`) }, [moved, arg])
+  // Sans questions, les autres pages mènent à la FAQ. Un examen ouvert par son adresse ramène à sa certification.
+  const { faqOnly } = CERTS[cert]
+  const closed = faqOnly && !other && !moved && !FAQ_PAGES.includes(page!) && !(page === 'examen' && arg)
+  const instead = wanted && page !== 'session' ? `faq/${arg}` : 'faq'
+  useEffect(() => { if (closed) replace(instead, 'fade', false, true) }, [closed, instead])
   const tab = tabOf(route)
-  if (other || moved) return null
+  const tabs = faqOnly ? FAQ_TABS : TABS
+  if (other || moved || closed) return null
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
   }
@@ -101,9 +110,9 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
         : page === 'admin' && access?.admin ? <Admin />
         : page === 'profil' || page === 'admin' ? <Profile email={auth.user.email ?? ''} admin={access?.admin ?? false} />
         : <Home user={auth.user.id} go={go} />}
-      <nav className="tabs" style={{ '--at': Math.max(0, TABS.findIndex((x) => x.to === tab)) } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
+      <nav className="tabs" style={{ '--at': Math.max(0, tabs.findIndex((x) => x.to === tab)), '--tabs': tabs.length } as CSSProperties} aria-label={t('Navigation principale', 'Main navigation')}>
         <span className="brand" aria-hidden="true">Manabi</span>
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <a key={item.to} data-nav="tab" href={`#/${item.to}`} aria-current={tab === item.to ? 'page' : undefined}>
             <Icon name={item.icon} />{item.label}
           </a>
