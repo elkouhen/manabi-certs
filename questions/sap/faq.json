@@ -2845,7 +2845,7 @@
     "group": "Sécurité",
     "name": "Server Name Indication (SNI)",
     "what": "Sert plusieurs certificats sur un même listener.",
-    "more": "Le client annonce le nom du site au début de la connexion, et l'ALB ou le NLB choisit le bon certificat. Un seul load balancer sert donc plusieurs domaines. Chaque listener a un certificat par défaut ; le load balancer en accepte 25 autres, quota ajustable. Les certificats émis par ACM se renouvellent seuls, pas ceux que tu importes. Le Classic Load Balancer ne le gère pas.",
+    "more": "Le client annonce le nom du site au début de la connexion, et l'ALB ou le NLB choisit le bon certificat. Un seul load balancer sert donc plusieurs domaines. Chaque listener a un certificat par défaut ; le load balancer en accepte 25 autres, quota ajustable. Les certificats ACM validés par DNS se renouvellent seuls, pas ceux que tu importes. Le Classic Load Balancer ne le gère pas.",
     "doc": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/https-listener-certificates.html"
    },
    {
@@ -2887,7 +2887,7 @@
     "group": "API Gateway",
     "name": "WebSocket API",
     "what": "Une connexion ouverte dans les deux sens : le serveur peut écrire au client. REST et HTTP API ne font que répondre.",
-    "more": "Le serveur peut envoyer un message sans que le client demande : discussion, jeu, cours en direct. API Gateway garde la connexion, et tes fonctions Lambda ne tournent que pendant les messages. On range les identifiants de connexion dans DynamoDB. Une connexion dure 2 heures au plus. Elle remplace avantageusement un client qui interroge sans arrêt.",
+    "more": "Le serveur peut envoyer un message sans que le client demande : discussion, jeu, cours de bourse en direct. API Gateway garde la connexion, et tes fonctions Lambda ne tournent que pendant les messages. On range les identifiants de connexion dans DynamoDB. Une connexion dure 2 heures au plus. Elle remplace avantageusement un client qui interroge sans arrêt.",
     "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html"
    },
    {
@@ -2936,7 +2936,7 @@
     "group": "API Gateway",
     "name": "Authorizer",
     "what": "Le contrôle d'accès de l'API en général : Cognito, JWT ou fonction Lambda. Le Lambda authorizer en est la version sur mesure.",
-    "more": "Le choix dépend de l'appelant : IAM pour un service ou un compte AWS, Cognito pour les utilisateurs d'une application, JWT pour un fournisseur OIDC avec HTTP API ou REST API, Lambda pour toute règle particulière. Le contrôle a lieu avant ton code : un appel refusé ne lance pas la fonction et ne coûte presque rien.",
+    "more": "Le choix dépend de l'appelant : IAM pour un service ou un compte AWS, Cognito pour les utilisateurs d'une application, JWT pour un fournisseur OIDC avec HTTP API ou REST API, Lambda pour toute règle particulière. Le contrôle a lieu avant ton code : un appel refusé ne lance pas la fonction de ton API.",
     "doc": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
    },
    {
@@ -3289,13 +3289,13 @@
     "group": "Politiques de routage",
     "name": "Simple routing",
     "what": "Une réponse fixe, sans health check. Si elle contient plusieurs adresses, une adresse en panne est servie quand même.",
-    "more": "Un seul enregistrement par nom, avec une ou plusieurs adresses. S'il y en a plusieurs, elles sont toutes renvoyées dans un ordre aléatoire, même celles en panne. Dès qu'il faut tenir compte de la santé, passe à multivalue ou failover. Un alias, lui, peut quand même évaluer la santé de sa cible.",
+    "more": "Un seul enregistrement par nom et par type, avec une ou plusieurs adresses. S'il y en a plusieurs, elles sont toutes renvoyées dans un ordre aléatoire, même celles en panne. Dès qu'il faut tenir compte de la santé, passe à multivalue ou failover. Un alias, lui, peut quand même évaluer la santé de sa cible.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-simple.html"
    },
    {
     "group": "Politiques de routage",
     "name": "Weighted routing",
-    "what": "Répartit selon des poids que tu fixes, pour un test ou une migration. Les autres politiques dépendent du client ou de l'état des cibles.",
+    "what": "Répartit selon des poids que tu fixes, pour un test ou une migration. Seule cette politique répartit selon des poids.",
     "more": "La part d'un enregistrement est son poids divisé par la somme des poids. Exemple : 95 et 5 pour essayer une nouvelle version. Un poids de 0 arrête l'envoi, sauf si toutes les autres cibles sont en panne. Avec un health check, une cible en panne est écartée. À cause du cache DNS, la répartition n'est exacte que sur un grand nombre de clients.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
    },
@@ -3337,8 +3337,8 @@
    {
     "group": "Politiques de routage",
     "name": "Multivalue answer routing",
-    "what": "Renvoie jusqu'à huit adresses saines au hasard. Simple routing, lui, ne vérifie pas leur santé. Ce n'est pas un load balancer.",
-    "more": "Chaque adresse a son enregistrement et son health check, et seules les saines sont renvoyées. Le client en prend une et peut essayer la suivante. C'est une répartition simple et peu chère, mais pas un load balancer : ni sessions, ni mesure de la charge. Différence avec simple routing : les adresses en panne sont retirées.",
+    "what": "Renvoie jusqu'à huit adresses saines au hasard. Il ne remplace pas un load balancer. Simple routing, lui, ne vérifie pas la santé des adresses.",
+    "more": "Chaque adresse a son enregistrement. Ajoute-lui un health check : sans lui, elle est toujours jugée saine. Le client en prend une et peut essayer la suivante. C'est une répartition simple et peu chère, mais pas un load balancer : ni sessions, ni mesure de la charge. Différence avec simple routing : les adresses en panne sont retirées.",
     "doc": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-multivalue.html"
    },
    {
@@ -4825,8 +4825,8 @@
    {
     "group": "Direct Connect : les VIF",
     "name": "Hosted VIF",
-    "what": "Une VIF que tu crées pour un autre compte sur ta ligne. La hosted connection, elle, est une liaison entière vendue par un partenaire.",
-    "more": "Le compte réseau garde la ligne et prépare une VIF pour une filiale. La filiale l'accepte, puis la relie à sa propre passerelle. La ligne est ainsi partagée sans créer de réseau commun. À ne pas confondre avec une hosted connection, qui est une ligne entière vendue par un partenaire.",
+    "what": "Une VIF que tu crées pour un autre compte sur ta ligne. La hosted connection, elle, est une part de la liaison d'un partenaire.",
+    "more": "Le compte réseau garde la ligne et prépare une VIF pour une filiale. La filiale l'accepte, puis la relie à sa propre passerelle. La ligne est ainsi partagée sans créer de réseau commun. À ne pas confondre avec une hosted connection, qui est une part de la ligne d'un partenaire.",
     "doc": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"
    },
    {
@@ -4917,7 +4917,7 @@
    {
     "group": "Site-to-Site VPN",
     "name": "Private IP VPN",
-    "what": "Un VPN IPsec par-dessus Direct Connect, sans adresse publique. Pour chiffrer la ligne ; les autres VPN passent par internet.",
+    "what": "Un VPN IPsec par-dessus Direct Connect, sans adresse publique. Pour chiffrer la ligne ; un VPN sur public VIF exige, lui, des adresses publiques.",
     "more": "Il chiffre une ligne Direct Connect avec IPsec, en n'utilisant que des adresses privées. Avant, il fallait une public VIF et des adresses publiques. Il passe par une transit VIF, une Direct Connect gateway et un Transit Gateway qui a un bloc CIDR. À l'examen : « Direct Connect, chiffrement, aucune adresse publique ».",
     "doc": "https://docs.aws.amazon.com/vpn/latest/s2svpn/private-ip-dx.html"
    },
@@ -4959,8 +4959,8 @@
    {
     "group": "Outposts",
     "name": "Outposts rack",
-    "what": "Une baie AWS chez toi, reliée à une Région, pour un centre de données. Outposts server suffit à un petit site.",
-    "more": "Tu y lances EC2, EBS, ECS, EKS, RDS et S3 on Outposts, avec les mêmes API. Deux raisons de le choisir : une latence de quelques millisecondes vers une usine, ou des données qui doivent rester sur place. Il dépend d'une liaison vers la Région : ce n'est pas une solution pour travailler sans réseau. La capacité est fixe.",
+    "what": "Une baie AWS chez toi, reliée à une Région, pour un centre de données. Outposts server visait les petits sites, mais AWS ne le vend plus.",
+    "more": "Tu y lances EC2, EBS, ECS, EKS, RDS et S3 on Outposts, avec les mêmes API. Deux raisons de le choisir : une latence de quelques millisecondes vers une usine, ou des données qui doivent rester sur place. Il dépend d'une liaison vers la Région : ce n'est pas une solution pour travailler sans réseau. La capacité est limitée : pour l'augmenter, il faut passer commande.",
     "doc": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
     "customer_side": true
    },
@@ -5346,15 +5346,15 @@
    {
     "group": "EBS",
     "name": "Recycle Bin rule",
-    "what": "Garde un temps les snapshots et AMI supprimés, pour les récupérer.",
-    "more": "Sans règle, une suppression est définitive. Avec elle, la ressource reste récupérable de 1 jour à 1 an, selon ton choix. La règle peut viser une étiquette. Seule une règle qui couvre toute la Région se verrouille, pour qu'un attaquant ne la retire pas. Tu paies le stockage tant que la ressource y reste. Elle protège d'une erreur, pas de la perte d'une Région.",
+    "what": "Garde un temps les volumes EBS, snapshots et AMI supprimés, pour les récupérer.",
+    "more": "Sans règle, une suppression est définitive. Avec elle, un snapshot ou une AMI reste récupérable de 1 à 365 jours, un volume de 1 à 7 jours, selon ton choix. La règle peut viser une étiquette. Seule une règle qui couvre toute la Région se verrouille, pour qu'un attaquant ne la retire pas. Tu paies le stockage tant que la ressource y reste. Elle protège d'une erreur, pas de la perte d'une Région.",
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
    },
    {
     "group": "EBS",
     "name": "Data Lifecycle Manager",
     "what": "Crée et supprime les snapshots EBS et les AMI selon un calendrier. AWS Backup, lui, couvre aussi les bases et les fichiers.",
-    "more": "Une politique vise des étiquettes, avec une fréquence, une rétention et, si besoin, une copie vers une autre Région ou un autre compte. Il est gratuit : seul le stockage se paie. Il ne connaît que les snapshots EBS et les AMI. Dès qu'il faut aussi RDS, EFS ou DynamoDB, choisis AWS Backup.",
+    "more": "Une politique personnalisée vise des étiquettes, avec une fréquence, une rétention et, si besoin, une copie vers une autre Région ou un autre compte. Il est gratuit : seul le stockage se paie. Il ne connaît que les snapshots EBS et les AMI. Dès qu'il faut aussi RDS, EFS ou DynamoDB, choisis AWS Backup.",
     "doc": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
    },
    {
@@ -6424,7 +6424,7 @@
     "group": "ElastiCache",
     "name": "Replication group ElastiCache",
     "what": "Un ou plusieurs shards avec leurs réplicas et la bascule, dans une Région. Global Datastore, lui, copie vers d'autres Régions.",
-    "more": "Active Multi-AZ et place un réplica dans une autre AZ : si le primaire tombe, un réplica prend sa place en peu de temps. Les lectures vont au reader endpoint. La copie est asynchrone par défaut : quelques écritures peuvent se perdre. Un cluster Memcached en nœuds n'a rien de tout cela (en serverless, AWS le copie entre AZ) : à l'examen, « haute disponibilité » mène à Valkey ou Redis OSS.",
+    "more": "Active Multi-AZ et place un réplica dans une autre AZ : si le primaire tombe, un réplica prend sa place en peu de temps. Sans le mode cluster, les lectures vont au reader endpoint ; avec lui, tout passe par le configuration endpoint. La copie est asynchrone par défaut : quelques écritures peuvent se perdre. Un cluster Memcached en nœuds n'a rien de tout cela (en serverless, AWS le copie entre AZ) : à l'examen, « haute disponibilité » mène à Valkey ou Redis OSS.",
     "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Replication.html"
    },
    {
@@ -6438,7 +6438,7 @@
     "group": "ElastiCache",
     "name": "Shard ElastiCache",
     "what": "Une partie des données, avec son primaire et ses réplicas. En ajouter augmente les écritures ; ajouter des réplicas, les lectures.",
-    "more": "Un cluster en mode activé répartit les clés sur plusieurs shards : on ajoute de la mémoire et des écritures en ajoutant des shards, sans arrêt. Sans ce mode, il n'y a qu'un shard : les réplicas n'aident que les lectures. Si une seule clé reçoit tout le trafic, ajouter des shards ne sert à rien.",
+    "more": "Avec le mode cluster activé, un cluster répartit les clés sur plusieurs shards : on ajoute de la mémoire et des écritures en ajoutant des shards, sans arrêt. Sans ce mode, il n'y a qu'un shard : les réplicas augmentent les lectures et protègent d'une panne, mais n'augmentent pas les écritures. Si une seule clé reçoit tout le trafic, ajouter des shards ne sert à rien.",
     "doc": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheNodes.NodeGroups.html"
    },
    {
@@ -6451,7 +6451,7 @@
    {
     "group": "Autres services et outils",
     "name": "MemoryDB cluster",
-    "what": "Compatible Redis OSS et Valkey, mais durable : elle peut être la base principale. ElastiCache, lui, reste un cache.",
+    "what": "Compatible Redis OSS et Valkey, mais durable : elle peut être la base principale. ElastiCache, lui, est d'abord un cache, durable en option avec Valkey.",
     "more": "MemoryDB peut être la base elle-même, pas seulement un cache. Chaque écriture est gardée dans un journal réparti sur plusieurs AZ : rien n'est perdu à la bascule. Lecture en microsecondes, écriture en quelques millisecondes. À l'examen, un Redis « durable » sans autre base derrière le désigne souvent. Mais ElastiCache for Valkey peut maintenant être durable, et AWS le conseille pour un nouveau projet.",
     "doc": "https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html"
    },
@@ -6889,7 +6889,7 @@
    {
     "group": "Lake Formation",
     "name": "Lake Formation",
-    "what": "Les droits par table, colonne et ligne sur le data lake, réglés à un seul endroit. Avec IAM seul, tu t'arrêtes aux fichiers S3.",
+    "what": "Les droits par table, colonne et ligne sur le data lake, réglés à un seul endroit. Avec IAM seul, tu t'arrêtes à la table, sans colonnes ni lignes.",
     "more": "Les droits s'écrivent comme en SQL : « l'analyste lit ces colonnes de cette table ». Ils s'appliquent dans Athena, Redshift Spectrum, EMR et Glue. Avec des étiquettes (LF-Tags), on ne refait pas les droits à chaque nouvelle table. Piège : retire les anciens droits IAMAllowedPrincipals, sinon IAM seul continue de tout ouvrir.",
     "doc": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
    },
@@ -6953,7 +6953,7 @@
     "group": "Redshift",
     "name": "Redshift Spectrum",
     "what": "Ton entrepôt Redshift lit des fichiers S3 et les joint à ses tables. Sans entrepôt, Athena suffit.",
-    "more": "Tu gardes l'année en cours dans Redshift et les vieilles données dans S3, puis une seule requête joint les deux. Tu paies les données lues dans S3 : Parquet et partitions réduisent la note. Les tables externes viennent du catalogue Glue. Si tu n'as pas de Redshift, Athena suffit pour lire S3.",
+    "more": "Tu gardes l'année en cours dans Redshift et les vieilles données dans S3, puis une seule requête joint les deux. Avec un cluster RA3, tu paies les données lues dans S3 : Parquet et partitions réduisent la note. Les tables externes viennent du catalogue Glue. Si tu n'as pas de Redshift, Athena suffit pour lire S3.",
     "doc": "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html"
    },
    {
@@ -7015,7 +7015,7 @@
    {
     "group": "Autres services et outils",
     "name": "Managed Service for Apache Flink",
-    "what": "Calcule en continu sur un flux, comme une moyenne par minute. Firehose, lui, ne fait que livrer.",
+    "what": "Calcule en continu sur un flux, comme une moyenne par minute. Firehose, lui, livre les messages, transformés ou non, sans calcul par fenêtre de temps.",
     "more": "Il garde un état entre les messages : compter sur une fenêtre de temps, comparer deux flux, repérer trois échecs en une minute. AWS sauvegarde cet état pour reprendre après une panne. Il lit Kinesis ou Kafka. Pour transformer chaque message seul, Lambda ou Firehose suffit. À l'examen, « fenêtre glissante » ou « agrégation en temps réel » le désigne.",
     "doc": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html"
    },
@@ -8463,7 +8463,7 @@
    {
     "group": "EventBridge",
     "name": "Replay",
-    "what": "Renvoie sur le bus les événements d'une période. Il faut d'abord une archive qui les a gardés.",
+    "what": "Renvoie sur le bus les événements d'une période. Bus par défaut ou Classic : il faut d'abord une archive. Le nouveau Custom Event Bus rejoue sans archive.",
     "more": "Tu donnes l'archive, un début, une fin, et si besoin les seules règles à relancer : ainsi les autres consommateurs ne reçoivent rien deux fois. Les événements portent un champ replay-name. L'ordre d'origine n'est pas garanti. Les consommateurs doivent être idempotents. Sert aussi à tester un nouveau service avec de vrais événements.",
     "doc": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-replay-archived-event.html"
    },
@@ -8820,7 +8820,7 @@
     "group": "États",
     "name": "Map state",
     "what": "La même étape pour chaque élément d'une liste, dans la même exécution. Pour des millions d'éléments, prends Distributed Map.",
-    "more": "En mode Inline, il traite environ 40 éléments à la fois, dans la même exécution : bien pour une petite liste. MaxConcurrency limite le parallélisme, pour ménager une base ou une API. Avec beaucoup d'éléments, l'historique déborde : passe au mode distribué.",
+    "more": "En mode Inline, il traite jusqu'à 40 éléments à la fois, dans la même exécution : bien pour une petite liste. MaxConcurrency limite le parallélisme, pour ménager une base ou une API. Avec beaucoup d'éléments, l'historique déborde : passe au mode distribué.",
     "doc": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
    },
    {
@@ -9359,7 +9359,7 @@
     "group": "Private CA",
     "name": "AWS Private CA",
     "what": "Ta propre autorité, pour des certificats internes : seules tes machines la reconnaissent. ACM public, lui, est reconnu par les navigateurs.",
-    "more": "Elle sert à l'interne : mTLS entre services, appareils IoT, IAM Roles Anywhere, VPN. Les navigateurs publics ne lui font pas confiance, sauf si tu installes sa racine sur les postes. Elle est payée au mois, plus chaque certificat ; un mode à courte durée coûte moins. On la partage entre comptes avec AWS RAM.",
+    "more": "Elle sert à l'interne : mTLS entre services, appareils IoT, IAM Roles Anywhere, VPN. Les navigateurs publics ne lui font pas confiance, sauf si tu installes sa racine sur les postes. Elle est payée au mois, plus les certificats dont tu peux lire la clé privée ; un mode à courte durée coûte moins. On la partage entre comptes avec AWS RAM.",
     "doc": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html"
    },
    {
@@ -9670,7 +9670,7 @@
     "group": "GuardDuty",
     "name": "Trusted IP list",
     "what": "Les adresses de confiance : GuardDuty n'alerte pas. La threat list fait l'inverse.",
-    "more": "Mets-y les adresses de ton bureau ou de ton prestataire de tests d'intrusion. Attention : GuardDuty se tait alors tout à fait pour elles, même en cas de vraie attaque. Garde la liste courte. Pour ne faire taire qu'un type d'alerte précis, une suppression rule est plus sûre.",
+    "more": "Mets-y les adresses de ton bureau ou de ton prestataire de tests d'intrusion. Attention : GuardDuty se tait alors pour elles sur CloudTrail et les Flow Logs, même en cas de vraie attaque. Garde la liste courte. Pour ne faire taire qu'un type d'alerte précis, une suppression rule est plus sûre.",
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_upload-lists.html"
    },
    {
@@ -9753,7 +9753,7 @@
    {
     "group": "Security Hub",
     "name": "Automation rule",
-    "what": "Modifie les findings de Security Hub dès leur arrivée : gravité, statut. Pour agir ailleurs, il faut une règle EventBridge.",
+    "what": "Modifie les findings de Security Hub CSPM dès leur arrivée : gravité, statut. Pour agir ailleurs, il faut une règle EventBridge.",
     "more": "Exemples : monter à « critique » tout ce qui touche un compte de production, ou fermer ce qui vient du compte de test. Elle modifie le finding, elle ne répare pas la ressource. Pour agir, comme fermer un bucket, il faut EventBridge puis Lambda ou Systems Manager. C'est le compte administrateur qui les crée.",
     "doc": "https://docs.aws.amazon.com/securityhub/latest/userguide/automation-rules.html"
    },
@@ -9788,8 +9788,8 @@
    {
     "group": "Autres services et outils",
     "name": "Règle EventBridge",
-    "what": "Déclenche une action à l'arrivée d'un finding, comme une fonction Lambda. L'automation rule, elle, ne change que le finding.",
-    "more": "Filtre sur la gravité, pour ne pas réveiller quelqu'un pour rien : par exemple 7 ou plus. Elle peut alerter par SNS, ou agir avec Lambda ou Step Functions : isoler l'instance, désactiver la clé. Une règle placée dans le compte administrateur couvre tous les comptes membres.",
+    "what": "Déclenche une action à l'arrivée d'un finding, comme une fonction Lambda. L'automation rule de Security Hub CSPM, elle, ne change que le finding.",
+    "more": "Filtre sur la gravité, pour ne pas réveiller quelqu'un pour rien : par exemple 7 ou plus dans GuardDuty. Elle peut alerter par SNS, ou agir avec Lambda ou Step Functions : isoler l'instance, désactiver la clé. Une règle placée dans le compte administrateur couvre tous les comptes membres.",
     "doc": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html"
    },
    {
@@ -10048,7 +10048,7 @@
     "group": "CloudTrail",
     "name": "Organization trail",
     "what": "Un seul trail pour tous les comptes, que les comptes membres ne peuvent pas arrêter. Un trail simple ne couvre que son compte.",
-    "more": "Un nouveau compte est couvert dès son arrivée. Les membres voient le trail mais ne peuvent ni l'arrêter ni le modifier : c'est la réponse à « personne ne doit pouvoir couper la journalisation ». Il se crée depuis le compte de gestion ou un administrateur délégué. Le bucket doit accepter les écritures de toute l'organisation.",
+    "more": "Un nouveau compte est couvert dès son arrivée. Les membres voient le trail mais ne peuvent ni l'arrêter ni le modifier : c'est la réponse à « aucun compte membre ne doit pouvoir couper la journalisation ». Il se crée depuis le compte de gestion ou un administrateur délégué. Le bucket doit accepter les écritures de toute l'organisation.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
    },
    {
@@ -10061,15 +10061,15 @@
    {
     "group": "CloudTrail",
     "name": "Management event",
-    "what": "Une action sur la configuration : créer, modifier, supprimer. Enregistrée d'office, à la différence des data events.",
-    "more": "Exemples : RunInstances, CreateUser, une connexion à la console. Ils sont enregistrés par défaut. La première copie par Région est gratuite, les suivantes se paient : évite plusieurs trails identiques. On peut écarter les appels KMS, très nombreux. Ils ne disent pas qui a lu un fichier : pour cela, active les data events.",
+    "what": "Une action sur la configuration : créer, modifier, supprimer ou consulter. Enregistrée d'office, à la différence des data events.",
+    "more": "Exemples : RunInstances, CreateUser, une connexion à la console. Ils sont enregistrés par défaut. La première copie par Région est gratuite, les suivantes se paient : évite plusieurs trails identiques. On peut écarter les appels KMS, très nombreux. Les management events ne disent pas qui a lu un fichier : pour cela, active les data events.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html"
    },
    {
     "group": "CloudTrail",
     "name": "Data event",
     "what": "Un accès au contenu, comme lire un objet S3. À activer et payant, à la différence des management events.",
-    "more": "Il répond à « qui a téléchargé ce fichier ? » ou « qui a appelé cette fonction ? ». Le volume peut être énorme : vise un bucket, un préfixe ou les écritures seulement, avec les sélecteurs avancés. Il couvre aussi DynamoDB, Lambda ou Bedrock. Les S3 server access logs sont moins chers, mais moins complets et livrés sans garantie.",
+    "more": "Il répond à « qui a téléchargé ce fichier ? » ou « qui a appelé cette fonction ? ». Le volume peut être énorme : vise un bucket, un préfixe ou les écritures seulement, avec les sélecteurs avancés. Il couvre aussi DynamoDB, Lambda ou Bedrock. Les S3 server access logs sont moins chers et donnent d'autres détails, comme la durée des requêtes, mais leur livraison n'est pas garantie.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
    },
    {
@@ -10083,7 +10083,7 @@
     "group": "CloudTrail",
     "name": "CloudTrail Insights",
     "what": "La détection d'une activité d'API inhabituelle.",
-    "more": "Il apprend le rythme normal des appels, puis signale un écart : cent instances lancées d'un coup, ou un pic d'erreurs. Il aide pour l'exploitation autant que pour la sécurité. Il est payant et s'active sur un trail, ou sur un event data store existant. GuardDuty cherche plutôt des comportements hostiles connus : les deux se complètent.",
+    "more": "Il apprend le rythme normal des appels, puis signale un écart : cent instances lancées d'un coup, ou un pic d'erreurs. Il aide pour l'exploitation autant que pour la sécurité. Il est payant et s'active sur un trail, ou sur un event data store existant. GuardDuty cherche plutôt des activités suspectes ou malveillantes : les deux se complètent.",
     "doc": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-insights-events-with-cloudtrail.html"
    },
    {
@@ -10139,7 +10139,7 @@
     "group": "AWS Config",
     "name": "Conformance pack",
     "what": "Un lot de règles Config et de corrections, déployé d'un bloc, même dans toute l'organisation. Une règle seule se gère à part.",
-    "more": "AWS propose des packs gérés, qu'il tient à jour, par exemple pour PCI DSS. Un pack personnalisé est un fichier YAML avec les règles et leurs corrections. Il se déploie sur toute l'organisation et donne une note de conformité. Il ne se modifie pas à la main dans les comptes. Il aide à préparer un audit, mais ne vaut pas certification.",
+    "more": "AWS propose des packs gérés, qu'il tient à jour, par exemple pour PCI DSS. Un pack personnalisé est un fichier YAML avec les règles et leurs corrections. Lui seul se déploie sur toute l'organisation. Chaque pack donne une note de conformité. Il ne se modifie pas à la main dans les comptes. Il aide à préparer un audit, mais ne vaut pas certification.",
     "doc": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
    },
    {
@@ -10159,7 +10159,7 @@
    {
     "group": "IAM Access Analyzer",
     "name": "External access analyzer",
-    "what": "Signale les ressources ouvertes hors du compte ou de l'organisation. L'autre analyseur cherche les droits inutiles à l'intérieur.",
+    "what": "Signale les ressources ouvertes hors du compte ou de l'organisation. L'analyseur d'accès inutilisé cherche les droits inutiles à l'intérieur.",
     "more": "Il lit les politiques de buckets, rôles, clés KMS, files, secrets, et dit qui d'extérieur peut entrer. Prends l'organisation comme zone de confiance, pour ne pas être alerté des partages internes. Il est gratuit, et se crée dans chaque Région. Une règle d'archivage retire les partages voulus. Il signale, il ne ferme pas.",
     "doc": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-concepts.html"
    },
@@ -10181,7 +10181,7 @@
     "group": "Artifact",
     "name": "AWS Artifact agreement",
     "what": "Un contrat accepté en ligne, comme le BAA pour la santé. Le rapport, lui, ne fait que prouver la conformité d'AWS.",
-    "more": "Le BAA est nécessaire avant de traiter des données de santé soumises à HIPAA. Le compte de gestion peut l'accepter pour toute l'organisation, y compris les futurs comptes. Signer ne suffit pas : il faut aussi n'utiliser que des services éligibles et bien les régler. À ne pas confondre avec les rapports, que l'on télécharge.",
+    "more": "Le BAA est nécessaire avant de traiter des données de santé soumises à HIPAA. Le compte de gestion peut l'accepter pour toute l'organisation, y compris les futurs comptes. Signer ne suffit pas : il faut aussi ne confier ces données qu'à des services éligibles et bien les régler. À ne pas confondre avec les rapports, que l'on télécharge.",
     "doc": "https://docs.aws.amazon.com/artifact/latest/ug/managing-agreements.html"
    },
    {
@@ -10540,7 +10540,7 @@
     "group": "Déploiement",
     "name": "StackSet",
     "what": "La même pile dans plusieurs comptes et Régions. Une nested stack, elle, découpe une pile dans un seul compte.",
-    "more": "Avec Organizations, il vise une OU. Si tu actives le déploiement automatique, un nouveau compte reçoit la stack tout seul ; s'il quitte l'OU, tu choisis de la supprimer ou de la garder. Tu règles combien de comptes à la fois et combien d'échecs sont acceptés. Bon pour des rôles IAM, Config ou GuardDuty dans tous les comptes. C'est une réponse très fréquente à l'examen.",
+    "more": "Avec Organizations, il vise une OU. Si tu actives le déploiement automatique, un nouveau compte reçoit la stack tout seul ; s'il quitte l'OU, tu choisis de la supprimer ou de la garder. Tu règles combien de comptes à la fois et combien d'échecs sont acceptés. Bon pour des rôles IAM, Config ou GuardDuty dans tous les comptes membres ; avec Organizations, le compte de gestion ne reçoit rien. C'est une réponse très fréquente à l'examen.",
     "doc": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
    },
    {
@@ -10644,7 +10644,7 @@
    {
     "group": "CDK",
     "name": "Construct CDK",
-    "what": "Une brique de code qui produit des ressources CloudFormation. Un SAM template reste, lui, du YAML.",
+    "what": "Une brique de code qui produit des ressources CloudFormation. Un SAM template reste, lui, du YAML ou du JSON.",
     "more": "Trois niveaux : L1 copie CloudFormation, L2 ajoute de bons réglages et des méthodes comme grantRead, L3 assemble une architecture entière. Une entreprise publie les siens dans CodeArtifact, pour partager ses bons réglages ; pour les imposer, il faut une SCP ou une permissions boundary. On les teste comme du code. Au bout, c'est toujours une stack CloudFormation.",
     "doc": "https://docs.aws.amazon.com/cdk/v2/guide/constructs.html"
    },
@@ -10673,7 +10673,7 @@
     "group": "SAM",
     "name": "SAM template",
     "what": "Un modèle CloudFormation abrégé pour fonctions, API et tables. Pour écrire dans un langage de programmation, prends CDK.",
-    "more": "Dix lignes décrivent une fonction, son API et ses droits, que CloudFormation déroule ensuite. « sam local » essaie la fonction sur ton poste, « sam sync » envoie vite un changement en développement. Un réglage suffit pour un déploiement canary avec CodeDeploy. Pour une grande infrastructure mixte, CDK est plus à l'aise.",
+    "more": "Dix lignes décrivent une fonction, son API et ses droits, que CloudFormation déroule ensuite. « sam local » essaie la fonction sur ton poste, « sam sync » envoie vite un changement en développement. Deux réglages, AutoPublishAlias et DeploymentPreference, suffisent pour un déploiement canary avec CodeDeploy. Pour une grande infrastructure mixte, CDK est plus à l'aise.",
     "doc": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html"
    }
   ],
@@ -11837,7 +11837,7 @@
    {
     "group": "Machines gérées",
     "name": "Fleet Manager",
-    "what": "La console pour voir et gérer un serveur : fichiers, journaux, bureau Windows. Session Manager n'ouvre qu'un terminal.",
+    "what": "La console pour voir et gérer un serveur : fichiers, journaux, bureau Windows. Session Manager ouvre un terminal ou redirige un port.",
     "more": "Depuis le navigateur, tu vois les fichiers, les processus, les utilisateurs, et tu ouvres un bureau Windows sans port RDP ouvert. C'est utile pour un dépannage rapide. Pour agir sur cent machines, prends Run Command. Les accès se règlent par IAM et se retrouvent dans CloudTrail.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/fleet-manager.html"
    },
@@ -11887,7 +11887,7 @@
     "group": "Agir",
     "name": "Automation runbook",
     "what": "Une procédure en étapes sur des ressources AWS, avec approbation possible. Run Command, lui, agit dans la machine.",
-    "more": "Exemple : arrêter l'instance, prendre un snapshot, changer la taille, redémarrer, avec une approbation au milieu. Il peut agir dans plusieurs comptes et Régions. Une règle Config, une alarme ou EventBridge peut le lancer. Avec un rôle de service, l'opérateur n'a pas besoin de droits larges ; sans lui, le runbook tourne avec les droits de l'opérateur.",
+    "more": "Exemple : arrêter l'instance, prendre un snapshot, changer la taille, redémarrer, avec une approbation au milieu. Il peut agir dans plusieurs comptes et Régions. Une règle Config ou EventBridge peut le lancer ; une alarme passe par EventBridge. Avec un rôle de service, l'opérateur n'a pas besoin de droits larges ; sans lui, le runbook tourne avec les droits de l'opérateur.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
    },
    {
@@ -11929,7 +11929,7 @@
     "group": "Maintenir",
     "name": "Patch policy",
     "what": "Baselines et calendrier réglés une fois pour toute l'organisation. Patch groups et maintenance windows se règlent, eux, compte par compte.",
-    "more": "Elle se règle avec Quick Setup : horaires de scan et d'installation, baselines, OU et Régions visées. Un nouveau compte de l'OU est couvert d'office. C'est la réponse quand l'énoncé veut « corriger tous les comptes de l'organisation avec le moins d'effort ». Avant, il fallait répéter le réglage, par exemple une maintenance window, dans chaque compte et chaque Région.",
+    "more": "Elle se règle avec Quick Setup : horaires de scan et d'installation, baselines, OU et Régions visées. Dans les comptes visés, les machines créées plus tard sont couvertes aussi. C'est la réponse quand l'énoncé veut « corriger tous les comptes de l'organisation avec le moins d'effort ». Avant, il fallait répéter le réglage, par exemple une maintenance window, dans chaque compte et chaque Région.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager-policies.html"
    },
    {
@@ -11950,7 +11950,7 @@
     "group": "Maintenir",
     "name": "Compliance",
     "what": "Dit si chaque machine a ses correctifs et ses associations. Inventory, lui, liste ce qui est installé, sans juger.",
-    "more": "Elle dit quelles machines ont un correctif manquant ou une association en échec. Elle constate seulement : relance l'installation pour corriger. On l'envoie vers Security Hub ou, par resource data sync, vers S3 pour voir tous les comptes. Tu peux y ajouter tes propres types de contrôle.",
+    "more": "Elle dit quelles machines ont un correctif manquant ou une association en échec. Elle constate seulement : relance l'installation pour corriger. L'état des correctifs peut aller vers Security Hub CSPM. Une resource data sync envoie toute la conformité vers S3, pour voir tous les comptes. Tu peux y ajouter tes propres types de contrôle.",
     "doc": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-compliance.html"
    },
    {
@@ -14441,8 +14441,8 @@
    {
     "group": "Inférence",
     "name": "Real-time endpoint",
-    "what": "Une réponse immédiate, sur des instances toujours allumées : trafic régulier. Pour un trafic rare, prends serverless.",
-    "more": "Il répond en millisecondes, mais se paie jour et nuit. Limites : environ 25 Mo par demande et 60 secondes de calcul (8 minutes en streaming). Ajoute un auto scaling sur le nombre d'appels par instance, et au moins deux instances dans deux AZ. Trafic rare : serverless. Gros fichiers ou calcul long : asynchronous. Aucune urgence : batch.",
+    "what": "Une réponse immédiate, sur des instances déjà allumées : trafic régulier. Pour un trafic rare, prends serverless.",
+    "more": "Il répond en millisecondes, mais se paie jour et nuit, sauf si des inference components le font descendre à zéro. Limites : environ 25 Mo par demande et 60 secondes de calcul (8 minutes en streaming). Ajoute un auto scaling sur le nombre d'appels par instance, et au moins deux instances dans deux AZ. Trafic rare : serverless. Gros fichiers ou calcul long : asynchronous. Aucune urgence : batch.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints.html"
    },
    {
@@ -14476,7 +14476,7 @@
    {
     "group": "Inférence",
     "name": "Shadow variant",
-    "what": "Reçoit une copie du trafic, mais ses réponses sont seulement enregistrées. La production variant, elle, répond aux utilisateurs.",
+    "what": "Reçoit une copie du trafic, mais ses réponses sont enregistrées ou jetées. La production variant, elle, répond aux utilisateurs.",
     "more": "Elle reçoit les mêmes demandes, mais ses réponses sont écartées ou enregistrées : le client ne voit que l'ancien modèle. On vérifie ainsi latence, erreurs et résultats en conditions réelles. Il faut payer ses instances en plus. Elle ne montre pas l'effet sur les ventes, puisque personne ne voit la réponse : c'est le rôle du test A/B.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html"
    },
@@ -14490,8 +14490,8 @@
    {
     "group": "Inférence",
     "name": "Inference component",
-    "what": "Un modèle avec sa part réservée de GPU, qui s'ajuste seule. Multi-model endpoint, lui, ne réserve rien par modèle.",
-    "more": "On réserve à chaque modèle des GPU et de la mémoire, et un nombre de copies qui varie seul, jusqu'à zéro. Plusieurs grands modèles se partagent alors une grosse instance, sans se gêner. Un multi-model endpoint convient plutôt à beaucoup de petits modèles, sans part garantie pour chacun.",
+    "what": "Un modèle avec sa part réservée de GPU et son propre nombre de copies. Multi-model endpoint, lui, ne réserve rien par modèle.",
+    "more": "On réserve à chaque modèle des GPU et de la mémoire, et un nombre de copies qu'un auto scaling peut ajuster, jusqu'à zéro. Plusieurs grands modèles se partagent alors une grosse instance, sans se gêner. Un multi-model endpoint convient plutôt à beaucoup de petits modèles, sans part garantie pour chacun.",
     "doc": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-deploy-models.html"
    },
    {

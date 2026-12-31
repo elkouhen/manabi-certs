@@ -81,6 +81,9 @@ node agent/corriger.mjs /tmp/lots                       # corrige les deux langu
 Mesuré sur migration, agents et CI/CD, 64 textes : 33 000 tokens équivalents par texte, dont la moitié pour une conversation trop
 longue. Les relecteurs seuls : 16 600. Partir d'une conversation neuve.
 
+Mesuré sur 17 services AWS, 324 textes : 13 900 par texte, 40 corrections comprises, avec 15 relecteurs en parallèle dans une
+conversation neuve. Relire aussi les corrections pour l'enchaînement des phrases : 4 sur 40 étaient à retoucher.
+
 ## Écrire un service depuis ses preuves
 
 ```sh
