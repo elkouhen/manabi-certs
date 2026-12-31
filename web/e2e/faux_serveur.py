@@ -183,6 +183,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 c = c.split(":")[1]
                 d = DATES.get(tok, {}).get(c, None if "new" in tok or c != "exam_date" else "2027-03-15")
                 return s.out(200, json.dumps([dict(date=d)]).encode())
+            if p.endswith("/reviews") and s.command == "GET" and "question_id=like.cca-" in s.path:
+                return s.out(200, b"[]")
             if p.endswith("/reviews") and s.command == "GET" and "question_id=like.p" in s.path:
                 return s.out(
                     200,

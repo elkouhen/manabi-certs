@@ -246,23 +246,23 @@ Chaque question et chaque élément de FAQ montre la date de son dernier contrô
 
 ### 7.4 Certification Claude, en préparation
 
-Décidé le 31 décembre 2026 : ouvrir d'abord les FAQ de Claude Certified Architect – Foundations, seules. Elles sont dans
-`questions/cca/` et **visibles dans l'application**, avec la mention « FAQ seulement, en préparation ».
+Décidé le 31 décembre 2026 : ouvrir Claude Certified Architect – Foundations par étapes, d'abord les FAQ, puis 30 questions
+d'entraînement. L'examen blanc attend. Le contenu est dans `questions/cca/`, **visible dans l'application**.
 
-- Dans l'application : deux onglets, FAQ et Profil. Les autres pages mènent à la FAQ, et le profil ne demande pas de date d'examen.
-- Supabase n'a pas changé : `profiles.cert` n'accepte que `sap` et `pca`. Le choix de Claude reste donc sur l'appareil. Seule la marque
-  « à retravailler » est enregistrée dans le compte.
+- Dans l'application : accueil, parcours, FAQ, questions par sujet et par domaine, révisions et cartes. Pas d'onglet Examen : son adresse
+  mène à la page du programme. Ni l'accueil ni le profil ne demandent de date d'examen.
+- Chaque question montre son scénario, comme une étude de cas de Google Cloud.
+- Supabase n'a pas changé : `profiles.cert` et `exams.cert` n'acceptent que `sap` et `pca`. Le choix de Claude reste donc sur l'appareil.
+  Les réponses, les révisions, les cartes et les marques sont enregistrées dans le compte.
 
 - Fait : 11 sujets pour les 30 compétences des 5 domaines du guide (`coverage.json`), soit 220 réponses, 220 notions, 55 chiffres et
   33 architectures, en français et en anglais. Note de certitude : 7 sur 10, car les textes sont écrits depuis leurs preuves mais pas relus.
 - Examen, selon le guide v1.2 : 60 questions, 120 minutes, 720 sur 1 000, 4 scénarios tirés parmi 6.
 - Quand le guide et la documentation actuelle diffèrent, la fiche dit les deux. Exemple : l'outil Task s'appelle maintenant Agent.
-- Préparé le 31 décembre 2026 : 30 questions, une par compétence du guide, rangées dans les 6 scénarios. Elles sont dans
-  `questions/cca/preparation.json`, **que l'application ne charge pas** : une question dans `questions.json` y serait visible aussitôt.
-  Elles sont écrites depuis des citations officielles, et pas encore relues.
-- Reste à décider avant l'ouverture complète : le nombre de questions, l'examen blanc par scénario, la relecture des fiches et des
-  questions, et le changement de Supabase pour garder le choix, la date et les examens. Repère : un examen blanc de 4 scénarios et
-  60 questions en demande 15 par scénario, soit 90 pour les 6.
+- 30 questions, une par compétence du guide, au moins trois par scénario. Relues le 31 décembre 2026 : réponses à l'aveugle, puis
+  citations retrouvées dans les pages et dans le guide. Note de certitude : 9 sur 10.
+- Reste à décider : l'examen blanc par scénario, la relecture des fiches, et le changement de Supabase pour garder le choix, la date et les
+  examens. Repère : un examen blanc de 4 scénarios et 60 questions en demande 15 par scénario, soit 90 pour les 6.
 
 ## 8. Exigences non fonctionnelles
 

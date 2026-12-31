@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Topic, TopicDetail } from './api'
 import { outOf, useLoad } from './hooks'
 import { CertSwitch } from './cert'
+import { bySubject } from './certs'
 import { Icon } from './Icon'
 import { MarkedSession, MarkTopic } from './Marked'
 import { Retry } from './Retry'
@@ -25,6 +26,8 @@ export const nextInList = (id: string): string | undefined => {
 
 export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
+const finder = () => (bySubject() ? t('Chercher un sujet', 'Search for a topic') : t('Chercher un service', 'Search for a service'))
+
 /** Choix entre les deux façons de s'entraîner. */
 export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
   return (
@@ -32,7 +35,7 @@ export function TrainingHead({ by }: { by: 'topics' | 'domains' }) {
       <CertSwitch />
       <h1>Questions</h1>
       <nav className="segments" aria-label={t('Classer les questions', 'Sort the questions')}>
-        <a data-nav="swap" href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{t('Par service', 'By service')}</a>
+        <a data-nav="swap" href="#/sujets" aria-current={by === 'topics' ? 'page' : undefined}>{bySubject() ? t('Par sujet', 'By topic') : t('Par service', 'By service')}</a>
         <a data-nav="swap" href="#/domaines" aria-current={by === 'domains' ? 'page' : undefined}>{t('Par domaine', 'By domain')}</a>
       </nav>
       <LinkRow alone to="session" title={t('Session mélangée', 'Mixed session')} note={t('10 questions de tous les sujets', '10 questions from every topic')} />
@@ -57,9 +60,9 @@ export function Topics() {
       <TrainingHead by="topics" />
       <label className="search">
         <Icon name="search" />
-        <input type="search" value={search} onChange={(e) => { lastSearch = e.target.value; setSearch(e.target.value) }} placeholder={t('Chercher un service', 'Search for a service')} aria-label={t('Chercher un service', 'Search for a service')} />
+        <input type="search" value={search} onChange={(e) => { lastSearch = e.target.value; setSearch(e.target.value) }} placeholder={finder()} aria-label={finder()} />
       </label>
-      {data && !found.length && <p className="lead" role="status">{t('Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».', 'No service found. Try another word, such as “Kafka” or “encryption”.')}</p>}
+      {data && !found.length && <p className="lead" role="status">{bySubject() ? t('Aucun sujet trouvé. Essaie un autre mot, comme « hook » ou « contexte ».', 'No topic found. Try another word, such as “hook” or “context”.') : t('Aucun service trouvé. Essaie un autre mot, comme « Kafka » ou « chiffrement ».', 'No service found. Try another word, such as “Kafka” or “encryption”.')}</p>}
       {marked.length > 0 && (
         <section>
           <h2>{t('À retravailler', 'To work on')}</h2>
@@ -124,7 +127,7 @@ export function TopicPage({ id, go }: { id: string; go: (to: string) => void }) 
   }
   return (
     <main className="page">
-      <TopicHead topic={data} back={{ to: 'sujets', label: t('Tous les services', 'All services') }}>
+      <TopicHead topic={data} back={{ to: 'sujets', label: bySubject() ? t('Tous les sujets', 'All topics') : t('Tous les services', 'All services') }}>
         <a className="flag" href={`#/faq/${id}`}><Icon name="book" />{t('Lire la FAQ', 'Read the FAQ')}</a>
       </TopicHead>
       <button className="primary" onClick={() => go(`session/sujet/${id}`)}>{t(`Session de ${size} questions`, `${size}-question session`)}<Icon name="arrow" /></button>

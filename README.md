@@ -16,7 +16,7 @@ L'application s'appelait Éclaircie : le paquet Rust et les clés gardées dans 
 - FAQ : chaque service en quatre temps (comprendre, choisir, assembler, retenir), avec recherche dans tout le contenu
 - Correction en trois temps : les mots qui décident, l'idée à retenir, la variante « Et si… »
 - En français ou en anglais, au choix (connexion ou profil) ; les énoncés restent en anglais, comme à l'examen
-- 828 questions originales : 528 pour AWS (225 réservées à l'examen), 300 pour Google Cloud (180 réservées), sans lien avec AWS ni Google
+- 858 questions originales : 528 pour AWS (225 réservées à l'examen), 300 pour Google Cloud (180 réservées), 30 pour Claude, sans lien avec AWS, Google ni Anthropic
 
 ## Organisation
 
@@ -51,8 +51,7 @@ Les règles de travail avec Claude Code sont dans `CLAUDE.md`.
 ## Corriger ou ajouter une question
 
 Chaque certification a son dossier, avec les mêmes fichiers : `questions/sap/` pour AWS, `questions/pca/` pour Google Cloud.
-`questions/cca/` prépare la certification Claude : seulement des FAQ, visibles dans l'application, sans questions ni examen.
-Ses premières questions attendent dans `preparation.json`, que l'application ne charge pas.
+`questions/cca/` prépare la certification Claude : des FAQ et 30 questions d'entraînement, sans examen blanc.
 
 | Fichier | Contenu |
 |---|---|
@@ -61,8 +60,8 @@ Ses premières questions attendent dans `preparation.json`, que l'application ne
 | `faq.json` | La FAQ de chaque sujet |
 | `en.json` | La traduction anglaise de chaque texte français, mot pour mot |
 
-Deux fichiers sont propres à un examen : `sap/coverage.json` (les compétences du guide AWS) et `pca/cases.json` (les études de
-cas de Google). À la racine, `verifications.json` garde les notes de certitude.
+Deux fichiers n'existent pas partout : `coverage.json` (les compétences du guide, pour AWS et Claude) et `cases.json` (les études de
+cas de Google, les scénarios de Claude). À la racine, `verifications.json` garde les notes de certitude.
 
 Après une modification, lancer `cargo test` (format, répartition, longueur des réponses, traductions), pousser sur `main`, puis
 déployer avec `vercel deploy --prod`. Un texte ajouté ou changé a toujours sa ligne dans `en.json`. Une traduction commune aux deux

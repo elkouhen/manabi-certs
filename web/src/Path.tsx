@@ -1,6 +1,7 @@
 import { recordLearning, type LearningPath, type Step, type TopicDetail } from './api'
 import { FaqList } from './Faq'
 import { daysUntil, outOf, plural, useLoad } from './hooks'
+import { sheet } from './certs'
 import { Icon } from './Icon'
 import { STAGES } from './Next'
 import { Retry } from './Retry'
@@ -37,9 +38,9 @@ export function Path() {
       <section className="tile next-step">
         <div>
           <h2 className="soft">{!next ? t('Parcours terminé', 'Path complete') : next.state === 'review' ? t('Étape à revoir', 'Step to review') : t('Prochaine étape', 'Next step')}</h2>
-          <p className="tile-title">{next ? next.name : t('Passe un examen blanc', 'Take a practice exam')}</p>
+          <p className="tile-title">{next ? next.name : sheet().noExam ? t('Continue avec une session mélangée', 'Continue with a mixed session') : t('Passe un examen blanc', 'Take a practice exam')}</p>
         </div>
-        {next ? <Stages step={next} /> : <a className="primary" href="#/examen">{t('Voir les examens', 'See the exams')}<Icon name="arrow" /></a>}
+        {next ? <Stages step={next} /> : sheet().noExam ? <a className="primary" href="#/session">{t('Session mélangée', 'Mixed session')}<Icon name="arrow" /></a> : <a className="primary" href="#/examen">{t('Voir les examens', 'See the exams')}<Icon name="arrow" /></a>}
       </section>
       <div className="chapters">{data.chapters.map((c, i) => (
         <section key={c.name}>
@@ -56,10 +57,10 @@ export function Path() {
           </ul>
         </section>
       ))}</div>
-      <section>
+      {!sheet().noExam && <section>
         <h2>{data.chapters.length + 1}. {t('Examen blanc', 'Practice exam')}</h2>
         <LinkRow alone to="examen" title={t('Te mettre en conditions', 'Get into exam conditions')} note={t('À la fin, ou plus tôt pour te situer', 'At the end, or earlier to see where you stand')} />
-      </section>
+      </section>}
       <p className="hint">{t("Une étape est validée quand trois questions sur quatre sont réussies. Tu peux les faire dans l'ordre que tu veux.", 'A step is passed when three questions out of four are right. You can take them in any order.')}</p>
     </main>
   )

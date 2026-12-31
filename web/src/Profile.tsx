@@ -28,7 +28,7 @@ export function Profile({ email, admin }: { email: string; admin: boolean }) {
       <p className="lead">{email}</p>
       {admin && <LinkRow alone to="admin" title="Administration" note={t('Utilisateurs et signalements', 'Users and reports')} />}
       <LinkRow alone to="apropos" title={t("À propos de Manabi", 'About Manabi')} note={t('Le nom, la méthode, le contenu et les données', 'The name, the method, the content and the data')} />
-      {data && !sheet().faqOnly && (
+      {data && !sheet().noExam && (
         <form key={data.exam_date ?? ''} onSubmit={(e) => { e.preventDefault(); save(String(new FormData(e.currentTarget).get('date'))) }}>
           <label className="field">{t('Date de ton examen', 'Date of your exam')}{` ${sheet().name}`}
             <input type="date" name="date" min={localDay()} defaultValue={data.exam_date ?? ''} required />

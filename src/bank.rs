@@ -36,7 +36,7 @@ pub struct Question {
     pub case: Option<String>,
 }
 
-/// Étude de cas de Google, résumée en anglais comme les énoncés.
+/// Étude de cas de Google ou scénario de l'examen Claude, résumé en anglais comme les énoncés.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Case {
     pub id: String,
@@ -49,7 +49,12 @@ pub struct Case {
 }
 
 pub static CASES: LazyLock<Vec<Case>> =
-    LazyLock::new(|| serde_json::from_str(include_str!("../questions/pca/cases.json")).expect("études de cas JSON valides"));
+    LazyLock::new(|| {
+        [include_str!("../questions/pca/cases.json"), include_str!("../questions/cca/cases.json")]
+            .iter()
+            .flat_map(|raw| serde_json::from_str::<Vec<Case>>(raw).expect("études de cas JSON valides"))
+            .collect()
+    });
 
 impl Question {
     pub fn case(&self) -> Option<&'static Case> {
@@ -409,8 +414,7 @@ mod tests {
         for t in TOPICS.iter() {
             assert!(names.insert(&t.id), "sujet en double : {}", t.id);
             assert!(!t.name.is_empty() && !t.group.is_empty(), "{}", t.id);
-            // La certification Claude n'a que des FAQ.
-            assert!(t.questions.len() >= 2 || t.cert() == Cert::Cca, "{} : trop peu de questions", t.id);
+            assert!(t.questions.len() >= 2, "{} : trop peu de questions", t.id);
             let unique: HashSet<_> = t.questions.iter().collect();
             assert_eq!(unique.len(), t.questions.len(), "{} : doublon", t.id);
             for id in &t.questions {
@@ -573,12 +577,14 @@ mod tests {
     fn every_case_study_has_questions() {
         for q in BANK.iter().filter(|q| q.case.is_some()) {
             let case = q.case().unwrap_or_else(|| panic!("{} : étude de cas inconnue", q.id));
-            assert!(q.stem.contains(case.name.split(' ').next().unwrap()), "{} : l'énoncé ne nomme pas l'entreprise", q.id);
+            // Un scénario de Claude décrit une situation, sans entreprise.
+            assert!(q.cert() == Cert::Cca || q.stem.contains(case.name.split(' ').next().unwrap()), "{} : l'énoncé ne nomme pas l'entreprise", q.id);
         }
         for case in CASES.iter() {
-            assert!(case.doc.starts_with("https://services.google.com/fh/files/misc/"), "{}", case.id);
-            let count = BANK.iter().filter(|q| q.case.as_ref() == Some(&case.id)).count();
-            assert!(count >= 3, "{} : {count} questions", case.id);
+            let of: Vec<_> = BANK.iter().filter(|q| q.case.as_ref() == Some(&case.id)).collect();
+            assert!(of.len() >= 3, "{} : {} questions", case.id, of.len());
+            assert!(of.iter().all(|q| q.cert() == of[0].cert()), "{} : deux certifications", case.id);
+            assert!(case.doc.starts_with("https://services.google.com/fh/files/misc/") || of[0].cert().official(&case.doc), "{}", case.id);
         }
     }
 

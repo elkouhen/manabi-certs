@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
-import { active } from './certs'
+import { active, sheet } from './certs'
 
 // La navigation d'une application mobile, au-dessus de l'historique du navigateur :
 // - revenir rend la page là où on l'avait laissée ;
@@ -25,7 +25,7 @@ const activity = (to: string) => /^(session|cartes|examen\/)/.test(to)
 /** L'onglet d'une page. L'accueil est la chaîne vide. */
 export function tabOf(to: string) {
   const page = to.split('/')[0]!
-  return page === 'domaines' ? 'sujets' : page === 'programme' ? 'examen' : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page
+  return page === 'domaines' ? 'sujets' : page === 'programme' ? (sheet().noExam ? '' : 'examen') : page === 'parcours' ? '' : page === 'admin' || page === 'apropos' ? 'profil' : page
 }
 
 let route = read()

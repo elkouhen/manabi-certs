@@ -26,9 +26,9 @@ const state = existsSync(stateFile) ? read(stateFile) : {}
 const en = content('en')
 const questions = content('questions')
 const faq = entries(content('faq'), en)
-const cases = read(root, 'questions/pca/cases.json')
+const cases = ['pca', 'cca'].flatMap((cert) => read(root, `questions/${cert}/cases.json`))
 /** Les textes piégés : un fichier par certification. */
-// La certification Claude n'en a pas encore : elle n'a que des fiches, jamais relues.
+// La certification Claude n'en a pas encore.
 const trials = Object.fromEntries(CERTS.filter((cert) => existsSync(join(root, `agent/essai-${cert}.json`))).map((cert) => [cert, read(root, `agent/essai-${cert}.json`)]))
 const right = (q) => q.options.filter((o) => o.ok).map((o) => o.id)
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))

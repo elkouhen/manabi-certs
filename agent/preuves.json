@@ -83201,5 +83201,704 @@
    "url": "https://docs.cloud.google.com/run/docs/container-contract",
    "quote": "For Cloud Run services, your instances must listen for requests within 4 minutes after being started and all containers within the instance need to be healthy."
   }
+ ],
+ "cca-d1-01": [
+  {
+   "claim": "Fin de la boucle agentique",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+   "quote": "In practice, this reads as: while stop_reason == \"tool_use\", run the tools and continue the conversation."
+  },
+  {
+   "claim": "Fin de la boucle agentique",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+   "quote": "Claude responds with stop_reason: \"tool_use\" and one or more tool_use blocks."
+  },
+  {
+   "claim": "Fin de la boucle agentique",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+   "quote": "If Claude’s response is cut off because it hit the max_tokens limit, and the truncated response contains an incomplete tool use block, you’ll need to retry the request with a higher max_tokens value to get the full tool use."
+  },
+  {
+   "claim": "Fin de la boucle agentique",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Avoiding anti-patterns such as parsing natural language signals to determine loop termination"
+  }
+ ],
+ "cca-d1-02": [
+  {
+   "claim": "Choisir les sous-agents utiles",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "quote": "These explicit guidelines help the lead agent allocate resources efficiently and prevent overinvestment in simple queries, which was a common failure mode in our early versions."
+  },
+  {
+   "claim": "Choisir les sous-agents utiles",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Designing coordinator agents that analyze query requirements and dynamically select which subagents to invoke rather than always routing through the full pipeline"
+  },
+  {
+   "claim": "Choisir les sous-agents utiles",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "re-delegates to search and analysis subagents with targeted queries, and re-invokes synthesis until coverage is sufficient"
+  }
+ ],
+ "cca-d1-03": [
+  {
+   "claim": "Contexte donné à un sous-agent",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "Each subagent starts with a fresh, isolated context window."
+  },
+  {
+   "claim": "Contexte donné à un sous-agent",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "It doesn’t see your conversation history, the skills you’ve already invoked, or the files Claude has already read."
+  },
+  {
+   "claim": "Contexte donné à un sous-agent",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+   "quote": "For any other subagent, include any file paths, error messages, or decisions it needs in the Agent tool’s prompt string."
+  },
+  {
+   "claim": "Contexte donné à un sous-agent",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Including complete findings from prior agents directly in the subagent's prompt"
+  },
+  {
+   "claim": "Contexte donné à un sous-agent",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "tool calls in a single coordinator response rather than across separate turns"
+  }
+ ],
+ "cca-d1-04": [
+  {
+   "claim": "Transfert à un conseiller",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Compiling structured handoff summaries (customer ID, root cause, refund amount, recommended action) when escalating to human agents who lack access to the conversation transcript"
+  },
+  {
+   "claim": "Transfert à un conseiller",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Implementing programmatic prerequisites that block downstream tool calls until prerequisite steps have completed"
+  }
+ ],
+ "cca-d1-05": [
+  {
+   "claim": "Uniformiser les résultats des outils",
+   "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+   "quote": "To replace the tool’s output before Claude sees it, set updatedToolOutput, which works for built-in and MCP tools in both SDKs."
+  },
+  {
+   "claim": "Uniformiser les résultats des outils",
+   "url": "https://code.claude.com/docs/en/hooks",
+   "quote": "To prevent or modify a tool call before it runs, use a PreToolUse hook instead.If your replacement value doesn’t match a built-in tool’s output shape, Claude can get what the tool returned instead of your replacement."
+  },
+  {
+   "claim": "Uniformiser les résultats des outils",
+   "url": "https://code.claude.com/docs/en/hooks-guide",
+   "quote": "Claude Code runs them at specific points in its lifecycle, which gives you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them."
+  },
+  {
+   "claim": "Uniformiser les résultats des outils",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Implementing PostToolUse hooks to normalize heterogeneous data formats"
+  }
+ ],
+ "cca-d1-06": [
+  {
+   "claim": "Découpage qui s'adapte",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "quote": "When to use this workflow: This workflow is well-suited for complex tasks where you can’t predict the subtasks needed (in coding, for example, the number of files that need to be changed and the nature of the change in each file likely depend on the task)."
+  },
+  {
+   "claim": "Découpage qui s'adapte",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "quote": "When more complexity is warranted, workflows offer predictability and consistency for well-defined tasks, whereas agents are the better option when flexibility and model-driven decision-making are needed at scale."
+  },
+  {
+   "claim": "Découpage qui s'adapte",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "first mapping structure, identifying high-impact areas, then creating a prioritized plan that adapts as dependencies are discovered"
+  }
+ ],
+ "cca-d1-07": [
+  {
+   "claim": "Dupliquer une session",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+   "quote": "Forking creates a new session that starts with a copy of the original’s history but diverges from that point."
+  },
+  {
+   "claim": "Dupliquer une session",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+   "quote": "The fork gets its own session ID; the original’s ID and history stay unchanged."
+  },
+  {
+   "claim": "Dupliquer une session",
+   "url": "https://code.claude.com/docs/en/sessions",
+   "quote": "If you resume the same session in two terminals or two claude -p runs at the same time, both write to one transcript."
+  },
+  {
+   "claim": "Dupliquer une session",
+   "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+   "quote": "Forking branches the conversation history, not the filesystem."
+  },
+  {
+   "claim": "Dupliquer une session",
+   "url": "https://code.claude.com/docs/en/common-workflows",
+   "quote": "Run parallel sessions with worktrees so concurrent edits don’t collide"
+  }
+ ],
+ "cca-d2-01": [
+  {
+   "claim": "Mot-clé trompeur dans le prompt système",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "quote": "When tools overlap in function or have a vague purpose, agents can get confused about which ones to use."
+  },
+  {
+   "claim": "Mot-clé trompeur dans le prompt système",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "keyword-sensitive instructions can create unintended tool associations"
+  },
+  {
+   "claim": "Mot-clé trompeur dans le prompt système",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Reviewing system prompts for keyword-sensitive instructions that might override well-written tool descriptions"
+  },
+  {
+   "claim": "Mot-clé trompeur dans le prompt système",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Renaming tools and updating descriptions to eliminate functional overlap"
+  }
+ ],
+ "cca-d2-02": [
+  {
+   "claim": "Erreurs d'outil utiles",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "quote": "Tool Execution Errors contain actionable feedback that language models can use to self-correct and retry with adjusted parameters."
+  },
+  {
+   "claim": "Erreurs d'outil utiles",
+   "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+   "quote": "isError (optional): set to true to signal a tool failure so Claude can react to it."
+  },
+  {
+   "claim": "Erreurs d'outil utiles",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Returning structured error metadata including errorCategory (transient/validation/permission), isRetryable boolean, and human-readable descriptions"
+  },
+  {
+   "claim": "Erreurs d'outil utiles",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "valid empty results (representing successful queries with no matches)"
+  }
+ ],
+ "cca-d2-03": [
+  {
+   "claim": "Outil limité au rôle",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "quote": "any: Claude must call one of the tools, and it picks which."
+  },
+  {
+   "claim": "Outil limité au rôle",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "quote": "tool: Claude must call the tool that you name."
+  },
+  {
+   "claim": "Outil limité au rôle",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "quote": "Use an alternative to forced tool use on the following models, which return a 400 error for both types regardless of thinking settings:"
+  },
+  {
+   "claim": "Outil limité au rôle",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "By delegating these to a subagent, the verbose output stays in the subagent’s context while only the relevant summary returns to your main conversation."
+  },
+  {
+   "claim": "Outil limité au rôle",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "replacing fetch_url with load_document that validates document URLs"
+  }
+ ],
+ "cca-d2-04": [
+  {
+   "claim": "Serveur MCP partagé sans secret",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "quote": "Project-scoped servers enable team collaboration by storing configurations in a .mcp.json file at your project’s root directory."
+  },
+  {
+   "claim": "Serveur MCP partagé sans secret",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "quote": "Claude Code supports environment variable expansion in .mcp.json files, allowing teams to share configurations while maintaining flexibility for machine-specific paths and sensitive values like API keys."
+  },
+  {
+   "claim": "Serveur MCP partagé sans secret",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "quote": "${VAR}: expands to the value of environment variable VAR"
+  },
+  {
+   "claim": "Serveur MCP partagé sans secret",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Claude treats CLAUDE.md files as context, not enforced configuration, so how you write instructions affects how reliably Claude follows them."
+  },
+  {
+   "claim": "Serveur MCP partagé sans secret",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Configuring personal/experimental MCP servers in user-scoped ~/.claude.json"
+  }
+ ],
+ "cca-d2-05": [
+  {
+   "claim": "Trouver tous les appels d'une fonction",
+   "url": "https://code.claude.com/docs/en/tools-reference",
+   "quote": "The Glob tool finds files by name pattern."
+  },
+  {
+   "claim": "Trouver tous les appels d'une fonction",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "quote": "Rather than pre-processing all relevant data up front, agents built with the “just in time” approach maintain lightweight identifiers (file paths, stored queries, web links, etc.) and use these references to dynamically load data into context at runtime using tools."
+  },
+  {
+   "claim": "Trouver tous les appels d'une fonction",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Tracing function usage across wrapper modules by first identifying all exported names, then searching for each name across the codebase"
+  },
+  {
+   "claim": "Trouver tous les appels d'une fonction",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Selecting Glob for finding files matching naming patterns"
+  }
+ ],
+ "cca-d3-01": [
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://code.claude.com/docs/en/permissions",
+   "quote": "Permission rules are enforced by Claude Code, not by the model."
+  },
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Claude treats CLAUDE.md files as context, not enforced configuration, so how you write instructions affects how reliably Claude follows them."
+  },
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://code.claude.com/docs/en/settings",
+   "quote": "Commit .claude/settings.json so everyone who clones the repository gets the same permissions, hooks, and plugin settings."
+  },
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://code.claude.com/docs/en/hooks-guide",
+   "quote": "Claude Code runs them at specific points in its lifecycle, which gives you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them."
+  },
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://code.claude.com/docs/en/permissions",
+   "quote": "Edit rules apply to all built-in tools that edit files."
+  },
+  {
+   "claim": "Interdiction appliquée, pas conseillée",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "whether a requirement is a preference, a prohibition, or an action that must run every time"
+  }
+ ],
+ "cca-d3-02": [
+  {
+   "claim": "Skill bavard, contexte protégé",
+   "url": "https://code.claude.com/docs/en/skills",
+   "quote": "The example below adds context: fork, which runs the skill in its own subagent context; see Run skills in a subagent."
+  },
+  {
+   "claim": "Skill bavard, contexte protégé",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "By delegating these to a subagent, the verbose output stays in the subagent’s context while only the relevant summary returns to your main conversation."
+  },
+  {
+   "claim": "Skill bavard, contexte protégé",
+   "url": "https://code.claude.com/docs/en/skills",
+   "quote": "Add disable-model-invocation: true to prevent Claude from triggering it automatically."
+  },
+  {
+   "claim": "Skill bavard, contexte protégé",
+   "url": "https://code.claude.com/docs/en/features-overview",
+   "quote": "CLAUDE.md holds always-on rules; skills hold reference material loaded on demand"
+  },
+  {
+   "claim": "Skill bavard, contexte protégé",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Using context: fork to isolate skills that produce verbose output"
+  }
+ ],
+ "cca-d3-03": [
+  {
+   "claim": "Règles chargées selon le fichier",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Rules can also be scoped to specific file paths, so they only load into context when Claude works with matching files, reducing noise and saving context space."
+  },
+  {
+   "claim": "Règles chargées selon le fichier",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Rules can be scoped to specific files using YAML frontmatter with the paths field."
+  },
+  {
+   "claim": "Règles chargées selon le fichier",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Files in subdirectories load on demand."
+  },
+  {
+   "claim": "Règles chargées selon le fichier",
+   "url": "https://code.claude.com/docs/en/memory",
+   "quote": "Imports help you organize a long file but don’t reduce its context cost, because imported files load together with the CLAUDE.md that imports them."
+  },
+  {
+   "claim": "Règles chargées selon le fichier",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Choosing path-specific rules over subdirectory CLAUDE.md files when conventions must apply to files spread across the codebase"
+  }
+ ],
+ "cca-d3-04": [
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "quote": "Plan mode tells Claude to research and propose changes before starting the work."
+  },
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "quote": "Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing."
+  },
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "To force one model onto every subagent, Explore included, see Run every subagent on one model.Claude delegates to Explore when it needs to search or understand a codebase without making changes."
+  },
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "quote": "Interview me until you could write the spec, then write it to SPEC.md."
+  },
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Selecting direct execution for well-understood changes with clear scope"
+  },
+  {
+   "claim": "Exécution directe ou mode plan",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Combining plan mode for investigation with direct execution for implementation"
+  }
+ ],
+ "cca-d3-05": [
+  {
+   "claim": "Montrer le résultat attendu",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "quote": "A few well-crafted examples (known as few-shot or multishot prompting) improve accuracy and consistency."
+  },
+  {
+   "claim": "Montrer le résultat attendu",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "quote": "Examples are one of the most reliable ways to steer Claude’s output format, tone, and structure."
+  },
+  {
+   "claim": "Montrer le résultat attendu",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "quote": "Interview me until you could write the spec, then write it to SPEC.md."
+  },
+  {
+   "claim": "Montrer le résultat attendu",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Providing 2-3 concrete input/output examples to clarify transformation requirements when natural language descriptions produce inconsistent results"
+  },
+  {
+   "claim": "Montrer le résultat attendu",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Using the interview pattern to surface design considerations"
+  }
+ ],
+ "cca-d3-06": [
+  {
+   "claim": "Résultats lisibles par un script",
+   "url": "https://code.claude.com/docs/en/headless",
+   "quote": "The response includes metadata about the request (session ID, usage, etc.) with the structured output in the structured_output field."
+  },
+  {
+   "claim": "Résultats lisibles par un script",
+   "url": "https://code.claude.com/docs/en/headless",
+   "quote": "Before your script uses structured_output, check that the field is present."
+  },
+  {
+   "claim": "Résultats lisibles par un script",
+   "url": "https://code.claude.com/docs/en/headless",
+   "quote": "With --output-format json, the response payload includes total_cost_usd and a per-model cost breakdown, so scripted callers can track spend without consulting the usage dashboard."
+  },
+  {
+   "claim": "Résultats lisibles par un script",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Using --output-format json with --json-schema to produce machine-parseable structured findings for automated posting as inline PR comments"
+  },
+  {
+   "claim": "Résultats lisibles par un script",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Including prior review findings in context when re-running reviews after new commits"
+  }
+ ],
+ "cca-d4-01": [
+  {
+   "claim": "Réduire les fausses alertes",
+   "url": "https://code.claude.com/docs/en/code-review-customize",
+   "quote": "State which classes of finding are Important and which are Nit at most."
+  },
+  {
+   "claim": "Réduire les fausses alertes",
+   "url": "https://code.claude.com/docs/en/code-review-customize",
+   "quote": "Use it to say what your team wants flagged, at what severity, and what to skip."
+  },
+  {
+   "claim": "Réduire les fausses alertes",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "fail to improve precision compared to specific categorical criteria"
+  },
+  {
+   "claim": "Réduire les fausses alertes",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Temporarily disabling high false-positive categories to restore developer trust while improving prompts for those categories"
+  },
+  {
+   "claim": "Réduire les fausses alertes",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Defining explicit severity criteria with concrete code examples for each severity level to achieve consistent classification"
+  }
+ ],
+ "cca-d4-02": [
+  {
+   "claim": "Exemples pour des documents variés",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "quote": "A few well-crafted examples (known as few-shot or multishot prompting) improve accuracy and consistency."
+  },
+  {
+   "claim": "Exemples pour des documents variés",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "quote": "Diverse: Cover edge cases and vary enough that Claude doesn’t pick up unintended patterns."
+  },
+  {
+   "claim": "Exemples pour des documents variés",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+   "quote": "Keep the property required, and allow null if your input might lack a value for it."
+  },
+  {
+   "claim": "Exemples pour des documents variés",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+   "quote": "Otherwise, Claude might make up a value."
+  },
+  {
+   "claim": "Exemples pour des documents variés",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Adding few-shot examples showing correct extraction from documents with varied formats to address empty/null extraction of required fields"
+  }
+ ],
+ "cca-d4-03": [
+  {
+   "claim": "Champ absent du document",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+   "quote": "Keep the property required, and allow null if your input might lack a value for it."
+  },
+  {
+   "claim": "Champ absent du document",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+   "quote": "Otherwise, Claude might make up a value."
+  },
+  {
+   "claim": "Champ absent du document",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "quote": "any: Claude must call one of the tools, and it picks which."
+  },
+  {
+   "claim": "Champ absent du document",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "preventing the model from fabricating values to satisfy required fields"
+  },
+  {
+   "claim": "Champ absent du document",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Adding enum values like \"unclear\" for ambiguous cases and \"other\" + detail fields for extensible categorization"
+  }
+ ],
+ "cca-d4-04": [
+  {
+   "claim": "Valider, puis corriger",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+   "quote": "Setting strict: true on a tool definition makes Claude’s tool inputs follow your JSON Schema."
+  },
+  {
+   "claim": "Valider, puis corriger",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "strict JSON schemas via tool use eliminate syntax errors but do not prevent semantic errors"
+  },
+  {
+   "claim": "Valider, puis corriger",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Implementing follow-up requests that include the original document, the failed extraction, and specific validation errors for model self-correction"
+  },
+  {
+   "claim": "Valider, puis corriger",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "retries are ineffective when the required information is simply absent from the source document"
+  }
+ ],
+ "cca-d4-05": [
+  {
+   "claim": "Fréquence d'envoi des lots",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+   "quote": "Batches might take up to 24 hours for processing, but many complete sooner."
+  },
+  {
+   "claim": "Fréquence d'envoi des lots",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+   "quote": "Batches expire if processing does not complete within 24 hours."
+  },
+  {
+   "claim": "Fréquence d'envoi des lots",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Calculating batch submission frequency based on SLA constraints"
+  },
+  {
+   "claim": "Fréquence d'envoi des lots",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "synchronous API for blocking pre-merge checks, batch API for overnight/weekly analysis"
+  },
+  {
+   "claim": "12 + 24 = 36, 8 + 24 = 32, 24 + 24 = 48",
+   "calcul": "12 + 24 = 36, 8 + 24 = 32, 24 + 24 = 48"
+  }
+ ],
+ "cca-d4-06": [
+  {
+   "claim": "Relecture par une autre instance",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "quote": "By someone who didn’t write the code: in the terminal, /code-review reviews the diff in a fresh subagent that hasn’t seen your conversation."
+  },
+  {
+   "claim": "Relecture par une autre instance",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Independent review instances (without prior reasoning context) are more effective at catching subtle issues than self-review instructions or extended thinking"
+  },
+  {
+   "claim": "Relecture par une autre instance",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Splitting large multi-file reviews into focused per-file passes for local issues plus separate integration passes for cross-file data flow analysis"
+  }
+ ],
+ "cca-d5-01": [
+  {
+   "claim": "Garder les faits exacts",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+   "quote": "By default, the Messages API is stateless, so you send the full conversation history with each request."
+  },
+  {
+   "claim": "Garder les faits exacts",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works",
+   "quote": "The summary keeps your requests and key code snippets, but detailed instructions from early in the conversation may be lost."
+  },
+  {
+   "claim": "Garder les faits exacts",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Extracting transactional facts (amounts, dates, order numbers, statuses) into a persistent \"case facts\" block included in each prompt, outside summarized history"
+  },
+  {
+   "claim": "Garder les faits exacts",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Trimming verbose tool outputs to only relevant fields before they accumulate in context"
+  }
+ ],
+ "cca-d5-02": [
+  {
+   "claim": "Plusieurs clients trouvés",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Instructing the agent to ask for additional identifiers when tool results return multiple matches, rather than selecting based on heuristics"
+  },
+  {
+   "claim": "Plusieurs clients trouvés",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Honoring explicit customer requests for human agents immediately without first attempting investigation"
+  }
+ ],
+ "cca-d5-03": [
+  {
+   "claim": "Une source indisponible",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Structuring synthesis output with coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources"
+  },
+  {
+   "claim": "Une source indisponible",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "or terminating entire workflows on single failures are both anti-patterns"
+  },
+  {
+   "claim": "Une source indisponible",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "valid empty results (successful queries with no matches)"
+  }
+ ],
+ "cca-d5-04": [
+  {
+   "claim": "Bloc-notes pour une longue exploration",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "quote": "Like Claude Code creating a to-do list, or your custom agent maintaining a NOTES.md file, this simple pattern allows the agent to track progress across complex tasks, maintaining critical context and dependencies that would otherwise be lost across dozens of tool calls."
+  },
+  {
+   "claim": "Bloc-notes pour une longue exploration",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+   "quote": "As token count grows, accuracy and recall degrade, a phenomenon known as context rot."
+  },
+  {
+   "claim": "Bloc-notes pour une longue exploration",
+   "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+   "quote": "The key insight here was finding a way for agents to quickly understand the state of work when starting with a fresh context window, which is accomplished with the claude-progress.txt file alongside the git history."
+  },
+  {
+   "claim": "Bloc-notes pour une longue exploration",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "quote": "Use one when a side task would flood your main conversation with search results, logs, or file contents you won’t reference again: the subagent does that work in its own context and returns only the summary."
+  },
+  {
+   "claim": "Bloc-notes pour une longue exploration",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Having agents maintain scratchpad files recording key findings, referencing them for subsequent questions to counteract context degradation"
+  }
+ ],
+ "cca-d5-05": [
+  {
+   "claim": "Une moyenne qui cache des erreurs",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "quote": "LLM-as-judge graders should be closely calibrated with human experts to gain confidence that there is little divergence between the human grading and model grading."
+  },
+  {
+   "claim": "Une moyenne qui cache des erreurs",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "may mask poor performance on specific document types or fields"
+  },
+  {
+   "claim": "Une moyenne qui cache des erreurs",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Implementing stratified random sampling of high-confidence extractions for ongoing error rate measurement and novel pattern detection"
+  },
+  {
+   "claim": "Une moyenne qui cache des erreurs",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Having models output field-level confidence scores, then calibrating review thresholds using labeled validation sets"
+  }
+ ],
+ "cca-d5-06": [
+  {
+   "claim": "Deux sources qui se contredisent",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "annotating conflicts with source attribution rather than arbitrarily selecting one value"
+  },
+  {
+   "claim": "Deux sources qui se contredisent",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Requiring subagents to include publication or data collection dates in structured outputs to enable correct temporal interpretation"
+  },
+  {
+   "claim": "Deux sources qui se contredisent",
+   "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "quote": "Requiring subagents to output structured claim-source mappings"
+  }
  ]
 }

@@ -32,7 +32,7 @@ export function CertProvider({ access, children }: { access: Access | null; chil
   if (access && known === null) {
     setKnown(access.cert)
     // Une certification que la base ne connaît pas n'est choisie que sur cet appareil : elle y reste.
-    if (access.cert !== wanted && !CERTS[wanted].faqOnly) setWanted(access.cert)
+    if (access.cert !== wanted && !CERTS[wanted].noExam) setWanted(access.cert)
   }
   function choose(next: Cert) {
     try {
@@ -45,7 +45,7 @@ export function CertProvider({ access, children }: { access: Access | null; chil
     // Un compte qui finit de charger après ce choix ne doit pas l'annuler.
     setKnown(next)
     // Hors connexion, le choix reste sur cet appareil.
-    if (!CERTS[next].faqOnly) api('cert', 'PUT', { cert: next }).catch(() => {})
+    if (!CERTS[next].noExam) api('cert', 'PUT', { cert: next }).catch(() => {})
   }
   activate(wanted)
   return <Context value={{ cert: wanted, choose }}>{children}</Context>
@@ -95,10 +95,8 @@ function useProgress(cert: Cert) {
   return t(`${data.readiness} % de préparation`, `${data.readiness}% ready`) + (left > 0 ? t(`, examen dans ${plural(left, 'jour')}`, `, exam in ${plural(left, 'day')}`) : '')
 }
 
-const FAQ_ONLY = t('FAQ seulement, en préparation', 'FAQs only, in preparation')
-
 function CertList({ cert, pick }: { cert: Cert; pick: (next: Cert) => void }) {
-  return <Options cert={cert} pick={pick} notes={{ sap: useProgress('sap'), pca: useProgress('pca'), cca: FAQ_ONLY }} />
+  return <Options cert={cert} pick={pick} notes={{ sap: useProgress('sap'), pca: useProgress('pca'), cca: useProgress('cca') }} />
 }
 
 /** Premier lancement : l'élève dit ce qu'il prépare. Inutile s'il a déjà commencé l'autre certification. */
@@ -109,7 +107,7 @@ export function FirstChoice() {
   return (
     <section className="first-choice" aria-labelledby="first-choice">
       <h3 id="first-choice">{t('Quelle certification prépares-tu ?', 'Which certification are you preparing for?')}</h3>
-      <Options cert={cert} notes={{ sap: CERTS.sap.title, pca: CERTS.pca.title, cca: FAQ_ONLY }} pick={(next) => {
+      <Options cert={cert} notes={{ sap: CERTS.sap.title, pca: CERTS.pca.title, cca: CERTS.cca.title }} pick={(next) => {
         if (next === cert) return
         changed = true
         choose(next)

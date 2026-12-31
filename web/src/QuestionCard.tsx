@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Case, type Question, type TopicDetail } from './api'
-import { sheet } from './certs'
+import { bySubject, sheet } from './certs'
 import { useLoad } from './hooks'
 import { Check } from './Check'
 import { Icon } from './Icon'
@@ -111,7 +111,7 @@ function CaseStudy({ name, about, today, needs, doc }: Case) {
   return (
     <details className="faq case tile">
       <summary>
-        <span>{t(`Étude de cas : ${name}`, `Case study: ${name}`)}<span className="hint">{t("L'entreprise, ses systèmes, ses besoins", 'The company, its systems, its needs')}</span></span>
+        <span>{bySubject() ? t(`Scénario : ${name}`, `Scenario: ${name}`) : t(`Étude de cas : ${name}`, `Case study: ${name}`)}<span className="hint">{bySubject() ? t('Ce que tu construis, et ses besoins', 'What you are building, and its needs') : t("L'entreprise, ses systèmes, ses besoins", 'The company, its systems, its needs')}</span></span>
         <Icon name="plus" />
       </summary>
       <div lang="en">

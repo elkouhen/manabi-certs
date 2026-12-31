@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushAnswers, pendingCount, recordAnswer, savedSession, saveSession, type Question, type Today } from './api'
-import { domain, sheet } from './certs'
+import { bySubject, domain, sheet } from './certs'
 import { DomainName } from './Domain'
 import { DayTile } from './Day'
 import { plural, useLoad } from './hooks'
@@ -40,7 +40,7 @@ export function scopeOf(arg?: string, id?: string, rest: string[] = []): Scope {
 }
 
 const backLabel = (back: string) =>
-  back.startsWith('parcours') ? t('Revenir au parcours', 'Back to the path') : back === 'sujets' ? t('Revenir aux services', 'Back to the services') : back.startsWith('sujets') ? t('Revenir au sujet', 'Back to the topic') : back.startsWith('domaines') ? t('Revenir aux domaines', 'Back to the domains')
+  back.startsWith('parcours') ? t('Revenir au parcours', 'Back to the path') : back === 'sujets' ? (bySubject() ? t('Revenir aux sujets', 'Back to the topics') : t('Revenir aux services', 'Back to the services')) : back.startsWith('sujets') ? t('Revenir au sujet', 'Back to the topic') : back.startsWith('domaines') ? t('Revenir aux domaines', 'Back to the domains')
     : back.startsWith('examen') ? t("Revenir au résultat de l'examen", 'Back to the exam result') : t("Revenir à l'accueil", 'Back to home')
 
 type Props = { scope: Scope; user: string; go: (to: string) => void }

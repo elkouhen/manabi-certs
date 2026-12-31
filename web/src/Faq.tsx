@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
 import { Check } from './Check'
-import { sheet } from './certs'
+import { bySubject, sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
 import { Icon, type IconName } from './Icon'
@@ -20,7 +20,6 @@ type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { fa
 const tone = (i: number) => (i % 6) + 1
 
 /** Les FAQ d'AWS et de Google Cloud suivent des services, celles de Claude des sujets. */
-const bySubject = () => sheet().vendor === 'Anthropic'
 
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''

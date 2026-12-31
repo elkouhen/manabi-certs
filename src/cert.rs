@@ -1,5 +1,5 @@
 //! Les certifications préparées. Les identifiants disent à laquelle appartient un contenu :
-//! une question PCA commence par « p », un sujet PCA par « gcp- », un sujet Claude par « cca- ».
+//! une question PCA commence par « p », un sujet PCA par « gcp- », une question et un sujet Claude par « cca- ».
 use serde::{Deserialize, Serialize};
 use std::ops::RangeInclusive;
 
@@ -11,7 +11,7 @@ pub enum Cert {
     Sap,
     /// Google Cloud Professional Cloud Architect.
     Pca,
-    /// Claude Certified Architect – Foundations. Seulement des FAQ : ni question, ni examen, ni date.
+    /// Claude Certified Architect – Foundations. Des FAQ et des questions, mais ni examen blanc, ni date.
     Cca,
 }
 
@@ -60,7 +60,11 @@ impl Cert {
     }
 
     pub fn of_question(id: &str) -> Self {
-        if id.starts_with('p') { Self::Pca } else { Self::Sap }
+        match id {
+            _ if id.starts_with('p') => Self::Pca,
+            _ if id.starts_with("cca-") => Self::Cca,
+            _ => Self::Sap,
+        }
     }
 
     /// D'un sujet, ou d'une carte et d'une marque : leur identifiant commence par le sujet.
@@ -72,12 +76,12 @@ impl Cert {
         }
     }
 
-    /// Poids officiels des domaines, en dixièmes de pour cent. Aucun tant qu'il n'y a pas de questions.
+    /// Poids officiels des domaines, en dixièmes de pour cent.
     pub fn weights(self) -> &'static [u32] {
         match self {
             Self::Sap => &[250, 250, 150, 150, 200],
             Self::Pca => &[250, 175, 175, 150, 125, 125],
-            Self::Cca => &[],
+            Self::Cca => &[270, 180, 200, 200, 150],
         }
     }
 
@@ -85,7 +89,7 @@ impl Cert {
         1..=self.weights().len() as u8
     }
 
-    /// Questions par domaine de l'examen complet, selon les poids officiels.
+    /// Questions par domaine de l'examen complet, selon les poids officiels. Aucune pour Claude : pas encore d'examen blanc.
     pub fn exam_mix(self) -> &'static [usize] {
         match self {
             Self::Sap => &[19, 19, 11, 11, 15],
@@ -130,7 +134,7 @@ impl Cert {
     /// Filtres PostgREST sur les révisions et sur les cartes de cette certification.
     pub fn filters(self) -> (&'static str, &'static str) {
         match self {
-            Self::Sap => ("question_id=not.like.p*", "item_id=not.like.gcp-*&item_id=not.like.cca-*"),
+            Self::Sap => ("question_id=not.like.p*&question_id=not.like.cca-*", "item_id=not.like.gcp-*&item_id=not.like.cca-*"),
             Self::Pca => ("question_id=like.p*", "item_id=like.gcp-*"),
             Self::Cca => ("question_id=like.cca-*", "item_id=like.cca-*"),
         }
@@ -161,7 +165,6 @@ mod tests {
     #[test]
     fn weights_and_mixes_add_up() {
         for (cert, full, short) in [(Cert::Sap, 75, 25), (Cert::Pca, 60, 20)] {
-            assert_eq!(cert.weights().iter().sum::<u32>(), 1000);
             for (mix, size) in [(cert.exam_mix(), full), (cert.short_mix(), short), (cert.level_mix(), 2 * cert.weights().len())] {
                 assert_eq!((mix.len(), mix.iter().sum::<usize>()), (cert.weights().len(), size));
             }
@@ -170,6 +173,15 @@ mod tests {
                 assert!((*n as f64 - exact).abs() < 1.0, "{cert:?} : {n} pour {exact}");
             }
         }
+    }
+
+    #[test]
+    fn every_certification_has_its_weights_and_questions() {
+        for c in Cert::ALL {
+            assert_eq!(c.weights().iter().sum::<u32>(), 1000);
+            assert_eq!(c.level_mix().len(), c.weights().len());
+        }
+        assert_eq!(["d1-01", "e1-01", "p1-01", "pe1-01", "cca-d1-01"].map(Cert::of_question), [Cert::Sap, Cert::Sap, Cert::Pca, Cert::Pca, Cert::Cca]);
     }
 
     #[test]

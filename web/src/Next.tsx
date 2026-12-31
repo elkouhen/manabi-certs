@@ -1,4 +1,5 @@
 import type { Plan, Step } from './api'
+import { sheet } from './certs'
 import { plural, useLoad } from './hooks'
 import { Icon } from './Icon'
 import { t } from './lang'
@@ -16,6 +17,7 @@ export const about = (minutes: number) => `${t('environ', 'about')} ${Math.max(5
 export function nextMove(plan: Plan): { to: string; label: string; note: string } {
   if (plan.cards) return { to: 'cartes/jour', label: t(`Réviser ${plural(plan.cards, 'carte')}`, `Review ${plural(plan.cards, 'card')}`), note: about(plan.cards * CARD_MINUTES) }
   if (plan.questions) return { to: 'session/revision', label: `${t('Réviser', 'Review')} ${plural(plan.questions, 'question')}`, note: about(plan.questions * QUESTION_MINUTES) }
+  if (!plan.next && sheet().noExam) return { to: 'session', label: t('Session mélangée', 'Mixed session'), note: t('10 questions de tous les sujets', '10 questions from every topic') }
   if (!plan.next) return { to: 'examen', label: t('Passer un examen blanc', 'Take a practice exam'), note: '' }
   const stage = STAGES[plan.next.stage]
   return { to: stage.to(plan.next.id), label: stage.name, note: `${plan.next.name}, ${about(stage.minutes)}` }

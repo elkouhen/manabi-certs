@@ -3,6 +3,7 @@ import { recordLearning, type Card, type Today } from './api'
 import { DayTile } from './Day'
 import { useDrag } from './gestures'
 import { outOf, plural, useLoad } from './hooks'
+import { bySubject } from './certs'
 import { Icon } from './Icon'
 import { NextUp, UpToDate } from './Next'
 import { Retry } from './Retry'
@@ -10,6 +11,7 @@ import { t } from './lang'
 import { Head } from './ui'
 
 const ASK = { question: t('Réponds de tête', 'Answer in your head'), number: t('Quel chiffre ?', 'Which figure?'), architecture: t('Quels services, dans quel ordre ?', 'Which services, in what order?') }
+const ask = (kind: keyof typeof ASK) => (kind === 'architecture' && bySubject() ? t('Quels éléments, dans quel ordre ?', 'Which parts, in what order?') : ASK[kind])
 
 type Props = { topic?: string; go: (to: string) => void }
 
@@ -86,7 +88,7 @@ function Round({ cards, topic, go, again }: Props & { again: () => void; cards: 
           ? <div className={`card-back ${card.kind}`} ref={back} tabIndex={-1}>
               {card.kind === 'architecture' ? <div className="flow"><ol>{card.back.map((step, i) => <li key={i}>{step}</li>)}</ol></div> : <p>{card.back[0]}</p>}
             </div>
-          : <p className="soft">{ASK[card.kind]}</p>}
+          : <p className="soft">{ask(card.kind)}</p>}
         {shown && index === 0 && <p className="hint swipe">{t('Tu peux aussi faire glisser la carte : à droite si tu savais, à gauche sinon.', 'You can also swipe the card: right if you knew it, left if not.')}</p>}
       </article>
       <div className={`dock ${shown ? 'dock-pair' : ''}`}>

@@ -133,8 +133,8 @@ export function assemble(service, draft, passages) {
   return { faq, words, proofs, faults }
 }
 
-/** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- », une fiche Claude par « faq/cca- ». */
-export const certOf = (id) => (id.startsWith('faq/cca-') ? 'cca' : id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
+/** La certification d'un texte : une question PCA commence par « p », une fiche PCA par « faq/gcp- », un texte Claude par « cca- » ou « faq/cca- ». */
+export const certOf = (id) => (/^(faq\/)?cca-/.test(id) ? 'cca' : id.startsWith('p') || id.startsWith('faq/gcp-') ? 'pca' : 'sap')
 
 const COMMON = new Set('the a an of to in and or is are for with on that this it its your you by from as at be can not no only one do does then than when if each per have has use uses used using into which them they what how why aws amazon google cloud'.split(' '))
 const roots = (s) => [...new Set((s.toLowerCase().match(/[a-z0-9@.-]+/g) ?? []).map((w) => w.replace(/[.-]+$/, '').replace(/(ies|es|s|ed|ing)$/, '')).filter((w) => w.length > 1 && !COMMON.has(w)))]

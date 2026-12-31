@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { recordLearning, type Dashboard, type TopicDetail } from './api'
+import { bySubject } from './certs'
 import { Icon } from './Icon'
 import { plural } from './hooks'
 import { t } from './lang'
@@ -35,7 +36,7 @@ export function MarkedTile({ list }: { list: Dashboard['marked'] }) {
     <section className="tile glass marked">
       <h2>{t('À retravailler', 'To work on')}</h2>
       <ul>{list.slice(0, SHOWN).map((m) => <li key={m.id}><a href={`#/parcours/${m.id}`}>{m.name}<Icon name="arrow" /></a></li>)}</ul>
-      {list.length > SHOWN && <a className="link" href="#/sujets">{t(`Voir les ${list.length} services`, `See all ${plural(list.length, 'service')}`)}</a>}
+      {list.length > SHOWN && <a className="link" href="#/sujets">{bySubject() ? t(`Voir les ${list.length} sujets`, `See all ${plural(list.length, 'topic')}`) : t(`Voir les ${list.length} services`, `See all ${plural(list.length, 'service')}`)}</a>}
       <MarkedSession />
     </section>
   )

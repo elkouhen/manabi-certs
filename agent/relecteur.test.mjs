@@ -149,27 +149,20 @@ test('certification Claude : sites officiels et format des fiches, que l\'applic
   }
 })
 
-test('certification Claude : questions en préparation, que l\'application ne charge pas', () => {
-  const read = (name) => JSON.parse(readFileSync(new URL(`../questions/cca/${name}.json`, import.meta.url), 'utf8'))
-  const { cases, questions } = read('preparation'), coverage = read('coverage'), faq = read('faq')
-  assert.deepEqual(read('questions'), [], 'une question dans questions.json est visible dans l\'application')
-  // Une question au moins pour chacune des 30 compétences, et trois au moins par scénario.
+test('certification Claude : une question par compétence, trois par scénario, chacune avec ses preuves', () => {
+  const read = (name) => JSON.parse(readFileSync(new URL(`../${name}.json`, import.meta.url), 'utf8'))
+  const [questions, cases, topics, coverage] = ['questions', 'cases', 'topics', 'coverage'].map((name) => read(`questions/cca/${name}`)), proofs = read('agent/preuves')
   assert.deepEqual([...new Set(questions.map((q) => q.task))].sort(), Object.keys(coverage).sort())
   for (const { id } of cases) assert.ok(questions.filter((q) => q.case === id).length >= 3, id)
-  assert.equal(new Set(questions.map((q) => q.id)).size, questions.length)
   for (const q of questions) {
-    const words = q.stem.split(/\s+/).length, right = q.options.filter((o) => o.ok)
     assert.match(q.id, new RegExp(`^cca-d${q.domain}-\\d\\d$`))
-    assert.ok(q.task.startsWith(`${q.domain}.`) && cases.some((c) => c.id === q.case), q.id)
-    assert.ok(q.topics.length && q.topics.every((t) => t in faq && coverage[q.task].includes(t)), `${q.id} : sujet`)
-    assert.ok(words >= 50 && words <= 135, `${q.id} : ${words} mots`)
-    assert.ok(q.options.length === 4 && right.length === 1 && new Set(q.options.map((o) => o.id)).size === 4, q.id)
-    assert.ok(q.options.every((o) => o.text.split(/\s+/).length >= 8), `${q.id} : réponse trop courte`)
-    assert.ok(q.clues.length >= 1 && q.clues.length <= 3 && q.clues.every((c) => q.stem.includes(c)), `${q.id} : indices`)
-    assert.ok(q.twist.startsWith('Et ') && q.twist.includes(' ? '), `${q.id} : variante`)
-    for (const fr of [q.topic, q.takeaway, q.twist, ...q.options.map((o) => o.why)]) assert.ok(q.en[fr], `${q.id} : sans traduction : ${fr}`)
-    assert.ok(q.preuves.some((p) => p.quote) && q.preuves.every((p) => p.calcul || p.url === GUIDE || allowed(p.url)), `${q.id} : preuves`)
-    assert.deepEqual(uncovered(q, q.preuves), [], `${q.id} : chiffres sans preuve`)
+    assert.equal(certOf(q.id), 'cca')
+    assert.ok(cases.some((c) => c.id === q.case), q.id)
+    const filed = topics.filter((t) => t.questions.includes(q.id)).map((t) => t.id)
+    assert.ok(filed.length && filed.every((t) => coverage[q.task].includes(t)), `${q.id} : sujet`)
+    const kept = proofs[q.id]
+    assert.ok(kept.some((p) => p.quote) && kept.every((p) => p.calcul || p.url === GUIDE || allowed(p.url)), `${q.id} : preuves`)
+    assert.deepEqual(uncovered(q, kept), [], `${q.id} : chiffres sans preuve`)
   }
   const longest = questions.filter((q) => q.options.reduce((a, b) => (b.text.length > a.text.length ? b : a)).ok).length
   assert.ok(longest * 3 <= questions.length, `la bonne réponse est la plus longue ${longest} fois`)

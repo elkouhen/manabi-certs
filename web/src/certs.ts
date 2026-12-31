@@ -13,8 +13,8 @@ type Sheet = {
   full: Exam
   short: Exam
   domains: { short: string; name: string; icon: IconName }[]
-  /** Seulement des FAQ : ni questions, ni parcours, ni examen. La base ne la connaît pas, le choix reste sur l'appareil. */
-  faqOnly?: true
+  /** Ni examen blanc, ni date. La base ne la connaît pas : le choix reste sur l'appareil. */
+  noExam?: true
 }
 
 export const CERTS: Record<Cert, Sheet> = {
@@ -53,8 +53,14 @@ export const CERTS: Record<Cert, Sheet> = {
     vendor: 'Anthropic',
     full: { questions: 60, time: t('2 heures', '2 hours') },
     short: { questions: 20, time: '40 minutes' },
-    domains: [],
-    faqOnly: true,
+    domains: [
+      { short: 'Agents', name: t('Architecture agentique et orchestration', 'Agentic architecture and orchestration'), icon: 'flow' },
+      { short: t('Outils', 'Tools'), name: t('Conception des outils et MCP', 'Tool design and MCP integration'), icon: 'server' },
+      { short: 'Claude Code', name: t('Configuration et pratiques de Claude Code', 'Claude Code configuration and workflows'), icon: 'sliders' },
+      { short: 'Prompts', name: t('Prompts et sorties structurées', 'Prompt engineering and structured output'), icon: 'layers' },
+      { short: t('Fiabilité', 'Reliability'), name: t('Gestion du contexte et fiabilité', 'Context management and reliability'), icon: 'shield' },
+    ],
+    noExam: true,
   },
 }
 
@@ -63,6 +69,8 @@ let shown: Cert = 'sap'
 export const active = () => shown
 export const activate = (cert: Cert) => { shown = cert; tint(cert) }
 export const sheet = () => CERTS[shown]
+/** Google Cloud et AWS se rangent par service, Claude par sujet. */
+export const bySubject = () => shown === 'cca'
 export const domain = (n: number) => sheet().domains[n - 1]!
 
 /** À quelle certification appartient une adresse, quand elle nomme un service ou une question. */
@@ -71,6 +79,6 @@ export function certOf(route: string): Cert | null {
   const topic = page === 'session' && (a === 'sujet' || a === 'parcours') ? b
     : ['sujets', 'faq', 'parcours', 'cartes'].includes(page ?? '') && a !== 'jour' && a !== 'architectures' ? a : undefined
   if (topic) return topic.startsWith('gcp-') ? 'pca' : topic.startsWith('cca-') ? 'cca' : 'sap'
-  if (page === 'session' && (a === 'question' || a === 'refaire') && b) return b.startsWith('p') ? 'pca' : 'sap'
+  if (page === 'session' && (a === 'question' || a === 'refaire') && b) return b.startsWith('p') ? 'pca' : b.startsWith('cca-') ? 'cca' : 'sap'
   return null
 }

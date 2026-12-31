@@ -141,11 +141,11 @@ Les fiches de `questions/cca/` suivent « Écrire un service depuis ses preuves 
   phrases deviennent les passages `g.1`, `g.2`… `controle` ne sait pas relire ce PDF : une preuve du guide se vérifie à la main.
 - **Guide ou documentation :** les outils changent plus vite que l'examen. Si les deux diffèrent, la fiche dit ce que l'examen attend et ce
   qui est vrai aujourd'hui.
-- **Pas encore de relecture :** il manque un fichier de textes piégés, `essai-cca.json`. Tous les textes sont notés 7.
+- **Relecture :** les 30 questions sont relues (`rapports/2026-12-31-questions-cca.md`), pas les fiches, notées 7. Il manque un
+  fichier de textes piégés, `essai-cca.json`, pour éprouver les agents.
 - **Format :** l'application charge ces fiches : `cargo test` et `node --test agent/` les contrôlent.
 - Ne jamais recopier une question d'exemple du guide.
-- **Questions :** `questions/cca/preparation.json` réunit les scénarios (`cases`) et les questions, chacune avec ses traductions (`en`) et
-  ses preuves (`preuves`). `node --test agent/` contrôle leur format et leurs chiffres, pas la présence des citations dans les pages.
-- **Pour les ouvrir dans l'application :** `Cert::of_question`, les poids et les examens de `src/cert.rs`, le filtre SAP des révisions
-  (il laisserait passer `cca-*`), les études de cas de `src/bank.rs`, et `certOf` et `cases` dans les outils des agents ne connaissent
-  que SAP et PCA. Répartir ensuite le fichier entre `questions.json`, `en.json`, `topics.json`, `etat.json` et `preuves.json`.
+- **Questions :** mêmes fichiers que Google Cloud, avec les scénarios dans `cases.json`. Chaque question a son scénario (`case`) et ses
+  preuves dans `preuves.json`. `node --test agent/` contrôle les compétences, les scénarios et les chiffres.
+- **Lire le guide sur un Mac :** PDFKit suffit, sans rien installer, avec `osascript -l JavaScript`.
+- **Pour ouvrir l'examen blanc :** `exam_mix` et `short_mix` de `src/cert.rs`, `noExam` de `web/src/certs.ts`, et la base.

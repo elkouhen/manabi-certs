@@ -34,7 +34,7 @@ export function Home({ user, go }: { user: string; go: (to: string) => void }) {
         <p className="between"><span className="brand">Manabi</span><CertSwitch /></p>
         <p className="between">
           <span>{data.streak ? t(`${plural(data.streak, 'jour')} d'affilée`, `${data.streak}-day streak`) : begun ? t('Relance ta série', 'Restart your streak') : t('Commence une série', 'Start a streak')}</span>
-          <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>
+          {!sheet().noExam && <a href="#/profil">{left === null || left < 0 ? t('Choisir ma date', 'Set my date') : left === 0 ? t("Examen aujourd'hui", 'Exam today') : t(`Examen dans ${plural(left, 'jour')}`, `Exam in ${plural(left, 'day')}`)}</a>}
         </p>
         <h1><Maru value={dayPart(answers)}><span className="degree">{answers}<small>{answers < 10 ? t('sur 10', 'of 10') : 'questions'}</small></span></Maru>{dayTitle(answers)}</h1>
         <Week days={data.week} />
@@ -107,7 +107,7 @@ function Today({ plan, begun, quiet, go }: { plan: Plan; begun: boolean; quiet: 
       <h2 className="between"><span className="tile-title">{t("Aujourd'hui", 'Today')}</span>{minutes > 0 && <span className="soft">{about(minutes)}</span>}</h2>
       <ol>
         <li className={reviews ? 'now' : 'done'}><strong>{t('Réviser', 'Review')}</strong><span>{reviews || t('Rien à revoir', 'Nothing to review')}</span></li>
-        <li className={reviews ? '' : 'now'}><strong>{t('Avancer', 'Continue')}</strong><span>{next ? <>{next.name}<br />{STAGES[next.stage].name}</> : t('Passer un examen blanc', 'Take a practice exam')}</span></li>
+        <li className={reviews ? '' : 'now'}><strong>{t('Avancer', 'Continue')}</strong><span>{next ? <>{next.name}<br />{STAGES[next.stage].name}</> : sheet().noExam ? t('Parcours terminé', 'Path complete') : t('Passer un examen blanc', 'Take a practice exam')}</span></li>
       </ol>
       <button className={quiet ? 'secondary' : 'primary'} onClick={() => go(move.to)}>{begun ? t('Continuer', 'Continue') : t('Commencer', 'Start')}{!quiet && <Icon name="arrow" />}</button>
     </section>
@@ -124,7 +124,7 @@ function Welcome({ date, saved, go }: { date: string | null; saved: () => void; 
       <p>{t(`Commence par ${2 * sheet().domains.length} questions, deux par domaine, pour situer ton niveau.`, `Start with ${2 * sheet().domains.length} questions, two per domain, to see where you stand.`)}</p>
       <button className="primary" onClick={() => go('session/niveau')}>{t('Faire le test de niveau', 'Take the placement test')}<Icon name="arrow" /></button>
       <a className="guide" href="#/programme">{t("Voir d'abord ce que l'examen attend", 'First see what the exam expects')}</a>
-      {!date && (
+      {!date && !sheet().noExam && (
         <form className="date-form" onSubmit={(e) => {
           e.preventDefault()
           api('profile', 'PUT', { exam_date: String(new FormData(e.currentTarget).get('date')) }).then(saved, (err: Error) => setError(err.message))

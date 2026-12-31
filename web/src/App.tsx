@@ -30,9 +30,8 @@ const TABS = [
   { to: 'examen', label: t('Examen', 'Exam'), icon: 'clock' },
   { to: 'profil', label: t('Profil', 'Profile'), icon: 'user' },
 ] as const
-/** Ce qui reste d'une certification qui n'a que des FAQ. */
-const FAQ_TABS = TABS.filter((x) => x.to === 'faq' || x.to === 'profil')
-const FAQ_PAGES = ['faq', 'profil', 'apropos', 'admin']
+/** Une certification sans examen blanc. */
+const NO_EXAM_TABS = TABS.filter((x) => x.to !== 'examen')
 
 export function App() {
   const [route] = useRoute()
@@ -84,13 +83,12 @@ function Pages({ auth, access }: { auth: AuthSession; access: Access | null }) {
   // Ancienne adresse d'une FAQ, quand elle était rangée avec les questions.
   const moved = page === 'sujets' && id === 'faq'
   useEffect(() => { if (moved) replace(`faq/${arg}`) }, [moved, arg])
-  // Sans questions, les autres pages mènent à la FAQ. Un examen ouvert par son adresse ramène à sa certification.
-  const { faqOnly } = CERTS[cert]
-  const closed = faqOnly && !other && !moved && !FAQ_PAGES.includes(page!) && !(page === 'examen' && arg)
-  const instead = wanted && page !== 'session' ? `faq/${arg}` : 'faq'
-  useEffect(() => { if (closed) replace(instead, 'fade', false, true) }, [closed, instead])
+  // Sans examen blanc, la page mène à ce que l'examen attend. Un examen ouvert par son adresse ramène à sa certification.
+  const { noExam } = CERTS[cert]
+  const closed = noExam && page === 'examen' && !arg
+  useEffect(() => { if (closed) replace('programme', 'fade', false, true) }, [closed])
   const tab = tabOf(route)
-  const tabs = faqOnly ? FAQ_TABS : TABS
+  const tabs = noExam ? NO_EXAM_TABS : TABS
   if (other || moved || closed) return null
   if (page === 'session') {
     return <Session key={route} scope={scopeOf(arg, id, rest)} user={auth.user.id} go={go} />
