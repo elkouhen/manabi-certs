@@ -144,3 +144,8 @@ Les fiches de `questions/cca/` suivent « Écrire un service depuis ses preuves 
 - **Pas encore de relecture :** il manque un fichier de textes piégés, `essai-cca.json`. Tous les textes sont notés 7.
 - **Format :** l'application charge ces fiches : `cargo test` et `node --test agent/` les contrôlent.
 - Ne jamais recopier une question d'exemple du guide.
+- **Questions :** `questions/cca/preparation.json` réunit les scénarios (`cases`) et les questions, chacune avec ses traductions (`en`) et
+  ses preuves (`preuves`). `node --test agent/` contrôle leur format et leurs chiffres, pas la présence des citations dans les pages.
+- **Pour les ouvrir dans l'application :** `Cert::of_question`, les poids et les examens de `src/cert.rs`, le filtre SAP des révisions
+  (il laisserait passer `cca-*`), les études de cas de `src/bank.rs`, et `certOf` et `cases` dans les outils des agents ne connaissent
+  que SAP et PCA. Répartir ensuite le fichier entre `questions.json`, `en.json`, `topics.json`, `etat.json` et `preuves.json`.

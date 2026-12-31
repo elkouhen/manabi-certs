@@ -1,0 +1,2376 @@
+{
+ "cases": [
+  {
+   "id": "support",
+   "name": "Customer support agent",
+   "about": "You build an agent with the Claude Agent SDK that resolves customer requests: returns, billing disputes and account issues.",
+   "today": [
+    "Reaches the back-end systems through custom MCP tools: get_customer, lookup_order, process_refund and escalate_to_human.",
+    "Receives many requests that are ambiguous."
+   ],
+   "needs": [
+    "Resolve at least 80% of the requests at first contact.",
+    "Know when to hand a case over to a person."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  },
+  {
+   "id": "code",
+   "name": "Code generation with Claude Code",
+   "about": "Your team uses Claude Code to write, refactor, debug and document its software.",
+   "today": [
+    "Uses Claude Code in its daily development work."
+   ],
+   "needs": [
+    "Shared custom commands and CLAUDE.md files.",
+    "A clear rule for choosing between plan mode and direct execution."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  },
+  {
+   "id": "research",
+   "name": "Multi-agent research system",
+   "about": "You build a research system with the Claude Agent SDK. It studies a topic and writes a complete report with its sources.",
+   "today": [
+    "A coordinator delegates to four subagents.",
+    "The subagents search the web, analyze documents, synthesize the findings and write the report."
+   ],
+   "needs": [
+    "Complete reports in which every source is cited."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  },
+  {
+   "id": "dev",
+   "name": "Developer productivity tools",
+   "about": "You build tools with the Claude Agent SDK that help engineers understand and change code they do not know.",
+   "today": [
+    "Uses the built-in tools Read, Write, Bash, Grep and Glob.",
+    "Connects to MCP servers."
+   ],
+   "needs": [
+    "Explore unfamiliar code and legacy systems.",
+    "Generate boilerplate code and automate repetitive tasks."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  },
+  {
+   "id": "ci",
+   "name": "Claude Code in continuous integration",
+   "about": "You add Claude Code to your CI/CD pipeline, where it reviews code, writes tests and comments on pull requests.",
+   "today": [
+    "Runs automatically, without a person at the keyboard."
+   ],
+   "needs": [
+    "Feedback that developers can act on.",
+    "As few false positives as possible."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  },
+  {
+   "id": "extraction",
+   "name": "Structured data extraction",
+   "about": "You build a system with Claude that extracts data from unstructured documents.",
+   "today": [
+    "Checks its outputs against JSON schemas.",
+    "Sends its results to other systems."
+   ],
+   "needs": [
+    "High accuracy.",
+    "Unusual documents handled without failure."
+   ],
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf"
+  }
+ ],
+ "questions": [
+  {
+   "id": "cca-d1-01",
+   "domain": 1,
+   "task": "1.1",
+   "topic": "Fin de la boucle agentique",
+   "stem": "Your customer support agent calls the Messages API directly, and your own code drives the loop. In about 9% of conversations, the customer receives a sentence such as \"Let me look up that order for you\" and then nothing else. The logs show that these responses contain a text block followed by a tool_use block, and that your code ends the loop as soon as a response contains text. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Raise max_tokens so that the introduction and the tool call always fit in the same response.",
+     "why": "La réponse n'est pas coupée : le bloc tool_use est bien là. C'est ton code qui s'arrête trop tôt."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Continue while stop_reason is \"tool_use\", return the tool results, and finish on \"end_turn\".",
+     "why": "stop_reason dit si Claude attend un résultat d'outil. La présence de texte ne dit rien de la fin."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Tell Claude in the system prompt that it must never write any text before it calls a tool.",
+     "why": "Une consigne n'est pas une garantie, et la condition d'arrêt resterait fausse."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "End the loop only when the text contains a closing phrase, such as \"Is there anything else I can do?\"",
+     "why": "Deviner la fin dans le langage naturel est fragile : la phrase peut changer ou manquer."
+    }
+   ],
+   "clues": [
+    "a text block followed by a tool_use block",
+    "ends the loop as soon as a response contains text"
+   ],
+   "takeaway": "La boucle se pilote avec stop_reason, jamais avec le texte de la réponse.",
+   "twist": "Et si stop_reason valait « max_tokens » au milieu d'un appel d'outil ? L'appel serait incomplet : relance avec un max_tokens plus élevé.",
+   "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+   "topics": [
+    "cca-loop"
+   ],
+   "case": "support",
+   "en": {
+    "Fin de la boucle agentique": "End of the agentic loop",
+    "La boucle se pilote avec stop_reason, jamais avec le texte de la réponse.": "Drive the loop with stop_reason, never with the text of the response.",
+    "Et si stop_reason valait « max_tokens » au milieu d'un appel d'outil ? L'appel serait incomplet : relance avec un max_tokens plus élevé.": "What if stop_reason were \"max_tokens\" in the middle of a tool call? The call would be incomplete: retry with a higher max_tokens.",
+    "La réponse n'est pas coupée : le bloc tool_use est bien là. C'est ton code qui s'arrête trop tôt.": "The response is not cut off: the tool_use block is there. Your code stops too early.",
+    "stop_reason dit si Claude attend un résultat d'outil. La présence de texte ne dit rien de la fin.": "stop_reason tells you whether Claude is waiting for a tool result. The presence of text says nothing about the end.",
+    "Une consigne n'est pas une garantie, et la condition d'arrêt resterait fausse.": "An instruction is not a guarantee, and the stop condition would still be wrong.",
+    "Deviner la fin dans le langage naturel est fragile : la phrase peut changer ou manquer.": "Guessing the end from natural language is fragile: the sentence can change or be missing."
+   },
+   "preuves": [
+    {
+     "claim": "Fin de la boucle agentique",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "quote": "In practice, this reads as: while stop_reason == \"tool_use\", run the tools and continue the conversation."
+    },
+    {
+     "claim": "Fin de la boucle agentique",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "quote": "Claude responds with stop_reason: \"tool_use\" and one or more tool_use blocks."
+    },
+    {
+     "claim": "Fin de la boucle agentique",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+     "quote": "If Claude’s response is cut off because it hit the max_tokens limit, and the truncated response contains an incomplete tool use block, you’ll need to retry the request with a higher max_tokens value to get the full tool use."
+    },
+    {
+     "claim": "Fin de la boucle agentique",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Avoiding anti-patterns such as parsing natural language signals to determine loop termination"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-02",
+   "domain": 1,
+   "task": "1.2",
+   "topic": "Choisir les sous-agents utiles",
+   "stem": "Your research system sends every request through its four subagents, always in the same order. Half of the requests are simple, such as the publication date of a standard, yet they take four minutes and cost as much as a full market study. Users are happy with the reports on complex topics, and that quality must not change. What should you do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Run the four subagents in parallel for every request, so that the simple answers arrive sooner.",
+     "why": "Une question simple paierait toujours quatre sous-agents, et la synthèse a besoin des recherches avant de commencer."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Move the four subagents to a smaller and cheaper model, whatever the complexity of the request.",
+     "why": "Les rapports complexes, dont la qualité doit rester, seraient touchés aussi."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Let the subagents pass their findings directly to each other, without going back to the coordinator.",
+     "why": "Le même parcours complet resterait imposé, et le coordinateur perdrait la vue sur les échanges."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Have the coordinator assess each request first, then call only the subagents that it needs.",
+     "why": "Le coordinateur adapte l'effort à la demande : peu pour une question simple, tout pour une étude."
+    }
+   ],
+   "clues": [
+    "through its four subagents, always in the same order",
+    "Half of the requests are simple"
+   ],
+   "takeaway": "Un coordinateur choisit les sous-agents selon la demande. Il ne déroule pas toujours toute la chaîne.",
+   "twist": "Et si le rapport final laissait un sujet de côté ? Le coordinateur repère le manque, relance une recherche ciblée, puis refait la synthèse.",
+   "doc": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "topics": [
+    "cca-agents"
+   ],
+   "case": "research",
+   "en": {
+    "Choisir les sous-agents utiles": "Choosing the subagents that are needed",
+    "Un coordinateur choisit les sous-agents selon la demande. Il ne déroule pas toujours toute la chaîne.": "A coordinator chooses the subagents according to the request. It does not always run the whole chain.",
+    "Et si le rapport final laissait un sujet de côté ? Le coordinateur repère le manque, relance une recherche ciblée, puis refait la synthèse.": "What if the final report left out a topic? The coordinator spots the gap, launches a targeted search, then runs the synthesis again.",
+    "Une question simple paierait toujours quatre sous-agents, et la synthèse a besoin des recherches avant de commencer.": "A simple question would still pay for four subagents, and the synthesis needs the research before it can start.",
+    "Les rapports complexes, dont la qualité doit rester, seraient touchés aussi.": "The complex reports, whose quality must not change, would be affected too.",
+    "Le même parcours complet resterait imposé, et le coordinateur perdrait la vue sur les échanges.": "The same full path would still be imposed, and the coordinator would lose sight of the exchanges.",
+    "Le coordinateur adapte l'effort à la demande : peu pour une question simple, tout pour une étude.": "The coordinator matches the effort to the request: little for a simple question, everything for a study."
+   },
+   "preuves": [
+    {
+     "claim": "Choisir les sous-agents utiles",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "quote": "These explicit guidelines help the lead agent allocate resources efficiently and prevent overinvestment in simple queries, which was a common failure mode in our early versions."
+    },
+    {
+     "claim": "Choisir les sous-agents utiles",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Designing coordinator agents that analyze query requirements and dynamically select which subagents to invoke rather than always routing through the full pipeline"
+    },
+    {
+     "claim": "Choisir les sous-agents utiles",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "re-delegates to search and analysis subagents with targeted queries, and re-invokes synthesis until coverage is sufficient"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-03",
+   "domain": 1,
+   "task": "1.3",
+   "topic": "Contexte donné à un sous-agent",
+   "stem": "Your coordinator runs the web search and document analysis subagents, which both return detailed findings with URLs and page numbers. It then calls the synthesis subagent with this prompt: \"Write the synthesis from the findings above.\" The synthesis contains only general statements and cites no source. The two earlier subagents work as expected. What is the best fix?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Put the complete findings, with their URLs and page numbers, in the prompt of the synthesis subagent.",
+     "why": "Un sous-agent part d'un contexte vierge. Il ne connaît que ce que son prompt lui donne."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Give the web search tools to the synthesis subagent, so that it can find the same sources again on its own.",
+     "why": "Il referait un travail déjà fait, sans garantie de retrouver les mêmes sources."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Raise the turn limit of the synthesis subagent, so that it has time to read the coordinator's conversation.",
+     "why": "Il ne voit pas la conversation du coordinateur, quel que soit le nombre de tours."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Require a source for every statement in the system prompt of the synthesis subagent.",
+     "why": "La règle est bonne, mais il n'a toujours aucune source à citer."
+    }
+   ],
+   "clues": [
+    "\"Write the synthesis from the findings above.\"",
+    "cites no source"
+   ],
+   "takeaway": "Un sous-agent n'hérite pas de la conversation : écris dans son prompt tout ce dont il a besoin.",
+   "twist": "Et si la recherche web et l'analyse de documents ne dépendaient pas l'une de l'autre ? Le coordinateur peut les lancer en parallèle, dans une même réponse.",
+   "doc": "https://code.claude.com/docs/en/sub-agents",
+   "topics": [
+    "cca-agents"
+   ],
+   "case": "research",
+   "en": {
+    "Contexte donné à un sous-agent": "Context given to a subagent",
+    "Un sous-agent n'hérite pas de la conversation : écris dans son prompt tout ce dont il a besoin.": "A subagent does not inherit the conversation: write everything it needs in its prompt.",
+    "Et si la recherche web et l'analyse de documents ne dépendaient pas l'une de l'autre ? Le coordinateur peut les lancer en parallèle, dans une même réponse.": "What if the web search and the document analysis did not depend on each other? The coordinator can launch them in parallel, in a single response.",
+    "Un sous-agent part d'un contexte vierge. Il ne connaît que ce que son prompt lui donne.": "A subagent starts with a fresh context. It only knows what its prompt gives it.",
+    "Il referait un travail déjà fait, sans garantie de retrouver les mêmes sources.": "It would redo work that is already done, with no guarantee of finding the same sources.",
+    "Il ne voit pas la conversation du coordinateur, quel que soit le nombre de tours.": "It cannot see the coordinator's conversation, however many turns it has.",
+    "La règle est bonne, mais il n'a toujours aucune source à citer.": "The rule is good, but it still has no source to cite."
+   },
+   "preuves": [
+    {
+     "claim": "Contexte donné à un sous-agent",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "Each subagent starts with a fresh, isolated context window."
+    },
+    {
+     "claim": "Contexte donné à un sous-agent",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "It doesn’t see your conversation history, the skills you’ve already invoked, or the files Claude has already read."
+    },
+    {
+     "claim": "Contexte donné à un sous-agent",
+     "url": "https://code.claude.com/docs/en/agent-sdk/subagents",
+     "quote": "For any other subagent, include any file paths, error messages, or decisions it needs in the Agent tool’s prompt string."
+    },
+    {
+     "claim": "Contexte donné à un sous-agent",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Including complete findings from prior agents directly in the subagent's prompt"
+    },
+    {
+     "claim": "Contexte donné à un sous-agent",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "tool calls in a single coordinator response rather than across separate turns"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-04",
+   "domain": 1,
+   "task": "1.4",
+   "topic": "Transfert à un conseiller",
+   "stem": "When your support agent calls escalate_to_human, the case arrives in a separate ticketing tool. The human agents cannot open the conversation. They receive a note such as \"Customer needs help with a refund\", so they ask the customer for everything again. They must be able to act within a minute of opening the ticket. What should the agent send with the escalation?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "The raw transcript of the conversation, with every tool call and every result in the order in which they happened.",
+     "why": "Tout y est, mais il faut le relire en entier pour comprendre : impossible en une minute."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "A frustration score from 1 to 10, so that the most unhappy customers are called back first.",
+     "why": "Le score classe les tickets. Il ne dit ni qui est le client, ni ce qu'il faut faire."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "A structured summary with the customer ID, the root cause, the refund amount and the recommended action.",
+     "why": "Le conseiller a l'essentiel pour agir, sans accès à la conversation."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "The session ID of the conversation, so that the human agent can resume it and read what was said.",
+     "why": "Les conseillers n'ont pas accès à la conversation : l'identifiant ne leur ouvre rien."
+    }
+   ],
+   "clues": [
+    "cannot open the conversation",
+    "act within a minute"
+   ],
+   "takeaway": "Un transfert réussi est un résumé structuré : client, cause, montant, action conseillée.",
+   "twist": "Et si l'identité devait toujours être vérifiée avant un remboursement ? Une consigne ne suffit pas : bloque process_refund par du code tant que la vérification manque.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-hooks"
+   ],
+   "case": "support",
+   "en": {
+    "Transfert à un conseiller": "Handoff to a human agent",
+    "Un transfert réussi est un résumé structuré : client, cause, montant, action conseillée.": "A good handoff is a structured summary: customer, cause, amount, recommended action.",
+    "Et si l'identité devait toujours être vérifiée avant un remboursement ? Une consigne ne suffit pas : bloque process_refund par du code tant que la vérification manque.": "What if the identity always had to be verified before a refund? An instruction is not enough: block process_refund with code until the verification is done.",
+    "Tout y est, mais il faut le relire en entier pour comprendre : impossible en une minute.": "Everything is there, but it must be read in full to understand the case: impossible within a minute.",
+    "Le score classe les tickets. Il ne dit ni qui est le client, ni ce qu'il faut faire.": "The score ranks the tickets. It says neither who the customer is nor what to do.",
+    "Le conseiller a l'essentiel pour agir, sans accès à la conversation.": "The human agent has the essentials to act, without access to the conversation.",
+    "Les conseillers n'ont pas accès à la conversation : l'identifiant ne leur ouvre rien.": "The human agents have no access to the conversation: the ID opens nothing for them."
+   },
+   "preuves": [
+    {
+     "claim": "Transfert à un conseiller",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Compiling structured handoff summaries (customer ID, root cause, refund amount, recommended action) when escalating to human agents who lack access to the conversation transcript"
+    },
+    {
+     "claim": "Transfert à un conseiller",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Implementing programmatic prerequisites that block downstream tool calls until prerequisite steps have completed"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-05",
+   "domain": 1,
+   "task": "1.5",
+   "topic": "Uniformiser les résultats des outils",
+   "stem": "Your support agent uses three MCP servers that belong to other teams and that you cannot change. One returns dates as Unix timestamps, one in ISO 8601, and one as day/month/year. The agent sometimes miscalculates the return window because it misreads a date. The conversion must be applied to every result, without exception. Which solution meets this requirement?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Explain the three formats in the system prompt, with an example of a correct conversion for each server.",
+     "why": "Claude suivra souvent la consigne, mais pas à chaque fois."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Add a convert_date tool, and ask the agent to call it after each result that contains a date.",
+     "why": "Claude peut oublier l'appel : la conversion dépend encore de son choix."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Add a PreToolUse hook that rewrites the dates of each result into a single format.",
+     "why": "PreToolUse s'exécute avant l'outil : il n'y a pas encore de résultat à convertir."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Add a PostToolUse hook that converts the dates of each result before Claude reads it.",
+     "why": "Le code s'exécute après chaque appel et remplace le résultat avant que Claude le voie."
+    }
+   ],
+   "clues": [
+    "that you cannot change",
+    "applied to every result, without exception"
+   ],
+   "takeaway": "PostToolUse transforme un résultat, à chaque fois. Un prompt ne donne qu'une probabilité.",
+   "twist": "Et s'il fallait bloquer les remboursements au-dessus d'un seuil ? Un hook PreToolUse, qui agit avant l'appel de l'outil.",
+   "doc": "https://code.claude.com/docs/en/agent-sdk/hooks",
+   "topics": [
+    "cca-hooks"
+   ],
+   "case": "support",
+   "en": {
+    "Uniformiser les résultats des outils": "Normalizing tool results",
+    "PostToolUse transforme un résultat, à chaque fois. Un prompt ne donne qu'une probabilité.": "PostToolUse transforms a result, every time. A prompt only gives a probability.",
+    "Et s'il fallait bloquer les remboursements au-dessus d'un seuil ? Un hook PreToolUse, qui agit avant l'appel de l'outil.": "What if refunds above a threshold had to be blocked? A PreToolUse hook, which acts before the tool is called.",
+    "Claude suivra souvent la consigne, mais pas à chaque fois.": "Claude will often follow the instruction, but not every time.",
+    "Claude peut oublier l'appel : la conversion dépend encore de son choix.": "Claude can forget the call: the conversion still depends on its choice.",
+    "PreToolUse s'exécute avant l'outil : il n'y a pas encore de résultat à convertir.": "PreToolUse runs before the tool: there is no result to convert yet.",
+    "Le code s'exécute après chaque appel et remplace le résultat avant que Claude le voie.": "The code runs after each call and replaces the result before Claude sees it."
+   },
+   "preuves": [
+    {
+     "claim": "Uniformiser les résultats des outils",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+     "quote": "To replace the tool’s output before Claude sees it, set updatedToolOutput, which works for built-in and MCP tools in both SDKs."
+    },
+    {
+     "claim": "Uniformiser les résultats des outils",
+     "url": "https://code.claude.com/docs/en/hooks",
+     "quote": "To prevent or modify a tool call before it runs, use a PreToolUse hook instead.If your replacement value doesn’t match a built-in tool’s output shape, Claude can get what the tool returned instead of your replacement."
+    },
+    {
+     "claim": "Uniformiser les résultats des outils",
+     "url": "https://code.claude.com/docs/en/hooks-guide",
+     "quote": "Claude Code runs them at specific points in its lifecycle, which gives you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them."
+    },
+    {
+     "claim": "Uniformiser les résultats des outils",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Implementing PostToolUse hooks to normalize heterogeneous data formats"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-06",
+   "domain": 1,
+   "task": "1.6",
+   "topic": "Découpage qui s'adapte",
+   "stem": "Your developer productivity agent must add tests to a large legacy application that nobody on the team knows well. The first version follows a fixed list of steps written in advance. It spends most of its effort on modules that nobody uses, and it ignores the dependencies that it discovers on the way. How should you redesign the work?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Write a longer list of fixed steps, with one step for each folder of the application.",
+     "why": "Le plan resterait figé : il ne tiendrait toujours pas compte de ce que l'agent découvre."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Have the agent map the structure, rank the high-impact areas, and revise its plan as it learns.",
+     "why": "On ne connaît pas les étapes d'avance : le plan part des priorités et change avec les découvertes."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Split the modules equally between several subagents that work in parallel, without a shared priority.",
+     "why": "C'est plus rapide, mais les modules inutilisés prendraient autant d'effort que les autres."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Load the whole application into one prompt, and ask for all of the tests in a single response.",
+     "why": "L'attention se dilue sur trop de code, et aucun plan ne guide les priorités."
+    }
+   ],
+   "clues": [
+    "nobody on the team knows well",
+    "ignores the dependencies that it discovers"
+   ],
+   "takeaway": "Étapes connues : chaîne fixe. Étapes à découvrir : plan qui s'adapte.",
+   "twist": "Et si chaque revue suivait toujours les mêmes étapes ? Une chaîne fixe de prompts serait plus simple et plus prévisible.",
+   "doc": "https://www.anthropic.com/engineering/building-effective-agents",
+   "topics": [
+    "cca-loop"
+   ],
+   "case": "dev",
+   "en": {
+    "Découpage qui s'adapte": "Decomposition that adapts",
+    "Étapes connues : chaîne fixe. Étapes à découvrir : plan qui s'adapte.": "Known steps: fixed chain. Steps to discover: a plan that adapts.",
+    "Et si chaque revue suivait toujours les mêmes étapes ? Une chaîne fixe de prompts serait plus simple et plus prévisible.": "What if every review always followed the same steps? A fixed chain of prompts would be simpler and more predictable.",
+    "Le plan resterait figé : il ne tiendrait toujours pas compte de ce que l'agent découvre.": "The plan would still be frozen: it still would not take into account what the agent discovers.",
+    "On ne connaît pas les étapes d'avance : le plan part des priorités et change avec les découvertes.": "The steps are not known in advance: the plan starts from the priorities and changes with the discoveries.",
+    "C'est plus rapide, mais les modules inutilisés prendraient autant d'effort que les autres.": "It is faster, but the unused modules would take as much effort as the others.",
+    "L'attention se dilue sur trop de code, et aucun plan ne guide les priorités.": "Attention is diluted over too much code, and no plan guides the priorities."
+   },
+   "preuves": [
+    {
+     "claim": "Découpage qui s'adapte",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "quote": "When to use this workflow: This workflow is well-suited for complex tasks where you can’t predict the subtasks needed (in coding, for example, the number of files that need to be changed and the nature of the change in each file likely depend on the task)."
+    },
+    {
+     "claim": "Découpage qui s'adapte",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "quote": "When more complexity is warranted, workflows offer predictability and consistency for well-defined tasks, whereas agents are the better option when flexibility and model-driven decision-making are needed at scale."
+    },
+    {
+     "claim": "Découpage qui s'adapte",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "first mapping structure, identifying high-impact areas, then creating a prioritized plan that adapts as dependencies are discovered"
+    }
+   ]
+  },
+  {
+   "id": "cca-d1-07",
+   "domain": 1,
+   "task": "1.7",
+   "topic": "Dupliquer une session",
+   "stem": "An engineer has spent two hours with your agent analyzing a payment module. They now want to compare two refactoring approaches, and both must start from this analysis. What is explored for one approach must not influence the other, and the original session must stay as it is. No file will be changed at this stage. What should they do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Resume the session in two terminals at the same time, and explore one approach in each terminal.",
+     "why": "Les deux terminaux écriraient dans la même conversation : les approches se mélangeraient."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Explore the first approach in the session, then ask Claude to forget it before the second one.",
+     "why": "La première approche reste dans le contexte et influence la seconde."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Fork the session twice, and explore one approach in each of the two forks.",
+     "why": "Chaque copie part de la même analyse, puis suit son chemin. L'originale ne change pas."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Start two new sessions, and ask each one to analyze the payment module again from the beginning.",
+     "why": "Les approches seraient séparées, mais les deux heures d'analyse seraient refaites, avec un résultat peut-être différent."
+    }
+   ],
+   "clues": [
+    "both must start from this analysis",
+    "must not influence the other"
+   ],
+   "takeaway": "Fork : deux suites différentes pour un même point de départ.",
+   "twist": "Et si les deux approches modifiaient des fichiers ? Le fork ne sépare que la conversation : ajoute un worktree par approche.",
+   "doc": "https://code.claude.com/docs/en/agent-sdk/sessions",
+   "topics": [
+    "cca-hooks"
+   ],
+   "case": "dev",
+   "en": {
+    "Dupliquer une session": "Forking a session",
+    "Fork : deux suites différentes pour un même point de départ.": "Fork: two different continuations from the same starting point.",
+    "Et si les deux approches modifiaient des fichiers ? Le fork ne sépare que la conversation : ajoute un worktree par approche.": "What if both approaches changed files? A fork only separates the conversation: add one worktree per approach.",
+    "Les deux terminaux écriraient dans la même conversation : les approches se mélangeraient.": "Both terminals would write to the same conversation: the approaches would get mixed up.",
+    "La première approche reste dans le contexte et influence la seconde.": "The first approach stays in the context and influences the second one.",
+    "Chaque copie part de la même analyse, puis suit son chemin. L'originale ne change pas.": "Each copy starts from the same analysis, then goes its own way. The original does not change.",
+    "Les approches seraient séparées, mais les deux heures d'analyse seraient refaites, avec un résultat peut-être différent.": "The approaches would be separate, but the two hours of analysis would be redone, perhaps with a different result."
+   },
+   "preuves": [
+    {
+     "claim": "Dupliquer une session",
+     "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+     "quote": "Forking creates a new session that starts with a copy of the original’s history but diverges from that point."
+    },
+    {
+     "claim": "Dupliquer une session",
+     "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+     "quote": "The fork gets its own session ID; the original’s ID and history stay unchanged."
+    },
+    {
+     "claim": "Dupliquer une session",
+     "url": "https://code.claude.com/docs/en/sessions",
+     "quote": "If you resume the same session in two terminals or two claude -p runs at the same time, both write to one transcript."
+    },
+    {
+     "claim": "Dupliquer une session",
+     "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+     "quote": "Forking branches the conversation history, not the filesystem."
+    },
+    {
+     "claim": "Dupliquer une session",
+     "url": "https://code.claude.com/docs/en/common-workflows",
+     "quote": "Run parallel sessions with worktrees so concurrent edits don’t collide"
+    }
+   ]
+  },
+  {
+   "id": "cca-d2-01",
+   "domain": 2,
+   "task": "2.1",
+   "topic": "Mot-clé trompeur dans le prompt système",
+   "stem": "Your developer agent has well-written tool descriptions, and it chose the right tool in all of your tests. Last week, a colleague added this line to the system prompt: \"Always use search_tickets when the user mentions an issue.\" Since then, a request such as \"explain the issue with this function\" goes to search_tickets instead of the code tools. What should you do first?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Add more detail and more examples to the description of each code tool.",
+     "why": "Les descriptions marchaient avant. C'est la nouvelle ligne qui les contredit."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Remove search_tickets from the agent, and give it to a separate subagent that only handles tickets.",
+     "why": "C'est beaucoup de travail pour une phrase mal écrite, et la règle resterait dans le prompt."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Put a classifier in front of the agent, which picks the tool from the words of the request.",
+     "why": "Un tri par mots ferait la même erreur, avec une pièce de plus à entretenir."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Rewrite the line so that it describes the need, a customer ticket, instead of a keyword.",
+     "why": "Le mot « issue » a deux sens. Décrire le besoin supprime l'association trompeuse."
+    }
+   ],
+   "clues": [
+    "Last week, a colleague added this line",
+    "when the user mentions an issue"
+   ],
+   "takeaway": "Une règle par mot-clé dans le prompt système peut l'emporter sur de bonnes descriptions d'outils.",
+   "twist": "Et si deux outils avaient presque la même description ? Renomme-les et réécris leurs descriptions pour supprimer le recouvrement.",
+   "doc": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "topics": [
+    "cca-tools"
+   ],
+   "case": "dev",
+   "en": {
+    "Mot-clé trompeur dans le prompt système": "Misleading keyword in the system prompt",
+    "Une règle par mot-clé dans le prompt système peut l'emporter sur de bonnes descriptions d'outils.": "A keyword rule in the system prompt can override good tool descriptions.",
+    "Et si deux outils avaient presque la même description ? Renomme-les et réécris leurs descriptions pour supprimer le recouvrement.": "What if two tools had almost the same description? Rename them and rewrite their descriptions to remove the overlap.",
+    "Les descriptions marchaient avant. C'est la nouvelle ligne qui les contredit.": "The descriptions worked before. It is the new line that contradicts them.",
+    "C'est beaucoup de travail pour une phrase mal écrite, et la règle resterait dans le prompt.": "It is a lot of work for one badly written sentence, and the rule would stay in the prompt.",
+    "Un tri par mots ferait la même erreur, avec une pièce de plus à entretenir.": "Sorting by words would make the same mistake, with one more part to maintain.",
+    "Le mot « issue » a deux sens. Décrire le besoin supprime l'association trompeuse.": "The word \"issue\" has two meanings. Describing the need removes the misleading association."
+   },
+   "preuves": [
+    {
+     "claim": "Mot-clé trompeur dans le prompt système",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "quote": "When tools overlap in function or have a vague purpose, agents can get confused about which ones to use."
+    },
+    {
+     "claim": "Mot-clé trompeur dans le prompt système",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "keyword-sensitive instructions can create unintended tool associations"
+    },
+    {
+     "claim": "Mot-clé trompeur dans le prompt système",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Reviewing system prompts for keyword-sensitive instructions that might override well-written tool descriptions"
+    },
+    {
+     "claim": "Mot-clé trompeur dans le prompt système",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Renaming tools and updating descriptions to eliminate functional overlap"
+    }
+   ]
+  },
+  {
+   "id": "cca-d2-02",
+   "domain": 2,
+   "task": "2.2",
+   "topic": "Erreurs d'outil utiles",
+   "stem": "The process_refund tool of your MCP server returns the text \"Operation failed\" for every problem. In the logs, the agent retries refunds that company policy forbids up to five times, and it gives up after a single timeout that a retry would have solved. You control the code of the server. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Return isError with the error category, whether a retry can help, and a readable explanation.",
+     "why": "L'agent peut enfin choisir : réessayer après une coupure, expliquer un refus au client."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Retry every failed operation three times in the server, then return the same \"Operation failed\" text.",
+     "why": "Les coupures brèves passeraient mieux, mais un refus resterait incompréhensible pour l'agent."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Return an empty result marked as successful, so that the agent no longer retries for nothing.",
+     "why": "L'agent croirait le remboursement réussi : l'erreur serait cachée."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Ask the agent in the system prompt to retry only the errors that look temporary to it.",
+     "why": "Avec le même texte pour tout, l'agent n'a rien pour les distinguer."
+    }
+   ],
+   "clues": [
+    "\"Operation failed\" for every problem",
+    "that company policy forbids"
+   ],
+   "takeaway": "Une bonne erreur dit sa catégorie, si un nouvel essai a un sens, et quoi faire.",
+   "twist": "Et si lookup_order ne trouvait aucune commande ? Ce n'est pas une erreur : c'est une recherche réussie, avec un résultat vide.",
+   "doc": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "topics": [
+    "cca-tools"
+   ],
+   "case": "support",
+   "en": {
+    "Erreurs d'outil utiles": "Useful tool errors",
+    "Une bonne erreur dit sa catégorie, si un nouvel essai a un sens, et quoi faire.": "A good error gives its category, whether a retry makes sense, and what to do.",
+    "Et si lookup_order ne trouvait aucune commande ? Ce n'est pas une erreur : c'est une recherche réussie, avec un résultat vide.": "What if lookup_order found no order? That is not an error: it is a successful search with an empty result.",
+    "L'agent peut enfin choisir : réessayer après une coupure, expliquer un refus au client.": "The agent can finally choose: retry after a timeout, explain a refusal to the customer.",
+    "Les coupures brèves passeraient mieux, mais un refus resterait incompréhensible pour l'agent.": "Short timeouts would be handled better, but a refusal would remain impossible for the agent to understand.",
+    "L'agent croirait le remboursement réussi : l'erreur serait cachée.": "The agent would believe that the refund succeeded: the error would be hidden.",
+    "Avec le même texte pour tout, l'agent n'a rien pour les distinguer.": "With the same text for everything, the agent has nothing to tell them apart."
+   },
+   "preuves": [
+    {
+     "claim": "Erreurs d'outil utiles",
+     "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+     "quote": "Tool Execution Errors contain actionable feedback that language models can use to self-correct and retry with adjusted parameters."
+    },
+    {
+     "claim": "Erreurs d'outil utiles",
+     "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+     "quote": "isError (optional): set to true to signal a tool failure so Claude can react to it."
+    },
+    {
+     "claim": "Erreurs d'outil utiles",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Returning structured error metadata including errorCategory (transient/validation/permission), isRetryable boolean, and human-readable descriptions"
+    },
+    {
+     "claim": "Erreurs d'outil utiles",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "valid empty results (representing successful queries with no matches)"
+    }
+   ]
+  },
+  {
+   "id": "cca-d2-03",
+   "domain": 2,
+   "task": "2.3",
+   "topic": "Outil limité au rôle",
+   "stem": "In your research system, the document analysis subagent has a generic fetch_url tool. It should only read the documents that the coordinator assigns, which are all in your document store. The traces show that it also opens search engines and blogs, which is the job of the web search subagent, and its reports mix in sources that nobody asked for. What is the most reliable change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Keep fetch_url, and write in the prompt of the subagent that search engines and blogs are forbidden.",
+     "why": "La consigne aide, mais l'outil permet toujours d'ouvrir n'importe quelle adresse."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Replace fetch_url with a load_document tool that only accepts addresses of the document store.",
+     "why": "L'outil ne permet plus que ce que le rôle demande : l'écart devient impossible par cette voie."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Set tool_choice to \"any\", so that the subagent has to call one of its tools at each step.",
+     "why": "« any » oblige à appeler un outil. Il ne limite pas les adresses ouvertes."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Remove its tools, and have the coordinator paste the full text of every document into the prompt.",
+     "why": "Les documents rempliraient aussi le contexte du coordinateur, ce que le sous-agent devait éviter."
+    }
+   ],
+   "clues": [
+    "a generic fetch_url tool",
+    "only read the documents that the coordinator assigns"
+   ],
+   "takeaway": "Donne à chaque agent les seuls outils de son rôle, et préfère un outil étroit à un outil général.",
+   "twist": "Et si un outil précis devait être appelé en premier ? tool_choice de type « tool » le force, mais certains modèles récents refusent ce réglage.",
+   "doc": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "topics": [
+    "cca-tools"
+   ],
+   "case": "research",
+   "en": {
+    "Outil limité au rôle": "Tool limited to the role",
+    "Donne à chaque agent les seuls outils de son rôle, et préfère un outil étroit à un outil général.": "Give each agent only the tools for its role, and prefer a narrow tool to a general one.",
+    "Et si un outil précis devait être appelé en premier ? tool_choice de type « tool » le force, mais certains modèles récents refusent ce réglage.": "What if a specific tool had to be called first? tool_choice of type \"tool\" forces it, but some recent models reject this setting.",
+    "La consigne aide, mais l'outil permet toujours d'ouvrir n'importe quelle adresse.": "The instruction helps, but the tool can still open any address.",
+    "L'outil ne permet plus que ce que le rôle demande : l'écart devient impossible par cette voie.": "The tool now only allows what the role requires: it can no longer be used to stray.",
+    "« any » oblige à appeler un outil. Il ne limite pas les adresses ouvertes.": "\"any\" forces a tool call. It does not limit the addresses that are opened.",
+    "Les documents rempliraient aussi le contexte du coordinateur, ce que le sous-agent devait éviter.": "The documents would also fill the coordinator's context, which the subagent was meant to avoid."
+   },
+   "preuves": [
+    {
+     "claim": "Outil limité au rôle",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+     "quote": "any: Claude must call one of the tools, and it picks which."
+    },
+    {
+     "claim": "Outil limité au rôle",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+     "quote": "tool: Claude must call the tool that you name."
+    },
+    {
+     "claim": "Outil limité au rôle",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+     "quote": "Use an alternative to forced tool use on the following models, which return a 400 error for both types regardless of thinking settings:"
+    },
+    {
+     "claim": "Outil limité au rôle",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "By delegating these to a subagent, the verbose output stays in the subagent’s context while only the relevant summary returns to your main conversation."
+    },
+    {
+     "claim": "Outil limité au rôle",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "replacing fetch_url with load_document that validates document URLs"
+    }
+   ]
+  },
+  {
+   "id": "cca-d2-04",
+   "domain": 2,
+   "task": "2.4",
+   "topic": "Serveur MCP partagé sans secret",
+   "stem": "Your team of 12 engineers wants the same issue tracker MCP server in Claude Code. Anyone who clones the repository must get the configuration. Each engineer has a personal access token for the tracker, and the security team forbids any secret in version control. How should you configure the server?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Ask each engineer to add the server and their token to their own ~/.claude.json file.",
+     "why": "Les secrets restent hors du dépôt, mais un clone n'apporte pas la configuration."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Commit a .mcp.json file that contains one token shared by the team, since the repository is private.",
+     "why": "Un dépôt privé reste un dépôt : la règle interdit tout secret dans le gestionnaire de versions."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Commit a .mcp.json file that reads the token from an environment variable, such as ${TRACKER_TOKEN}.",
+     "why": "La configuration est partagée. Chacun garde son jeton dans son environnement."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Describe the server and its address in the CLAUDE.md file, so that Claude connects to it when needed.",
+     "why": "CLAUDE.md donne des consignes. Il ne déclare aucun serveur MCP."
+    }
+   ],
+   "clues": [
+    "Anyone who clones the repository",
+    "forbids any secret in version control"
+   ],
+   "takeaway": ".mcp.json partage le serveur, ${VARIABLE} garde le secret chez chacun.",
+   "twist": "Et si tu testais un serveur pour toi seul ? Garde-le dans ta configuration personnelle, ~/.claude.json, hors du dépôt.",
+   "doc": "https://code.claude.com/docs/en/mcp",
+   "topics": [
+    "cca-mcp"
+   ],
+   "case": "dev",
+   "en": {
+    "Serveur MCP partagé sans secret": "Shared MCP server without a secret",
+    ".mcp.json partage le serveur, ${VARIABLE} garde le secret chez chacun.": ".mcp.json shares the server, ${VARIABLE} keeps the secret with each person.",
+    "Et si tu testais un serveur pour toi seul ? Garde-le dans ta configuration personnelle, ~/.claude.json, hors du dépôt.": "What if you were testing a server just for yourself? Keep it in your personal configuration, ~/.claude.json, outside the repository.",
+    "Les secrets restent hors du dépôt, mais un clone n'apporte pas la configuration.": "The secrets stay out of the repository, but a clone does not bring the configuration.",
+    "Un dépôt privé reste un dépôt : la règle interdit tout secret dans le gestionnaire de versions.": "A private repository is still a repository: the rule forbids any secret in version control.",
+    "La configuration est partagée. Chacun garde son jeton dans son environnement.": "The configuration is shared. Each person keeps their token in their own environment.",
+    "CLAUDE.md donne des consignes. Il ne déclare aucun serveur MCP.": "CLAUDE.md gives instructions. It does not declare any MCP server."
+   },
+   "preuves": [
+    {
+     "claim": "Serveur MCP partagé sans secret",
+     "url": "https://code.claude.com/docs/en/mcp",
+     "quote": "Project-scoped servers enable team collaboration by storing configurations in a .mcp.json file at your project’s root directory."
+    },
+    {
+     "claim": "Serveur MCP partagé sans secret",
+     "url": "https://code.claude.com/docs/en/mcp",
+     "quote": "Claude Code supports environment variable expansion in .mcp.json files, allowing teams to share configurations while maintaining flexibility for machine-specific paths and sensitive values like API keys."
+    },
+    {
+     "claim": "Serveur MCP partagé sans secret",
+     "url": "https://code.claude.com/docs/en/mcp",
+     "quote": "${VAR}: expands to the value of environment variable VAR"
+    },
+    {
+     "claim": "Serveur MCP partagé sans secret",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Claude treats CLAUDE.md files as context, not enforced configuration, so how you write instructions affects how reliably Claude follows them."
+    },
+    {
+     "claim": "Serveur MCP partagé sans secret",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Configuring personal/experimental MCP servers in user-scoped ~/.claude.json"
+    }
+   ]
+  },
+  {
+   "id": "cca-d2-05",
+   "domain": 2,
+   "task": "2.5",
+   "topic": "Trouver tous les appels d'une fonction",
+   "stem": "An engineer wants to change the signature of computeTax and asks your agent for every place that calls it. The agent searches for \"computeTax\" with Grep and finds three files. The build then breaks in twenty other files. They call the function through two wrapper modules, which export it under different names. How should the agent have searched?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Read the wrapper modules to list the exported names, then run Grep on each of these names.",
+     "why": "Les appels cachés portent un autre nom : il faut d'abord connaître ces noms."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Run Glob to list every file whose name contains the word \"tax\", then read all of these files.",
+     "why": "Glob cherche dans les noms de fichiers, pas dans le code qui appelle la fonction."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Run Grep on \"computeTax\" again, this time without taking upper and lower case into account.",
+     "why": "Un autre nom reste introuvable, quelle que soit la casse."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Read every file of the repository first, then list the calls from what was read.",
+     "why": "Cela remplit le contexte de code inutile, alors que deux recherches ciblées suffisent."
+    }
+   ],
+   "clues": [
+    "through two wrapper modules",
+    "export it under different names"
+   ],
+   "takeaway": "Suivre une fonction : d'abord ses noms exportés, puis une recherche par nom.",
+   "twist": "Et s'il fallait trouver tous les fichiers de test ? Glob, avec un motif comme **/*.test.tsx : la recherche porte sur le nom du fichier.",
+   "doc": "https://code.claude.com/docs/en/tools-reference",
+   "topics": [
+    "cca-mcp"
+   ],
+   "case": "dev",
+   "en": {
+    "Trouver tous les appels d'une fonction": "Finding every call to a function",
+    "Suivre une fonction : d'abord ses noms exportés, puis une recherche par nom.": "To trace a function: first its exported names, then one search per name.",
+    "Et s'il fallait trouver tous les fichiers de test ? Glob, avec un motif comme **/*.test.tsx : la recherche porte sur le nom du fichier.": "What if you had to find all the test files? Glob, with a pattern such as **/*.test.tsx: the search is on the file name.",
+    "Les appels cachés portent un autre nom : il faut d'abord connaître ces noms.": "The hidden calls use another name: those names must be known first.",
+    "Glob cherche dans les noms de fichiers, pas dans le code qui appelle la fonction.": "Glob searches file names, not the code that calls the function.",
+    "Un autre nom reste introuvable, quelle que soit la casse.": "A different name still cannot be found, whatever the case.",
+    "Cela remplit le contexte de code inutile, alors que deux recherches ciblées suffisent.": "This fills the context with useless code, when targeted searches are enough."
+   },
+   "preuves": [
+    {
+     "claim": "Trouver tous les appels d'une fonction",
+     "url": "https://code.claude.com/docs/en/tools-reference",
+     "quote": "The Glob tool finds files by name pattern."
+    },
+    {
+     "claim": "Trouver tous les appels d'une fonction",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "quote": "Rather than pre-processing all relevant data up front, agents built with the “just in time” approach maintain lightweight identifiers (file paths, stored queries, web links, etc.) and use these references to dynamically load data into context at runtime using tools."
+    },
+    {
+     "claim": "Trouver tous les appels d'une fonction",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Tracing function usage across wrapper modules by first identifying all exported names, then searching for each name across the codebase"
+    },
+    {
+     "claim": "Trouver tous les appels d'une fonction",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Selecting Glob for finding files matching naming patterns"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-01",
+   "domain": 3,
+   "task": "3.1",
+   "topic": "Interdiction appliquée, pas conseillée",
+   "stem": "Your repository has a db/migrations folder that Claude must never edit with its file tools. The rule is in the project CLAUDE.md file, but Claude has edited a migration twice this month during long sessions. The ban must be enforced for every developer who clones the repository, whatever Claude decides. What should you do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Move the rule to the top of the CLAUDE.md file, in capital letters, with the reason for the ban.",
+     "why": "Claude la suivrait mieux, mais CLAUDE.md reste une consigne, pas un verrou."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Create a file in .claude/rules/ with a paths field that targets the db/migrations folder.",
+     "why": "La règle se chargerait au bon moment, mais elle reste une consigne elle aussi."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Ask each developer to add a deny rule for this folder to their own ~/.claude/settings.json file.",
+     "why": "Le verrou est bon, mais il dépend de chacun : un clone ne l'apporte pas."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Add a deny rule for this folder to .claude/settings.json, and commit the file.",
+     "why": "Claude Code applique la règle lui-même, et le fichier suit le dépôt."
+    }
+   ],
+   "clues": [
+    "every developer who clones the repository",
+    "whatever Claude decides"
+   ],
+   "takeaway": "Préférence : CLAUDE.md. Interdiction : règle de permission. Action à chaque fois : hook.",
+   "twist": "Et si le formateur de code devait tourner après chaque modification ? Un hook : il s'exécute à chaque fois, sans dépendre de Claude.",
+   "doc": "https://code.claude.com/docs/en/permissions",
+   "topics": [
+    "cca-memory"
+   ],
+   "case": "code",
+   "en": {
+    "Interdiction appliquée, pas conseillée": "A ban that is enforced, not advised",
+    "Préférence : CLAUDE.md. Interdiction : règle de permission. Action à chaque fois : hook.": "Preference: CLAUDE.md. Prohibition: permission rule. Action every time: hook.",
+    "Et si le formateur de code devait tourner après chaque modification ? Un hook : il s'exécute à chaque fois, sans dépendre de Claude.": "What if the code formatter had to run after every edit? A hook: it runs every time, without depending on Claude.",
+    "Claude la suivrait mieux, mais CLAUDE.md reste une consigne, pas un verrou.": "Claude would follow it better, but CLAUDE.md is still guidance, not a lock.",
+    "La règle se chargerait au bon moment, mais elle reste une consigne elle aussi.": "The rule would load at the right time, but it is still guidance too.",
+    "Le verrou est bon, mais il dépend de chacun : un clone ne l'apporte pas.": "The lock is right, but it depends on each person: a clone does not bring it.",
+    "Claude Code applique la règle lui-même, et le fichier suit le dépôt.": "Claude Code enforces the rule itself, and the file travels with the repository."
+   },
+   "preuves": [
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://code.claude.com/docs/en/permissions",
+     "quote": "Permission rules are enforced by Claude Code, not by the model."
+    },
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Claude treats CLAUDE.md files as context, not enforced configuration, so how you write instructions affects how reliably Claude follows them."
+    },
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://code.claude.com/docs/en/settings",
+     "quote": "Commit .claude/settings.json so everyone who clones the repository gets the same permissions, hooks, and plugin settings."
+    },
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://code.claude.com/docs/en/hooks-guide",
+     "quote": "Claude Code runs them at specific points in its lifecycle, which gives you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them."
+    },
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://code.claude.com/docs/en/permissions",
+     "quote": "Edit rules apply to all built-in tools that edit files."
+    },
+    {
+     "claim": "Interdiction appliquée, pas conseillée",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "whether a requirement is a preference, a prohibition, or an action that must run every time"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-02",
+   "domain": 3,
+   "task": "3.2",
+   "topic": "Skill bavard, contexte protégé",
+   "stem": "Your team has a project skill, /map-module, that reads about 80 files and prints a long inventory before its conclusions. After a developer runs it in the middle of a task, Claude often loses track of that task. The team wants to keep the skill, and wants only its conclusions in the main conversation. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Add argument-hint to the frontmatter, so that developers name the module when they run the skill.",
+     "why": "Cela aide à lancer le skill. L'inventaire arriverait toujours dans la conversation."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Add context: fork to the frontmatter, so that the skill runs in its own subagent context.",
+     "why": "Les lectures et l'inventaire restent à part. Seul le résultat revient."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Move the instructions of the skill into the project CLAUDE.md file, so that they are always loaded.",
+     "why": "Les consignes pèseraient sur chaque session, et l'inventaire resterait dans la conversation."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Add disable-model-invocation: true, so that only a developer can start the skill, never Claude.",
+     "why": "Cela règle qui lance le skill, pas l'endroit où il travaille."
+    }
+   ],
+   "clues": [
+    "prints a long inventory before its conclusions",
+    "only its conclusions in the main conversation"
+   ],
+   "takeaway": "context: fork isole un skill bavard. La conversation principale ne reçoit que son résultat.",
+   "twist": "Et s'il s'agissait d'une norme à suivre dans chaque tâche ? CLAUDE.md, chargé à chaque session, et non un skill appelé à la demande.",
+   "doc": "https://code.claude.com/docs/en/skills",
+   "topics": [
+    "cca-memory"
+   ],
+   "case": "code",
+   "en": {
+    "Skill bavard, contexte protégé": "Verbose skill, protected context",
+    "context: fork isole un skill bavard. La conversation principale ne reçoit que son résultat.": "context: fork isolates a verbose skill. The main conversation only receives its result.",
+    "Et s'il s'agissait d'une norme à suivre dans chaque tâche ? CLAUDE.md, chargé à chaque session, et non un skill appelé à la demande.": "What if it were a standard to follow in every task? CLAUDE.md, loaded in every session, rather than a skill called on demand.",
+    "Cela aide à lancer le skill. L'inventaire arriverait toujours dans la conversation.": "This helps people run the skill. The inventory would still arrive in the conversation.",
+    "Les lectures et l'inventaire restent à part. Seul le résultat revient.": "The reads and the inventory stay apart. Only the result comes back.",
+    "Les consignes pèseraient sur chaque session, et l'inventaire resterait dans la conversation.": "The instructions would weigh on every session, and the inventory would stay in the conversation.",
+    "Cela règle qui lance le skill, pas l'endroit où il travaille.": "This controls who starts the skill, not where it works."
+   },
+   "preuves": [
+    {
+     "claim": "Skill bavard, contexte protégé",
+     "url": "https://code.claude.com/docs/en/skills",
+     "quote": "The example below adds context: fork, which runs the skill in its own subagent context; see Run skills in a subagent."
+    },
+    {
+     "claim": "Skill bavard, contexte protégé",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "By delegating these to a subagent, the verbose output stays in the subagent’s context while only the relevant summary returns to your main conversation."
+    },
+    {
+     "claim": "Skill bavard, contexte protégé",
+     "url": "https://code.claude.com/docs/en/skills",
+     "quote": "Add disable-model-invocation: true to prevent Claude from triggering it automatically."
+    },
+    {
+     "claim": "Skill bavard, contexte protégé",
+     "url": "https://code.claude.com/docs/en/features-overview",
+     "quote": "CLAUDE.md holds always-on rules; skills hold reference material loaded on demand"
+    },
+    {
+     "claim": "Skill bavard, contexte protégé",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Using context: fork to isolate skills that produce verbose output"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-03",
+   "domain": 3,
+   "task": "3.3",
+   "topic": "Règles chargées selon le fichier",
+   "stem": "The root CLAUDE.md file of your repository has grown to 600 lines. About 250 of them are Terraform conventions, which matter only for the .tf files spread across eight service folders. Claude follows the other conventions less and less well. You want the Terraform conventions to load automatically, only when they are useful, and to exist in one place. What should you do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Move them to a terraform.md file, and import it with @terraform.md in the root CLAUDE.md file.",
+     "why": "Un fichier importé se charge avec CLAUDE.md : le contexte ne diminue pas."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Copy them into a CLAUDE.md file in each of the eight service folders, and remove them from the root.",
+     "why": "Il faudrait tenir huit copies à jour, et elles se chargeraient aussi pour d'autres fichiers du dossier."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Move them to a file in .claude/rules/ with a paths field that matches **/*.tf.",
+     "why": "La règle existe une seule fois et se charge quand Claude travaille sur un fichier .tf."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Move them to a skill, and ask the developers to run it before they work on Terraform.",
+     "why": "Le chargement dépendrait d'un geste du développeur : il ne serait plus automatique."
+    }
+   ],
+   "clues": [
+    "spread across eight service folders",
+    "load automatically, only when they are useful"
+   ],
+   "takeaway": "Convention liée à un type de fichier : une règle dans .claude/rules/ avec paths.",
+   "twist": "Et si la convention ne valait que pour un seul dossier ? Un CLAUDE.md dans ce dossier suffit : il se charge à la demande.",
+   "doc": "https://code.claude.com/docs/en/memory",
+   "topics": [
+    "cca-memory"
+   ],
+   "case": "code",
+   "en": {
+    "Règles chargées selon le fichier": "Rules loaded by file type",
+    "Convention liée à un type de fichier : une règle dans .claude/rules/ avec paths.": "Convention tied to a file type: a rule in .claude/rules/ with paths.",
+    "Et si la convention ne valait que pour un seul dossier ? Un CLAUDE.md dans ce dossier suffit : il se charge à la demande.": "What if the convention only applied to a single folder? A CLAUDE.md file in that folder is enough: it loads on demand.",
+    "Un fichier importé se charge avec CLAUDE.md : le contexte ne diminue pas.": "An imported file loads with CLAUDE.md: the context does not shrink.",
+    "Il faudrait tenir huit copies à jour, et elles se chargeraient aussi pour d'autres fichiers du dossier.": "Eight copies would have to be kept up to date, and they would also load for other files in the folder.",
+    "La règle existe une seule fois et se charge quand Claude travaille sur un fichier .tf.": "The rule exists only once and loads when Claude works on a .tf file.",
+    "Le chargement dépendrait d'un geste du développeur : il ne serait plus automatique.": "Loading would depend on an action by the developer: it would no longer be automatic."
+   },
+   "preuves": [
+    {
+     "claim": "Règles chargées selon le fichier",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Rules can also be scoped to specific file paths, so they only load into context when Claude works with matching files, reducing noise and saving context space."
+    },
+    {
+     "claim": "Règles chargées selon le fichier",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Rules can be scoped to specific files using YAML frontmatter with the paths field."
+    },
+    {
+     "claim": "Règles chargées selon le fichier",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Files in subdirectories load on demand."
+    },
+    {
+     "claim": "Règles chargées selon le fichier",
+     "url": "https://code.claude.com/docs/en/memory",
+     "quote": "Imports help you organize a long file but don’t reduce its context cost, because imported files load together with the CLAUDE.md that imports them."
+    },
+    {
+     "claim": "Règles chargées selon le fichier",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Choosing path-specific rules over subdirectory CLAUDE.md files when conventions must apply to files spread across the codebase"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-04",
+   "domain": 3,
+   "task": "3.4",
+   "topic": "Exécution directe ou mode plan",
+   "stem": "A nightly job fails with a stack trace that points to one line of one function: a date can be null, and the code does not check it. A test already reproduces the failure, and the team agrees on the fix, which is to skip the record. A colleague suggests that every task given to Claude Code should start in plan mode. How should you handle this one?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Ask Claude to make the fix directly, then to run the test that reproduces the failure.",
+     "why": "La cause, la correction et le contrôle sont connus : un plan n'apporterait rien."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Start in plan mode, so that Claude explores the job and compares several designs before it edits.",
+     "why": "Le mode plan sert quand il y a des choix à faire. Ici, tout est décidé."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Send the Explore subagent through the codebase first, and ask it for a summary of every null check.",
+     "why": "L'exploration isole une recherche bavarde. La ligne en cause est déjà connue."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Ask Claude to interview you about the edge cases, then to write a specification before the fix.",
+     "why": "L'entretien fait ressortir ce qu'on n'a pas prévu. L'équipe a déjà tranché."
+    }
+   ],
+   "clues": [
+    "points to one line of one function",
+    "the team agrees on the fix"
+   ],
+   "takeaway": "Changement clair et limité : exécution directe. Choix d'architecture ou nombreux fichiers : mode plan.",
+   "twist": "Et si tu devais changer de bibliothèque dans des dizaines de fichiers ? Mode plan d'abord, puis exécution du plan approuvé.",
+   "doc": "https://code.claude.com/docs/en/permission-modes",
+   "topics": [
+    "cca-code"
+   ],
+   "case": "code",
+   "en": {
+    "Exécution directe ou mode plan": "Direct execution or plan mode",
+    "Changement clair et limité : exécution directe. Choix d'architecture ou nombreux fichiers : mode plan.": "Clear, limited change: direct execution. Architecture choices or many files: plan mode.",
+    "Et si tu devais changer de bibliothèque dans des dizaines de fichiers ? Mode plan d'abord, puis exécution du plan approuvé.": "What if you had to change a library across dozens of files? Plan mode first, then execution of the approved plan.",
+    "La cause, la correction et le contrôle sont connus : un plan n'apporterait rien.": "The cause, the fix and the check are known: a plan would add nothing.",
+    "Le mode plan sert quand il y a des choix à faire. Ici, tout est décidé.": "Plan mode is for when there are choices to make. Here, everything is decided.",
+    "L'exploration isole une recherche bavarde. La ligne en cause est déjà connue.": "Exploration isolates a verbose search. The line at fault is already known.",
+    "L'entretien fait ressortir ce qu'on n'a pas prévu. L'équipe a déjà tranché.": "The interview brings out what was not anticipated. The team has already decided."
+   },
+   "preuves": [
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://code.claude.com/docs/en/permission-modes",
+     "quote": "Plan mode tells Claude to research and propose changes before starting the work."
+    },
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://code.claude.com/docs/en/permission-modes",
+     "quote": "Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing."
+    },
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "To force one model onto every subagent, Explore included, see Run every subagent on one model.Claude delegates to Explore when it needs to search or understand a codebase without making changes."
+    },
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://code.claude.com/docs/en/best-practices",
+     "quote": "Interview me until you could write the spec, then write it to SPEC.md."
+    },
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Selecting direct execution for well-understood changes with clear scope"
+    },
+    {
+     "claim": "Exécution directe ou mode plan",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Combining plan mode for investigation with direct execution for implementation"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-05",
+   "domain": 3,
+   "task": "3.5",
+   "topic": "Montrer le résultat attendu",
+   "stem": "Claude Code is writing a script that converts old address records to a new format. You have rewritten your description of the conversion three times, each time with more detail, and Claude still interprets it differently from one attempt to the next. When your team looks at a given record, everyone agrees at once on what the output should be. What should you try next?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Write a fourth and longer description, which covers each field of the address in its own paragraph.",
+     "why": "Trois descriptions ont déjà été comprises de travers. Une de plus a peu de chances d'aider."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Ask Claude to interview you about the conversion, so that it can discover your requirements.",
+     "why": "L'entretien sert quand le besoin est flou. Ici, l'équipe sait déjà ce qu'elle attend."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Let Claude choose one interpretation, then correct the wrong records by hand after each run.",
+     "why": "L'erreur reviendrait à chaque lancement, et le travail manuel aussi."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Give Claude two or three real records, each with the exact output that you expect.",
+     "why": "Un exemple d'entrée et de sortie lève l'ambiguïté que la prose laisse."
+    }
+   ],
+   "clues": [
+    "interprets it differently from one attempt to the next",
+    "everyone agrees at once on what the output should be"
+   ],
+   "takeaway": "Quand la prose est comprise de travers, montre des exemples d'entrée et de sortie.",
+   "twist": "Et si tu découvrais le domaine, sans savoir ce qu'il faut prévoir ? Demande à Claude de t'interroger avant d'écrire le code.",
+   "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "topics": [
+    "cca-code"
+   ],
+   "case": "code",
+   "en": {
+    "Montrer le résultat attendu": "Showing the expected result",
+    "Quand la prose est comprise de travers, montre des exemples d'entrée et de sortie.": "When prose is misread, show examples of input and output.",
+    "Et si tu découvrais le domaine, sans savoir ce qu'il faut prévoir ? Demande à Claude de t'interroger avant d'écrire le code.": "What if the domain were new to you, and you did not know what to plan for? Ask Claude to interview you before it writes the code.",
+    "Trois descriptions ont déjà été comprises de travers. Une de plus a peu de chances d'aider.": "Three descriptions have already been misread. One more is unlikely to help.",
+    "L'entretien sert quand le besoin est flou. Ici, l'équipe sait déjà ce qu'elle attend.": "The interview is useful when the need is unclear. Here, the team already knows what it expects.",
+    "L'erreur reviendrait à chaque lancement, et le travail manuel aussi.": "The error would come back on every run, and so would the manual work.",
+    "Un exemple d'entrée et de sortie lève l'ambiguïté que la prose laisse.": "An example of input and output removes the ambiguity that prose leaves."
+   },
+   "preuves": [
+    {
+     "claim": "Montrer le résultat attendu",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "quote": "A few well-crafted examples (known as few-shot or multishot prompting) improve accuracy and consistency."
+    },
+    {
+     "claim": "Montrer le résultat attendu",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "quote": "Examples are one of the most reliable ways to steer Claude’s output format, tone, and structure."
+    },
+    {
+     "claim": "Montrer le résultat attendu",
+     "url": "https://code.claude.com/docs/en/best-practices",
+     "quote": "Interview me until you could write the spec, then write it to SPEC.md."
+    },
+    {
+     "claim": "Montrer le résultat attendu",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Providing 2-3 concrete input/output examples to clarify transformation requirements when natural language descriptions produce inconsistent results"
+    },
+    {
+     "claim": "Montrer le résultat attendu",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Using the interview pattern to surface design considerations"
+    }
+   ]
+  },
+  {
+   "id": "cca-d3-06",
+   "domain": 3,
+   "task": "3.6",
+   "topic": "Résultats lisibles par un script",
+   "stem": "Your pipeline runs claude -p to review each pull request. A script then posts the findings as inline comments. It extracts the file, the line and the severity from the text with regular expressions, and it breaks whenever Claude words a finding differently. The script needs the same fields every time. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Ask for JSON in the prompt, and have the script remove any text around the JSON object.",
+     "why": "Claude rendra souvent du JSON, mais rien n'impose les champs attendus."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Add a second call to Claude, which rewrites the findings in the wording that the script expects.",
+     "why": "Un second texte libre peut varier lui aussi, et chaque revue coûte plus cher."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Add --output-format json and --json-schema, and read the findings in structured_output.",
+     "why": "Le schéma impose les champs, et le script lit une valeur, pas une phrase."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Add --output-format json alone, and run the same regular expressions on the result field.",
+     "why": "Cette option range la réponse dans du JSON, mais le texte des constats reste libre."
+    }
+   ],
+   "clues": [
+    "with regular expressions",
+    "needs the same fields every time"
+   ],
+   "takeaway": "En CI : -p, --output-format json et --json-schema. Vérifie que structured_output est présent.",
+   "twist": "Et si la revue repassait après chaque nouveau commit ? Donne-lui ses constats précédents, et ne demande que les problèmes nouveaux ou encore ouverts.",
+   "doc": "https://code.claude.com/docs/en/headless",
+   "topics": [
+    "cca-code"
+   ],
+   "case": "ci",
+   "en": {
+    "Résultats lisibles par un script": "Results that a script can read",
+    "En CI : -p, --output-format json et --json-schema. Vérifie que structured_output est présent.": "In CI: -p, --output-format json and --json-schema. Check that structured_output is present.",
+    "Et si la revue repassait après chaque nouveau commit ? Donne-lui ses constats précédents, et ne demande que les problèmes nouveaux ou encore ouverts.": "What if the review ran again after each new commit? Give it its previous findings, and ask only for the issues that are new or still open.",
+    "Claude rendra souvent du JSON, mais rien n'impose les champs attendus.": "Claude will often return JSON, but nothing enforces the expected fields.",
+    "Un second texte libre peut varier lui aussi, et chaque revue coûte plus cher.": "A second free text can vary too, and every review costs more.",
+    "Le schéma impose les champs, et le script lit une valeur, pas une phrase.": "The schema enforces the fields, and the script reads a value, not a sentence.",
+    "Cette option range la réponse dans du JSON, mais le texte des constats reste libre.": "This option puts the response inside JSON, but the text of the findings stays free."
+   },
+   "preuves": [
+    {
+     "claim": "Résultats lisibles par un script",
+     "url": "https://code.claude.com/docs/en/headless",
+     "quote": "The response includes metadata about the request (session ID, usage, etc.) with the structured output in the structured_output field."
+    },
+    {
+     "claim": "Résultats lisibles par un script",
+     "url": "https://code.claude.com/docs/en/headless",
+     "quote": "Before your script uses structured_output, check that the field is present."
+    },
+    {
+     "claim": "Résultats lisibles par un script",
+     "url": "https://code.claude.com/docs/en/headless",
+     "quote": "With --output-format json, the response payload includes total_cost_usd and a per-model cost breakdown, so scripted callers can track spend without consulting the usage dashboard."
+    },
+    {
+     "claim": "Résultats lisibles par un script",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Using --output-format json with --json-schema to produce machine-parseable structured findings for automated posting as inline PR comments"
+    },
+    {
+     "claim": "Résultats lisibles par un script",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Including prior review findings in context when re-running reviews after new commits"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-01",
+   "domain": 4,
+   "task": "4.1",
+   "topic": "Réduire les fausses alertes",
+   "stem": "Developers have stopped reading the comments of your automated review. Last month, they dismissed 70% of the comments about style, but only 5% of those about security. The prompt says: \"Be conservative and only report findings with high confidence.\" You want developers to trust the review again quickly. What should you do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Ask Claude to rate its confidence from 1 to 10, and hide every finding with a score below 8.",
+     "why": "La confiance que le modèle déclare n'est pas fiable sans étalonnage. C'est le même filtre flou, avec un chiffre."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "List what to report and what to skip, and turn the style category off until its prompt is better.",
+     "why": "Des critères précis guident mieux que « prudent », et couper la catégorie bruyante protège les bonnes alertes."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Strengthen the sentence in the prompt, and ask Claude to be extremely careful before each comment.",
+     "why": "« Très prudent » reste vague : Claude ne sait toujours pas quoi signaler."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Keep all of the comments, and add a label that shows the category at the beginning of each one.",
+     "why": "Le bruit resterait le même, et la confiance ne reviendrait pas."
+    }
+   ],
+   "clues": [
+    "dismissed 70% of the comments about style",
+    "\"Be conservative and only report findings with high confidence.\""
+   ],
+   "takeaway": "Dis quoi signaler et quoi ignorer. « Sois prudent » n'est pas un critère.",
+   "twist": "Et si la gravité variait d'une revue à l'autre pour le même problème ? Définis chaque niveau, avec un exemple de code.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-prompt"
+   ],
+   "case": "ci",
+   "en": {
+    "Réduire les fausses alertes": "Reducing false positives",
+    "Dis quoi signaler et quoi ignorer. « Sois prudent » n'est pas un critère.": "Say what to report and what to skip. \"Be conservative\" is not a criterion.",
+    "Et si la gravité variait d'une revue à l'autre pour le même problème ? Définis chaque niveau, avec un exemple de code.": "What if the severity of the same issue changed from one review to the next? Define each level, with a code example.",
+    "La confiance que le modèle déclare n'est pas fiable sans étalonnage. C'est le même filtre flou, avec un chiffre.": "The confidence that the model reports is not reliable without calibration. It is the same vague filter, with a number.",
+    "Des critères précis guident mieux que « prudent », et couper la catégorie bruyante protège les bonnes alertes.": "Precise criteria guide better than \"conservative\", and turning off the noisy category protects the good findings.",
+    "« Très prudent » reste vague : Claude ne sait toujours pas quoi signaler.": "\"Extremely careful\" is still vague: Claude still does not know what to report.",
+    "Le bruit resterait le même, et la confiance ne reviendrait pas.": "The noise would stay the same, and the trust would not come back."
+   },
+   "preuves": [
+    {
+     "claim": "Réduire les fausses alertes",
+     "url": "https://code.claude.com/docs/en/code-review-customize",
+     "quote": "State which classes of finding are Important and which are Nit at most."
+    },
+    {
+     "claim": "Réduire les fausses alertes",
+     "url": "https://code.claude.com/docs/en/code-review-customize",
+     "quote": "Use it to say what your team wants flagged, at what severity, and what to skip."
+    },
+    {
+     "claim": "Réduire les fausses alertes",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "fail to improve precision compared to specific categorical criteria"
+    },
+    {
+     "claim": "Réduire les fausses alertes",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Temporarily disabling high false-positive categories to restore developer trust while improving prompts for those categories"
+    },
+    {
+     "claim": "Réduire les fausses alertes",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Defining explicit severity criteria with concrete code examples for each severity level to achieve consistent classification"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-02",
+   "domain": 4,
+   "task": "4.2",
+   "topic": "Exemples pour des documents variés",
+   "stem": "Your system extracts the payment terms from supplier contracts. The instructions are detailed. Extraction works when the terms are in a table. When they are inside a sentence, such as \"payable within one month of delivery\", the field often comes back empty, although the information is there. What is the most effective change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Forbid null for this field in the schema, so that Claude always has to return a value.",
+     "why": "Claude rendrait toujours une valeur, même inventée quand un contrat n'en donne pas."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Send the same request again when the field is empty, until Claude returns a value.",
+     "why": "Rien ne change d'un essai à l'autre : Claude ne sait toujours pas lire cette forme."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Repeat the instruction about payment terms at the end of the prompt, in capital letters.",
+     "why": "L'instruction est déjà détaillée. Il manque une image de ce qu'est une bonne lecture."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Add a few examples of correct extraction from contracts with different layouts.",
+     "why": "Les exemples montrent où chercher, et Claude étend la méthode à d'autres formes."
+    }
+   ],
+   "clues": [
+    "The instructions are detailed",
+    "although the information is there"
+   ],
+   "takeaway": "Quand des consignes détaillées ne suffisent pas, ajoute quelques exemples variés.",
+   "twist": "Et si certains contrats ne donnaient vraiment aucun délai de paiement ? Autorise null, pour que Claude n'invente rien.",
+   "doc": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "topics": [
+    "cca-prompt"
+   ],
+   "case": "extraction",
+   "en": {
+    "Exemples pour des documents variés": "Examples for varied documents",
+    "Quand des consignes détaillées ne suffisent pas, ajoute quelques exemples variés.": "When detailed instructions are not enough, add a few varied examples.",
+    "Et si certains contrats ne donnaient vraiment aucun délai de paiement ? Autorise null, pour que Claude n'invente rien.": "What if some contracts really gave no payment terms? Allow null, so that Claude makes nothing up.",
+    "Claude rendrait toujours une valeur, même inventée quand un contrat n'en donne pas.": "Claude would always return a value, even an invented one when a contract gives none.",
+    "Rien ne change d'un essai à l'autre : Claude ne sait toujours pas lire cette forme.": "Nothing changes between attempts: Claude still does not know how to read this form.",
+    "L'instruction est déjà détaillée. Il manque une image de ce qu'est une bonne lecture.": "The instruction is already detailed. What is missing is a picture of a good reading.",
+    "Les exemples montrent où chercher, et Claude étend la méthode à d'autres formes.": "The examples show where to look, and Claude extends the method to other forms."
+   },
+   "preuves": [
+    {
+     "claim": "Exemples pour des documents variés",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "quote": "A few well-crafted examples (known as few-shot or multishot prompting) improve accuracy and consistency."
+    },
+    {
+     "claim": "Exemples pour des documents variés",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "quote": "Diverse: Cover edge cases and vary enough that Claude doesn’t pick up unintended patterns."
+    },
+    {
+     "claim": "Exemples pour des documents variés",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+     "quote": "Keep the property required, and allow null if your input might lack a value for it."
+    },
+    {
+     "claim": "Exemples pour des documents variés",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+     "quote": "Otherwise, Claude might make up a value."
+    },
+    {
+     "claim": "Exemples pour des documents variés",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Adding few-shot examples showing correct extraction from documents with varied formats to address empty/null extraction of required fields"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-03",
+   "domain": 4,
+   "task": "4.3",
+   "topic": "Champ absent du document",
+   "stem": "Your system extracts data from invoices with a strict JSON schema. The purchase_order field is a required string. About 30% of the invoices have no purchase order number, and for many of these Claude returns a number that looks real but appears nowhere in the document. The downstream system can handle a missing number. What should you change?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Keep the field required, but allow null, and tell Claude to use it when the number is absent.",
+     "why": "Le schéma offre une réponse honnête : Claude n'a plus à remplir le champ à tout prix."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Keep the schema, and add to the prompt that Claude must never invent a purchase order number.",
+     "why": "Le schéma exige toujours un texte : la consigne et le schéma se contredisent."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Add a pattern to the field, so that only numbers in the format of your company are accepted.",
+     "why": "Un numéro inventé peut très bien respecter le format."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Set tool_choice to \"any\", so that Claude always returns its answer through the extraction tool.",
+     "why": "L'outil serait toujours appelé, avec le même champ obligatoire et la même invention."
+    }
+   ],
+   "clues": [
+    "a required string",
+    "appears nowhere in the document"
+   ],
+   "takeaway": "Un schéma strict garantit la forme, pas la vérité. Autorise null quand l'information peut manquer.",
+   "twist": "Et si un document n'entrait dans aucune catégorie prévue ? Ajoute « other » à la liste, avec un champ de détail.",
+   "doc": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+   "topics": [
+    "cca-json"
+   ],
+   "case": "extraction",
+   "en": {
+    "Champ absent du document": "Field missing from the document",
+    "Un schéma strict garantit la forme, pas la vérité. Autorise null quand l'information peut manquer.": "A strict schema guarantees the form, not the truth. Allow null when the information can be missing.",
+    "Et si un document n'entrait dans aucune catégorie prévue ? Ajoute « other » à la liste, avec un champ de détail.": "What if a document did not fit any of the planned categories? Add \"other\" to the list, with a detail field.",
+    "Le schéma offre une réponse honnête : Claude n'a plus à remplir le champ à tout prix.": "The schema offers an honest answer: Claude no longer has to fill the field at any cost.",
+    "Le schéma exige toujours un texte : la consigne et le schéma se contredisent.": "The schema still requires a string: the instruction and the schema contradict each other.",
+    "Un numéro inventé peut très bien respecter le format.": "An invented number can easily match the format.",
+    "L'outil serait toujours appelé, avec le même champ obligatoire et la même invention.": "The tool would always be called, with the same required field and the same invention."
+   },
+   "preuves": [
+    {
+     "claim": "Champ absent du document",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+     "quote": "Keep the property required, and allow null if your input might lack a value for it."
+    },
+    {
+     "claim": "Champ absent du document",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting",
+     "quote": "Otherwise, Claude might make up a value."
+    },
+    {
+     "claim": "Champ absent du document",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+     "quote": "any: Claude must call one of the tools, and it picks which."
+    },
+    {
+     "claim": "Champ absent du document",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "preventing the model from fabricating values to satisfy required fields"
+    },
+    {
+     "claim": "Champ absent du document",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Adding enum values like \"unclear\" for ambiguous cases and \"other\" + detail fields for extensible categorization"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-04",
+   "domain": 4,
+   "task": "4.4",
+   "topic": "Valider, puis corriger",
+   "stem": "Your invoice extraction uses a strict schema, and every output is valid JSON. Yet in 4% of cases, the line items do not add up to the total. Sometimes Claude misread a line, and sometimes the invoice itself is wrong. You need to correct the first kind automatically, and to detect the second kind. Which approach should you take?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Make the schema stricter, with a precise type and a description for each of the amounts.",
+     "why": "Le schéma contrôle la forme. Il ne sait pas additionner des lignes."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Send the same request again each time the amounts do not match, until they finally do.",
+     "why": "Sans l'erreur précise, Claude n'a rien de neuf, et une facture fausse le resterait toujours."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Check the sum in code, return the exact error with the document, and flag any gap that remains.",
+     "why": "L'erreur précise aide Claude à se corriger. Un écart qui reste signale une facture à vérifier."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Ask Claude to replace the total with the sum of the line items whenever the two values differ.",
+     "why": "Les montants concorderaient, mais les deux sortes d'erreur seraient cachées."
+    }
+   ],
+   "clues": [
+    "every output is valid JSON",
+    "sometimes the invoice itself is wrong"
+   ],
+   "takeaway": "Le schéma attrape les erreurs de forme. Les erreurs de sens demandent un contrôle, puis un retour précis.",
+   "twist": "Et si l'information manquait dans le document ? Un nouvel essai ne servirait à rien : rends null, ou va chercher la source.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-json"
+   ],
+   "case": "extraction",
+   "en": {
+    "Valider, puis corriger": "Validate, then correct",
+    "Le schéma attrape les erreurs de forme. Les erreurs de sens demandent un contrôle, puis un retour précis.": "The schema catches errors of form. Errors of meaning need a check, then precise feedback.",
+    "Et si l'information manquait dans le document ? Un nouvel essai ne servirait à rien : rends null, ou va chercher la source.": "What if the information were missing from the document? A retry would be useless: return null, or go and get the source.",
+    "Le schéma contrôle la forme. Il ne sait pas additionner des lignes.": "The schema controls the form. It cannot add up lines.",
+    "Sans l'erreur précise, Claude n'a rien de neuf, et une facture fausse le resterait toujours.": "Without the precise error, Claude has nothing new, and a wrong invoice would always stay wrong.",
+    "L'erreur précise aide Claude à se corriger. Un écart qui reste signale une facture à vérifier.": "The precise error helps Claude correct itself. A gap that remains points to an invoice to check.",
+    "Les montants concorderaient, mais les deux sortes d'erreur seraient cachées.": "The amounts would match, but both kinds of error would be hidden."
+   },
+   "preuves": [
+    {
+     "claim": "Valider, puis corriger",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+     "quote": "Setting strict: true on a tool definition makes Claude’s tool inputs follow your JSON Schema."
+    },
+    {
+     "claim": "Valider, puis corriger",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "strict JSON schemas via tool use eliminate syntax errors but do not prevent semantic errors"
+    },
+    {
+     "claim": "Valider, puis corriger",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Implementing follow-up requests that include the original document, the failed extraction, and specific validation errors for model self-correction"
+    },
+    {
+     "claim": "Valider, puis corriger",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "retries are ineffective when the required information is simply absent from the source document"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-05",
+   "domain": 4,
+   "task": "4.5",
+   "topic": "Fréquence d'envoi des lots",
+   "stem": "Documents arrive throughout the day, and a contract requires each result within 32 hours of arrival. You use the Message Batches API to reduce costs. For planning, you assume that a batch takes the full 24 hours of the processing window, and that all other steps take no time. You want to submit as few batches as possible while meeting the contract. Which schedule should you choose?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Submit one batch every 12 hours with the documents received since the last submission.",
+     "why": "Un document peut attendre 12 heures, puis 24 : 36 heures, trop tard."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Submit one batch every 8 hours with the documents received since the last submission.",
+     "why": "Au pire, 8 heures d'attente et 24 de traitement : 32 heures, juste à temps."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Submit one batch every hour with the documents received since the last submission.",
+     "why": "Le délai serait tenu, mais avec huit fois plus de lots que nécessaire."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Submit one batch every 24 hours with the documents received since the last submission.",
+     "why": "Un document arrivé juste après l'envoi attendrait 24 heures, puis 24 : 48 heures."
+    }
+   ],
+   "clues": [
+    "within 32 hours of arrival",
+    "as few batches as possible"
+   ],
+   "takeaway": "Intervalle entre deux lots = délai promis moins 24 heures de traitement.",
+   "twist": "Et si un développeur attendait le résultat pour fusionner son code ? L'API synchrone : un lot n'a pas de délai court garanti.",
+   "doc": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+   "topics": [
+    "cca-json"
+   ],
+   "case": "extraction",
+   "en": {
+    "Fréquence d'envoi des lots": "How often to submit batches",
+    "Intervalle entre deux lots = délai promis moins 24 heures de traitement.": "Interval between two batches = promised deadline minus 24 hours of processing.",
+    "Et si un développeur attendait le résultat pour fusionner son code ? L'API synchrone : un lot n'a pas de délai court garanti.": "What if a developer were waiting for the result to merge their code? The synchronous API: a batch has no guaranteed short turnaround.",
+    "Un document peut attendre 12 heures, puis 24 : 36 heures, trop tard.": "A document can wait 12 hours, then 24: 36 hours, too late.",
+    "Au pire, 8 heures d'attente et 24 de traitement : 32 heures, juste à temps.": "At worst, 8 hours of waiting and 24 of processing: 32 hours, just in time.",
+    "Le délai serait tenu, mais avec huit fois plus de lots que nécessaire.": "The deadline would be met, but with eight times more batches than necessary.",
+    "Un document arrivé juste après l'envoi attendrait 24 heures, puis 24 : 48 heures.": "A document that arrives just after a submission would wait 24 hours, then 24: 48 hours."
+   },
+   "preuves": [
+    {
+     "claim": "Fréquence d'envoi des lots",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+     "quote": "Batches might take up to 24 hours for processing, but many complete sooner."
+    },
+    {
+     "claim": "Fréquence d'envoi des lots",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+     "quote": "Batches expire if processing does not complete within 24 hours."
+    },
+    {
+     "claim": "Fréquence d'envoi des lots",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Calculating batch submission frequency based on SLA constraints"
+    },
+    {
+     "claim": "Fréquence d'envoi des lots",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "synchronous API for blocking pre-merge checks, batch API for overnight/weekly analysis"
+    },
+    {
+     "claim": "12 + 24 = 36, 8 + 24 = 32, 24 + 24 = 48",
+     "calcul": "12 + 24 = 36, 8 + 24 = 32, 24 + 24 = 48"
+    }
+   ]
+  },
+  {
+   "id": "cca-d4-06",
+   "domain": 4,
+   "task": "4.6",
+   "topic": "Relecture par une autre instance",
+   "stem": "In your pipeline, Claude writes a data migration, then reviews its own code in the same session. The review almost always approves the code, yet your engineers keep finding subtle bugs in it. Adding \"be critical of your own work\" to the prompt changed nothing. What should you do to catch these bugs earlier?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Ask for the review twice in the same session, and keep the findings that appear both times.",
+     "why": "Les deux relectures partagent le même raisonnement, donc les mêmes angles morts."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Give Claude a larger thinking budget for the review step, in the session that wrote the code.",
+     "why": "Réfléchir plus longtemps ne retire pas le raisonnement qui a produit l'erreur."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Ask Claude to rate its confidence in the code, and send the low scores to an engineer.",
+     "why": "Une session convaincue de son code se donnera une bonne note."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Run the review in a new session that receives the code and the requirements only.",
+     "why": "Sans le raisonnement de départ, la nouvelle instance juge le code tel qu'il est."
+    }
+   ],
+   "clues": [
+    "in the same session",
+    "changed nothing"
+   ],
+   "takeaway": "Celui qui a écrit le code le relit mal. Confie la relecture à une instance neuve.",
+   "twist": "Et si la pull request touchait de nombreux fichiers ? Une passe par fichier, puis une passe sur les liens entre fichiers.",
+   "doc": "https://code.claude.com/docs/en/best-practices",
+   "topics": [
+    "cca-prompt"
+   ],
+   "case": "ci",
+   "en": {
+    "Relecture par une autre instance": "Review by another instance",
+    "Celui qui a écrit le code le relit mal. Confie la relecture à une instance neuve.": "The one who wrote the code reviews it badly. Give the review to a fresh instance.",
+    "Et si la pull request touchait de nombreux fichiers ? Une passe par fichier, puis une passe sur les liens entre fichiers.": "What if the pull request touched many files? One pass per file, then one pass on the links between files.",
+    "Les deux relectures partagent le même raisonnement, donc les mêmes angles morts.": "Both reviews share the same reasoning, and therefore the same blind spots.",
+    "Réfléchir plus longtemps ne retire pas le raisonnement qui a produit l'erreur.": "Thinking for longer does not remove the reasoning that produced the error.",
+    "Une session convaincue de son code se donnera une bonne note.": "A session that is convinced by its own code will give itself a good score.",
+    "Sans le raisonnement de départ, la nouvelle instance juge le code tel qu'il est.": "Without the original reasoning, the new instance judges the code as it is."
+   },
+   "preuves": [
+    {
+     "claim": "Relecture par une autre instance",
+     "url": "https://code.claude.com/docs/en/best-practices",
+     "quote": "By someone who didn’t write the code: in the terminal, /code-review reviews the diff in a fresh subagent that hasn’t seen your conversation."
+    },
+    {
+     "claim": "Relecture par une autre instance",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Independent review instances (without prior reasoning context) are more effective at catching subtle issues than self-review instructions or extended thinking"
+    },
+    {
+     "claim": "Relecture par une autre instance",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Splitting large multi-file reviews into focused per-file passes for local issues plus separate integration passes for cross-file data flow analysis"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-01",
+   "domain": 5,
+   "task": "5.1",
+   "topic": "Garder les faits exacts",
+   "stem": "Your support agent handles long conversations, so your application summarizes the older messages. After a summary, the agent speaks of \"a recent refund of about a hundred dollars\" when the customer had given an amount of $127.40 and a precise date. The figures must stay exact until the end, without sending the whole history each time. What should you do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Stop summarizing, and send every message and every tool result again with each request.",
+     "why": "Les chiffres resteraient exacts, mais c'est justement l'envoi complet que tu veux éviter."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Ask the customer to confirm the amount and the date again after each summary of the conversation.",
+     "why": "Le client a déjà donné ces faits : c'est à l'application de les garder."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Store the amounts, dates and order numbers in a facts block, sent with each request.",
+     "why": "Les faits restent hors du résumé, donc aucun résumé ne peut les arrondir."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Summarize more often, so that each summary covers fewer messages and loses less detail.",
+     "why": "Résumer un résumé perd encore plus de détails."
+    }
+   ],
+   "clues": [
+    "The figures must stay exact until the end",
+    "without sending the whole history each time"
+   ],
+   "takeaway": "Montants, dates et numéros vont dans un bloc de faits, jamais dans un résumé.",
+   "twist": "Et si chaque recherche de commande renvoyait des dizaines de champs inutiles ? Ne garde que les champs utiles avant qu'ils entrent dans le contexte.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-context"
+   ],
+   "case": "support",
+   "en": {
+    "Garder les faits exacts": "Keeping the exact facts",
+    "Montants, dates et numéros vont dans un bloc de faits, jamais dans un résumé.": "Amounts, dates and numbers go in a facts block, never in a summary.",
+    "Et si chaque recherche de commande renvoyait des dizaines de champs inutiles ? Ne garde que les champs utiles avant qu'ils entrent dans le contexte.": "What if every order lookup returned dozens of useless fields? Keep only the useful fields before they enter the context.",
+    "Les chiffres resteraient exacts, mais c'est justement l'envoi complet que tu veux éviter.": "The figures would stay exact, but sending everything is precisely what you want to avoid.",
+    "Le client a déjà donné ces faits : c'est à l'application de les garder.": "The customer has already given these facts: it is up to the application to keep them.",
+    "Les faits restent hors du résumé, donc aucun résumé ne peut les arrondir.": "The facts stay outside the summary, so no summary can round them.",
+    "Résumer un résumé perd encore plus de détails.": "Summarizing a summary loses even more detail."
+   },
+   "preuves": [
+    {
+     "claim": "Garder les faits exacts",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+     "quote": "By default, the Messages API is stateless, so you send the full conversation history with each request."
+    },
+    {
+     "claim": "Garder les faits exacts",
+     "url": "https://code.claude.com/docs/en/how-claude-code-works",
+     "quote": "The summary keeps your requests and key code snippets, but detailed instructions from early in the conversation may be lost."
+    },
+    {
+     "claim": "Garder les faits exacts",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Extracting transactional facts (amounts, dates, order numbers, statuses) into a persistent \"case facts\" block included in each prompt, outside summarized history"
+    },
+    {
+     "claim": "Garder les faits exacts",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Trimming verbose tool outputs to only relevant fields before they accumulate in context"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-02",
+   "domain": 5,
+   "task": "5.2",
+   "topic": "Plusieurs clients trouvés",
+   "stem": "A customer writes: \"I'm Maria Lopez, and I want a refund for my last order.\" The get_customer tool returns three accounts with this name. Today, the agent picks the account with the most recent order, and some refunds have gone to the wrong person. Most customers can give more details when asked. How should the agent behave?",
+   "options": [
+    {
+     "id": "a",
+     "ok": true,
+     "text": "Ask for another identifier, such as the email address or an order number, before it goes further.",
+     "why": "Une seule question lève le doute, sans risque et sans mobiliser un conseiller."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Transfer every request to a human agent as soon as the tool returns more than one account.",
+     "why": "L'agent peut résoudre le cas lui-même : une question suffit le plus souvent."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Show the details of the three accounts to the customer, and ask which one belongs to them.",
+     "why": "Cela montrerait à une personne les données de deux autres clients."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Keep the account with the most recent order, but tell the customer which account was used.",
+     "why": "Le choix reste un pari : le remboursement peut encore partir chez une autre personne."
+    }
+   ],
+   "clues": [
+    "returns three accounts with this name",
+    "Most customers can give more details when asked"
+   ],
+   "takeaway": "Plusieurs résultats possibles : demande une précision, ne devine pas.",
+   "twist": "Et si le client demandait clairement un conseiller ? Transfère tout de suite, sans commencer par une enquête.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-fiable"
+   ],
+   "case": "support",
+   "en": {
+    "Plusieurs clients trouvés": "Several matching customers",
+    "Plusieurs résultats possibles : demande une précision, ne devine pas.": "Several possible matches: ask for a detail, do not guess.",
+    "Et si le client demandait clairement un conseiller ? Transfère tout de suite, sans commencer par une enquête.": "What if the customer clearly asked for a human agent? Transfer immediately, without investigating first.",
+    "Une seule question lève le doute, sans risque et sans mobiliser un conseiller.": "A single question removes the doubt, without risk and without involving a human agent.",
+    "L'agent peut résoudre le cas lui-même : une question suffit le plus souvent.": "The agent can resolve the case itself: one question is usually enough.",
+    "Cela montrerait à une personne les données de deux autres clients.": "This would show one person the data of two other customers.",
+    "Le choix reste un pari : le remboursement peut encore partir chez une autre personne.": "The choice is still a gamble: the refund can still go to another person."
+   },
+   "preuves": [
+    {
+     "claim": "Plusieurs clients trouvés",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Instructing the agent to ask for additional identifiers when tool results return multiple matches, rather than selecting based on heuristics"
+    },
+    {
+     "claim": "Plusieurs clients trouvés",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Honoring explicit customer requests for human agents immediately without first attempting investigation"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-03",
+   "domain": 5,
+   "task": "5.3",
+   "topic": "Une source indisponible",
+   "stem": "Your research system is preparing a report on five markets. The subagent in charge of the Asian market has retried its database several times without success. It returns a structured error, with what it tried and the partial results it obtained. The other four subagents have finished their work. The report is due today. What should the coordinator do?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Stop the workflow, and return an error to the user, since one of the five parts is incomplete.",
+     "why": "Un seul échec jetterait quatre parties complètes."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Write the report with the results obtained, and leave out any mention of the failed search.",
+     "why": "Le lecteur croirait l'étude complète : l'erreur serait cachée."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Call the same subagent with the same request until its database finally answers.",
+     "why": "Il a déjà réessayé sans succès : le rapport serait en retard, sans rien de neuf."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Write the report with what is available, and state which market is poorly covered and why.",
+     "why": "Le travail utile est livré, et le lecteur sait où sont les manques."
+    }
+   ],
+   "clues": [
+    "the partial results it obtained",
+    "The report is due today"
+   ],
+   "takeaway": "Un échec partiel ne bloque pas tout et ne se cache pas : livre, et signale le manque.",
+   "twist": "Et si la recherche avait réussi sans rien trouver ? Ce n'est pas une panne : écris qu'aucun résultat n'existe dans cette source.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-fiable"
+   ],
+   "case": "research",
+   "en": {
+    "Une source indisponible": "An unavailable source",
+    "Un échec partiel ne bloque pas tout et ne se cache pas : livre, et signale le manque.": "A partial failure neither blocks everything nor stays hidden: deliver, and report the gap.",
+    "Et si la recherche avait réussi sans rien trouver ? Ce n'est pas une panne : écris qu'aucun résultat n'existe dans cette source.": "What if the search had succeeded but found nothing? That is not a failure: write that this source has no results.",
+    "Un seul échec jetterait quatre parties complètes.": "A single failure would throw away four complete parts.",
+    "Le lecteur croirait l'étude complète : l'erreur serait cachée.": "The reader would believe that the study is complete: the error would be hidden.",
+    "Il a déjà réessayé sans succès : le rapport serait en retard, sans rien de neuf.": "It has already retried without success: the report would be late, with nothing new.",
+    "Le travail utile est livré, et le lecteur sait où sont les manques.": "The useful work is delivered, and the reader knows where the gaps are."
+   },
+   "preuves": [
+    {
+     "claim": "Une source indisponible",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Structuring synthesis output with coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources"
+    },
+    {
+     "claim": "Une source indisponible",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "or terminating entire workflows on single failures are both anti-patterns"
+    },
+    {
+     "claim": "Une source indisponible",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "valid empty results (successful queries with no matches)"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-04",
+   "domain": 5,
+   "task": "5.4",
+   "topic": "Bloc-notes pour une longue exploration",
+   "stem": "Your agent has explored a large codebase for several hours. At the beginning, it named precise classes. Now it speaks of \"typical patterns\" and contradicts its earlier answers. The exploration will go on for several days, over several sessions, and earlier discoveries must remain usable. What should you put in place?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Move to a model with a larger context window, so that the whole exploration fits in one conversation.",
+     "why": "Un contexte plus long peut aussi perdre en précision, et la suite se fera dans d'autres sessions."
+    },
+    {
+     "id": "b",
+     "ok": true,
+     "text": "Have the agent write its key findings to a notes file, and read that file again when needed.",
+     "why": "Le fichier reste exact, hors du contexte, et chaque session peut repartir de lui."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Ask the agent, at the start of each question, to remember the classes that it found earlier.",
+     "why": "Une consigne ne rend pas une information perdue ou noyée dans le contexte."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Load all of the source files again at the start of each session, before the first question.",
+     "why": "Le contexte se remplirait de code, et les conclusions seraient toujours à refaire."
+    }
+   ],
+   "clues": [
+    "contradicts its earlier answers",
+    "over several sessions"
+   ],
+   "takeaway": "Les découvertes importantes vont dans un fichier de notes, pas seulement dans la conversation.",
+   "twist": "Et si une question précise demandait de lire des dizaines de fichiers ? Confie-la à un sous-agent, qui ne rend que son résumé.",
+   "doc": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "topics": [
+    "cca-context"
+   ],
+   "case": "dev",
+   "en": {
+    "Bloc-notes pour une longue exploration": "Notes for a long exploration",
+    "Les découvertes importantes vont dans un fichier de notes, pas seulement dans la conversation.": "Important discoveries go in a notes file, not only in the conversation.",
+    "Et si une question précise demandait de lire des dizaines de fichiers ? Confie-la à un sous-agent, qui ne rend que son résumé.": "What if a specific question required reading dozens of files? Give it to a subagent, which only returns its summary.",
+    "Un contexte plus long peut aussi perdre en précision, et la suite se fera dans d'autres sessions.": "A longer context can also lose precision, and the work will continue in other sessions.",
+    "Le fichier reste exact, hors du contexte, et chaque session peut repartir de lui.": "The file stays exact, outside the context, and each session can start again from it.",
+    "Une consigne ne rend pas une information perdue ou noyée dans le contexte.": "An instruction does not bring back information that is lost or buried in the context.",
+    "Le contexte se remplirait de code, et les conclusions seraient toujours à refaire.": "The context would fill up with code, and the conclusions would still have to be redone."
+   },
+   "preuves": [
+    {
+     "claim": "Bloc-notes pour une longue exploration",
+     "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+     "quote": "Like Claude Code creating a to-do list, or your custom agent maintaining a NOTES.md file, this simple pattern allows the agent to track progress across complex tasks, maintaining critical context and dependencies that would otherwise be lost across dozens of tool calls."
+    },
+    {
+     "claim": "Bloc-notes pour une longue exploration",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+     "quote": "As token count grows, accuracy and recall degrade, a phenomenon known as context rot."
+    },
+    {
+     "claim": "Bloc-notes pour une longue exploration",
+     "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+     "quote": "The key insight here was finding a way for agents to quickly understand the state of work when starting with a fresh context window, which is accomplished with the claude-progress.txt file alongside the git history."
+    },
+    {
+     "claim": "Bloc-notes pour une longue exploration",
+     "url": "https://code.claude.com/docs/en/sub-agents",
+     "quote": "Use one when a side task would flood your main conversation with search results, logs, or file contents you won’t reference again: the subagent does that work in its own context and returns only the summary."
+    },
+    {
+     "claim": "Bloc-notes pour une longue exploration",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Having agents maintain scratchpad files recording key findings, referencing them for subsequent questions to counteract context degradation"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-05",
+   "domain": 5,
+   "task": "5.5",
+   "topic": "Une moyenne qui cache des erreurs",
+   "stem": "Your extraction system reaches 96% accuracy over all documents. Today, people check every result. Your manager wants to stop this review for the extractions that the model marks as high confidence. The documents are of five types, and handwritten claim forms are only 3% of the volume. What should you do before you reduce the review?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "Stop the review as proposed, since the overall accuracy is already above 95%.",
+     "why": "La moyenne peut cacher un type de document presque toujours faux."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Ask the model to report its confidence more carefully, and only keep the scores above 0.9.",
+     "why": "Un seuil choisi sans données étiquetées ne dit pas combien d'erreurs passent."
+    },
+    {
+     "id": "c",
+     "ok": true,
+     "text": "Measure accuracy for each document type and field, then keep sampling what is automated.",
+     "why": "On n'automatise que ce qui est fiable, et l'échantillon par type repère les nouvelles erreurs."
+    },
+    {
+     "id": "d",
+     "ok": false,
+     "text": "Check 100 results taken at random from the whole volume, and stop the review if they are correct.",
+     "why": "Avec 3 % du volume, les formulaires manuscrits seraient presque absents de l'échantillon."
+    }
+   ],
+   "clues": [
+    "96% accuracy over all documents",
+    "only 3% of the volume"
+   ],
+   "takeaway": "Une bonne moyenne ne prouve rien pour chaque type. Mesure par type et par champ avant d'automatiser.",
+   "twist": "Et si tu devais choisir le seuil de confiance ? Règle-le sur un jeu de documents déjà étiquetés par des personnes.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-fiable"
+   ],
+   "case": "extraction",
+   "en": {
+    "Une moyenne qui cache des erreurs": "An average that hides errors",
+    "Une bonne moyenne ne prouve rien pour chaque type. Mesure par type et par champ avant d'automatiser.": "A good average proves nothing for each type. Measure by type and by field before you automate.",
+    "Et si tu devais choisir le seuil de confiance ? Règle-le sur un jeu de documents déjà étiquetés par des personnes.": "What if you had to choose the confidence threshold? Set it on a set of documents that people have already labeled.",
+    "La moyenne peut cacher un type de document presque toujours faux.": "The average can hide a type of document that is almost always wrong.",
+    "Un seuil choisi sans données étiquetées ne dit pas combien d'erreurs passent.": "A threshold chosen without labeled data does not say how many errors get through.",
+    "On n'automatise que ce qui est fiable, et l'échantillon par type repère les nouvelles erreurs.": "Only what is reliable is automated, and sampling by type spots new errors.",
+    "Avec 3 % du volume, les formulaires manuscrits seraient presque absents de l'échantillon.": "At 3% of the volume, the handwritten forms would be almost absent from the sample."
+   },
+   "preuves": [
+    {
+     "claim": "Une moyenne qui cache des erreurs",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "quote": "LLM-as-judge graders should be closely calibrated with human experts to gain confidence that there is little divergence between the human grading and model grading."
+    },
+    {
+     "claim": "Une moyenne qui cache des erreurs",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "may mask poor performance on specific document types or fields"
+    },
+    {
+     "claim": "Une moyenne qui cache des erreurs",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Implementing stratified random sampling of high-confidence extractions for ongoing error rate measurement and novel pattern detection"
+    },
+    {
+     "claim": "Une moyenne qui cache des erreurs",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Having models output field-level confidence scores, then calibrating review thresholds using labeled validation sets"
+    }
+   ]
+  },
+  {
+   "id": "cca-d5-06",
+   "domain": 5,
+   "task": "5.6",
+   "topic": "Deux sources qui se contredisent",
+   "stem": "While preparing a report, your research system finds two reliable studies on the market share of the same product. One says 12%, from data collected in 2023. The other says 19%, from data collected in 2026 with another method. The synthesis subagent currently keeps the first figure that it reads. What should the report contain?",
+   "options": [
+    {
+     "id": "a",
+     "ok": false,
+     "text": "The average of the two figures, with a note that several studies were used to calculate it.",
+     "why": "Une moyenne de deux dates et de deux méthodes ne décrit aucune réalité."
+    },
+    {
+     "id": "b",
+     "ok": false,
+     "text": "Only the figure of 2026, since the most recent data always replaces the older data.",
+     "why": "La méthode a changé aussi : écarter 2023 en silence cacherait cette différence."
+    },
+    {
+     "id": "c",
+     "ok": false,
+     "text": "Neither of the two figures, since a report must not contain data that contradict each other.",
+     "why": "Le lecteur perdrait deux résultats fiables, sans savoir qu'il y a un débat."
+    },
+    {
+     "id": "d",
+     "ok": true,
+     "text": "Both figures, each with its source, its collection date and its method.",
+     "why": "Le lecteur voit l'écart et peut le comprendre : une évolution, ou une autre façon de mesurer."
+    }
+   ],
+   "clues": [
+    "from data collected in 2023",
+    "with another method"
+   ],
+   "takeaway": "Deux sources fiables en désaccord : garde les deux, avec leur origine et leur date.",
+   "twist": "Et si les sources disparaissaient pendant la synthèse ? Exige de chaque sous-agent des affirmations reliées à leur source, et garde ce lien jusqu'au bout.",
+   "doc": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+   "topics": [
+    "cca-fiable"
+   ],
+   "case": "research",
+   "en": {
+    "Deux sources qui se contredisent": "Two sources that disagree",
+    "Deux sources fiables en désaccord : garde les deux, avec leur origine et leur date.": "Two reliable sources that disagree: keep both, with their origin and their date.",
+    "Et si les sources disparaissaient pendant la synthèse ? Exige de chaque sous-agent des affirmations reliées à leur source, et garde ce lien jusqu'au bout.": "What if the sources disappeared during the synthesis? Require each subagent to return claims linked to their source, and keep that link to the end.",
+    "Une moyenne de deux dates et de deux méthodes ne décrit aucune réalité.": "An average of two dates and two methods does not describe any reality.",
+    "La méthode a changé aussi : écarter 2023 en silence cacherait cette différence.": "The method changed too: silently dropping 2023 would hide this difference.",
+    "Le lecteur perdrait deux résultats fiables, sans savoir qu'il y a un débat.": "The reader would lose two reliable results, without knowing that there is a debate.",
+    "Le lecteur voit l'écart et peut le comprendre : une évolution, ou une autre façon de mesurer.": "The reader sees the gap and can understand it: a change over time, or another way of measuring."
+   },
+   "preuves": [
+    {
+     "claim": "Deux sources qui se contredisent",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "annotating conflicts with source attribution rather than arbitrarily selecting one value"
+    },
+    {
+     "claim": "Deux sources qui se contredisent",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Requiring subagents to include publication or data collection dates in structured outputs to enable correct temporal interpretation"
+    },
+    {
+     "claim": "Deux sources qui se contredisent",
+     "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf",
+     "quote": "Requiring subagents to output structured claim-source mappings"
+    }
+   ]
+  }
+ ]
+}

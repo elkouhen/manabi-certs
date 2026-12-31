@@ -52,6 +52,7 @@ Les règles de travail avec Claude Code sont dans `CLAUDE.md`.
 
 Chaque certification a son dossier, avec les mêmes fichiers : `questions/sap/` pour AWS, `questions/pca/` pour Google Cloud.
 `questions/cca/` prépare la certification Claude : seulement des FAQ, visibles dans l'application, sans questions ni examen.
+Ses premières questions attendent dans `preparation.json`, que l'application ne charge pas.
 
 | Fichier | Contenu |
 |---|---|

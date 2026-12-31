@@ -257,8 +257,12 @@ Décidé le 31 décembre 2026 : ouvrir d'abord les FAQ de Claude Certified Archi
   33 architectures, en français et en anglais. Note de certitude : 7 sur 10, car les textes sont écrits depuis leurs preuves mais pas relus.
 - Examen, selon le guide v1.2 : 60 questions, 120 minutes, 720 sur 1 000, 4 scénarios tirés parmi 6.
 - Quand le guide et la documentation actuelle diffèrent, la fiche dit les deux. Exemple : l'outil Task s'appelle maintenant Agent.
-- Reste à décider avant l'ouverture complète : les questions, l'examen blanc par scénario, la relecture des fiches, et le changement de
-  Supabase pour garder le choix, la date et les examens.
+- Préparé le 31 décembre 2026 : 30 questions, une par compétence du guide, rangées dans les 6 scénarios. Elles sont dans
+  `questions/cca/preparation.json`, **que l'application ne charge pas** : une question dans `questions.json` y serait visible aussitôt.
+  Elles sont écrites depuis des citations officielles, et pas encore relues.
+- Reste à décider avant l'ouverture complète : le nombre de questions, l'examen blanc par scénario, la relecture des fiches et des
+  questions, et le changement de Supabase pour garder le choix, la date et les examens. Repère : un examen blanc de 4 scénarios et
+  60 questions en demande 15 par scénario, soit 90 pour les 6.
 
 ## 8. Exigences non fonctionnelles
 
