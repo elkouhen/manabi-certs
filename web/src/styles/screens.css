@@ -209,6 +209,19 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .objects { gap: var(--s4); }
 .objects dt { font-weight: 600; }
 .objects dd { color: var(--soft); }
+/* Cocher ce qu'on sait, et ne voir que le reste */
+.know { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); color: var(--soft); font-size: var(--t-s); font-weight: 600; }
+.know .tick { width: 1.25rem; height: 1.25rem; flex: none; display: grid; place-content: center; border: 1.5px solid currentColor; border-radius: 50%; }
+.know .icon { width: 0.875rem; height: 0.875rem; visibility: hidden; }
+.know[aria-pressed='true'] { color: var(--good); }
+.know[aria-pressed='true'] .icon { visibility: visible; }
+.more + .know { margin-top: var(--s3); }
+.faq > .know { margin-bottom: var(--s3); }
+.known-mark { flex: none; margin-left: auto; }
+details.faq > summary .known-mark .icon { color: var(--good); transform: none; }
+.hidden-note { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); color: var(--soft); }
+.hidden-note strong { display: block; color: var(--ink); }
+.left { display: block; color: var(--ink); font-weight: 600; white-space: nowrap; }
 .side { display: inline-block; padding: 0 var(--s2); border: 1px solid var(--soft); border-radius: var(--r-full); color: var(--ink); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
 .check { display: block; margin-top: var(--s2); font-size: var(--t-xs); font-weight: 400; }
 .takeaway .check { color: inherit; }

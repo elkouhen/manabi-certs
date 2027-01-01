@@ -82,6 +82,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
 - **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
+- La lecture a le même filtre « À apprendre » que la FAQ. Les cartes cochées « Je sais » comptent dans « mémoriser ».
 - Un cercle se ferme à chaque étape validée, et chaque étape a le sien.
 - Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
   redescendre, elle passe « à revoir ».
@@ -104,6 +105,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ### 6.5 Cartes à retourner
 - Tirées de la FAQ : comparatifs, chiffres et architectures, par séries de 10.
 - « À revoir » ramène la carte le lendemain. « Je savais » l'espace, d'un cran par jour au plus.
+- « Je savais » et « Je sais » dans la FAQ sont une seule réponse : une carte ratée redevient « à apprendre ».
 - Progression liée au compte, donc partagée entre les appareils.
 - Les cartes aident à apprendre, mais ne valident pas une étape.
 
@@ -137,6 +139,10 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   l'indice d'examen, et la page AWS qui l'appuie.
 - Une ressource installée chez le client (routeur, agent, passerelle, baie) porte la mention « Côté client ».
   Celle qui ne fait que la décrire dans le cloud, comme la customer gateway, ne la porte pas.
+- **« Je sais »** sur chaque élément : notion, question, chiffre, architecture. Une notion cochée le reste ; les autres ont une
+  carte, qui revient plus tard. Décocher vaut « À revoir ».
+- **Filtre « À apprendre »** : il masque ce qui est su et suit d'un service à l'autre, jusqu'au rechargement. Un élément
+  tout juste coché reste visible jusqu'au prochain changement de temps, de filtre ou de page. La liste dit combien il en reste.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
 - Des flèches en haut et les services voisins en bas mènent à la FAQ précédente ou suivante, dans l'ordre du parcours.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.

@@ -2039,6 +2039,116 @@ run.pca = async () => {
   await O.wait(T + ".includes('40 minutes')")
   await noFr(O, 'examen pca')
 }
+run.savoir = async () => {
+  const on = '.know[aria-pressed=true]',
+    tick = (n) => `document.querySelectorAll('.objects .know')[${n}].click()`,
+    count = (n) => `document.querySelector('.known-count').innerText.startsWith('${n} ')`
+  const api = (u, path, body) =>
+    `fetch('/api/${path}',{method:'${body ? 'POST' : 'GET'}',headers:{authorization:'Bearer ${u}','content-type':'application/json','x-today':'2026-12-25'}${body ? `,body:JSON.stringify(${body})` : ''}}).then(r=>r.json())`
+  await Promise.all(
+    [
+      [0, 'fr', 390, 844],
+      [1, 'en', 320, 640],
+      [0, 'fr', 1280, 800],
+    ].map(async ([d, l, w0, h0]) => {
+      const P = await page(d, l),
+        fr = l === 'fr',
+        u = 'sav' + w0,
+        n = `savoir ${w0} : `,
+        todo = fr ? 'À apprendre' : 'To learn',
+        all = fr ? 'Tout' : 'All',
+        hidden = (k) => `document.querySelector('.hidden-note')?.innerText.includes('${fr ? k + ' éléments sus, masqués' : k + ' known items hidden'}')`,
+        names = "[...document.querySelectorAll('.objects dt')].map(x=>x.innerText)"
+      const fits = (what) => P.has(n + what + ' : largeur', 'document.documentElement.scrollWidth<=innerWidth')
+      await q('Emulation.setDeviceMetricsOverride', { width: w0, height: h0, deviceScaleFactor: 1, mobile: w0 < 900 }, P.s)
+      if (!d) await q('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }, P.s)
+      await P.open(`/?u=${u}#/faq/iam`)
+      await P.wait("document.querySelector('.objects .know')")
+      const first = await P.ev(names + '.slice(0,2)')
+      // Coup sur coup : les deux doivent arriver au serveur.
+      await P.ev(tick(0) + ';' + tick(1))
+      await P.wait(`document.querySelectorAll('.objects ${on}').length===2`)
+      await P.has(n + 'compte', count(2))
+      await P.wait(`(async()=>(await ${api(u, 'topics/iam')}).known.length===2)()`, 'deux coches au serveur')
+      await fits('tout')
+      await P.click(todo)
+      await P.wait(hidden(2))
+      await P.has(n + 'sus masqués', `${JSON.stringify(first)}.every(x=>!${names}.includes(x))`)
+      await P.ev("document.querySelector('.known-count').scrollIntoView()")
+      await P.shot('savoir-filtre-' + w0)
+      await P.ev(tick(0))
+      await w(150)
+      await P.has(n + 'coche récente encore là', `document.querySelectorAll('.objects ${on}').length===1&&${count(3)}`)
+      await P.ev(tick(0))
+      await w(150)
+      await P.has(n + 'coche annulée', count(2))
+      await P.click(fr ? 'Afficher' : 'Show')
+      await P.has(n + 'afficher', `${JSON.stringify(first)}.every(x=>${names}.includes(x))`)
+      await P.ev("location.hash='#/faq/organizations'")
+      await P.wait("location.hash.includes('organizations')&&document.querySelector('h1').innerText.includes('Organizations')&&document.querySelector('.learn')")
+      await P.has(n + 'le filtre suit', `document.querySelector('.learn [aria-pressed=true]').innerText.includes('${todo}')`)
+      await P.open(`/?u=${u}&r=1#/faq/iam`)
+      await P.wait(`document.querySelectorAll('.objects ${on}').length===2`, 'coches gardées')
+      await P.has(n + 'filtre retiré au rechargement', `document.querySelector('.learn [aria-pressed=true]').innerText==='${all}'`)
+      await P.click(fr ? 'Choisir' : 'Choose')
+      await P.ev("document.querySelector('.faq summary').click()")
+      await P.ev("document.querySelector('.faq[open] .know').click()")
+      await P.wait("document.querySelector('.faq .known-mark')")
+      await P.has(n + 'coche droite', "getComputedStyle(document.querySelector('.faq[open] .known-mark .icon')).transform==='none'")
+      await P.ev("document.querySelector('.faq').scrollIntoView({block:'center'})")
+      await P.shot('savoir-question-' + w0)
+      await P.wait(`(async()=>(await ${api(u, 'topics/iam')}).known.length===3)()`, 'question au serveur')
+      // Ratée ensuite comme carte : elle est à apprendre.
+      await P.ev(`(async()=>{const t=await ${api(u, 'topics/iam')};await ${api(u, 'learning', "{item:t.known.find(k=>!k.includes(':n-')),known:false}")}})()`)
+      await P.open(`/?u=${u}&r=2#/faq/iam`)
+      await P.wait(`document.querySelectorAll('.objects ${on}').length===2`)
+      await P.click(fr ? 'Choisir' : 'Choose')
+      await P.has(n + 'carte ratée : à apprendre', "!document.querySelector('.known-mark')")
+      await P.click(fr ? 'Comprendre' : 'Understand')
+      await P.ev("document.querySelectorAll('main .know[aria-pressed=false]').forEach(b=>b.click())")
+      await P.click(todo)
+      await P.wait(`document.querySelector('.hidden-note').innerText.includes('${fr ? 'Tu sais tout ici.' : 'You know everything here.'}')`)
+      await P.has(n + 'rien de vide', "!document.querySelector('.service,.objects')&&!!document.querySelector('.hidden-note ~ .secondary')")
+      await P.ev("document.querySelector('.hidden-note').scrollIntoView({block:'center'})")
+      await P.shot('savoir-tout-' + w0)
+      const left = await P.ev("+document.querySelector('.known-count').innerText.match(/\\d+/g).reduce((a,b)=>b-a)")
+      await P.ev("document.querySelector('.services button').click()")
+      await w(150)
+      await P.has(n + 'un service ouvre ses concepts', "!!document.querySelector('.service .objects')")
+      if (!fr) await noFr(P, n + 'page')
+      await P.ev("location.hash='#/faq'")
+      await P.wait(`document.querySelector('a[href="#/faq/iam"]')?.innerText.includes('${left} ${fr ? 'à apprendre' : 'to learn'}')`, 'reste dans la liste')
+      await fits('liste')
+      await P.shot('savoir-liste-' + w0)
+      await P.ev("location.hash='#/parcours/iam'")
+      await P.wait("document.querySelector('.hidden-note')")
+      await P.has(n + 'parcours', `document.querySelector('.learn [aria-pressed=true]').innerText.includes('${todo}')`)
+      await P.ev("location.hash='#/faq/architectures'")
+      await P.wait("document.querySelector('.faq')")
+      await P.ev("document.querySelector('.faq summary').click();document.querySelector('.faq .know').click()")
+      await P.wait("document.querySelector('.faq .know[aria-pressed=true]')")
+      await fits('architectures')
+      if (fr) return
+      const F = await page()
+      await F.open(`/?u=${u}#/faq/iam`)
+      await F.wait(`document.querySelectorAll('.objects ${on}').length>2`, 'mêmes coches en français')
+    }),
+  )
+  const A = await page()
+  await A.open('/?u=adm#/faq/iam')
+  await A.wait("document.querySelector('.objects .want')&&document.querySelector('.objects .know')")
+  await A.has(
+    'le bouton ne touche pas le drapeau',
+    "[...document.querySelectorAll('.objects > div')].every(d=>{const a=d.querySelector('.want').getBoundingClientRect(),b=d.querySelector('.know .tick').getBoundingClientRect();return a.bottom<=b.top||b.right<=a.left})",
+  )
+  for (const id of ['gcp-iam', 'cca-loop']) {
+    const P = await page()
+    await P.open(`/?u=savoir-${id}#/faq/${id}`)
+    await P.wait("document.querySelector('.objects .know')", id)
+    await P.ev(tick(0))
+    await P.wait(`(async()=>(await ${api('savoir-' + id, 'topics/' + id)}).known.length===1)()`, id + ' au serveur')
+  }
+}
 const only = process.argv[3]
 await Promise.race([
   Promise.all(

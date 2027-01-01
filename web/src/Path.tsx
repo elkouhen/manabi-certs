@@ -104,7 +104,7 @@ export function PathStep({ id, go }: { id: string; go: (to: string) => void }) {
   return (
     <main className="page">
       <TopicHead topic={data} back={{ to: 'parcours', label: t('Ton parcours', 'Your path') }} />
-      <FaqList topic={id} faq={data.faq} then={
+      <FaqList topic={id} faq={data.faq} known={data.known} then={
         <button className="primary" onClick={() => { void recordLearning(`${id}:lu`, true); go(`cartes/${id}`) }}>{t("J'ai lu, mémoriser", 'Done reading, memorize')}<Icon name="arrow" /></button>
       } />
       <a className="link" href={`#/session/parcours/${id}`}>{t('Tu connais déjà ? Passe aux questions', 'Know it already? Go to the questions')}</a>

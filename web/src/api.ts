@@ -67,8 +67,10 @@ export type TopicDetail = {
   id: string
   name: string
   marked: boolean
+  /** Identifiants des éléments de la FAQ que l'élève sait. */
+  known: string[]
   questions: { id: string; stem: string; state: 'missed' | 'new' | 'right' }[]
-  faq: { intro: string; services: { name: string; groups: string[]; what: string; check: Checked }[]; doc: string; check: Checked; official_faqs: { name: string; url: string }[]; architectures: { name: string; flow: string[]; what: string; doc: string; check: Checked }[]; numbers: { service?: string; value: string; what: string; check: Checked }[]; objects: { group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true; check: Checked }[]; items: { part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string; check: Checked }[] }
+  faq: { intro: string; services: { name: string; groups: string[]; what: string; check: Checked }[]; doc: string; check: Checked; official_faqs: { name: string; url: string }[]; architectures: { id: string; name: string; flow: string[]; what: string; doc: string; check: Checked }[]; numbers: { id: string; service?: string; value: string; what: string; check: Checked }[]; objects: { id: string; group: string; name: string; what: string; more?: string; doc?: string; customer_side?: true; check: Checked }[]; items: { id: string; part: 'comprendre' | 'choisir' | 'assembler' | 'retenir'; q: string; a: string; check: Checked }[] }
 }
 export type ExamSummary = {
   id: string
@@ -177,8 +179,11 @@ export async function recordAnswer(question_id: string, selected: string[], mode
 export async function recordLearning(item: string, known: boolean) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) return
-  writePending([...readPending(), { user: data.session.user.id, day: localDay(), id: crypto.randomUUID(), path: 'learning', item, known }])
+  const id = crypto.randomUUID()
+  writePending([...readPending(), { user: data.session.user.id, day: localDay(), id, path: 'learning', item, known }])
   await flushAnswers()
+  // Ajoutée pendant la fin d'un envoi : elle part au suivant.
+  if (readPending().some((p) => p.id === id)) await flushAnswers()
 }
 export const pendingCount = () => readPending().length
 

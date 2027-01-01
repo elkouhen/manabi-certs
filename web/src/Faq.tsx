@@ -4,9 +4,10 @@ import type { Topic, TopicDetail } from './api'
 import { CertSwitch } from './cert'
 import { Check } from './Check'
 import { bySubject, sheet } from './certs'
-import { plural, useLoad } from './hooks'
+import { outOf, plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
 import { Icon, type IconName } from './Icon'
+import { KnowButton, KnownProvider, LearnFilter, useKnown } from './Known'
 import { returning } from './nav'
 import { Retry } from './Retry'
 import { plain, TopicHead } from './Topics'
@@ -14,7 +15,7 @@ import { useWanted, WantMore } from './Wanted'
 import { t } from './lang'
 import { LinkRow } from './ui'
 
-type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { faq: TopicDetail['faq'] }
+type Entry = Pick<Topic, 'id' | 'name' | 'group' | 'keywords' | 'marked'> & { known: string[]; faq: TopicDetail['faq'] }
 
 /** Une des six couleurs, dans l'ordre de la page. Après la sixième, on recommence. */
 const tone = (i: number) => (i % 6) + 1
@@ -23,6 +24,8 @@ const tone = (i: number) => (i % 6) + 1
 
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''
+// « À apprendre » suit d'un service à l'autre, jusqu'au rechargement de l'application.
+let onlyUnknown = false
 
 function FaqHead({ by }: { by: 'services' | 'architectures' }) {
   return (
@@ -53,14 +56,14 @@ export function Architectures() {
           <div className="chapters">{services.filter((e) => e.group === chapter).map((e) => (
             <section key={e.id} className="family">
               <h3>{e.name}</h3>
-              <div className="tile list">
+              <KnownProvider known={e.known}><div className="tile list">
                 {e.faq.architectures.map((a) => (
                   <details key={a.name} className="faq">
-                    <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><Icon name="plus" /></summary>
+                    <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><KnownMark id={a.id} /><Icon name="plus" /></summary>
                     <div className="flow"><Flow topic={e.id} architecture={a} /></div>
                   </details>
                 ))}
-              </div>
+              </div></KnownProvider>
             </section>
           ))}</div>
         </section>
@@ -102,7 +105,7 @@ export function Faq() {
         <section><h2>{bySubject() ? t('Sujets', 'Topics') : 'Services'}</h2><ul className="tile list">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {answers.map((e) => (
-        <section key={e.id}><h2>{e.name}</h2>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></section>
+        <section key={e.id}><h2>{e.name}</h2><KnownProvider known={e.known}>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></KnownProvider></section>
       ))}
       {marked.length > 0 && (
         <section><h2>{t('À retravailler', 'To work on')}</h2><ul className="tile list">{marked.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
@@ -118,9 +121,10 @@ export function Faq() {
 }
 
 function ServiceRow({ entry: e }: { entry: Entry }) {
+  const left = elements(e.faq).length - e.known.length
   return (
     <li>
-      <LinkRow to={`faq/${e.id}`} title={e.name} note={opening(e.faq.intro)} />
+      <LinkRow to={`faq/${e.id}`} title={e.name} note={<>{opening(e.faq.intro)} <span className="left">{left ? t(`${left} à apprendre`, `${left} to learn`) : t('Tout est su', 'All known')}</span></>} />
     </li>
   )
 }
@@ -154,7 +158,7 @@ export function FaqTopic({ id }: { id: string }) {
   return (
     <main className="page">
       <TopicHead topic={data} back={{ to: 'faq', label: t('Toutes les FAQ', 'All FAQs') }} turn={<FaqTurn topic={data} />} />
-      <FaqList topic={id} faq={data.faq} then={data.questions.length > 0 && <a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
+      <FaqList topic={id} faq={data.faq} known={data.known} then={data.questions.length > 0 && <a className="primary" href={`#/sujets/${id}`}>{t('Voir les', 'See the')} {data.questions.length} questions<Icon name="arrow" /></a>} />
       <FaqPager topic={data} />
     </main>
   )
@@ -174,19 +178,46 @@ const ORDER = Object.keys(PARTS) as Part[]
 // L'étape de lecture de chaque service, rendue quand on y revient.
 const reached = new Map<string, Part>()
 
-/** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. */
-export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail['faq']; then?: React.ReactNode }) {
+/** Tout ce qui se coche dans une FAQ. */
+const elements = (faq: TopicDetail['faq']) => [...faq.objects, ...faq.items, ...faq.numbers, ...faq.architectures]
+
+type ListProps = { topic: string; faq: TopicDetail['faq']; filter?: boolean; then?: React.ReactNode }
+
+/** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. Sans `filter`, tout est montré. */
+export function FaqList({ known, ...props }: ListProps & { known: string[] }) {
+  return <KnownProvider known={known}><Parts {...props} /></KnownProvider>
+}
+
+function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
   const [part, setPart] = useState<Part>(() => (returning() && reached.get(topic)) || 'comprendre')
   const admin = useWanted()
   const top = useRef<HTMLDivElement>(null)
   const { goal, questions } = PARTS[part]
-  const items = faq.items.filter((i) => i.part === part)
+  const { has, touched, settle } = useKnown()
+  const [only, setOnly] = useState(filter && onlyUnknown)
+  // « Afficher » : les éléments sus de ce temps, sans couper le filtre.
+  const [revealed, setRevealed] = useState(false)
+  const masked = (e: { id: string }) => only && has(e.id) && !touched(e.id)
+  const visible = <E extends { id: string }>(list: E[]) => list.filter((e) => revealed || !masked(e))
+  const faq = { ...whole, objects: visible(whole.objects), numbers: visible(whole.numbers), architectures: visible(whole.architectures) }
+  const items = visible(whole.items).filter((i) => i.part === part)
+  const own = { comprendre: whole.objects, choisir: [], assembler: whole.architectures, retenir: whole.numbers }[part]
+  const here = [...own, ...whole.items.filter((i) => i.part === part)]
+  const hidden = revealed ? 0 : here.filter(masked).length
+  const all = elements(whole)
+  const sure = all.filter((e) => has(e.id)).length
+  function change(on: boolean) {
+    onlyUnknown = on
+    setOnly(on)
+    setRevealed(false)
+    settle()
+  }
   const next = ORDER[ORDER.indexOf(part) + 1]
   const start = useRef<HTMLParagraphElement>(null)
   const page = useRef<HTMLElement | null>(null)
   // La page prend la couleur de l'étape ; un service ou une famille y garde la sienne.
   useLayoutEffect(() => { page.current = top.current!.parentElement; page.current!.dataset.tone = String(PARTS[part].tone) }, [part])
-  const names = faq.services.length ? chapters(faq).map((c) => c.name) : groupsOf(faq)
+  const names = faq.services.length ? chapters(whole).map((c) => c.name) : groupsOf(whole)
   /** La couleur d'un service ou d'une famille, la même dans toute la page. Rien pour un nom inconnu : celle de l'étape. */
   const toneOf = (name?: string) => (name && names.includes(name) ? tone(names.indexOf(name)) : undefined)
   function open(to: Part) {
@@ -194,6 +225,8 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
     reached.set(topic, to)
     page.current!.dataset.slide = ORDER.indexOf(to) > ORDER.indexOf(part) ? 'next' : 'previous'
     setPart(to)
+    setRevealed(false)
+    settle()
     // Plus bas dans la page, la nouvelle étape s'ouvre à son début.
     if (start.current!.getBoundingClientRect().top < top.current!.getBoundingClientRect().bottom) start.current!.scrollIntoView()
   }
@@ -203,7 +236,12 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
   }
   /** D'un service du haut de la page à ses concepts. */
   function show(service: string) {
-    flushSync(() => open('comprendre'))
+    const groups = chapters(whole).find((c) => c.name === service)?.groups ?? []
+    flushSync(() => {
+      open('comprendre')
+      // Tout y est su et masqué : le demander, c'est vouloir le voir.
+      if (whole.objects.filter((o) => groups.includes(o.group)).every(masked)) setRevealed(true)
+    })
     const section = [...page.current!.querySelectorAll<HTMLElement>('.service')].find((f) => f.dataset.name === service)
     section?.focus({ preventScroll: true })
     section?.scrollIntoView()
@@ -230,6 +268,10 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
         </ul>
       )}
       <Check of={faq.check} />
+      {filter && <>
+        <p className="soft known-count">{outOf(sure, all.length, 'élément su', 'éléments sus', 'items known')}</p>
+        <LearnFilter on={only} left={all.length - sure} change={change} />
+      </>}
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
           {ORDER.map((p) => <button key={p} data-tone={PARTS[p].tone} aria-pressed={p === part} onClick={() => open(p)}><Icon name={PARTS[p].icon} />{PARTS[p].name}</button>)}
@@ -239,15 +281,15 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}
-      {part === 'comprendre' && (faq.services.length ? chapters(faq).map(({ name, what, groups }) => (
+      {part === 'comprendre' && (faq.services.length ? chapters(whole).filter((c) => faq.objects.some((o) => c.groups.includes(o.group))).map(({ name, what, groups }) => (
         <section key={name} className="service" data-tone={toneOf(name)} data-name={name} tabIndex={-1}>
           <h2>{name}</h2>
           {what && <p>{what}</p>}
-          {groups.map((g) => <Family key={g} topic={topic} name={groups.length > 1 && g} objects={faq.objects.filter((o) => o.group === g)} />)}
+          {groups.filter((g) => faq.objects.some((o) => o.group === g)).map((g) => <Family key={g} topic={topic} name={groups.length > 1 && g} objects={faq.objects.filter((o) => o.group === g)} />)}
         </section>
       )) : groupsOf(faq).map((g) => <Family key={g} tone={toneOf(g)} topic={topic} name={g} objects={faq.objects.filter((o) => o.group === g)} />))}
-      {part === 'assembler' && <Flows topic={topic} architectures={faq.architectures} />}
-      {part === 'retenir' && <>
+      {part === 'assembler' && faq.architectures.length > 0 && <Flows topic={topic} architectures={faq.architectures} />}
+      {part === 'retenir' && faq.numbers.length > 0 && <>
         <h2>{t('Chiffres à connaître', 'Figures to know')}</h2>
         {figures(faq).map(({ name, numbers }) => (
           <div key={name ?? ''} className="family" data-tone={toneOf(name)}>
@@ -257,6 +299,13 @@ export function FaqList({ topic, faq, then }: { topic: string; faq: TopicDetail[
         ))}
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
+      {hidden > 0 && (
+        <div className="hidden-note">
+          <p>{hidden === here.length && <strong>{t('Tu sais tout ici.', 'You know everything here.')}</strong>}
+            {t(plural(hidden, 'élément su, masqué', 'éléments sus, masqués'), `${plural(hidden, 'known item')} hidden`)}</p>
+          <button className="mini" onClick={() => setRevealed(true)}>{t('Afficher', 'Show')}</button>
+        </div>
+      )}
       {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
       <section className="sources">
         <h2>{t(`Sur le site ${sheet().vendor}`, `On the ${sheet().vendor} website`)}</h2>
@@ -292,6 +341,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
       <p>{a.what}</p>
       <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${a.name}`, `${sheet().vendor} documentation: ${a.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
       <Check of={a.check} />
+      <KnowButton id={a.id} label={a.name} />
       <WantMore topic={topic} label={a.name} text />
     </>
   )
@@ -300,7 +350,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
 function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq']['numbers'] }) {
   return (
     <dl className="tile numbers">
-      {numbers.map((n) => <div key={n.value + n.what}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><WantMore topic={topic} label={n.what} /></dd></div>)}
+      {numbers.map((n) => <div key={n.id}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><KnowButton id={n.id} label={n.what} /><WantMore topic={topic} label={n.what} /></dd></div>)}
     </dl>
   )
 }
@@ -336,7 +386,7 @@ function Family({ topic, name, objects, tone }: { tone?: number; topic: string; 
 function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq']['objects'] }) {
   return (
     <dl className="tile objects">
-      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more ? <More object={o} /> : <Check of={o.check} />}<WantMore topic={topic} label={o.name} /></dd></div>)}
+      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more ? <More object={o} /> : <Check of={o.check} />}<KnowButton id={o.id} label={o.name} /><WantMore topic={topic} label={o.name} /></dd></div>)}
     </dl>
   )
 }
@@ -353,14 +403,20 @@ function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) 
   )
 }
 
+/** Dans le titre d'un élément replié : il est su. */
+function KnownMark({ id }: { id: string }) {
+  return useKnown().has(id) ? <span className="known-mark"><Icon name="check" /></span> : null
+}
+
 function Items({ topic, items }: { topic: string; items: TopicDetail['faq']['items'] }) {
   return (
     <div className="tile list">
       {items.map((item) => (
         <details key={item.q} className="faq">
-          <summary>{item.q}<Icon name="plus" /></summary>
+          <summary>{item.q}<KnownMark id={item.id} /><Icon name="plus" /></summary>
           <p>{item.a}</p>
           <Check of={item.check} />
+          <KnowButton id={item.id} label={item.q} />
           <WantMore topic={topic} label={item.q} text />
         </details>
       ))}
