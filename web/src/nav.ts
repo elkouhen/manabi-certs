@@ -9,7 +9,8 @@ import { active, sheet } from './certs'
 // - une feuille ouverte compte pour une étape : revenir la ferme, sans quitter la page.
 
 type Kind = 'forward' | 'back' | 'fade'
-type Place = { y: number; open: number[] }
+/** `open` : les blocs dépliés, par leur `data-id`, sinon par leur rang. Un filtre change les rangs. */
+type Place = { y: number; open: (number | string)[] }
 type Mark = { at: number; layer?: true }
 type Saved = { entries: string[]; places: Record<string, Place>; tabs: Record<string, string> }
 
@@ -57,7 +58,7 @@ function persist() {
 /** Avant de quitter une page : où elle en est, et l'onglet qui la montrait. */
 function remember() {
   if (activity(route)) return
-  const open = [...document.querySelectorAll('main details')].flatMap((d, i) => ((d as HTMLDetailsElement).open ? [i] : []))
+  const open = [...document.querySelectorAll('main details')].flatMap((d, i) => ((d as HTMLDetailsElement).open ? [(d as HTMLDetailsElement).dataset.id ?? i] : []))
   saved.places[route] = { y: scrollY, open }
   if (tabOf(route)) saved.tabs[`${active()}:${tabOf(route)}`] = route
 }
@@ -69,10 +70,13 @@ function settle(place?: Place) {
   const { y, open } = place ?? { y: 0, open: [] }
   const root = document.documentElement
   const put = () => {
-    const all = document.querySelectorAll<HTMLDetailsElement>('main details')
-    for (const i of open) if (all[i]) all[i].open = true
+    const all = [...document.querySelectorAll<HTMLDetailsElement>('main details')]
+    const found = open.map((k) => (typeof k === 'number' ? all[k] : all.find((d) => d.dataset.id === k)))
+    for (const d of found) if (d) d.open = true
+    // Un bloc nommé peut manquer pour de bon, masqué par un filtre : la page est là dès qu'un autre l'est.
+    const ready = open.every((k, i) => found[i] || (typeof k === 'string' && all.some((d) => d.dataset.id)))
     scrollTo(0, y)
-    return Math.abs(scrollY - y) < 2 && (!open.length || all.length > Math.max(...open))
+    return Math.abs(scrollY - y) < 2 && ready
   }
   root.dataset.settling = ''
   const done = put()

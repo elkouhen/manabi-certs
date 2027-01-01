@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import type { Topic, TopicDetail } from './api'
+import { isKnown, type Topic, type TopicDetail } from './api'
 import { CertSwitch } from './cert'
 import { Check } from './Check'
 import { bySubject, sheet } from './certs'
@@ -58,7 +58,7 @@ export function Architectures() {
               <h3>{e.name}</h3>
               <KnownProvider known={e.known}><div className="tile list">
                 {e.faq.architectures.map((a) => (
-                  <details key={a.name} className="faq">
+                  <details key={a.id} data-id={a.id} className="faq">
                     <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><KnownMark id={a.id} /><Icon name="plus" /></summary>
                     <div className="flow"><Flow topic={e.id} architecture={a} /></div>
                   </details>
@@ -121,7 +121,7 @@ export function Faq() {
 }
 
 function ServiceRow({ entry: e }: { entry: Entry }) {
-  const left = elements(e.faq).length - e.known.length
+  const left = elements(e.faq).filter((x) => !isKnown(x.id, e.known)).length
   return (
     <li>
       <LinkRow to={`faq/${e.id}`} title={e.name} note={<>{opening(e.faq.intro)} <span className="left">{left ? t(`${left} à apprendre`, `${left} to learn`) : t('Tout est su', 'All known')}</span></>} />
@@ -394,7 +394,7 @@ function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq'
 /** Explication plus longue, ouverte à la demande. */
 function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) {
   return (
-    <details className="more">
+    <details className="more" data-id={o.id}>
       <summary aria-label={t(`En savoir plus : ${o.name}`, `Learn more: ${o.name}`)}>{t('En savoir plus', 'Learn more')}</summary>
       <p>{o.more}</p>
       <a href={o.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${o.name}`, `${sheet().vendor} documentation: ${o.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
@@ -412,7 +412,7 @@ function Items({ topic, items }: { topic: string; items: TopicDetail['faq']['ite
   return (
     <div className="tile list">
       {items.map((item) => (
-        <details key={item.q} className="faq">
+        <details key={item.id} data-id={item.id} className="faq">
           <summary>{item.q}<KnownMark id={item.id} /><Icon name="plus" /></summary>
           <p>{item.a}</p>
           <Check of={item.check} />

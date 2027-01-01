@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react'
-import { recordLearning } from './api'
+import { isKnown, recordLearning } from './api'
 import { Icon } from './Icon'
 import { t } from './lang'
 
@@ -13,20 +13,13 @@ type Store = {
 const Context = createContext<Store | null>(null)
 export const useKnown = () => useContext(Context)!
 
-/** Les éléments de la FAQ que l'élève sait : ceux du serveur, puis les coches de l'écran, qui l'emportent. */
+/** Les éléments de la FAQ que l'élève sait : `known` vient du serveur, ses réponses récentes l'emportent. */
 export function KnownProvider({ known, children }: { known: string[]; children: React.ReactNode }) {
-  const [mine, setMine] = useState<Record<string, boolean>>({})
   const [touched, setTouched] = useState<string[]>([])
-  const has = (id: string) => mine[id] ?? known.includes(id)
+  const has = (id: string) => isKnown(id, known)
   function toggle(id: string) {
-    const on = !has(id)
-    setMine((old) => ({ ...old, [id]: on }))
+    void recordLearning(id, !has(id))
     setTouched((old) => [...old, id])
-    // La page gardée en mémoire suit : sinon l'ancien état réapparaîtrait un instant au retour.
-    const at = known.indexOf(id)
-    if (on && at < 0) known.push(id)
-    if (!on && at >= 0) known.splice(at, 1)
-    void recordLearning(id, on)
   }
   return <Context value={{ has, toggle, touched: (id) => touched.includes(id), settle: () => setTouched([]) }}>{children}</Context>
 }

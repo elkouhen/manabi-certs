@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, flushAnswers, localDay } from './api'
+import { api, flushAnswers, forgetKnown, localDay } from './api'
 import { active } from './certs'
 import { t } from './lang'
 
@@ -8,7 +8,7 @@ import { t } from './lang'
 const seen = new Map<string, unknown>()
 const reusable = (path: string) => /^(dashboard|topics|faq|path|topics\/[^?]+)$/.test(path)
 /** À la connexion ou à la déconnexion : rien ne passe d'un compte à l'autre. */
-export const forget = () => seen.clear()
+export const forget = () => { seen.clear(); forgetKnown() }
 
 /** Sans précision, pour la certification à l'écran. */
 export function useLoad<T>(path: string, fresh = false, cert = active()) {

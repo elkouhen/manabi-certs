@@ -146,11 +146,18 @@ const readPending = (): Pending[] => {
 }
 const writePending = (list: Pending[]) => localStorage.setItem(KEY, JSON.stringify(list))
 
+// Dernières réponses « je sais » de l'élève, envoyées ou non : elles l'emportent sur une page du serveur déjà dépassée.
+const recent = new Map<string, boolean>()
+export const isKnown = (id: string, known: string[]) => recent.get(id) ?? known.includes(id)
+export const forgetKnown = () => recent.clear()
+
 let flushing: Promise<void> | null = null
 export function flushAnswers(): Promise<void> {
   flushing ??= (async () => {
     const { data } = await supabase.auth.getSession()
     const user = data.session?.user.id
+    // Après un rechargement, ce qui attend encore compte déjà.
+    for (const p of readPending()) if (p.user === user && p.path) recent.set(p.item, p.known)
     for (;;) {
       const next = readPending().find((p) => p.user === user)
       if (!next) return
@@ -177,6 +184,7 @@ export async function recordAnswer(question_id: string, selected: string[], mode
 }
 /** Une carte retournée, ou une lecture finie. Même file d'attente que les réponses. */
 export async function recordLearning(item: string, known: boolean) {
+  recent.set(item, known)
   const { data } = await supabase.auth.getSession()
   if (!data.session) return
   const id = crypto.randomUUID()
