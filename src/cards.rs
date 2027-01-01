@@ -6,7 +6,7 @@ use crate::{
 };
 use chrono::NaiveDate;
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 /// Cartes par série.
@@ -33,12 +33,21 @@ pub struct Card {
     pub back: Vec<&'static str>,
 }
 
-/// L'identifiant suit le texte : réordonner la FAQ ne mélange pas les progrès.
-fn id(topic: &str, text: &str) -> String {
+fn hash(text: &str) -> String {
     let hash = text
         .bytes()
         .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
-    format!("{topic}:{hash:016x}")
+    format!("{hash:016x}")
+}
+
+/// L'identifiant suit le texte : réordonner la FAQ ne mélange pas les progrès.
+pub fn card_id(topic: &str, text: &str) -> String {
+    format!("{topic}:{}", hash(text))
+}
+
+/// Une notion de la FAQ. Elle n'a pas de carte : l'élève la coche, et elle ne se révise pas.
+pub fn notion_id(topic: &str, name: &str) -> String {
+    format!("{topic}:n-{}", hash(name))
 }
 
 /// Marque « j'ai lu l'essentiel » d'un sujet.
@@ -64,7 +73,7 @@ pub static CARDS: LazyLock<HashMap<&'static str, Vec<Card>>> = LazyLock::new(|| 
 
 fn deck(t: &'static bank::Topic) -> Vec<Card> {
     let card = |kind, front: &'static str, back: Vec<&'static str>| Card {
-        id: id(&t.id, front),
+        id: card_id(&t.id, front),
         topic: &t.id,
         name: &t.name,
         kind,
@@ -102,9 +111,24 @@ pub fn get(id: &str) -> Option<&'static Card> {
     CARDS.get(id.split(':').next()?)?.iter().find(|c| c.id == id)
 }
 
-/// Une carte, ou une marque posée sur un sujet : lu, ou à retravailler.
+static NOTIONS: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    FAQ.iter().flat_map(|(topic, faq)| faq.objects.iter().map(move |o| notion_id(topic, &o.name))).collect()
+});
+
+/// Un élément de la FAQ : une carte ou une notion.
+fn in_faq(item: &str) -> bool {
+    get(item).is_some() || NOTIONS.contains(item)
+}
+
+/// Un élément de la FAQ, ou une marque posée sur un sujet : lu, ou à retravailler.
 pub fn exists(item: &str) -> bool {
-    get(item).is_some() || TOPICS.iter().any(|t| read_id(&t.id) == item || mark_id(&t.id) == item)
+    in_faq(item) || TOPICS.iter().any(|t| read_id(&t.id) == item || mark_id(&t.id) == item)
+}
+
+/// Les éléments de la FAQ d'un sujet que l'élève sait : cartes sues et notions cochées.
+pub fn known(topic: &str, learned: &[Learned]) -> Vec<String> {
+    let of_topic = |id: &str| id.split(':').next() == Some(topic);
+    learned.iter().filter(|l| l.known && of_topic(&l.item_id) && in_faq(&l.item_id)).map(|l| l.item_id.clone()).collect()
 }
 
 fn is_due(l: &Learned, today: NaiveDate) -> bool {
@@ -152,7 +176,6 @@ pub fn learn(item: &str, old: Option<&Learned>, known: bool, today: NaiveDate, e
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashSet;
 
     fn day(s: &str) -> NaiveDate {
         s.parse().unwrap()
@@ -221,5 +244,34 @@ mod tests {
         assert_eq!(due(&seen, today).len(), 0);
         assert_eq!(due(&seen, day("2026-12-29"))[0].id, deck[3].id);
         assert_eq!(due(&seen, day("2027-02-01")).len(), ROUND);
+    }
+
+    #[test]
+    fn a_notion_is_known_until_it_is_unticked() {
+        let today = day("2026-12-28");
+        for (topic, faq) in FAQ.iter() {
+            let ids: HashSet<_> = faq.objects.iter().map(|o| notion_id(topic, &o.name)).collect();
+            assert_eq!(ids.len(), faq.objects.len(), "{topic}");
+            assert!(ids.iter().all(|id| exists(id) && get(id).is_none() && id.len() <= 80));
+        }
+        assert!(!exists("iam:n-0000000000000000"));
+        let notion = notion_id("iam", &FAQ["iam"].objects[0].name);
+        let on = learn(&notion, None, true, today, None);
+        assert_eq!((on.level, on.due_on), (None, None));
+        assert_eq!(known("iam", std::slice::from_ref(&on)), std::slice::from_ref(&notion));
+        assert!(known("vpc", std::slice::from_ref(&on)).is_empty());
+        assert!(due(&[on], day("2027-12-28")).is_empty());
+        assert!(known("iam", &[learn(&notion, None, false, today, None)]).is_empty());
+    }
+
+    #[test]
+    fn a_missed_card_is_to_learn_again() {
+        let today = day("2026-12-28");
+        let card = &CARDS["iam"][0].id;
+        let on = learn(card, None, true, today, None);
+        assert_eq!(known("iam", std::slice::from_ref(&on)), std::slice::from_ref(card));
+        assert!(known("iam", &[learn(card, Some(&on), false, today, None)]).is_empty());
+        let marks = [read_id("iam"), mark_id("iam")].map(|id| learn(&id, None, true, today, None));
+        assert!(known("iam", &marks).is_empty());
     }
 }

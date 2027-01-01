@@ -424,11 +424,13 @@ async fn admin_resolve(user: User, Path(id): Path<i64>) -> Result<Json<Value>> {
 
 /// Toutes les FAQ d'un coup, pour chercher dedans sans autre appel.
 async fn faq(user: User) -> Result<Json<Value>> {
-    let marked = cards::marked(&learned(&user.db, user.cert).await?);
+    let learned = learned(&user.db, user.cert).await?;
+    let marked = cards::marked(&learned);
     let list = bank::topics(user.cert).map(|t| {
         json!({
             "id": t.id, "name": t.name, "group": t.group, "keywords": t.keywords,
             "faq": bank::checked_faq(&t.id), "marked": marked.iter().any(|m| m.id == t.id),
+            "known": cards::known(&t.id, &learned),
         })
     });
     Ok(Json(list.collect()))
@@ -454,6 +456,7 @@ async fn topic(user: User, Path(id): Path<String>) -> Result<Json<Value>> {
     Ok(Json(json!({
         "id": topic.id, "name": topic.name, "previous": link(previous), "next": link(next), "questions": questions, "faq": bank::checked_faq(&topic.id),
         "marked": cards::marked(&learned).iter().any(|m| m.id == topic.id),
+        "known": cards::known(&topic.id, &learned),
     })))
 }
 

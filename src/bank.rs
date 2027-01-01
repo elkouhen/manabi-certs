@@ -1,5 +1,5 @@
 //! Banque de questions, embarquée dans le binaire.
-use crate::{cert::Cert, lang};
+use crate::{cards, cert::Cert, lang};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::LazyLock};
 
@@ -254,6 +254,12 @@ pub fn checked_faq(topic: &str) -> Option<&'static serde_json::Value> {
                 for e in out[nature].as_array_mut().into_iter().flatten() {
                     let key = format!("faq/{id}/{nature}/{}", e[label].as_str().unwrap_or_default());
                     e["check"] = serde_json::json!(check(&key));
+                    let text = e[label].as_str().unwrap_or_default();
+                    match nature {
+                        "services" => {}
+                        "objects" => e["id"] = cards::notion_id(id, text).into(),
+                        _ => e["id"] = cards::card_id(id, text).into(),
+                    }
                 }
             }
             (id.as_str(), out)
@@ -639,5 +645,17 @@ mod tests {
         assert!(q.grade(&[right[1].clone(), right[0].clone(), right[0].clone()]));
         assert!(!q.grade(&right[..1]));
         assert!(!q.grade(&[]));
+    }
+
+    #[test]
+    fn every_faq_element_has_an_id_the_api_accepts() {
+        for id in FAQ.keys() {
+            let faq = checked_faq(id).unwrap();
+            for nature in ["objects", "items", "numbers", "architectures"] {
+                for e in faq[nature].as_array().unwrap() {
+                    assert!(cards::exists(e["id"].as_str().unwrap()), "{id} {nature}");
+                }
+            }
+        }
     }
 }
