@@ -82,7 +82,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
 - **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
-- La lecture a le même filtre « À apprendre » que la FAQ. Les cartes cochées « Je sais » comptent dans « mémoriser ».
+- Comme dans la FAQ, la lecture masque ce qui est su. Les cartes cochées « Je sais » comptent dans « mémoriser ».
 - Un cercle se ferme à chaque étape validée, et chaque étape a le sien.
 - Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
   redescendre, elle passe « à revoir ».
@@ -141,8 +141,10 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   Celle qui ne fait que la décrire dans le cloud, comme la customer gateway, ne la porte pas.
 - **« Je sais »** sur chaque élément : notion, question, chiffre, architecture. Une notion cochée le reste ; les autres ont une
   carte, qui revient plus tard. Décocher vaut « À revoir ».
-- **Filtre « À apprendre »** : il masque ce qui est su et suit d'un service à l'autre, jusqu'au rechargement. Un élément
-  tout juste coché reste visible jusqu'au prochain changement de temps, de filtre ou de page. La liste dit combien il en reste.
+- **Ce qui est su est masqué par défaut**, partout : FAQ, recherche, architectures, lecture du parcours, FAQ ouverte pendant une
+  correction. Un message dit combien d'éléments manquent. Un seul interrupteur, « Afficher ce que je sais », vaut pour toute
+  l'application et reste choisi sur l'appareil. Un élément tout juste coché reste visible jusqu'au prochain changement de
+  temps, d'interrupteur ou de page. La liste dit combien il en reste à apprendre par service.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
 - Des flèches en haut et les services voisins en bas mènent à la FAQ précédente ou suivante, dans l'ordre du parcours.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.

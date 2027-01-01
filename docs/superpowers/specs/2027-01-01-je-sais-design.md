@@ -2,6 +2,9 @@
 
 Validé par le propriétaire le 2027-01-01.
 
+**Changé à sa demande le même jour :** ce qui est su est masqué par défaut, partout. Un seul interrupteur, « Afficher ce que
+je sais », remplace le filtre « Tout » / « À apprendre » et le bouton « Afficher ». Fonctionnement à jour : `docs/PRD.md`, 6.9.
+
 ## But
 
 Marquer ce qu'on sait, élément par élément, et ne voir que le reste. Aujourd'hui, seul un service entier se marque

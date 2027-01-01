@@ -7,7 +7,7 @@ import { bySubject, sheet } from './certs'
 import { outOf, plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
 import { Icon, type IconName } from './Icon'
-import { KnowButton, KnownProvider, LearnFilter, useKnown } from './Known'
+import { HiddenNote, KnowButton, KnownProvider, KnownSwitch, useKnown } from './Known'
 import { returning } from './nav'
 import { Retry } from './Retry'
 import { plain, TopicHead } from './Topics'
@@ -24,8 +24,6 @@ const tone = (i: number) => (i % 6) + 1
 
 // Gardée quand on ouvre un service puis qu'on revient.
 let lastSearch = ''
-// « À apprendre » suit d'un service à l'autre, jusqu'au rechargement de l'application.
-let onlyUnknown = false
 
 function FaqHead({ by }: { by: 'services' | 'architectures' }) {
   return (
@@ -36,6 +34,7 @@ function FaqHead({ by }: { by: 'services' | 'architectures' }) {
         <a data-nav="swap" href="#/faq" aria-current={by === 'services' ? 'page' : undefined}>{bySubject() ? t('Par sujet', 'By topic') : t('Par service', 'By service')}</a>
         <a data-nav="swap" href="#/faq/architectures" aria-current={by === 'architectures' ? 'page' : undefined}>Architectures</a>
       </nav>
+      <KnownSwitch />
     </>
   )
 }
@@ -56,19 +55,49 @@ export function Architectures() {
           <div className="chapters">{services.filter((e) => e.group === chapter).map((e) => (
             <section key={e.id} className="family">
               <h3>{e.name}</h3>
-              <KnownProvider known={e.known}><div className="tile list">
-                {e.faq.architectures.map((a) => (
-                  <details key={a.id} data-id={a.id} className="faq">
-                    <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><KnownMark id={a.id} /><Icon name="plus" /></summary>
-                    <div className="flow"><Flow topic={e.id} architecture={a} /></div>
-                  </details>
-                ))}
-              </div></KnownProvider>
+              <KnownProvider known={e.known}><Assemblies entry={e} /></KnownProvider>
             </section>
           ))}</div>
         </section>
       ))}
     </main>
+  )
+}
+
+/** Les architectures d'un service, repliées. */
+function Assemblies({ entry: e }: { entry: Entry }) {
+  const { masked } = useKnown()
+  const list = e.faq.architectures.filter((a) => !masked(a))
+  const hidden = e.faq.architectures.length - list.length
+  return (
+    <>
+      {list.length > 0 && <div className="tile list">
+        {list.map((a) => (
+          <details key={a.id} data-id={a.id} className="faq">
+            <summary><span><strong>{a.name}</strong><span className="soft">{a.flow.join(', ')}</span></span><KnownMark id={a.id} /><Icon name="plus" /></summary>
+            <div className="flow"><Flow topic={e.id} architecture={a} /></div>
+          </details>
+        ))}
+      </div>}
+      <HiddenNote count={hidden} all={!list.length} />
+    </>
+  )
+}
+
+/** Les résultats d'une recherche dans un service. */
+function Found({ id, ...all }: Pick<TopicDetail['faq'], 'architectures' | 'numbers' | 'objects' | 'items'> & { id: string }) {
+  const { masked } = useKnown()
+  const left = <E extends { id: string }>(list: E[]) => list.filter((e) => !masked(e))
+  const [architectures, numbers, objects, items] = [left(all.architectures), left(all.numbers), left(all.objects), left(all.items)]
+  const hidden = [...all.architectures, ...all.numbers, ...all.objects, ...all.items].filter(masked).length
+  return (
+    <>
+      {architectures.length > 0 && <Flows topic={id} architectures={architectures} />}
+      {numbers.length > 0 && <Numbers topic={id} numbers={numbers} />}
+      {objects.length > 0 && <Objects topic={id} objects={objects} />}
+      {items.length > 0 && <Items topic={id} items={items} />}
+      <HiddenNote count={hidden} />
+    </>
   )
 }
 
@@ -105,7 +134,7 @@ export function Faq() {
         <section><h2>{bySubject() ? t('Sujets', 'Topics') : 'Services'}</h2><ul className="tile list">{services.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
       )}
       {answers.map((e) => (
-        <section key={e.id}><h2>{e.name}</h2><KnownProvider known={e.known}>{e.architectures.length > 0 && <Flows topic={e.id} architectures={e.architectures} />}{e.numbers.length > 0 && <Numbers topic={e.id} numbers={e.numbers} />}{e.objects.length > 0 && <Objects topic={e.id} objects={e.objects} />}<Items topic={e.id} items={e.items} /></KnownProvider></section>
+        <section key={e.id}><h2>{e.name}</h2><KnownProvider known={e.known}><Found {...e} /></KnownProvider></section>
       ))}
       {marked.length > 0 && (
         <section><h2>{t('À retravailler', 'To work on')}</h2><ul className="tile list">{marked.map((e) => <ServiceRow key={e.id} entry={e} />)}</ul></section>
@@ -181,37 +210,27 @@ const reached = new Map<string, Part>()
 /** Tout ce qui se coche dans une FAQ. */
 const elements = (faq: TopicDetail['faq']) => [...faq.objects, ...faq.items, ...faq.numbers, ...faq.architectures]
 
-type ListProps = { topic: string; faq: TopicDetail['faq']; filter?: boolean; then?: React.ReactNode }
+type ListProps = { topic: string; faq: TopicDetail['faq']; then?: React.ReactNode }
 
-/** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. Sans `filter`, tout est montré. */
+/** Un service en quatre temps : comprendre, choisir, assembler, retenir. `then` suit le dernier. */
 export function FaqList({ known, ...props }: ListProps & { known: string[] }) {
   return <KnownProvider known={known}><Parts {...props} /></KnownProvider>
 }
 
-function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
+function Parts({ topic, faq: whole, then }: ListProps) {
   const [part, setPart] = useState<Part>(() => (returning() && reached.get(topic)) || 'comprendre')
   const admin = useWanted()
   const top = useRef<HTMLDivElement>(null)
   const { goal, questions } = PARTS[part]
-  const { has, touched, settle } = useKnown()
-  const [only, setOnly] = useState(filter && onlyUnknown)
-  // « Afficher » : les éléments sus de ce temps, sans couper le filtre.
-  const [revealed, setRevealed] = useState(false)
-  const masked = (e: { id: string }) => only && has(e.id) && !touched(e.id)
-  const visible = <E extends { id: string }>(list: E[]) => list.filter((e) => revealed || !masked(e))
+  const { has, masked, settle } = useKnown()
+  const visible = <E extends { id: string }>(list: E[]) => list.filter((e) => !masked(e))
   const faq = { ...whole, objects: visible(whole.objects), numbers: visible(whole.numbers), architectures: visible(whole.architectures) }
   const items = visible(whole.items).filter((i) => i.part === part)
   const own = { comprendre: whole.objects, choisir: [], assembler: whole.architectures, retenir: whole.numbers }[part]
   const here = [...own, ...whole.items.filter((i) => i.part === part)]
-  const hidden = revealed ? 0 : here.filter(masked).length
+  const hidden = here.filter(masked).length
   const all = elements(whole)
   const sure = all.filter((e) => has(e.id)).length
-  function change(on: boolean) {
-    onlyUnknown = on
-    setOnly(on)
-    setRevealed(false)
-    settle()
-  }
   const next = ORDER[ORDER.indexOf(part) + 1]
   const start = useRef<HTMLParagraphElement>(null)
   const page = useRef<HTMLElement | null>(null)
@@ -225,7 +244,6 @@ function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
     reached.set(topic, to)
     page.current!.dataset.slide = ORDER.indexOf(to) > ORDER.indexOf(part) ? 'next' : 'previous'
     setPart(to)
-    setRevealed(false)
     settle()
     // Plus bas dans la page, la nouvelle étape s'ouvre à son début.
     if (start.current!.getBoundingClientRect().top < top.current!.getBoundingClientRect().bottom) start.current!.scrollIntoView()
@@ -236,15 +254,12 @@ function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
   }
   /** D'un service du haut de la page à ses concepts. */
   function show(service: string) {
-    const groups = chapters(whole).find((c) => c.name === service)?.groups ?? []
-    flushSync(() => {
-      open('comprendre')
-      // Tout y est su et masqué : le demander, c'est vouloir le voir.
-      if (whole.objects.filter((o) => groups.includes(o.group)).every(masked)) setRevealed(true)
-    })
+    flushSync(() => open('comprendre'))
     const section = [...page.current!.querySelectorAll<HTMLElement>('.service')].find((f) => f.dataset.name === service)
-    section?.focus({ preventScroll: true })
-    section?.scrollIntoView()
+    // Tout y est su et masqué : le message le dit.
+    const target = section ?? page.current!.querySelector<HTMLElement>('.hidden-note')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: section ? 'start' : 'center' })
   }
   // Glisser à gauche ou à droite passe d'une étape à l'autre, comme les boutons du haut.
   const pull = (x: number) => page.current!.style.setProperty('--drag', `${x}px`)
@@ -268,10 +283,10 @@ function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
         </ul>
       )}
       <Check of={faq.check} />
-      {filter && <>
+      <div className="known-bar">
         <p className="soft known-count">{outOf(sure, all.length, 'élément su', 'éléments sus', 'items known')}</p>
-        <LearnFilter on={only} left={all.length - sure} change={change} />
-      </>}
+        <KnownSwitch />
+      </div>
       <div className="stick" ref={top} tabIndex={-1}>
         <div className="segments parts" role="group" aria-label={t('Étapes de lecture', 'Reading steps')}>
           {ORDER.map((p) => <button key={p} data-tone={PARTS[p].tone} aria-pressed={p === part} onClick={() => open(p)}><Icon name={PARTS[p].icon} />{PARTS[p].name}</button>)}
@@ -299,13 +314,7 @@ function Parts({ topic, faq: whole, filter = true, then }: ListProps) {
         ))}
       </>}
       {items.length > 0 && <>{questions && <h2>{questions}</h2>}<Items topic={topic} items={items} /></>}
-      {hidden > 0 && (
-        <div className="hidden-note">
-          <p>{hidden === here.length && <strong>{t('Tu sais tout ici.', 'You know everything here.')}</strong>}
-            {t(plural(hidden, 'élément su, masqué', 'éléments sus, masqués'), `${plural(hidden, 'known item')} hidden`)}</p>
-          <button className="mini" onClick={() => setRevealed(true)}>{t('Afficher', 'Show')}</button>
-        </div>
-      )}
+      <HiddenNote count={hidden} all={hidden === here.length} />
       {next ? <button className="secondary" onClick={() => follow(next)}>{t('Suite :', 'Next:')} {PARTS[next].name.toLowerCase()}</button> : then}
       <section className="sources">
         <h2>{t(`Sur le site ${sheet().vendor}`, `On the ${sheet().vendor} website`)}</h2>

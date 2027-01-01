@@ -144,7 +144,7 @@ function FaqDialog({ id, name, close }: { id: string; name: string; close: () =>
     <Sheet box={box} label={t(`FAQ : ${name}`, `FAQ: ${name}`)} onClose={close}>
       <h2>{name}</h2>
       {error ? <><p role="alert">{error}</p><button className="secondary" onClick={reload}>{t('Réessayer', 'Try again')}</button></>
-        : data ? <FaqList topic={id} faq={data.faq} known={data.known} filter={false} /> : <p className="hint">{t('Chargement…', 'Loading…')}</p>}
+        : data ? <FaqList topic={id} faq={data.faq} known={data.known} /> : <p className="hint">{t('Chargement…', 'Loading…')}</p>}
       <button className="primary" onClick={() => box.current?.close()}>{t('Revenir à la correction', 'Back to the explanation')}</button>
     </Sheet>
   )
