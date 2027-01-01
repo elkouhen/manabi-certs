@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useReducer, useSyncExternalStore } from 'react'
 import { isKnown, recordLearning } from './api'
 import { plural } from './hooks'
 import { Icon } from './Icon'
@@ -25,24 +25,22 @@ const useShowKnown = () => useSyncExternalStore(watch, () => shown)
 type Store = {
   has: (id: string) => boolean
   toggle: (id: string) => void
-  /** Su, donc retiré de la page. Un élément touché depuis le dernier `settle` y reste, pour pouvoir corriger. */
+  /** Su, donc retiré de la page. */
   masked: (e: { id: string }) => boolean
-  settle: () => void
 }
 const Context = createContext<Store | null>(null)
 export const useKnown = () => useContext(Context)!
 
 /** Les éléments de la FAQ que l'élève sait : `known` vient du serveur, ses réponses récentes l'emportent. */
 export function KnownProvider({ known, children }: { known: string[]; children: React.ReactNode }) {
-  const [touched, setTouched] = useState<string[]>([])
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
   const all = useShowKnown()
-  useLayoutEffect(() => setTouched([]), [all])
   const has = (id: string) => isKnown(id, known)
   function toggle(id: string) {
     void recordLearning(id, !has(id))
-    setTouched((old) => [...old, id])
+    redraw()
   }
-  return <Context value={{ has, toggle, masked: ({ id }) => !all && has(id) && !touched.includes(id), settle: () => setTouched([]) }}>{children}</Context>
+  return <Context value={{ has, toggle, masked: ({ id }) => !all && has(id) }}>{children}</Context>
 }
 
 export function KnowButton({ id, label }: { id: string; label: string }) {

@@ -143,8 +143,8 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   carte, qui revient plus tard. Décocher vaut « À revoir ».
 - **Ce qui est su est masqué par défaut**, partout : FAQ, recherche, architectures, lecture du parcours, FAQ ouverte pendant une
   correction. Un message dit combien d'éléments manquent. Un seul interrupteur, « Afficher ce que je sais », vaut pour toute
-  l'application et reste choisi sur l'appareil. Un élément tout juste coché reste visible jusqu'au prochain changement de
-  temps, d'interrupteur ou de page. La liste dit combien il en reste à apprendre par service.
+  l'application et reste choisi sur l'appareil. Un élément coché disparaît aussitôt ; pour corriger, allumer
+  l'interrupteur et décocher. La liste dit combien il en reste à apprendre par service.
 - Une vue réunit toutes les architectures. La recherche couvre tout le contenu.
 - Des flèches en haut et les services voisins en bas mènent à la FAQ précédente ou suivante, dans l'ordre du parcours.
 - Chaque FAQ renvoie vers la FAQ officielle AWS de chacun de ses services, et vers leur documentation.

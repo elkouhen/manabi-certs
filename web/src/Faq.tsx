@@ -222,7 +222,7 @@ function Parts({ topic, faq: whole, then }: ListProps) {
   const admin = useWanted()
   const top = useRef<HTMLDivElement>(null)
   const { goal, questions } = PARTS[part]
-  const { has, masked, settle } = useKnown()
+  const { has, masked } = useKnown()
   const visible = <E extends { id: string }>(list: E[]) => list.filter((e) => !masked(e))
   const faq = { ...whole, objects: visible(whole.objects), numbers: visible(whole.numbers), architectures: visible(whole.architectures) }
   const items = visible(whole.items).filter((i) => i.part === part)
@@ -244,7 +244,6 @@ function Parts({ topic, faq: whole, then }: ListProps) {
     reached.set(topic, to)
     page.current!.dataset.slide = ORDER.indexOf(to) > ORDER.indexOf(part) ? 'next' : 'previous'
     setPart(to)
-    settle()
     // Plus bas dans la page, la nouvelle étape s'ouvre à son début.
     if (start.current!.getBoundingClientRect().top < top.current!.getBoundingClientRect().bottom) start.current!.scrollIntoView()
   }

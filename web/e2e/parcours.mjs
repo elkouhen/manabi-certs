@@ -2056,12 +2056,6 @@ run.savoir = async () => {
         u = 'sav' + w0,
         n = `savoir ${w0} : `,
         show = "document.querySelector('.show-known input')",
-        leave = async () => {
-          await P.ev("location.hash='#/faq/organizations'")
-          await P.wait("document.querySelector('h1')?.innerText.includes('Organizations')&&document.querySelector('.objects')")
-          await P.ev("location.hash='#/faq/iam'")
-          await P.wait("document.querySelector('h1')?.innerText.includes('IAM')&&document.querySelector('.show-known')")
-        },
         hidden = (k) => `document.querySelector('.hidden-note')?.innerText.includes('${fr ? k + ' éléments sus, masqués' : k + ' known items hidden'}')`,
         names = "[...document.querySelectorAll('.objects dt')].map(x=>x.innerText)"
       const fits = (what) => P.has(n + what + ' : largeur', 'document.documentElement.scrollWidth<=innerWidth')
@@ -2072,25 +2066,23 @@ run.savoir = async () => {
       const first = await P.ev(names + '.slice(0,2)')
       // Coup sur coup : les deux doivent arriver au serveur.
       await P.ev(tick(0) + ';' + tick(1))
-      await P.wait(`document.querySelectorAll('.objects ${on}').length===2`)
+      // Cochés, ils disparaissent aussitôt.
+      await P.wait(hidden(2))
       await P.has(n + 'compte', count(2))
       await P.wait(`(async()=>(await ${api(u, 'topics/iam')}).known.length===2)()`, 'deux coches au serveur')
       await fits('tout')
-      await P.has(n + 'coches récentes encore là', `document.querySelectorAll('.objects ${on}').length===2`)
-      // Par défaut, ce qui est su disparaît.
-      await leave()
-      await P.wait(hidden(2))
       await P.has(n + 'interrupteur éteint', '!' + show + '.checked')
       await P.has(n + 'sus masqués', `${JSON.stringify(first)}.every(x=>!${names}.includes(x))`)
       await P.ev("document.querySelector('.known-count').scrollIntoView()")
       await P.shot('savoir-filtre-' + w0)
+      // Une erreur : l'élément disparaît, puis se retrouve et se décoche.
+      const third = await P.ev(names + '[0]')
       await P.ev(tick(0))
-      await w(150)
-      await P.has(n + 'coche récente encore là', `document.querySelectorAll('.objects ${on}').length===1&&${count(3)}`)
-      await P.ev(tick(0))
-      await w(150)
-      await P.has(n + 'coche annulée', count(2))
+      await P.wait(hidden(3))
+      await P.has(n + 'coché, disparu', `!${names}.includes(${JSON.stringify(third)})`)
       await P.ev(show + '.click()')
+      await P.wait(`document.querySelectorAll('.objects ${on}').length===3`)
+      await P.ev(`[...document.querySelectorAll('.objects > div')].find(d=>d.querySelector('dt').innerText===${JSON.stringify(third)}).querySelector('.know').click()`)
       await P.wait(`document.querySelectorAll('.objects ${on}').length===2`)
       await P.has(n + 'tout affiché', `${JSON.stringify(first)}.every(x=>${names}.includes(x))&&!document.querySelector('.hidden-note')`)
       await P.ev("location.hash='#/faq'")
@@ -2146,10 +2138,6 @@ run.savoir = async () => {
       await P.ev("location.hash='#/faq/architectures'")
       await P.wait("document.querySelector('.family .faq')")
       await P.ev("document.querySelector('.family .faq summary').click();document.querySelector('.family .faq .know').click()")
-      await P.wait("document.querySelector('.faq .know[aria-pressed=true]')")
-      await P.ev("location.hash='#/faq/iam'")
-      await P.wait("document.querySelector('.hidden-note')")
-      await P.ev("location.hash='#/faq/architectures'")
       await P.wait("document.querySelector('.family .hidden-note')", 'architecture sue masquée')
       await fits('architectures')
       await P.shot('savoir-archi-' + w0)
