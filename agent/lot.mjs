@@ -93,7 +93,7 @@ if (command === 'creer') {
   if (missing.length) stop(`Réponses manquantes : ${missing.map((q) => q.id)}`)
   // Figées : ouvrir le corrigé interdit de changer d'avis.
   if (!existsSync(join(dir, '.figees.json'))) write(answers, dir, '.figees.json')
-  console.log(JSON.stringify(questions.map(({ id, options, takeaway, twist, doc, anglais }) => ({ id, key: right({ options }), your_choice: answers.find((a) => a.id === id).choice, why: Object.fromEntries(options.map((o) => [o.id, o.why])), takeaway, twist, doc, anglais })), null, 1))
+  console.log(JSON.stringify(questions.map(({ id, options, takeaway, twist, doc, anglais, passages }) => ({ id, key: right({ options }), your_choice: answers.find((a) => a.id === id).choice, why: Object.fromEntries(options.map((o) => [o.id, o.why])), takeaway, twist, doc, anglais, passages })), null, 1))
 } else if (command === 'cherche') {
   // Les serveurs publics d'AWS et de Google, sans compte. Leurs extraits servent à trouver la page, pas à prouver.
   const google = [dir, ...args].includes('--google')

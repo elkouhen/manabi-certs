@@ -162,10 +162,18 @@ export function gather(list, sentences, kept = {}, most = 9) {
   })
 }
 
+/** Une question vue comme une fiche : explications a, b…, takeaway et twist traduits ; énoncé (stem) et options (texte_a…) en anglais seulement. */
+export function fields({ stem, options, takeaway, twist }, en) {
+  const texte = { ...Object.fromEntries(options.map((o) => [o.id, o.why])), takeaway, twist }
+  const english = { stem, ...Object.fromEntries(options.map((o) => [`texte_${o.id}`, o.text])) }
+  return { texte: { ...texte, ...english }, traduction: { ...Object.fromEntries(Object.entries(texte).map(([k, v]) => [k, en[v] ?? v])), ...english } }
+}
+
 /** Applique à une fiche les lignes « CHAMP | ancien français | nouveau | ancien anglais | nouveau ». Rend aussi ce qui l'empêche. */
 export function amend({ texte, traduction }, fix) {
   const next = { texte: { ...texte }, traduction: { ...traduction }, errors: [] }
-  const lines = (fix ?? '').split('\n').map((l) => l.trim().split(' | ')).filter((l) => l.length === 5)
+  const lines = (fix ?? '').split('\n').map((l) => l.trim().split(' | '))
+    .map((l) => (l.length === 3 && /^(stem|texte_)/.test(l[0]) ? [l[0], l[1], l[2], l[1], l[2]] : l)).filter((l) => l.length === 5)
   if (!lines.length) next.errors.push('aucune ligne « champ | français | français | anglais | anglais »')
   for (const [label, fr, newFr, en, newEn] of lines) {
     const field = label.trim().split(' ').at(-1)

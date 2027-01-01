@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { allowed, amend, assemble, certainty, certOf, choose, content, entries, figures, gather, hash, plain, proven, search, sentences, uncovered, GUIDE } from './relecteur.mjs'
+import { allowed, amend, assemble, certainty, certOf, choose, content, entries, figures, gather, hash, plain, proven, search, sentences, uncovered, GUIDE, fields } from './relecteur.mjs'
 
 const DOC = 'https://docs.aws.amazon.com/x.html'
 const lot = (...args) => execFileSync('node', [new URL('lot.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8', stdio: 'pipe' })
@@ -166,4 +166,13 @@ test('certification Claude : une question par compétence, trois par scénario, 
   }
   const longest = questions.filter((q) => q.options.reduce((a, b) => (b.text.length > a.text.length ? b : a)).ok).length
   assert.ok(longest * 3 <= questions.length, `la bonne réponse est la plus longue ${longest} fois`)
+})
+
+test('une question se corrige comme une fiche ; son énoncé et ses options, en anglais seulement', () => {
+  const q = { stem: 'A company uses S3.', options: [{ id: 'a', text: 'Use one bucket.', why: 'Un seul suffit.' }], takeaway: 'Garde 2 copies.', twist: 'Et sinon ?' }
+  const x = fields(q, { 'Un seul suffit.': 'One is enough.', 'Garde 2 copies.': 'Keep 2 copies.' })
+  const next = amend(x, 'a | Un seul | Un bucket | One | One bucket\ntexte_a | one bucket | two buckets\nstem | S3 | Amazon S3')
+  assert.deepEqual(next.errors, [])
+  assert.deepEqual([next.texte.a, next.traduction.a, next.texte.texte_a, next.texte.stem], ['Un bucket suffit.', 'One bucket is enough.', 'Use two buckets.', 'A company uses Amazon S3.'])
+  assert.ok(amend(x, 'takeaway | 2 | 3 | 2 | 4').errors.length)
 })

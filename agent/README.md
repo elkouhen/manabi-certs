@@ -84,6 +84,23 @@ longue. Les relecteurs seuls : 16 600. Partir d'une conversation neuve.
 Mesuré sur 17 services AWS, 324 textes : 13 900 par texte, 40 corrections comprises, avec 15 relecteurs en parallèle dans une
 conversation neuve. Relire aussi les corrections pour l'enchaînement des phrases : 4 sur 40 étaient à retoucher.
 
+## Relire les questions notées sous 8
+
+```sh
+node agent/faibles.mjs /tmp/lots --questions            # lots de 20, 14 passages officiels par question ; --cert pca
+node agent/lot.mjs corrige LOT > LOT/corrige.txt        # fait par l'agent relecteur, après ses réponses ; trop long pour le terminal
+node agent/corriger.mjs /tmp/lots                       # après controle (un par lot) et bilan, comme pour la FAQ
+```
+
+- Les passages restent avec le corrigé : le relecteur les voit après ses réponses à l'aveugle.
+- **Ligne de correction :** comme pour la FAQ, avec les champs `a`, `b`…, `takeaway`, `twist`. L'énoncé et les options n'existent
+  qu'en anglais : `stem | ancien | nouveau`, `texte_a | ancien | nouveau`.
+- Après un énoncé corrigé, chaque indice (`clues`) doit encore s'y trouver mot pour mot. `cargo test` le vérifie, `corriger.mjs` non.
+
+Mesuré sur les 510 questions AWS : 18 700 tokens équivalents par question, création de l'outil comprise. 50 corrigées, aucune clé
+fausse : ce sont surtout des explications trop absolues. Trois des 50 avaient encore une explication à préciser à la seconde
+relecture.
+
 ## Écrire un service depuis ses preuves
 
 ```sh
