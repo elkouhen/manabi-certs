@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api } from './api'
-import { Icon } from './Icon'
 import { t } from './lang'
 
 /** Un élément de la FAQ à mieux documenter. */
@@ -26,19 +25,26 @@ export function WantedProvider({ admin, children }: { admin: boolean; children: 
   return <Context value={list && { list, toggle }}>{children}</Context>
 }
 
-/** Demander plus de détails sur un élément. `text` : bouton avec son libellé, sinon un drapeau. */
-export function WantMore({ topic, label, text }: { topic: string; label: string; text?: boolean }) {
+/** Demander plus de détails sur un élément : une case cochée tant que la demande attend. */
+export function WantMore({ topic, label }: { topic: string; label: string }) {
   const store = useWanted()
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  // Ce qui vient d'être choisi, le temps que le serveur réponde.
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const [failed, setFailed] = useState(false)
   if (!store) return null
   const on = store.list.some((w) => w.topic === topic && w.label === label)
-  const name = state === 'failed' ? t('Échec, réessayer', 'Failed, try again') : on ? t('Détails demandés', 'Details requested') : t('Demander plus de détails', 'Ask for more details')
+  const name = failed ? t('Échec, réessayer', 'Failed, try again') : t('Manque de détails', 'Needs more detail')
+  function change() {
+    if (chosen !== null) return
+    setChosen(!on)
+    setFailed(false)
+    store!.toggle(topic, label).catch(() => setFailed(true)).finally(() => setChosen(null))
+  }
   return (
-    <button className={`want ${text ? 'mini' : ''} ${state === 'failed' ? 'bad' : ''}`} aria-pressed={on} disabled={state === 'busy'}
-      aria-label={text ? undefined : t(`${name} : ${label}`, `${name}: ${label}`)} title={name}
-      onClick={() => { setState('busy'); store.toggle(topic, label).then(() => setState('idle'), () => setState('failed')) }}>
-      <Icon name="flag" />{text && name}
-    </button>
+    <label className={failed ? 'want bad' : 'want'}>
+      <input type="checkbox" checked={chosen ?? on} aria-label={t(`${name} : ${label}`, `${name}: ${label}`)} onChange={change} />
+      {name}
+    </label>
   )
 }
 
@@ -49,7 +55,7 @@ export function WantedList() {
   return (
     <section>
       <h2 className="between"><span>{t('À mieux documenter', 'Needs more detail')}</span>{store.list.length > 0 && <span>{store.list.length}</span>}</h2>
-      {!store.list.length ? <p className="lead">{t("Dans la FAQ, touche le drapeau d'un élément pour demander plus de détails.", "In the FAQ, tap an item's flag to ask for more details.")}</p> : (
+      {!store.list.length ? <p className="lead">{t("Dans la FAQ, coche « Manque de détails » sous un élément.", "In the FAQ, tick “Needs more detail” under an item.")}</p> : (
         <ul className="tile list">
           {store.list.map((w) => (
             <li key={w.id} className="wanted">

@@ -91,7 +91,7 @@ signalements. Les droits sont vérifiés par la base. Pour désigner l'administr
 supabase db query --remote=<ref> "insert into private.admin (user_id) select id from auth.users where email = 'adresse@exemple.fr'"
 ```
 
-Dans la FAQ, l'administrateur touche le drapeau d'un élément pour demander plus de détails. La réponse s'écrit dans
+Dans la FAQ, l'administrateur coche « Manque de détails » sous un élément pour demander un ajout. La réponse s'écrit dans
 le `faq.json` de la certification, dans les champs `more` (l'explication) et `doc` (la page officielle) de l'objet. Pour lire les demandes puis les retirer une fois la mise à jour en ligne :
 
 ```bash

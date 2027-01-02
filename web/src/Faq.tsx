@@ -7,11 +7,11 @@ import { bySubject, sheet } from './certs'
 import { outOf, plural, useLoad } from './hooks'
 import { useDrag } from './gestures'
 import { Icon, type IconName } from './Icon'
-import { HiddenNote, KnowButton, KnownProvider, KnownSwitch, useKnown } from './Known'
+import { HiddenNote, KnowBox, KnownProvider, KnownSwitch, useKnown } from './Known'
 import { returning } from './nav'
 import { Retry } from './Retry'
 import { plain, TopicHead } from './Topics'
-import { useWanted, WantMore } from './Wanted'
+import { WantMore } from './Wanted'
 import { t } from './lang'
 import { LinkRow } from './ui'
 
@@ -219,7 +219,6 @@ export function FaqList({ known, ...props }: ListProps & { known: string[] }) {
 
 function Parts({ topic, faq: whole, then }: ListProps) {
   const [part, setPart] = useState<Part>(() => (returning() && reached.get(topic)) || 'comprendre')
-  const admin = useWanted()
   const top = useRef<HTMLDivElement>(null)
   const { goal, questions } = PARTS[part]
   const { has, masked } = useKnown()
@@ -291,7 +290,7 @@ function Parts({ topic, faq: whole, then }: ListProps) {
           {ORDER.map((p) => <button key={p} data-tone={PARTS[p].tone} aria-pressed={p === part} onClick={() => open(p)}><Icon name={PARTS[p].icon} />{PARTS[p].name}</button>)}
         </div>
       </div>
-      <p className="lead goal" ref={start}><Icon name={PARTS[part].icon} /><span>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : part === 'assembler' && bySubject() ? t('Relier les éléments entre eux.', 'Connecting the pieces to each other.') : goal}{admin && t(' Le drapeau demande plus de détails.', ' The flag asks for more details.')}</span></p>
+      <p className="lead goal" ref={start}><Icon name={PARTS[part].icon} /><span>{part === 'comprendre' && faq.services.length ? t('Le vocabulaire, un service à la fois.', 'The vocabulary, one service at a time.') : part === 'assembler' && bySubject() ? t('Relier les éléments entre eux.', 'Connecting the pieces to each other.') : goal}</span></p>
       {part === 'comprendre' && faq.objects.some((o) => o.customer_side) && (
         <p className="hint"><span className="side">{t('Côté client', 'Customer side')}</span> {t('Installé chez toi, pas dans le cloud.', 'Installed on your own site, not in the cloud.')}</p>
       )}
@@ -349,8 +348,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
       <p>{a.what}</p>
       <a href={a.doc} target="_blank" rel="noreferrer" aria-label={t(`Documentation ${sheet().vendor} : ${a.name}`, `${sheet().vendor} documentation: ${a.name}`)}>{t(`Documentation ${sheet().vendor}`, `${sheet().vendor} documentation`)}</a>
       <Check of={a.check} />
-      <KnowButton id={a.id} label={a.name} />
-      <WantMore topic={topic} label={a.name} text />
+      <Marks topic={topic} id={a.id} label={a.name} />
     </>
   )
 }
@@ -358,7 +356,7 @@ function Flow({ topic, architecture: a }: { topic: string; architecture: Archite
 function Numbers({ topic, numbers }: { topic: string; numbers: TopicDetail['faq']['numbers'] }) {
   return (
     <dl className="tile numbers">
-      {numbers.map((n) => <div key={n.id}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><KnowButton id={n.id} label={n.what} /><WantMore topic={topic} label={n.what} /></dd></div>)}
+      {numbers.map((n) => <div key={n.id}><dt>{n.value}</dt><dd>{n.what}<Check of={n.check} /><Marks topic={topic} id={n.id} label={n.what} /></dd></div>)}
     </dl>
   )
 }
@@ -394,7 +392,7 @@ function Family({ topic, name, objects, tone }: { tone?: number; topic: string; 
 function Objects({ topic, objects }: { topic: string; objects: TopicDetail['faq']['objects'] }) {
   return (
     <dl className="tile objects">
-      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more ? <More object={o} /> : <Check of={o.check} />}<KnowButton id={o.id} label={o.name} /><WantMore topic={topic} label={o.name} /></dd></div>)}
+      {objects.map((o) => <div key={o.name}><dt><span lang="en">{o.name}</span>{o.customer_side && <> <span className="side">{t('Côté client', 'Customer side')}</span></>}</dt><dd>{o.what}{o.more ? <More object={o} /> : <Check of={o.check} />}<Marks topic={topic} id={o.id} label={o.name} /></dd></div>)}
     </dl>
   )
 }
@@ -411,6 +409,11 @@ function More({ object: o }: { object: TopicDetail['faq']['objects'][number] }) 
   )
 }
 
+/** Sous chaque élément : je le sais, ou j'en veux plus. */
+function Marks({ topic, id, label }: { topic: string; id: string; label: string }) {
+  return <div className="marks"><KnowBox id={id} label={label} /><WantMore topic={topic} label={label} /></div>
+}
+
 /** Dans le titre d'un élément replié : il est su. */
 function KnownMark({ id }: { id: string }) {
   return useKnown().has(id) ? <span className="known-mark"><Icon name="check" /></span> : null
@@ -424,8 +427,7 @@ function Items({ topic, items }: { topic: string; items: TopicDetail['faq']['ite
           <summary>{item.q}<KnownMark id={item.id} /><Icon name="plus" /></summary>
           <p>{item.a}</p>
           <Check of={item.check} />
-          <KnowButton id={item.id} label={item.q} />
-          <WantMore topic={topic} label={item.q} text />
+          <Marks topic={topic} id={item.id} label={item.q} />
         </details>
       ))}
     </div>

@@ -210,13 +210,12 @@ input[type='checkbox'] + .letter { border-radius: var(--r-s); }
 .objects dt { font-weight: 600; }
 .objects dd { color: var(--soft); }
 /* Cocher ce qu'on sait, et ne voir que le reste */
-.know { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); color: var(--soft); font-size: var(--t-s); font-weight: 600; }
-.know .tick { width: 1.25rem; height: 1.25rem; flex: none; display: grid; place-content: center; border: 1.5px solid currentColor; border-radius: 50%; }
-.know .icon { width: 0.875rem; height: 0.875rem; visibility: hidden; }
-.know[aria-pressed='true'] { color: var(--good); }
-.know[aria-pressed='true'] .icon { visibility: visible; }
-.more + .know { margin-top: var(--s3); }
-.faq > .know { margin-bottom: var(--s3); }
+.marks { display: flex; flex-wrap: wrap; column-gap: var(--s4); }
+.know, .want { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); color: var(--soft); font-size: var(--t-s); font-weight: 600; }
+:is(.know, .want) input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--action); }
+.want.bad { color: var(--bad); }
+.more + .marks { margin-top: var(--s3); }
+.faq > .marks { margin-bottom: var(--s3); }
 .known-mark { flex: none; margin-left: auto; }
 details.faq > summary .known-mark .icon { color: var(--good); transform: none; }
 .hidden-note { color: var(--soft); }
@@ -322,19 +321,7 @@ details.faq > summary .known-mark .icon { color: var(--good); transform: none; }
 .scores details ul { display: grid; gap: var(--s3); margin-bottom: var(--s3); overflow-wrap: anywhere; }
 .scores details .check { display: block; }
 .scores details .mini { display: inline-flex; align-items: center; }
-/* Drapeau : discret au repos, plein une fois la demande faite */
-.want { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-width: var(--tap); min-height: var(--tap); border-radius: var(--r-full); color: var(--soft); }
-.want .icon { width: 1.125rem; height: 1.125rem; }
-.want[aria-pressed='true'] { color: var(--action); }
-.want[aria-pressed='true'] .icon { fill: currentColor; }
-.objects > div:has(.want), .numbers > div:has(.want) { position: relative; padding-right: 2.5rem; }
-.objects .want, .numbers .want { position: absolute; top: 0; right: -0.75rem; }
-.objects > div:first-child .want { top: -0.625rem; }
-.objects > div + div .want { top: 0.375rem; }
-.flow .want, details .want { justify-self: start; }
-.faq > .want { margin-bottom: var(--s4); }
-.wanted { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding-block: var(--s2); }
-.wanted .want { flex: none; margin-right: -0.75rem; }
+.wanted { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s3); padding-block: var(--s2); }
 .wanted > span { display: grid; min-width: 0; }
 
 @media (min-width: 60rem) {
@@ -358,7 +345,6 @@ details.faq > summary .known-mark .icon { color: var(--good); transform: none; }
   .page:has(+ .tabs) .chapters .list { grid-template-columns: minmax(0, 1fr); }
   .page:has(+ .tabs) > :not(.chapter) :is(.objects, .numbers) > :nth-child(2), .page:has(+ .tabs) > :is(.numbers, .list:has(> .faq), .list:has(.excerpt)) > :nth-child(2) { border-top-color: transparent; }
   .page:has(+ .tabs) .objects > :nth-child(2) { padding-top: 0; border-top: 0; }
-  .page:has(+ .tabs) .objects > :nth-child(2) .want { top: -0.625rem; }
   .stack:has(> .outlook), .outlooks ul { grid-template-columns: 1fr 1fr; gap: var(--s4); }
   .next-step { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
   .next-step .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }

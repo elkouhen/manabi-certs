@@ -82,7 +82,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 - Ordre fixe : fondations, réseau avancé, données, applications, sécurité et exploitation,
   coûts, résilience et migration, intelligence artificielle.
 - **Trois temps par étape** : lire l'essentiel, mémoriser 10 cartes, s'entraîner. Aucun n'est obligatoire.
-- Comme dans la FAQ, la lecture masque ce qui est su. Les cartes cochées « Je sais » comptent dans « mémoriser ».
+- Comme dans la FAQ, la lecture masque ce qui est su. Les cartes cochées « Je sais déjà » comptent dans « mémoriser ».
 - Un cercle se ferme à chaque étape validée, et chaque étape a le sien.
 - Elle est validée quand **3 questions sur 4** du sujet sont réussies. Si des erreurs la font
   redescendre, elle passe « à revoir ».
@@ -105,7 +105,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ### 6.5 Cartes à retourner
 - Tirées de la FAQ : comparatifs, chiffres et architectures, par séries de 10.
 - « À revoir » ramène la carte le lendemain. « Je savais » l'espace, d'un cran par jour au plus.
-- « Je savais » et « Je sais » dans la FAQ sont une seule réponse : une carte ratée redevient « à apprendre ».
+- « Je savais » et « Je sais déjà » dans la FAQ sont une seule réponse : une carte ratée redevient « à apprendre ».
 - Progression liée au compte, donc partagée entre les appareils.
 - Les cartes aident à apprendre, mais ne valident pas une étape.
 
@@ -115,7 +115,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
 ### 6.7 Administration
 - Console visible du seul administrateur : comptes, dernière activité, préparation, recherche.
 - Suspendre (la progression est gardée), rétablir, supprimer après confirmation.
-- Un drapeau sur chaque élément de la FAQ demande plus de détails. La liste des demandes guide les mises à jour.
+- Une case « Manque de détails », sous chaque élément de la FAQ, à côté de « Je sais déjà », demande un ajout. La liste des demandes guide les mises à jour.
 - Signalements en attente, avec l'énoncé, à marquer comme traités.
 - Notes de certitude de chaque FAQ de la certification choisie, les moins sûres d'abord, avec la liste des textes sous 8.
 - L'administrateur ne peut être ni suspendu ni supprimé. Un compte suspendu perd l'accès aussitôt.
@@ -139,7 +139,7 @@ mesure la maîtrise du contenu de l'application, pas une probabilité de réussi
   l'indice d'examen, et la page AWS qui l'appuie.
 - Une ressource installée chez le client (routeur, agent, passerelle, baie) porte la mention « Côté client ».
   Celle qui ne fait que la décrire dans le cloud, comme la customer gateway, ne la porte pas.
-- **« Je sais »** sur chaque élément : notion, question, chiffre, architecture. Une notion cochée le reste ; les autres ont une
+- **Une case « Je sais déjà »** sur chaque élément : notion, question, chiffre, architecture. Une notion cochée le reste ; les autres ont une
   carte, qui revient plus tard. Décocher vaut « À revoir ».
 - **Ce qui est su est masqué par défaut**, partout : FAQ, recherche, architectures, lecture du parcours, FAQ ouverte pendant une
   correction. Un message dit combien d'éléments manquent. Un seul interrupteur, « Afficher ce que je sais », vaut pour toute
@@ -193,7 +193,7 @@ Règles, vérifiées par les tests pour ce qui est mesurable :
 5. **Chercher les oublis.** Le sommaire des guides officiels est comparé au contenu de chaque sujet, puis trié : seuls les
    concepts utiles à l'examen sont ajoutés, et un service fermé aux nouveaux clients est écarté. Fait pour AWS en décembre
    2026. Pour Google Cloud, la recherche est partie d'une liste de concepts, pas encore des sommaires officiels.
-6. **Améliorer avec l'usage.** Les drapeaux de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
+6. **Améliorer avec l'usage.** Les demandes de détails de l'administrateur guident les ajouts. Les FAQ alimentent les cartes de révision.
 
 **La preuve d'abord.** Méthode pour un nouveau service ou une refonte, essayée sur Lambda en décembre 2026 :
 

@@ -1,7 +1,6 @@
 import { createContext, useContext, useReducer, useSyncExternalStore } from 'react'
 import { isKnown, recordLearning } from './api'
 import { plural } from './hooks'
-import { Icon } from './Icon'
 import { t } from './lang'
 
 // Un seul choix pour toute l'application, gardé sur l'appareil : ce qui est su est masqué, sauf demande.
@@ -43,12 +42,14 @@ export function KnownProvider({ known, children }: { known: string[]; children: 
   return <Context value={{ has, toggle, masked: ({ id }) => !all && has(id) }}>{children}</Context>
 }
 
-export function KnowButton({ id, label }: { id: string; label: string }) {
+export function KnowBox({ id, label }: { id: string; label: string }) {
   const { has, toggle } = useKnown()
+  const name = t('Je sais déjà', 'I already know')
   return (
-    <button className="know" aria-pressed={has(id)} aria-label={t(`Je sais : ${label}`, `I know this: ${label}`)} onClick={() => toggle(id)}>
-      <span className="tick"><Icon name="check" /></span>{t('Je sais', 'I know this')}
-    </button>
+    <label className="know">
+      <input type="checkbox" checked={has(id)} aria-label={t(`${name} : ${label}`, `${name}: ${label}`)} onChange={() => toggle(id)} />
+      {name}
+    </label>
   )
 }
 

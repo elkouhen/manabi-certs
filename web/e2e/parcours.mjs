@@ -941,23 +941,20 @@ run.details = async () => {
   const P = await page()
   await P.open('/?u=adm#/faq/analytique')
   await P.wait("document.querySelectorAll('.objects .want').length>=20")
-  await P.shot('40-drapeaux')
+  await P.shot('40-demandes')
   await P.ev("document.querySelectorAll('.objects .want')[1].click()")
-  await P.wait("document.querySelectorAll('.want[aria-pressed=true]').length===1")
+  await P.wait("document.querySelectorAll('.want:has(:checked)').length===1")
   await P.click('Choisir')
   await P.wait("document.querySelector('details .want')")
   await P.ev("document.querySelector('details').open=true")
-  await P.click('Demander plus de détails')
-  await P.wait(T + ".includes('Détails demandés')")
-  await P.has(
-    'drapeau droit',
-    "getComputedStyle(document.querySelector('details[open] .want .icon')).transform==='none'&&getComputedStyle(document.querySelector('details[open] summary .icon')).transform!=='none'",
-  )
+  await P.ev("document.querySelector('details[open] .want').click()")
+  await P.wait("document.querySelector('details[open] .want:has(:checked)')")
+  await P.has('libellé de la demande', "document.querySelector('details[open] .want').innerText.trim()==='Manque de détails'")
   await P.shot('41-comparatif')
   await P.click('Retenir')
   await P.wait("document.querySelector('.numbers .want')")
   await P.ev("document.querySelector('.numbers .want').click()")
-  await P.wait("document.querySelectorAll('.numbers .want[aria-pressed=true]').length===1")
+  await P.wait("document.querySelectorAll('.numbers .want:has(:checked)').length===1")
   await P.shot('42-chiffres')
   await P.ev("location.hash='#/admin'")
   await P.wait("document.querySelectorAll('.wanted').length===3")
@@ -970,7 +967,7 @@ run.details = async () => {
   await N.open('/?u=bob#/faq/vpc')
   await N.wait("document.querySelector('.objects dt')")
   await w(600)
-  await N.has('aucun drapeau pour les autres', "!document.querySelector('.want')")
+  await N.has('aucune demande pour les autres', "!document.querySelector('.want')")
   const r = await N.ev(
     "fetch('/api/admin/details',{method:'POST',headers:{authorization:'Bearer bob','content-type':'application/json','x-today':'2026-12-25'},body:JSON.stringify({topic:'vpc',label:'VPC'})}).then(r=>r.status)",
   )
@@ -1095,7 +1092,7 @@ run.anglais = async () => {
   await A.open('/?u=adm#/faq/transit-gateway')
   await A.wait("document.querySelectorAll('.objects .want').length>=20")
   await A.ev("[...document.querySelectorAll('.objects .want')][8].click()")
-  await A.wait("document.querySelectorAll('.want[aria-pressed=true]').length===1")
+  await A.wait("document.querySelectorAll('.want:has(:checked)').length===1")
   await A.has(
     'parties lisibles à 320 px',
     "[...document.querySelectorAll('.parts button')].every(b=>b.scrollWidth<=b.clientWidth&&b.getBoundingClientRect().right<=320)",
@@ -1104,8 +1101,9 @@ run.anglais = async () => {
   await A.click('Choose')
   await A.wait("document.querySelector('details .want')")
   await A.ev("document.querySelector('details').open=true")
-  await A.click('Ask for more details')
-  await A.wait(T + ".includes('Details requested')")
+  await A.ev("document.querySelector('details[open] .want').click()")
+  await A.wait("document.querySelector('details[open] .want:has(:checked)')")
+  await A.has('libellés en anglais', "document.querySelector('details[open] .marks').innerText.split('\\n').map(x=>x.trim()).filter(Boolean).join('|')==='I already know|Needs more detail'")
   await A.ev("location.hash='#/admin'")
   await A.wait("document.querySelectorAll('.wanted').length>=2")
   await A.has('demande enregistrée en anglais', "[...document.querySelectorAll('.wanted a')].some(a=>/\\?$/.test(a.innerText))")
@@ -2040,7 +2038,7 @@ run.pca = async () => {
   await noFr(O, 'examen pca')
 }
 run.savoir = async () => {
-  const on = '.know[aria-pressed=true]',
+  const on = '.know:has(:checked)',
     tick = (n) => `document.querySelectorAll('.objects .know')[${n}].click()`,
     count = (n) => `document.querySelector('.known-count').innerText.startsWith('${n} ')`
   const api = (u, path, body) =>
@@ -2065,7 +2063,7 @@ run.savoir = async () => {
       await P.wait("document.querySelector('.objects .know')")
       const first = await P.ev(names + '.slice(0,2)')
       // Coup sur coup : les deux doivent arriver au serveur.
-      await P.ev(tick(0) + ';' + tick(1))
+      await P.ev("[...document.querySelectorAll('.objects .know')].slice(0,2).forEach(b=>b.click())")
       // Cochés, ils disparaissent aussitôt.
       await P.wait(hidden(2))
       await P.has(n + 'compte', count(2))
@@ -2105,7 +2103,7 @@ run.savoir = async () => {
       await P.click(fr ? 'Choisir' : 'Choose')
       await P.has(n + 'carte ratée : à apprendre', "!document.querySelector('.known-mark')")
       await P.click(fr ? 'Comprendre' : 'Understand')
-      await P.ev("document.querySelectorAll('main .know[aria-pressed=false]').forEach(b=>b.click())")
+      await P.ev("document.querySelectorAll('main .know:not(:has(:checked))').forEach(b=>b.click())")
       await P.ev(show + '.click()')
       await P.wait(`document.querySelector('.hidden-note')?.innerText.includes('${fr ? 'Tu sais tout ici.' : 'You know everything here.'}')`)
       await P.has(n + 'rien de vide', "!document.querySelector('.service,.objects')&&!!document.querySelector('.hidden-note ~ .secondary')")
@@ -2183,9 +2181,16 @@ run.savoir = async () => {
   await A.open('/?u=adm#/faq/iam')
   await A.wait("document.querySelector('.objects .want')&&document.querySelector('.objects .know')")
   await A.has(
-    'le bouton ne touche pas le drapeau',
-    "[...document.querySelectorAll('.objects > div')].every(d=>{const a=d.querySelector('.want').getBoundingClientRect(),b=d.querySelector('.know .tick').getBoundingClientRect();return a.bottom<=b.top||b.right<=a.left})",
+    'deux cases avec libellé, côte à côte',
+    "[...document.querySelectorAll('.objects > div')].every(d=>{const [a,b]=['.know','.want'].map(c=>d.querySelector('.marks '+c)),[x,y]=[a,b].map(e=>e?.getBoundingClientRect());return a?.querySelector('input[type=checkbox]')&&b?.querySelector('input[type=checkbox]')&&a.innerText.trim()==='Je sais déjà'&&b.innerText.trim()==='Manque de détails'&&x.top===y.top&&x.right<y.left})",
   )
+  await A.ev("document.querySelector('.objects').scrollIntoView()")
+  await A.shot('savoir-deux-cases')
+  await q('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true }, A.s)
+  await w(200)
+  await A.has('deux cases à 320 px', "document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.marks')].every(m=>m.scrollWidth<=m.clientWidth)")
+  await A.ev("document.querySelector('.objects').scrollIntoView()")
+  await A.shot('savoir-deux-cases-320')
   for (const id of ['gcp-iam', 'cca-loop']) {
     const P = await page()
     await P.open(`/?u=savoir-${id}#/faq/${id}`)
